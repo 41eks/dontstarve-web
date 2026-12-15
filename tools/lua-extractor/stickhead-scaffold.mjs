@@ -8,11 +8,21 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { inferBinding, ownCall, provenBy, queryCall, typeImports, valueCode, valueKind } from './scaffold-types.mjs';
+import {
+  inferBinding,
+  isInstance,
+  ownCall,
+  provenBy,
+  queryCall,
+  typeImports,
+  valueCode,
+  valueKind,
+} from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, listenerOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { bindPrefabCallback, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
+import { typeComponents } from './prefab-types.mjs';
 import {
   draftLoop,
   markNonEntityLocals,
@@ -112,7 +122,14 @@ export function emitStickHeadScaffold(
       (callback.slot === 'ListenForEvent' || payload?.kind === 'persist') &&
       (instance === 'PrefabInstance' || instance === callback.instance?.type)
     ) {
-      bindPrefabCallback(scope, nodes[index].parameters, { ...callback, instance: { type: instance } });
+      const known = instance === callback.instance?.type;
+      if (known) {
+        typeComponents([callback]);
+      }
+      bindPrefabCallback(scope, nodes[index].parameters, {
+        ...callback,
+        instance: known ? callback.instance : { type: instance },
+      });
     }
   }
   if (payload?.kind === 'event' && scope.has(data.name)) {
@@ -430,12 +447,15 @@ export function scaffoldFunctionBody(
       declared.forEach(({ name }) => names.delete(name));
     }
   };
-  // Only expose scalar event and save fields in conditions, after narrowing an optional payload.
+  // Only expose scalar and item fields of events and saves in conditions, after narrowing an optional payload.
   const conditionBinding = node => {
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
     }
-    const base = bindingOf(node.base);
+    const base = conditionBinding(node.base);
+    if (node.identifier.name === 'prefab' && isInstance(base)) {
+      return { name: `${read(base)}.prefab`, kind: 'string' };
+    }
     const field = base?.fields?.get(node.identifier.name);
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
@@ -461,7 +481,7 @@ export function scaffoldFunctionBody(
       : valueCode(node, bindingOf, read, hole);
   };
   hole.kind = node => conditionBinding(node)?.kind;
-  hole.query = node => queryCall(node, bindingOf, read);
+  hole.query = node => queryCall(node, conditionBinding, read);
   hole.test = node => {
     const binding = conditionBinding(node);
     // Lua's "" and 0 are true, so a string or number is tested for nil.

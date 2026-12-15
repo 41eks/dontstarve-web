@@ -16,6 +16,7 @@ import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, SpringCombatMod } from '../../componets/src/combat';
+import type { EventData } from '../../componets/src/entityEvents';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -280,14 +281,9 @@ function OnAttacked(inst: PigmanInstance, data: import('../../componets/src/enti
   // Not ported (Lua 184-199): deciduous_root owner and guard/parasite target sharing.
 }
 // Lua 271-283
-function OnItemGet(inst: PigmanInstance, data: unknown) {
-  if (
-    data &&
-    typeof data === 'object' &&
-    'item' in data &&
-    data.item instanceof ItemEntity &&
-    data.item.prefab === CONFIG.token
-  ) {
+function OnItemGet(inst: PigmanInstance, data: EventData<'itemget'>) {
+  // Lua 272: data.item ~= nil and data.item.prefab == PIG_TOKEN_PREFAB
+  if (data.item.prefab === CONFIG.token) {
     inst.AnimState.OverrideSymbol('pig_belt', CONFIG.token, 'pig_belt');
   }
 }
@@ -501,7 +497,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   }
   inst.removeTag('_named');
   inst.ListenForEvent('onvacatehome', () => ReplacePigToken(inst, world));
-  inst.ListenForEvent('itemget', (_, data) => OnItemGet(inst, data));
+  inst.ListenForEvent('itemget', OnItemGet);
   inst.ListenForEvent('itemlose', () => OnItemLose(inst));
   inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(inst, world, inst.cycle);

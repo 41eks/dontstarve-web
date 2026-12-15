@@ -424,7 +424,7 @@ their type in the `Iterable`.
 - A name passed as a tag or used with `..` and a string default is a `string`.
 - A name that a method only EntityScript has is called on, such as `HasTag`, or whose `components` are read, is an
   entity: `PrefabInstance` in a prefab file, and elsewhere a constraint to the methods called,
-  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`. `IsValid`, `PushEvent` and `Remove` are methods of
+  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
   other classes too and prove nothing.
 - A name that may be a number or a vector is `PosTypeUnknown extends number | Vector3`, and `self.pos - pos` is
   `TODO<PosTypeUnknown>(n)`.
@@ -497,6 +497,15 @@ fields. Boolean conditions preserve `false`, and number and string conditions te
 `0` and `""` remain truthy. A dynamic name, reassignment or other uses of a source-only
 callback leave its payload to ordinary inference. Unknown fields keep their holes.
 
+A field of type `ItemEntity`, such as `data.item` of `itemget`, can be tested, queried and compared by `prefab`.
+
+Conditions also call what the type of an entity declares:
+
+- `inst.components.health:IsDead()` is `inst.components.health.IsDead()`, when every prefab `inst` may be has the
+  component in its class or interface, and the ported method returns `boolean` and takes the arguments. An optional
+  component gets `!`, as Lua calls it without a test.
+- `inst.sg:HasStateTag("busy")` is `inst.sg!.hasStateTag("busy")`.
+
 ### Prefab save and load callbacks
 
 ```sh
@@ -525,7 +534,7 @@ keep their TODOs.
 
 With those types, a hole covers only what is unknown:
 
-- The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) are code when their arguments are literals or typed
+- The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`, `IsAsleep`) are code when their arguments are literals or typed
   names: `attacker.hasTag(v)`, with `attacker!` where no earlier test proves it non-nil. Calls that change the entity,
   such as `AddTag`, keep their TODO, since the port decides who owns that state.
 - Arithmetic on a number or vector is code: `damage = damage * TODO<number>(157);` and

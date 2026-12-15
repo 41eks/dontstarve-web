@@ -56,6 +56,7 @@ export const ENTITY_METHODS = new Map([
   ['DoPeriodicTask', { name: 'DoPeriodicTask', task: { extraFrom: 3, initialdelay: 2 } }],
   ['PushEventInTime', { name: 'PushEventInTime' }],
   ['IsValid', { name: 'isValid', returnsBoolean: true }],
+  ['IsAsleep', { name: 'IsAsleep', returnsBoolean: true }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
   ['SetPrefabName', { name: 'SetPrefabName' }],
 ]);

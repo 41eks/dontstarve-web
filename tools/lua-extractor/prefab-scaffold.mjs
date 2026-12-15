@@ -1,6 +1,6 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
-import { prefabTypes as instanceTypes, nameUnions } from './prefab-types.mjs';
+import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -113,6 +113,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     })),
     [[todo]],
   );
+  typeComponents(callbacks.values(), new Set(names.map(({ exportName }) => exportName)));
   const defined = new Set(functions.map(({ statement }) => statement));
   const moved = new Map(
     functions
@@ -156,7 +157,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
-  const types = instanceTypes(file, callbacks, new Set(names.map(({ exportName }) => exportName)));
+  const types = instanceTypes(callbacks);
   const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', types.imports);
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),

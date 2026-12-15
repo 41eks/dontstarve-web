@@ -105,3 +105,40 @@ test('a long union gets a name, and an entity without components stays a PrefabI
     'PrefabInstance',
   );
 });
+
+test('queries on the components, sg and sleep of a typed entity are code', () => {
+  const source = condition => `local function Cb(inst, data, other)
+    if ${condition} then return end
+  end
+  local function fn()
+    local inst = CreateEntity()
+    inst:AddComponent("health")
+    inst:AddComponent("notported")
+    if x then inst:AddComponent("sleeper") end
+    inst:ListenForEvent("itemget", Cb)
+    return inst
+  end
+  return Prefab("moonpig", fn)`;
+  const written = condition => {
+    const output = emit(source(condition)).replace(/^\s*\/\/.*$/gm, '');
+    return /if \(([\s\S]*?)\n?\) \{\n/.exec(output)[1].replace(/\s+/g, ' ').trim();
+  };
+  assert.equal(written('inst.components.health:IsDead()'), 'inst.components.health.IsDead()');
+  assert.equal(written('inst.components.sleeper:IsAsleep()'), 'inst.components.sleeper!.IsAsleep()');
+  assert.equal(written('inst.sg:HasStateTag("busy")'), 'inst.sg!.hasStateTag("busy")');
+  assert.equal(written('inst:IsAsleep()'), 'inst.IsAsleep()');
+  assert.equal(written('data.item:HasTag("edible")'), 'data.item.hasTag("edible")');
+  assert.equal(written('data.item ~= nil'), 'data.item !== undefined');
+  assert.equal(written('data.item.prefab == "log"'), 'data.item.prefab === "log"');
+  // A component without a TS class or not added, an unknown method, an unknown owner and an unknown argument.
+  for (const condition of [
+    'inst.components.notported:IsReady()',
+    'inst.components.combat:HasTarget()',
+    'inst.components.health:NoSuchQuery()',
+    'other.components.health:IsDead()',
+    'inst.sg:HasStateTag(tags[1])',
+    'inst.components.health:IsDead(1, 2, 3)',
+  ]) {
+    assert.equal(written(condition), 'TODO<boolean>(2)', condition);
+  }
+});

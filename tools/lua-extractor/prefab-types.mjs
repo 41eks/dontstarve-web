@@ -22,8 +22,24 @@ export function nameUnions(file, callbacks) {
   }
 }
 
-/** The declarations and `[name, module]` imports for the instance types of `callbacks`. `taken` are the names in use. */
-export function prefabTypes(file, callbacks, taken) {
+/**
+ * Sets `types` on each member of the instances: component name → `{ className, path, typeArguments, optional }` as the
+ * member's type declares it. `taken` are the names the scaffold declares, which an import cannot have too.
+ */
+export function typeComponents(callbacks, taken = new Set()) {
+  for (const member of [...callbacks].flatMap(({ instance }) => instance?.members ?? [])) {
+    member.types ??= new Map(
+      [...member.components].flatMap(([name, { type, optional }]) => {
+        const found = componentType(name);
+        const usable = found && (member.from ? type === found.className : !taken.has(found.className));
+        return usable ? [[name, { ...found, optional }]] : [];
+      }),
+    );
+  }
+}
+
+/** The declarations and `[name, module]` imports for the instance types of `callbacks`, after typeComponents. */
+export function prefabTypes(callbacks) {
   const instances = [...callbacks.values()].flatMap(({ instance }) => instance ?? []);
   const members = new Map(instances.flatMap(instance => instance.members.map(member => [member.name, member])));
   const imports = new Map();
@@ -32,24 +48,25 @@ export function prefabTypes(file, callbacks, taken) {
     if (member.from) {
       imports.set(member.name, member.from);
     } else {
-      interfaces.push(prefabInterface(member, taken, imports));
+      interfaces.push(prefabInterface(member, imports));
     }
   }
   const aliases = new Set(instances.flatMap(({ alias }) => alias ?? []));
   return { text: [...interfaces, ...aliases].join('\n\n'), imports: [...imports] };
 }
 
-function prefabInterface({ name, id, components }, taken, imports) {
-  const lines = [...components].map(([component, certainty]) => {
-    const found = componentType(component);
-    if (!found || taken.has(found.className)) {
+function prefabInterface({ name, id, components, types }, imports) {
+  const lines = [...components.keys()].map(component => {
+    const known = types.get(component);
+    if (!known) {
+      const found = componentType(component);
       return `// ${component}: ${found ? `${found.className} in ${found.path}` : 'no TS class of that name'}.`;
     }
-    const { className, path, typeArguments } = found;
+    const { className, path, typeArguments, optional } = known;
     const module = path.replace(/\.ts$/, '').replace(/^packages\/prefab\/src\//, './');
     imports.set(className, module.replace(/^packages\//, '../../'));
     const args = typeArguments.length ? `<${typeArguments.join(', ')}>` : '';
-    return `${component}${certainty === 'maybe' ? '?' : ''}: ${className}${args};`;
+    return `${component}${optional ? '?' : ''}: ${className}${args};`;
   });
   return `/** \`Prefab("${id}")\`, which has no TS class yet. Replace it with the class when porting the prefab. */
 interface ${name} extends PrefabInstance {

@@ -419,7 +419,8 @@ test('sg uses the shared method names and the callback receiver, with no queued 
   const notes = drafts(output);
   assert.match(notes, /const elapsed: number = graph.elapsedTime;/);
   assert.match(notes, /const allowed: boolean = graph.hasAnyStateTag\("idle", "busy"\)/);
-  assert.match(notes, /inst.sg!.hasStateTag\("busy"\)/);
+  // Known without a hole, so it is code instead of a draft.
+  assert.match(output, /\ninst.sg!.hasStateTag\("busy"\)\n/);
   assert.match(notes, /graph.goToState\("idle"\)/);
   assert.doesNotMatch(notes, /attack|unknown/);
   const state = 'local idle = State{name="idle", onenter=function(inst) inst.sg:GoToState("walk") end}';

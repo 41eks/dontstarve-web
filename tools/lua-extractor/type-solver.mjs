@@ -59,8 +59,8 @@ const STRING_METHODS = new Set([
   'sub',
   'upper',
 ]);
-/** EntityScript methods another class has too: BufferedAction:IsValid, Brain:PushEvent, SourceModifierList:Remove. */
-const SHARED_METHODS = new Set(['IsValid', 'PushEvent', 'Remove']);
+/** EntityScript methods another class has too: BufferedAction:IsValid, Sleeper:IsAsleep, Brain:PushEvent, SourceModifierList:Remove. */
+const SHARED_METHODS = new Set(['IsValid', 'IsAsleep', 'PushEvent', 'Remove']);
 /** Fields only an entity has. */
 const ENTITY_FIELDS = new Set(['components', 'replica', 'AnimState', 'SoundEmitter', 'Transform']);
 

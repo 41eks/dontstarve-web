@@ -30,8 +30,24 @@ function persistFields() {
 
 const classKey = name => name.replaceAll('_', '').toLowerCase();
 
+/** The components a class declares in `components: ... & { health: Health }`: name → `{ type, optional }`. */
+function declaredComponents(node) {
+  const found = new Map();
+  const collect = type => {
+    if (type && ts.isIntersectionTypeNode(type)) {
+      type.types.forEach(collect);
+    } else if (type && ts.isTypeLiteralNode(type)) {
+      for (const member of type.members.filter(ts.isPropertySignature)) {
+        found.set(member.name.text, { type: member.type?.typeName?.text, optional: !!member.questionToken });
+      }
+    }
+  };
+  collect(node.members.find(member => ts.isPropertyDeclaration(member) && member.name.text === 'components')?.type);
+  return found;
+}
+
 let classes;
-/** Every exported class of the prefab modules by its name without case: `{ name, module, entity }`. */
+/** Every class of the prefab modules by its name without case: `{ name, module, entity, components }`. */
 function prefabClasses() {
   if (classes) {
     return classes;
@@ -55,7 +71,8 @@ function prefabClasses() {
             ['PrefabInstance', 'ItemEntity'].includes(clause.types[0].expression.text),
         );
       const key = classKey(node.name.text);
-      classes.set(key, [...(classes.get(key) ?? []), { name: node.name.text, module: file.slice(0, -3), entity }]);
+      const found = { name: node.name.text, module: file.slice(0, -3), entity, components: declaredComponents(node) };
+      classes.set(key, [...(classes.get(key) ?? []), found]);
     }
   }
   return classes;
@@ -78,7 +95,9 @@ function instanceOf(file, id) {
   // The module of the same name wins; preserve the actual TS capitalization.
   const own = named.filter(entry => entry.module === module);
   const [match, ...others] = own.length ? own : named;
-  return match.entity && !others.length ? { name: match.name, from: './' + match.module } : undefined;
+  return match.entity && !others.length
+    ? { name: match.name, from: './' + match.module, components: match.components }
+    : undefined;
 }
 
 function globalCall(node, name) {
@@ -86,6 +105,9 @@ function globalCall(node, name) {
     node?.type === 'CallExpression' && node.base.type === 'Identifier' && !node.base.isLocal && node.base.name === name
   );
 }
+
+const withOptional = components =>
+  new Map([...components].map(([name, certainty]) => [name, { optional: certainty === 'maybe' }]));
 
 /** A function that more prefabs share takes any PrefabInstance. */
 const MAX_MEMBERS = 10;
@@ -161,7 +183,10 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       const type = instanceOf(file, id);
       const components = prefabs.get(id)?.components;
       // Without components an interface is PrefabInstance by another name.
-      types.set(id, type?.from ? type : components?.size ? type && { ...type, components } : undefined);
+      types.set(
+        id,
+        type?.from ? type : components?.size ? type && { ...type, components: withOptional(components) } : undefined,
+      );
     }
     return types.get(id);
   };
@@ -195,6 +220,7 @@ export function bindPrefabCallback(scope, parameters, callback) {
   if (owner) {
     owner.kind = 'entity';
     owner.type = callback.instance?.type ?? 'PrefabInstance';
+    owner.members = callback.instance?.members;
     owner.optional = false;
   }
   const record = scope.get(data?.name);

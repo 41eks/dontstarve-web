@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three';
 import type { ItemEntity } from '../../inventory/src/entity';
 import type { SlotAddress } from '../../inventory/src/types';
 import type { BufferedAction } from '../../stategraphs/src/bufferedaction';
@@ -62,6 +63,10 @@ export interface EntityEventData {
   toolbroke: { readonly tool: { readonly prefab: string; readonly nobrokentoolfx?: boolean } };
   /** inventory.lua GiveItem: a new item received into the inventory. */
   gotnewitem: { readonly item: ItemEntity; readonly slot: SlotAddress };
+  /** inventory.lua GiveItem and container.lua GiveItem: the item now in the slot. */
+  itemget: { readonly item: ItemEntity; readonly slot?: number; readonly src_pos?: Vector3 };
+  /** inventory.lua / container.lua RemoveItem: the item that left the slot, or the active item. */
+  itemlose: { readonly prev_item: ItemEntity; readonly slot?: number; readonly activeitem?: boolean };
   /** inventory.lua Equip / Unequip. */
   equip: { readonly item: ItemEntity; readonly eslot: EquipSlot };
   unequip: { readonly item: ItemEntity; readonly eslot: EquipSlot };

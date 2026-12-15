@@ -267,7 +267,7 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
           previous = next;
           untrack(() => {
             if (old) {
-              this.inst.PushEvent('itemlose', { slot: index + 1, item: old });
+              this.inst.PushEvent('itemlose', { slot: index + 1, prev_item: old });
             }
             if (next) {
               this.inst.PushEvent('itemget', { slot: index + 1, item: next });

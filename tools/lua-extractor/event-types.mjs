@@ -21,13 +21,15 @@ function objectShape(type) {
   return { optional: parts.length > 1, fields: scalarFields(objects[0].members) };
 }
 
-/** Scalar fields declared directly on a TS data object. */
+/** Scalar fields and items declared directly on a TS data object. */
 export function scalarFields(members) {
   const fields = new Map();
   for (const member of members) {
-    const kind = primitives.get(member.type?.kind);
+    // An item inst is the one entity type whose members a scaffold may read whatever pushes the event.
+    const kind = member.type?.typeName?.text === 'ItemEntity' ? 'entity' : primitives.get(member.type?.kind);
     if (kind && ts.isPropertySignature(member) && ts.isIdentifier(member.name)) {
-      fields.set(member.name.text, { kind, optional: !!member.questionToken });
+      const type = kind === 'entity' ? { type: 'ItemEntity' } : {};
+      fields.set(member.name.text, { kind, ...type, optional: !!member.questionToken });
     }
   }
   return fields;
@@ -83,10 +85,10 @@ export function eventPayload(events) {
     return undefined;
   }
   const fields = new Map();
-  for (const [name, { kind }] of types[0].fields) {
+  for (const [name, { kind, type }] of types[0].fields) {
     const members = types.map(type => type.fields.get(name));
     if (members.every(member => member?.kind === kind)) {
-      fields.set(name, { kind, optional: members.some(member => member.optional) });
+      fields.set(name, { kind, ...(type ? { type } : {}), optional: members.some(member => member.optional) });
     }
   }
   return {

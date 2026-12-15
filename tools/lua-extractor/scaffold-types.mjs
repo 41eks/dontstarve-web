@@ -2,10 +2,10 @@
  * The TS types of the names a Lua body uses, from the kinds type-solver.mjs settles, and the entity queries, arithmetic
  * and calls the scaffold can write as code with them.
  */
-import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
-import { ownerMember } from './ts-components.mjs';
+import { componentMethod, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
 
 /** A signature a scaffold can repeat without an import: primitives and tag lists only. */
@@ -184,6 +184,79 @@ export function provenBy(condition, truth, bindingOf, present = true) {
  * name's binding and `read(binding)` writes it. Undefined for a call that changes something or needs a hole.
  */
 export function queryCall(node, bindingOf, read) {
+  if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
+    return undefined;
+  }
+  const receiver = node.base.base;
+  if (receiver.type === 'MemberExpression' && receiver.indexer === '.') {
+    return (
+      graphQuery(node, bindingOf, read) ?? componentQuery(node, bindingOf, read) ?? entityQuery(node, bindingOf, read)
+    );
+  }
+  return entityQuery(node, bindingOf, read);
+}
+
+/** Whether a binding has all of PrefabInstance's members, not only those that a constraint lists. */
+export const isInstance = binding =>
+  binding?.kind === 'entity' && (!!binding.members || /^(?:PrefabInstance|ItemEntity)\b/.test(binding.type));
+
+/** What PrefabInstance's `sg` offers of SG_METHODS that return a boolean. */
+const GRAPH_QUERIES = new Set(['HasStateTag', 'IsListeningForEvent']);
+
+/** `inst.sg!.hasStateTag("busy")`: Lua calls it on an sg it knows to be there. */
+function graphQuery(node, bindingOf, read) {
+  const { base: receiver, identifier } = node.base;
+  const entity = receiver.identifier.name === 'sg' ? bindingOf(receiver.base) : undefined;
+  if (!isInstance(entity) || !GRAPH_QUERIES.has(identifier.name) || node.arguments.length !== 1) {
+    return undefined;
+  }
+  const tag = literalOrName(node.arguments[0], 'string', bindingOf, read);
+  return tag && `${read(entity)}.sg!.${SG_METHODS.get(identifier.name).name}(${tag})`;
+}
+
+/** `inst.components.health.IsDead()`, when the type of every prefab `inst` may be declares the component. */
+function componentQuery(node, bindingOf, read) {
+  const { base: receiver, identifier } = node.base;
+  const holder = receiver.base;
+  if (holder.type !== 'MemberExpression' || holder.identifier.name !== 'components') {
+    return undefined;
+  }
+  const entity = bindingOf(holder.base);
+  const component = receiver.identifier.name;
+  const types = entity?.kind === 'entity' ? (entity.members ?? []).map(({ types }) => types?.get(component)) : [];
+  const method = componentMethod(component, identifier.name);
+  if (
+    !types.length ||
+    types.some(type => !type) ||
+    method?.returnType !== 'boolean' ||
+    method.private ||
+    node.arguments.length < method.required ||
+    node.arguments.length > method.accepted
+  ) {
+    return undefined;
+  }
+  const args = node.arguments.map((arg, index) => literalOrName(arg, method.types[index], bindingOf, read));
+  const present = types.some(({ optional }) => optional) ? '!' : '';
+  return args.includes(undefined)
+    ? undefined
+    : `${read(entity)}.components.${component}${present}.${identifier.name}(${args.join(', ')})`;
+}
+
+/** An argument for a parameter of type `type`: a string or boolean literal, or a name of that type. */
+function literalOrName(node, type, bindingOf, read) {
+  const want = type?.replace(' | nil', '');
+  if (node.type === 'StringLiteral' && want === 'string') {
+    const value = stringValue(node);
+    return value === undefined ? undefined : JSON.stringify(value);
+  }
+  if (node.type === 'BooleanLiteral' && want === 'boolean') {
+    return String(node.value);
+  }
+  const binding = want === 'string' ? bindingOf(node) : undefined;
+  return binding?.kind === 'string' ? read(binding) : undefined;
+}
+
+function entityQuery(node, bindingOf, read) {
   const method = entityMethod(node);
   const receiver = method?.returnsBoolean ? bindingOf(node.base.base) : undefined;
   if (receiver?.kind !== 'entity') {

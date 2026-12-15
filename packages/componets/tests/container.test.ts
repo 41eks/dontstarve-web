@@ -57,6 +57,31 @@ describe('Lua container component', () => {
     }
   });
 
+  it('pushes itemget and itemlose on its inst with the fields of container.lua', () => {
+    const { instance, display } = createEmptyEntity('treasurechest');
+    const container = new Container(
+      instance,
+      () => new StorageSlot(),
+      (record: InventoryStack) => testItem(record),
+      (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
+    );
+    container.SetNumSlots(2);
+    const events = vi.fn();
+    instance.ListenForEvent('itemget', (_, data) => events('itemget', data.slot, data.item));
+    instance.ListenForEvent('itemlose', (_, data) => events('itemlose', data.slot, data.prev_item));
+    const stop = container.ListenForItemEvents();
+    const item = testItem({ itemId: 'log', count: 1 });
+    container.slots[1].setEntity(item);
+    container.slots[1].setEntity(null);
+    expect(events.mock.calls).toEqual([
+      ['itemget', 2, item],
+      ['itemlose', 2, item],
+    ]);
+    stop();
+    instance.remove();
+    display.dispose();
+  });
+
   it('checks actual openers on position changes and releases subscriptions when the last opener leaves', async () => {
     const scheduler = new GameTimeScheduler(),
       world = bindTestWorld(scheduler);
