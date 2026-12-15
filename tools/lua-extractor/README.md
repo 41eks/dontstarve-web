@@ -424,6 +424,12 @@ known of it:
   entity's type.
 - `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
 
+`inst.sg ~= nil` is `inst.sg !== undefined` for a `PrefabInstance` or a type that extends it.
+
+A module-level string such as `local PIG_TOKEN_PREFAB = "pig_token"`, never assigned again, is declared as
+`const PIG_TOKEN_PREFAB: string = "pig_token";` when a function of a whole-file scaffold uses it in code. Numbers are
+not: they may be DST lengths.
+
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
 constrain it or replace it with the real type when porting. [type-solver.mjs](type-solver.mjs) narrows it by every use
 in the file. Values that must be of the same kind, such as the two sides and the result of `a - b` or a `self` field and
