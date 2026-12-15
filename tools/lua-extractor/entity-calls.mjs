@@ -1,0 +1,177 @@
+/**
+ * Statements that call an entity or its engine parts, `inst:AddTag("x")` and `inst.AnimState:SetBank("x")`, as code with
+ * the method that state-api.mjs maps them to. An argument that is not known is a hole of the parameter's TS type.
+ */
+import { readFileSync } from 'node:fs';
+
+import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { stringValue } from './lua-eval.mjs';
+import { isInstance } from './scaffold-types.mjs';
+import { stateAPI } from './state-api.mjs';
+import { ownerMember } from './ts-components.mjs';
+
+/** The Lua field of an engine part → its TS path. The sound emitter and the stategraph are optional. */
+const PARTS = new Map([
+  ['AnimState', '.AnimState'],
+  ['SoundEmitter', '.SoundEmitter!'],
+  ['MiniMapEntity', '.minimap'],
+  ['Physics', '.physics'],
+  ['Transform', ''],
+]);
+/** Lengths keep the hole of the whole statement: the port converts them. */
+const UNITS = new Set([undefined, 'degrees', 'ratio']);
+/** Entity methods without a callback or event data, whose TS types depend on the event. */
+const OWN_METHODS = new Set([
+  'AddTag',
+  'RemoveTag',
+  'AddOrRemoveTag',
+  'Remove',
+  'CancelAllPendingTasks',
+  'SetPrefabName',
+  'AddSoundEmitter',
+]);
+/** The TS types of arguments a hole can name without an import, and the one that has one. */
+const SIMPLE = /^(?:(?:string|number|boolean|null|undefined)(?: \| |$))+$/;
+
+let sounds;
+/** Whether packages/prefab/src/sound.ts has the event. */
+function isSound(path) {
+  if (!sounds) {
+    const text = readFileSync(new URL('../../packages/prefab/src/sound.ts', import.meta.url), 'utf8');
+    sounds = new Set([...text.matchAll(/^ {2}'([^']+)': \{/gm)].map(([, name]) => name));
+  }
+  return sounds.has(path);
+}
+
+/**
+ * An argument as code for a parameter of type `type`, undefined for any type: a literal or a name whose type fits, or
+ * undefined when only a hole can say it.
+ */
+export function knownArgument(node, type, { bindingOf, read }) {
+  const types = type?.split(' | ');
+  const takes = name => !types || types.includes('unknown') || types.includes(name);
+  const number = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : node;
+  if (node.type === 'StringLiteral') {
+    const value = stringValue(node);
+    return value !== undefined && (takes('string') || (takes('SoundEventPath') && isSound(value)))
+      ? JSON.stringify(value)
+      : undefined;
+  }
+  if (number.type === 'NumericLiteral') {
+    return takes('number') ? `${number === node ? '' : '-'}${number.value}` : undefined;
+  }
+  if (node.type === 'BooleanLiteral') {
+    return takes('boolean') ? String(node.value) : undefined;
+  }
+  if (node.type === 'NilLiteral') {
+    return takes('undefined') ? 'undefined' : undefined;
+  }
+  const binding = bindingOf(node);
+  const declared =
+    binding?.type ?? (['string', 'number', 'boolean'].includes(binding?.kind) ? binding.kind : undefined);
+  const fits =
+    binding &&
+    (takes(undefined) ||
+      (type === 'PrefabInstance' && isInstance(binding)) ||
+      declared?.split(' | ').every(name => takes(name) || name === 'undefined'));
+  // `read` marks an optional value that nothing proved to be there with `!`.
+  return fits && (takes('undefined') || !read(binding).endsWith('!')) ? binding.name : undefined;
+}
+
+/** `(name: string, loop?: boolean): void` as `[{ type, optional }]`, or undefined for a signature with nested ones. */
+function parametersOf(signature) {
+  const [, list] = /^\(([^()<>{}[\]]*)\)(?:: |$)/.exec(signature ?? '') ?? [];
+  return list === undefined
+    ? undefined
+    : list
+        .split(', ')
+        .filter(Boolean)
+        .reduce((found, text) => {
+          const [, name, optional, declared] = /^([\w.]+)(\??): (.+)$/.exec(text);
+          // `y = x` defaults to the parameter before it, and has its type.
+          const type = optional && declared === 'unknown' ? found.at(-1)?.type.replace(/ \| undefined$/, '') : declared;
+          const parameter = { type: optional ? `${type} | undefined` : type, optional: !!optional };
+          return [...found, name.startsWith('...') ? undefined : parameter];
+        }, []);
+}
+
+/** `{ path, method, parameters, entity }` of the TS call for a Lua one, or undefined when no such method is mapped. */
+function mapped(node) {
+  const name = node.base.identifier.name;
+  const receiver = node.base.base;
+  const part = receiver.type === 'MemberExpression' && receiver.indexer === '.' ? receiver.identifier.name : undefined;
+  if (part === 'sg' && name === 'GoToState' && node.arguments.length === 1) {
+    return { entity: receiver.base, part, path: '.sg!', method: 'goToState', parameters: [{ type: 'string' }] };
+  }
+  if (PARTS.has(part)) {
+    const { draft, tsOwner } = stateAPI(part, name) ?? {};
+    const method = /^(\w+)\(\$args\)$/.exec(draft?.template)?.[1];
+    if (!method || draft.private || !UNITS.has(draft.unit)) {
+      return undefined;
+    }
+    const { arity, minArgs = arity ?? 0, maxArgs = arity ?? Infinity } = draft;
+    const count = node.arguments.length;
+    const parameters = count >= minArgs && count <= maxArgs ? parametersOf(ownerMember(tsOwner)?.signature) : undefined;
+    return parameters && { entity: receiver.base, part, path: PARTS.get(part), method, parameters };
+  }
+  if (!OWN_METHODS.has(name)) {
+    return undefined;
+  }
+  const entity = part === 'entity' ? receiver.base : receiver;
+  const method = ENTITY_METHODS.get(name)?.name ?? name;
+  const parameters =
+    name === 'AddSoundEmitter'
+      ? part === 'entity' && []
+      : parametersOf(ownerMember(`PrefabInstance.${method}`)?.signature);
+  return parameters ? { entity, path: '', method, parameters } : undefined;
+}
+
+/**
+ * `{ code, open }` of a call statement on a known entity. `bindingOf`, `read` and `hole` are those of
+ * scaffoldFunctionBody. Undefined for a call that keeps the hole of the whole statement.
+ */
+export function entityCall(node, context) {
+  const { bindingOf, read, hole } = context;
+  if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
+    return undefined;
+  }
+  const call = mapped(node);
+  const entity = call && bindingOf(call.entity);
+  const { arguments: args } = node;
+  // Another entity's AnimState is written through a slot of its sprite (packages/prefab/docs/display-declarations.md).
+  if (!isInstance(entity) || (call.part === 'AnimState' && entity.guest)) {
+    return undefined;
+  }
+  // The class of a ported prefab may type its sg by the names of its states.
+  if (call.part === 'sg' && entity.members?.some(({ from }) => from)) {
+    return undefined;
+  }
+  const { parameters } = call;
+  if (args.length > parameters.length || parameters.includes(undefined)) {
+    return undefined;
+  }
+  const line = node.loc.start.line;
+  const required = parameters.filter(({ optional }) => !optional).length;
+  if (args.length < required || parameters.some(({ type }) => !SIMPLE.test(type) && type !== 'SoundEventPath')) {
+    return undefined;
+  }
+  let open = false;
+  const written = args.map((arg, index) => {
+    const { type } = parameters[index];
+    const known = knownArgument(arg, type, context);
+    if (known !== undefined) {
+      return known;
+    }
+    const wanted = type.replace(/ \| undefined$/, '');
+    const value = wanted === 'number' ? hole.number(arg) : undefined;
+    const isWritten = value && (value.named || value.literal);
+    open ||= !isWritten || !!value.open;
+    return isWritten ? value.code : hole(arg.loc.start.line, wanted);
+  });
+  // Whether the engine loops a clip pushed without `loop` is not known (lua-api-map.md): the port says it.
+  if (call.method === 'PushAnimation' && args.length === 1) {
+    written.push(hole(line, 'boolean'));
+    open = true;
+  }
+  return { code: `${read(entity)}${call.path}.${call.method}(${written.join(', ')});`, open };
+}

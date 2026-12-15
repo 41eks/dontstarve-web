@@ -146,7 +146,7 @@ end`;
   assert.match(notes, /inst.PushEvent\("done"\)/);
   assert.doesNotMatch(notes, /bad|fx|mystery|Math|result|temp \+|SetRadius|change|IsEnabled/);
   assert.match(text, /Lua 12: inst:AddTag\(mystery\(\)\)/);
-  assert.match(text, /TODO<void>\(12\);/);
+  assert.match(text, /\ninst\.addTag\(TODO<string>\(12\)\);/);
   assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'duration').unit, 'seconds');
 });
 
@@ -161,9 +161,9 @@ end`;
     .map(site => site.owner);
   assert.deepEqual(owners, ['AnimState.scale', 'Transform.scale']);
   assert.equal(stateAPI('AnimState', 'SetScale').tsOwner, 'InstanceAnimState.SetScale');
-  const notes = drafts(emitPrefabScaffold(source, file, options));
-  assert.match(notes, /inst.AnimState.SetScale\(-1, 1\)/);
-  assert.match(notes, /inst.setScale\(/);
+  const output = emitPrefabScaffold(source, file, options);
+  assert.match(output, /\ninst.AnimState.SetScale\(-1, 1\);/);
+  assert.match(output, /\ninst.setScale\(2, 2, 2\);/);
 });
 
 test('a required module function calls its TS export, and a guarded record field reads through ?. and ??', () => {
@@ -279,9 +279,9 @@ end`;
   const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
   const notes = drafts(output);
   assert.match(output, /\nlet inst = CreateEntity\(\);\n/);
-  assert.match(notes, /inst.AnimState.SetBank\("frog"\);/);
-  assert.match(notes, /inst.addTag\("animal"\);/);
-  assert.match(notes, /inst.SetPrefabName\("frog"\);/);
+  assert.match(output, /\ninst.AnimState.SetBank\("frog"\);/);
+  assert.match(output, /\ninst.addTag\("animal"\);/);
+  assert.match(output, /\ninst.SetPrefabName\("frog"\);/);
   // The display-name argument is not ported, so that entity and its uses keep their holes.
   assert.doesNotMatch(notes, /named|debug name|"fx"/);
 });
@@ -349,9 +349,10 @@ test('sound calls are presentation, named playback is a boolean read and creatio
     sites.filter(s => s.api).map(s => s.kind),
     ['lifecycle', ...Array(5).fill('presentation'), 'unknown'],
   );
-  const notes = drafts(emitPrefabScaffold(source, file, options));
-  assert.match(notes, /inst.AddSoundEmitter\(\)/);
-  assert.match(notes, /deployer.SoundEmitter!.PlaySound\("dontstarve\/common\/plant"\)/);
+  const output = emitPrefabScaffold(source, file, options);
+  const notes = drafts(output);
+  assert.match(output, /\ninst.AddSoundEmitter\(\);/);
+  assert.match(output, /\ndeployer.SoundEmitter!.PlaySound\("dontstarve\/common\/plant"\);/);
   assert.match(notes, /const playing: boolean = sound.PlayingSound\("loop"\)/);
   assert.match(notes, /sound.SetParameter\("loop", "speed", 1\)/);
   assert.match(notes, /sound.KillSound\("loop"\)/);
@@ -495,8 +496,8 @@ test('engine handles separate declarations from adapters and move the transform 
   const file = 'prefabs/example.lua';
   const output = emitPrefabScaffold(source, file, options);
   const notes = drafts(output);
-  assert.match(notes, /inst.minimap.SetIcon\("plant.png"\)/);
-  assert.match(notes, /inst.AnimState.SetSymbolLightOverride\("glow", 1\)/);
+  assert.match(output, /\ninst.minimap.SetIcon\("plant.png"\)/);
+  assert.match(output, /\ninst.AnimState.SetSymbolLightOverride\("glow", 1\)/);
   assert.match(notes, /inst.physics.SetCollisionMask\(COLLISION.WORLD, COLLISION.CHARACTERS\)/);
   assert.match(notes, /inst.physics.SetCapsule\(1, 2\)/);
   assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);

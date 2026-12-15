@@ -1,4 +1,5 @@
 import { createdEntity } from './create-entity.mjs';
+import { entityCall } from './entity-calls.mjs';
 import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
@@ -464,6 +465,12 @@ export function scaffoldFunctionBody(
 ) {
   const { body, loc, parameters } = node;
   const componentTypes = new Map();
+  for (const { name } of parameters.slice(1)) {
+    const binding = scope.get(name);
+    if (binding) {
+      binding.guest = true;
+    }
+  }
   const drafts = stateHints?.strict
     ? createStateDrafter(stateHints, node, enclosing?.omitted)
     : { renderDraftCondition, draftLoop, renderDraftStatement };
@@ -621,7 +628,7 @@ export function scaffoldFunctionBody(
       return write();
     });
 
-  const entityContext = { bindingOf: conditionBinding, hole };
+  const entityContext = { bindingOf: conditionBinding, read, hole };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,
@@ -706,9 +713,10 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     if (statement.type === 'CallStatement') {
-      const parented = parentAssignment(statement.expression, { bindingOf: conditionBinding, read, hole });
-      if (parented) {
-        return parented;
+      const entityCode =
+        parentAssignment(statement.expression, entityContext) ?? entityCall(statement.expression, entityContext);
+      if (entityCode) {
+        return entityCode;
       }
       const call = self === 'this' ? ownCall(statement.expression, methods, bindingOf, read, hole) : undefined;
       return call && { ...call, code: `${call.code};` };

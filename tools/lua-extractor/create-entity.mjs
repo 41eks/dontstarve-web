@@ -4,7 +4,7 @@
  */
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
-import { isInstance } from './scaffold-types.mjs';
+import { knownArgument } from './entity-calls.mjs';
 import { variableOf } from './type-solver.mjs';
 
 const isCreateEntity = node =>
@@ -82,37 +82,10 @@ export function createEntityFunctions(chunk, functions) {
   };
 
   /** An argument as code for a parameter of type `type`: a literal, a name or a function of the file, else a hole. */
-  const argument = (node, type, { bindingOf, hole }) => {
-    const types = type?.split(' | ');
-    const takes = name => !types || types.includes('unknown') || types.includes(name);
-    const negative = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : undefined;
-    if (node.type === 'StringLiteral' && stringValue(node) !== undefined && takes('string')) {
-      return JSON.stringify(stringValue(node));
-    }
-    if (node.type === 'NumericLiteral' && takes('number')) {
-      return String(node.value);
-    }
-    if (negative?.type === 'NumericLiteral' && takes('number')) {
-      return `-${negative.value}`;
-    }
-    if (node.type === 'BooleanLiteral' && takes('boolean')) {
-      return String(node.value);
-    }
-    if (node.type === 'NilLiteral' && takes('undefined')) {
-      return 'undefined';
-    }
-    const binding = bindingOf(node);
-    const isSame =
-      binding &&
-      (takes(undefined) ||
-        (type === 'PrefabInstance' && isInstance(binding)) ||
-        binding.type?.split(' | ').every(name => takes(name)));
-    if (isSame && !(binding.optional && !takes('undefined'))) {
-      return binding.name;
-    }
-    const named = byVariable.get(variableOf(node));
-    return named && takes(undefined) ? named.exportName : hole(node.loc.start.line, type ?? 'unknown');
-  };
+  const argument = (node, type, context) =>
+    knownArgument(node, type, context) ??
+    (type === undefined ? byVariable.get(variableOf(node))?.exportName : undefined) ??
+    context.hole(node.loc.start.line, type ?? 'unknown');
 
   return {
     /**

@@ -489,6 +489,16 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   `TODO<PrefabWorldContext>(n)` for the world the port passes in, and no position from the new entity. A callback
   registered inside the fn runs later and reads both from the entity.
 
+A call of a known entity or its engine parts is code under the TS name that [state-api.mjs](state-api.mjs) maps it to
+([entity-calls.mjs](entity-calls.mjs)): `inst.addTag("x");`, `inst.AnimState.SetBank("x");`, `inst.minimap.SetIcon("x.png");`,
+`inst.SoundEmitter!.KillSound("x");`. An argument that is not a literal or a known name of the parameter's type is a hole
+of that type. These keep a hole for the port to decide:
+
+- `PushAnimation("idle", TODO<boolean>(n))` when the Lua omits `loop`, whose default in the engine is not known;
+- `PlaySound(TODO<SoundEventPath>(n))` for an event that `sound.ts` does not have yet;
+- the whole statement for a call with lengths or a callback, for `AnimState` of another parameter than the first, such as
+  an equip callback's `owner`, whose art is written through a slot, and for `sg:GoToState` of a prefab with a TS class.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.
