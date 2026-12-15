@@ -18,7 +18,8 @@ function typeText(type) {
     .getText()
     .replace(/import\([^)]*\)\./g, '')
     .replace(/\s+/g, ' ')
-    .replace(/([<[(]) | ([>\])])/g, '$1$2');
+    .replace(/([<[(]) | ([>\])])/g, '$1$2')
+    .replace(/,(?=[>\])])/g, '');
   return /^(?:Readonly)?Signal<(.*)>$/.exec(text)?.[1] ?? text;
 }
 /** A function type the same file names, such as `LuaFn<[inst: Inst], void>` behind `OnPickupFn`, spelled out. */
@@ -59,6 +60,10 @@ function classProperties(node) {
   }
   return properties;
 }
+
+/** The fields a class declares with `?`. */
+const optionalProperties = node =>
+  new Set(node.members.filter(m => ts.isPropertyDeclaration(m) && m.questionToken).map(m => m.name.getText()));
 
 /** Each public, non-static method: the arguments it requires and accepts (Infinity after a rest parameter). */
 function classMethods(node) {
@@ -114,6 +119,7 @@ function componentIndex() {
             path,
             methods: classMethods(statement),
             properties: classProperties(statement),
+            optional: optionalProperties(statement),
           };
           index.set(key, [...(index.get(key) ?? []), entry]);
         }

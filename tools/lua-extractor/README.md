@@ -112,6 +112,23 @@ A call site also describes its arguments and its callee. `args` holds one type p
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
 
+A `lua-retained` site describes its field. `type` follows the name, `assigned` is the type of a written value, printed when
+it differs, and `setter` is the function the component's `Class(ctor, nil, { owner = onowner })` table registers:
+
+```ts
+// Lua 61: self.owner = nil
+// State: lua-retained write InventoryItem.owner: Owner | null = nil (runs setter onowner, Lua 9)
+```
+
+- The type is the one the ported TS class declares. Without it, the type joins every value that the Lua file owning the
+  field assigns to it, and `nil` means it is also cleared. `EntityScript` or `function` can come from how the field is
+  used. `unknown`, alone or in a union, marks a value that could not be typed.
+- Lua runs the setter on every assignment of the property, also the constructor's first one and one from another file. A
+  setter that only updates `replica` needs no port in single-player. Setters that a component adds or removes at run time
+  (`addsetter`, `removesetter`, `makereadonly`) are not followed.
+- Fields of an entity's own table (`EntityScript.foo`) are joined over the current file only. `inst.sg.statemem` has no
+  hints.
+
 The constants a statement reads, in a call or anywhere else, share one line after its other hints:
 
 ```ts

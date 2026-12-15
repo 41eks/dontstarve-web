@@ -238,3 +238,54 @@ end`,
   assert.match(scaffold, /Check\(unknown, unknown\)/);
   assert.match(scaffold, /Local\(unknown\)/);
 });
+
+test('field reads and writes show the type, the assigned value and the property setter', t => {
+  const luaRoot = mkdtempSync(join(tmpdir(), 'lua-fields-'));
+  t.after(() => rmSync(luaRoot, { recursive: true }));
+  mkdirSync(join(luaRoot, 'components'));
+  writeFileSync(
+    join(luaRoot, 'components/otherpart.lua'),
+    `local function onlevel(self, level) end
+local OtherPart = Class(function(self, inst)
+  self.inst = inst
+  self.level = 0
+end, nil, { level = onlevel })
+`,
+  );
+  const source = `local function onholder(self, holder) end
+local FieldDemo = Class(function(self, inst)
+  self.inst = inst
+  self.holder = nil
+  self.count = 0
+  self.mode = "idle"
+  self.onhit = nil
+  self.part = inst.components.otherpart
+end, nil, {
+  holder = onholder,
+  count = function(self, count) end,
+})
+function FieldDemo:Hold(thing)
+  self.holder = thing
+  self.holder:PushEvent("held")
+  self.count = self.count + 1
+  self.mode = "held"
+  self.onhit(thing)
+  self.inst.components.otherpart.level = 3
+  self.part.level = thing.size
+end`;
+  const { sites } = analyzeState(source, 'components/fielddemo.lua', undefined, luaRoot);
+  const written = line => sites.find(s => s.line === line && s.kind === 'lua-retained' && s.access === 'write');
+  // The assignments open the type; calling the field or sending events through it settles the rest.
+  assert.equal(written(4).type, 'EntityScript | nil');
+  assert.equal(written(5).type, 'number');
+  assert.equal(written(6).type, '"idle" | "held"');
+  assert.equal(written(7).type, 'function | nil');
+  assert.deepEqual(written(14).setter, { name: 'onholder', line: 1 });
+
+  const scaffold = emitComponentScaffold(source, 'components/fielddemo.lua', { stateHints: true, luaRoot });
+  assert.match(scaffold, /write FieldDemo\.holder: EntityScript \| nil = nil \(runs setter onholder, Lua 1\)\n/);
+  assert.match(scaffold, /write FieldDemo\.count: number \(runs setter, Lua 11\)/);
+  // Another component's field, also through a field that holds that component, comes from its own file.
+  const level = /write otherpart\.level: number(?: = unknown)? \(runs setter onlevel, components\/otherpart\.lua:1\)/g;
+  assert.equal(scaffold.match(level)?.length, 2);
+});

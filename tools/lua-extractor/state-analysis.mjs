@@ -125,6 +125,42 @@ function constantText(value) {
     : '≈ ' + rounded;
 }
 
+/** The type of a field whose values have these types: each once, long tables and string lists by their kind. */
+function fieldType(types) {
+  let all = [...new Set(types.flatMap(type => (type.startsWith('{') ? 'table' : type).split(' | ')))];
+  const literals = all.filter(type => type.startsWith('"'));
+  if (literals.length && (literals.length > 4 || all.includes('string'))) {
+    all = [...new Set(all.map(type => (type.startsWith('"') ? 'string' : type)))];
+  }
+  if (all.filter(type => type.startsWith('function(')).length > 1) {
+    all = [...new Set(all.map(type => (type.startsWith('function(') ? 'function' : type)))];
+  }
+  // A nil that only clears the field reads last.
+  return [...all.filter(type => type !== 'nil'), ...all.filter(type => type === 'nil')].join(' | ');
+}
+/** Entity fields the engine or a world prefab sets, whose type no assignment in the scripts shows. */
+const ENTITY_FIELDS = new Map([
+  ['GUID', 'number'],
+  ['ismastersim', 'boolean'],
+  ['ismastershard', 'boolean'],
+]);
+const isNumber = type => type.split(' | ').every(part => part === 'nil' || /^number(?: \(|$)/.test(part));
+
+/** The fields another component's file gives a type or a setter, by component id; each file is analysed once. */
+const componentFields = new WeakMap();
+function foreignFields(lua, owner) {
+  const id = owner.toLowerCase();
+  if (!componentFields.has(lua)) {
+    componentFields.set(lua, new Map());
+  }
+  const known = componentFields.get(lua);
+  if (!known.has(id)) {
+    const source = /^\w+$/.test(id) ? lua.read(`components/${id}.lua`) : '';
+    known.set(id, source ? analyzeState(source, `components/${id}.lua`, undefined, lua.root, false).field : () => ({}));
+  }
+  return known.get(id);
+}
+
 const entityNames = new Set([
   'inst',
   'deployer',
@@ -139,13 +175,14 @@ const entityNames = new Set([
 ]);
 
 /** Static use sites, in source order. Keep the node index separate from the serializable report. */
-export function analyzeState(source, file, chunk = parseLua(source), luaRoot = undefined) {
+export function analyzeState(source, file, chunk = parseLua(source), luaRoot = undefined, readOthers = true) {
   const lua = luaSignatures(luaRoot);
   const names = luaFunctionNames(source, chunk);
   let className = file.startsWith('components/')
     ? basename(file, '.lua').replace(/(^|_)(\w)/g, (_, prefix, letter) => letter.toUpperCase())
     : undefined;
   const constructors = new Map();
+  const setters = new Map();
   for (const statement of chunk.body) {
     const call = statement.init?.[0] ?? statement.arguments?.[0];
     if (call?.type === 'CallExpression' && call.base.name === 'Class') {
@@ -157,12 +194,31 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
           className = declared;
         }
         constructors.set(ctor, declared ?? className);
+        const props = call.arguments[call.arguments.indexOf(ctor) + 2];
+        for (const { type, key, value } of props?.type === 'TableConstructorExpression' ? props.fields : []) {
+          if (type === 'TableKeyString') {
+            const fn = chunk.body.findLast(
+              ({ type: kind, identifier }) =>
+                kind === 'FunctionDeclaration' && identifier?.name === value.name && value.type === 'Identifier',
+            );
+            setters.set(`${declared ?? className}.${key.name}`, {
+              ...(value.type === 'Identifier' ? { name: value.name } : {}),
+              line: (fn ?? value).loc.start.line,
+            });
+          }
+        }
       }
     }
   }
 
   // Resolve component-held handles across callbacks only when the non-nil assignments agree.
   const handles = new Map();
+  // What each field can hold: the types assigned to it, and those its uses require.
+  const assigned = new Map();
+  const used = new Map();
+  const observe = (evidence, owner, type) => evidence.set(owner, (evidence.get(owner) ?? new Set()).add(type));
+  let fieldTypes = new Map();
+  let typing = false;
   let collecting = true;
   const sites = [];
   const index = new WeakMap();
@@ -264,7 +320,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     return { ...unknown, luaType: found.type };
   }
 
-  function field(node, scope, access, value) {
+  function field(node, scope, access, value, valueNode) {
     const known = access === 'read' && constant(node, scope);
     if (known) {
       return known;
@@ -289,6 +345,9 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     }
     // A named DST handle also identifies the receiver on loop variables such as v.AnimState.
     if (base.receiver === 'EntityScript' || base === unknown || base.kind === 'snapshot') {
+      if (typing && base.kind === 'snapshot' && ENTITY_MEMBERS.has(name)) {
+        observe(used, base.owner, 'EntityScript');
+      }
       if (isEngineField(name) || name === 'Network' || name === 'sg') {
         return { receiver: name };
       }
@@ -301,28 +360,66 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     }
     const owner = (base.owner ?? 'EntityScript') + '.' + name;
     const mapping = stateField(owner);
-    record(node, scope, { kind: 'lua-retained', owner, access, ...typeOf(mapping), ...(value ? inputs([value]) : {}) });
+    const ts = (
+      base.receiver === 'component'
+        ? componentClass(base.owner)?.properties.get(name)
+        : ownerMember('PrefabInstance.' + name)?.type
+    )
+      // An alias is spelled out only where the field is called.
+      ?.split(' = ')[0];
+    const optional = base.receiver === 'component' && componentClass(base.owner)?.optional.has(name);
+    const own = base.receiver !== 'component' || !className || base.owner.toLowerCase() === className.toLowerCase();
+    const foreign = !own && readOthers && lua && !collecting ? foreignFields(lua, base.owner)(name) : undefined;
+    const isInst = name === 'inst' && base.receiver === 'component';
+    const engineType = base.receiver === 'EntityScript' ? ENTITY_FIELDS.get(name) : undefined;
+    const luaType = engineType ?? foreign?.type ?? fieldTypes.get(owner);
+    const type = isInst ? 'EntityScript' : ts ? ts + (optional ? ' | undefined' : '') : luaType;
+    const setter = access === 'write' ? (foreign?.setter ?? setters.get(owner)) : undefined;
+    const right = access === 'write' ? typeName(valueNode, value) : undefined;
+    if (typing && right && !value?.inputs?.includes(owner) && value?.owner !== owner) {
+      observe(assigned, owner, right);
+    }
+    record(node, scope, {
+      kind: 'lua-retained',
+      owner,
+      access,
+      ...typeOf(mapping),
+      type: type ?? 'unknown',
+      ...(right ? { assigned: right } : {}),
+      ...(setter
+        ? { setter: { ...setter, ...(foreign ? { file: `components/${base.owner.toLowerCase()}.lua` } : {}) } }
+        : {}),
+      ...(value ? inputs([value]) : {}),
+    });
     if (name === 'inst' && base.receiver === 'component') {
       return entity;
     }
     if (collecting && access === 'write' && value !== nil) {
-      const receiver = value?.receiver;
-      handles.set(owner, !handles.has(owner) || handles.get(owner) === receiver ? receiver : undefined);
+      const next =
+        value?.receiver && (value.receiver === 'component' ? component(value.owner) : { receiver: value.receiver });
+      const known = handles.get(owner);
+      const agrees = !handles.has(owner) || (known?.receiver === next?.receiver && known?.owner === next?.owner);
+      handles.set(owner, agrees ? next : undefined);
     }
-    const receiver = handles.get(owner);
+    const handle = handles.get(owner);
     // Restrict shared EntityScript field inference to confirmed network constructors.
     if (
       !collecting &&
-      receiver &&
-      (base.receiver === 'component' || receiver === 'netvar' || receiver === 'net_event')
+      handle &&
+      (base.receiver === 'component' || handle.receiver === 'netvar' || handle.receiver === 'net_event')
     ) {
-      return { receiver };
+      return handle;
     }
     const tsType =
       base.receiver === 'component'
         ? componentClass(base.owner)?.properties.get(name)
         : ownerMember('PrefabInstance.' + name)?.type;
-    return { ...snapshot(owner), ...typeOf(mapping), ...(tsType ? { tsType } : {}) };
+    return {
+      ...snapshot(owner),
+      ...typeOf(mapping),
+      ...(tsType ? { tsType } : {}),
+      ...(luaType && luaType !== 'unknown' ? { luaType } : {}),
+    };
   }
 
   function functionValue(node) {
@@ -362,7 +459,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
         // Vectors overload arithmetic, so both operands have to be numbers.
         if (
           value.valueType === undefined &&
-          [node.left, node.right].every(side => typeName(side, facts.get(side)).startsWith('number'))
+          [node.left, node.right].every(side => isNumber(typeName(side, facts.get(side))))
         ) {
           return 'number';
         }
@@ -456,6 +553,9 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     const base = expression(method ? node.base.base : node.base, scope);
     const args = Array.isArray(node.arguments) ? node.arguments : [node.arguments ?? node.argument];
     const values = args.map(arg => expression(arg, scope));
+    if (typing && base.kind === 'snapshot' && (!method || ENTITY_CALLS.has(method))) {
+      observe(used, base.owner, method ? 'EntityScript' : 'function');
+    }
     if (!method) {
       if (base.receiver === 'module-function') {
         const { module, name, fn } = base;
@@ -541,7 +641,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
 
   function expression(node, scope) {
     const value = evaluate(node, scope);
-    if (!collecting && node) {
+    if ((typing || !collecting) && node) {
       facts.set(node, value);
     }
     return value;
@@ -649,7 +749,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
         value = { ...(i >= values.length ? values.at(-1) : value), valueType: 'number', arity: undefined };
       }
       if (variable.type !== 'Identifier') {
-        field(variable, scope, 'write', value);
+        field(variable, scope, 'write', value, i < values.length ? node.init[i] : undefined);
         return;
       }
       const local = node.type === 'LocalStatement';
@@ -729,6 +829,20 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
   }
   const scan = () => block(chunk.body, { bindings: new Map(), within: 'main chunk' });
   scan();
+  typing = true;
+  scan();
+  fieldTypes = new Map(
+    [...new Set([...assigned.keys(), ...used.keys()])].map(owner => {
+      const values = [...(assigned.get(owner) ?? [])];
+      const uses = [...(used.get(owner) ?? [])];
+      // A use settles what the assignments leave open; a field that is only ever nil here is set elsewhere.
+      const open = !values.length || values.includes('unknown') || values.every(type => type === 'nil');
+      const settled = values.filter(type => type !== 'unknown');
+      const covered = settled.some(type => uses.some(use => type.startsWith(use)));
+      return [owner, fieldType([...settled, ...(open && !covered ? (uses.length ? uses : ['unknown']) : [])])];
+    }),
+  );
+  typing = false;
   collecting = false;
   scan();
   sites.sort((a, b) => a.line - b.line || a.column - b.column);
@@ -746,6 +860,12 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
         constants.add(`${owner} ${constantText(site.value)}${note}`);
         return;
       }
+      const fieldTypeText = site.type ? ': ' + site.type : '';
+      const written = site.assigned && site.assigned !== site.type ? ' = ' + site.assigned : '';
+      const { setter } = site;
+      const setterText = setter
+        ? ` (runs setter${setter.name ? ' ' + setter.name : ''}, ${setter.file ?? 'Lua'}${setter.file ? ':' : ' '}${setter.line})`
+        : '';
       const local = access === 'bind' || access === 'assign';
       const called = site.args ? '(' + site.args.join(', ') + ')' : '';
       const target = local ? site.expression : (owner ?? api);
@@ -770,7 +890,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
           : '';
       const capture = site.captured ? ' (captured)' : '';
       lines.add(
-        `// State: ${kind} ${access} ${name}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
+        `// State: ${kind} ${access} ${name}${fieldTypeText}${written}${setterText}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
           /\s+/g,
           ' ',
         ),
@@ -781,6 +901,11 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
   return {
     file,
     sites,
+    /** A field of this file's component: the type its Lua values give it, and its property setter. */
+    field: name => ({
+      type: fieldTypes.get(`${className}.${name}`),
+      setter: setters.get(`${className}.${name}`),
+    }),
     hints,
     site: node => index.get(node),
     fact: node => facts.get(node),
