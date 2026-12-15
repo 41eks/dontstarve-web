@@ -92,6 +92,7 @@ function prefabClasses() {
         entity,
         components: declaredComponents(node),
         base: inheritedComponents(node),
+        item: node.heritageClauses?.some(clause => clause.types[0].expression.text === 'ItemEntity') ?? false,
       };
       classes.set(key, [...(classes.get(key) ?? []), found]);
     }
@@ -117,7 +118,7 @@ function instanceOf(file, id) {
   const own = named.filter(entry => entry.module === module);
   const [match, ...others] = own.length ? own : named;
   return match.entity && !others.length
-    ? { name: match.name, from: './' + match.module, components: match.components, base: match.base }
+    ? { name: match.name, from: './' + match.module, components: match.components, base: match.base, item: match.item }
     : undefined;
 }
 
@@ -126,6 +127,13 @@ function globalCall(node, name) {
     node?.type === 'CallExpression' && node.base.type === 'Identifier' && !node.base.isLocal && node.base.name === name
   );
 }
+
+/**
+ * Whether a prefab without a class is an item inst, which an ItemEntity subclass ports (packages/prefab/AGENTS.md): its
+ * construction always adds inventoryitem, and it is no heavy object, whose inventoryitem is only carried.
+ */
+const isItemPrefab = components =>
+  components.get('inventoryitem') === 'always' && !components.has('heavyobstaclephysics');
 
 const withOptional = components =>
   new Map([...components].map(([name, certainty]) => [name, { optional: certainty === 'maybe' }]));
@@ -206,7 +214,11 @@ export function prefabCallbacks(chunk, file, listenerSources, luaRoot) {
       // Without components an interface is PrefabInstance by another name.
       types.set(
         id,
-        type?.from ? type : components?.size ? type && { ...type, components: withOptional(components) } : undefined,
+        type?.from
+          ? type
+          : components?.size
+            ? type && { ...type, item: isItemPrefab(components), components: withOptional(components) }
+            : undefined,
       );
     }
     return types.get(id);

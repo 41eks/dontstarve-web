@@ -16,6 +16,7 @@ import {
   queryCall,
   componentAccess,
   declaresComponent,
+  entityRead,
   typeImports,
   valueCode,
   valueKind,
@@ -460,6 +461,9 @@ export function scaffoldFunctionBody(
   };
   // Only expose scalar and item fields of events and saves in conditions, after narrowing an optional payload.
   const conditionBinding = node => {
+    if (node.type === 'CallExpression') {
+      return entityRead(node, conditionBinding, read);
+    }
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
     }
@@ -514,7 +518,7 @@ export function scaffoldFunctionBody(
     // Lua's "" and 0 are true, so a string or number is tested for nil.
     return ['entity', 'event', 'persist', 'boolean'].includes(binding?.kind)
       ? binding.name
-      : binding?.kind || binding?.component
+      : binding?.kind || binding?.component || binding?.type
         ? `${binding.name} !== undefined`
         : hole.query(node);
   };
@@ -578,9 +582,21 @@ export function scaffoldFunctionBody(
       prove(condition, false);
     }
   };
+  /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
+  const knownRead = value => {
+    if (value.type !== 'CallExpression' && value.type !== 'MemberExpression') {
+      return undefined;
+    }
+    const known = conditionBinding(value);
+    if (known) {
+      return known;
+    }
+    const query = hole.query(value);
+    return query && { name: query, kind: 'boolean', type: 'boolean' };
+  };
   /**
-   * A statement whose form is known, with holes for its unknown operands only: a number or vector assigned to a name or to a
-   * new local, a known value returned and a call of the class's own method. Undefined for any other, and for one with DST
+   * A statement whose form is known, with holes for its unknown operands only: a known read (knownRead) in a new local or
+   * returned, a number or vector assigned to a name or to a new local, a known value returned and a call of the class's own method. Undefined for any other, and for one with DST
    * lengths, which the port converts.
    */
   const knownStatement = (statement, rest) => {
@@ -596,6 +612,10 @@ export function scaffoldFunctionBody(
       const binding = bindingOf(value);
       if (binding && (binding.kind || binding.typeName || returnType === 'unknown')) {
         return { code: `return ${binding.name};` };
+      }
+      const known = returnType === 'unknown' ? knownRead(value) : undefined;
+      if (known) {
+        return { code: `return ${known.name};` };
       }
       const kind = valueKind(value, bindingOf);
       if ((kind !== 'number' && kind !== 'vector') || returnsLength(node, value)) {
@@ -628,14 +648,18 @@ export function scaffoldFunctionBody(
       if (opaque || taken.has(name) || jsName(name) !== name) {
         return undefined;
       }
-      const binding = inferBinding(target, name, rest, { entityType });
-      const { kind } = binding;
       const add = (known, written) => {
         taken.add(name);
         lets.set(statement, name);
         names.set(name, known);
         return { ...written, code: `let ${name} = ${written.code};` };
       };
+      const known = knownRead(value);
+      if (known) {
+        return add({ ...known, name }, { code: known.name });
+      }
+      const binding = inferBinding(target, name, rest, { entityType });
+      const { kind } = binding;
       if (kind === 'number' || kind === 'vector') {
         const written = valueCode(value, bindingOf, read, hole, kind);
         // Arithmetic is never nil, whatever the code after it tests.

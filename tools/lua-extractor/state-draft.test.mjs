@@ -320,7 +320,11 @@ test('single selectors, profile functions and State callbacks use state drafts o
     ),
   ]) {
     assert.match(text, /State: engine-retained read Entity.tags/);
-    assert.match(drafts(text), /const flag: boolean = (inst|sg.context).hasTag\("hot"\);/);
+    // A known entity's query is code; without its type it stays a draft beside the hole.
+    assert.match(
+      text,
+      /^\s*(?:\/\/ JS draft: const flag: boolean|let flag) = (inst|sg.context).hasTag\(["']hot["']\);/m,
+    );
     assert.doesNotMatch(drafts(text), /Unknown/);
   }
 });

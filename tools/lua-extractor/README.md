@@ -424,6 +424,18 @@ known of it:
   entity's type.
 - `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
 
+A local that reads something known is code, and its type reaches the conditions after it:
+`local skin_build = inst:GetSkinBuild()` is `let skin_build = inst.GetSkinBuild?.();`, so `skin_build ~= nil` is
+`skin_build !== undefined`. In a prefab scaffold a `return` of such a read is code as well. The reads are:
+
+- the EntityScript methods without arguments that [state-api.mjs](state-api.mjs) registers as a `read` with a draft and
+  a value type (`GetSkinBuild`, `GetSkinName`, `IsAsleep`, `IsInLimbo`, `GetCurrentPlatform`). One with a unit keeps its
+  hole, and one whose `tsOwner` is `ItemEntity` needs an entity that is an item;
+- the boolean queries, the components and the fields that conditions read as code.
+
+The interface of a prefab without a TS class extends `ItemEntity`, with the component types that class declares, when its
+construction always adds `inventoryitem` and no `heavyobstaclephysics`; any other extends `PrefabInstance`.
+
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
 constrain it or replace it with the real type when porting. [type-solver.mjs](type-solver.mjs) narrows it by every use
 in the file. Values that must be of the same kind, such as the two sides and the result of `a - b` or a `self` field and

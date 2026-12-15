@@ -252,7 +252,7 @@ function interfaceMembers([path, name]) {
   return node.members;
 }
 
-/** The component names `inst.components` of a PrefabInstance or ItemEntity declares. */
+/** The components `inst.components` of a PrefabInstance or ItemEntity declares: name → `{ type, optional }`. */
 export function entityComponents(className) {
   if (!declared.has(className)) {
     const members = [...interfaceMembers(ENTITY_COMPONENTS[className])];
@@ -260,7 +260,11 @@ export function entityComponents(className) {
       const actions = interfaceMembers(ACTION_COMPONENTS).find(member => member.name?.getText() === 'components');
       members.push(...actions.type.members);
     }
-    declared.set(className, new Set(members.map(member => member.name.getText())));
+    const entries = members.map(member => {
+      const type = member.type && (ts.isImportTypeNode(member.type) ? member.type.qualifier : member.type.typeName);
+      return [member.name.getText(), { type: type?.getText(), optional: !!member.questionToken }];
+    });
+    declared.set(className, new Map(entries));
   }
   return declared.get(className);
 }

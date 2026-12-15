@@ -1,5 +1,5 @@
 /** The types a prefab scaffold declares for the entities its functions take: an interface per unported prefab. */
-import { componentModule, componentType } from './ts-components.mjs';
+import { componentModule, componentType, entityComponents } from './ts-components.mjs';
 
 /** A union of more prefabs gets a name of its own. */
 const MAX_INLINE = 3;
@@ -31,8 +31,11 @@ export function typeComponents(callbacks, taken = new Set()) {
     member.types ??= new Map(
       [...member.components].flatMap(([name, { type, optional }]) => {
         const found = componentType(name);
-        const usable = found && (member.from ? type === found.className : !taken.has(found.className));
-        return usable ? [[name, { ...found, optional }]] : [];
+        // An item has the types ItemComponents declares, such as its own FiniteUsesComponent.
+        const item = member.id && member.item ? entityComponents('ItemEntity').get(name) : undefined;
+        const usable =
+          found && (member.from || item ? (item ?? { type }).type === found.className : !taken.has(found.className));
+        return usable ? [[name, { ...found, optional: optional && item?.optional !== false }]] : [];
       }),
     );
   }
@@ -55,8 +58,16 @@ export function prefabTypes(callbacks) {
   return { text: [...interfaces, ...aliases].join('\n\n'), imports: [...imports] };
 }
 
-function prefabInterface({ name, id, components, types }, imports) {
-  const lines = [...components.keys()].map(component => {
+function prefabInterface({ name, id, components, types, item }, imports) {
+  const base = item ? 'ItemEntity' : 'PrefabInstance';
+  if (item) {
+    imports.set(base, '@dontstarve-web/inventory');
+  }
+  const lines = [...components].flatMap(([component, { optional: maybe }]) => {
+    const inherited = item ? entityComponents(base).get(component) : undefined;
+    if (inherited) {
+      return maybe || !inherited.optional ? [] : `${component}: NonNullable<ItemEntity['components']['${component}']>;`;
+    }
     const known = types.get(component);
     if (!known) {
       const found = componentType(component);
@@ -68,8 +79,8 @@ function prefabInterface({ name, id, components, types }, imports) {
     return `${component}${optional ? '?' : ''}: ${className}${args};`;
   });
   return `/** \`Prefab("${id}")\`, which has no TS class yet. Replace it with the class when porting the prefab. */
-interface ${name} extends PrefabInstance {
-readonly components: PrefabInstance['components'] & {
+interface ${name} extends ${base} {
+readonly components: ${base}['components'] & {
 ${lines.join('\n')}
 };
 }`;

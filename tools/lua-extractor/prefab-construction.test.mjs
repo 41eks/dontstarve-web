@@ -180,3 +180,41 @@ return Combat`,
   assert.match(component, /TODO<Combat \| undefined>\(3\) !== undefined/);
   assert.doesNotMatch(component, /import type \{ Combat \}/);
 });
+
+test('a local or returned read the API map knows is code, and its type reaches the conditions after it', () => {
+  const code = (body, components) =>
+    emit(`local function Cb(inst)
+      ${body}
+    end
+    local function fn()
+      local inst = CreateEntity()
+      ${components.map(name => `inst:AddComponent("${name}")`).join(' ')}
+      inst:ListenForEvent("itemget", Cb)
+      return inst
+    end
+    return Prefab("newthing", fn)`).replace(/^\s*\/\/.*\n/gm, '');
+  const skin = 'local build = inst:GetSkinBuild() if build ~= nil then Use(build) end';
+  const item = code(skin, ['inventoryitem', 'fueled', 'notported']);
+  assert.match(item, /let build = inst\.GetSkinBuild\?\.\(\);\n\s*if \(\n?\s*build !== undefined/);
+  // An item prefab is an ItemEntity with the component types that declares.
+  assert.match(item, /import type \{ ItemEntity \} from '@dontstarve-web\/inventory';/);
+  assert.match(item, /interface NewthingInstance extends ItemEntity/);
+  assert.match(item, /fueled: NonNullable<ItemEntity\['components'\]\['fueled'\]>;/);
+  // Only ItemEntity has GetSkinBuild: not a structure, and not a heavy object that is carried.
+  for (const components of [['fueled'], ['inventoryitem', 'heavyobstaclephysics']]) {
+    const other = code(skin, components);
+    assert.match(other, /interface NewthingInstance extends PrefabInstance/);
+    assert.doesNotMatch(other, /GetSkinBuild/);
+  }
+  assert.match(
+    code('local fueled = inst.components.fueled if fueled then Use(fueled) end', ['fueled']),
+    /let fueled = inst\.components\.fueled;\n\s*if \(\n?\s*fueled !== undefined/,
+  );
+  assert.match(
+    code('local asleep = inst:IsAsleep() if asleep then Use(asleep) end', ['fueled']),
+    /let asleep = inst\.IsAsleep\(\);\n\s*if \(\n?\s*asleep\n/,
+  );
+  assert.match(code('return inst:GetSkinName()', ['fueled']), /return inst\.skinId;/);
+  // A read with a unit stays a hole for the port to check.
+  assert.match(code('local d = inst:GetDistanceSqToInst(inst)', ['fueled']), /TODO<\w+>\(2\)/);
+});
