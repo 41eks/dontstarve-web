@@ -62,41 +62,9 @@ function classProperties(node) {
 }
 
 /**
- * Whether a getter only reads: a call, a construction or an assignment in its body may do more (`get physics()`), and so
- * may another getter of the class it goes through.
- */
-function onlyReads(getter, seen = new Set()) {
-  seen.add(getter);
-  let pure = getter.body !== undefined;
-  const visit = node => {
-    const unary = ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node);
-    if (
-      ts.isCallExpression(node) ||
-      ts.isNewExpression(node) ||
-      ts.isDeleteExpression(node) ||
-      (unary && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator)) ||
-      (ts.isBinaryExpression(node) &&
-        node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-        node.operatorToken.kind <= ts.SyntaxKind.LastAssignment)
-    ) {
-      pure = false;
-    }
-    if (ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) {
-      const through = getter.parent.members.find(
-        member => ts.isGetAccessorDeclaration(member) && member.name.getText() === node.name.text,
-      );
-      pure &&= !through || seen.has(through) || onlyReads(through, seen);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(getter);
-  return pure;
-}
-
-/**
  * How TS reads each field: `signal` fields hold their value in `.value`, and a `private` one is out of reach outside the
- * class. Left out are a field whose declaration names neither a type nor a recognizable initializer, and a getter whose
- * body does more than read, since a draft must not add an effect the Lua read does not have.
+ * class. A field whose declaration names neither a type nor a recognizable initializer is left out. Getters count as
+ * reads: those that create something on first use (`physics`, `AnimState`) leave the entity's state as it was.
  */
 function classFields(node) {
   const fields = new Map();
@@ -111,7 +79,7 @@ function classFields(node) {
     }
   };
   for (const member of node.members) {
-    if (ts.isPropertyDeclaration(member) || (ts.isGetAccessorDeclaration(member) && onlyReads(member))) {
+    if (ts.isPropertyDeclaration(member) || ts.isGetAccessorDeclaration(member)) {
       add(member, member.type, member.initializer);
     } else if (ts.isConstructorDeclaration(member)) {
       member.parameters.filter(p => p.modifiers?.length).forEach(p => add(p, p.type, p.initializer));

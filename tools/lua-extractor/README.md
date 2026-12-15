@@ -179,8 +179,7 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    authorize a draft. A read of any other `lua-retained` field drafts by its name, since a Lua field read runs no code
    (`class.lua` calls property setters from `__newindex` only): `self.condition` is `this.condition.value` when the
    ported class declares a signal, `this.condition` otherwise, and a field no port declares yet keeps its Lua name.
-   Fields of another component or of the entity need a public TS declaration. A TS getter whose body calls, constructs or
-   assigns something, such as `PrefabInstance.physics`, can have an effect and gets no draft. Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
+   Fields of another component or of the entity need a public TS declaration. Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
    `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
    Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not
@@ -225,7 +224,8 @@ a matching setter also keep their hints and TODOs.
 
 Physics shapes use DST units. Positions and motor speeds use world units. `Physics:Teleport` moves the entity
 before notifying its collider. Only collision constants from [PhysicsState](../../packages/componets/src/physicsState.ts)
-are mapped. A physics presence check stays in Lua because reading the TS getter creates a collider.
+are mapped. A physics presence check stays in Lua because the TS getter never returns nil;
+the entity has a collider once `physics.json` is declared.
 
 Drafts are review comments. Check imports, optional fields, callback signatures and the lifetime of borrowed
 vectors before filling a hole. When adding a mapping, verify the owning TS API and cover both the intended use

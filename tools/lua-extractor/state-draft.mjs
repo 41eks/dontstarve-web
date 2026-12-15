@@ -32,7 +32,7 @@ function retainedRead(node, base, site, fact) {
   const own = node.base.type === 'Identifier' && node.base.name === 'self';
   const ported = componentClass(owner);
   const declared = ported?.fields.get(field);
-  // A declaration left out of `fields` may be a signal, or a getter with an effect.
+  // A declaration left out of `fields` may be a signal.
   if ((!declared && (!own || ported?.unreadable.has(field))) || (declared?.private && !own)) {
     return undefined;
   }

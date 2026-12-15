@@ -499,13 +499,13 @@ test('engine handles separate declarations from adapters and move the transform 
   assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'frames').unit, 'frames');
 });
 
-test('drafts reads of retained fields by their TS declaration, and no write or getter with an effect', () => {
+test('drafts reads of retained fields by their TS declaration, and no write', () => {
   const source = `local Armor = Class(function(self, inst) self.inst = inst end)
 function Armor:Check(other)
   if self.condition <= 0 then return self.maxcondition end
   if self.weakness ~= nil then return self.condition < self.maxcondition end
   if other.components.combat.unportedfield == 1 then return true end
-  if self.inst.physics == other then return false end
+  if self.inst.inlimbo then return false end
   self.condition = 0
 end
 return Armor`;
@@ -518,7 +518,8 @@ return Armor`;
     text,
     /\/\/ JS draft: return \(this\.condition\.value < this\.maxcondition\);\nreturn TODO<number>\(4\) < TODO<number>\(4\);/,
   );
-  // Another component's undeclared field, PrefabInstance's lazily created physics and a write keep their holes alone.
+  assert.match(text, /\/\/ JS draft: this\.inst\.inlimbo\nTODO<boolean>\(6\)/);
+  // Another component's undeclared field and a write keep their holes alone.
   assert.match(text, /TODO<unknown>\(5\) === 1/);
-  assert.doesNotMatch(drafts(text), /unportedfield|physics|condition = /);
+  assert.doesNotMatch(drafts(text), /unportedfield|condition = /);
 });
