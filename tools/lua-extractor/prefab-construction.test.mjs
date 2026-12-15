@@ -182,6 +182,64 @@ return Combat`,
   assert.doesNotMatch(component, /import type \{ Combat \}/);
 });
 
+test('a module string used by a function is a constant, and sg is tested for nil as code', () => {
+  const source = `local TOKEN = "pig_token"
+  local UNUSED = "unused"
+  local CHANGED = "a"
+  local COUNT = 5
+  local function Cb(inst, data)
+    CHANGED = "b"
+    if data.item.prefab == TOKEN then return end
+    if data.item:HasTag(TOKEN) then return end
+    if data.item.prefab == CHANGED then return end
+    if inst.sg ~= nil and inst.sg:HasStateTag(TOKEN) then return end
+    if not inst.sg then return end
+    local TOKEN = data.other
+    if data.item.prefab == TOKEN then return end
+  end
+  local function fn()
+    local inst = CreateEntity()
+    inst:ListenForEvent("itemget", Cb)
+    return inst
+  end
+  return Prefab("moonpig", fn)`;
+  const output = emit(source);
+  assert.match(output, /\nconst TOKEN: string = "pig_token";\n/);
+  assert.doesNotMatch(output, /const (UNUSED|CHANGED|COUNT)/);
+  // The constant is ported, and the others are still listed.
+  assert.doesNotMatch(/to port by hand:[\s\S]*?\n\n/.exec(output)[0], /TOKEN/);
+  assert.match(/to port by hand:[\s\S]*?\n\n/.exec(output)[0], /UNUSED[\s\S]*CHANGED[\s\S]*COUNT/);
+  assert.match(output, /\ndata\.item\.prefab === TOKEN\n/);
+  assert.match(output, /\ndata\.item\.hasTag\(TOKEN\)\n/);
+  assert.match(output, /data\.item\.prefab === TODO<unknown>\(9\)/);
+  assert.match(output, /inst\.sg !== undefined &&[\s\S]*?inst\.sg!\.hasStateTag\(TOKEN\)/);
+  assert.match(output, /!\(\s*(?:\/\/.*\s*)*inst\.sg !== undefined\s*\)/);
+  // A local of the same name is another value.
+  assert.match(output, /data\.item\.prefab === TODO<unknown>\(13\)/);
+  const component = emitComponentScaffold(
+    `local TAG = "wet"
+    local C = Class(function(self, inst) self.inst = inst end)
+    function C:CanUse(target) if target:HasTag(TAG) then return true end end
+    return C`,
+    'components/example.lua',
+  );
+  assert.match(component, /const TAG: string = "wet";[\s\S]*target\.hasTag\(TAG\)/);
+});
+
+test('a component file names its own class without arguments and no class that its own replica hides', () => {
+  const source = `local Container = Class(function(self, inst) self.inst = inst end)
+  function Container:Has(item)
+    if item.components.container ~= nil then return true end
+    if item.components.werebeast ~= nil then return true end
+  end
+  return Container`;
+  const own = emitComponentScaffold(source, 'components/container.lua');
+  assert.match(own, /TODO<Container \| undefined>\(3\)/);
+  assert.match(own, /TODO<WereBeast<PrefabInstance> \| undefined>\(4\)/);
+  assert.match(own, /import type \{ PrefabInstance \} from '\.\.\/\.\.\/prefab\/src\/prefabInstance';/);
+  assert.match(emitComponentScaffold(source, 'components/container_replica.lua'), /TODO<unknown>\(3\) !== undefined/);
+});
+
 test('a local or returned read the API map knows is code, and its type reaches the conditions after it', () => {
   const code = (body, components) =>
     emit(`local function Cb(inst)

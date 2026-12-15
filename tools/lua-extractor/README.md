@@ -424,6 +424,12 @@ known of it:
   entity's type.
 - `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
 
+`inst.sg ~= nil` is `inst.sg !== undefined` for a `PrefabInstance` or a type that extends it.
+
+A module-level string such as `local PIG_TOKEN_PREFAB = "pig_token"`, never assigned again, is declared as
+`const PIG_TOKEN_PREFAB: string = "pig_token";` when a function of a whole-file scaffold uses it in code. Numbers are
+not: they may be DST lengths.
+
 A local that reads something known is code, and its type reaches the conditions after it:
 `local skin_build = inst:GetSkinBuild()` is `let skin_build = inst.GetSkinBuild?.();`, so `skin_build ~= nil` is
 `skin_build !== undefined`. In a prefab scaffold a `return` of such a read is code as well. The reads are:

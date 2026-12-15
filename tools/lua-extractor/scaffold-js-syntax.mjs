@@ -427,9 +427,10 @@ export function createJsDrafter(api) {
     const kind = hole.kind(expression.left);
     const alike = (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);
     const cast =
-      (left.named && right.named && !alike) ||
-      (left.named && !right.open && hole.kind(expression.left) && apart(expression.left, expression.right)) ||
-      (right.named && !left.open && hole.kind(expression.right) && apart(expression.right, expression.left));
+      !alike &&
+      ((left.named && right.named) ||
+        (left.named && !right.open && hole.kind(expression.left) && apart(expression.left, expression.right)) ||
+        (right.named && !left.open && hole.kind(expression.right) && apart(expression.right, expression.left)));
     const first = cast ? `(${left.code} as unknown)` : left.code;
     const note = left.open || right.open ? whole || `${left.note}${right.note}` : '';
     return { note, code: `${first} ${operator} ${right.code}` };

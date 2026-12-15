@@ -1,6 +1,7 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
+import { constantDeclarations, moduleConstants } from './module-constants.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -136,6 +137,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     }
     return callback;
   };
+  const constants = moduleConstants(chunk, new Set([...names.map(({ exportName }) => exportName), todo]));
   const texts = functions.map(({ fn, lua, method, nested, guard, statement }, index) => {
     const { exportName, parameterNames } = names[index];
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
@@ -156,6 +158,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       luaRoot,
       file,
       taken,
+      constants,
     });
     result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     hasTodo ||= result.hasTodo;
@@ -171,7 +174,8 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
   });
 
-  const notes = chunk.body.filter(statement => !defined.has(statement));
+  const declared = constantDeclarations(source, constants, texts);
+  const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
   const types = instanceTypes(written);
   const imports = typeImports([types.text, ...texts].join('\n'), '../../componets/src/entityEvents', [
     ...new Map([...types.imports, ...componentTypes]),
@@ -184,6 +188,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     notes.length
       ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`
       : '',
+    declared.text,
     ...texts,
   ];
   return `${sections.filter(Boolean).join('\n\n')}\n`;

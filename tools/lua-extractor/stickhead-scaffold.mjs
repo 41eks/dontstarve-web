@@ -423,7 +423,8 @@ export function todoHelper(todo, file) {
  * which need no hole (see `hole`). `methods` maps the methods of the class the body is in to their parameters' bindings.
  * `entityType` is that of parameterList; `luaRoot` is the Lua scripts folder, which names the class of a component.
  * `file` is the Lua file and `taken` the names its scaffold declares: holes for a component name its class, unless taken,
- * and `componentTypes` maps the classes they name to the modules to import them from.
+ * and `componentTypes` maps the classes they name to the modules to import them from. `constants` are the strings the
+ * module declares (module-constants.mjs).
  * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `enclosing` is set for a function
  * written inside the body of another: the `omitted` locals of that one's drafts.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
@@ -444,6 +445,7 @@ export function scaffoldFunctionBody(
     scope = new Map(),
     methods = new Map(),
     entityType,
+    constants = new Map(),
     luaRoot,
     file,
     taken: declaredNames = new Set(),
@@ -482,7 +484,7 @@ export function scaffoldFunctionBody(
   const lets = new Map();
   // Every TS name declared so far in this block and around it: a `let` of the same name would hide it from the start of
   // the block, or declare it twice.
-  let taken = new Set([todo, ...[...scope.values()].map(({ name }) => name)]);
+  let taken = new Set([todo, ...[...scope.values(), ...constants.values()].map(({ name }) => name)]);
   // The bindings TS has narrowed to a value here.
   let proven = new Set();
   const inBlock = (bindings, write) => {
@@ -506,7 +508,10 @@ export function scaffoldFunctionBody(
   if (sourceId !== undefined && sender) {
     self = { self, identifier: reference => captured(reference)?.name };
   }
-  const visible = node => (node.type === 'Identifier' ? (captured(node) ?? names.get(node.name)) : undefined);
+  const visible = node =>
+    node.type === 'Identifier'
+      ? (captured(node) ?? names.get(node.name) ?? constants.get(variableOf(node)))
+      : undefined;
   const bindingOf = node => {
     const binding = visible(node);
     return binding?.absent ? undefined : binding;
@@ -550,6 +555,9 @@ export function scaffoldFunctionBody(
     if (node.identifier.name === 'prefab' && isInstance(base)) {
       return { name: `${read(base)}.prefab`, kind: 'string' };
     }
+    if (node.identifier.name === 'sg' && isInstance(base)) {
+      return { name: `${read(base)}.sg`, type: 'PrefabInstance["sg"]', optional: true };
+    }
     const field = base?.fields?.get(node.identifier.name);
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
@@ -583,7 +591,9 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     componentTypes.set(found.className, componentModule(found.path, file));
-    const args = found.typeArguments.length ? `<${found.typeArguments.join(', ')}>` : '';
+    // The class the scaffold of the component itself declares has no type parameters.
+    const isOwn = file === `components/${access.component}.lua`;
+    const args = found.typeArguments.length && !isOwn ? `<${found.typeArguments.join(', ')}>` : '';
     return `${found.className}${args} | undefined`;
   };
   hole.query = node => queryCall(node, conditionBinding, read);
@@ -798,6 +808,7 @@ export function scaffoldFunctionBody(
       entityType,
       luaRoot,
       file,
+      constants,
       taken: declaredNames,
       callbackOf,
       enclosing: { omitted: drafts.omitted },

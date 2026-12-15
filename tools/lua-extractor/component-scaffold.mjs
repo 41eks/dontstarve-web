@@ -4,6 +4,7 @@ import { parseLua } from './lua-eval.mjs';
 
 import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
+import { constantDeclarations, moduleConstants } from './module-constants.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -221,7 +222,11 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const selfIn = (parameters, outer) =>
     parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
   const header = new Set();
-  const taken = new Set(functionNames.map(({ exportName }) => exportName));
+  // The class of another file, such as a replica's, hides the component class of the same name.
+  const component = basename(file, '.lua').toLowerCase();
+  const others = [...classes.keys()].filter(name => name.toLowerCase() !== component);
+  const taken = new Set([...functionNames.map(({ exportName }) => exportName), ...others]);
+  const constants = moduleConstants(chunk, new Set([...taken, ...classes.keys(), todo]));
   const componentTypes = new Map();
   const body = (fn, { moved, prepared, returnType = 'unknown', self = null, scope, methods } = {}) => {
     const result = scaffoldFunctionBody(source, fn, {
@@ -237,6 +242,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       luaRoot,
       file,
       taken,
+      constants,
     });
     result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     if (stateDrafts) {
@@ -362,20 +368,22 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     return `${todo}<unknown>(${statement.loc.start.line})`;
   }
 
-  const notes = moduleNotes.length
-    ? `// Module-level Lua to port by hand:\n${moduleNotes.map(statement => luaComment(source, statement)).join('\n')}\n`
+  const declared = constantDeclarations(source, constants, [...functions, ...classTexts]);
+  const byHand = moduleNotes.filter(statement => !declared.ported.has(statement));
+  const notes = byHand.length
+    ? `// Module-level Lua to port by hand:\n${byHand.map(statement => luaComment(source, statement)).join('\n')}\n`
     : '';
   const sections = [
     `// Scaffold from ${file}.`,
     // A component's own class is the one the scaffold declares.
-    typeImports(
-      [...functions, ...classTexts].join('\n'),
-      undefined,
-      [...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
-    ),
+    typeImports([...functions, ...classTexts].join('\n'), undefined, [
+      ['PrefabInstance', '../../prefab/src/prefabInstance'],
+      ...[...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
+    ]),
     ...header,
     ...(hasTodo ? [todoHelper(todo, file)] : []),
     notes,
+    declared.text,
     ...functions,
     ...classTexts,
   ];
