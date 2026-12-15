@@ -10,7 +10,7 @@ import {
   type WorldContentContext,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -131,13 +131,13 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   world!: BrainWorld;
   randomSource: () => number = Math.random;
   /** The engine's AnimState queue: the stategraph's animover/animqueueover come from game time, not from drawing. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   /** SetStateGraph("SGlightninggoat"). */
   stategraph!: LightningGoatStateGraph;
 
   constructor(scheduler: GameTimeScheduler) {
     super(LIGHTNINGGOAT_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
-    this.animstate = new AnimState(scheduler, CLIP_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(scheduler, CLIP_LENGTHS, event => this.PushEvent(event));
   }
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.

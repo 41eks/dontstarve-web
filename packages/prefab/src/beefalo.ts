@@ -11,7 +11,7 @@ import {
   type WorldContentContext,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Beard, type BeardSave } from '../../componets/src/beard';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -143,12 +143,12 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   /** inst.hairGrowthPending, set by OnHairGrowth. */
   hairGrowthPending = false;
   /** The engine's AnimState queue: the stategraph's animover/animqueueover come from game time, not from drawing. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   declare brain: BeefaloBrain | undefined;
 
   constructor(scheduler: GameTimeScheduler) {
     super(BEEFALO_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
-    this.animstate = new AnimState(scheduler, BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(scheduler, BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
   }
 

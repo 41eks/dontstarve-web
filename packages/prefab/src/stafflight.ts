@@ -11,7 +11,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
 import { Cooker } from '../../componets/src/cooker';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { Heater } from '../../componets/src/heater';
@@ -95,7 +95,7 @@ export class StaffLightInstance extends PrefabInstance {
   readonly settings: (typeof STAFF_LIGHTS)[StaffLightId];
   declare SoundEmitter: SoundEmitter;
   /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
 
   constructor(prefab: StaffLightId, world: StaffLightWorld) {
     super(prefab, new SpriteState({ name: 'appear', billboard: true }));
@@ -108,7 +108,7 @@ export class StaffLightInstance extends PrefabInstance {
     // DoPeriodicTask(.1, pulse_light): the light is first enabled by the first pulse, a period after spawning.
     this.DoPeriodicTask(PULSE_PERIOD, pulse_light);
 
-    this.animstate = new AnimState(scheduler, ANIMATION_LENGTHS[settings.anim], event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(scheduler, ANIMATION_LENGTHS[settings.anim], event => this.PushEvent(event));
     this.onRemove(() => this.animstate.dispose());
     PlayAnimation(this, 'appear');
     if (settings.idles.length === 1) {

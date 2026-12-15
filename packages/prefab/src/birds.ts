@@ -12,7 +12,7 @@ import { twoFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import { Occupier, type OccupiableInst } from '../../componets/src/occupiable';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
@@ -142,7 +142,7 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
   DropDeathLoot!: (inst: BirdInstance) => void;
   TryDropLeavings!: (inst: BirdInstance) => void;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   birdWorld?: BirdWorld;
   /** inst.sounds: BIRD_SOUNDS. */
   sounds = CONFIG.sounds;
@@ -282,7 +282,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   locomotor.walkspeed *= WORLD_SCALE;
   locomotor.runspeed *= WORLD_SCALE;
-  inst.animstate = new AnimState(scheduler, BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(scheduler, BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld(itemWorldServices(world));
   }

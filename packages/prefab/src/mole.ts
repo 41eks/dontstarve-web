@@ -20,7 +20,7 @@ import { Inventory } from '../../componets/src/inventory';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EntityTask } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
@@ -83,7 +83,7 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   locomotor!: LocoMotor;
   /** SetStateGraph("SGmole"). */
   stategraph!: MoleStateGraph;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   isunder = true;
   needs_home_time: number | undefined;
   /** mole.lua OnLoad's needs_home_time, kept until its world's clock reads it. */
@@ -348,7 +348,7 @@ export function BindMoleWorld(
   });
   inst.locomotor.walkspeed = 2.75 * WORLD_SCALE;
   inst.locomotor.runspeed = 6 * WORLD_SCALE;
-  inst.animstate = new AnimState(scheduler, lengths, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
     inst.BindScheduler(scheduler);
   }

@@ -13,7 +13,7 @@ import {
   type WorldPhase,
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -102,7 +102,7 @@ export class MonkeyInstance extends PrefabInstance {
   declare brain: MonkeyBrain | NightmareMonkeyBrain | undefined;
   declare SoundEmitter: SoundEmitter;
   world!: BrainWorld;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   soundtype: '' | '_nightmare' = '';
   curious = true;
   _curioustask?: EntityTask;
@@ -428,7 +428,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.AnimState.SetBank(CONFIG.bank);
   inst.AnimState.SetBuild(CONFIG.archives[0]);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimState(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);

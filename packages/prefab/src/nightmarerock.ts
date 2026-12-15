@@ -3,7 +3,7 @@ import { MakeRoseTarget_CreateFuel } from '../../componets/src/componentutil';
 import { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -71,7 +71,7 @@ export class NightmareRockInstance extends PrefabInstance implements NightmareRo
   _pftable?: ReadonlyVector3[];
   declare sg: NightmareRockStateGraph['sg'];
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   /** TheWorld and AllPlayers, as this rock's callbacks reach them. */
   world!: NightmareRockWorld;
   OnActiveStateChanged!: (inst: NightmareRockInstance) => void;
@@ -226,7 +226,7 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   inst.AddSoundEmitter();
   inst.world = world;
   inst.BindScheduler(world.scheduler);
-  inst.animstate = new AnimState(world.scheduler, ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
+  inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
   inst.onRemove(() => inst.animstate.dispose());
   inst.addTag('antlion_sinkhole_blocker');
   inst.addTag(id);

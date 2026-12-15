@@ -3,7 +3,7 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { createEffect, watchSignal, type GameTimeScheduler } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { animationLengths, animationTiming } from './animationTimings';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -32,13 +32,13 @@ export class MonkeyPillarInstance extends PrefabInstance {
   _moveanim_task?: EntityTask;
   readonly world: MonkeyPillarWorld;
   /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
 
   constructor(world: MonkeyPillarWorld, position: ReadonlyVector3) {
     super(MONKEYPILLAR_ID, new SpriteState({ name: 'idle1', none: true, billboard: true }));
     this.world = world;
     this.BindScheduler(world.scheduler);
-    this.animstate = new AnimState(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
     this.setPosition(position.x, 0, position.z);
     this.addTag('blocker'); // MakeObstaclePhysics
     MakeSnowCoveredPristine(this);

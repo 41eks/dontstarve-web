@@ -2,7 +2,7 @@ import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, type GameTimeScheduler } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
@@ -460,7 +460,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   });
   OnEntityWake(inst);
 
-  const playback = new AnimState(world.scheduler, CLIP_LENGTHS, () => {});
+  const playback = new AnimPlayback(world.scheduler, CLIP_LENGTHS, () => {});
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idleAnimation].name, CONFIG.loop);

@@ -1,5 +1,5 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { addComponent, removeComponent } from './components';
@@ -64,7 +64,7 @@ export class MoonstormSparkInstance extends ItemEntity implements SporeStateInst
   /** SGspore: the graph the prefab sets. */
   declare sg?: ReturnType<typeof SporeStateGraph>;
   /** The logical animation playback whose animover events reach the graph. */
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
   declare readonly SoundEmitter: import('./soundEmitter').SoundEmitter;
 }
 
@@ -148,7 +148,7 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   const inst = world.newItem(MOONSTORM_SPARK_ID, (...item) => new MoonstormSparkInstance(...item));
   inst.BindScheduler(world.scheduler);
   inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name });
-  inst.animstate = new AnimState(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
+  inst.animstate = new AnimPlayback(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
     inst.PushEvent(event),
   );
   inst.animstate.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);

@@ -10,7 +10,7 @@ import {
 } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { StagehandBrain } from '../../brains/src/stagehandbrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Burnable } from '../../componets/src/burnable';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -69,7 +69,7 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
   };
   declare sg: ReturnType<typeof StagehandStateGraph>;
   declare SoundEmitter: SoundEmitter;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   sounds!: typeof CONFIG.sounds;
   scrapbook_speechstatus?: string;
   CanStandUp!: CanStandUpCallback;
@@ -175,7 +175,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   if (world.physics) {
     inst.bindPhysics(world.physics);
   }
-  inst.animstate = new AnimState(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
   inst.onRemove(() => inst.animstate.dispose());
   inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);

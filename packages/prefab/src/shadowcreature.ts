@@ -3,7 +3,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { ShadowCreatureBrain, type ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -83,7 +83,7 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
   declare brain: ShadowCreatureBrain | undefined;
   declare readonly SoundEmitter: SoundEmitter;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   sounds!: ShadowCreatureSounds;
   sanityreward?: number;
   /** shadowcreaturespawner's despawn request, and the player it spawned the creature for; it is not ported. */
@@ -312,7 +312,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
     inst.addTag(tag);
   }
 
-  inst.animstate = new AnimState(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(data.initialClip, true);

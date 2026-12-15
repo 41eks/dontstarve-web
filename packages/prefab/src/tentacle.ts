@@ -2,7 +2,7 @@ import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -56,7 +56,7 @@ export class TentacleInstance extends PrefabInstance {
   /** inst.sg: the SGtentacle the prefab sets. */
   declare sg?: ReturnType<typeof TentacleStateGraph>;
   /** inst.animstate: SGtentacle's logical playback, whose events go to the stategraph. */
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
   /** inst.scrapbook_anim: the clip the scrapbook shows. */
   scrapbook_anim?: string;
   /** tentacle.lua OnAttacked's last attacker and its time. */
@@ -158,7 +158,7 @@ function fn(world: TentacleWorld): TentacleInstance {
     inst.addTag(tag);
   }
 
-  inst.animstate = new AnimState(world.scheduler, TENTACLE_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(world.scheduler, TENTACLE_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.animstate.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
   inst._last_attacker = undefined;
   inst._last_attacked_time = undefined;

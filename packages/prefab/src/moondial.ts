@@ -7,7 +7,7 @@ import {
   type WorldMoonState,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MakeHauntableWork } from './standardcomponents';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -48,7 +48,7 @@ export class MoondialInstance extends PrefabInstance implements MoondialStateIns
   declare readonly components: PrefabInstance['components'] & { lootdropper: LootDropper };
   declare SoundEmitter: SoundEmitter;
   declare sg: ReturnType<typeof MoondialStateGraph>;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly symbols = new SymbolState();
   moon?: ReadonlySignal<WorldMoonState>;
   cycle?: ReadonlySignal<WorldPhase>;
@@ -60,7 +60,7 @@ export class MoondialInstance extends PrefabInstance implements MoondialStateIns
     if (!world.scheduler) {
       this.onRemove(() => scheduler.dispose());
     }
-    this.animstate = new AnimState(scheduler, LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(scheduler, LENGTHS, event => this.PushEvent(event));
     this.onRemove(() => this.animstate.dispose());
     fn(this, world, sprites, scheduler);
   }

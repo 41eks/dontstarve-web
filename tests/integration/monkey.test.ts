@@ -2,7 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { testItem } from '../fixtures/testInventory';
 import { performPickupAction } from '../../packages/stategraphs/src/pickup';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
-import { AnimState } from '../../packages/componets/src/animstate';
+import { AnimPlayback } from '../../packages/componets/src/animPlayback';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 
@@ -184,16 +184,16 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
     try {
       world.scheduler.advance(input.startTick * dt);
       const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
-      const { PlayAnimation } = AnimState.prototype;
-      const play = vi.spyOn(AnimState.prototype, 'PlayAnimation').mockImplementation(function (
-        this: AnimState,
+      const { PlayAnimation } = AnimPlayback.prototype;
+      const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
+        this: AnimPlayback,
         ...args
       ) {
         order.push(args[0]);
         PlayAnimation.apply(this, args);
         this.pause();
       });
-      const push = vi.spyOn(AnimState.prototype, 'PushAnimation');
+      const push = vi.spyOn(AnimPlayback.prototype, 'PushAnimation');
       await world.registry.spawn(ID);
       const inst = getMonkey([...world.prefabs.instances(ID)][0]);
       const offset = new Vector3(...input.entities[0].position)

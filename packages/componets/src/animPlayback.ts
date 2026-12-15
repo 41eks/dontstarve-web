@@ -3,9 +3,14 @@ import { createSignal, readonlySignal } from '../../signals/src';
 import { ComponentTimer } from './timer';
 import type { GameTimeScheduler } from './gameTimeScheduler';
 
-/** Engine AnimState queue: logical completion is scheduled independently of rendering. */
-export class AnimState {
-  private readonly state = createSignal({ name: 'idle_under', loop: true, revision: 0 });
+/**
+ * The clip queue of the engine's AnimState on the game clock: which clip plays, and its animover and animqueueover,
+ * whether or not the art is drawn. It declares no art; `inst.AnimState` (InstanceAnimState) does and drives this through
+ * BindPlayback.
+ */
+export class AnimPlayback {
+  /** The current clip; its name is empty until the first PlayAnimation. */
+  private readonly state = createSignal({ name: '', loop: false, revision: 0 });
   readonly animation = readonlySignal(this.state);
   private readonly task: ComponentTimer;
   readonly timer;
@@ -52,8 +57,9 @@ export class AnimState {
     this.playback.on('animover', () => event('animover'));
     this.playback.on('animqueueover', () => event('animqueueover'));
   }
+  /** The current clip's length in seconds; 0 before the first clip. */
   get length(): number {
-    return this.lengths.get(this.state.value.name)!;
+    return this.lengths.get(this.state.value.name) ?? 0;
   }
   /** AnimState:GetCurrentAnimationTime, in seconds on the logical playback clock. */
   GetCurrentAnimationTime(): number {
@@ -62,6 +68,9 @@ export class AnimState {
   /** AnimState:GetCurrentAnimationFrame(): the frame index of the current clip on the logical playback clock. */
   GetCurrentAnimationFrame(): number {
     const name = this.state.value.name;
+    if (!name) {
+      return 0;
+    }
     const frameRate = this.frameRates?.get(name);
     if (frameRate === undefined) {
       throw new Error(`Missing frame rate of ${name}`);

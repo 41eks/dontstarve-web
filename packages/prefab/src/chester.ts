@@ -17,7 +17,7 @@ import {
   type InventoryStack,
   type ItemEntity,
 } from '@dontstarve-web/inventory';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
@@ -205,7 +205,7 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
   declare brain: ChesterBrain | undefined;
   declare SoundEmitter: SoundEmitter;
   readonly sounds = CONFIG.sounds;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly chesterWorld: ChesterWorld;
   readonly sprites: SpriteResources;
   world!: BrainWorld;
@@ -231,7 +231,7 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
       groundMap: world.groundMap,
       groundCreep: world.groundCreep,
     });
-    this.animstate = new AnimState(world.scheduler, LENGTHS, name => this.PushEvent(name));
+    this.animstate = new AnimPlayback(world.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this._isfullmoon = world.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
   }
@@ -427,7 +427,7 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
       'shadow_breath',
       child => child.sprite.setOpacity(0.5),
     );
-    const playback = new AnimState(host.chesterWorld.scheduler, SHADOW_BREATH_LENGTHS, event =>
+    const playback = new AnimPlayback(host.chesterWorld.scheduler, SHADOW_BREATH_LENGTHS, event =>
       instance.PushEvent(event),
     );
     instance.AnimState.BindPlayback(playback);
@@ -745,7 +745,7 @@ function SpawnSwirl(host: ChesterInstance): ChesterSwirl {
   child.addTag('NOCLICK');
   child.addTag('CLASSIFIED');
   child.BindScheduler(host.chesterWorld.scheduler);
-  const playback = new AnimState(host.chesterWorld.scheduler, LENGTHS, event => child.PushEvent(event));
+  const playback = new AnimPlayback(host.chesterWorld.scheduler, LENGTHS, event => child.PushEvent(event));
   child.AnimState.BindPlayback(playback);
   child.OnEntitySleep = () => playback.pause();
   child.OnEntityWake = () => playback.resume();
@@ -779,7 +779,7 @@ function SpawnTransitionLight(host: ChesterInstance): { TurnOff(): void } {
   );
   instance.persists = false;
   instance.BindScheduler(host.chesterWorld.scheduler);
-  const playback = new AnimState(host.chesterWorld.scheduler, LIGHT_LENGTHS, name => instance.PushEvent(name));
+  const playback = new AnimPlayback(host.chesterWorld.scheduler, LIGHT_LENGTHS, name => instance.PushEvent(name));
   instance.AnimState.BindPlayback(playback);
   instance.onRemove(() => {
     playback.dispose();

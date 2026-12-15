@@ -13,7 +13,7 @@ import {
   type ClockState,
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, SpringCombatMod } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -108,7 +108,7 @@ export class PigmanInstance extends PrefabInstance {
   brain_noveggie?: boolean;
   clock!: NonNullable<PigmanWorld['scheduler']>;
   world!: BrainWorld;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   // conventions-allow instance-method: simulation clock for BrainInst.
   getTime() {
     return this.GetTime();
@@ -488,7 +488,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   }
   inst.AnimState.SetBank(CONFIG.bank);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimState(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);

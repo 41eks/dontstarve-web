@@ -155,7 +155,7 @@ const OWNER_FILES = {
   PrefabInstance: 'packages/prefab/src/prefabInstance.ts',
   ItemEntity: 'packages/inventory/src/entity.ts',
   InstanceAnimState: 'packages/prefab/src/instanceAnimState.ts',
-  AnimState: 'packages/componets/src/animstate.ts',
+  AnimState: 'packages/animation/src/animState.ts',
   SpriteState: 'packages/display/src/spriteState.ts',
   SoundEmitter: 'packages/prefab/src/soundEmitter.ts',
   MiniMapState: 'packages/map/src/minimapState.ts',

@@ -5,7 +5,7 @@ import type { GetWatchWorldContent, WorldNightmarePhase } from '@dontstarve-web/
 import type { BrainWorld } from '../../behaviours/src/types';
 import { NightmareCreatureBrain } from '../../brains/src/nightmarecreaturebrain';
 import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -91,7 +91,7 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   declare brain: NightmareCreatureBrain | undefined;
   declare readonly SoundEmitter: SoundEmitter;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   sounds!: ShadowCreatureSounds;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
@@ -226,7 +226,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
   inst.setRotation(0);
 
-  inst.animstate = new AnimState(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(data.initialClip, data.initialLoop);

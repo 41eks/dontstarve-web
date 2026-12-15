@@ -1,6 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { AnimState as AnimPlayback } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Hauntable } from '../../componets/src/hauntable';

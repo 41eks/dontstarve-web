@@ -2,7 +2,7 @@ import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animStat
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import type { ArchiveSpriteCommands, SpriteState } from '@dontstarve-web/display';
 import { bankAnimationTiming } from './animationTimings';
-import type { AnimState as LogicalPlayback } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 
 /** The sprite commands AnimState playback is written with. */
 export type AnimStateSprite = Pick<
@@ -31,7 +31,7 @@ export class InstanceAnimState extends AnimState {
   private bank?: string;
   private buildArchive?: string;
   private currentAnimation?: string;
-  private playback?: LogicalPlayback;
+  private playback?: AnimPlayback;
 
   constructor(sprite: AnimStateSprite) {
     super();
@@ -39,7 +39,7 @@ export class InstanceAnimState extends AnimState {
   }
 
   /** Attach clock-driven clip queries to the same Play/Push calls that declare the presentation. */
-  BindPlayback(playback: LogicalPlayback): void {
+  BindPlayback(playback: AnimPlayback): void {
     this.playback = playback;
   }
 

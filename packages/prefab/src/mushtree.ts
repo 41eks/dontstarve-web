@@ -25,7 +25,7 @@ import { AcidInfusible, type AcidInfusibleInst } from '../../componets/src/acidi
 import { MakeAcidSmokes } from './acidsmoke_endless';
 import { GetTaskRemaining, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { Timer } from '../../componets/src/timer';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { MakeObstaclePhysics, RemovePhysicsColliders } from './standardcomponents';
 import { BurnableBinding, type FireFxHost, type BurnSpec } from './treeFire';
 import { PlaySound } from './sound';
@@ -682,7 +682,7 @@ function onload(inst: MushtreeInstance, data: MushtreeComponents): void {
 
 /** makeburntfx: logical animover plus the source's game-time fallback, without waiting for downloaded art. */
 class MushtreeBurntFxInstance extends PrefabInstance {
-  private readonly animstate: AnimState;
+  private readonly animstate: AnimPlayback;
 
   constructor(
     prefab: MushtreeBurntFxId,
@@ -700,7 +700,7 @@ class MushtreeBurntFxInstance extends PrefabInstance {
     this.sprite.playOnce('chop_burnt');
     const clip = animationTiming(data.animationArchive, 'chop_burnt'),
       duration = clip.frames / clip.frameRate;
-    this.animstate = new AnimState(scheduler, new Map([['chop_burnt', duration]]), event => {
+    this.animstate = new AnimPlayback(scheduler, new Map([['chop_burnt', duration]]), event => {
       if (event === 'animover') {
         this.remove();
       }

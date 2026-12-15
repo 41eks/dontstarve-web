@@ -1,6 +1,6 @@
 import { SpriteState, type AcidGlobsJson, type SpriteResources } from '@dontstarve-web/display';
 import { createRenderEffect, createSignal, readonlySignal, untrack, type Signal } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance } from './prefabInstance';
@@ -14,7 +14,7 @@ let nextId = 0;
 /** acidsmoke_endless and what acidraindrop.lua keeps on it, followed by its owner's swap_acidglob symbol. */
 export interface AcidSmokeEndless {
   readonly instance: PrefabInstance<SpriteState>;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly owner: PrefabInstance;
   readonly key: string;
   /** inst:Show() / inst:Hide(). */
@@ -101,7 +101,7 @@ function spawnAcidSmokeEndless(
   instance.addTag('FX');
   instance.persists = false;
   instance.BindScheduler(scheduler);
-  const animstate = new AnimState(scheduler, LENGTHS, event => instance.PushEvent(event));
+  const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
   const inst: AcidSmokeEndless = {
     instance,
     animstate,

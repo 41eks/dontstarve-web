@@ -11,7 +11,7 @@ import {
 } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { Amorphous, type AmorphousForm } from '../../componets/src/amorphous';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
 import { DamageReflect } from '../../componets/src/damagereflect';
@@ -116,7 +116,7 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
   declare SoundEmitter: SoundEmitter;
   readonly sounds = CONFIG.sounds;
   readonly leave_slime = true;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly moon;
   world!: BrainWorld;
   current_def_build: HutchForm = 'NORMAL';
@@ -143,7 +143,7 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
       groundMap: hutchWorld.groundMap,
       groundCreep: hutchWorld.groundCreep,
     });
-    this.animstate = new AnimState(hutchWorld.scheduler, LENGTHS, name => this.PushEvent(name));
+    this.animstate = new AnimPlayback(hutchWorld.scheduler, LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this.moon = hutchWorld.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
   }

@@ -1,6 +1,6 @@
 import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import type { ReadonlySignal, WorldMoonState } from '@dontstarve-web/signals';
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { MOONDIAL_CONFIG } from '../../prefab/src/generated/moondial.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -10,7 +10,7 @@ type StateName = 'idle' | 'next' | 'hit' | 'placed';
 
 export interface MoondialStateInst {
   readonly moon?: ReadonlySignal<WorldMoonState>;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly sprite: ArchiveSpriteCommands;
   readonly SoundEmitter: SoundEmitter;
 }

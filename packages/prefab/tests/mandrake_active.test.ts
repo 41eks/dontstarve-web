@@ -9,7 +9,7 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Burnable } from '../../componets/src/burnable';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -514,12 +514,15 @@ it.each(REPLAYS)('matches the original Lua mandrake_active replay %s', async nam
     const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
     const componentCalls = recordComparedCalls();
     // The replay world finishes a clip only at an animationDone step, so each clip waits for one here too.
-    const { PlayAnimation, PushAnimation } = AnimState.prototype;
-    const play = vi.spyOn(AnimState.prototype, 'PlayAnimation').mockImplementation(function (this: AnimState, ...args) {
+    const { PlayAnimation, PushAnimation } = AnimPlayback.prototype;
+    const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
+      this: AnimPlayback,
+      ...args
+    ) {
       PlayAnimation.apply(this, args);
       this.pause();
     });
-    vi.spyOn(AnimState.prototype, 'PushAnimation').mockImplementation(function (this: AnimState, ...args) {
+    vi.spyOn(AnimPlayback.prototype, 'PushAnimation').mockImplementation(function (this: AnimPlayback, ...args) {
       PushAnimation.apply(this, args);
       this.pause();
     });

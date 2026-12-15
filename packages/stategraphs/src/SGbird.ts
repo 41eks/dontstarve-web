@@ -1,4 +1,4 @@
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -57,7 +57,7 @@ export interface BirdStateInst {
   readonly sounds: typeof CONFIG.sounds;
   readonly SoundEmitter: SoundEmitter;
   readonly physics: PhysicsState;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly AnimState: InstanceAnimState;
   readonly rotation: number;
   /** Transform:GetWorldPosition()'s y in source units. */

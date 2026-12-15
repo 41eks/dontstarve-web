@@ -13,7 +13,7 @@ import {
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { MandrakeBrain } from '../../brains/src/mandrakebrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -90,7 +90,7 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   declare brain: MandrakeBrain | undefined;
   declare SoundEmitter: SoundEmitter;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
   /** TheWorld.state.isday. */
@@ -340,7 +340,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   // Lua 146: Transform:SetFourFaced.
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimState(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   // Lua 151.

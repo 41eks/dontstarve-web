@@ -4,7 +4,7 @@ import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { WormholeStateGraph, type WormholeStateInst } from '../../stategraphs/src/SGwormhole';
 import { addComponent } from './components';
@@ -51,7 +51,7 @@ export class WormholeInstance extends PrefabInstance implements WormholeStateIns
   declare SoundEmitter: SoundEmitter;
   declare readonly components: PrefabInstance['components'] & { readonly teleporter: Teleporter };
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   /** inst.closetask: OnDoneTeleporting's pending close. */
   closetask?: EntityTask;
   constructor() {
@@ -144,7 +144,7 @@ function fn(world: WormholeWorld): WormholeInstance {
   const inst = new WormholeInstance();
   inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
-  inst.animstate = new AnimState(world.scheduler, ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.onRemove(() => inst.animstate.dispose());
   // no collision, this is just for buffered actions
   inst.physics.ClearCollisionMask();

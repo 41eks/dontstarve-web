@@ -3,7 +3,7 @@ import { addComponent, removeComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { createEffect, watchSignal, type GameTimeScheduler, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Hauntable, HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import {
@@ -59,7 +59,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
   /** inst.sounds = MOONROCK_SOUNDS (moonrock_master_postinit). */
   readonly sounds = MOONROCK_SOUNDS;
   /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
 
   constructor(world: PortalWorld, position: ReadonlyVector3) {
     super(PORTAL_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
@@ -83,7 +83,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     this.fx = world.spawnPrefab(PORTAL_FX_ID, position);
     this.fx.entityParent = this;
 
-    this.animstate = new AnimState(world.scheduler, PORTAL_ANIMATION_LENGTHS, event => {
+    this.animstate = new AnimPlayback(world.scheduler, PORTAL_ANIMATION_LENGTHS, event => {
       if (!this.isRemoved) {
         this.sg.pushEvent(event);
       }

@@ -1,4 +1,4 @@
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -61,7 +61,7 @@ export interface RabbitStateInst {
   readonly sounds: typeof CONFIG.sounds | typeof CONFIG.winterSounds;
   readonly SoundEmitter: SoundEmitter;
   readonly physics: PhysicsState;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly AnimState: InstanceAnimState;
   /** Transform:GetWorldPosition / SetPosition in world units. */
   getPosition(): { readonly x: number; readonly y: number; readonly z: number };

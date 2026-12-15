@@ -3,7 +3,7 @@ import { DestroyObjectsOnPlatform } from './walkablePlatformMap';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { BoatPhysics } from '../../componets/src/boatphysics';
 import { BoatRing, BoatRingData } from '../../componets/src/boatring';
 import { BoatDrifter, BoatTrail, HealthSyncer, Reticule } from '../../componets/src/boatSignatures';
@@ -82,7 +82,7 @@ export class WalkingPlankInstance extends PrefabInstance implements WalkingPlank
   };
   declare sg: ReturnType<typeof WalkingPlankStateGraph>;
   /** The engine's AnimState as it plays on the game clock. */
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
 
   // conventions-allow instance-method: the AnimState call SGwalkingplank makes.
   playAnimation(clip: WalkingPlankClip, loop = false): void {
@@ -112,7 +112,7 @@ export class BoatInstance extends PrefabInstance implements BoatStateInst {
   declare sg: ReturnType<typeof BoatStateGraph>;
   declare SoundEmitter: SoundEmitter;
   /** The engine's AnimState as it plays on the game clock: SGboat's animover reads it. */
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
   walksound?: string;
   item_collision_prefab?: string;
   /** create_master_pst: no fire is ported, so it stays 0 and sinkloot's fragments never ignite. */
@@ -217,7 +217,7 @@ function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteReso
   return createArchiveEntity(plank.prefab, source, { name: first, instance }, plank.prefab, inst => {
     inst.BindScheduler(world.scheduler);
     inst.AddSoundEmitter();
-    inst.animstate = new AnimState(world.scheduler, PLANK_LENGTHS, event => inst.PushEvent(event));
+    inst.animstate = new AnimPlayback(world.scheduler, PLANK_LENGTHS, event => inst.PushEvent(event));
     inst.onRemove(() => inst.animstate.dispose());
     for (const tag of plank.tags) {
       inst.addTag(tag);
@@ -269,7 +269,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: Walkable
   inst.BindScheduler(world.scheduler);
   // create_common_pre: SetBank / SetBuild are the definition's assets, MiniMapEntity:SetIcon its minimapIcon.
   inst.AddSoundEmitter();
-  inst.animstate = new AnimState(world.scheduler, BOAT_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(world.scheduler, BOAT_LENGTHS, event => inst.PushEvent(event));
   inst.onRemove(() => inst.animstate.dispose());
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);

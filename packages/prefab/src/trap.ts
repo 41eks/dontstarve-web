@@ -1,6 +1,6 @@
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import type { Timer } from '../../componets/src/timer';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { createTrapStateGraph, type TrapStateGraph } from '../../stategraphs/src/SGtrap';
 import { addComponent } from './components';
 import { Trap } from './components/trap';
@@ -55,7 +55,7 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   // Lua 48–54. Fixed bank and build are in the prefab definition.
   inst.AddMiniMapEntity().SetIcon(CONFIG.minimapIcon);
   inst.sprite.resetPresentation({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true });
-  const playback = new AnimState(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
+  const playback = new AnimPlayback(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
     inst.PushEvent(event),
   );
   inst.AnimState.BindPlayback(playback);

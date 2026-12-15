@@ -3,7 +3,7 @@ import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
 import { createRenderEffect, untrack } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { BernieBigBrain, BernieBrain, type BerniePlayer } from '../../brains/src/berniebrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
@@ -153,7 +153,7 @@ export class BernieInstance extends PrefabInstance implements BernieStateInst {
     inspectable: Inspectable;
   };
   declare sg: ReturnType<typeof createBernieStateGraph>;
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
   declare GoInactive: () => ItemEntity | undefined;
 
   bernieleader?: BerniePlayer;
@@ -218,7 +218,7 @@ function bindAnimation(inst: BernieInstance): void {
       return [name, frames / frameRate];
     }),
   );
-  const animstate = new AnimState(inst.bernieWorld.scheduler, lengths, event => inst.sg?.pushEvent(event));
+  const animstate = new AnimPlayback(inst.bernieWorld.scheduler, lengths, event => inst.sg?.pushEvent(event));
   inst.animstate = animstate;
   let presented = animstate.animation.value;
   const stop = createRenderEffect(() => {

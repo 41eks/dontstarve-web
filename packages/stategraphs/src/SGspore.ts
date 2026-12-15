@@ -1,4 +1,4 @@
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
@@ -23,7 +23,7 @@ type SporeClip = keyof typeof CONFIG.clips;
 export interface SporeStateInst {
   readonly components: { locomotor: LocoMotor };
   readonly AnimState: InstanceAnimState;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly physics: PhysicsState;
   readonly light: { set(light: import('../../prefab/src/localLight').PrefabLocalLight | null): void };
   readonly SoundEmitter: SoundEmitter;

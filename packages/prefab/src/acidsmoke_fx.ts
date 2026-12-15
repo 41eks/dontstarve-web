@@ -1,7 +1,7 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { AcidSmokeFx } from '../../componets/src/acidinfusible';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance } from './prefabInstance';
@@ -20,7 +20,7 @@ let nextId = 0;
 /** The acidsmoke_fx entity and what acidsmoke_fx.lua keeps on it (`inst._anim`). */
 export interface AcidSmoke extends AcidSmokeFx {
   readonly instance: PrefabInstance;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   _anim: string;
 }
 
@@ -79,7 +79,7 @@ export function spawnAcidSmokeFx(owner: PrefabInstance, sprites: SpriteResources
   owner.AddChild(instance);
   const key = `${ACIDSMOKE_FX_ID}:${nextId++}`;
   owner.sprite.attachFx(key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
-  const animstate = new AnimState(scheduler, LENGTHS, event => instance.PushEvent(event));
+  const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
   const inst: AcidSmoke = {
     instance,
     animstate,

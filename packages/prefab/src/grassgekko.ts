@@ -10,7 +10,7 @@ import {
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { GrassGekkoBrain } from '../../brains/src/grassgekkobrain';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -108,7 +108,7 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
   declare brain: GrassGekkoBrain | undefined;
   declare SoundEmitter: SoundEmitter;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   hasTail = true;
   tailGrowthPending?: boolean;
   last_sleep_time?: number;
@@ -282,7 +282,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   // MakeCharacterPhysics is the definition's physics. SetBank / SetBuild are the definition's assets; the layers and
   // symbols AnimState declares (Hide("tail"), swap_frozen) are drawn from inst.AnimState.
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimState(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);

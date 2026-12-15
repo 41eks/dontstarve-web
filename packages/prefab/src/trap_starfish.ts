@@ -1,7 +1,7 @@
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createRenderEffect, untrack } from '@dontstarve-web/signals';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
 import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
@@ -72,7 +72,7 @@ export class TrapStarfishInstance extends PrefabInstance {
   };
   declare SoundEmitter: SoundEmitter;
   /** The engine's AnimState as it plays on the game clock: animover and IsCurrentAnimation read it. */
-  declare animstate: AnimState;
+  declare animstate: AnimPlayback;
   scrapbook_damage?: number;
   _snap_task?: EntityTask;
   _reset_task?: EntityTask;
@@ -249,7 +249,7 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
   inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
-  inst.animstate = new AnimState(world.scheduler, LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(world.scheduler, LENGTHS, event => inst.PushEvent(event));
   inst.onRemove(() => inst.animstate.dispose());
   followSleep(inst);
   PlayAnimation(inst, CONFIG.initialClip, true);

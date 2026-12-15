@@ -1,4 +1,4 @@
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { Freezable } from '../../componets/src/freezable';
@@ -37,7 +37,7 @@ export interface TentacleStateInst {
   readonly components: { health: Health; combat: Combat; freezable: Freezable };
   readonly SoundEmitter: SoundEmitter;
   readonly AnimState: InstanceAnimState;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly physics: PhysicsState;
   /** inst:IsAsleep(). */
   IsAsleep(): boolean;

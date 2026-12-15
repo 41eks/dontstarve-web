@@ -12,7 +12,7 @@ import {
 } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import { Trader, type TradeItem } from '../../componets/src/trader';
 import { PigKingStateGraph, type PigKingStateInst } from '../../stategraphs/src/SGpigking';
@@ -64,7 +64,7 @@ export class PigKingInstance extends PrefabInstance {
   happy = false;
   private readonly world: PigKingWorld;
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
 
   constructor(world: PigKingWorld, position: ReadonlyVector3) {
     super(PIGKING_ID, new SpriteState({ name: definitions.pigKing.animationName, billboard: true }));
@@ -88,7 +88,7 @@ export class PigKingInstance extends PrefabInstance {
     trader.SetOnRefuse(() => this.pigking.goToState('unimpressed'));
     addComponent(this, 'inspectable', Inspectable);
 
-    this.animstate = new AnimState(world.scheduler, ANIMATION_LENGTHS, event => this.pigking.pushEvent(event));
+    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.pigking.pushEvent(event));
     this.AddSoundEmitter();
     this.pigking = new PigKingStateGraph(this, world.scheduler);
     this.SetStateGraph(() => this.pigking.sg);

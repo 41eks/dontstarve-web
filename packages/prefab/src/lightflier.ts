@@ -20,7 +20,7 @@ import { FormationLeader } from '../../componets/src/formationleader';
 import { Follower } from '../../componets/src/follower';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Health, PLANTMOB_FIRE_DAMAGE_SCALE } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
 import { Eater } from '../../componets/src/eater';
@@ -263,7 +263,7 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
   locomotor!: LocoMotor;
   /** SetStateGraph("SGlightflier"). */
   stategraph!: LightFlierStateGraph;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   world!: BrainWorld;
   bornAt = 0;
   lastAttacked = -Infinity;
@@ -495,7 +495,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   inst.world = CreateBrainWorld(inst);
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
-  inst.animstate = new AnimState(scheduler, lengths, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld({ scheduler, getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
   }

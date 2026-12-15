@@ -1,7 +1,7 @@
 import type { PrefabDisplay, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createArchiveEntity, type EntityTask, type PrefabInstance } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { PlaySound, type SoundHandle } from './sound';
 import { polarLight } from './stafflight';
@@ -14,7 +14,7 @@ interface Fx {
   display: PrefabDisplay;
   animation: SpriteState;
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  animstate: AnimState;
+  animstate: AnimPlayback;
   /** The FX's own DoTaskInTime(..., inst.Remove). */
   removaltask?: EntityTask;
   createdAt: number;
@@ -85,7 +85,7 @@ export class MoonbaseEffects {
       this.owner.status,
     );
     instance.BindScheduler(this.scheduler);
-    const animstate = new AnimState(this.scheduler, cold ? COLD_LENGTHS : BEAM_LENGTHS, event =>
+    const animstate = new AnimPlayback(this.scheduler, cold ? COLD_LENGTHS : BEAM_LENGTHS, event =>
       instance.PushEvent(event),
     );
     instance.onRemove(() => animstate.dispose());

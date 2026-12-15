@@ -1,5 +1,5 @@
 import type { WorldPhase } from '@dontstarve-web/signals';
-import type { AnimState } from '../../componets/src/animstate';
+import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
@@ -30,7 +30,7 @@ export interface StagehandStateInst {
   readonly position: ReadonlyVector3;
   readonly sprite: ArchiveSpriteCommands;
   readonly physics: PhysicsState;
-  readonly animstate: AnimState;
+  readonly animstate: AnimPlayback;
   readonly SoundEmitter: SoundEmitter;
   readonly sounds: typeof CONFIG.sounds;
   readonly phase: WorldPhase;

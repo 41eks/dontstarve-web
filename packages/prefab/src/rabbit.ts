@@ -13,7 +13,7 @@ import {
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import type { EntityTask } from './prefabInstance';
-import { AnimState } from '../../componets/src/animstate';
+import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
@@ -103,7 +103,7 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   declare sg: ReturnType<typeof RabbitStateGraph>;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
   DropDeathLoot!: (inst: RabbitInstance) => void;
-  animstate!: AnimState;
+  animstate!: AnimPlayback;
   rabbitWorld?: RabbitWorld;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
   sounds: RabbitSounds = CONFIG.sounds;
@@ -355,7 +355,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed *= WORLD_SCALE;
-  inst.animstate = new AnimState(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld(itemWorldServices(world));
   }
