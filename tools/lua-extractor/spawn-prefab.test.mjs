@@ -49,6 +49,9 @@ test('entity:SetParent of a known entity assigns entityParent, with a hole for a
   assert.match(output, /\nTODO<void>\(5\);\n/);
   // The child does not follow its parent by this alone, which the file says once.
   assert.equal(output.split('It does not move the child with it').length, 2);
+  const inner = scaffold('inst:DoTaskInTime(0, function() inst.entity:SetParent(nil) end)');
+  assert.match(inner, /\ninst\.entityParent = undefined;\n/);
+  assert.match(inner, /It does not move the child with it/);
   assert.doesNotMatch(scaffold('inst:Remove()'), /entityParent/);
 });
 
