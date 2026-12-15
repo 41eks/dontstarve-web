@@ -20,14 +20,12 @@ let nextId = 0;
 /** The acidsmoke_fx entity and what acidsmoke_fx.lua keeps on it (`inst._anim`). */
 export interface AcidSmoke extends AcidSmokeFx {
   readonly instance: PrefabInstance;
-  readonly animstate: AnimPlayback;
   _anim: string;
 }
 
-/** inst.PlayAnim: AnimState:PlayAnimation(inst._anim), on the logical clip and the drawn one. */
+/** inst.PlayAnim. */
 function PlayAnim(inst: AcidSmoke): void {
-  inst.animstate.PlayAnimation(inst._anim);
-  inst.instance.sprite.playOnce(inst._anim);
+  inst.instance.AnimState.PlayAnimation(inst._anim);
 }
 
 /** inst.OnAnimOver: the next puff after a random pause. */
@@ -45,13 +43,8 @@ function SetLevel(inst: AcidSmoke, level: number): void {
  * Remove). Between puffs the last clip has ended, so only the frame remains.
  */
 function KillFX(inst: AcidSmoke): void {
-  const timer = inst.animstate.timer.value;
-  const remaining =
-    timer.status === 'scheduled'
-      ? timer.endTime - inst.instance.GetTime()
-      : timer.status === 'paused'
-        ? timer.remainingSeconds
-        : 0;
+  const { AnimState } = inst.instance;
+  const remaining = AnimState.GetCurrentAnimationLength() - AnimState.GetCurrentAnimationTime();
   inst.instance.DoTaskInTime(remaining + FRAMES, () => inst.instance.remove());
 }
 
@@ -80,9 +73,9 @@ export function spawnAcidSmokeFx(owner: PrefabInstance, sprites: SpriteResources
   const key = `${ACIDSMOKE_FX_ID}:${nextId++}`;
   owner.sprite.attachFx(key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
   const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
+  instance.AnimState.BindPlayback(animstate);
   const inst: AcidSmoke = {
     instance,
-    animstate,
     _anim: 'idle_1',
     SetLevel: level => SetLevel(inst, level),
     Kill: () => KillFX(inst),

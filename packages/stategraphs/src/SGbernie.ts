@@ -1,19 +1,14 @@
 import { EventHandler, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type BernieStateName = 'idle' | 'idle_nodir' | 'activate' | 'deactivate';
 export type BernieBigStateName = 'idle' | 'idle_nodir' | 'activate' | 'deactivate';
 
 /** What SGbernie.lua and SGberniebig.lua read from bernie_active.lua / bernie_big.lua. */
 export interface BernieStateInst {
-  /** AnimState:PlayAnimation / PushAnimation: the logical clips push `animover` and `animqueueover` to the stategraph. */
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
-  /** AnimState:IsCurrentAnimation */
-  isCurrentAnimation(name: string): boolean;
-  /** AnimState:GetCurrentAnimationLength */
-  getCurrentAnimationLength(): number;
+  readonly AnimState: InstanceAnimState;
   /** AnimState:SetTime on the clip just played. */
   setAnimationTime(seconds: number): void;
   /** inst.components.health:SetInvincible */
@@ -25,7 +20,7 @@ type Graph<Name extends string> = StateGraphInstance<BernieStateInst, Name>;
 
 /** idle_nodir's facing switch at .5 seconds: idle_loop continues from the time idle_loop_nodir reached. */
 const switchToIdleLoop = <Name extends string>(sg: Graph<Name>) => {
-  sg.context.playAnimation('idle_loop', true);
+  sg.context.AnimState.PlayAnimation('idle_loop', true);
   sg.context.setAnimationTime(0.5);
 };
 
@@ -38,10 +33,10 @@ const bernieStates: StateDefinition<BernieStateInst, BernieStateName>[] = [
     name: 'idle',
     tags: ['idle', 'canrotate'],
     onenter: sg => {
-      if (!sg.context.isCurrentAnimation('idle_loop')) {
-        sg.context.playAnimation('idle_loop', true);
+      if (!sg.context.AnimState.IsCurrentAnimation('idle_loop')) {
+        sg.context.AnimState.PlayAnimation('idle_loop', true);
       }
-      sg.setTimeout(sg.context.getCurrentAnimationLength());
+      sg.setTimeout(sg.context.AnimState.GetCurrentAnimationLength());
     },
     ontimeout: sg => sg.goToState('idle'),
   }),
@@ -49,8 +44,8 @@ const bernieStates: StateDefinition<BernieStateInst, BernieStateName>[] = [
     name: 'idle_nodir',
     tags: ['idle', 'canrotate'],
     onenter: sg => {
-      sg.context.playAnimation('idle_loop_nodir');
-      sg.setTimeout(sg.context.getCurrentAnimationLength());
+      sg.context.AnimState.PlayAnimation('idle_loop_nodir');
+      sg.setTimeout(sg.context.AnimState.GetCurrentAnimationLength());
     },
     timeline: [TimeEvent(0.5, switchToIdleLoop)],
     ontimeout: sg => sg.goToState('idle'),
@@ -58,13 +53,13 @@ const bernieStates: StateDefinition<BernieStateInst, BernieStateName>[] = [
   State<BernieStateInst, BernieStateName>({
     name: 'activate',
     tags: ['busy', 'canrotate'],
-    onenter: sg => sg.context.playAnimation('activate'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('activate'),
     events: [EventHandler('animover', sg => sg.goToState('idle_nodir'))],
   }),
   State<BernieStateInst, BernieStateName>({
     name: 'deactivate',
     tags: ['busy', 'deactivating'],
-    onenter: sg => sg.context.playAnimation('deactivate'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('deactivate'),
     events: [EventHandler('animover', sg => sg.context.GoInactive())],
   }),
 ];
@@ -77,13 +72,13 @@ const bernieBigStates: StateDefinition<BernieStateInst, BernieBigStateName>[] = 
   State<BernieStateInst, BernieBigStateName>({
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => sg.context.playAnimation('idle_loop', true),
+    onenter: sg => sg.context.AnimState.PlayAnimation('idle_loop', true),
   }),
   State<BernieStateInst, BernieBigStateName>({
     name: 'idle_nodir',
     tags: ['idle', 'canrotate'],
     onenter: sg => {
-      sg.context.playAnimation('idle_loop_nodir');
+      sg.context.AnimState.PlayAnimation('idle_loop_nodir');
       sg.setTimeout(0.5);
     },
     ontimeout: switchToIdleLoop,
@@ -93,15 +88,15 @@ const bernieBigStates: StateDefinition<BernieStateInst, BernieBigStateName>[] = 
   State<BernieStateInst, BernieBigStateName>({
     name: 'activate',
     tags: ['busy', 'canrotate'],
-    onenter: sg => sg.context.playAnimation('activate'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('activate'),
     events: [EventHandler('animover', sg => sg.goToState('idle_nodir'))],
   }),
   State<BernieStateInst, BernieBigStateName>({
     name: 'deactivate',
     tags: ['busy', 'deactivating', 'noattack'],
     onenter: sg => {
-      sg.context.playAnimation('deactivate');
-      sg.context.pushAnimation('deactivate_pst');
+      sg.context.AnimState.PlayAnimation('deactivate');
+      sg.context.AnimState.PushAnimation('deactivate_pst');
       sg.context.setInvincible(true);
     },
     events: [EventHandler('animqueueover', sg => sg.context.GoInactive())],

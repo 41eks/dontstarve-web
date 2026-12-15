@@ -1,4 +1,3 @@
-import { AnimState as SymbolState } from '@dontstarve-web/animation/animState';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import {
   createEffect,
@@ -49,7 +48,6 @@ export class MoondialInstance extends PrefabInstance implements MoondialStateIns
   declare SoundEmitter: SoundEmitter;
   declare sg: ReturnType<typeof MoondialStateGraph>;
   readonly animstate: AnimPlayback;
-  readonly symbols = new SymbolState();
   moon?: ReadonlySignal<WorldMoonState>;
   cycle?: ReadonlySignal<WorldPhase>;
   scrapbook_anim?: string;
@@ -61,6 +59,7 @@ export class MoondialInstance extends PrefabInstance implements MoondialStateIns
       this.onRemove(() => scheduler.dispose());
     }
     this.animstate = new AnimPlayback(scheduler, LENGTHS, event => this.PushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
     this.onRemove(() => this.animstate.dispose());
     fn(this, world, sprites, scheduler);
   }
@@ -70,11 +69,11 @@ const onmoonphasechagned: MoonPhaseCallback = (inst, phase) => {
   const { phase: current, waxing } = inst.moon?.value ?? { phase: 'new', waxing: true };
   if ((waxing && current !== 'new') || current === 'full') {
     for (const symbol of MOONDIAL_CONFIG.reflectionSymbols) {
-      inst.symbols.ClearOverrideSymbol(symbol);
+      inst.AnimState.ClearOverrideSymbol(symbol);
     }
   } else {
     for (const symbol of MOONDIAL_CONFIG.reflectionSymbols) {
-      inst.symbols.OverrideSymbol(symbol, MOONDIAL_CONFIG.reflectionBuild, symbol);
+      inst.AnimState.OverrideSymbol(symbol, MOONDIAL_CONFIG.reflectionBuild, symbol);
     }
   }
   const { colour, falloff, intensity, phases } = MOONDIAL_CONFIG.light;
@@ -137,7 +136,7 @@ function fn(
     inst.addTag(tag);
   }
   inst.scrapbook_anim = MOONDIAL_CONFIG.idleAnimation;
-  inst.sprite.setAnimState(inst.symbols.json, sprites.archives);
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
 
   // The map already follows this entity's transform and draws its icon above fog.
   inst.minimap.SetIcon(MOONDIAL_CONFIG.minimap.icon);

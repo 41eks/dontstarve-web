@@ -14,7 +14,6 @@ let nextId = 0;
 /** acidsmoke_endless and what acidraindrop.lua keeps on it, followed by its owner's swap_acidglob symbol. */
 export interface AcidSmokeEndless {
   readonly instance: PrefabInstance<SpriteState>;
-  readonly animstate: AnimPlayback;
   readonly owner: PrefabInstance;
   readonly key: string;
   /** inst:Show() / inst:Hide(). */
@@ -40,8 +39,7 @@ function declare(inst: AcidSmokeEndless): void {
 function RestartFx(inst: AcidSmokeEndless): void {
   inst.scale = 0.4 * Math.random() + 0.1;
   const clip = `smoke_${1 + Math.floor(Math.random() * 3)}`;
-  inst.animstate.PlayAnimation(clip);
-  inst.instance.sprite.playOnce(clip);
+  inst.instance.AnimState.PlayAnimation(clip);
   declare(inst);
 }
 
@@ -102,9 +100,9 @@ function spawnAcidSmokeEndless(
   instance.persists = false;
   instance.BindScheduler(scheduler);
   const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
+  instance.AnimState.BindPlayback(animstate);
   const inst: AcidSmokeEndless = {
     instance,
-    animstate,
     owner,
     key: `${ACIDSMOKE_ENDLESS_ID}:${nextId++}`,
     shown: createSignal(true),

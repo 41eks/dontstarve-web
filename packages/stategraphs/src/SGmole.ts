@@ -4,6 +4,7 @@ import type { BufferedAction } from './bufferedaction';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type MoleState =
   | 'idle'
@@ -35,8 +36,7 @@ export interface MoleStateInst {
   setUnder(): void;
   setAbove(): void;
   stopPhysics(): void;
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   performBufferedAction(): boolean;
   clearBufferedAction(): void;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'PlayingSound' | 'KillSound'>;
@@ -84,7 +84,7 @@ const above = (sg: SG, clip: string, loop = false) => {
   inst.stopPhysics();
   inst.setAbove();
   inst.SoundEmitter.KillSound('move');
-  inst.playAnimation(clip, loop);
+  inst.AnimState.PlayAnimation(clip, loop);
 };
 const states: StateDefinition<MoleStateInst, MoleState>[] = [
   {
@@ -98,7 +98,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
         sg.addStateTag('noattack');
         sg.addStateTag('noelectrocute');
       }
-      inst.playAnimation(inst.isunder ? 'idle_under' : 'idle', true);
+      inst.AnimState.PlayAnimation(inst.isunder ? 'idle_under' : 'idle', true);
     },
     timeline: [
       TimeEvent(FRAMES, sg => {
@@ -128,7 +128,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     tags: ['busy'],
     onenter: sg => {
       above(sg, 'enter');
-      sg.context.pushAnimation('idle');
+      sg.context.AnimState.PushAnimation('idle');
     },
     timeline: [sound(1, 'emerge'), sound(3, 'emerge_voice'), sound(26, 'sniff', 'sniff'), kill(77, 'sniff')],
     events: over('steal', true),
@@ -147,7 +147,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     tags: ['busy', 'canrotate'],
     onenter: sg => {
       above(sg, 'action');
-      sg.context.pushAnimation('idle');
+      sg.context.AnimState.PushAnimation('idle');
     },
     timeline: [
       sound(9, 'pickup'),
@@ -177,7 +177,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.setUnder();
-      inst.playAnimation('walk_pre');
+      inst.AnimState.PlayAnimation('walk_pre');
       PlaySound(inst, 'move', 'move');
       inst.locomotor.WalkForward();
     },
@@ -188,7 +188,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     tags: ['moving', 'canrotate', 'noattack', 'noelectrocute'],
     onenter: sg => {
       sg.context.setUnder();
-      sg.context.playAnimation('walk_loop');
+      sg.context.AnimState.PlayAnimation('walk_loop');
       sg.context.locomotor.WalkForward();
     },
     timeline: [0, 5, 10, 15, 20, 25].map(frame => TimeEvent(frame * FRAMES, sg => sg.context.spawnMoveFx())),
@@ -201,7 +201,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
       const inst = sg.context;
       inst.setUnder();
       inst.locomotor.StopMoving();
-      inst.playAnimation('walk_pst');
+      inst.AnimState.PlayAnimation('walk_pst');
       inst.SoundEmitter.KillSound('move');
     },
     events: over('idle'),
@@ -216,7 +216,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
         sg.addStateTag('noattack');
         sg.addStateTag('noelectrocute');
       }
-      inst.playAnimation(inst.isunder ? 'idle_under' : 'idle');
+      inst.AnimState.PlayAnimation(inst.isunder ? 'idle_under' : 'idle');
       inst.performBufferedAction();
     },
     events: over('idle'),
@@ -228,7 +228,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
       const inst = sg.context;
       inst.stopPhysics();
       inst.setUnder();
-      inst.playAnimation('mound');
+      inst.AnimState.PlayAnimation('mound');
     },
     timeline: [
       TimeEvent(16 * FRAMES, sg => {
@@ -260,7 +260,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
       above(sg, skippre ? 'stunned_loop' : 'stunned_pre', !!skippre);
       if (!skippre) {
         PlaySound(inst, 'hurt');
-        inst.pushAnimation('stunned_loop', true);
+        inst.AnimState.PushAnimation('stunned_loop', true);
       }
       inst.startStunnedSounds(!!skippre);
       sg.setTimeout(4 + inst.random() * 4);
@@ -278,7 +278,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.setAbove();
-      sg.context.pushAnimation('stunned_pst');
+      sg.context.AnimState.PushAnimation('stunned_pst');
       PlaySound(sg.context, 'jump');
     },
     timeline: [sound(15, 'retract')],
@@ -315,9 +315,9 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
       if (inst.isunder) {
         above(sg, 'enter');
         PlaySound(inst, 'emerge');
-        inst.pushAnimation('sleep_pre');
+        inst.AnimState.PushAnimation('sleep_pre');
       } else {
-        inst.playAnimation('sleep_pre');
+        inst.AnimState.PlayAnimation('sleep_pre');
       }
     },
     timeline: [kill(1, 'sniff'), kill(1, 'stunned')],
@@ -328,7 +328,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     tags: ['busy', 'sleeping'],
     onenter: sg => {
       sg.context.setAbove();
-      sg.context.playAnimation('sleep_loop');
+      sg.context.AnimState.PlayAnimation('sleep_loop');
     },
     timeline: [sound(27, 'sleep', 'sleep'), kill(42, 'sleep')],
     events: [...over('sleeping'), EventHandler('onwakeup', sg => sg.goToState('wake'))],
@@ -339,7 +339,7 @@ const states: StateDefinition<MoleStateInst, MoleState>[] = [
     onenter: sg => {
       sg.context.setAbove();
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('sleep_pst');
+      sg.context.AnimState.PlayAnimation('sleep_pst');
     },
     timeline: [kill(1, 'sleep')],
     events: over('idle'),

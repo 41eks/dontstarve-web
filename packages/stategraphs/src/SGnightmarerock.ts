@@ -3,6 +3,7 @@ import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { Vector3Like } from 'three';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type NightmareRockStateName = 'idle' | 'raise' | 'lower' | 'conceal' | 'concealed' | 'reveal';
 export type NightmareRockSound =
@@ -16,8 +17,7 @@ export interface NightmareRockStateInst {
   readonly active: boolean;
   readonly conceal: boolean;
   readonly conceal_queued: boolean;
-  /** AnimState:PlayAnimation; a non-looping animation pushes `animover` to the stategraph when it ends. */
-  playAnimation(name: string): void;
+  readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound'>;
   readonly position: Vector3Like;
   /** SpawnPrefab(prefab).Transform:SetPosition(position), injected with the rock's world. */
@@ -37,7 +37,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
   State<NightmareRockStateInst, NightmareRockStateName>({
     name: 'idle',
     tags: ['idle'],
-    onenter: sg => sg.context.playAnimation(sg.context.active ? 'idle_active' : 'idle_inactive'),
+    onenter: sg => sg.context.AnimState.PlayAnimation(sg.context.active ? 'idle_active' : 'idle_inactive'),
   }),
   State<NightmareRockStateInst, NightmareRockStateName>({
     name: 'raise',
@@ -45,7 +45,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
     onenter: sg => {
       const inst = sg.context;
       inst.OnActiveStateChanged(inst);
-      inst.playAnimation('raise');
+      inst.AnimState.PlayAnimation('raise');
       inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_up');
       inst.world.spawnPrefab('sanity_raise', inst.position);
     },
@@ -65,7 +65,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
     onenter: sg => {
       const inst = sg.context;
       inst.OnActiveStateChanged(inst);
-      inst.playAnimation('lower');
+      inst.AnimState.PlayAnimation('lower');
       inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_down');
       inst.world.spawnPrefab('sanity_lower', inst.position);
     },
@@ -78,11 +78,11 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
       const inst = sg.context;
       inst.OnConcealStateChanged(inst);
       if (fromRaise) {
-        inst.playAnimation('lower_to_conceal');
+        inst.AnimState.PlayAnimation('lower_to_conceal');
         inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_down');
         inst.world.spawnPrefab('sanity_lower', inst.position);
       } else {
-        inst.playAnimation('conceal');
+        inst.AnimState.PlayAnimation('conceal');
         inst.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_conseal');
       }
     },
@@ -99,7 +99,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
     tags: ['busy'],
     onenter: sg => {
       sg.context.OnConcealStateChanged(sg.context);
-      sg.context.playAnimation('reveal');
+      sg.context.AnimState.PlayAnimation('reveal');
       sg.context.SoundEmitter.PlaySound('dontstarve/sanity/shadowrock_reveal');
     },
     events: [EventHandler('animover', sg => sg.goToState(sg.context.conceal_queued ? 'conceal' : 'idle'))],

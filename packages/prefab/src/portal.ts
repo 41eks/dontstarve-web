@@ -88,6 +88,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
         this.sg.pushEvent(event);
       }
     });
+    this.AnimState.BindPlayback(this.animstate);
     this.SetStateGraph(inst => createMultiplayerPortalStateGraph(inst, world.scheduler));
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
@@ -125,11 +126,10 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     return !this.isRemoved;
   }
 
-  /** SGmultiplayerportal's PlayAnimation: inst.AnimState and inst.fx.AnimState; the logical clip's end is the animover. */
+  /** SGmultiplayerportal's PlayAnimation: inst.AnimState and inst.fx.AnimState. */
   playAnimation(name: string): void {
-    this.animstate.PlayAnimation(name);
-    this.sprite.playOnce(name);
-    this.fx.sprite.playOnce(name);
+    this.AnimState.PlayAnimation(name);
+    this.fx.AnimState.PlayAnimation(name);
   }
 }
 

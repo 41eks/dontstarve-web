@@ -57,15 +57,6 @@ export class WormholeInstance extends PrefabInstance implements WormholeStateIns
   constructor() {
     super(WORMHOLE_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
   }
-  // conventions-allow instance-method: the AnimState call SGwormhole makes; the logical clip's end is the animover.
-  playAnimation(name: string, loop = false): void {
-    this.animstate.PlayAnimation(name, loop);
-    if (loop) {
-      this.sprite.start(name);
-    } else {
-      this.sprite.playOnce(name);
-    }
-  }
   // conventions-allow instance-method: SGwormhole's SetGroundLayering / SetBBLayering.
   setGroundLayering(ground: boolean): void {
     this.sprite.setLayer(ground ? 'background' : 'world');
@@ -145,11 +136,12 @@ function fn(world: WormholeWorld): WormholeInstance {
   inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   // no collision, this is just for buffered actions
   inst.physics.ClearCollisionMask();
   inst.physics.SetSphere(1);
-  inst.sprite.start('idle_loop');
+  inst.AnimState.PlayAnimation('idle_loop', true);
   for (const tag of ['trader', 'alltrader', 'antlion_sinkhole_blocker', 'wormhole']) {
     inst.addTag(tag);
   }

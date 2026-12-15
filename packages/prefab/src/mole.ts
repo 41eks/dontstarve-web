@@ -274,8 +274,7 @@ function stateContext(inst: Mole): MoleStateInst {
     setUnder: () => SetUnderPhysics(inst),
     setAbove: () => SetAbovePhysics(inst),
     stopPhysics: () => inst.physics.Stop(),
-    playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
-    pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
+    AnimState: inst.AnimState,
     performBufferedAction: () => inst.PerformBufferedAction() === true,
     clearBufferedAction: () => inst.ClearBufferedAction(),
     // MakeMole added the emitter; AddSoundEmitter returns the one the inst has.
@@ -349,6 +348,7 @@ export function BindMoleWorld(
   inst.locomotor.walkspeed = 2.75 * WORLD_SCALE;
   inst.locomotor.runspeed = 6 * WORLD_SCALE;
   inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices?.scheduler) {
     inst.BindScheduler(scheduler);
   }
@@ -403,7 +403,7 @@ function StopSounds(inst: Mole): void {
   inst.SoundEmitter?.KillAllSounds();
 }
 function StartStunnedSounds(inst: Mole, skippre: boolean): void {
-  const delay = skippre ? 0 : inst.animstate.length;
+  const delay = skippre ? 0 : inst.AnimState.GetCurrentAnimationLength();
   const sound = inst.AddSoundEmitter();
   // SGmole stunned: DoPeriodicTask(23 * FRAMES, PlayStunnedSound / KillStunnedSound).
   inst.playtask?.Cancel();
@@ -628,14 +628,8 @@ export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         const mole = inst,
           sprite = inst.sprite;
         BindMoleWorld(mole, moleWorld);
-        // The clip and camera heading only shape the drawn mole, so their bridges follow it only while it is awake and
-        // resync when it wakes; the animstate's logical completion runs on its own timer.
+        // The camera heading only shapes the drawn mole, so its bridge follows it only while it is awake.
         const awake = createMemo(() => inst.status.get() === 'active');
-        const animation = watchSignal(mole.animstate.animation, stop => inst.onRemove(stop), awake);
-        createEffect(() => {
-          const { name, loop } = animation.get();
-          inst.AnimState.PlayAnimation(name, loop);
-        });
         BindMolePhysics(mole, world.physics);
         const heading = watchSignal(moleWorld.cameraHeading, stop => inst.onRemove(stop), awake);
         // Released after the bridges that read it.

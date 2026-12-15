@@ -89,6 +89,7 @@ export class PigKingInstance extends PrefabInstance {
     addComponent(this, 'inspectable', Inspectable);
 
     this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.pigking.pushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
     this.AddSoundEmitter();
     this.pigking = new PigKingStateGraph(this, world.scheduler);
     this.SetStateGraph(() => this.pigking.sg);
@@ -108,22 +109,6 @@ export class PigKingInstance extends PrefabInstance {
       trader.Disable();
       trader.dispose();
     });
-  }
-
-  /** AnimState:PlayAnimation / PushAnimation on the logical clip, whose end is SGpigking's animover, and the drawn one. */
-  // conventions-allow instance-method: the engine's AnimState calls SGpigking makes on its inst
-  playAnimation(name: string, loop = false): void {
-    this.animstate.PlayAnimation(name, loop);
-    if (loop) {
-      this.sprite.start(name);
-    } else {
-      this.sprite.playOnce(name);
-    }
-  }
-  // conventions-allow instance-method: the engine's AnimState calls SGpigking makes on its inst
-  pushAnimation(name: string, loop = false): void {
-    this.animstate.PushAnimation(name, loop);
-    this.sprite.pushAnimation(name, loop);
   }
 
   /** pigking.lua ontradeforgold: goldvalue nuggets thrown from 4.5 units up, toward the giver. */

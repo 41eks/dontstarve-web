@@ -1,5 +1,6 @@
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 /**
  * SGlightninggoat.lua and the commonstates.lua sleep states. The combat (attack, hit, death), frozen and corpse states
@@ -48,8 +49,7 @@ export interface LightningGoatStateInst {
   clearChargedLook(): void;
   /** inst:PerformBufferedAction(). */
   performBufferedAction(): void;
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   random(): number;
 }
 
@@ -81,7 +81,7 @@ const states: State[] = [
     onenter: sg => {
       const inst = sg.context;
       inst.locomotor.StopMoving();
-      inst.playAnimation('idle_loop', true);
+      inst.AnimState.PlayAnimation('idle_loop', true);
       sg.setTimeout(inst.random() * 4 + 2);
       hornIfCharged(sg);
       sg.statemem.jacobsladdersfxtask = inst.doPeriodicTask(44 * FRAMES, () => hornIfCharged(sg));
@@ -96,7 +96,7 @@ const states: State[] = [
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => sg.context.playAnimation('walk_pre'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('walk_pre'),
     events: [Event('animover', sg => sg.goToState('walk'))],
   },
   {
@@ -104,7 +104,7 @@ const states: State[] = [
     tags: ['moving', 'canrotate'],
     onenter: sg => {
       sg.context.locomotor.WalkForward();
-      sg.context.playAnimation('walk');
+      sg.context.AnimState.PlayAnimation('walk');
       sg.context.playSound('jump');
       hornIfCharged(sg);
     },
@@ -119,7 +119,7 @@ const states: State[] = [
     tags: ['canrotate'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('walk_pst', false);
+      sg.context.AnimState.PlayAnimation('walk_pst', false);
     },
     events: [Event('animover', goToIdle)],
   },
@@ -128,9 +128,9 @@ const states: State[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('taunt_pre');
-      sg.context.pushAnimation('taunt');
-      sg.context.pushAnimation('taunt_pst', false);
+      sg.context.AnimState.PlayAnimation('taunt_pre');
+      sg.context.AnimState.PushAnimation('taunt');
+      sg.context.AnimState.PushAnimation('taunt_pst', false);
     },
     timeline: [
       Time(5 * FRAMES, sg => sg.context.playSound('taunt')),
@@ -148,7 +148,7 @@ const states: State[] = [
     tags: ['idle'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('bleet');
+      sg.context.AnimState.PlayAnimation('bleet');
     },
     timeline: [Time(1 * FRAMES, hornIfCharged), Time(10 * FRAMES, sg => sg.context.playSound('bleet'))],
     events: [Event('animover', goToIdle)],
@@ -158,7 +158,7 @@ const states: State[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('trans');
+      sg.context.AnimState.PlayAnimation('trans');
       sg.context.playSound('shocked_electric');
     },
     timeline: [Time(18 * FRAMES, sg => sg.context.clearChargedLook())],
@@ -171,8 +171,8 @@ const states: State[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('shock');
-      sg.context.pushAnimation('shock_pst', false);
+      sg.context.AnimState.PlayAnimation('shock');
+      sg.context.AnimState.PushAnimation('shock_pst', false);
       sg.context.playSound('shocked_electric');
       sg.context.playSound('shocked_bleet');
       sg.context.playSound('jacobshorn');
@@ -187,14 +187,14 @@ const states: State[] = [
     tags: ['busy', 'sleeping'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('sleep_pre');
+      sg.context.AnimState.PlayAnimation('sleep_pre');
     },
     events: [Event('animover', sg => sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
   },
   {
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
-    onenter: sg => sg.context.playAnimation('sleep_loop'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('sleep_loop'),
     timeline: [Time(41 * FRAMES, sg => sg.context.playSound('sleep'))],
     events: [Event('animover', sg => sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
   },
@@ -203,7 +203,7 @@ const states: State[] = [
     tags: ['busy', 'waking'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('sleep_pst');
+      sg.context.AnimState.PlayAnimation('sleep_pst');
       if (sg.context.sleeper.IsAsleep()) {
         sg.context.sleeper.WakeUp();
       }

@@ -2,6 +2,7 @@ import { ActionHandler, EventHandler, FRAMES, StateGraphInstance, TimeEvent, typ
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type LightFlierState =
   | 'idle'
@@ -21,8 +22,7 @@ export type LightFlierState =
   | 'electrocute';
 export interface LightFlierStateInst {
   readonly locomotor: LocoMotor;
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   stopPhysics(): void;
   performBufferedAction(): boolean;
   clearBufferedAction(): void;
@@ -66,14 +66,14 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['idle', 'canrotate'],
     onenter: sg => {
       sg.context.stopPhysics();
-      sg.context.playAnimation('walk_loop', true);
+      sg.context.AnimState.PlayAnimation('walk_loop', true);
     },
   },
   {
     name: 'action',
     onenter: sg => {
       sg.context.stopPhysics();
-      sg.context.playAnimation('idle_loop', true);
+      sg.context.AnimState.PlayAnimation('idle_loop', true);
       sg.context.performBufferedAction();
     },
     events: over('idle'),
@@ -83,7 +83,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.stopPhysics();
-      sg.context.playAnimation('hit');
+      sg.context.AnimState.PlayAnimation('hit');
     },
     events: over('idle'),
   },
@@ -92,7 +92,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.stopPhysics();
-      sg.context.playAnimation('sleep_pre');
+      sg.context.AnimState.PlayAnimation('sleep_pre');
     },
     timeline: [
       TimeEvent(20 * FRAMES, sg => {
@@ -110,7 +110,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['moving', 'canrotate'],
     onenter: sg => {
       sg.context.locomotor.WalkForward();
-      sg.context.playAnimation('walk_pre');
+      sg.context.AnimState.PlayAnimation('walk_pre');
     },
     events: over('walk'),
   },
@@ -119,7 +119,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['moving', 'canrotate'],
     onenter: sg => {
       sg.context.locomotor.WalkForward();
-      sg.context.playAnimation('walk_loop', true);
+      sg.context.AnimState.PlayAnimation('walk_loop', true);
     },
   },
   {
@@ -127,7 +127,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['canrotate'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.pushAnimation('walk_pst');
+      sg.context.AnimState.PushAnimation('walk_pst');
     },
     events: over('idle', true),
   },
@@ -136,7 +136,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['hit', 'busy'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('hit_2');
+      sg.context.AnimState.PlayAnimation('hit_2');
     },
     timeline: [TimeEvent(FRAMES, sg => sg.context.SoundEmitter.PlaySound('grotto/creatures/light_bug/hit'))],
     events: over('idle'),
@@ -147,7 +147,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     onenter: sg => {
       sg.context.locomotor.StopMoving();
       sg.context.clearBufferedAction();
-      sg.context.playAnimation('death');
+      sg.context.AnimState.PlayAnimation('death');
       sg.context.dropDeathLoot();
     },
     timeline: [
@@ -162,7 +162,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy', 'sleeping', 'nowake'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('sleep_pre');
+      sg.context.AnimState.PlayAnimation('sleep_pre');
     },
     events: [EventHandler('animover', sg => sg.goToState(sg.context.isSleeping() ? 'sleeping' : 'wake'))],
   },
@@ -170,7 +170,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
     onenter: sg => {
-      sg.context.playAnimation('sleep_loop');
+      sg.context.AnimState.PlayAnimation('sleep_loop');
       sg.context.enableBuzz(false);
       sg.context.land(true);
     },
@@ -185,7 +185,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy', 'waking', 'nosleep'],
     onenter: sg => {
       sg.context.stopPhysics();
-      sg.context.playAnimation('sleep_pst');
+      sg.context.AnimState.PlayAnimation('sleep_pst');
       sg.context.wakeUp();
     },
     events: over('idle'),
@@ -197,7 +197,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     onenter: sg => {
       // onenterfrozenpre
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('frozen', true);
+      sg.context.AnimState.PlayAnimation('frozen', true);
       sg.context.SoundEmitter.PlaySound('dontstarve/common/freezecreature');
       sg.context.overrideFrozen(true);
       Land(sg.context);
@@ -224,7 +224,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy', 'thawing'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('frozen_loop_pst', true);
+      sg.context.AnimState.PlayAnimation('frozen_loop_pst', true);
       sg.context.SoundEmitter.PlaySound('dontstarve/common/freezethaw', 'thawing');
       sg.context.overrideFrozen(true);
       Land(sg.context);
@@ -244,7 +244,7 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
     tags: ['busy', 'electrocute'],
     onenter: sg => {
       sg.context.locomotor.StopMoving();
-      sg.context.playAnimation('shock');
+      sg.context.AnimState.PlayAnimation('shock');
     },
     events: over('idle'),
   },

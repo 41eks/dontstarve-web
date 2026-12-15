@@ -3,13 +3,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createRenderEffect,
-  untrack,
-  type ReadonlySignal,
-  type WorldContentContext,
-  type WorldPhase,
-} from '@dontstarve-web/signals';
+import { type ReadonlySignal, type WorldContentContext, type WorldPhase } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
@@ -138,6 +132,7 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   constructor(scheduler: GameTimeScheduler) {
     super(LIGHTNINGGOAT_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
     this.animstate = new AnimPlayback(scheduler, CLIP_LENGTHS, event => this.PushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
   }
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
@@ -317,15 +312,6 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   const playSound = (sound: LightningGoatSound) =>
     soundEmitter.PlaySound(`dontstarve_DLC001/creatures/lightninggoat/${sound}`);
-  let shownAnimation = inst.animstate.animation.value;
-  const stopSprite = createRenderEffect(() => {
-    const animation = inst.animstate.animation.get();
-    if (animation === shownAnimation) {
-      return;
-    }
-    shownAnimation = animation;
-    untrack(() => inst.AnimState.PlayAnimation(animation.name, animation.loop));
-  });
   inst.stategraph = new LightningGoatStateGraph(
     {
       locomotor,
@@ -343,8 +329,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
       performBufferedAction: () => {
         inst.PerformBufferedAction();
       },
-      playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
-      pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
+      AnimState: inst.AnimState,
       random,
     },
     scheduler,
@@ -357,7 +342,6 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   inst.onRemove(() => {
     inst.brain?.Stop();
     inst.stategraph.dispose();
-    stopSprite();
     inst.animstate.dispose();
     inst.light.set(null);
   });

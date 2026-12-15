@@ -2,6 +2,7 @@ import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './st
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type PigKingStateName = 'idle' | 'cointoss' | 'happy' | 'unimpressed' | 'sleep' | 'wake';
 
@@ -14,9 +15,7 @@ export interface PigKingStateInst {
   readonly mem: { sleeping: boolean; endhappytask?: { Cancel(): void } };
   happy: boolean;
   readonly components: { readonly trader: { Enable(): void; Disable(): void } };
-  /** AnimState:PlayAnimation; a non-looping animation pushes `animover` to the stategraph when its queue ends. */
-  playAnimation(name: string, loop?: boolean): void;
-  pushAnimation(name: string, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound'>;
   /** inst:DoTaskInTime, cancelled with the king. */
   DoTaskInTime(time: number, fn: () => void): { Cancel(): void };
@@ -34,7 +33,7 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
       if (sg.context.mem.sleeping) {
         sg.goToState('sleep');
       } else {
-        sg.context.playAnimation('idle', true);
+        sg.context.AnimState.PlayAnimation('idle', true);
       }
     },
   }),
@@ -42,7 +41,7 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
     name: 'cointoss',
     onenter: sg => {
       const inst = sg.context;
-      inst.playAnimation('cointoss');
+      inst.AnimState.PlayAnimation('cointoss');
       inst.happy = true;
       inst.mem.endhappytask?.Cancel();
       inst.mem.endhappytask = inst.DoTaskInTime(5, () => {
@@ -55,7 +54,7 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
   }),
   State<PigKingStateInst, PigKingStateName>({
     name: 'happy',
-    onenter: sg => sg.context.playAnimation('happy'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('happy'),
     timeline: [TimeEvent(6 * FRAMES, sg => sg.context.SoundEmitter.PlaySound('dontstarve/pig/PigKingHappy'))],
     events: [goIdleOnAnimOver],
   }),
@@ -63,7 +62,7 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
     name: 'unimpressed',
     onenter: sg => {
       const inst = sg.context;
-      inst.playAnimation('unimpressed');
+      inst.AnimState.PlayAnimation('unimpressed');
       inst.SoundEmitter.PlaySound('dontstarve/pig/PigKingReject');
       inst.happy = false;
       inst.mem.endhappytask?.Cancel();
@@ -76,14 +75,14 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
     tags: ['sleeping'],
     onenter: sg => {
       sg.context.components.trader.Disable();
-      sg.context.playAnimation('sleep_pre');
-      sg.context.pushAnimation('sleep_loop', true);
+      sg.context.AnimState.PlayAnimation('sleep_pre');
+      sg.context.AnimState.PushAnimation('sleep_loop', true);
     },
     onexit: sg => sg.context.components.trader.Enable(),
   }),
   State<PigKingStateInst, PigKingStateName>({
     name: 'wake',
-    onenter: sg => sg.context.playAnimation('sleep_pst'),
+    onenter: sg => sg.context.AnimState.PlayAnimation('sleep_pst'),
     events: [goIdleOnAnimOver],
   }),
 ];

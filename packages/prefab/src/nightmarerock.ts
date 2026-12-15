@@ -77,12 +77,6 @@ export class NightmareRockInstance extends PrefabInstance implements NightmareRo
   OnActiveStateChanged!: (inst: NightmareRockInstance) => void;
   OnConcealStateChanged!: (inst: NightmareRockInstance) => void;
   ConcealForMinigame!: (inst: NightmareRockInstance, conceal: boolean) => void;
-
-  /** SGnightmarerock's AnimState:PlayAnimation: the logical clip's end is the stategraph's animover. */
-  playAnimation(name: string): void {
-    this.animstate.PlayAnimation(name);
-    this.sprite.playOnce(name);
-  }
   declare SoundEmitter: SoundEmitter;
 }
 
@@ -227,6 +221,7 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   inst.world = world;
   inst.BindScheduler(world.scheduler);
   inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.addTag('antlion_sinkhole_blocker');
   inst.addTag(id);

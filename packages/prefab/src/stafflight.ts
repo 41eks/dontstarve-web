@@ -109,11 +109,11 @@ export class StaffLightInstance extends PrefabInstance {
     this.DoPeriodicTask(PULSE_PERIOD, pulse_light);
 
     this.animstate = new AnimPlayback(scheduler, ANIMATION_LENGTHS[settings.anim], event => this.PushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
     this.onRemove(() => this.animstate.dispose());
-    PlayAnimation(this, 'appear');
+    this.AnimState.PlayAnimation('appear');
     if (settings.idles.length === 1) {
-      this.animstate.PushAnimation(settings.idles[0], true);
-      this.sprite.pushAnimation(settings.idles[0], true);
+      this.AnimState.PushAnimation(settings.idles[0], true);
     }
 
     this.addTag('ignorewalkableplatforms');
@@ -179,19 +179,13 @@ function pulse_light(inst: StaffLightInstance): void {
   inst.light.set({ ...dwarfStarLight(timealive), colour: inst.settings.colour });
 }
 
-/** inst.AnimState:PlayAnimation(name): the logical clip, whose end is the animover, and the drawn one. */
-function PlayAnimation(inst: StaffLightInstance, name: string): void {
-  inst.animstate.PlayAnimation(name);
-  inst.sprite.playOnce(name);
-}
-
 function PlayRandomStarIdle(inst: StaffLightInstance): void {
   // Don't if we're extinguished
   if (inst._killed) {
     return;
   }
   const { idles } = inst.settings;
-  PlayAnimation(inst, idles[Math.floor(Math.random() * idles.length)]);
+  inst.AnimState.PlayAnimation(idles[Math.floor(Math.random() * idles.length)]);
 }
 
 function kill_sound(inst: StaffLightInstance): void {
@@ -201,7 +195,7 @@ function kill_sound(inst: StaffLightInstance): void {
 function kill_light(inst: StaffLightInstance): void {
   inst._killed = true;
   inst.persists = false;
-  PlayAnimation(inst, 'disappear');
+  inst.AnimState.PlayAnimation('disappear');
   inst.ListenForEvent('animover', kill_sound);
   inst.DoTaskInTime(1, star => star.remove()); // originally 0.6, padded for network
 }

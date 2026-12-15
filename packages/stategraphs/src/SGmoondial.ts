@@ -1,8 +1,7 @@
-import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import type { ReadonlySignal, WorldMoonState } from '@dontstarve-web/signals';
-import type { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { MOONDIAL_CONFIG } from '../../prefab/src/generated/moondial.schema';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
 
@@ -10,8 +9,7 @@ type StateName = 'idle' | 'next' | 'hit' | 'placed';
 
 export interface MoondialStateInst {
   readonly moon?: ReadonlySignal<WorldMoonState>;
-  readonly animstate: AnimPlayback;
-  readonly sprite: ArchiveSpriteCommands;
+  readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: SoundEmitter;
 }
 
@@ -37,12 +35,7 @@ function CalcTransitionAnimName(inst: MoondialStateInst): MoondialClip {
 }
 
 function play(inst: MoondialStateInst, name: MoondialClip, loop = false): void {
-  inst.animstate.PlayAnimation(name, loop);
-  if (loop) {
-    inst.sprite.start(name);
-  } else {
-    inst.sprite.playOnce(name);
-  }
+  inst.AnimState.PlayAnimation(name, loop);
 }
 
 const idleOnAnimationEnd = EventHandler<MoondialStateInst, StateName>('animover', sg => sg.goToState('idle'));

@@ -39,6 +39,7 @@ export class MonkeyPillarInstance extends PrefabInstance {
     this.world = world;
     this.BindScheduler(world.scheduler);
     this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
+    this.AnimState.BindPlayback(this.animstate);
     this.setPosition(position.x, 0, position.z);
     this.addTag('blocker'); // MakeObstaclePhysics
     MakeSnowCoveredPristine(this);
@@ -102,19 +103,13 @@ function set_moveanim_trigger(inst: MonkeyPillarInstance): void {
   queue_moveanim_task(inst);
 }
 
-/** inst.AnimState:PlayAnimation(name): the logical clip, whose end is the animover, and the drawn one. */
-function PlayAnimation(inst: MonkeyPillarInstance, name: string): void {
-  inst.animstate.PlayAnimation(name);
-  inst.sprite.playOnce(name);
-}
-
 function OnAnimOver(inst: MonkeyPillarInstance): void {
   const idlename = `idle${inst.pillar_id}`;
   if (inst._moveanim_trigger) {
-    PlayAnimation(inst, `${idlename}_move`);
+    inst.AnimState.PlayAnimation(`${idlename}_move`);
     inst._moveanim_trigger = false;
   } else {
-    PlayAnimation(inst, idlename);
+    inst.AnimState.PlayAnimation(idlename);
   }
 }
 
@@ -122,7 +117,7 @@ function setpillartype(inst: MonkeyPillarInstance, index?: MonkeyPillarId): void
   if (inst.pillar_id === undefined || (index !== undefined && inst.pillar_id !== index)) {
     inst.pillar_id = index ?? PICKED_PILLAR_IDS[Math.floor(Math.random() * PICKED_PILLAR_IDS.length)];
     const idlename = `idle${inst.pillar_id}`;
-    PlayAnimation(inst, idlename);
+    inst.AnimState.PlayAnimation(idlename);
     // SetFrame(math.random(GetCurrentAnimationNumFrames()) - 1), on the logical clip and the drawn one alike.
     const { frames, frameRate } = animationTiming(ARCHIVE, idlename),
       frame = Math.floor(Math.random() * frames);

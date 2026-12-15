@@ -13,8 +13,6 @@ interface Fx {
   instance: PrefabInstance;
   display: PrefabDisplay;
   animation: SpriteState;
-  /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
-  animstate: AnimPlayback;
   /** The FX's own DoTaskInTime(..., inst.Remove). */
   removaltask?: EntityTask;
   createdAt: number;
@@ -88,13 +86,13 @@ export class MoonbaseEffects {
     const animstate = new AnimPlayback(this.scheduler, cold ? COLD_LENGTHS : BEAM_LENGTHS, event =>
       instance.PushEvent(event),
     );
+    instance.AnimState.BindPlayback(animstate);
     instance.onRemove(() => animstate.dispose());
     const fx: Fx = {
       key: `${prefab}:${nextId++}`,
       instance,
       display,
       animation: instance.sprite,
-      animstate,
       createdAt: this.scheduler.now,
     };
     this.effects.add(fx);
@@ -108,20 +106,6 @@ export class MoonbaseEffects {
     this.owner.sprite.detachFx(fx.key);
     fx.instance.remove();
     fx.display.dispose();
-  }
-  /** AnimState:PlayAnimation(name, loop) on the effect's logical clip and its drawn one. */
-  private play(fx: Fx, name: string, loop = false): void {
-    fx.animstate.PlayAnimation(name, loop);
-    if (loop) {
-      fx.animation.start(name);
-    } else {
-      fx.animation.playOnce(name);
-    }
-  }
-  /** AnimState:PushAnimation(name, loop). */
-  private push(fx: Fx, name: string, loop: boolean): void {
-    fx.animstate.PushAnimation(name, loop);
-    fx.animation.pushAnimation(name, loop);
   }
   private removeAfter(fx: Fx, time: number): void {
     fx.removaltask?.Cancel();
@@ -164,14 +148,14 @@ export class MoonbaseEffects {
     ] as const) {
       // PlayAnimation("lunar_"..layer.."_pre"), PushAnimation("lunar_"..layer.."_loop", true).
       if (restored) {
-        this.play(fx, `lunar_${layer}_loop`, true);
+        fx.instance.AnimState.PlayAnimation(`lunar_${layer}_loop`, true);
       } else {
-        this.play(fx, `lunar_${layer}_pre`);
-        this.push(fx, `lunar_${layer}_loop`, true);
+        fx.instance.AnimState.PlayAnimation(`lunar_${layer}_pre`);
+        fx.instance.AnimState.PushAnimation(`lunar_${layer}_loop`, true);
       }
     }
     this.pulse = this.create('positronpulse', 'lunar_2_loop', 3);
-    this.play(this.pulse, 'lunar_2_loop', true);
+    this.pulse.instance.AnimState.PlayAnimation('lunar_2_loop', true);
     this.pulse.animation.setVisible(false);
     this.beamSound = PlaySound(`${PATH}beam`, this.owner.position);
     if (!restored) {
@@ -186,8 +170,8 @@ export class MoonbaseEffects {
     }
     this.pulse.animation.setVisible(level > 1);
     if (level > 1) {
-      if (this.pulse.animstate.animation.value.name !== `lunar_${level}_loop`) {
-        this.play(this.pulse, `lunar_${level}_loop`, true);
+      if (!this.pulse.instance.AnimState.IsCurrentAnimation(`lunar_${level}_loop`)) {
+        this.pulse.instance.AnimState.PlayAnimation(`lunar_${level}_loop`, true);
       }
       if (playSound) {
         this.sound('beam_level_up');
@@ -205,9 +189,9 @@ export class MoonbaseEffects {
     this.beamSound = undefined;
     this.sound('beam_stop');
     pulse.animation.setVisible(true);
-    this.play(pulse, 'lunar_full_pst');
+    pulse.instance.AnimState.PlayAnimation('lunar_full_pst');
     // DoTaskInTime(AnimState:GetCurrentAnimationLength() + 2 * FRAMES, inst.Remove)
-    this.removeAfter(pulse, pulse.animstate.length + 2 / 30);
+    this.removeAfter(pulse, pulse.instance.AnimState.GetCurrentAnimationLength() + 2 / 30);
   }
   stop(): void {
     if (this.pulse) {
@@ -227,9 +211,9 @@ export class MoonbaseEffects {
           }
           // PlayAnimation("lunar_"..layer.."_pst"), ListenForEvent("animover", inst.Remove) and
           // DoTaskInTime(GetCurrentAnimationLength() + FRAMES, inst.Remove).
-          this.play(fx, `lunar_${layer}_pst`);
+          fx.instance.AnimState.PlayAnimation(`lunar_${layer}_pst`);
           fx.instance.ListenForEvent('animover', () => this.remove(fx));
-          this.removeAfter(fx, fx.animstate.length + 1 / 30);
+          this.removeAfter(fx, fx.instance.AnimState.GetCurrentAnimationLength() + 1 / 30);
         }
       }
       this.front = undefined;
@@ -245,9 +229,9 @@ export class MoonbaseEffects {
     }
     const cold = (this.cold = this.create('staffcoldlightfx', 'appear', 1, true));
     // PlayAnimation("appear"), then ListenForEvent("animover", PlayRandomStarIdle).
-    this.play(cold, 'appear');
+    cold.instance.AnimState.PlayAnimation('appear');
     cold.instance.ListenForEvent('animover', () =>
-      this.play(cold, COLD_IDLES[Math.floor(Math.random() * COLD_IDLES.length)]),
+      cold.instance.AnimState.PlayAnimation(COLD_IDLES[Math.floor(Math.random() * COLD_IDLES.length)]),
     );
     // DoPeriodicTask(.1, pulse_light): the light is first enabled by the first pulse, a period after spawning.
     cold.instance.DoPeriodicTask(PULSE_PERIOD, inst => inst.light.set(polarLight(this.scheduler.now - cold.createdAt)));

@@ -427,8 +427,7 @@ function stateContext(inst: LightFlier): LightFlierStateInst {
     get locomotor() {
       return inst.locomotor;
     },
-    playAnimation: (name, loop) => inst.animstate.PlayAnimation(name, loop),
-    pushAnimation: (name, loop) => inst.animstate.PushAnimation(name, loop),
+    AnimState: inst.AnimState,
     stopPhysics: () => inst.physics.Stop(),
     performBufferedAction: () => inst.PerformBufferedAction() === true,
     clearBufferedAction: () => inst.ClearBufferedAction(),
@@ -496,6 +495,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
   inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
+  inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld({ scheduler, getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
   }
@@ -804,16 +804,8 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
           sprite = inst.sprite;
         const habitat = world.lightflierWorld;
         habitat?.bind(fly);
-        // The clip and camera heading only shape the drawn flier, so their bridges follow it only while it is awake and
-        // resync when it wakes; the animstate's logical completion runs on its own timer.
+        // The camera heading only shapes the drawn flier, so its bridge follows it only while it is awake.
         const awake = createMemo(() => inst.status.get() === 'active');
-        if (fly.animstate) {
-          const animation = watchSignal(fly.animstate.animation, stop => inst.onRemove(stop), awake);
-          createEffect(() => {
-            const { name, loop } = animation.get();
-            inst.AnimState.PlayAnimation(name, loop);
-          });
-        }
         BindLightFlierPhysics(fly, world.physics);
         inst.ListenForEvent('ondropped', () => dropStackIndividually(inst, world));
         sprite.setLightOverride(1);

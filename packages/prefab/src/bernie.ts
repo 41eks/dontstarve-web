@@ -1,6 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { ItemEntity, registerItemEntityClass } from '@dontstarve-web/inventory';
-import { createRenderEffect, untrack } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { BernieBigBrain, BernieBrain, type BerniePlayer } from '../../brains/src/berniebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -166,19 +165,6 @@ export class BernieInstance extends PrefabInstance implements BernieStateInst {
     this.bernieWorld = world;
   }
 
-  // The stategraph reads game-time playback; the sprite independently presents the declared clip.
-  playAnimation(name: string, loop = false): void {
-    this.animstate.PlayAnimation(name, loop);
-  }
-  pushAnimation(name: string, loop = false): void {
-    this.animstate.PushAnimation(name, loop);
-  }
-  isCurrentAnimation(name: string): boolean {
-    return this.animstate.animation.value.name === name;
-  }
-  getCurrentAnimationLength(): number {
-    return this.animstate.length;
-  }
   setAnimationTime(seconds: number): void {
     const clip = animationTiming(FORMS[this.prefab].archive, this.animstate.animation.value.name);
     this.animstate.SetTime(seconds);
@@ -220,18 +206,8 @@ function bindAnimation(inst: BernieInstance): void {
   );
   const animstate = new AnimPlayback(inst.bernieWorld.scheduler, lengths, event => inst.sg?.pushEvent(event));
   inst.animstate = animstate;
-  let presented = animstate.animation.value;
-  const stop = createRenderEffect(() => {
-    const animation = animstate.animation.get();
-    if (animation !== presented) {
-      presented = animation;
-      untrack(() => inst.AnimState.PlayAnimation(animation.name, animation.loop));
-    }
-  });
-  inst.onRemove(() => {
-    stop();
-    animstate.dispose();
-  });
+  inst.AnimState.BindPlayback(animstate);
+  inst.onRemove(() => animstate.dispose());
 }
 
 function tickBrain(inst: BernieInstance): void {

@@ -2,6 +2,7 @@ import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './st
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type WormholeStateName = 'idle' | 'open' | 'opening' | 'closing';
 export type WormholeSound =
@@ -11,8 +12,7 @@ export type WormholeSound =
 
 /** What SGwormhole.lua reads from and writes to its inst. */
 export interface WormholeStateInst {
-  /** AnimState:PlayAnimation; a non-looping animation pushes `animover` to the stategraph when it ends. */
-  playAnimation(name: string, loop?: boolean): void;
+  readonly AnimState: InstanceAnimState;
   /** SetGroundLayering (LAYER_BACKGROUND, sort order 3) when true, SetBBLayering (LAYER_WORLD, 0) when false. */
   setGroundLayering(ground: boolean): void;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'KillSound'>;
@@ -27,7 +27,7 @@ const states: Definition[] = [
     tags: ['idle'],
     onenter: sg => {
       sg.context.setGroundLayering(false);
-      sg.context.playAnimation('idle_loop', true);
+      sg.context.AnimState.PlayAnimation('idle_loop', true);
     },
   }),
   State<WormholeStateInst, WormholeStateName>({
@@ -35,7 +35,7 @@ const states: Definition[] = [
     tags: ['idle', 'open'],
     onenter: sg => {
       sg.context.setGroundLayering(true);
-      sg.context.playAnimation('open_loop', true);
+      sg.context.AnimState.PlayAnimation('open_loop', true);
       // since we can jump right to the open state, retrigger this sound.
       sg.context.SoundEmitter.PlaySound('dontstarve/common/teleportworm/idle', 'wormhole_open');
     },
@@ -46,7 +46,7 @@ const states: Definition[] = [
     tags: ['busy', 'open'],
     onenter: sg => {
       sg.context.setGroundLayering(false);
-      sg.context.playAnimation('open_pre');
+      sg.context.AnimState.PlayAnimation('open_pre');
       sg.context.SoundEmitter.PlaySound('dontstarve/common/teleportworm/open');
     },
     timeline: [TimeEvent(10 * FRAMES, sg => sg.context.setGroundLayering(true))],
@@ -57,7 +57,7 @@ const states: Definition[] = [
     tags: ['busy'],
     onenter: sg => {
       sg.context.setGroundLayering(true);
-      sg.context.playAnimation('open_pst');
+      sg.context.AnimState.PlayAnimation('open_pst');
       sg.context.SoundEmitter.PlaySound('dontstarve/common/teleportworm/close');
     },
     timeline: [TimeEvent(4 * FRAMES, sg => sg.context.setGroundLayering(false))],

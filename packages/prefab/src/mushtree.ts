@@ -697,7 +697,6 @@ class MushtreeBurntFxInstance extends PrefabInstance {
     this.persists = false;
     this.addTag('FX');
     this.sprite.setBuildArchive(data.buildArchives[bloom ? 1 : 0]);
-    this.sprite.playOnce('chop_burnt');
     const clip = animationTiming(data.animationArchive, 'chop_burnt'),
       duration = clip.frames / clip.frameRate;
     this.animstate = new AnimPlayback(scheduler, new Map([['chop_burnt', duration]]), event => {
@@ -706,7 +705,8 @@ class MushtreeBurntFxInstance extends PrefabInstance {
       }
     });
     this.onRemove(() => this.animstate.dispose());
-    this.animstate.PlayAnimation('chop_burnt');
+    this.AnimState.BindPlayback(this.animstate);
+    this.AnimState.PlayAnimation('chop_burnt');
     this.DoTaskInTime(duration + FRAMES, inst => inst.remove());
     PlaySound('dontstarve/forest/treeCrumble', this.position);
   }
