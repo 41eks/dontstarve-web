@@ -5131,6 +5131,22 @@
       "skinArchives": {},
       "sinks": true
     },
+    "carrat": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/carrat.lua",
+      "name": "胡萝卜鼠",
+      "icon": "carrat.tex",
+      "atlas": "images/inventoryimages1.xml",
+      "animationArchive": "carrat_basic.zip",
+      "buildArchives": [
+        "carrat_build.zip"
+      ],
+      "bank": "carrat",
+      "animation": "planted",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true
+    },
     "rabbit": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/rabbit.lua",
       "name": "兔子",

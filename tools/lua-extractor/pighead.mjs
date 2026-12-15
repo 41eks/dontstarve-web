@@ -260,7 +260,10 @@ async function main() {
     return;
   }
   const replaySources = Object.hasOwn(PROFILES, values.prefab ?? '')
-    ? PROFILES[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? [])
+    ? [
+        PROFILES[values.prefab].profile.file,
+        ...PROFILES[values.prefab].profile.scenarios.flatMap(scenario => scenario.replay?.sources ?? []),
+      ]
     : [];
   const sourceScaffold = scaffold ? parseSourceScaffold(values.scaffold, replaySources) : undefined;
   if (sourceScaffold) {

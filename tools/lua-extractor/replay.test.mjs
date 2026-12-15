@@ -579,3 +579,40 @@ test(
     assert.ok(were.replay.operations.some(o => o.name === 'PlayAnimation' && o.args[0] === 'were_idle_loop'));
   },
 );
+
+test(
+  'a burrowing carrat detaches its brain and reattaches the same module when dug up',
+  { skip: !sourceRoot },
+  async () => {
+    const {
+      default: { profile },
+    } = await import('./carrat-config.mjs');
+    const { recordings, declarations } = await recordPrefab(sourceRoot, profile.file, 'carrat', {
+      ...profile,
+      scenarios: profile.scenarios.filter(s => ['master', 'burrow', 'eat', 'shock', 'walk'].includes(s.name)),
+      replayAnimationSeconds: profile.replayAnimationSeconds(),
+    });
+    assert.deepEqual(declarations.brainConstants.RACE_WANDER_TIMES, {
+      minwalktime: 0.5,
+      randwalktime: 0.25,
+      minwaittime: 0,
+      randwaittime: 0,
+    });
+    for (const { replay } of recordings.slice(2)) {
+      for (const op of replay.operations.filter(o => ['functionCall', 'call'].includes(o.kind))) {
+        assert.ok(Array.isArray(op.returns), op.name);
+      }
+    }
+    const fx = recordings.find(r => r.scenario.name === 'shock').replay.operations.find(o => o.name === 'SpawnPrefab');
+    assert.deepEqual(fx.returns, [fx.args[1]]);
+    const ops = recordings[1].operations;
+    assert.deepEqual(
+      ops.filter(o => o.name === 'SetBrain').map(o => o.args[0]),
+      ['brains/carratbrain.lua', { kind: 'nil' }, 'brains/carratbrain.lua'],
+    );
+    assert.deepEqual(
+      ops.filter(o => o.name === 'OnSave' && o.kind === 'return').map(o => o.args[0].is_burrowed),
+      [true, false],
+    );
+  },
+);

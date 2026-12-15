@@ -179,6 +179,13 @@ export async function recordPrefab(
             ? node.variables.flatMap((variable, i) => (variable.name === name ? [node.init[i]] : []))
             : [],
         );
+        // Named numeric fields, e.g. the four intervals passed together to Wander.
+        if (values.length === 1 && values[0]?.type === 'TableConstructorExpression') {
+          const fields = values[0].fields;
+          if (fields.length && fields.every(f => f.type === 'TableKeyString' && f.value.type === 'NumericLiteral')) {
+            return [name, Object.fromEntries(fields.map(f => [f.key.name, f.value.value]))];
+          }
+        }
         if (values.length !== 1 || values[0]?.type !== 'NumericLiteral') {
           throw new Error(`Expected one numeric ${name} in ${path}`);
         }

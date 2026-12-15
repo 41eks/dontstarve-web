@@ -59,7 +59,7 @@ local function append(entity, target, kind, name, source, ...)
         entity = entity,
         target = target,
         name = name,
-        args = args,
+        args = args, returns = replay_clock and scenario.replay.traceEngineReturns and kind == "call" and ({ AddTag=true, RemoveTag=true, Stop=true, WalkInDirection=true, PlayFootstep=true })[name] and {} or nil,
         source = source, tick = replay_clock and replay_clock.tick(),
     }
 end
@@ -348,7 +348,7 @@ local function create_entity()
     end
     methods.SetBrain = function(_, brain)
         -- The brain class is a Lua table with cycles. Its Lua entry is already loaded by the profile.
-        assert(type(brain) == "table", "expected a brain class")
+        if brain == nil then record(entity, "inst", "call", "SetBrain", nil) return end; assert(type(brain) == "table", "expected a brain class")
         record(entity, "inst", "call", "SetBrain", table.unpack(brain_modules[brain] or {}))
     end
     methods.RemoveTag = function(_, tag)
@@ -996,7 +996,7 @@ local api = {
             end
         end
         child = child or resolve_prefab(name)
-        record(0, "global", "call", "SpawnPrefab", name, child); if replay_clock and scenario.replay and scenario.replay.trap then operations[#operations].returns = { capture(child) } end
+        record(0, "global", "call", "SpawnPrefab", name, child); if replay_clock and scenario.replay and (scenario.replay.trap or scenario.replay.traceEngineReturns) then operations[#operations].returns = { capture(child) } end
         spawned[name] = child
         return child
     end,
@@ -1188,7 +1188,7 @@ api.traceCalls = function(inst, traced, skip, classes)
             -- A recorder stand-in called directly from original Lua: its call operation gets the returns.
             local direct = event == "call" and debug.getinfo(4, "S")
             local caller = direct and source_file(direct)
-            if caller and not RUNTIME_FILES[caller] and traced(caller) then
+            if caller and not RUNTIME_FILES[caller] and (traced(caller) or scenario.replay.traceEngineReturns) then
                 stack[#stack + 1] = { func = info.func, depth = frame_depth(), count = #operations }
             end
             return

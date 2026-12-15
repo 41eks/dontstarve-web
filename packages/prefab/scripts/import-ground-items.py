@@ -338,6 +338,10 @@ def main():
     # mole.lua uses a split animation bank/build; the live prefab selects SGmole clips.
     add('mole', 'mole', 'mole_build', 'idle_under', 'mole', animation_archive='mole_basic.zip', loop=True)
 
+    # carrat.lua fn, including the split bank and the colour overrides used on load.
+    add('carrat', 'carrat', 'carrat_build', 'planted', 'carrat', animation_archive='carrat_basic.zip')
+    assets.update(['anim/carrat_yotc.zip', 'anim/yotc_carrat_colour_swaps.zip', 'anim/carrat_exhausted_yotc.zip',
+                   'anim/carrat_traits_yotc.zip', 'anim/redpouch_yotc.zip'])
     # rabbit.lua: the rabbit bank from ds_rabbit_basic.zip with rabbit_build; BecomeWinterRabbit and BecomeBeardling
     # SetBuild the other two archives the prefab declares. SGrabbit selects the live clips.
     add('rabbit', 'rabbit', 'rabbit_build', 'idle', 'rabbit', animation_archive='ds_rabbit_basic.zip', loop=True)
