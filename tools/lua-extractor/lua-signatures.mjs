@@ -1,38 +1,30 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { LuaFactory } from 'wasmoon';
 
 /**
- * Declarations of the Lua scripts a call in a scaffold can reach, read by name from their source without running it:
- * component methods, EntityScript methods, the root scripts' global functions and TUNING constants. A parameter list
- * tells how many arguments the callee names and what it calls them; Lua has no declared types.
+ * Declarations of the Lua scripts a scaffold can reach. Component methods, EntityScript methods and the root scripts'
+ * global functions are read by name from their source without running it: a parameter list tells how many arguments the
+ * callee names and what it calls them; Lua has no declared types. Constants come from running the scripts that define
+ * them, because most are calculated from others.
  */
 
 const METHOD = /^function ([A-Za-z_]\w*)[:.]([A-Za-z_]\w*)\s*\(([^)]*)\)/gm;
 const GLOBAL = /^function ([A-Za-z_]\w*)\s*\(([^)]*)\)/gm;
-/** tuning.lua writes each constant at the first level of the table, indented by two tabs or eight spaces. */
-const TUNING = /^(?: {8}|\t\t)([A-Z]\w*)\s*=\s*(.+)$/gm;
+/** The scripts run for their constants, in load order. A script they require that is not listed is not run. */
+const CONSTANT_SCRIPTS = ['class', 'util', 'techtree', 'constants', 'tuning', 'actions'];
+/**
+ * A table field, and a global assigned a scalar in a statement. A field ends in a comma or its table's brace, and a
+ * table on the right is more often a nested field, such as `ACTIONS =` in strings.lua.
+ */
+const FIELD = /^\s+([A-Z][A-Z0-9_]*)\s*=/gm;
+const ASSIGNMENT = /^\s*([A-Z][A-Z0-9_]*)[ \t]*=(?!=)(?![ \t]*(?:\{|--|\r?$))(?![^\n]*[,}]\s*(?:--[^\n]*)?$)/gm;
 
 const parameters = text =>
   text
     .split(',')
     .map(name => name.trim())
     .filter(Boolean);
-
-/** The type of a constant's source expression, when its text alone gives it. */
-function constantType(text) {
-  const value = text.replace(/--.*$/, '').trim().replace(/,$/, '').trim();
-  if (value.startsWith('{')) {
-    return 'table';
-  }
-  if (value === 'true' || value === 'false') {
-    return 'boolean';
-  }
-  if (/^(?:"[^"]*"|'[^']*')$/.test(value)) {
-    return 'string';
-  }
-  // Arithmetic over numbers and the file's numeric locals, such as `total_day_time * 2` or `-.5`.
-  return /^[\w\s.+*/()-]+$/.test(value) && /\d|[*/+-]/.test(value) ? 'number' : undefined;
-}
 
 class LuaSignatures {
   constructor(root) {
@@ -79,15 +71,66 @@ class LuaSignatures {
     return this.globals.get(name);
   }
 
-  tuningType(name) {
-    if (!this.tuning) {
-      this.tuning = new Map();
-      for (const [, key, value] of this.read('tuning.lua').matchAll(TUNING)) {
-        const type = constantType(value);
-        this.tuning.set(key, !this.tuning.has(key) || this.tuning.get(key) === type ? type : undefined);
+  /**
+   * The constant a dotted path such as `TUNING.SMOTHER_DAMAGE` names: its `type`, the `value` of a number, string or
+   * boolean, and `setting` when a world setting can replace it. Undefined until loadLuaConstants has run the scripts.
+   */
+  constant(path) {
+    return this.constants?.get(path);
+  }
+
+  async loadConstants() {
+    if (this.constants) {
+      return;
+    }
+    const lua = await new LuaFactory().createEngine();
+    let text;
+    try {
+      lua.global.set('readSource', path => this.read(path) || undefined);
+      lua.global.set('runtimeSource', readFileSync(new URL('./runtime/constants.lua', import.meta.url), 'utf8'));
+      lua.global.set('scriptNames', CONSTANT_SCRIPTS.join(' '));
+      text = await lua.doString(`
+        local scripts = {}
+        for name in scriptNames:gmatch("%S+") do scripts[#scripts + 1] = name end
+        return assert(load(runtimeSource, "@runtime/constants.lua"))()(readSource, scripts)
+      `);
+    } finally {
+      lua.global.close();
+    }
+    const settings = new Set([...this.read('worldsettings_overrides.lua').matchAll(FIELD)].map(([, name]) => name));
+    const reassigned = this.reassignedGlobals();
+    const constants = new Map();
+    for (const line of text ? text.split('\x1e') : []) {
+      const [path, type, value] = line.split('\x1f');
+      const [root, field] = path.split('.');
+      if (reassigned.has(root)) {
+        continue;
+      }
+      constants.set(path, {
+        type,
+        ...(type === 'number'
+          ? { value: Number(value) }
+          : type === 'boolean'
+            ? { value: value === 'true' }
+            : type === 'string'
+              ? { value }
+              : {}),
+        ...(root === 'TUNING' && settings.has(field) ? { setting: true } : {}),
+      });
+    }
+    this.constants = constants;
+  }
+
+  /** Globals another root script assigns again, such as the active event: they hold the running game's state. */
+  reassignedGlobals() {
+    const names = new Set();
+    const files = existsSync(this.root) ? readdirSync(this.root) : [];
+    for (const file of files.filter(name => name.endsWith('.lua') && !CONSTANT_SCRIPTS.includes(name.slice(0, -4)))) {
+      for (const [, name] of this.read(file).matchAll(ASSIGNMENT)) {
+        names.add(name);
       }
     }
-    return this.tuning.get(name);
+    return names;
   }
 }
 
@@ -101,4 +144,9 @@ export function luaSignatures(root) {
     roots.set(root, new LuaSignatures(root));
   }
   return roots.get(root);
+}
+
+/** Run the scripts that define constants, so that `luaSignatures(root).constant` answers. Repeated calls run once. */
+export async function loadLuaConstants(root) {
+  await luaSignatures(root)?.loadConstants();
 }

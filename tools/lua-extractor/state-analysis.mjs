@@ -97,8 +97,8 @@ function usedAsEntity(fn, name) {
   return found && !rebound;
 }
 
-/** constants.lua's numbers that the scripts calculate with. */
-const NUMBER_CONSTANTS = new Set(['FRAMES', 'PI', 'PI2', 'TWOPI', 'DEGREES', 'RADIANS']);
+/** Units of time and angle: their type counts, but a hint for each use would only repeat a familiar number. */
+const UNIT_CONSTANTS = new Set(['FRAMES', 'PI', 'PI2', 'TWOPI', 'DEGREES', 'RADIANS']);
 
 /** Functions of Lua itself and the class constructor, whose calls need no signature. */
 const STANDARD = new Set(
@@ -112,6 +112,17 @@ const STANDARD_TABLES = new Set(['math', 'string', 'table', 'os', 'io', 'debug',
 function union(types) {
   const all = [...new Set(types.flatMap(type => type.split(' | ')))];
   return all.includes('unknown') ? 'unknown' : all.join(' | ');
+}
+
+/** A constant's value after its name. A long fraction is rounded and marked so that nobody copies it as exact. */
+function constantText(value) {
+  if (typeof value !== 'number') {
+    return '= ' + JSON.stringify(value);
+  }
+  const rounded = Number(value.toPrecision(6));
+  return Number.isInteger(value) || Math.abs(value - rounded) <= Math.abs(value) * 1e-12
+    ? '= ' + Number(value.toPrecision(12))
+    : '≈ ' + rounded;
 }
 
 const entityNames = new Set([
@@ -191,8 +202,9 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
       }
       return binding.value;
     }
-    if (NUMBER_CONSTANTS.has(node.name)) {
-      return { ...unknown, luaType: 'number' };
+    const value = constant(node, scope);
+    if (value) {
+      return value;
     }
     if (node.name === 'TheWorld') {
       return entity;
@@ -224,7 +236,39 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     block(fn.body, scope);
   }
 
+  /** `EQUIPSLOTS.HANDS` for a chain of named fields on a global; undefined for any other expression. */
+  function globalPath(node, scope) {
+    if (node.type === 'Identifier') {
+      return scope.bindings.has(node.name) ? undefined : node.name;
+    }
+    const name = node.type === 'MemberExpression' && node.indexer === '.' ? node.identifier.name : undefined;
+    const base = name && globalPath(node.base, scope);
+    return base && `${base}.${name}`;
+  }
+  /** A read of a constant the scripts define. A table has a type only; a scalar also gets a hint with its value. */
+  function constant(node, scope) {
+    const path = lua && globalPath(node, scope);
+    const found = path && lua.constant(path);
+    if (!found) {
+      return UNIT_CONSTANTS.has(path) ? { ...unknown, luaType: 'number' } : undefined;
+    }
+    if (found.value !== undefined && !UNIT_CONSTANTS.has(path)) {
+      record(node, scope, {
+        kind: 'constant',
+        access: 'read',
+        owner: path,
+        value: found.value,
+        ...(found.setting ? { note: 'a world setting can change it' } : {}),
+      });
+    }
+    return { ...unknown, luaType: found.type };
+  }
+
   function field(node, scope, access, value) {
+    const known = access === 'read' && constant(node, scope);
+    if (known) {
+      return known;
+    }
     const base = expression(node.base, scope);
     const name = node.identifier?.name ?? stringValue(node.index);
     if (name === undefined) {
@@ -251,10 +295,6 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
       if (name === 'components') {
         return { receiver: 'components' };
       }
-    }
-    if (node.base.type === 'Identifier' && node.base.name === 'TUNING' && !scope.bindings.has('TUNING')) {
-      const type = lua?.tuningType(name);
-      return type ? { ...unknown, luaType: type } : unknown;
     }
     if (base.receiver !== 'component' && base.receiver !== 'EntityScript') {
       return unknown;
@@ -694,12 +734,18 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
   sites.sort((a, b) => a.line - b.line || a.column - b.column);
   function hints(node) {
     const lines = new Set();
+    const constants = new Set();
     walkLua(node, child => {
       const site = index.get(child);
       if (!site || (site.kind === 'temporary' && !site.inputs && !site.captured)) {
         return;
       }
       const { kind, access, owner, api, tsOwner } = site;
+      const note = site.note ? ' (' + site.note + ')' : '';
+      if (kind === 'constant') {
+        constants.add(`${owner} ${constantText(site.value)}${note}`);
+        return;
+      }
       const local = access === 'bind' || access === 'assign';
       const called = site.args ? '(' + site.args.join(', ') + ')' : '';
       const target = local ? site.expression : (owner ?? api);
@@ -722,7 +768,6 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
         (count < required || (accepted !== null && count > accepted))
           ? ` (passes ${count}, TS takes ${required === accepted ? required : `${required}-${accepted ?? 'any'}`})`
           : '';
-      const note = site.note ? ' (' + site.note + ')' : '';
       const capture = site.captured ? ' (captured)' : '';
       lines.add(
         `// State: ${kind} ${access} ${name}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
@@ -731,7 +776,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
         ),
       );
     });
-    return [...lines];
+    return [...lines, ...(constants.size ? [`// State: constant ${[...constants].join(', ')}`] : [])];
   }
   return {
     file,

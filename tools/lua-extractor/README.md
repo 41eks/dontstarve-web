@@ -83,6 +83,7 @@ loop represented by one TODO can have several hints. The default scaffold stays 
 | `component` | A component method call that the ported TS component class has under the Lua name; `tsOwner` names the class method and file. |
 | `module` | A call to a registered function of a `require`d Lua module, such as `cooking.GetRecipe`; `tsOwner` names its TS export and file. |
 | `function` | A call of a function value: a local or global function, or a callback field such as `self.onpickupfn(...)`. Lua's own library is left out. |
+| `constant` | A number, string or boolean of `constants.lua`, `tuning.lua` or another script that defines constants; `value` holds it. |
 | `unknown` | An unresolved method call or local value. Review these against the Lua source. |
 
 For example, `local x, y, z = self.inst.Transform:GetWorldPosition()` has one engine read and three snapshots of
@@ -102,7 +103,7 @@ A call site also describes its arguments and its callee. `args` holds one type p
 ```
 
 - An argument's type comes from its Lua expression, then from the ported TS declaration of the field or of the enclosing
-  method's parameter, then from the constant in `tuning.lua`. String literals print as themselves, a table as its
+  method's parameter, then from the game constant it names. String literals print as themselves, a table as its
   fields, and a known multi-value read takes one place per value. `...unknown` is a final call that may return several
   values. `unknown` means nothing in the file settles it.
 - `signature` is the ported method's TS parameters and return type, or the TS type of a called field. Without a port,
@@ -110,6 +111,20 @@ A call site also describes its arguments and its callee. `args` holds one type p
 - `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
+
+The constants a statement reads, in a call or anywhere else, share one line after its other hints:
+
+```ts
+// Lua 56: inst.components.weapon:SetDamage(TUNING.SPEAR_DAMAGE)
+// State: component call Weapon.SetDamage(number) → Weapon.SetDamage(damage: number): void (packages/componets/src/weapon.ts)
+// State: constant TUNING.SPEAR_DAMAGE = 34
+```
+
+[runtime/constants.lua](runtime/constants.lua) runs `constants.lua`, `tuning.lua` and `actions.lua` to calculate them, as a
+released PC build with default settings. `≈` marks a rounded fraction; take the exact value from the Lua expression.
+`(a world setting can change it)` marks a `TUNING` field that `worldsettings_overrides.lua` replaces, so its value is only
+the default. Not listed are values that depend on the engine, globals that another script assigns again (such as
+`WORLD_SPECIAL_EVENT`), and `FRAMES`, `PI` and the other unit factors, which only count as `number`.
 
 A parameter that is used as an entity (`guy.components`, `guy:PushEvent(...)`) counts as one, whatever its name, so
 its calls also get hints and drafts.

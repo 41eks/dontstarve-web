@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { loadLuaConstants } from './lua-signatures.mjs';
 import { analyzeState } from './state-analysis.mjs';
 import { stateAPI, stateAPIs } from './state-api.mjs';
 import { emitComponentScaffold } from './component-scaffold.mjs';
@@ -115,13 +116,14 @@ test('break terminators preserve exact locations and unrelated syntax errors sti
   assert.throws(() => analyzeState('while true do break; x = 1 end', file), SyntaxError);
 });
 
-test('a call lists its argument types and the callee declaration: the ported TS signature, else the Lua parameters', t => {
+test('a call lists its argument types and the callee declaration: the ported TS signature, else the Lua parameters', async t => {
   const luaRoot = mkdtempSync(join(tmpdir(), 'lua-signatures-'));
   t.after(() => rmSync(luaRoot, { recursive: true }));
   mkdirSync(join(luaRoot, 'components'));
   writeFileSync(join(luaRoot, 'components/notported.lua'), 'function NotPorted:SetPower(amount, source)\nend\n');
   writeFileSync(join(luaRoot, 'stats.lua'), 'function ProfileStatsAdd(item, value)\nend\n');
   writeFileSync(join(luaRoot, 'tuning.lua'), 'TUNING = {\n        SMOTHER_DAMAGE = 3,\n        NAMES = { "a" },\n}\n');
+  await loadLuaConstants(luaRoot);
   const { sites } = analyzeState(
     `local function helper(a, b) end
 local function fn(inst, guy, flag)
@@ -147,7 +149,7 @@ end`,
   assert.deepEqual(
     [call(5).args, call(5).luaParams],
     [
-      ['unknown', 'table'],
+      ['unknown', 'string[]'],
       ['amount', 'source'],
     ],
   );
@@ -186,4 +188,53 @@ end`,
   assert.deepEqual([call.owner, call.args[0], call.args.length], ['InventoryItem.onpickupfn', 'EntityScript', 3]);
   assert.match(call.args[2], /\| nil$/);
   assert.match(call.signature, /^: InventoryItemOnPickupFn/);
+});
+
+test('constants are read by running their scripts, except those the running game replaces', async t => {
+  const luaRoot = mkdtempSync(join(tmpdir(), 'lua-constants-'));
+  t.after(() => rmSync(luaRoot, { recursive: true }));
+  const write = (name, text) => writeFileSync(join(luaRoot, name), text);
+  write(
+    'constants.lua',
+    `FRAMES = 1/30
+EQUIPSLOTS = { HANDS = "hands" }
+WORLD_SPECIAL_EVENT = "none"
+PLATFORM_SIZE = TheSim:GetSize() * 2
+`,
+  );
+  write(
+    'tuning.lua',
+    `local day = 480
+TUNING = {
+    LONG_TIME = day * 2,
+    THIRD = 1/3,
+    SPAWNS = true,
+}
+`,
+  );
+  write('actions.lua', 'Action = {}\nACTIONS = { CHOP = setmetatable({ code = 1 }, Action) }\n');
+  write('gamelogic.lua', 'function Load(event)\n    WORLD_SPECIAL_EVENT = event\nend\n');
+  write('strings.lua', 'STRINGS = {\n    EQUIPSLOTS =\n    {\n        HANDS = "Hands",\n    },\n}\n');
+  write('worldsettings_overrides.lua', 'local tuning_vars = {\n    SPAWNS = false,\n}\n');
+  await loadLuaConstants(luaRoot);
+  const scaffold = emitSourceScaffold(
+    `function Example:Test(guy)
+  self:Use(EQUIPSLOTS.HANDS, ACTIONS.CHOP, 3 * FRAMES, TUNING.THIRD)
+  if TUNING.SPAWNS and guy:GetTimeAlive() > TUNING.LONG_TIME then
+    self:Check(WORLD_SPECIAL_EVENT, PLATFORM_SIZE)
+  end
+  local TUNING = {}
+  self:Local(TUNING.THIRD)
+end`,
+    file,
+    'Example:Test',
+    [],
+    { stateHints: true, luaRoot },
+  );
+  assert.match(scaffold, /Use\(string, Action, number, number\)/);
+  assert.match(scaffold, /State: constant EQUIPSLOTS\.HANDS = "hands", TUNING\.THIRD ≈ 0\.333333\n/);
+  // A value used outside a call is listed too.
+  assert.match(scaffold, /TUNING\.SPAWNS = true \(a world setting can change it\), TUNING\.LONG_TIME = 960\n/);
+  assert.match(scaffold, /Check\(unknown, unknown\)/);
+  assert.match(scaffold, /Local\(unknown\)/);
 });

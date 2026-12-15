@@ -5,6 +5,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { format } from 'prettier';
 
+import { loadLuaConstants } from './lua-signatures.mjs';
 import { analyzeState } from './state-analysis.mjs';
 import { recordPrefab } from './record.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
@@ -225,6 +226,9 @@ async function main() {
   }
   if (values['sound-root'] !== undefined || values['sound-source'] !== undefined) {
     throw new Error('--sound-root and --sound-source require --sound-emitter');
+  }
+  if (values['state-analysis'] !== undefined || values['state-hints'] || values['state-drafts']) {
+    await loadLuaConstants(values['source-root']);
   }
   if (values['state-analysis'] !== undefined) {
     const file = values['state-analysis'];
