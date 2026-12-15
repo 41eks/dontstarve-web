@@ -27,13 +27,13 @@ export type EquipWeapons = (inst: unknown) => void;
 export type _ForgetTarget = (inst: unknown) => void;
 
 /** OnAttacked from prefabs/monkey.lua:116. No recorded scenario runs it. */
-export type OnAttacked = (inst: PrefabInstance, data: EventData<'attacked'>) => void;
+export type OnAttacked = (inst: MonkeyInstance, data: EventData<'attacked'>) => void;
 
 /** IsBanana from prefabs/monkey.lua:138. No recorded scenario runs it. */
 export type IsBanana = (item: unknown) => unknown;
 
 /** FindTargetOfInterest from prefabs/monkey.lua:142. No recorded scenario runs it. */
-export type FindTargetOfInterest = (inst: PrefabInstance) => void;
+export type FindTargetOfInterest = (inst: MonkeyInstance) => void;
 
 /** retargetfn from prefabs/monkey.lua:171. No recorded scenario runs it. */
 export type retargetfn = (inst: unknown) => unknown;
@@ -51,7 +51,7 @@ export type OnMonkeyDeath = (inst: unknown, data: unknown) => void;
 export type onpickup_delayed = (inst: unknown, item: unknown) => void;
 
 /** OnPickup from prefabs/monkey.lua:214. No recorded scenario runs it. */
-export type OnPickup = (inst: PrefabInstance, data: EventData<'onpickupitem'>) => void;
+export type OnPickup = (inst: MonkeyInstance, data: EventData<'onpickupitem'>) => void;
 
 /** DoFx from prefabs/monkey.lua:226. No recorded scenario runs it. */
 export type DoFx = (inst: unknown) => void;
@@ -75,16 +75,16 @@ export type IsForcedNightmare = (inst: unknown) => unknown;
 export type IsWorldNightmare = (inst: PrefabInstance, phase: WorldNightmarePhase) => boolean;
 
 /** OnTimerDone from prefabs/monkey.lua:327. No recorded scenario runs it. */
-export type OnTimerDone = (inst: PrefabInstance, data: EventData<'timerdone'>) => void;
+export type OnTimerDone = (inst: MonkeyInstance, data: EventData<'timerdone'>) => void;
 
 /** OnForceNightmareState from prefabs/monkey.lua:349. No recorded scenario runs it. */
-export type OnForceNightmareState = (inst: PrefabInstance, data: EventData<'ms_forcenightmarestate'>) => void;
+export type OnForceNightmareState = (inst: MonkeyInstance, data: EventData<'ms_forcenightmarestate'>) => void;
 
 /** TestNightmarePhase from prefabs/monkey.lua:371. No recorded scenario runs it. */
-export type TestNightmarePhase = (inst: PrefabInstance, phase: WorldNightmarePhase) => void;
+export type TestNightmarePhase = (inst: MonkeyInstance, phase: WorldNightmarePhase) => void;
 
 /** TestNightmareArea from prefabs/monkey.lua:386. No recorded scenario runs it. */
-export type TestNightmareArea = (inst: PrefabInstance) => void;
+export type TestNightmareArea = (inst: MonkeyInstance) => void;
 
 /** OnCustomHaunt from prefabs/monkey.lua:390. No recorded scenario runs it. */
 export type OnCustomHaunt = (inst: unknown) => unknown;
@@ -96,7 +96,7 @@ export type OnSave = (inst: MonkeyInstance, data: EntityPersistData) => void;
 export type OnLoad = (inst: MonkeyInstance, data: EntityPersistData) => void;
 
 /** fn from prefabs/monkey.lua:410. */
-export type fn = () => PrefabInstance;
+export type fn = () => MonkeyInstance;
 
 export const MONKEY_CONFIG = {
   brain: {

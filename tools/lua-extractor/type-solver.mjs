@@ -114,7 +114,7 @@ function onlyOwner(method, root) {
 /** Lua node → the solution it belongs to and its variable there. */
 const solved = new WeakMap();
 
-/** Narrows every value of a parsed Lua file. `root` is the Lua scripts folder, which tells the owners of more methods. */
+/** Narrow values and return each listener's source bindings. The scripts in `root` identify more method owners. */
 export function solveTypes(chunk, root) {
   const parent = [];
   const masks = [];
@@ -149,6 +149,7 @@ export function solveTypes(chunk, root) {
 
   // Use lexical variables, not union-find groups: sharing a kind does not make two callbacks identical.
   const listeners = new Map();
+  const listener = fn => ({ fn, events: new Set(), sources: new Set() });
   const reassigned = new Set();
   const fields = new Map();
   const declare = (node, scope, mask) => {
@@ -163,7 +164,7 @@ export function solveTypes(chunk, root) {
       // Calls, aliases and other uses may supply a different payload.
       listeners.delete(variable);
     } else if (node.type === 'FunctionDeclaration' && listenerUse) {
-      listeners.set(variable, { fn: node, events: new Set() });
+      listeners.set(variable, listener(node));
     }
     solved.set(node, { solution, variable });
     return variable;
@@ -270,13 +271,9 @@ export function solveTypes(chunk, root) {
   function call(node, scope) {
     const method =
       node.base.type === 'MemberExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
-    const listen = method === 'ListenForEvent' && node.arguments.length === 2;
+    const listen = method === 'ListenForEvent' && [2, 3].includes(node.arguments.length);
     const callback = listen || method === 'RemoveEventCallback';
     const args = node.arguments.map((argument, index) => value(argument, scope, callback && index === 1));
-    if (listen) {
-      // A dynamic event adds undefined, so no subset of the registrations can settle the type.
-      listeners.get(args[1])?.events.add(stringValue(node.arguments[0]));
-    }
     if (mathFunction(node)) {
       args.forEach(argument => narrow(argument, NUMBER));
       return create(NUMBER);
@@ -286,6 +283,15 @@ export function solveTypes(chunk, root) {
       return create(isVector(node) ? VECTOR : ANY);
     }
     const receiver = value(node.base.base, scope);
+    const registration = listen && listeners.get(args[1]);
+    if (registration) {
+      // EntityScript dispatches fn(source or self, data). Keep the lexical source independent
+      // of the event name, even if the payload is unknown or the callback accepts only one argument.
+      const source = node.arguments[2];
+      const own = !source || source.type === 'NilLiteral';
+      registration.sources.add(variableOf(own ? node.base.base : source));
+      registration.events.add(stringValue(node.arguments[0]));
+    }
     called[find(receiver)].push(method);
     const entity = ENTITY_METHODS.get(method);
     const owner = onlyOwner(method, root);
@@ -343,7 +349,7 @@ export function solveTypes(chunk, root) {
             const id = declare(variable, scope);
             const fn = init[index]?.node;
             if (fn?.type === 'FunctionDeclaration') {
-              listeners.set(id, { fn, events: new Set() });
+              listeners.set(id, listener(fn));
             }
             return id;
           }),
@@ -366,7 +372,7 @@ export function solveTypes(chunk, root) {
       case 'FunctionDeclaration':
         if (statement.isLocal) {
           const id = declare(statement.identifier, scope, OTHER);
-          listeners.set(id, { fn: statement, events: new Set() });
+          listeners.set(id, listener(statement));
         } else if (statement.identifier.type === 'Identifier') {
           reassigned.add(value(statement.identifier, scope));
         }
@@ -412,19 +418,21 @@ export function solveTypes(chunk, root) {
   }
 
   block(chunk.body, new Map());
-  for (const { fn, events } of listeners.values()) {
-    const [inst, data] = fn.parameters.map(parameter => solved.get(parameter));
-    if (!data || reassigned.has(data.variable) || !(solution.mask(data.variable) & OTHER)) {
+  const listenerSources = new Map();
+  for (const { fn, events, sources } of listeners.values()) {
+    if (!sources.size) {
       continue;
     }
-    const payload = eventPayload(events);
-    if (payload) {
-      data.payload = payload;
-      if (inst && !reassigned.has(inst.variable)) {
-        narrow(inst.variable, ENTITY);
-      }
+    const [inst, data] = fn.parameters.map(parameter => solved.get(parameter));
+    if (inst && !reassigned.has(inst.variable) && solution.mask(inst.variable) & ENTITY) {
+      narrow(inst.variable, ENTITY);
+      listenerSources.set(fn, sources);
+    }
+    if (data && !reassigned.has(data.variable) && solution.mask(data.variable) & OTHER) {
+      data.payload = eventPayload(events);
     }
   }
+  return listenerSources;
 }
 
 /**

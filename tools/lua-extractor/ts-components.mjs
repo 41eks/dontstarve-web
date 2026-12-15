@@ -102,10 +102,10 @@ const optionalProperties = node =>
   new Set(node.members.filter(m => ts.isPropertyDeclaration(m) && m.questionToken).map(m => m.name.getText()));
 
 /** Each public, non-static method: the arguments it requires and accepts (Infinity after a rest parameter). */
-function classMethods(node) {
+function classMethods(node, overloads) {
   const methods = new Map();
   for (const member of node.members) {
-    if (!ts.isMethodDeclaration(member) || !member.body || !ts.isIdentifier(member.name)) {
+    if (!ts.isMethodDeclaration(member) || (!member.body && !overloads) || !ts.isIdentifier(member.name)) {
       continue;
     }
     const modifiers = ts.getCombinedModifierFlags(member);
@@ -115,7 +115,18 @@ function classMethods(node) {
     const params = member.parameters;
     const required = params.filter(p => !p.questionToken && !p.initializer && !p.dotDotDotToken).length;
     const accepted = params.some(p => p.dotDotDotToken) ? Infinity : params.length;
-    // An overload or a repeated name keeps the widest signature.
+    const signature = `(${params.map(parameterText).join(', ')})${member.type ? ': ' + typeText(member.type) : ''}`;
+    if (!member.body) {
+      // A public overload may express the relationship between receiver and callback
+      // that the implementation erases (ListenForEvent stores both as one listener).
+      const types = member.typeParameters?.map(type => typeText(type));
+      const prefix = types ? '<' + types.join(', ') + '>' : '';
+      const variants = overloads.get(member.name.text) ?? [];
+      variants.push({ required, accepted, signature: prefix + signature });
+      overloads.set(member.name.text, variants);
+      continue;
+    }
+    // A repeated implementation keeps the widest arity.
     const previous = methods.get(member.name.text);
     methods.set(member.name.text, {
       required: Math.min(required, previous?.required ?? Infinity),
@@ -123,7 +134,7 @@ function classMethods(node) {
       private: (modifiers & ts.ModifierFlags.Private) !== 0,
       returnType: member.type?.getText(),
       types: params.map(p => p.type && typeText(p.type) + (p.questionToken ? ' | nil' : '')),
-      signature: `(${params.map(parameterText).join(', ')})${member.type ? ': ' + typeText(member.type) : ''}`,
+      signature,
     });
   }
   return methods;
@@ -213,8 +224,10 @@ function ownerClass(name) {
       throw new Error(`${path} declares no class ${name}`);
     }
     const base = node.heritageClauses?.find(clause => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0];
+    const overloads = new Map();
     owners.set(name, {
-      methods: classMethods(node),
+      methods: classMethods(node, overloads),
+      overloads,
       properties: classProperties(node),
       fields: classFields(node),
       base: base?.expression.getText(),
@@ -229,13 +242,15 @@ export function entityField(name) {
 }
 
 /** The member a `tsOwner` such as `PrefabInstance.addTag` names: a method's signature and arity, or a field's `type`. */
-export function ownerMember(tsOwner) {
+export function ownerMember(tsOwner, arity) {
   const [, className, name] = /^(\w+)\.(\w+)$/.exec(tsOwner) ?? [];
   for (let entry = className && ownerClass(className); entry; entry = entry.base && ownerClass(entry.base)) {
     const type = entry.properties.get(name);
     const member = entry.methods.get(name) ?? (type && { type });
     if (member) {
-      return member;
+      const matches =
+        arity !== undefined && entry.overloads.get(name)?.filter(o => o.required <= arity && arity <= o.accepted);
+      return matches?.length === 1 ? { ...member, signature: matches[0].signature } : member;
     }
   }
   return undefined;

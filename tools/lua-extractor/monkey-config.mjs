@@ -14,7 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from './stickhead-signatures.mjs';
-const instance = 'PrefabInstance';
+const instance = 'MonkeyInstance';
 const master = (name, seed, options = {}) => ({
   name,
   seed,
@@ -75,8 +75,8 @@ const profile = {
   file: 'prefabs/monkey.lua',
   requires: ['class', 'brain', 'behaviourtree', 'util', 'behaviours/faceentity', 'behaviours/follow'],
   typeImports: [
-    [instance, '../prefabInstance'],
-    ['MonkeyInstance', '../monkey'],
+    ['PrefabInstance', '../prefabInstance'],
+    [instance, '../monkey'],
     ['EntityPersistData', '../saveRecord'],
   ],
   replayAnimationSeconds: () => clipSeconds(bankClips('anim/kiki_basic.zip', 'kiki'), 'kiki'),
@@ -184,11 +184,11 @@ function signatures(snapshot) {
     typeImports: profile.typeImports,
     staticContracts: prefabContract(instance),
     localContracts: {
-      hasammo: { parameters: [instance], returnType: 'boolean' },
-      IsWorldNightmare: { parameters: [instance, 'WorldNightmarePhase'], returnType: 'boolean' },
+      hasammo: { parameters: ['PrefabInstance'], returnType: 'boolean' },
+      IsWorldNightmare: { parameters: ['PrefabInstance', 'WorldNightmarePhase'], returnType: 'boolean' },
       fn: { parameters: [], returnType: instance },
     },
-    registrations: persistRegistrations('MonkeyInstance'),
+    registrations: persistRegistrations(instance),
   });
 }
 export default { prefab: 'monkey', profile, config, signatures };

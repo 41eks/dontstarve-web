@@ -515,8 +515,8 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
     return { args: types };
   }
   /** The callee's declaration: the ported TS signature, or the Lua parameter names when there is none. */
-  function calleeOf(base, method, tsOwner) {
-    const ts = base.receiver === 'component' ? componentMethod(base.owner, method) : ownerMember(tsOwner);
+  function calleeOf(base, method, tsOwner, arity) {
+    const ts = base.receiver === 'component' ? componentMethod(base.owner, method) : ownerMember(tsOwner, arity);
     if (ts?.signature) {
       // A differently named project method takes its own arguments, so only a namesake's count is comparable.
       const namesake = base.receiver === 'component' || tsOwner.toLowerCase().endsWith('.' + method.toLowerCase());
@@ -633,7 +633,7 @@ export function analyzeState(source, file, chunk = parseLua(source), luaRoot = u
       ...typeOf(result),
       method,
       ...argumentsOf(args, values),
-      ...calleeOf(base, method, tsOwner),
+      ...calleeOf(base, method, tsOwner, args.length),
       access: access ?? 'call',
       api,
       ...inputs(values),

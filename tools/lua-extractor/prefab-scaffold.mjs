@@ -1,5 +1,5 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
-import { persistenceCallbacks } from './prefab-persistence.mjs';
+import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -82,8 +82,8 @@ function topLevelFunctions(chunk) {
 export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
-  solveTypes(chunk, luaRoot);
-  const saves = persistenceCallbacks(chunk, file);
+  const listeners = solveTypes(chunk, luaRoot);
+  const callbacks = prefabCallbacks(chunk, file, listeners);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -127,7 +127,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
     const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
       entityType: ENTITY_TYPE,
-      persistence: saves.get(fn),
+      prefabCallback: callbacks.get(fn),
     });
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
@@ -155,7 +155,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
   const instances = new Map();
-  for (const { instance } of saves.values()) {
+  for (const { instance } of callbacks.values()) {
     if (instance) {
       instances.set(instance.name, instance.from);
     }

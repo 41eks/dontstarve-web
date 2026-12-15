@@ -11,8 +11,8 @@ import { scaffoldState } from './state-analysis.mjs';
 import { inferBinding, ownCall, provenBy, queryCall, typeImports, valueCode, valueKind } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, solveTypes } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { bindPersistence, persistenceCallbacks, saveFlag } from './prefab-persistence.mjs';
-import { profilePayload } from './event-types.mjs';
+import { bindPrefabCallback, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
+import { profileCallback } from './event-types.mjs';
 import {
   draftLoop,
   markNonEntityLocals,
@@ -103,18 +103,19 @@ export function emitStickHeadScaffold(
   const { exportName, parameterNames } = names[index];
   const scope = parameterScope(nodes[index].parameters, parameterNames);
   const data = nodes[index].parameters[1];
-  const payload = signatures && data && profilePayload(signatures, exportName, nodes[index]);
-  if (payload?.kind === 'persist') {
-    solveTypes(chunk, luaRoot);
-    const callback = persistenceCallbacks(chunk, file).get(nodes[index]);
+  const { instance, payload } = signatures ? profileCallback(signatures, exportName, nodes[index]) : {};
+  if (instance) {
+    const listeners = solveTypes(chunk, luaRoot);
+    const callback = prefabCallbacks(chunk, file, listeners).get(nodes[index]);
     if (
       callback &&
-      payload.instance &&
-      (payload.instance === 'PrefabInstance' || payload.instance === callback.instance?.name)
+      (callback.slot === 'ListenForEvent' || payload?.kind === 'persist') &&
+      (instance === 'PrefabInstance' || instance === callback.instance?.name)
     ) {
-      bindPersistence(scope, nodes[index].parameters, callback);
+      bindPrefabCallback(scope, nodes[index].parameters, callback);
     }
-  } else if (payload && scope.has(data.name)) {
+  }
+  if (payload?.kind === 'event' && scope.has(data.name)) {
     scope.set(data.name, { name: parameterNames[1], ...payload });
   }
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
@@ -157,10 +158,10 @@ export function parseSourceScaffold(value, sources = []) {
  * `entityType` names the type of an entity, which is otherwise the methods called on it. A constructor cannot declare any, and `self` is the
  * component, so those stay `unknown`. `scope` maps the Lua names the body starts with to their bindings.
  */
-export function parameterList(parameters, names, body, { generic = true, entityType, persistence } = {}) {
+export function parameterList(parameters, names, body, { generic = true, entityType, prefabCallback } = {}) {
   const scope = parameterScope(parameters, names, generic ? body : undefined, { entityType });
-  if (persistence) {
-    bindPersistence(scope, parameters, persistence);
+  if (prefabCallback) {
+    bindPrefabCallback(scope, parameters, prefabCallback);
   }
   const used = new Set(names);
   const types = [];
@@ -168,7 +169,7 @@ export function parameterList(parameters, names, body, { generic = true, entityT
     if (parameters[i].type === 'VarargLiteral') {
       return `...${name}: unknown[]`;
     }
-    if (!generic || (name === 'self' && !persistence)) {
+    if (!generic || (name === 'self' && !prefabCallback)) {
       return `${name}: unknown`;
     }
     const binding = scope.get(parameters[i].name) ?? {};

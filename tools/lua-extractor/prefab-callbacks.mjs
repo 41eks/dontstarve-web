@@ -61,7 +61,7 @@ function globalCall(node, name) {
 }
 
 /** Resolve the callback by lexical binding. Only the entity the factory returns has its specific prefab type. */
-export function persistenceCallbacks(chunk, file) {
+export function prefabCallbacks(chunk, file, listenerSources) {
   const functions = new Map();
   const created = new Set();
   const factories = new Map();
@@ -117,7 +117,7 @@ export function persistenceCallbacks(chunk, file) {
       continue;
     }
     const receiver = variableOf(end.arguments[0]);
-    if (receiver !== undefined) {
+    if (created.has(receiver) && !reassigned.has(receiver)) {
       instances.set(receiver, instances.has(receiver) || ids.size !== 1 ? undefined : instanceOf(file, [...ids][0]));
     }
   }
@@ -140,11 +140,35 @@ export function persistenceCallbacks(chunk, file) {
     }
     const instance = uses.every(use => use.receiver === receiver) ? instances.get(receiver) : undefined;
     callbacks.set(fn, { instance, slot });
+    instances.set(variableOf(fn.parameters[0]), instance);
   }
+
+  // OnLoad or a listener may itself register a listener. Propagate concrete owners only
+  // after every registration resolves to the same class. Cycles keep the base type.
+  for (const fn of listenerSources.keys()) {
+    callbacks.set(fn, { slot: 'ListenForEvent' });
+  }
+  let changed;
+  do {
+    changed = false;
+    for (const [fn, sources] of listenerSources) {
+      const callback = callbacks.get(fn);
+      if (callback.instance) {
+        continue;
+      }
+      const owners = [...sources].map(id => (!reassigned.has(id) ? instances.get(id) : undefined));
+      const [owner] = owners;
+      if (owner && owners.every(other => other === owner)) {
+        callback.instance = owner;
+        instances.set(variableOf(fn.parameters[0]), owner);
+        changed = true;
+      }
+    }
+  } while (changed);
   return callbacks;
 }
 
-export function bindPersistence(scope, parameters, callback) {
+export function bindPrefabCallback(scope, parameters, callback) {
   const [inst, data] = parameters;
   const owner = scope.get(inst?.name);
   if (owner) {
@@ -153,7 +177,7 @@ export function bindPersistence(scope, parameters, callback) {
     owner.optional = false;
   }
   const record = scope.get(data?.name);
-  if (record) {
+  if (record && slots.has(callback.slot)) {
     scope.set(data.name, {
       name: record.name,
       kind: 'persist',

@@ -98,15 +98,24 @@ export function eventPayload(events) {
 }
 
 /** Profile overrides win. Inspect the same signature the function scaffold imports as LuaSignature. */
-export function profilePayload(signatures, name, fn) {
+export function profileCallback(signatures, name, fn) {
   const source = ts.createSourceFile('schema.ts', signatures, ts.ScriptTarget.Latest);
   const signature = source.statements.find(node => ts.isTypeAliasDeclaration(node) && node.name.text === name)?.type;
-  const type = signature && ts.isFunctionTypeNode(signature) && signature.parameters[1]?.type;
+  if (!signature || !ts.isFunctionTypeNode(signature)) {
+    return {};
+  }
+  return {
+    instance: signature.parameters[0]?.type?.typeName?.text,
+    payload: fn.parameters[1] && profilePayload(signature.parameters[1]?.type, fn),
+  };
+}
+
+function profilePayload(type, fn) {
   if (!type) {
     return undefined;
   }
   if (ts.isTypeReferenceNode(type) && type.typeName.text === 'EntityPersistData') {
-    return { kind: 'persist', instance: signature.parameters[0].type?.typeName?.text };
+    return { kind: 'persist' };
   }
   const events = new Set();
   for (const part of ts.isUnionTypeNode(type) ? type.types : [type]) {

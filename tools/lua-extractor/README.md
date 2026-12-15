@@ -443,7 +443,14 @@ pnpm extract:lua --prefab monkey --scaffold OnTimerDone --state-drafts
 ```
 
 The source-only solver follows the local callback in `inst:ListenForEvent("timerdone", OnTimerDone)` by lexical
-binding. It gives the second parameter the same `EventData<'timerdone'>` type used by the recorder. The profile
+binding. The first argument passed to the callback is the event source. With two arguments to
+`ListenForEvent`, that source is the receiver (`this` in the method signature). The callback receives it
+as a regular parameter. For example, `inst:ListenForEvent("attacked", OnAttacked)` in the monkey factory
+gives `OnAttacked(inst: MonkeyInstance, data: EventData<'attacked'>)`. An explicit third argument supplies
+the source instead. [Prefab callbacks](prefab-callbacks.mjs) follows sources through save/load callbacks
+and nested listeners. All registrations must resolve to the same concrete instance type to narrow it.
+
+The solver gives the second parameter the same `EventData<'timerdone'>` type used by the recorder. The profile
 form checks its generated signature, including overrides such as `EntityEventData['attacked']`.
 [Event types](event-types.mjs) reads [EntityEventData](../../packages/componets/src/entityEvents.ts) and
 module augmentations in the component, prefab and stategraph packages. Both forms can write `if (!data)` and
@@ -452,7 +459,7 @@ module augmentations in the component, prefab and stategraph packages. Both form
 Only inline object payloads, possibly unioned with `undefined`, qualify. An optional payload needs a guard before
 its fields can be read. Listeners registered for several known events use a union and only their shared scalar
 fields. Boolean conditions preserve `false`, and number and string conditions test for absence so that Lua's
-`0` and `""` remain truthy. A dynamic name, a separate event source, reassignment or other uses of a source-only
+`0` and `""` remain truthy. A dynamic name, reassignment or other uses of a source-only
 callback leave its payload to ordinary inference. Unknown fields keep their holes.
 
 ### Prefab save and load callbacks
@@ -462,7 +469,7 @@ pnpm extract:lua --scaffold prefabs/monkey.lua --state-drafts
 pnpm extract:lua --prefab monkey --scaffold OnSave --state-drafts
 ```
 
-[Prefab persistence](prefab-persistence.mjs) follows the function assigned to `inst.OnSave` or `inst.OnLoad`
+[Prefab callbacks](prefab-callbacks.mjs) follows the function assigned to `inst.OnSave` or `inst.OnLoad`
 on a local `CreateEntity()` result. A function called `OnSave` alone provides no evidence. The first parameter
 is the receiving entity, and the second is [EntityPersistData](../../packages/prefab/src/saveRecord.ts).
 For example, `Prefab("monkey", fn, ...)` returns the entity that registers both callbacks, giving

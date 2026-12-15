@@ -491,11 +491,11 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.DoPeriodicTask(10, FindTargetOfInterest);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'timer', Timer, scheduler);
-  inst.ListenForEvent('onpickupitem', (_inst, data) => OnPickup(inst, data as { item: ItemEntity }));
-  inst.ListenForEvent('attacked', (_inst, data) => OnAttacked(inst, data));
+  inst.ListenForEvent('onpickupitem', (inst, data) => OnPickup(inst, data as { item: ItemEntity }));
+  inst.ListenForEvent('attacked', OnAttacked);
   inst.phase = followNightmarePhase(inst, world.getWatchWorldContent, TestNightmarePhase);
-  inst.ListenForEvent('changearea', () => TestNightmareArea(inst));
-  inst.ListenForEvent('ms_forcenightmarestate', (_inst, data) =>
+  inst.ListenForEvent('changearea', TestNightmareArea);
+  inst.ListenForEvent('ms_forcenightmarestate', (inst, data) =>
     OnForceNightmareState(inst, data as { duration?: number }),
   );
   MakeHauntablePanic(inst);

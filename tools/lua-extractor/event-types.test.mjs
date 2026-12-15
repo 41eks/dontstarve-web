@@ -102,3 +102,56 @@ test('shadowed, dynamic, reassigned and unrelated callbacks do not inherit a con
   assert.doesNotMatch(output, /import type \{ EventData \}/);
   assert.equal(output.match(/TODO<boolean>/g).length, 5);
 });
+
+test('listener parameters follow the event source independently of the payload', () => {
+  const output = emitPrefabScaffold(
+    `local function after(host, payload) end
+    local function hurt(actor, data) actor:ListenForEvent("timerdone", after) end
+    local function awake(who) end
+    local function other(sender, data) end
+    local function shared(sender) end
+    local function fromMonkey(sender) end
+    local function fn()
+      local inst = CreateEntity()
+      local child = CreateEntity()
+      inst:ListenForEvent("attacked", hurt)
+      inst:ListenForEvent(event, awake)
+      inst:ListenForEvent("attacked", other, child)
+      inst:ListenForEvent("onremove", shared)
+      child:ListenForEvent("onremove", shared)
+      child:ListenForEvent("onremove", fromMonkey, inst)
+      return inst
+    end
+    return Prefab("monkey", fn)`,
+    'prefabs/monkey.lua',
+    { stateDrafts: true },
+  );
+  assert.ok(output.includes("function hurt(actor: MonkeyInstance, data: EventData<'attacked'>)"));
+  assert.ok(output.includes("function after(host: MonkeyInstance, payload: EventData<'timerdone'>)"));
+  assert.ok(output.includes('function awake(who: MonkeyInstance)'));
+  assert.ok(output.includes("function other(sender: PrefabInstance, data: EventData<'attacked'>)"));
+  assert.ok(output.includes('function shared(sender: PrefabInstance)'));
+  assert.ok(output.includes('function fromMonkey(sender: MonkeyInstance)'));
+  assert.match(output, /EntityEventListener<this, EventData<E>>/);
+  assert.match(output, /EntityEventListener<Source, EventData<E>>/);
+  assert.doesNotMatch(output, /EntityEventListener<never>/);
+});
+
+test('a profile uses a confirmed first parameter even if there is no event payload', () => {
+  const source = `local function awake(actor)
+    if actor:HasTag("nightmare") then return end
+  end
+  local function fn()
+    local inst = CreateEntity()
+    inst:ListenForEvent("changearea", awake)
+    return inst
+  end
+  return Prefab("monkey", fn)`;
+  const emit = type =>
+    emitStickHeadScaffold(source, 'prefabs/monkey.lua', 'awake', {
+      stateDrafts: true,
+      signatures: `export type awake = (actor: ${type}) => void;`,
+    });
+  assert.match(emit('MonkeyInstance'), /actor\.hasTag\("nightmare"\)/);
+  assert.match(emit('unknown'), /TODO<boolean>\(2\)/);
+});
