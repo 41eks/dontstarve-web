@@ -1,4 +1,4 @@
-import { SPAWNED, createSpawnWriter } from './spawn-prefab.mjs';
+import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
   luaFunctionName,
@@ -699,6 +699,10 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     if (statement.type === 'CallStatement') {
+      const parented = parentAssignment(statement.expression, { bindingOf: conditionBinding, read, hole });
+      if (parented) {
+        return parented;
+      }
       const call = self === 'this' ? ownCall(statement.expression, methods, bindingOf, read, hole) : undefined;
       return call && { ...call, code: `${call.code};` };
     }
@@ -981,6 +985,12 @@ export function scaffoldFunctionBody(
       : '';
   if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
+  }
+  if (statements.includes('.entityParent = ')) {
+    header.push(
+      '// entityParent ties the lifetime and the save of a child to its parent. It does not move the child with it: attach',
+      "// the child's display as packages/prefab/docs/lua-api-map.md says for entity:SetParent.",
+    );
   }
   return { header, statements: statements + fallthrough, hasTodo, componentTypes };
 }

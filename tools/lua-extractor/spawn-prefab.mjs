@@ -42,6 +42,28 @@ function methodCall(node, method, field) {
     : undefined;
 }
 
+/**
+ * `child.entity:SetParent(parent.entity)` as `child.entityParent = parent`, and nil as undefined, for a known child. A
+ * parent that is not known is a hole.
+ */
+export function parentAssignment(node, { bindingOf, read, hole }) {
+  const call = methodCall(node, 'SetParent', 'entity');
+  const child = call && bindingOf(call.entity);
+  if (!isInstance(child) || call.args.length !== 1) {
+    return undefined;
+  }
+  const [entity] = call.args;
+  const target = `${read(child)}.entityParent`;
+  if (entity.type === 'NilLiteral') {
+    return { code: `${target} = undefined;` };
+  }
+  const isEntity = entity.type === 'MemberExpression' && entity.identifier.name === 'entity';
+  const parent = isEntity ? bindingOf(entity.base) : undefined;
+  return isInstance(parent)
+    ? { code: `${target} = ${read(parent)};` }
+    : { code: `${target} = ${hole(node.loc.start.line, 'PrefabInstance')};`, open: true };
+}
+
 /** Whether two nodes are the same variable, or the same field of one. */
 function isSame(node, other) {
   if (node.type === 'MemberExpression' && other.type === 'MemberExpression') {
