@@ -218,7 +218,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const selfIn = (parameters, outer) =>
     parameters.some(parameter => parameter.type === 'Identifier' && parameter.name === 'self') ? 'self' : outer;
   const header = new Set();
-  const body = (fn, { moved, prepared, returnType = 'unknown', self = null, scope } = {}) => {
+  const body = (fn, { moved, prepared, returnType = 'unknown', self = null, scope, methods } = {}) => {
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
       todo,
@@ -228,6 +228,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       jsDraft: true,
       self,
       scope,
+      methods,
     });
     if (stateDrafts) {
       result.header.forEach(note => header.add(note));
@@ -266,6 +267,14 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     for (const note of owner.notes) {
       docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
     }
+    // What `self:Method(...)` calls: the parameters of each public method, but for one with varargs.
+    const ownMethods = new Map(
+      owner.members
+        .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
+        .map(({ name, fn, explicitSelf }) => [name, fn, fn.parameters.slice(explicitSelf ? 1 : 0)])
+        .filter(([, , parameters]) => parameters.every(({ type }) => type === 'Identifier'))
+        .map(([name, fn, parameters]) => [name, [...signature(parameters, fn.body).scope.values()]]),
+    );
     const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
     const {
       fields,
@@ -283,6 +292,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       returnType: 'never',
       self: selfIn(ctor.parameters.slice(1), ctorSelf),
       scope: ctorParameters.scope,
+      methods: ownMethods,
     })}\n}`;
     const methods = owner.members.map(entry => {
       if (entry.kind === 'alias' || entry.kind === 'local alias') {
@@ -300,6 +310,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
         {
           self: selfIn(parameters, isStatic ? null : closure ? ctorSelf : 'this'),
           scope,
+          methods: ownMethods,
         },
       )}\n}`;
     });
@@ -323,11 +334,13 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       if (!local) {
         return `${comment}\n${name}(...args: unknown[]): unknown {\nvoid args;\nreturn ${hole(statement)};\n}`;
       }
-      // A local function stored as a method takes the component as its first argument.
-      const { typeParameters, list, forward } = signature(local.parameters.slice(1), local.body);
+      // A local function stored as a method takes the component as its first argument, unless that is a plain value.
+      const first = [...signature(local.parameters, local.body).scope.values()][0];
+      const isStatic = first?.kind === 'number' || first?.kind === 'string';
+      const { typeParameters, list, forward } = signature(local.parameters.slice(isStatic ? 0 : 1), local.body);
       const returns = returnsValue(local.body) ? 'unknown' : 'void';
-      const call = `${localNames.get(target)}(${['this', ...forward].join(', ')})`;
-      return `${comment}\n${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
+      const call = `${localNames.get(target)}(${(isStatic ? forward : ['this', ...forward]).join(', ')})`;
+      return `${comment}\n${isStatic ? 'static ' : ''}${name}${typeParameters}(${list.join(', ')}): ${returns} {\n${returns === 'void' ? call : `return ${call}`};\n}`;
     }
 
     const keyword = owner.name === exported ? 'export class' : 'class';

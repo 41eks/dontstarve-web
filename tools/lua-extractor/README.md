@@ -411,19 +411,33 @@ A comparison keeps its operator and literals as code, with a hole for each compu
 gives `TODO<number>(101) <= 0` and `a == b` gives `TODO<unknown>(n) === TODO<unknown>(n)`. The draft covers the whole
 comparison, or only the operand that has one. Comparisons of vectors stay one hole, since they draft as `a.equals(b)`.
 An operand of `==` or `~=` that is a parameter or loop variable is in scope, so it is code as well:
-`attacker == nil` gives `attacker === undefined`. A Lua `local` hides such a name, since only its hole declares it. An
-ordered comparison keeps its hole, because the type of the name is still unknown.
+`attacker == nil` gives `attacker === undefined`. A Lua `local` hides such a name when only its hole declares it.
 
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
-constrain it or replace it with the real type when porting. [scaffold-types.mjs](scaffold-types.mjs)
-constrains it already when the uses settle a type. A name that EntityScript methods with a simple TS signature are
-called on becomes `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`, one passed as a tag becomes `string`,
-and `| undefined` is added when the body also tests it for nil. Loop variables get the same type in their `Iterable`.
-The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) on such a name are code when their arguments are
-literals or typed names: `attacker.hasTag(v)`, with `attacker!` where no earlier test proves it non-nil. Calls that
-change the entity, such as `AddTag`, only add to the constraint and keep their TODO, since the port decides who owns
-that state. `self`, rest parameters and constructor parameters, which
-cannot have one, stay `unknown`.
+constrain it or replace it with the real type when porting. [scaffold-types.mjs](scaffold-types.mjs) types it already
+when its uses settle a type; loop variables get the same type in their `Iterable`:
+
+- A name that EntityScript methods with a simple TS signature are called on is constrained to them:
+  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`.
+- A name passed as a tag is a `string`.
+- A name that is compared with `<`, passed to `math` or calculated with is a `number`. Vector3 has `+ - * /` too, so
+  `self.pos - pos` proves nothing, and neither does a name whose fields or methods are used. A name that is only scaled
+  (`x * n`) is taken for a number: check it.
+- `| undefined` is added when the body also tests the name for nil.
+
+`self`, rest parameters and constructor parameters stay `unknown`.
+
+With those types, a hole covers only what is unknown:
+
+- The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) are code when their arguments are literals or typed
+  names: `attacker.hasTag(v)`, with `attacker!` where no earlier test proves it non-nil. Calls that change the entity,
+  such as `AddTag`, keep their TODO, since the port decides who owns that state.
+- Arithmetic on a number is code: `damage = damage * TODO<number>(157);`. This covers comparisons, loop bounds,
+  assignments to a known number, `return`, and a `local` whose value is a number, which becomes a `let` that later
+  statements can use. `%` and `^` stay holes.
+- In a component class, `self:Method(...)` calls the scaffolded method: `this.SetCondition(TODO<number>(159) - damage);`.
+  A call with more or fewer arguments than the method has parameters stays a hole.
+- A statement with a `// Units:` note keeps its TODO, since its lengths need converting.
 
 The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean
 `value` drafts `(cond && value) || default`), and `(value ?? default)` differs when `value` is false. Lua truthiness

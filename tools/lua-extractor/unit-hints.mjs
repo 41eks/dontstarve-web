@@ -60,6 +60,12 @@ const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
 const LENGTH_NAME = /(?:range|radius|dist|distance|(?:^|_)rad)$/i;
 const SQUARED_LENGTH_NAME = /(?:range|radius|dist|distance|(?:^|_)rad)_?sq$/i;
 
+/** Whether a function named as a length returns a bare number, which is then one in DST units. */
+export function returnsLength(fn, value) {
+  const name = fn.identifier && variableName(fn.identifier);
+  return isLengthLiteral(value) && (LENGTH_NAME.test(name ?? '') || SQUARED_LENGTH_NAME.test(name ?? ''));
+}
+
 /** A number literal, negated or not, other than zero. */
 function isLengthLiteral(node) {
   const value = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : node;

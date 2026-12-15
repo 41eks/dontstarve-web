@@ -404,16 +404,24 @@ export function createJsDrafter(api) {
         return { code: literal, note: '' };
       }
       const line = node.loc.start.line;
-      const code = ordered ? hole(line, 'number') : hole(line, 'unknown', node);
+      if (ordered) {
+        const { code, open } = hole.number(node, expression);
+        // `??` binds looser than a comparison.
+        const operand = code.includes(' ?? ') ? `(${code})` : code;
+        return { code: operand, open, note: whole || !open ? '' : draftNote(node, self) };
+      }
+      const code = hole(line, 'unknown', node);
       const named = IDENTIFIER.test(code);
       return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };
     const [left, right] = [operand(expression.left), operand(expression.right)];
     // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
-    const apart = (node, other) =>
-      other.type !== 'NilLiteral' && hole.kind(node) !== (other.type === 'StringLiteral' ? 'string' : undefined);
+    const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number' };
+    const apart = (node, other) => other.type !== 'NilLiteral' && hole.kind(node) !== literalKinds[other.type];
+    const kind = hole.kind(expression.left);
+    const alike = (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);
     const cast =
-      (left.named && right.named) ||
+      (left.named && right.named && !alike) ||
       (left.named && !right.open && hole.kind(expression.left) && apart(expression.left, expression.right)) ||
       (right.named && !left.open && hole.kind(expression.right) && apart(expression.right, expression.left));
     const first = cast ? `(${left.code} as unknown)` : left.code;
@@ -493,9 +501,14 @@ export function createJsDrafter(api) {
     const copied = assigned.has(statement.variable.name);
     const name = copied ? uniqueIdentifier('counter', taken) : variable;
     const init = [];
+    let open = false;
     const bound = (node, local) => {
       const literal = literalNumber(node);
-      const value = literal ?? hole(node.loc.start.line, 'number');
+      // The counter hides an outer name it shares while the bounds are evaluated.
+      const known = literal === undefined ? hole.number(node) : undefined;
+      const value =
+        literal ?? (known.code.split(/[^\w$]+/).includes(name) ? hole(node.loc.start.line, 'number') : known.code);
+      open ||= literal === undefined && (known.open || value !== known.code);
       if (local === undefined || literal !== undefined) {
         return String(value);
       }
@@ -527,7 +540,7 @@ export function createJsDrafter(api) {
     const drafts = bounds.map(node => draftExpression(node, self));
     const computed = bounds.some(node => literalNumber(node) === undefined);
     const note =
-      computed && direction !== undefined && drafts.every(draft => draft !== undefined)
+      open && computed && direction !== undefined && drafts.every(draft => draft !== undefined)
         ? `// JS draft: ${loop(`${name} = ${drafts[0]}`, drafts[1], drafts[2])}\n`
         : '';
     return {

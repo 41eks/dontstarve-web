@@ -43,18 +43,18 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
     output,
-    /Add<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nTODO<number>\(13\) > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
+    /Add\(n: number\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nn > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
   );
   // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
   assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
   assert.match(output, /\/\/ JS draft: self\.inst\.addTag\("full"\);\nTODO<void>\(3\);/);
   assert.match(
     output,
-    /static Clamp<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
+    /static Clamp\(n: number\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
   );
   assert.match(
     output,
-    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement<NTypeUnknown>\(n: NTypeUnknown\): unknown \{\nreturn this\.Add\(n\);\n\}/,
+    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: number\): unknown \{\nreturn this\.Add\(n\);\n\}/,
   );
   assert.match(
     output,
@@ -128,8 +128,28 @@ test("moves a manager constructor's own functions into methods and keeps the las
   assert.match(output, /\/\/ Lua 12-14: local OnDelta is scaffolded as the method OnDelta below\./);
   assert.match(
     output,
-    /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta<SrcTypeUnknown, DeltaTypeUnknown>\(src: SrcTypeUnknown, delta: DeltaTypeUnknown\): void \{/,
+    /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta<SrcTypeUnknown>\(src: SrcTypeUnknown, delta: number\): void \{/,
   );
   assert.match(output, /Defined only when `_ismastersim`; otherwise nil\. \*\/\nOnSave\(\): unknown \{/);
   assert.throws(() => emitComponentScaffold('return {}', 'components/util.lua'), /defines no Class/);
+});
+
+test("calls the class's own methods with a hole for each unknown argument", () => {
+  const output = emitComponentScaffold(
+    `local Armor = Class(function(self, inst) self.inst = inst end)
+function Armor:SetCondition(amount, source) self.condition = math.min(amount, 5) end
+function Armor:Break(...) end
+function Armor:TakeDamage(damage, weapon)
+  self:SetCondition(self.condition - damage * 2, weapon)
+  self:SetCondition(0)
+  self:Break(damage)
+end
+return Armor`,
+    'components/armor.lua',
+  );
+  assert.match(output, /SetCondition<SourceTypeUnknown>\(amount: number, source: SourceTypeUnknown\): void/);
+  assert.match(output, /\nthis\.SetCondition\(TODO<number>\(5\) - \(damage \* 2\), weapon\);\n/);
+  // Fewer arguments than parameters, and varargs.
+  assert.match(output, /\nTODO<void>\(6\);\n/);
+  assert.match(output, /\nTODO<void>\(7\);\n/);
 });

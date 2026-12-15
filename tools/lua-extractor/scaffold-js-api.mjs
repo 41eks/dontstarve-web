@@ -73,19 +73,23 @@ function draftReference(node) {
     : undefined;
 }
 
-/** A `math` function with the same JS Math function, `math.atan(y, x)` as `Math.atan2`. Undefined for another call. */
-export function draftMathCall(node, self, drafter) {
+/** The JS Math function a call of Lua's `math` is, `math.atan(y, x)` as `Math.atan2`. Undefined for another call. */
+export function mathFunction(node) {
   const { base } = node;
   if (base.type !== 'MemberExpression' || !isGlobal(base.base, 'math')) {
     return undefined;
   }
   const name = base.identifier.name;
-  const callee =
-    name === 'atan' && node.arguments.length === 2
-      ? 'Math.atan2'
-      : MATH_FUNCTIONS.has(name) && (name !== 'log' || node.arguments.length === 1)
-        ? `Math.${name}`
-        : undefined;
+  return name === 'atan' && node.arguments.length === 2
+    ? 'Math.atan2'
+    : MATH_FUNCTIONS.has(name) && (name !== 'log' || node.arguments.length === 1)
+      ? `Math.${name}`
+      : undefined;
+}
+
+/** A `math` call as the JS one (see mathFunction). Undefined for another call. */
+export function draftMathCall(node, self, drafter) {
+  const callee = mathFunction(node);
   if (callee === undefined) {
     return undefined;
   }
@@ -186,7 +190,7 @@ function worldPositionOf(node) {
 }
 
 /** Whether a Lua expression is a Vector3 value. */
-function isVector(node, names) {
+export function isVector(node, names) {
   switch (node.type) {
     case 'Identifier':
       return names ? names.has(node.name) : VECTOR_NAMES.has(node);

@@ -45,7 +45,7 @@ return Propagator`;
   assert.match(notes, /const prop_range: number = this.propagationRange.value;/);
   assert.match(notes, /const prop_range_sq: number = \(prop_range \* prop_range\);/);
   assert.match(notes, /let heat = this.currentheat.value;/);
-  assert.match(notes, /const heat: number = 2;/);
+  assert.match(text, /\nlet heat = 2;\n/);
   assert.match(notes, /this.currentheat.set\(\(this.currentheat.value \+ heat\)\);/);
   assert.match(notes, /this.spreading.set\(\(this.acceptsheat \|\| this.damages\)\);/);
   assert.doesNotMatch(text, /this\.(flashpoint|currentheat) =/);

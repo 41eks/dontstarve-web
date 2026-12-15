@@ -1,9 +1,10 @@
 /**
  * What a Lua body says about the names it gets from outside, its parameters and loop variables: a name it calls
- * `HasTag` on is an entity with that method, and one it passes as a tag is a string. The scaffold constrains the name's
- * type with it and writes the entity queries on it as code.
+ * `HasTag` on is an entity with that method, one it passes as a tag is a string and one it calculates with is a number.
+ * The scaffold types the name with it and writes the entity queries and arithmetic on it as code.
  */
 import { ENTITY_METHODS } from './lua-api-types.mjs';
+import { isVector, mathFunction } from './scaffold-js-api.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { ownerMember } from './ts-components.mjs';
 
@@ -85,13 +86,86 @@ function visitScope(statements, name, visit) {
   return false;
 }
 
+const ORDERED = new Set(['<', '>', '<=', '>=']);
+const ARITHMETIC = new Set(['+', '-', '*', '/']);
+
+/** Whether an expression is a number whatever its names hold; `isNumber(node)` answers for a name. */
+function provesNumber(node, isNumber = () => false) {
+  const proves = side => provesNumber(side, isNumber);
+  switch (node.type) {
+    case 'NumericLiteral':
+      return true;
+    case 'Identifier':
+      return isNumber(node);
+    case 'UnaryExpression':
+      return node.operator === '#' || (node.operator === '-' && proves(node.argument));
+    case 'CallExpression':
+      return mathFunction(node) !== undefined;
+    case 'BinaryExpression':
+      // Only a vector adds to a vector, but a number may scale one.
+      return node.operator === '+' || node.operator === '-'
+        ? proves(node.left) || proves(node.right)
+        : node.operator === '*'
+          ? proves(node.left) && proves(node.right)
+          : ['/', '%', '^'].includes(node.operator) && proves(node.left);
+    default:
+      return false;
+  }
+}
+
 /**
- * The binding of the Lua name `lua` as `name` in TS, over the block `body` it is visible in: `kind` is `entity` or
- * `string` when the uses settle one, `type` its TS type, and `optional` says that the block also tests it for nil.
+ * What one expression says about `name` being a number: true or false, or undefined when it says nothing. Vector3 has
+ * `+ - * /` too: a sum with an operand that may be a vector says nothing, unless the sum itself is compared or passed to
+ * `math`, while a name that is only scaled is taken for a number.
+ */
+function usedAsNumber(node, name) {
+  const named = side => isNamed(side, name);
+  const summed = side =>
+    named(side) ||
+    (side.type === 'BinaryExpression' && ['+', '-'].includes(side.operator) && [side.left, side.right].some(summed));
+  if (['MemberExpression', 'IndexExpression', 'CallExpression'].includes(node.type) && named(node.base)) {
+    return false;
+  }
+  if (node.type === 'CallExpression') {
+    return (mathFunction(node) && node.arguments.some(summed)) || undefined;
+  }
+  if (node.type === 'LogicalExpression') {
+    return (node.operator === 'or' && named(node.left) && provesNumber(node.right)) || undefined;
+  }
+  if (node.type !== 'BinaryExpression') {
+    return undefined;
+  }
+  const sides = [node.left, node.right];
+  if (ORDERED.has(node.operator)) {
+    return (sides.some(summed) && sides.every(({ type }) => type !== 'StringLiteral')) || undefined;
+  }
+  if (!sides.some(named)) {
+    return undefined;
+  }
+  switch (node.operator) {
+    case '+':
+    case '-': {
+      const other = named(node.left) ? node.right : node.left;
+      return isVector(other) ? false : provesNumber(other) || undefined;
+    }
+    case '*':
+    case '/':
+    case '%':
+    case '^':
+      return true;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The binding of the Lua name `lua` as `name` in TS, over the block `body` it is visible in: `kind` is `entity`,
+ * `string` or `number` when the uses settle one, `type` its TS type, `methods` those called on an entity, and `optional` says that the block also tests it for nil.
  */
 export function inferBinding(lua, name, body) {
   const methods = new Map();
   let isTag = false;
+  const numeric = new Set();
   let optional = false;
   visitScope(body, lua, (node, tested) => {
     optional ||=
@@ -100,6 +174,7 @@ export function inferBinding(lua, name, body) {
         ['==', '~='].includes(node.operator) &&
         [node.left, node.right].some(side => isNamed(side, lua)) &&
         [node.left, node.right].some(side => side.type === 'NilLiteral'));
+    numeric.add(usedAsNumber(node, lua));
     const method = entityMethod(node);
     const signature = method && ownerMember(`PrefabInstance.${method.name}`)?.signature;
     if (!signature || !SIMPLE_SIGNATURE.test(signature)) {
@@ -114,11 +189,14 @@ export function inferBinding(lua, name, body) {
   });
   // Other classes have a Remove as well, so it makes no entity by itself.
   const isEntity = [...methods.keys()].some(method => method !== 'remove');
-  if (isEntity === isTag) {
+  const isNumber = numeric.has(true) && !numeric.has(false);
+  const kinds = [isEntity && 'entity', isTag && 'string', isNumber && 'number'].filter(Boolean);
+  if (kinds.length !== 1) {
     return { name };
   }
-  const type = isTag ? 'string' : `{ ${[...methods].map(([method, signature]) => method + signature).join('; ')} }`;
-  return { name, kind: isTag ? 'string' : 'entity', type: optional ? `${type} | undefined` : type, optional };
+  const [kind] = kinds;
+  const type = isEntity ? `{ ${[...methods].map(([method, signature]) => method + signature).join('; ')} }` : kind;
+  return { name, kind, type: optional ? `${type} | undefined` : type, optional, methods };
 }
 
 /**
@@ -186,4 +264,109 @@ export function queryCall(node, bindingOf, read) {
     return undefined;
   }
   return `${read(receiver)}.${method.name}(${method.tags ? `[${written.join(', ')}]` : written.join(', ')})`;
+}
+
+/**
+ * A number as code: names, literals, `+ - * /` and `math` calls, with a hole for each other operand, and one hole for an
+ * expression without a known name. `open` says that the code has a hole. `%` and `^` keep theirs: JS `%` takes the sign
+ * of the dividend. `bindingOf` and `read` are those of queryCall; `hole(line, type)` writes a hole.
+ */
+export function numberCode(node, bindingOf, read, hole) {
+  const write = part => {
+    const unknown = () => ({ code: hole(part.loc.start.line, 'number'), open: true });
+    const wrap = ({ code, compound }) => (compound ? `(${code})` : code);
+    if (isVector(part)) {
+      return unknown();
+    }
+    if (part.type === 'NumericLiteral' && Number.isFinite(part.value)) {
+      return { code: String(part.value), literal: true };
+    }
+    const binding = bindingOf(part);
+    if (binding?.kind === 'number') {
+      return { code: read(binding), named: true };
+    }
+    let operands;
+    let code;
+    if (part.type === 'BinaryExpression' && ARITHMETIC.has(part.operator)) {
+      operands = [part.left, part.right].map(write);
+      code = `${wrap(operands[0])} ${part.operator} ${wrap(operands[1])}`;
+    } else if (part.type === 'UnaryExpression' && part.operator === '-') {
+      operands = [write(part.argument)];
+      code = `-${wrap(operands[0])}`;
+    } else if (part.type === 'CallExpression' && mathFunction(part)) {
+      operands = part.arguments.map(write);
+      code = `${mathFunction(part)}(${operands.map(operand => operand.code).join(', ')})`;
+    } else if (part.type === 'LogicalExpression' && part.operator === 'or' && bindingOf(part.left)?.kind === 'number') {
+      const { name } = bindingOf(part.left);
+      const fallback = write(part.right);
+      return { code: `${name} ?? ${wrap(fallback)}`, named: true, compound: true, open: fallback.open };
+    }
+    const literal = operands?.every(operand => operand.literal);
+    const named = operands?.some(operand => operand.named);
+    return literal || named
+      ? { code, literal, named, compound: part.type !== 'CallExpression', open: operands.some(({ open }) => open) }
+      : unknown();
+  };
+  return write(node);
+}
+
+/** Whether an expression is a number, given the names in scope. */
+export function isNumber(node, bindingOf) {
+  return (
+    !isVector(node) &&
+    (provesNumber(node, name => bindingOf(name)?.kind === 'number') ||
+      (node.type === 'LogicalExpression' &&
+        node.operator === 'or' &&
+        bindingOf(node.left)?.kind === 'number' &&
+        isNumber(node.right, bindingOf)))
+  );
+}
+
+/**
+ * `self:Method(...)` as a call of the scaffolded class's own method, with a hole for each argument that is not known.
+ * `methods` maps its methods to their parameters' bindings. Undefined for another call, and for one with more or fewer
+ * arguments than the method has parameters, which TS does not accept.
+ */
+export function ownCall(call, methods, bindingOf, read, hole) {
+  const { base } = call;
+  const parameters =
+    call.type === 'CallExpression' &&
+    base.type === 'MemberExpression' &&
+    base.indexer === ':' &&
+    isNamed(base.base, 'self')
+      ? methods.get(base.identifier.name)
+      : undefined;
+  const last = call.arguments?.at(-1);
+  if (!parameters || parameters.length !== call.arguments.length || last?.type === 'VarargLiteral') {
+    return undefined;
+  }
+  let open = false;
+  const args = call.arguments.map((arg, i) => {
+    const { kind, type = 'unknown', optional, methods: needed } = parameters[i];
+    const binding = bindingOf(arg);
+    const unknown = () => {
+      open = true;
+      return hole(arg.loc.start.line, type);
+    };
+    if (arg.type === 'NilLiteral') {
+      return optional || !kind ? 'undefined' : unknown();
+    }
+    if (kind === 'number' || (!kind && !binding && isNumber(arg, bindingOf))) {
+      const number = numberCode(arg, bindingOf, read, hole);
+      open ||= Boolean(number.open);
+      return number.code;
+    }
+    if (arg.type === 'StringLiteral' && kind !== 'entity') {
+      const value = stringValue(arg);
+      return value === undefined ? unknown() : JSON.stringify(value);
+    }
+    if (arg.type === 'BooleanLiteral' && !kind) {
+      return String(arg.value);
+    }
+    const fits =
+      binding &&
+      (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods.has(method))));
+    return fits ? (optional || !kind ? binding.name : read(binding)) : unknown();
+  });
+  return { code: `this.${base.identifier.name}(${args.join(', ')})`, open };
 }

@@ -55,7 +55,7 @@ test('scaffolds boolean control flow and drafts calls while leaving unresolved L
   );
   assert.match(output, /\/\/ Lua 4: return true\nreturn true;/);
   assert.match(output, /\/\/ Lua 6: inst:Configure\(\{\}\)\nTODO<void>\(6\);/);
-  assert.match(output, /\/\/ Lua 7: return 0\n\/\/ JS draft: return 0;\nreturn TODO<ReturnType<LuaSignature>>\(7\);/);
+  assert.match(output, /\/\/ Lua 7: return 0\nreturn 0;/);
 });
 
 test('scaffolds nil comparisons and returns while drafting equality between unresolved values', () => {
@@ -217,7 +217,7 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
   draft('let unit = flipped.clone().normalize();');
   draft('let angle = (Math.atan2(unit.z, unit.x) + Math.PI);');
   draft('let same = pos.equals(pos0);');
-  draft('let mixed = (scale * 2);');
+  assert.match(output, /\nlet mixed = scale \* 2;\n/);
   // A new vector needs no copy.
   draft('let twice = new Vector3(1, 0, 2).multiplyScalar(scale);');
   draft('lighting.copyPosition(normpos);');
@@ -367,7 +367,7 @@ test('scaffolds pairs loops with a choice of entry iterator and drafts indexed u
   );
   assert.match(
     output,
-    /for \(let \[k, v\] of TODO<Iterable<\[unknown, unknown\]>>\(2\)\) \{\n\/\/ Lua 2-4 \(loop body\): no recorded scenario/,
+    /for \(let \[k, v\] of TODO<Iterable<\[unknown, number \| undefined\]>>\(2\)\) \{\n\/\/ Lua 2-4 \(loop body\): no recorded scenario/,
   );
   assert.match(output, /\/\/ Lua 3: break\nbreak;/);
   assert.match(
@@ -623,8 +623,9 @@ end`;
   assert.match(output, /InstTypeUnknown extends \{ addTag\(tag: string\): void \}, /);
   assert.match(
     output,
-    /TargetTypeUnknown extends \{ hasTag\(tag: string\): boolean; isValid\(\): boolean \} \| undefined, TagTypeUnknown extends string, /,
+    /TargetTypeUnknown extends \{ hasTag\(tag: string\): boolean; isValid\(\): boolean \} \| undefined, /,
   );
+  assert.match(output, /, tag: string, /);
   // Remove alone does not make an entity.
   assert.match(output, /, CountTypeUnknown>/);
   assert.match(output, /\ntarget !== undefined &&\ntarget\.hasTag\("player"\)\n\) &&\ntarget\.isValid\(\)\n/);
@@ -641,4 +642,41 @@ end`;
   assert.match(output, /\nv\.hasTag\(k\) &&\n/);
   // Assigned inside a hole after TS narrowed it to undefined.
   assert.match(output, /TODO<unknown>\(9\) !== undefined &&\n[^\n]*\nTODO<boolean>\(9\)/);
+});
+
+test('types names used in arithmetic as numbers and leaves holes for the unknown operands only', () => {
+  const source = `local function f(damage, pos, offset, limit, scale)
+  damage = damage * self.mult:Get()
+  local total = 0
+  local far = self.pos - pos
+  for k, v in pairs(self.list) do
+    if v > total then total = v end
+  end
+  if (limit or 0) > 1 then return math.min(damage - 1, self.max) end
+  if self.value + scale > 3 then scale = nil end
+  local radius = 4
+  local damage = 2
+  offset = offset + far
+  return total
+end`;
+  const output = emitSourceScaffold(source, 'components/example.lua', 'f');
+  assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, []);
+  // A sum of two names that may be vectors proves nothing.
+  assert.match(
+    output,
+    /\(damage: number, pos: PosTypeUnknown, offset: OffsetTypeUnknown, limit: number \| undefined, scale: number\)/,
+  );
+  assert.match(output, /\ndamage = damage \* TODO<number>\(2\);\n/);
+  assert.match(output, /\/\/ Lua 3: local total = 0\nlet total = 0;\n/);
+  assert.match(output, /Iterable<\[unknown, number\]>/);
+  assert.match(output, /\nv > total\n/);
+  assert.match(output, /\ntotal = v;\n/);
+  assert.match(output, /\n\(limit \?\? 0\) > 1\n/);
+  assert.match(output, /\nreturn Math\.min\(damage - 1, TODO<number>\(8\)\);\n/);
+  assert.match(output, /\nTODO<number>\(9\) \+ scale > 3\n/);
+  // A nil, a DST length and a second declaration of a name keep the whole hole.
+  assert.match(output, /Lua 9: scale = nil\n[^\n]*\nTODO<void>\(9\);/);
+  assert.match(output, /Units: radius 4 [^\n]*\n[^\n]*\nTODO<void>\(10\);/);
+  assert.match(output, /Lua 11: local damage = 2\n[^\n]*\nTODO<void>\(11\);/);
+  assert.match(output, /\nreturn total;/);
 });

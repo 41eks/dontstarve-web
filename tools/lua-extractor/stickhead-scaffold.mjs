@@ -8,7 +8,7 @@ import {
 } from './lua-source.mjs';
 import { prefabFunctionNames, uniqueIdentifier } from './stickhead-signatures.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { inferBinding, provenBy, queryCall } from './scaffold-types.mjs';
+import { inferBinding, isNumber, numberCode, ownCall, provenBy, queryCall } from './scaffold-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import {
   draftLoop,
@@ -17,8 +17,10 @@ import {
   renderDraftCondition,
   renderDraftStatement,
 } from './scaffold-js-draft.mjs';
+import { isVector } from './scaffold-js-api.mjs';
+import { jsName } from './scaffold-js-syntax.mjs';
 import { createStateDrafter } from './state-draft.mjs';
-import { UNIT_IMPORT, unitHints } from './unit-hints.mjs';
+import { UNIT_IMPORT, returnsLength, unitHints } from './unit-hints.mjs';
 
 function alwaysReturns(statements) {
   const last = statements.at(-1);
@@ -133,7 +135,7 @@ export function parseSourceScaffold(value, sources = []) {
 /**
  * The TS parameters of a Lua function. Only their types are unknown, so with `generic` each has a type parameter of its
  * own (`attacker: AttackerTypeUnknown`) that the port constrains or replaces in one place. Its uses in `body` constrain
- * it already when they settle a type (see scaffold-types.mjs). A constructor cannot declare any, and `self` is the
+ * it already when they make it an entity, and settle it as a `string` or `number` (see scaffold-types.mjs). A constructor cannot declare any, and `self` is the
  * component, so those stay `unknown`. `scope` maps the Lua names the body starts with to their bindings.
  */
 export function parameterList(parameters, names, body, { generic = true } = {}) {
@@ -147,6 +149,10 @@ export function parameterList(parameters, names, body, { generic = true } = {}) 
     if (!generic || name === 'self') {
       return `${name}: unknown`;
     }
+    const { kind, type: known } = scope.get(parameters[i].name) ?? {};
+    if (kind === 'string' || kind === 'number') {
+      return `${name}: ${known}`;
+    }
     const words = name.split('_').filter(Boolean);
     const type = uniqueIdentifier(
       `${words.map(word => word[0].toUpperCase() + word.slice(1)).join('') || 'Unused'}TypeUnknown`.replace(
@@ -155,8 +161,7 @@ export function parameterList(parameters, names, body, { generic = true } = {}) 
       ),
       used,
     );
-    const constraint = scope.get(parameters[i].name)?.type;
-    types.push(constraint ? `${type} extends ${constraint}` : type);
+    types.push(known ? `${type} extends ${known}` : type);
     return `${name}: ${type}`;
   });
   return { typeParameters: types.length ? `<${types.join(', ')}>` : '', list, scope };
@@ -291,7 +296,7 @@ export function todoHelper(todo, file) {
  * `prepared` maps whole-component constructor statements to their translation or draft note. With `jsDraft`, `self`
  * is how the drafts write the Lua `self` (see scaffold-js-syntax.mjs createJsDrafter): 'this' in a class body, null where it has none.
  * `scope` maps the Lua names the body starts with to their bindings (`{ name }` and what scaffold-types.mjs infers),
- * which need no hole (see `hole`).
+ * which need no hole (see `hole`). `methods` maps the methods of the class the body is in to their parameters' bindings.
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -308,6 +313,7 @@ export function scaffoldFunctionBody(
     renderReturn,
     stateHints,
     scope = new Map(),
+    methods = new Map(),
   },
 ) {
   const { body, loc } = node;
@@ -329,20 +335,30 @@ export function scaffoldFunctionBody(
       '\n',
     );
   };
-  // The Lua names the code at this point can use: parameters and loop variables. A Lua `local` is declared by its hole
-  // only, so from there on it hides a name instead of adding one.
+  // The Lua names the code at this point can use: parameters, loop variables and the locals written as code. Any other
+  // Lua `local` is declared by its hole only, so from there on it hides a name instead of adding one.
   let names = scope;
+  // The Lua `local` statements written as a `let`, with its name.
+  const lets = new Map();
+  // Every TS name declared so far in this block and around it: a `let` of the same name would hide it from the start of
+  // the block, or declare it twice.
+  let taken = new Set([todo, ...[...scope.values()].map(({ name }) => name)]);
   // The bindings TS has narrowed to a value here.
   let proven = new Set();
   const inBlock = (bindings, write) => {
-    const outer = { names, proven };
+    const outer = { names, proven, taken };
     names = new Map([...names, ...bindings]);
+    taken = new Set([...taken, ...bindings.map(([, { name }]) => name)]);
     proven = new Set(proven);
     const text = write();
-    ({ names, proven } = outer);
+    ({ names, proven, taken } = outer);
     return text;
   };
-  const bindingOf = node => (node.type === 'Identifier' ? names.get(node.name) : undefined);
+  const visible = node => (node.type === 'Identifier' ? names.get(node.name) : undefined);
+  const bindingOf = node => {
+    const binding = visible(node);
+    return binding?.absent ? undefined : binding;
+  };
   const read = binding => (binding.optional && !proven.has(binding) ? `${binding.name}!` : binding.name);
   const prove = (condition, truth) => {
     const absent = provenBy(condition, truth, bindingOf, false);
@@ -350,7 +366,7 @@ export function scaffoldFunctionBody(
     // Lua uses a name it knows to be nil only after assigning it, in a hole TS cannot see: the name needs a hole too.
     for (const [lua, binding] of names) {
       if (absent.includes(binding)) {
-        names.delete(lua);
+        names.set(lua, { absent: binding });
       }
     }
   };
@@ -361,7 +377,9 @@ export function scaffoldFunctionBody(
         : statement.type === 'FunctionDeclaration' && statement.isLocal
           ? [statement.identifier]
           : [];
-    declared.forEach(({ name }) => names.delete(name));
+    if (!lets.has(statement)) {
+      declared.forEach(({ name }) => names.delete(name));
+    }
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
@@ -372,14 +390,19 @@ export function scaffoldFunctionBody(
     hasTodo = true;
     return `${todo}<${type}>(${line})`;
   };
+  /** A number as code (see numberCode); `within` is the comparison it is in, whose DST lengths keep their holes. */
+  hole.number = (node, within = node) =>
+    unitHints(source, within).length
+      ? { code: hole(node.loc.start.line, 'number'), open: true }
+      : numberCode(node, bindingOf, read, hole);
   hole.kind = node => bindingOf(node)?.kind;
   hole.query = node => queryCall(node, bindingOf, read);
   hole.test = node => {
     const binding = bindingOf(node);
-    // Lua's "" is true, so a string is tested for nil.
+    // Lua's "" and 0 are true, so a string or number is tested for nil.
     return binding?.kind === 'entity'
       ? binding.name
-      : binding?.kind === 'string'
+      : binding?.kind
         ? `${binding.name} !== undefined`
         : hole.query(node);
   };
@@ -414,6 +437,24 @@ export function scaffoldFunctionBody(
         hide(statement);
         return text;
       });
+      // TS reports a `let` that only the holes after it read.
+      for (const [index, statement] of statements.entries()) {
+        const name = lets.get(statement);
+        if (name === undefined) {
+          continue;
+        }
+        const code = lines
+          .slice(index + 1)
+          .join('\n')
+          .replace(/^\s*\/\/.*$/gm, '');
+        const escaped = name.replaceAll('$', '\\$');
+        const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
+        if (!read.split(/[^\w$]+/).includes(name)) {
+          lines[index] += `\nvoid [${name}];`;
+        }
+        // A JS `while` condition after the block does not see them.
+        names.delete(name);
+      }
       return [...lines, after()].filter(Boolean).join('\n');
     });
   // After `if x == nil then return end`, x has a value.
@@ -424,6 +465,64 @@ export function scaffoldFunctionBody(
       }
       prove(condition, false);
     }
+  };
+  /**
+   * A statement whose form is known, with holes for its unknown operands only: a number assigned to a name or to a new
+   * local, a known value returned and a call of the class's own method. Undefined for any other, and for one with DST
+   * lengths, which the port converts.
+   */
+  const knownStatement = statement => {
+    if (unitHints(source, statement).length) {
+      return undefined;
+    }
+    if (statement.type === 'CallStatement') {
+      const call = self === 'this' ? ownCall(statement.expression, methods, bindingOf, read, hole) : undefined;
+      return call && { ...call, code: `${call.code};` };
+    }
+    if (statement.type === 'ReturnStatement' && statement.arguments.length === 1 && returnType !== 'never') {
+      const [value] = statement.arguments;
+      const binding = bindingOf(value);
+      if (binding && (binding.kind || returnType === 'unknown')) {
+        return { code: `return ${binding.name};` };
+      }
+      if (!isNumber(value, bindingOf) || returnsLength(node, value)) {
+        return undefined;
+      }
+      const number = numberCode(value, bindingOf, read, hole);
+      return number.named || number.literal ? { ...number, code: `return ${number.code};` } : undefined;
+    }
+    if (statement.variables?.length !== 1 || statement.init?.length !== 1) {
+      return undefined;
+    }
+    const [target] = statement.variables;
+    const [value] = statement.init;
+    if (statement.type === 'LocalStatement') {
+      const { name } = target;
+      if (!isNumber(value, bindingOf) || taken.has(name) || jsName(name) !== name) {
+        return undefined;
+      }
+      const number = numberCode(value, bindingOf, read, hole);
+      taken.add(name);
+      lets.set(statement, name);
+      names.set(name, { name, kind: 'number' });
+      return { ...number, code: `let ${name} = ${number.code};` };
+    }
+    const seen = visible(target);
+    const binding = seen?.absent ?? seen;
+    const other = [
+      'NilLiteral',
+      'StringLiteral',
+      'BooleanLiteral',
+      'TableConstructorExpression',
+      'FunctionDeclaration',
+    ];
+    if (binding?.kind !== 'number' || other.includes(value.type) || isVector(value)) {
+      return undefined;
+    }
+    const number = numberCode(value, bindingOf, read, hole);
+    names.set(target.name, binding);
+    proven.add(binding);
+    return { ...number, code: `${binding.name} = ${number.code};` };
   };
   const renderStatement = statement => {
     if (moved.has(statement)) {
@@ -463,7 +562,9 @@ export function scaffoldFunctionBody(
     // The counter of an `ipairs` is a number, whatever it is passed to.
     const counts = isLoop && statement.iterators[0].base?.name === 'ipairs';
     const elements = luaNames.map(({ name }, index) =>
-      isLoop && !(counts && index === 0) ? inferBinding(name, name, statement.body) : {},
+      isLoop && !(counts && index === 0)
+        ? inferBinding(name, name, statement.body)
+        : { kind: 'number', type: 'number' },
     );
     const loop = jsDraft
       ? drafts.draftLoop(
@@ -498,6 +599,14 @@ export function scaffoldFunctionBody(
     const initializer = prepared?.get(statement);
     if (initializer) {
       return `${comment}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+    }
+    const known = jsDraft ? knownStatement(statement) : undefined;
+    if (known) {
+      // The draft also records which locals it could not follow.
+      const silent = Object.assign(() => '', hole, { number: () => ({ code: '' }) });
+      const draft = drafts.renderDraftStatement(statement, silent, returnType, self) ?? '';
+      const notes = known.open ? draft.split('\n').filter(text => text.startsWith('// ')) : [];
+      return [comment, ...notes, known.code].join('\n');
     }
     const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
     if (draft !== undefined) {
