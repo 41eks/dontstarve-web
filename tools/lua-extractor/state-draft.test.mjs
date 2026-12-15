@@ -498,3 +498,27 @@ test('engine handles separate declarations from adapters and move the transform 
   assert.match(output, /State: engine-retained write Transform.facing/);
   assert.equal(analyzeState(source, file).sites.find(s => s.expression === 'frames').unit, 'frames');
 });
+
+test('drafts reads of retained fields by their TS declaration, and no write or getter with an effect', () => {
+  const source = `local Armor = Class(function(self, inst) self.inst = inst end)
+function Armor:Check(other)
+  if self.condition <= 0 then return self.maxcondition end
+  if self.weakness ~= nil then return self.condition < self.maxcondition end
+  if other.components.combat.unportedfield == 1 then return true end
+  if self.inst.physics == other then return false end
+  self.condition = 0
+end
+return Armor`;
+  const text = emitComponentScaffold(source, 'components/armor.lua', { stateDrafts: true });
+  // A signal, a plain getter, and a field the port does not declare.
+  assert.match(text, /\/\/ JS draft: \(this\.condition\.value <= 0\)\nTODO<number>\(3\) <= 0/);
+  assert.match(text, /\/\/ JS draft: return this\.maxcondition;/);
+  assert.match(text, /\/\/ JS draft: \(this\.weakness !== undefined\)/);
+  assert.match(
+    text,
+    /\/\/ JS draft: return \(this\.condition\.value < this\.maxcondition\);\nreturn TODO<number>\(4\) < TODO<number>\(4\);/,
+  );
+  // Another component's undeclared field, PrefabInstance's lazily created physics and a write keep their holes alone.
+  assert.match(text, /TODO<unknown>\(5\) === 1/);
+  assert.doesNotMatch(drafts(text), /unportedfield|physics|condition = /);
+});

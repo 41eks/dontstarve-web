@@ -61,6 +61,74 @@ function classProperties(node) {
   return properties;
 }
 
+/**
+ * Whether a getter only reads: a call, a construction or an assignment in its body may do more (`get physics()`), and so
+ * may another getter of the class it goes through.
+ */
+function onlyReads(getter, seen = new Set()) {
+  seen.add(getter);
+  let pure = getter.body !== undefined;
+  const visit = node => {
+    const unary = ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node);
+    if (
+      ts.isCallExpression(node) ||
+      ts.isNewExpression(node) ||
+      ts.isDeleteExpression(node) ||
+      (unary && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator)) ||
+      (ts.isBinaryExpression(node) &&
+        node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+        node.operatorToken.kind <= ts.SyntaxKind.LastAssignment)
+    ) {
+      pure = false;
+    }
+    if (ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) {
+      const through = getter.parent.members.find(
+        member => ts.isGetAccessorDeclaration(member) && member.name.getText() === node.name.text,
+      );
+      pure &&= !through || seen.has(through) || onlyReads(through, seen);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(getter);
+  return pure;
+}
+
+/**
+ * How TS reads each field: `signal` fields hold their value in `.value`, and a `private` one is out of reach outside the
+ * class. Left out are a field whose declaration names neither a type nor a recognizable initializer, and a getter whose
+ * body does more than read, since a draft must not add an effect the Lua read does not have.
+ */
+function classFields(node) {
+  const fields = new Map();
+  const add = (member, type, initializer) => {
+    const created = initializer && ts.isCallExpression(initializer) && initializer.expression.getText();
+    const signal = type
+      ? /^(?:(?:Readonly|Writable|Lazy)?Signal|Memo)</.test(type.getText())
+      : /^(?:createSignal|createMemo|readonlySignal)$/.test(created || '');
+    if (type || signal || (initializer && initializerType(initializer) !== 'unknown')) {
+      const hidden = ts.ModifierFlags.Private | ts.ModifierFlags.Protected;
+      fields.set(member.name.getText(), { signal, private: (ts.getCombinedModifierFlags(member) & hidden) !== 0 });
+    }
+  };
+  for (const member of node.members) {
+    if (ts.isPropertyDeclaration(member) || (ts.isGetAccessorDeclaration(member) && onlyReads(member))) {
+      add(member, member.type, member.initializer);
+    } else if (ts.isConstructorDeclaration(member)) {
+      member.parameters.filter(p => p.modifiers?.length).forEach(p => add(p, p.type, p.initializer));
+    }
+  }
+  return fields;
+}
+
+/** The declared fields classFields leaves out. */
+function unreadableFields(node) {
+  const fields = classFields(node);
+  const names = node.members
+    .filter(member => ts.isPropertyDeclaration(member) || ts.isGetAccessorDeclaration(member))
+    .map(member => member.name.getText());
+  return new Set(names.filter(name => !fields.has(name)));
+}
+
 /** The fields a class declares with `?`. */
 const optionalProperties = node =>
   new Set(node.members.filter(m => ts.isPropertyDeclaration(m) && m.questionToken).map(m => m.name.getText()));
@@ -119,6 +187,8 @@ function componentIndex() {
             path,
             methods: classMethods(statement),
             properties: classProperties(statement),
+            fields: classFields(statement),
+            unreadable: unreadableFields(statement),
             optional: optionalProperties(statement),
           };
           index.set(key, [...(index.get(key) ?? []), entry]);
@@ -178,10 +248,16 @@ function ownerClass(name) {
     owners.set(name, {
       methods: classMethods(node),
       properties: classProperties(node),
+      fields: classFields(node),
       base: base?.expression.getText(),
     });
   }
   return owners.get(name);
+}
+
+/** How PrefabInstance declares a field (see classFields), or undefined when it declares none of that name. */
+export function entityField(name) {
+  return ownerClass('PrefabInstance').fields.get(name);
 }
 
 /** The member a `tsOwner` such as `PrefabInstance.addTag` names: a method's signature and arity, or a field's `type`. */

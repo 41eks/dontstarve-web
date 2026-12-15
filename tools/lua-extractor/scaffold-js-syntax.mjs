@@ -161,18 +161,8 @@ function literalNumber(node) {
   return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
-function renderNilComparison(expression, hole) {
-  if (expression.type !== 'BinaryExpression') {
-    return undefined;
-  }
-  const { left, right } = expression;
-  const operator = EQUALITY_OPERATORS.get(expression.operator);
-  if (!operator || (left.type !== 'NilLiteral' && right.type !== 'NilLiteral')) {
-    return undefined;
-  }
-  const operand = value => (value.type === 'NilLiteral' ? 'undefined' : hole(value.loc.start.line, 'unknown'));
-  return `${operand(left)} ${operator} ${operand(right)}`;
-}
+/** Comparison operators, whose JS form keeps both operands apart. */
+const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].map(operator => [operator, operator])]);
 
 /**
  * The drafter of a scaffold's JS notes over one API mapping (see the file comment).
@@ -391,6 +381,32 @@ export function createJsDrafter(api) {
     return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
   }
 
+  /**
+   * A comparison with its operator as code and each computed operand as its own hole: `TODO<number>(5) <= 0`. The draft
+   * covers the whole comparison, or else the operands that have one. Undefined for any other expression, and for
+   * operands the API maps to another form (vectors compare with `equals`).
+   */
+  function renderComparison(expression, hole, self) {
+    const operator = expression.type === 'BinaryExpression' ? COMPARISONS.get(expression.operator) : undefined;
+    if (operator === undefined || api.draftBinary(expression, self, drafter) !== null) {
+      return undefined;
+    }
+    const ordered = !EQUALITY_OPERATORS.has(expression.operator);
+    const whole = draftNote(expression, self);
+    const operand = node => {
+      const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
+        ? draftExpression(node, self)
+        : undefined;
+      if (literal !== undefined) {
+        return { code: literal, note: '' };
+      }
+      const type = ordered ? 'number' : 'unknown';
+      return { code: hole(node.loc.start.line, type), note: whole ? '' : draftNote(node, self) };
+    };
+    const [left, right] = [operand(expression.left), operand(expression.right)];
+    return { note: whole || `${left.note}${right.note}`, code: `${left.code} ${operator} ${right.code}` };
+  }
+
   /** `self` is how the drafts write the Lua `self`, as for draftReference. */
   function renderDraftCondition(condition, hole, self, group = false) {
     if (condition.type === 'LogicalExpression') {
@@ -407,8 +423,10 @@ export function createJsDrafter(api) {
     if (condition.type === 'NilLiteral') {
       return 'false';
     }
-    const comparison = renderNilComparison(condition, hole);
-    return `${draftNote(condition, self)}${comparison ?? hole(condition.loc.start.line, 'boolean')}`;
+    const comparison = renderComparison(condition, hole, self);
+    return comparison
+      ? `${comparison.note}${comparison.code}`
+      : `${draftNote(condition, self)}${hole(condition.loc.start.line, 'boolean')}`;
   }
 
   /**
@@ -539,8 +557,8 @@ export function createJsDrafter(api) {
         return `return ${draftExpression(value, self)};`;
       }
       const note = draftNote(value, self, 'return ', ';');
-      const comparison = renderNilComparison(value, hole);
-      return `${note}return ${comparison ?? hole(statement.loc.start.line, returnType)};`;
+      const comparison = renderComparison(value, hole, self);
+      return `${note || (comparison?.note ?? '')}return ${comparison?.code ?? hole(statement.loc.start.line, returnType)};`;
     }
     let note = '';
     if (statement.type === 'CallStatement') {

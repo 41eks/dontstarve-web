@@ -5,9 +5,41 @@ import { draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffol
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { lengthArguments } from './unit-hints.mjs';
+import { componentClass, entityField } from './ts-components.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
 // the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
+/**
+ * How a retained field with no registered mapping is read. Lua's read runs no code: class.lua's `__index` only looks the
+ * value up, and property setters run from `__newindex`. (`inst.replica` loads components, and is no retained field.) The
+ * ported class says whether the value is behind a signal. A field of `self` that no port declares yet keeps its Lua name;
+ * one of another component or of the entity needs a public TS declaration.
+ */
+function retainedRead(node, base, site, fact) {
+  const field = node.identifier.name;
+  const { receiver, owner } = fact(node.base) ?? {};
+  const read = site(node);
+  if (read?.kind !== 'lua-retained' || ![undefined, 'EntityScript'].includes(fact(node)?.receiver)) {
+    return undefined;
+  }
+  if (receiver === 'EntityScript') {
+    const declared = entityField(field);
+    return declared && !declared.private ? `${base}.${field}${declared.signal ? '.value' : ''}` : undefined;
+  }
+  if (receiver !== 'component') {
+    return undefined;
+  }
+  const own = node.base.type === 'Identifier' && node.base.name === 'self';
+  const ported = componentClass(owner);
+  const declared = ported?.fields.get(field);
+  // A declaration left out of `fields` may be a signal, or a getter with an effect.
+  if ((!declared && (!own || ported?.unreadable.has(field))) || (declared?.private && !own)) {
+    return undefined;
+  }
+  const member = node.base.type === 'MemberExpression' ? '!.' : '.';
+  return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
+}
+
 export function createStateDrafter({ site, fact, binding }, fn) {
   const used = new Set();
   const omitted = new Set();
@@ -103,7 +135,7 @@ export function createStateDrafter({ site, fact, binding }, fn) {
       if (fact(node)?.receiver === 'component') {
         return base + '.' + field;
       }
-      return null;
+      return retainedRead(node, base, site, fact) ?? null;
     },
     draftCall(node, self) {
       // mainfunctions.lua CreateEntity() is prefabInstance.ts CreateEntity(); its display-name argument is not ported.

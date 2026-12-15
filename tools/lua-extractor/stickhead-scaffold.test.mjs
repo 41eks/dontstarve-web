@@ -84,7 +84,7 @@ test('scaffolds nil comparisons and returns while drafting equality between unre
     output,
     /} else if \(\n\/\/ Lua 4: nil == inst.fallback\n\/\/ JS draft: \(undefined === inst.fallback\)\nundefined === TODO<unknown>\(4\)\n\) \{\n\/\/ Lua 5: return nil\nreturn undefined;/,
   );
-  assert.match(output, /\/\/ JS draft: \(inst.target !== inst.fallback\)\nTODO<boolean>\(6\)/);
+  assert.match(output, /\/\/ JS draft: \(inst.target !== inst.fallback\)\nTODO<unknown>\(6\) !== TODO<unknown>\(6\)/);
   assert.match(output, /\/\/ Lua 8: nil\nfalse\n\) \{/);
   assert.match(
     output,
@@ -105,7 +105,7 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
   const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'onupdate');
 
   assert.match(output, /\/\/ JS draft: inst.sg.hasStateTag\("busy"\)\nTODO<boolean>\(2\)/);
-  assert.match(output, /\/\/ JS draft: \(inst.sg.elapsedTime > 1\)\nTODO<boolean>\(2\)/);
+  assert.match(output, /\/\/ JS draft: \(inst.sg.elapsedTime > 1\)\nTODO<number>\(2\) > 1/);
   assert.match(output, /\/\/ JS draft: inst.sg.addStateTag\("idle"\);\nTODO<void>\(3\);/);
   // Methods without a TS form, and other receivers, keep the Lua name.
   assert.match(output, /\/\/ JS draft: inst.sg.ClearBufferedEvents\(\);\nTODO<void>\(5\);/);
@@ -433,7 +433,7 @@ test('scaffolds the body of every loop kind statement by statement', () => {
 
   assert.match(
     body('while self.n > 0 do item:Use() end'),
-    /while \(\n\/\/ Lua 2: self.n > 0\n\/\/ JS draft: \(self.n > 0\)\nTODO<boolean>\(2\)\n\) \{\n\/\/ Lua 2: item:Use\(\)/,
+    /while \(\n\/\/ Lua 2: self.n > 0\n\/\/ JS draft: \(self.n > 0\)\nTODO<number>\(2\) > 0\n\) \{\n\/\/ Lua 2: item:Use\(\)/,
   );
   assert.match(
     body('repeat local done = item:IsValid() until done'),
