@@ -80,11 +80,11 @@ end`;
   }
   const text = emitPrefabScaffold(source, 'prefabs/example.lua', options);
   const notes = drafts(text);
-  assert.match(notes, /const _position: Vector3 = inst.getPosition\(\); const \{ x, y, z \} = _position;/);
+  assert.match(text, /\nlet \{ x, y, z \} = inst.getPosition\(\);/);
   assert.match(notes, /const first: number = inst.getPosition\(\).x;/);
-  assert.match(notes, /target.setPosition\(x, y, z\);/);
+  assert.match(text, /\ntarget.setPosition\(x, y, z\);/);
   assert.match(notes, /target.setPosition\(dstUnitsToWorld\(2\), 0, dstUnitsToWorld\(3\)\);/);
-  assert.match(notes, /target.copyPosition\(inst.getPosition\(\)\);/);
+  assert.match(text, /\ntarget.copyPosition\(inst.getPosition\(\)\);/);
   assert.doesNotMatch(notes, /bad|invalid|mixed|setPosition\(inst|x \+ 1|return/);
   assert.match(text, /return TODO<FnTypeUnknown>\(14\);/);
 });
@@ -251,7 +251,7 @@ test('registered component queries match their ported TS methods', () => {
   assert.equal(componentClass('nosuchcomponent'), undefined);
 });
 
-test('spawning a prefab at an entity drafts through its world services, and other placements keep the hole', () => {
+test('spawning a prefab at an entity goes through its world services, with holes for what is not known', () => {
   const source = `local function OnGoingHome(inst)
   SpawnPrefab("frogsplash").Transform:SetPosition(inst.Transform:GetWorldPosition())
   SpawnPrefab("frogsplash").Transform:SetPosition(1, 0, 2)
@@ -260,10 +260,12 @@ test('spawning a prefab at an entity drafts through its world services, and othe
   SpawnPrefab("frogsplash").Transform:SetPosition(TheWorld.Map:GetTileCenterPoint(1, 2))
 end`;
   const file = 'prefabs/frog.lua';
-  const notes = drafts(emitPrefabScaffold(source, file, options));
-  assert.equal(notes.trim(), '// JS draft: inst.worldServices?.spawnPrefab?.("frogsplash", inst.getPosition());');
-  // The default scaffold already drafted it; the state draft now agrees.
-  assert.match(drafts(emitPrefabScaffold(source, file)), /inst.worldServices\?.spawnPrefab\?.\("frogsplash"/);
+  const text = emitPrefabScaffold(source, file, options);
+  // The lengths 1 and 2 and the unknown id have no draft.
+  assert.equal(drafts(text), '');
+  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("frogsplash", inst.getPosition\(\)\);/);
+  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\(TODO<string>\(5\), inst.getPosition\(\)\);/);
+  assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("frogsplash", TODO<Vector3>\(6\)\);/);
 });
 
 test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabName maps to the same method', () => {

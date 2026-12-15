@@ -475,6 +475,15 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
 - `worldServices.fx.spawn` returns no entity. An effect of `world_fx.ts` is code when the Lua only places it, as
   `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition());`, and keeps its hole otherwise.
 - A spawn with a skin keeps its hole: `spawnPrefab` takes none.
+- `SpawnPrefab("x").Transform:SetPosition(x, y, z)` keeps its chain:
+  `inst.worldServices?.spawnPrefab?.("x", inst.getPosition())?.setPosition(x, y, z);`. The spawner needs the position too,
+  since it registers the entity there. An effect of `world_fx.ts`, whose spawner returns nothing, and
+  `SetPosition(e.Transform:GetWorldPosition())` are the spawn at that position. Without an entity that leads to the world,
+  the chain is the draft `SpawnPrefab("x").setPosition(x, y, z)`.
+
+Positions of known entities are code as well: `let { x, y, z } = inst.getPosition();`, `fx!.setPosition(x, 0, z);` and
+`fx!.copyPosition(inst.getPosition());`. Coordinates are in world units, so arithmetic on them keeps its hole: the port
+converts the DST lengths that it adds. A local that is written as code stays available to the drafts after it.
 
 `local inst = CreateEntity()` in a whole prefab file is code ([create-entity.mjs](create-entity.mjs)):
 

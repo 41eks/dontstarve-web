@@ -9,6 +9,36 @@ import { variableOf } from './type-solver.mjs';
 /** What `worldServices.spawnPrefab` returns, and so the type of a name or field that holds it. */
 export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | undefined', optional: true });
 
+/**
+ * A coordinate of a position that the code has read. It is in world units, so it has no `kind`: arithmetic with the DST
+ * lengths of the Lua keeps its hole.
+ */
+const COORDINATE = Object.freeze({ type: 'number', coordinate: true });
+
+/**
+ * `local x, y, z = e.Transform:GetWorldPosition()` of a known entity: `{ code, names }` with the bindings of its names,
+ * or undefined. `isFree(name)` says whether the code can declare the name.
+ */
+export function positionLocals({ variables, init }, { bindingOf, read, isFree }) {
+  const source = init.length === 1 ? methodCall(init[0], 'GetWorldPosition', 'Transform')?.entity : undefined;
+  const entity = source && bindingOf(source);
+  const names = variables.map(({ name }) => name);
+  if (
+    !isInstance(entity) ||
+    names.length < 2 ||
+    names.length > 3 ||
+    new Set(names).size !== names.length ||
+    !names.every(isFree)
+  ) {
+    return undefined;
+  }
+  const fields = names.map((name, index) => (name === 'xyz'[index] ? name : `${'xyz'[index]}: ${name}`));
+  return {
+    code: `let { ${fields.join(', ')} } = ${read(entity)}.getPosition();`,
+    names: names.map(name => ({ ...COORDINATE, name })),
+  };
+}
+
 /** The prefab of `SpawnPrefab(id)`. A call with a skin is another: the TS spawner takes none. */
 function spawnedPrefab(node) {
   return node?.type === 'CallExpression' &&
@@ -243,10 +273,21 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
       open: !world || id === undefined || at === undefined,
     };
   };
+  /** `setPosition(x, 0, z)` for three arguments, with a hole for each that is neither a read coordinate nor 0. */
+  const setPosition = args => {
+    const parts = args.map(arg => {
+      const binding = bindingOf(arg);
+      return binding?.coordinate ? binding.name : arg.type === 'NumericLiteral' && arg.value === 0 ? '0' : undefined;
+    });
+    const written = parts.map((part, index) => part ?? hole(args[index].loc.start.line, 'number'));
+    return { code: `setPosition(${written.join(', ')})`, open: parts.includes(undefined) };
+  };
   return {
     /**
-     * The call statement `x.Transform:SetPosition(...)` as code, of a known entity to a known position, and that of
-     * `SpawnPrefab(id)` as the spawn at that position. Undefined for any other.
+     * The call statement `x.Transform:SetPosition(...)` as code, of a known entity to a known position. For
+     * `SpawnPrefab(id).Transform:SetPosition(x, y, z)` the chain stays: the spawner also needs the position, where it
+     * registers the entity, and returns it for `setPosition`. An effect of world_fx.ts, whose spawner returns nothing,
+     * and a position that is one value are the spawn at that position. Undefined for any other.
      */
     place(statement) {
       const move = methodCall(statement.expression, 'SetPosition', 'Transform');
@@ -263,10 +304,21 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
         }
         const world = known.find(binding => !binding.unbound);
         const call = spawnCall(prefab, argumentsPosition(move.args), world, statement.loc.start.line);
-        return { ...call, code: `${call.code};` };
+        if (move.args.length !== 3 || isWorldFx(prefab)) {
+          return { ...call, code: `${call.code};` };
+        }
+        const moved = setPosition(move.args);
+        return { code: `${call.code}?.${moved.code};`, open: call.open || moved.open };
       }
       const entity = bindingOf(move.entity);
-      const at = isInstance(entity) ? argumentsPosition(move.args) : undefined;
+      if (!isInstance(entity)) {
+        return undefined;
+      }
+      const moved = move.args.length === 3 ? setPosition(move.args) : undefined;
+      if (moved && !moved.open) {
+        return { code: `${read(entity)}.${moved.code};` };
+      }
+      const at = argumentsPosition(move.args);
       return at && { code: `${read(entity)}.copyPosition(${at});` };
     },
     /** The SetPosition that a spawn written before it has made. */

@@ -113,7 +113,8 @@ function draftCallStatement(call, self, drafter) {
 /**
  * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity, through the
  * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for a prefab world_fx.ts plays
- * (WORLD_FX_PREFABS), `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. Undefined for another call.
+ * (WORLD_FX_PREFABS), `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. Three coordinates keep the chain,
+ * `SpawnPrefab(id).setPosition(x, y, z)`, as no entity leads to the world. Undefined for another call.
  */
 export function draftSpawnAt(node, self, drafter) {
   const { base, arguments: args } = node;
@@ -126,9 +127,15 @@ export function draftSpawnAt(node, self, drafter) {
     call.base.name !== 'SpawnPrefab' ||
     call.base.isLocal ||
     call.arguments.length !== 1 ||
-    args.length !== 1
+    ![1, 3].includes(args.length)
   ) {
     return undefined;
+  }
+  if (args.length === 3) {
+    const [id, ...parts] = [...call.arguments, ...args].map(arg => drafter.draftExpression(arg, self));
+    return id === undefined || parts.includes(undefined)
+      ? undefined
+      : `SpawnPrefab(${id}).setPosition(${parts.join(', ')})`;
   }
   const [position] = args;
   const at =

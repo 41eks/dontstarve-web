@@ -1,7 +1,7 @@
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
-import { SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
+import { positionLocals, SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
   localFunctionNodes,
   luaFunctionName,
@@ -677,25 +677,30 @@ export function scaffoldFunctionBody(
       });
       // TS reports a `let` that only the holes after it read.
       for (const [index, statement] of statements.entries()) {
-        const name = lets.get(statement.variables?.[0]);
-        if (name === undefined) {
+        const declared = (statement.variables ?? []).map(variable => lets.get(variable)).filter(Boolean);
+        if (!declared.length) {
           continue;
         }
         const code = lines
           .slice(index + 1)
           .join('\n')
-          .replace(/^\s*\/\/.*$/gm, '');
-        const escaped = name.replaceAll('$', '\\$');
-        const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
-        // A function or a loop inside this one may have a variable of the same name, which then hides this one.
-        const isHidden = new RegExp(
-          `[(,]\\s*${escaped}: |for \\(let [^=;]*(?<![\\w$])${escaped}(?![\\w$])[^=;]* of `,
-        ).test(read);
-        if (isHidden || !read.split(/[^\w$]+/).includes(name)) {
-          lines[index] += `\nvoid [${name}];`;
+          .replace(/^\s*\/\/.*$/gm, '')
+          // The `x:` of `let { x: x2 } =` is a field.
+          .replace(/^\s*let \{.*\} = /gm, pattern => pattern.replace(/[xyz]: /g, ''));
+        const unread = declared.filter(name => {
+          const escaped = name.replaceAll('$', '\\$');
+          const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
+          // A function, a loop or a block inside this one may have a variable of the same name, which then hides this one.
+          const isHidden = new RegExp(
+            `[(,]\\s*${escaped}: |for \\(let [^=;]*(?<![\\w$])${escaped}(?![\\w$])[^=;]* of |let \\{[^}]*(?<![\\w$])${escaped}(?![\\w$])`,
+          ).test(read);
+          return isHidden || !read.split(/[^\w$]+/).includes(name);
+        });
+        if (unread.length) {
+          lines[index] += `\nvoid [${unread.join(', ')}];`;
         }
         // A JS `while` condition after the block does not see them.
-        names.delete(name);
+        declared.forEach(name => names.delete(name));
       }
       return [...lines, after()].filter(Boolean).join('\n');
     });
@@ -762,6 +767,18 @@ export function scaffoldFunctionBody(
       }
       const result = valueCode(value, bindingOf, read, hole, kind);
       return result.named || result.literal ? { ...result, code: `return ${result.code};` } : undefined;
+    }
+    if (statement.type === 'LocalStatement') {
+      const isFree = name => !taken.has(name) && jsName(name) === name;
+      const position = positionLocals(statement, { bindingOf: conditionBinding, read, isFree });
+      if (position) {
+        position.names.forEach((binding, index) => {
+          taken.add(binding.name);
+          lets.set(statement.variables[index], binding.name);
+          names.set(binding.name, binding);
+        });
+        return { code: position.code };
+      }
     }
     if (statement.variables?.length !== 1 || statement.init?.length !== 1) {
       return undefined;

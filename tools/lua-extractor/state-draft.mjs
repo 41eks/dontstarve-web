@@ -405,6 +405,11 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     return base + '.' + field.write.replace('$value', () => value);
   }
 
+  /** Whether three coordinates are in world units; a position that is one call has its own adapter. */
+  function inWorldUnits(args) {
+    return args?.length !== 3 || args.every(arg => fact(arg)?.unit === 'world' || arg.value === 0);
+  }
+
   function renderDraftStatement(node, hole, returnType, self) {
     let draft;
     switch (node.type) {
@@ -424,7 +429,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         // reference; the spawn-at adapter matches the whole statement and spawns through x's world services.
         draft =
           mappedCall(node.expression, self, true) ??
-          draftSpawnAt(node.expression, self, syntax) ??
+          (inWorldUnits(node.expression.arguments) ? draftSpawnAt(node.expression, self, syntax) : undefined) ??
           publicFunctionCall(node.expression, self);
         break;
       default:
