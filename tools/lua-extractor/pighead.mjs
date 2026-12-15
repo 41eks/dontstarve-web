@@ -303,7 +303,8 @@ async function extract(prefab, scaffold) {
   const { file } = profile;
   if (scaffold || values.unexecuted || values.declarations || values.replay) {
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
-    const { unexecuted, declarations, recordings } = await checkedSnapshot(prefab, file, source);
+    const snapshot = await checkedSnapshot(prefab, file, source);
+    const { unexecuted, declarations, recordings } = snapshot;
     if (values.replay) {
       const replays = recordings.flatMap(({ scenario, replay }) => (replay ? [{ scenario, ...replay }] : []));
       if (!replays.length) {
@@ -336,6 +337,7 @@ async function extract(prefab, scaffold) {
       stateDrafts: values['state-drafts'],
       luaRoot: values['source-root'],
       ...(generated ? { schema: prefab, typeImports: profile.typeImports } : {}),
+      signatures: generated && values['state-drafts'] ? generated.signatures(snapshot) : undefined,
       unexecuted,
     });
     await printScaffold(output);

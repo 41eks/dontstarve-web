@@ -10,7 +10,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ENTITY_METHODS } from './lua-api-types.mjs';
-import { childNodes } from './lua-eval.mjs';
+import { childNodes, stringValue } from './lua-eval.mjs';
+import { eventPayload } from './event-types.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
@@ -146,6 +147,9 @@ export function solveTypes(chunk, root) {
   };
   const solution = { mask: variable => masks[find(variable)], group: find, called: variable => called[find(variable)] };
 
+  // Use lexical variables, not union-find groups: sharing a kind does not make two callbacks identical.
+  const listeners = new Map();
+  const reassigned = new Set();
   const fields = new Map();
   const declare = (node, scope, mask) => {
     const variable = create(mask);
@@ -153,8 +157,14 @@ export function solveTypes(chunk, root) {
     solved.set(node, { solution, variable });
     return variable;
   };
-  const value = (node, scope) => {
+  const value = (node, scope, listenerUse = false) => {
     const variable = evaluate(node, scope);
+    if (node.type === 'Identifier' && !listenerUse) {
+      // Calls, aliases and other uses may supply a different payload.
+      listeners.delete(variable);
+    } else if (node.type === 'FunctionDeclaration' && listenerUse) {
+      listeners.set(variable, { fn: node, events: new Set() });
+    }
     solved.set(node, { solution, variable });
     return variable;
   };
@@ -258,17 +268,24 @@ export function solveTypes(chunk, root) {
   }
 
   function call(node, scope) {
-    const args = node.arguments.map(argument => value(argument, scope));
+    const method =
+      node.base.type === 'MemberExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
+    const listen = method === 'ListenForEvent' && node.arguments.length === 2;
+    const callback = listen || method === 'RemoveEventCallback';
+    const args = node.arguments.map((argument, index) => value(argument, scope, callback && index === 1));
+    if (listen) {
+      // A dynamic event adds undefined, so no subset of the registrations can settle the type.
+      listeners.get(args[1])?.events.add(stringValue(node.arguments[0]));
+    }
     if (mathFunction(node)) {
       args.forEach(argument => narrow(argument, NUMBER));
       return create(NUMBER);
     }
-    if (node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
+    if (!method) {
       value(node.base, scope);
       return create(isVector(node) ? VECTOR : ANY);
     }
     const receiver = value(node.base.base, scope);
-    const method = node.base.identifier.name;
     called[find(receiver)].push(method);
     const entity = ENTITY_METHODS.get(method);
     const owner = onlyOwner(method, root);
@@ -322,7 +339,14 @@ export function solveTypes(chunk, root) {
       case 'LocalStatement': {
         const init = statement.init.map(node => ({ node, variable: value(node, scope) }));
         assign(
-          statement.variables.map(variable => declare(variable, scope)),
+          statement.variables.map((variable, index) => {
+            const id = declare(variable, scope);
+            const fn = init[index]?.node;
+            if (fn?.type === 'FunctionDeclaration') {
+              listeners.set(id, { fn, events: new Set() });
+            }
+            return id;
+          }),
           init,
         );
         break;
@@ -330,14 +354,21 @@ export function solveTypes(chunk, root) {
       case 'AssignmentStatement': {
         const init = statement.init.map(node => ({ node, variable: value(node, scope) }));
         assign(
-          statement.variables.map(variable => value(variable, scope)),
+          statement.variables.map(variable => {
+            const id = value(variable, scope);
+            reassigned.add(id);
+            return id;
+          }),
           init,
         );
         break;
       }
       case 'FunctionDeclaration':
         if (statement.isLocal) {
-          declare(statement.identifier, scope, OTHER);
+          const id = declare(statement.identifier, scope, OTHER);
+          listeners.set(id, { fn: statement, events: new Set() });
+        } else if (statement.identifier.type === 'Identifier') {
+          listeners.delete(scope.get(statement.identifier.name));
         }
         functionBody(statement, scope);
         break;
@@ -381,6 +412,19 @@ export function solveTypes(chunk, root) {
   }
 
   block(chunk.body, new Map());
+  for (const { fn, events } of listeners.values()) {
+    const [inst, data] = fn.parameters.map(parameter => solved.get(parameter));
+    if (!data || reassigned.has(data.variable) || !(solution.mask(data.variable) & OTHER)) {
+      continue;
+    }
+    const payload = eventPayload(events);
+    if (payload) {
+      data.payload = payload;
+      if (inst && !reassigned.has(inst.variable)) {
+        narrow(inst.variable, ENTITY);
+      }
+    }
+  }
 }
 
 /**
@@ -390,6 +434,11 @@ export function solveTypes(chunk, root) {
 export function kindOf(node) {
   const found = solved.get(node);
   return found && KINDS.get(found.solution.mask(found.variable));
+}
+
+/** The event payload proven for this parameter declaration alone. */
+export function payloadOf(node) {
+  return solved.get(node)?.payload;
 }
 
 /** An identity shared by the nodes of a file that hold the same kind of value. */

@@ -11,6 +11,7 @@ import { scaffoldState } from './state-analysis.mjs';
 import { inferBinding, ownCall, provenBy, queryCall, typeImports, valueCode, valueKind } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, solveTypes } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
+import { profilePayload } from './event-types.mjs';
 import {
   draftLoop,
   markNonEntityLocals,
@@ -75,7 +76,7 @@ export function emitStickHeadScaffold(
   source,
   file,
   selector,
-  { schema = 'stickheads', typeImports, unexecuted = [], stateHints, stateDrafts, luaRoot } = {},
+  { schema = 'stickheads', typeImports, signatures, unexecuted = [], stateHints, stateDrafts, luaRoot } = {},
 ) {
   const parsed = parseLuaSource(source);
   const nodes = localFunctionNodes(parsed);
@@ -99,12 +100,18 @@ export function emitStickHeadScaffold(
   }
 
   const { exportName, parameterNames } = names[index];
+  const scope = parameterScope(nodes[index].parameters, parameterNames);
+  const data = nodes[index].parameters[1];
+  const payload = signatures && data && profilePayload(signatures, exportName, nodes[index]);
+  if (payload && scope.has(data.name)) {
+    scope.set(data.name, { name: parameterNames[1], ...payload });
+  }
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
   return emitFunctionScaffold(source, file, nodes[index], exportName, parameterNames, signature, {
     unexecuted,
     jsDraft: stateDrafts,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
-    scope: parameterScope(nodes[index].parameters, parameterNames),
+    scope,
   });
 }
 
@@ -281,7 +288,10 @@ function emitFunctionScaffold(
   const preamble = hooks?.preamble() ?? '';
   const args = parameterNames.map((name, index) => (parameters[index].type === 'VarargLiteral' ? '...' + name : name));
   const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
-  const imports = typeImports(`${preamble}\n${signature}\n${statements}`);
+  const imports = typeImports(
+    `${preamble}\n${signature}\n${statements}`,
+    file.startsWith('components/') ? './entityEvents' : '../../componets/src/entityEvents',
+  );
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
 ${imports ? `${imports}\n` : ''}${preamble}
 ${signature}
@@ -393,9 +403,20 @@ export function scaffoldFunctionBody(
       declared.forEach(({ name }) => names.delete(name));
     }
   };
+  // Only expose scalar event fields in conditions, after narrowing an optional payload.
+  const conditionBinding = node => {
+    if (node.type !== 'MemberExpression' || node.indexer !== '.') {
+      return bindingOf(node);
+    }
+    const base = bindingOf(node.base);
+    const field = base?.fields?.get(node.identifier.name);
+    if (field && (!base.optional || proven.has(base))) {
+      return { name: `${base.name}.${node.identifier.name}`, ...field };
+    }
+  };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
-    const known = node && bindingOf(node);
+    const known = node && conditionBinding(node);
     if (known) {
       return known.name;
     }
@@ -403,16 +424,21 @@ export function scaffoldFunctionBody(
     return `${todo}<${type}>(${line})`;
   };
   /** A number as code (see numberCode); `within` is the comparison it is in, whose DST lengths keep their holes. */
-  hole.number = (node, within = node) =>
-    unitHints(source, within).length
-      ? { code: hole(node.loc.start.line, 'number'), open: true }
+  hole.number = (node, within = node) => {
+    if (unitHints(source, within).length) {
+      return { code: hole(node.loc.start.line, 'number'), open: true };
+    }
+    const field = node.type === 'MemberExpression' && conditionBinding(node);
+    return field?.kind === 'number' && !field.optional
+      ? { code: field.name, named: true }
       : valueCode(node, bindingOf, read, hole);
-  hole.kind = node => bindingOf(node)?.kind;
+  };
+  hole.kind = node => conditionBinding(node)?.kind;
   hole.query = node => queryCall(node, bindingOf, read);
   hole.test = node => {
-    const binding = bindingOf(node);
+    const binding = conditionBinding(node);
     // Lua's "" and 0 are true, so a string or number is tested for nil.
-    return binding?.kind === 'entity'
+    return ['entity', 'event', 'boolean'].includes(binding?.kind)
       ? binding.name
       : binding?.kind
         ? `${binding.name} !== undefined`

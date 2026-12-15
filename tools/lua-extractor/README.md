@@ -433,6 +433,30 @@ their type in the `Iterable`.
 
 `self`, rest parameters and constructor parameters stay `unknown`.
 
+### Event callback conditions
+
+For example, compare the whole prefab with its recorded callback.
+
+```sh
+pnpm extract:lua --scaffold prefabs/monkey.lua --state-drafts
+pnpm extract:lua --prefab monkey --scaffold OnTimerDone --state-drafts
+```
+
+The source-only solver follows the local callback in `inst:ListenForEvent("timerdone", OnTimerDone)` by lexical
+binding. It gives the second parameter the same `EventData<'timerdone'>` type used by the recorder. The profile
+form checks its generated signature, including overrides such as `EntityEventData['attacked']`.
+[Event types](event-types.mjs) reads [EntityEventData](../../packages/componets/src/entityEvents.ts) and
+module augmentations in the component, prefab and stategraph packages. Both forms can write `if (!data)` and
+`if (data.name === 'forcenightmare')` directly. The surrounding Lua comments stay in place.
+
+Only inline object payloads, possibly unioned with `undefined`, qualify. An optional payload needs a guard before
+its fields can be read. Listeners registered for several known events use a union and only their shared scalar
+fields. Boolean conditions preserve `false`, and number and string conditions test for absence so that Lua's
+`0` and `""` remain truthy. A dynamic name, a separate event source, reassignment or other uses of a source-only
+callback leave its payload to ordinary inference. Unknown fields keep their holes.
+
+### Expressions in scaffold bodies
+
 With those types, a hole covers only what is unknown:
 
 - The boolean queries (`HasTag`, `HasTags`, `HasOneOfTags`, `IsValid`) are code when their arguments are literals or typed

@@ -151,7 +151,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
-  const imports = typeImports(texts.join('\n'));
+  const imports = typeImports(texts.join('\n'), '../../componets/src/entityEvents');
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,

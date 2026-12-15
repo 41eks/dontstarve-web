@@ -6,7 +6,7 @@ import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
 import { ownerMember } from './ts-components.mjs';
-import { groupOf, kindOf } from './type-solver.mjs';
+import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
 
 /** A signature a scaffold can repeat without an import: primitives and tag lists only. */
 const SIMPLE_SIGNATURE = /^\((?:\w+: (?:readonly string\[\]|string|number|boolean)(?:, )?)*\): (?:void|boolean)$/;
@@ -102,6 +102,10 @@ const KIND_TYPES = new Map([
  * also tests it for nil. `group` is shared by names that hold the same kind of value.
  */
 export function inferBinding(node, name, body, { entityType } = {}) {
+  const payload = payloadOf(node);
+  if (payload) {
+    return { name, ...payload };
+  }
   const lua = node.name;
   const methods = new Map();
   let optional = false;
@@ -132,10 +136,11 @@ export function inferBinding(node, name, body, { entityType } = {}) {
 }
 
 /** The imports for the types inferBinding writes, where the code of a scaffold uses them. */
-export function typeImports(text) {
+export function typeImports(text, eventModule = './entityEvents') {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [
     ['Vector3', 'three'],
+    ['EventData', eventModule],
     ['PrefabInstance', './prefabInstance'],
   ]
     .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code))

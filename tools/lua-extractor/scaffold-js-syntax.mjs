@@ -161,7 +161,7 @@ function literalNumber(node) {
   return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
-const IDENTIFIER = /^[\w$]+$/;
+const REFERENCE = /^[\w$]+(?:\.[\w$]+)?$/;
 
 /** Comparison operators, whose JS form keeps both operands apart. */
 const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].map(operator => [operator, operator])]);
@@ -411,12 +411,12 @@ export function createJsDrafter(api) {
         return { code: operand, open, note: whole || !open ? '' : draftNote(node, self) };
       }
       const code = hole(line, 'unknown', node);
-      const named = IDENTIFIER.test(code);
+      const named = REFERENCE.test(code);
       return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };
     const [left, right] = [operand(expression.left), operand(expression.right)];
     // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
-    const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number' };
+    const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number', BooleanLiteral: 'boolean' };
     const apart = (node, other) => other.type !== 'NilLiteral' && hole.kind(node) !== literalKinds[other.type];
     const kind = hole.kind(expression.left);
     const alike = (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);

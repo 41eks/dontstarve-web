@@ -176,6 +176,9 @@ function worldState(name) {
 /** `'name'` for a TS string literal type. */
 const literal = name => `'${String(name).replace(/[\\']/g, '\\$&')}'`;
 
+/** Shared by recorded registrations and source-only listener bindings. */
+export const eventDataType = event => `EventData<${literal(event)}>`;
+
 /**
  * The parameter types the engine passes to the callback of one recorded registration on the recorded entity, or
  * undefined when the shared table does not cover it: `[callbackArgumentIndex, parameterTypes]`.
@@ -188,9 +191,7 @@ function registrationContract(operation, instance) {
   switch (operation.name) {
     // fn(inst, data); with a source, the first argument is the entity that pushes the event.
     case 'ListenForEvent':
-      return typeof first === 'string' && third === undefined
-        ? [1, [instance, `EventData<${literal(first)}>`]]
-        : undefined;
+      return typeof first === 'string' && third === undefined ? [1, [instance, eventDataType(first)]] : undefined;
     case 'WatchWorldState':
       return typeof first === 'string' ? [1, [instance, ...(worldState(first)?.values ?? ['unknown'])]] : undefined;
     // fn(inst, ...): the task's extra arguments follow the inst.
