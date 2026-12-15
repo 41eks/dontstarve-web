@@ -3,10 +3,13 @@ import { NO_TAGS, type DerivedTags } from './derivedTags';
 import type { ForgeRepairDoer, ForgeRepairTarget } from './forgerepair';
 import type { LuaFn } from './luaFn';
 
-/** The inst whose finiteuses decides whether it can be repaired (finiteuses.lua onfiniteuses). */
+/** The inst whose armor, finiteuses or fueled decides whether it can be repaired. */
 export interface ForgeRepairableInst extends ForgeRepairTarget {
   readonly components: ForgeRepairTarget['components'] & {
+    readonly armor?: { readonly percent: ReadonlySignal<number> };
+    /** Every inventory item carries the component; only one with a maximum (a defined percent) has finiteuses. */
     readonly finiteuses?: { readonly percent: ReadonlySignal<number | undefined> };
+    readonly fueled?: { readonly percent: ReadonlySignal<number> };
   };
 }
 
@@ -25,9 +28,13 @@ export type ForgeRepairableOnRepairedFn<Inst> = LuaFn<
 >;
 
 /**
- * components/forgerepairable.lua: the material that repairs the inst, and `forgerepairable_<material>` while it is
- * repairable. Lua's finiteuses / armor / fueled property setters call SetRepairable; here `repairable` follows the
- * inst's finiteuses (current < total) as a derived tag. Armor and fueled forge items are not ported.
+ * Lua 22-38: components/forgerepairable.lua `ForgeRepairable`, the material that repairs the inst. The setters
+ * onrepairmaterial (Lua 1-10) and onrepairable (Lua 12-20) keep `forgerepairable_<material>` while the inst is
+ * repairable; it is a derived tag here, which RemoveComponent drops as OnRemoveFromEntity (Lua 40-44) does.
+ *
+ * `repairable` is derived too. Lua's copy has no writers but the constructor (Lua 28-32) and SetRepairable (Lua
+ * 50-52), which armor.lua PercentChanged, finiteuses.lua onfiniteuses and fueled.lua onmaxfuel call with "below the
+ * maximum" after each change. As in Lua, the prefab adds that component first.
  */
 export class ForgeRepairable<Inst extends ForgeRepairableInst = ForgeRepairableInst> implements DerivedTags {
   private readonly inst: Inst;
@@ -39,8 +46,12 @@ export class ForgeRepairable<Inst extends ForgeRepairableInst = ForgeRepairableI
   onrepaired?: ForgeRepairableOnRepairedFn<Inst>;
 
   constructor(inst: Inst) {
+    // Lua 23: self.inst = inst
     this.inst = inst;
-    this.repairable = createMemo(() => (inst.components.finiteuses?.percent.get() ?? 1) < 1);
+    this.repairable = createMemo(() => {
+      const { armor, finiteuses, fueled } = inst.components;
+      return (armor?.percent.get() ?? finiteuses?.percent.get() ?? fueled?.percent.get() ?? 1) < 1;
+    });
     this.tags = createMemo(() => {
       const material = this.material.get();
       return material !== undefined && this.repairable.get() ? ['forgerepairable_' + material] : NO_TAGS;
@@ -48,24 +59,29 @@ export class ForgeRepairable<Inst extends ForgeRepairableInst = ForgeRepairableI
     this.derivedTags = readonlySignal(this.tags);
   }
 
+  /** Lua 46-48. */
   SetRepairMaterial(material: string): void {
     this.material.set(material);
   }
+
+  /** Lua 54-56. */
   SetOnRepaired(fn: ForgeRepairableOnRepairedFn<Inst> | undefined): void {
     this.onrepaired = fn;
   }
 
+  /** Lua 58-73. */
   Repair(doer: ForgeRepairDoer, repair_item: ForgeRepairItem): boolean {
     const forgerepair = repair_item.components.forgerepair;
     if (forgerepair === undefined || this.material.value !== forgerepair.repairmaterial) {
-      // wrong material
+      // Lua 60: wrong material
       return false;
     } else if (!this.repairable.value) {
-      // not repairable
+      // Lua 63: not repairable
       return false;
     } else if (!forgerepair.OnRepair(this.inst, doer)) {
       return false;
     }
+    // Lua 69-71
     this.onrepaired?.(this.inst, doer, repair_item);
     return true;
   }

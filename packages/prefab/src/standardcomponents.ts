@@ -1123,7 +1123,8 @@ export function MakeForgeRepairable(
     // Lua 1868-1870: the armor stays when its condition runs out.
     armor.keeponfinished = true;
     armor.onfinished = () => _onbroken(inst);
-  } else if (finiteuses) {
+  } else if (finiteuses.percent.value !== undefined) {
+    // Every item carries finiteuses; only one with a maximum has it in Lua's sense.
     finiteuses.setOnFinished(_onbroken);
   } else if (fueled) {
     fueled.SetDepletedFn(_onbroken);

@@ -2,10 +2,17 @@ import { createMemo, createSignal, readonlySignal, type Memo, type ReadonlySigna
 import { NO_TAGS, type DerivedTags } from './derivedTags';
 import type { LuaFn } from './luaFn';
 
-/** The inst forgerepair:OnRepair restores: only the finiteuses branch is ported (no forge-repairable armor or fuel). */
+/** The inst forgerepair:OnRepair restores, through the first of these components it has. */
 export interface ForgeRepairTarget {
   readonly components: {
-    readonly finiteuses?: { GetPercent(): number; setPercent(percent: number, step: number): boolean };
+    readonly armor?: { IsDamaged(): boolean; SetPercent(percent: number): void };
+    /** Every inventory item carries the component; only one with a maximum (a defined percent) has finiteuses. */
+    readonly finiteuses?: {
+      readonly percent: ReadonlySignal<number | undefined>;
+      GetPercent(): number;
+      setPercent(percent: number, step: number): boolean;
+    };
+    readonly fueled?: { GetPercent(): number; SetPercent(percent: number): void };
   };
 }
 
@@ -57,9 +64,24 @@ export class ForgeRepair<Inst extends ForgeRepairKit = ForgeRepairKit> implement
   }
 
   OnRepair(target: ForgeRepairTarget, doer: ForgeRepairDoer): boolean {
-    const finiteuses = target.components.finiteuses;
-    // The armor and fueled branches precede and follow this one in Lua; no forge-repairable armor or fuel is ported.
-    if (!(finiteuses && finiteuses.GetPercent() < 1 && finiteuses.setPercent(1, 1))) {
+    let success = false;
+    const { armor, finiteuses, fueled } = target.components;
+    if (armor) {
+      if (armor.IsDamaged()) {
+        armor.SetPercent(1);
+        success = true;
+      }
+    } else if (finiteuses?.percent.value !== undefined) {
+      if (finiteuses.GetPercent() < 1) {
+        success = finiteuses.setPercent(1, 1);
+      }
+    } else if (fueled) {
+      if (fueled.GetPercent() < 1) {
+        fueled.SetPercent(1);
+        success = true;
+      }
+    }
+    if (!success) {
       return false;
     }
     // Spending the last kit removes it, which disposes this component; Lua still calls onrepaired afterwards.
