@@ -86,7 +86,7 @@ end`;
   assert.match(notes, /target.setPosition\(dstUnitsToWorld\(2\), 0, dstUnitsToWorld\(3\)\);/);
   assert.match(notes, /target.copyPosition\(inst.getPosition\(\)\);/);
   assert.doesNotMatch(notes, /bad|invalid|mixed|setPosition\(inst|x \+ 1|return/);
-  assert.match(text, /return TODO<unknown>\(14\);/);
+  assert.match(text, /return TODO<FnTypeUnknown>\(14\);/);
 });
 
 test('private setters stay inside the class and getters do not draft a recursive call', () => {

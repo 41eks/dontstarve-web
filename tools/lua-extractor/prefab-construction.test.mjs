@@ -317,7 +317,7 @@ test('an anonymous function in a body is a constant with its own statements, bes
     // A listener and a task are typed by the entity that registers them, and their call is drafted with the constant.
     assert.match(output, /const (callback_L8C\d+) = \(inst: NewthingInstance\): void => \{/);
     assert.match(output, /JS draft: inst\.ListenForEvent\("itemget", callback_L8C\d+\);\n\s*TODO<void>\(8\);/);
-    assert.match(output, /const callback_L9C\d+ = \(i: NewthingInstance\): unknown => \{/);
+    assert.match(output, /const callback_L9C\d+ = \(i: NewthingInstance\): boolean => \{/);
     // It closes over the names around it.
     assert.match(output, /return inst\.IsAsleep\(\);/);
     // A local function needs no hole.

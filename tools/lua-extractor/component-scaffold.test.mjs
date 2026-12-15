@@ -43,18 +43,18 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
     output,
-    /Add\(n: number\): unknown \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nn > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
+    /Add\(n: number\): boolean \{\nvoid \[n\];\nif \(\n\/\/ Lua 13: n > MAX\n\/\/ JS draft: \(n > MAX\)\nn > TODO<number>\(13\)\n\) \{\n\/\/ Lua 14: return false\nreturn false;/,
   );
   // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
   assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
   assert.match(output, /\/\/ JS draft: self\.inst\.addTag\("full"\);\nTODO<void>\(3\);/);
   assert.match(
     output,
-    /static Clamp\(n: number\): unknown \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
+    /static Clamp\(n: number\): number \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
   );
   assert.match(
     output,
-    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: number\): unknown \{\nreturn this\.Add\(n\);\n\}/,
+    /\/\/ Lua 20: Counter\.Increment = Counter\.Add\nIncrement\(n: number\): boolean \{\nreturn this\.Add\(n\);\n\}/,
   );
   assert.match(
     output,
@@ -130,7 +130,7 @@ test("moves a manager constructor's own functions into methods and keeps the las
     output,
     /\/\*\* Lua 12-14\. A constructor local function: it closes over the constructor's locals\. Defined only when `_ismastersim`; otherwise nil\. \*\/\nprivate OnDelta<SrcTypeUnknown>\(src: SrcTypeUnknown, delta: number\): void \{/,
   );
-  assert.match(output, /Defined only when `_ismastersim`; otherwise nil\. \*\/\nOnSave\(\): unknown \{/);
+  assert.match(output, /Defined only when `_ismastersim`; otherwise nil\. \*\/\nOnSave\(\): OnSaveTypeUnknown \{/);
   assert.throws(() => emitComponentScaffold('return {}', 'components/util.lua'), /defines no Class/);
 });
 

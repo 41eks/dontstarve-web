@@ -45,10 +45,7 @@ test('scaffolds a whole prefab file: local, nested, table and guarded functions,
     output,
     /\/\*\* Lua 6-8: `fns\.Toggle`\. \*\/\nexport function fns_Toggle<InstTypeUnknown>\(inst: InstTypeUnknown\): void \{/,
   );
-  assert.match(
-    output,
-    /\/\*\* Lua 9: `fns:Describe`\. \*\/\nexport function fns_Describe\(self: unknown\): unknown \{/,
-  );
+  assert.match(output, /\/\*\* Lua 9: `fns:Describe`\. \*\/\nexport function fns_Describe\(self: unknown\): string \{/);
   assert.match(
     output,
     /`DebugFn`\. Defined only when `BRANCH == "dev"`; otherwise nil\. \*\/\nexport function DebugFn<InstTypeUnknown>\(inst: InstTypeUnknown\)/,
@@ -61,7 +58,7 @@ test('scaffolds a whole prefab file: local, nested, table and guarded functions,
   assert.match(output, /\/\/ Lua 16: local function onburnt is scaffolded as the module function onburnt below;/);
   assert.match(
     output,
-    /\/\*\* Lua 12-20: `local function fn`\. Declared inside another function: it closes over that function's locals\. \*\/\nexport function fn_L12C5\(\): unknown \{\n\/\/ Lua 13: local inst = CreateEntity\(\)\nlet inst = CreateEntity\(\);/,
+    /\/\*\* Lua 12-20: `local function fn`\. Declared inside another function: it closes over that function's locals\. \*\/\nexport function fn_L12C5\(\): PrefabInstance \{\n\/\/ Lua 13: local inst = CreateEntity\(\)\nlet inst = CreateEntity\(\);/,
   );
   assert.match(output, /\/\*\* Lua 23: `local function fn`\. \*\/\nexport function fn\(\): void \{/);
   assert.ok(isPrefabScaffold('prefabs/thing.lua'));
