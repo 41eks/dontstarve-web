@@ -11,6 +11,7 @@ import { scaffoldState } from './state-analysis.mjs';
 import { inferBinding, ownCall, provenBy, queryCall, typeImports, valueCode, valueKind } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, solveTypes } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
+import { bindPersistence, persistenceCallbacks, saveFlag } from './prefab-persistence.mjs';
 import { profilePayload } from './event-types.mjs';
 import {
   draftLoop,
@@ -103,7 +104,17 @@ export function emitStickHeadScaffold(
   const scope = parameterScope(nodes[index].parameters, parameterNames);
   const data = nodes[index].parameters[1];
   const payload = signatures && data && profilePayload(signatures, exportName, nodes[index]);
-  if (payload && scope.has(data.name)) {
+  if (payload?.kind === 'persist') {
+    solveTypes(chunk, luaRoot);
+    const callback = persistenceCallbacks(chunk, file).get(nodes[index]);
+    if (
+      callback &&
+      payload.instance &&
+      (payload.instance === 'PrefabInstance' || payload.instance === callback.instance?.name)
+    ) {
+      bindPersistence(scope, nodes[index].parameters, callback);
+    }
+  } else if (payload && scope.has(data.name)) {
     scope.set(data.name, { name: parameterNames[1], ...payload });
   }
   const signature = `import type { ${exportName} as LuaSignature } from './${schema}.schema';`;
@@ -146,15 +157,18 @@ export function parseSourceScaffold(value, sources = []) {
  * `entityType` names the type of an entity, which is otherwise the methods called on it. A constructor cannot declare any, and `self` is the
  * component, so those stay `unknown`. `scope` maps the Lua names the body starts with to their bindings.
  */
-export function parameterList(parameters, names, body, { generic = true, entityType } = {}) {
+export function parameterList(parameters, names, body, { generic = true, entityType, persistence } = {}) {
   const scope = parameterScope(parameters, names, generic ? body : undefined, { entityType });
+  if (persistence) {
+    bindPersistence(scope, parameters, persistence);
+  }
   const used = new Set(names);
   const types = [];
   const list = names.map((name, i) => {
     if (parameters[i].type === 'VarargLiteral') {
       return `...${name}: unknown[]`;
     }
-    if (!generic || name === 'self') {
+    if (!generic || (name === 'self' && !persistence)) {
       return `${name}: unknown`;
     }
     const binding = scope.get(parameters[i].name) ?? {};
@@ -403,7 +417,7 @@ export function scaffoldFunctionBody(
       declared.forEach(({ name }) => names.delete(name));
     }
   };
-  // Only expose scalar event fields in conditions, after narrowing an optional payload.
+  // Only expose scalar event and save fields in conditions, after narrowing an optional payload.
   const conditionBinding = node => {
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
@@ -438,7 +452,7 @@ export function scaffoldFunctionBody(
   hole.test = node => {
     const binding = conditionBinding(node);
     // Lua's "" and 0 are true, so a string or number is tested for nil.
-    return ['entity', 'event', 'boolean'].includes(binding?.kind)
+    return ['entity', 'event', 'persist', 'boolean'].includes(binding?.kind)
       ? binding.name
       : binding?.kind
         ? `${binding.name} !== undefined`
@@ -535,6 +549,10 @@ export function scaffoldFunctionBody(
     }
     const [target] = statement.variables;
     const [value] = statement.init;
+    const saved = saveFlag(target, value, bindingOf, read);
+    if (saved) {
+      return { code: saved };
+    }
     const opaque = [
       'NilLiteral',
       'StringLiteral',

@@ -136,12 +136,14 @@ export function inferBinding(node, name, body, { entityType } = {}) {
 }
 
 /** The imports for the types inferBinding writes, where the code of a scaffold uses them. */
-export function typeImports(text, eventModule = './entityEvents') {
+export function typeImports(text, eventModule = './entityEvents', instances = []) {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [
     ['Vector3', 'three'],
     ['EventData', eventModule],
     ['PrefabInstance', './prefabInstance'],
+    ['EntityPersistData', './saveRecord'],
+    ...instances,
   ]
     .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code))
     .map(([name, module]) => `import type { ${name} } from '${module}';`)

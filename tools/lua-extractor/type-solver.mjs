@@ -368,7 +368,7 @@ export function solveTypes(chunk, root) {
           const id = declare(statement.identifier, scope, OTHER);
           listeners.set(id, { fn: statement, events: new Set() });
         } else if (statement.identifier.type === 'Identifier') {
-          listeners.delete(scope.get(statement.identifier.name));
+          reassigned.add(value(statement.identifier, scope));
         }
         functionBody(statement, scope);
         break;
@@ -439,6 +439,11 @@ export function kindOf(node) {
 /** The event payload proven for this parameter declaration alone. */
 export function payloadOf(node) {
   return solved.get(node)?.payload;
+}
+
+/** Lexical identity before unification. Equal kinds do not imply equal callback or entity identities. */
+export function variableOf(node) {
+  return node?.type === 'Identifier' ? solved.get(node)?.variable : undefined;
 }
 
 /** An identity shared by the nodes of a file that hold the same kind of value. */

@@ -18,14 +18,19 @@ function objectShape(type) {
   if (objects.length !== 1 || !ts.isTypeLiteralNode(objects[0])) {
     return undefined;
   }
+  return { optional: parts.length > 1, fields: scalarFields(objects[0].members) };
+}
+
+/** Scalar fields declared directly on a TS data object. */
+export function scalarFields(members) {
   const fields = new Map();
-  for (const member of objects[0].members) {
+  for (const member of members) {
     const kind = primitives.get(member.type?.kind);
     if (kind && ts.isPropertySignature(member) && ts.isIdentifier(member.name)) {
       fields.set(member.name.text, { kind, optional: !!member.questionToken });
     }
   }
-  return { optional: parts.length > 1, fields };
+  return fields;
 }
 
 let shapes;
@@ -99,6 +104,9 @@ export function profilePayload(signatures, name, fn) {
   const type = signature && ts.isFunctionTypeNode(signature) && signature.parameters[1]?.type;
   if (!type) {
     return undefined;
+  }
+  if (ts.isTypeReferenceNode(type) && type.typeName.text === 'EntityPersistData') {
+    return { kind: 'persist', instance: signature.parameters[0].type?.typeName?.text };
   }
   const events = new Set();
   for (const part of ts.isUnionTypeNode(type) ? type.types : [type]) {

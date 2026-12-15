@@ -7,6 +7,7 @@ import {
   facings,
   firstArgs,
   ops,
+  persistRegistrations,
   prefabContract,
   propagator,
   tags,
@@ -75,6 +76,7 @@ const profile = {
   requires: ['class', 'brain', 'behaviourtree', 'util', 'behaviours/faceentity', 'behaviours/follow'],
   typeImports: [
     [instance, '../prefabInstance'],
+    ['MonkeyInstance', '../monkey'],
     ['EntityPersistData', '../saveRecord'],
   ],
   replayAnimationSeconds: () => clipSeconds(bankClips('anim/kiki_basic.zip', 'kiki'), 'kiki'),
@@ -184,11 +186,9 @@ function signatures(snapshot) {
     localContracts: {
       hasammo: { parameters: [instance], returnType: 'boolean' },
       IsWorldNightmare: { parameters: [instance, 'WorldNightmarePhase'], returnType: 'boolean' },
-      OnSave: { parameters: [instance, 'EntityPersistData'], returnType: 'void' },
-      OnLoad: { parameters: [instance, 'EntityPersistData'], returnType: 'void' },
       fn: { parameters: [], returnType: instance },
     },
-    registrations: [],
+    registrations: persistRegistrations('MonkeyInstance'),
   });
 }
 export default { prefab: 'monkey', profile, config, signatures };

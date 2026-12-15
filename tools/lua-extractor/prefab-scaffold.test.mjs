@@ -39,7 +39,7 @@ test('scaffolds a whole prefab file: local, nested, table and guarded functions,
   );
   assert.match(
     output,
-    /\/\*\* Lua 3-5: `local function onsave`\. \*\/\nexport function onsave<InstTypeUnknown, DataTypeUnknown>\(inst: InstTypeUnknown, data: DataTypeUnknown\): void \{/,
+    /\/\*\* Lua 3-5: `local function onsave`\. \*\/\nexport function onsave\(inst: PrefabInstance, data: EntityPersistData\): void \{/,
   );
   assert.match(
     output,

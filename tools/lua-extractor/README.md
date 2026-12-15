@@ -455,6 +455,30 @@ fields. Boolean conditions preserve `false`, and number and string conditions te
 `0` and `""` remain truthy. A dynamic name, a separate event source, reassignment or other uses of a source-only
 callback leave its payload to ordinary inference. Unknown fields keep their holes.
 
+### Prefab save and load callbacks
+
+```sh
+pnpm extract:lua --scaffold prefabs/monkey.lua --state-drafts
+pnpm extract:lua --prefab monkey --scaffold OnSave --state-drafts
+```
+
+[Prefab persistence](prefab-persistence.mjs) follows the function assigned to `inst.OnSave` or `inst.OnLoad`
+on a local `CreateEntity()` result. A function called `OnSave` alone provides no evidence. The first parameter
+is the receiving entity, and the second is [EntityPersistData](../../packages/prefab/src/saveRecord.ts).
+For example, `Prefab("monkey", fn, ...)` returns the entity that registers both callbacks, giving
+`OnSave(inst: MonkeyInstance, data: EntityPersistData)`.
+
+A concrete type requires a unique literal prefab ID and a matching exported subclass of `PrefabInstance`
+or `ItemEntity` in the corresponding TS module. The match ignores case and underscores and accepts the ID
+with an optional `Instance` or `Entity` suffix. A child entity, shared factory or missing class keeps the base
+type. Whole-file output imports the class for use in a separate scaffold file. Omit that import when moving a
+callback into the module that defines the class. A profile uses its recorded signature and can register the
+same contract with `persistRegistrations('MonkeyInstance')`.
+
+Scalar save fields can appear directly in conditions. For an optional boolean, `data.flag = inst:HasTag("tag") or nil`
+writes true when the tag is present and deletes the field otherwise. Unresolved queries and undeclared fields
+keep their TODOs.
+
 ### Expressions in scaffold bodies
 
 With those types, a hole covers only what is unknown:

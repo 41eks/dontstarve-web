@@ -1,4 +1,5 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
+import { persistenceCallbacks } from './prefab-persistence.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -82,6 +83,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
   solveTypes(chunk, luaRoot);
+  const saves = persistenceCallbacks(chunk, file);
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot });
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
@@ -125,6 +127,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
     const { typeParameters, list, scope } = parameterList(parameters, parameterNames, fn.body, {
       entityType: ENTITY_TYPE,
+      persistence: saves.get(fn),
     });
     const returns = returnsValue(fn.body) ? 'unknown' : 'void';
     const result = scaffoldFunctionBody(source, fn, {
@@ -151,7 +154,13 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
 
   const notes = chunk.body.filter(statement => !defined.has(statement));
-  const imports = typeImports(texts.join('\n'), '../../componets/src/entityEvents');
+  const instances = new Map();
+  for (const { instance } of saves.values()) {
+    if (instance) {
+      instances.set(instance.name, instance.from);
+    }
+  }
+  const imports = typeImports(texts.join('\n'), '../../componets/src/entityEvents', instances);
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,
