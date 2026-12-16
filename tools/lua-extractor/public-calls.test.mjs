@@ -65,7 +65,13 @@ test('a call that the TS signature does not take stays a hole', () => {
   assert.doesNotMatch(own, /standardcomponents/);
 });
 
-test('a helper that adds a component says that the world has to be bound first', () => {
-  assert.match(scaffold('MakeHauntableLaunch(inst)'), /\/\/ The helpers [^]*inst\.BindWorld\(world\)/);
-  assert.doesNotMatch(scaffold('MakeInventoryPhysics(inst) MakeSnowCoveredPristine(inst)'), /BindWorld/);
+test('a helper that adds a component finds the world, which an entity without one has to be given first', () => {
+  const output = scaffold('MakeHauntableLaunch(inst)');
+  assert.match(output, /let inst = TODO<NewthingInstance>\(\d+\);\n\s*inst\.BindWorld\(world\);/);
+  assert.doesNotMatch(output, /The helpers/);
+  assert.match(
+    scaffold('local world = TheWorld MakeHauntableLaunch(inst)'),
+    /\/\/ The helpers [^]*inst\.BindWorld\(world\)/,
+  );
+  assert.doesNotMatch(scaffold('MakeInventoryPhysics(inst) MakeSnowCoveredPristine(inst)'), /The helpers/);
 });

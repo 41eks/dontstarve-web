@@ -47,9 +47,12 @@ const entityBinding = (type, instance) => ({
  */
 export function createEntityFunctions(chunk, functions, worldUsers = new Set()) {
   const changed = new Set();
+  // `inst._create_base_fn = CreateBase`: whoever calls the field has the Lua arguments only.
+  const stored = new Set();
   walkLua(chunk, node => {
     if (node.type === 'AssignmentStatement') {
       node.variables.forEach(variable => changed.add(variableOf(variable)));
+      node.init.filter(value => value.type === 'Identifier').forEach(value => stored.add(variableOf(value)));
     }
   });
   const byVariable = new Map(
@@ -112,7 +115,8 @@ export function createEntityFunctions(chunk, functions, worldUsers = new Set()) 
     /** The `world` parameter of a function that makes an entity, which may be inside another; undefined for another, or where the Lua has the name. */
     world(fn) {
       const entry = functions.find(candidate => candidate.fn === fn);
-      if (!(entry ? makes(entry) : madeBy(fn)) || hasWorldName(fn)) {
+      const isStored = entry?.variable !== undefined && stored.has(entry.variable);
+      if (!(entry ? makes(entry) : madeBy(fn)) || isStored || hasWorldName(fn)) {
         return undefined;
       }
       worldUsers.add(fn);
@@ -138,7 +142,10 @@ export function createEntityFunctions(chunk, functions, worldUsers = new Set()) 
             : context.hole(line, type),
       );
       if (worldUsers.has(entry.fn)) {
-        args.unshift(context.world() ?? context.hole(line, 'PrefabWorld'));
+        args.unshift(
+          context.world() ??
+            (context.entityWorld() ? `${context.entityWorld()} as PrefabWorld` : context.hole(line, 'PrefabWorld')),
+        );
       }
       return { ...made, code: `${entry.exportName}(${args.join(', ')})` };
     },
@@ -158,19 +165,26 @@ export function createEntityFunctions(chunk, functions, worldUsers = new Set()) 
 /**
  * `{ code, binding }` of the entity that `value` creates for the local `target` of `fn`, or undefined for another value.
  * `instanceOf(target)` is the type of its prefabs (prefab-callbacks.mjs), if known. CreateEntity() makes a plain PrefabInstance: an
- * item or a prefab with a class is made by that class's constructor, which the port calls in the hole. The binding is
- * `unbound`: the manager gives the entity its world and position after the prefab's fn returns.
+ * item or a prefab with a class is made by that class's constructor, which the port calls in the hole. Either gets the
+ * world whose code `worldOf()` gives at once: `bind` is the statement that a constructor needs for it. The binding is `unbound`: the
+ * manager gives the entity its position after the prefab's fn returns, and the fn reads `world` itself.
  */
-export function createdEntity(fn, target, value, instanceOf, hole) {
+export function createdEntity(fn, target, value, instanceOf, hole, worldOf) {
   if (!isCreateEntity(value)) {
     return undefined;
   }
+  const world = worldOf();
   const instance = instanceOf(target);
   const item = !instance && addsInventoryItem(fn, variableOf(target));
   const type = instance?.type ?? (item ? 'ItemEntity' : 'PrefabInstance');
   const binding = entityBinding(type, instance);
   if (item || instance?.members.some(member => member.from || member.item)) {
-    return { code: hole(value.loc.start.line, type), binding };
+    return {
+      code: hole(value.loc.start.line, type),
+      binding,
+      bare: !world,
+      bind: world && (name => `${name}.BindWorld(${world});`),
+    };
   }
-  return { code: `CreateEntity()${instance ? ` as ${type}` : ''}`, binding };
+  return { code: `CreateEntity(${world ?? ''})${instance ? ` as ${type}` : ''}`, binding, bare: !world };
 }

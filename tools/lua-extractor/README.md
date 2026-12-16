@@ -497,9 +497,10 @@ converts the DST lengths that it adds. A local that is written as code stays ava
 
 `local inst = CreateEntity()` in a whole prefab file is code ([create-entity.mjs](create-entity.mjs)):
 
-- `let inst = CreateEntity() as MoonpigInstance;` with the interface of the prefabs that the function makes, or a plain
-  `CreateEntity()` when they are not known. Conditions, fields, `SetParent` and `return inst` after it are then code.
-- `let inst = TODO<PigmanInstance>(n);` for a prefab with a TS class and for an item, whose constructor the port calls:
+- `let inst = CreateEntity(world) as MoonpigInstance;` with the interface of the prefabs that the function makes, or a plain
+  `CreateEntity(world)` when they are not known. Conditions, fields, `SetParent` and `return inst` after it are then code.
+  The entity has its world from the start, so that `inst.worldServices` is there for whatever `fn` calls.
+- `let inst = TODO<PigmanInstance>(n);` and `inst.BindWorld(world);` for a prefab with a TS class and for an item, whose constructor the port calls:
   `CreateEntity()` makes neither. An item of an unknown prefab is a `TODO<ItemEntity>(n)`.
 - `let inst = common(false) as MoonpigInstance;` for a local function that makes the entity itself, or calls one that does,
   and `return common(false);` likewise. Literals, known names and functions of the file are written as arguments, the ones
@@ -530,8 +531,8 @@ is `TODO<number>(n)` or, for a type with a name of its own, `TODO<Parameters<typ
 - A length that the TS takes in DST units is written as it is when it is a number. A name or a `TUNING` constant is a
   hole, since the port may have converted it.
 - `MakeHauntableLaunch` and `Launch` need an item, whose `inventoryphysics` they use; another entity keeps the whole hole.
-- The helpers that add a component read `inst.worldServices`, which an entity that `fn` makes does not have yet. A note at
-  the top of the scaffold says to call `inst.BindWorld(world)` first.
+- The helpers that add a component read `inst.worldServices`, which an entity has from `CreateEntity(world)`. Where the
+  Lua has a name `world` of its own, a note at the top of the scaffold says to call `inst.BindWorld(world)` first.
 
 `inst:ListenForEvent(event, fn, source)` and `RemoveEventCallback` on a known entity are code too
 ([listen-calls.mjs](listen-calls.mjs)): `inst.ListenForEvent("attacked", OnAttacked);`. `fn` is a function of the file, a
@@ -579,8 +580,10 @@ with the imports of both.
 - A scheduler is `world.scheduler` in a function that makes an entity and returns it. Such a function takes
   `world: PrefabWorld` before its Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in
   the ports, and `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab`
-  in these functions uses `world` too. In any other function the scheduler is that of `inst.worldServices`, which needs
-  `inst.BindWorld(world)` before it when `fn` calls the function. A function with a Lua name `world` keeps the hole.
+  in these functions uses `world` too. In any other function the scheduler is that of `inst.worldServices`, which
+  `CreateEntity(world)` binds. An entity that such a function makes gets the world of the one it knows:
+  `CreateEntity(inst.worldServices)`. A function with a Lua name `world`, or that the Lua stores in a field, takes no
+  `world` and keeps the hole.
 - `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
 - A generic class gets the type arguments that the entity declares where TS would infer others: `WaterSource<ItemEntity>`.
 - The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on

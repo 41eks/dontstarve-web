@@ -43,8 +43,11 @@ test('the functions that make an entity take the world, whose scheduler the comp
   assert.match(output, /function shared(?:<\w+>)?\(world: PrefabWorld, big/);
   assert.match(output, /addComponent\(inst, "timer", Timer, world\.scheduler\);/);
   assert.match(output, /function other\(world: PrefabWorld\)[^]*return shared\(world, true\);/);
-  // The fn that adds no such component has no use for it.
-  assert.match(output, /function fn\(\)/);
+  // Whoever calls a field passes the Lua arguments only.
+  assert.match(
+    scaffold('inst.make = other', 'local function other() local inst = CreateEntity() return inst end'),
+    /function other\(\)/,
+  );
   assert.match(
     scaffold(
       '',
@@ -61,13 +64,15 @@ test('a callback takes the scheduler from the world of its entity', () => {
   );
   assert.match(output, /Health, undefined, inst\.worldServices\?\.scheduler\);/);
   assert.match(output, /Timer, inst\.worldServices!\.scheduler!\);/);
-  assert.match(output, /call inst\.BindWorld\(world\) before them/);
+  // The fn binds it when it makes the entity, unless the Lua has the name.
+  assert.doesNotMatch(output, /BindWorld/);
 });
 
 test('a function that has a name `world` of its own keeps the hole', () => {
   const output = scaffold('local world = TheWorld inst:AddComponent("timer")');
   assert.match(output, /addComponent\(inst, "timer", Timer, TODO<GameTimeScheduler>\(\d+\)\);/);
   assert.doesNotMatch(output, /PrefabWorld\b/);
+  assert.match(output, /let inst = CreateEntity\(\) as NewthingInstance;/);
   const inner = scaffold('inst:AddComponent("timer") inst.onworld = function(world) end');
   assert.match(inner, /Timer, world\.scheduler\);/);
 });

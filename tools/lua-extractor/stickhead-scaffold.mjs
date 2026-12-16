@@ -744,6 +744,14 @@ export function scaffoldFunctionBody(
     isMissing: name => missing.has(name),
     constantOf,
     world: ownWorld,
+    entityWorld: () => entityWorld(),
+  };
+  /** The world of an entity in scope that has one, for a function that makes another. */
+  const entityWorld = () => {
+    const known = [...names.values()].find(
+      binding => !binding.absent && isInstance(binding) && !binding.optional && !binding.unbound,
+    );
+    return known && `${read(known)}.worldServices`;
   };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
@@ -858,8 +866,9 @@ export function scaffoldFunctionBody(
     const types = result && !result.open ? result.type.split(' | ') : [undefined];
     return types.every(type => returns.includes(type)) ? name : undefined;
   };
-  /** Whether a call written as code reads the world of an entity that has none yet. */
+  /** Whether a call written as code reads the world of an entity, and whether an entity is made without one. */
   let needsWorld = false;
+  let madeBare = false;
   /** A call that adds or removes a component, with its imports. */
   const lifecycleCall = call => {
     const found = componentLifecycle(call, entityContext, file, declaredNames);
@@ -1028,10 +1037,12 @@ export function scaffoldFunctionBody(
       const instanceOf = variable => callbackOf(variable)?.instance;
       const created =
         entityFunctions &&
-        (createdEntity(node, target, value, instanceOf, hole) ??
+        (createdEntity(node, target, value, instanceOf, hole, () => ownWorld() ?? entityWorld()) ??
           entityFunctions.local(target, value, instanceOf, tsNames(), entityContext));
       if (created) {
-        return add({ ...created.binding, name }, { code: created.code });
+        madeBare ||= !!created.bare;
+        const made = add({ ...created.binding, name }, { code: created.code });
+        return created.bind ? { ...made, code: `${made.code}\n${created.bind(name)}` } : made;
       }
       const spawned = spawns.write(statement, target, value);
       if (spawned) {
@@ -1172,6 +1183,8 @@ export function scaffoldFunctionBody(
       list.unshift('world: PrefabWorld');
     }
     hasTodo ||= result.hasTodo;
+    needsWorld ||= result.needsWorld;
+    madeBare ||= result.madeBare;
     hasUnits ||= result.header.some(note => note.includes(UNIT_IMPORT));
     result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
     const notes = result.header.filter(note => note.startsWith(UNREACHED));
@@ -1348,12 +1361,6 @@ export function scaffoldFunctionBody(
   if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
   }
-  if (needsWorld) {
-    header.push(
-      '// The helpers of standardcomponents.ts that add a component, and each addComponent below that has no `world`, read',
-      '// inst.worldServices: call inst.BindWorld(world) before them in the function that makes the entity.',
-    );
-  }
   if (statements.includes('.entityParent = ')) {
     header.push(
       '// entityParent ties the lifetime and the save of a child to its parent. It does not move the child with it: attach',
@@ -1363,7 +1370,7 @@ export function scaffoldFunctionBody(
   if (readsAngleConstant) {
     angleConstantsIn(statements).forEach(name => componentTypes.set(name, componentModule(ANGLE_MODULE, file)));
   }
-  return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned };
+  return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned, needsWorld, madeBare };
 }
 
 const UNREACHED = '// No recorded scenario runs this function';
