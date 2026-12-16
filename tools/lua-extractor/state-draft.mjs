@@ -1,3 +1,4 @@
+import { knownTypes } from './field-types.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
@@ -17,7 +18,7 @@ import {
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
-import { componentClass, componentRead, entityField } from './ts-components.mjs';
+import { componentClass, entityField } from './ts-components.mjs';
 import { kindOf } from './type-solver.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
@@ -54,27 +55,19 @@ function retainedRead(node, base, site, fact) {
 }
 
 /**
- * The TS types of a value: those of its mapping or TS declaration, else what the Lua assigns to the field, with
- * `undefined` for its nil. Undefined when one of them is not known.
+ * The TS types of a value: those of a field (field-types.mjs), of a call or a parameter, else the kind that the uses of
+ * a name settle. Undefined when one of them is not known.
  */
 function valueTypes(node, value) {
-  const { valueType, tsType, luaType, owner } = value ?? {};
-  const [className, name] = owner?.split('.') ?? [];
-  const ported = !valueType && tsType ? componentClass(className) : undefined;
-  const read = ported && componentRead(ported.className, name);
-  if (read) {
-    return read.types;
+  if (value?.typeSource) {
+    return value.types;
   }
-  const known = valueType ?? tsType ?? luaType;
-  if (known === undefined) {
-    const kind = kindOf(node);
-    return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
+  const known = value?.valueType ?? value?.tsType ?? value?.luaType;
+  if (known !== undefined) {
+    return knownTypes(known);
   }
-  const types = known.split(' | ').map(type => (type === 'nil' ? 'undefined' : type));
-  if (ported?.optional.has(name)) {
-    types.push('undefined');
-  }
-  return types.includes('unknown') ? undefined : types;
+  const kind = kindOf(node);
+  return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
 }
 
 /** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */

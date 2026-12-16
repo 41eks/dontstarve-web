@@ -152,6 +152,9 @@ condition drafts as `(this.count !== undefined)`, and `not self.count` as its op
 null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`. A value of unknown type stays as it is in
 Lua: check whether it can be 0 or `""`.
 
+With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
+state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
+
 Use `--state-drafts` with any scaffold selector to include state hints and restrict the JS drafts. The default
 scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
 
