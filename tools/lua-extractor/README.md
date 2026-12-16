@@ -550,6 +550,19 @@ passed as one, as in `onequip(inst, owner: PrefabInstance)`.
 declares no components, so a local or a return of it is `inst.entityParent as PrefabInstance | undefined`. In a state draft
 the `x` need not be known: the call says that it is an entity.
 
+A field that holds a function is code as well ([function-fields.mjs](function-fields.mjs)):
+
+- `inst.OnSave = OnSave;` and the other slots that `PrefabInstance` declares without a result, when the slot passes as many
+  arguments as the function has parameters.
+- `inst._onremove = _onremove;` of a prefab without a TS class, when every assignment to the field in the file is a function
+  of the file or nil. The interface declares it, `_onremove?(source: unknown): void;`. A read such as a listener is
+  `inst._onremove!`.
+- A field that a ported class or `PrefabInstance` would have to declare, and one that also holds other values, keeps its hole.
+
+`// API map: entityscript.lua reads inst.displaynamefn. No TS code does yet.` marks a field that Lua files outside the prefab
+read under a usual name of an entity ([field-ports.mjs](field-ports.mjs)). The assignment compiles but has no effect until
+the port of that code.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.

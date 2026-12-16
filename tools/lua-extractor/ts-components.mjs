@@ -392,6 +392,41 @@ export function entityField(name, className = 'PrefabInstance') {
   return undefined;
 }
 
+let memberNames;
+/** Every member name of PrefabInstance and ItemEntity, private ones too, which an interface that extends them cannot redeclare. */
+export function entityMemberNames() {
+  if (!memberNames) {
+    memberNames = new Set();
+    for (const [path, name] of [
+      ['packages/prefab/src/prefabInstance.ts', 'PrefabInstance'],
+      ['packages/inventory/src/entity.ts', 'ItemEntity'],
+    ]) {
+      const node = sourceOf(path).statements.find(s => ts.isClassDeclaration(s) && s.name?.text === name);
+      for (const member of node.members) {
+        const declared = ts.isConstructorDeclaration(member)
+          ? member.parameters.filter(p => p.modifiers?.length)
+          : [member];
+        declared.forEach(({ name: id }) => id && memberNames.add(id.getText()));
+      }
+    }
+  }
+  return memberNames;
+}
+
+let slots;
+/** The callbacks a prefab assigns to its entity, `OnSave?(inst: this, data: EntityPersistData): void`: name → parameter count. */
+export function entitySlots() {
+  if (!slots) {
+    const node = sourceOf('packages/prefab/src/prefabInstance.ts').statements.find(
+      s => ts.isClassDeclaration(s) && s.name?.text === 'PrefabInstance',
+    );
+    // A slot that returns something has a TS result of its own, such as CanMouseThrough's.
+    const isSlot = m => ts.isMethodDeclaration(m) && m.questionToken && !m.body && m.type?.getText() === 'void';
+    slots = new Map(node.members.filter(isSlot).map(m => [m.name.getText(), m.parameters.length]));
+  }
+  return slots;
+}
+
 /** The member a `tsOwner` such as `PrefabInstance.addTag` names: a method's signature and arity, or a field's `type`. */
 export function ownerMember(tsOwner, arity) {
   const [, className, name] = /^(\w+)\.(\w+)$/.exec(tsOwner) ?? [];

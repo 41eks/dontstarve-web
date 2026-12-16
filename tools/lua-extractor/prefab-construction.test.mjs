@@ -309,11 +309,11 @@ test('an anonymous function in a body is a constant with its own statements, bes
       /Lua 2-7: inst\.onitembuild = function\(owner, data\)\n.*keeps the comment\n\s*\/\/ +\.\.\.\n/,
     );
     const start = output.indexOf('const onitembuild = ');
-    const closure = output.slice(start, output.indexOf('void [onitembuild];'));
+    const closure = output.slice(start, output.indexOf('inst.onitembuild = onitembuild;'));
     assert.match(closure, /\): void => \{\n\s*void \[owner, data\];/);
     assert.match(closure, /!\(\s*data !== undefined &&\s*(?:\/\/ JS draft: .*\n\s*)?TODO<unknown>\(4\) === false\s*\)/);
     assert.match(closure, /\/\/ Lua 5: inst:AddTag\("used"\)[^]*?\n\s*inst\.addTag\("used"\);/);
-    assert.match(output, /void \[onitembuild\];\n(?:\s*\/\/ JS draft: .*\n)?\s*TODO<void>\(2\);/);
+    assert.match(output, /\n\s*\};\n\s*inst\.onitembuild = onitembuild;/);
     // A listener and a task are typed by the entity that registers them, and the call is code with the constant.
     assert.match(output, /const (callback_L8C\d+) = \(inst: NewthingInstance\): void => \{/);
     assert.match(output, /\n\s*\};\n\s*inst\.ListenForEvent\("itemget", callback_L8C\d+\);/);

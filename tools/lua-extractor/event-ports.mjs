@@ -21,16 +21,22 @@ let pushed;
 export function isPushed(event) {
   if (!pushed) {
     pushed = new Set();
-    for (const folder of ['packages', 'src']) {
-      const root = new URL(`../../${folder}/`, import.meta.url);
-      for (const file of sources(root)) {
-        for (const [, names] of readFileSync(file, 'utf8').matchAll(PUSH)) {
-          names.match(/'\w+'/g).forEach(name => pushed.add(name.slice(1, -1)));
-        }
+    for (const text of tsSources()) {
+      for (const [, names] of text.matchAll(PUSH)) {
+        names.match(/'\w+'/g).forEach(name => pushed.add(name.slice(1, -1)));
       }
     }
   }
   return pushed.has(event);
+}
+
+/** The text of every TS source of the project, without tests and generated files. */
+export function* tsSources() {
+  for (const folder of ['packages', 'src']) {
+    for (const file of sources(new URL(`../../${folder}/`, import.meta.url))) {
+      yield readFileSync(file, 'utf8');
+    }
+  }
 }
 
 function* sources(folder) {

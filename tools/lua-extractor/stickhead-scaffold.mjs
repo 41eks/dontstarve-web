@@ -1,6 +1,8 @@
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
+import { slotField } from './function-fields.mjs';
+import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
 import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
 import { positionLocals, SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
@@ -601,7 +603,7 @@ export function scaffoldFunctionBody(
     if (node.identifier.name === 'sg' && isInstance(base)) {
       return { name: `${read(base)}.sg`, type: 'PrefabInstance["sg"]', optional: true };
     }
-    const field = base?.fields?.get(node.identifier.name);
+    const field = base?.fields?.get(node.identifier.name) ?? slotField(base, node.identifier.name);
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
     }
@@ -728,13 +730,17 @@ export function scaffoldFunctionBody(
   /** The functions that locals of this body hold: variable → `{ name, parameters }`. */
   const localFunctions = new Map();
   /** The TS name of the function an argument is, unless an event does not give it all of its parameters. */
-  const functionName = node => {
+  const functionName = (node, accepted = 2) => {
     if (node.inlined) {
-      return node.parameters > 2 ? undefined : node.name;
+      return node.parameters > accepted ? undefined : node.name;
+    }
+    const field = node.type === 'MemberExpression' ? conditionBinding(node) : undefined;
+    if (field?.isFunction) {
+      return field.parameters > accepted ? undefined : read(field);
     }
     const id = variableOf(node) ?? memberOf(node);
     const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
-    return found?.parameters <= 2 ? found.name : undefined;
+    return found?.parameters <= accepted ? found.name : undefined;
   };
   /** Whether a call written as code reads the world of an entity that has none yet. */
   let needsWorld = false;
@@ -821,6 +827,15 @@ export function scaffoldFunctionBody(
     const saved = saveFlag(target, value, bindingOf, read);
     if (saved) {
       return { code: saved };
+    }
+    const field =
+      statement.type === 'AssignmentStatement' && target.type === 'MemberExpression'
+        ? conditionBinding(target)
+        : undefined;
+    if (field?.isFunction) {
+      const assigned = value.type === 'NilLiteral' ? 'undefined' : functionName(value, field.parameters);
+      const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);
+      return assigned && { code: `${field.name} = ${assigned};`, note };
     }
     const isSpawned =
       target.type === 'Identifier'
@@ -1118,8 +1133,8 @@ export function scaffoldFunctionBody(
       const used =
         statement === luaStatement
           ? comment
-          : comment.replace(/^void \[(callback_\w+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
-      return [used.trimEnd(), ...notes, known.code].join('\n');
+          : comment.replace(/^void \[([\w$]+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
+      return [used.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
     }
     const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
     if (draft !== undefined) {
