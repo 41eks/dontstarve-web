@@ -233,8 +233,8 @@ export function componentCall(node, context, callbackName) {
   if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.indexer !== ':') {
     return undefined;
   }
-  const component = componentOf(node.base.base, context);
   const method = node.base.identifier.name;
+  const component = componentOf(node.base.base, context, method);
   const member = component && componentMember(component.className, method);
   const args = node.arguments;
   if (
@@ -276,8 +276,8 @@ export function componentAssignment(target, value, context, callbackName) {
   if (target.type !== 'MemberExpression' || target.indexer !== '.') {
     return undefined;
   }
-  const component = componentOf(target.base, context);
   const field = target.identifier.name;
+  const component = componentOf(target.base, context, field);
   const member = component && componentMember(component.className, field);
   if (!member?.types || member.readonly || (value.type === 'NilLiteral' && !member.types.includes('undefined'))) {
     return undefined;

@@ -549,8 +549,20 @@ function interfaceMembers([path, name]) {
   return node.members;
 }
 
-/** `{ className, members }` of `Pick<Equippable, 'IsRestricted' | 'equipslot'>`. */
-function pickedMembers({ typeArguments: [from, keys] }) {
+/**
+ * `{ className, members }` of `Pick<Equippable, 'IsRestricted' | 'equipslot'>`, with `extends` when it is intersected with
+ * the type that ActionComponents has for the component. Undefined for any other type.
+ */
+function pickedMembers(type) {
+  if (ts.isIntersectionTypeNode(type)) {
+    const [base, pick, ...others] = type.types;
+    const picked = ts.isIndexedAccessTypeNode(base) && !others.length ? pickedMembers(pick) : undefined;
+    return picked && { ...picked, extends: true };
+  }
+  if (!ts.isTypeReferenceNode(type) || type.typeName.getText() !== 'Pick') {
+    return undefined;
+  }
+  const [from, keys] = type.typeArguments;
   const name = ts.isImportTypeNode(from) ? from.qualifier?.getText() : from.typeName?.getText();
   const literals = ts.isUnionTypeNode(keys) ? [...keys.types] : [keys];
   return { className: name, members: new Set(literals.map(key => key.literal?.text)) };
@@ -570,13 +582,22 @@ export function entityComponents(className) {
       const typeArguments = member.type?.typeArguments?.map(argument =>
         typeArgument(argument, argument.getSourceFile().fileName),
       );
-      const picked = type?.getText() === 'Pick' ? pickedMembers(member.type) : undefined;
+      const picked = member.type && pickedMembers(member.type);
       return [
         member.name.getText(),
         { type: type?.getText(), optional: !!member.questionToken, typeArguments, picked },
       ];
     });
-    declared.set(className, new Map(entries));
+    const components = new Map();
+    for (const [name, entry] of entries) {
+      // `ActionComponents['fueled'] & Pick<…>` also has what the inherited type picks.
+      const inherited = components.get(name)?.picked;
+      if (entry.picked?.extends && inherited?.className === entry.picked.className) {
+        entry.picked.members = new Set([...inherited.members, ...entry.picked.members]);
+      }
+      components.set(name, entry);
+    }
+    declared.set(className, components);
   }
   return declared.get(className);
 }

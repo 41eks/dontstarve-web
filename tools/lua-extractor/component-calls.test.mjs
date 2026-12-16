@@ -102,11 +102,13 @@ test('a field of a component is read in a condition, with the value of a signal 
   assert.doesNotMatch(output, /owner = inst\.components\.inventoryitem\.owner;/);
 });
 
-test('a field that the type of an entity picks from the class is read, and one that it leaves out is a hole', () => {
+test('a field that the type of an entity picks from the class is read and set, and one that it leaves out is a hole', () => {
   const output = emitPrefabScaffold(
     `local function Accept(inst, item)
       if item.components.equippable ~= nil and item.components.equippable.equipslot == "head" then return true end
-      return item.components.equippable.dapperness > 1
+      item.components.fueled.accepting = true
+      item.components.fueled.rate = item.components.fueled.rate + 1
+      return item.components.equippable.dapperfn ~= nil
     end
     local function fn()
       local inst = CreateEntity()
@@ -119,5 +121,7 @@ test('a field that the type of an entity picks from the class is read, and one t
     { luaRoot: undefined },
   );
   assert.match(output, /item\.components\.equippable!?\.equipslot === "head"/);
-  assert.doesNotMatch(output, /^[^/\n]*equippable!?\.dapperness/m);
+  assert.match(output, /\n\s*item\.components\.fueled!\.accepting = true;/);
+  assert.match(output, /\n\s*item\.components\.fueled!\.rate = item\.components\.fueled!\.rate \+ 1;/);
+  assert.doesNotMatch(output, /^[^/\n]*equippable!?\.dapperfn/m);
 });
