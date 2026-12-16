@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { eventPayload } from './event-types.mjs';
-import { isVector, mathFunction } from './scaffold-js-api.mjs';
+import { isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
 const VECTOR = 2;
@@ -280,7 +280,7 @@ export function solveTypes(chunk, root) {
     const listen = method === 'ListenForEvent' && [2, 3].includes(node.arguments.length);
     const callback = listen || method === 'RemoveEventCallback';
     const args = node.arguments.map((argument, index) => value(argument, scope, callback && index === 1));
-    if (mathFunction(node)) {
+    if (mathFunction(node) || isRandom(node)) {
       args.forEach(argument => narrow(argument, NUMBER));
       return create(NUMBER);
     }

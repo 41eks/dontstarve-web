@@ -407,7 +407,8 @@ Drafts also cover these forms:
 | `pos - pos0`, `pos0 + d`, `diff * s`, `v / s`, `-v`, `a == b` between Vector3 values | `pos.clone().sub(pos0)`, `pos0.clone().add(d)`, `diff.clone().multiplyScalar(s)`, `v.clone().divideScalar(s)`, `v.clone().negate()`, `a.equals(b)` (a local is a vector when every value assigned to it is; a new vector is not copied again) |
 | `v:LengthSq()`, `v:Length()`, `v:Dot(w)`, `v:DistSq(w)`, `v:Dist(w)`, `v:Cross(w)`, `v:GetNormalized()` | `v.lengthSq()`, `v.length()`, `v.dot(w)`, `v.distanceToSquared(w)`, `v.distanceTo(w)`, `v.clone().cross(w)`, `v.clone().normalize()` (`Normalize`, `Get` and `GetNormalizedAndLength` get no draft) |
 | `inst.Transform:SetPosition(v:Get())`, `SetPosition(other.Transform:GetWorldPosition())`, `SetPosition(x, y, z)` | `inst.copyPosition(v)`, `inst.copyPosition(other.getPosition())`, `inst.setPosition(x, y, z)` |
-| `math.sqrt(x)`, `math.atan(y, x)`, `math.pi`, `math.huge` | `Math.sqrt(x)` (also `abs`, `floor`, `ceil`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, one-argument `log`, `pow`), `Math.atan2(y, x)`, `Math.PI`, `Infinity`; `math.random` keeps its Lua form |
+| `math.sqrt(x)`, `math.atan(y, x)`, `math.pi`, `math.huge` | `Math.sqrt(x)` (also `abs`, `floor`, `ceil`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, one-argument `log`, `pow`), `Math.atan2(y, x)`, `Math.PI`, `Infinity` |
+| `math.random()`, `math.random(n)`, `math.random(0, n)`, `names[math.random(#names)]` | `Math.random()`, `Math.floor(Math.random() * n) + 1`, `Math.floor(Math.random() * (n + 1))`, `names[Math.floor(Math.random() * names.length)]`; a port whose world or entity has a `random` calls that one |
 | `inst:IsValid()` | `inst.isValid()` |
 | `cond and value or default` | `(cond ? value : default)` |
 | `value or default` | `(value ?? default)` |
@@ -514,6 +515,10 @@ of that type. These keep a hole for the port to decide:
 
 - `PushAnimation("idle", TODO<boolean>(n))` when the Lua omits `loop`, whose default in the engine is not known;
 - `PlaySound(TODO<SoundEventPath>(n))` for an event that `sound.ts` does not have yet;
+- `inst.sprite.setFrame(TODO<number>(n))` for `AnimState:SetFrame` of a frame that is not known. A random frame,
+  `math.random(inst.AnimState:GetCurrentAnimationNumFrames()) - 1`, is `inst.sprite.setFrameAt(Math.random())`. Elsewhere
+  the count drafts as `inst.sprite.numFrames`, which is 0 until the art is drawn: take it from the clip's schema when the
+  entity is made;
 - the whole statement for a call with lengths, other than those of a collider, or with a callback, for `AnimState` of another parameter than the first, such as
   an equip callback's `owner`, whose art is written through a slot, and for `sg:GoToState` of a prefab with a TS class.
 

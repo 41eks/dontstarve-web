@@ -129,7 +129,12 @@ for (const [method, field, tsOwner] of [
   ['ShowSymbol', 'symbols', 'SpriteState.setSymbolHidden'],
 ]) {
   // Sprite adapters involving offsets, assets or symbol resolution need additional context.
-  const draft = tsOwner ? undefined : { template: method + '($args)' };
+  const draft =
+    method === 'SetFrame'
+      ? { template: 'sprite.setFrame($args)', adapter: 'sprite', target: 'entity', arity: 1 }
+      : tsOwner
+        ? undefined
+        : { template: method + '($args)' };
   retained('AnimState', method, field, 'write', tsOwner ?? 'InstanceAnimState.' + method, undefined, draft);
 }
 for (const [method, field] of [
@@ -197,10 +202,15 @@ retained(
   { valueType: 'boolean' },
   { template: 'AnimDone()', arity: 0 },
 );
-retained('AnimState', 'GetCurrentAnimationNumFrames', 'numFrames', 'read', undefined, {
-  valueType: 'number',
-  unit: 'frames',
-});
+retained(
+  'AnimState',
+  'GetCurrentAnimationNumFrames',
+  'numFrames',
+  'read',
+  'SpriteState.numFrames',
+  { valueType: 'number', unit: 'frames' },
+  { template: 'sprite.numFrames', adapter: 'sprite', target: 'entity', arity: 0 },
+);
 retained(
   'AnimState',
   'GetSkinBuild',
