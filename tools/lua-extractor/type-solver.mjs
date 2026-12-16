@@ -404,6 +404,8 @@ export function solveTypes(chunk, root) {
           listeners.set(id, listener(statement));
         } else if (statement.identifier.type === 'Identifier') {
           reassigned.add(value(statement.identifier, scope));
+        } else {
+          value(statement.identifier.base, scope);
         }
         functionBody(statement, scope);
         break;

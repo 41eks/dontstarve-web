@@ -49,10 +49,10 @@ test('the source of an event is an entity, and what is not known is a typed hole
   );
   assert.match(output, /import type \{ EntityEventListener \} from '\.\/prefabInstance';/);
   assert.match(output, /function onequip\(inst: \w+, owner: PrefabInstance\)/);
-  assert.match(output, /inst\.ListenForEvent\("attacked", TODO<EntityEventListener>\(6\), owner\);/);
-  assert.match(output, /inst\.ListenForEvent\("onremove", OnAttacked, TODO<PrefabInstance>\(7\)\);/);
+  assert.match(output, /inst\.ListenForEvent\("attacked", TODO<EntityEventListener>\(5\), owner\);/);
+  assert.match(output, /inst\.ListenForEvent\("onremove", OnAttacked, TODO<PrefabInstance>\(6\)\);/);
   // An event gives its listener two arguments.
-  assert.match(output, /inst\.ListenForEvent\("attacked", TODO<EntityEventListener>\(8\)\);/);
+  assert.match(output, /inst\.ListenForEvent\("attacked", TODO<EntityEventListener>\(7\)\);/);
 });
 
 test('an event that TS reports in another way stays a hole that says how', () => {
