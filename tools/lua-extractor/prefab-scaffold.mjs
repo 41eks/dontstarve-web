@@ -15,7 +15,14 @@ import {
 } from './return-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { memberOf, solveTypes, variableOf } from './type-solver.mjs';
-import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import {
+  lineLabel,
+  luaComment,
+  parameterList,
+  parameterTypes,
+  scaffoldFunctionBody,
+  todoHelper,
+} from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 /** Prefab sources `--scaffold <file>` turns into one module scaffold without a recorded profile. */
@@ -183,7 +190,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       .map(({ fn, statement, method }, index) => {
         const { exportName: name } = names[index];
         const id = variables[index] ?? memberOf(statement === fn ? fn.identifier : statement.variables?.[0]);
-        return [id, { name, parameters: fn.parameters.length + (method ? 1 : 0) }];
+        return [id, { name, parameters: fn.parameters.length + (method ? 1 : 0), index }];
       })
       .filter(([id], index, all) => id !== undefined && all.filter(([other]) => other === id).length === 1),
   );
@@ -204,6 +211,10 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
         entityType: ENTITY_TYPE,
         prefabCallback: callbackOf(fn),
       });
+    });
+    functionNames.forEach(entry => {
+      const { typeParameters, list } = signatures[entry.index];
+      entry.types = parameterTypes(typeParameters, list);
     });
     const entityFunctions = createEntityFunctions(
       chunk,

@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { emitPrefabScaffold } from './prefab-scaffold.mjs';
+
+const COMPONENTS = ['workable', 'health', 'lootdropper', 'edible', 'timer', 'combat', 'activatable', 'debuff'];
+const code = (body, before = '') =>
+  emitPrefabScaffold(
+    `${before}
+    local function fn()
+      local inst = CreateEntity()
+      ${COMPONENTS.map(name => `inst:AddComponent("${name}")`).join('\n')}
+      ${body}
+      return inst
+    end
+    return Prefab("newthing", fn)`,
+    'prefabs/newthing.lua',
+    { luaRoot: undefined },
+  )
+    .replace(/^\s*\/\/.*\n/gm, '')
+    .replace(/TODO<(.*)>\(\d+\)/g, 'TODO<$1>');
+
+test('a method of a declared component is called with known arguments and typed holes', () => {
+  const output = code(
+    `inst.components.workable:SetWorkLeft(3)
+    inst.components.lootdropper:SetLoot({"log", "log"})
+    inst.components.health:SetMaxHealth(TUNING.NEW_HEALTH)
+    inst.components.workable:SetWorkAction(ACTIONS.CHOP)
+    inst.components.timer:StartTimer("grow", 10)`,
+  );
+  assert.match(output, /\ninst\.components\.workable\.SetWorkLeft\(3\);/);
+  assert.match(output, /\.lootdropper\.SetLoot\(\["log", "log"\]\);/);
+  assert.match(output, /\.health\.SetMaxHealth\(TODO<number>\);/);
+  assert.match(
+    output,
+    /SetWorkAction\(TODO<Parameters<NewthingInstance\['components'\]\['workable'\]\['SetWorkAction'\]>\[0\]>\);/,
+  );
+  assert.match(output, /\.timer\.StartTimer\("grow", 10\);/);
+});
+
+test('an argument that Lua leaves out is undefined for a required parameter', () => {
+  assert.match(code('inst.components.combat:SetRetargetFunction(nil)'), /SetRetargetFunction\(undefined, undefined\);/);
+});
+
+test('a public field is assigned, and a private or unknown member keeps its hole', () => {
+  const output = code(
+    `inst.components.edible.hungervalue = 12.5
+    inst.components.edible.foodtype = FOODTYPE.MEAT
+    inst.components.workable.workleftState = 1
+    inst.components.workable:NoSuchMethod(1)`,
+  );
+  assert.match(output, /\ninst\.components\.edible\.hungervalue = 12\.5;/);
+  assert.match(output, /\ninst\.components\.edible\.foodtype = TODO<string>;/);
+  assert.doesNotMatch(output, /workleftState|NoSuchMethod/);
+});
+
+test('a callback is named when its parameters and result fit', () => {
+  const output = code(
+    `inst.components.workable:SetOnFinishCallback(onhammered)
+    inst.components.workable:SetOnWorkCallback(function(inst, worker) inst:AddTag("hit") end)
+    inst.components.combat:SetKeepTargetFunction(keeps)
+    inst.components.combat:SetKeepTargetFunction(names)`,
+    `local function onhammered(inst, worker) inst:AddTag("hammered") end
+    local function keeps(inst, target) return true end
+    local function names(inst, target) return "no" end`,
+  );
+  assert.match(output, /SetOnFinishCallback\(onhammered\);/);
+  assert.match(output, /\};\ninst\.components\.workable\.SetOnWorkCallback\(callback_\w+\);/);
+  assert.match(output, /SetKeepTargetFunction\(keeps\);/);
+  assert.doesNotMatch(output, /SetKeepTargetFunction\(names\)/);
+});
+
+test('lengths keep a hole for the port to convert', () => {
+  const output = code(
+    `inst.components.combat:SetRange(3)
+    inst.components.lootdropper.min_speed = 2`,
+  );
+  assert.doesNotMatch(output, /SetRange\(3|min_speed = 2/);
+});
+
+test('a component that a condition found missing keeps its hole, which TS has narrowed to never', () => {
+  const output = code('if inst.components.health == nil then inst.components.health:SetMaxHealth(5) end');
+  assert.doesNotMatch(output, /SetMaxHealth/);
+});
+
+test('a local whose name is only a string or a property afterwards is marked as unused', () => {
+  const output = code('local grow = 2 inst.components.timer:StopTimer("grow")');
+  assert.match(output, /let grow = 2;\nvoid \[grow\];/);
+});
