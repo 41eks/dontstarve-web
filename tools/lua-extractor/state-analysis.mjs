@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { declaredTypes, fieldTypes as typesOfField, logicalTypes, typesOfValue, unionTypes } from './field-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
-import { listenerOf, solveTypes } from './type-solver.mjs';
+import { kindOf, listenerOf, solveTypes } from './type-solver.mjs';
 import { setterKind } from './lua-setters.mjs';
 import { commonField, instanceField } from './prefab-callbacks.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
@@ -200,9 +200,7 @@ export function analyzeState(
   // Scaffolds pass their solved AST. A standalone state report starts from the source.
   if (!chunk) {
     chunk = parseLua(source);
-    if (source.includes('ListenForEvent')) {
-      solveTypes(chunk, luaRoot);
-    }
+    solveTypes(chunk, luaRoot);
   }
   const lua = luaSignatures(luaRoot);
   const names = luaFunctionNames(source, chunk);
@@ -287,7 +285,8 @@ export function analyzeState(
       if (!collecting && binding.site) {
         bindings.set(node, binding.site);
       }
-      return binding.value;
+      // Where the binding itself says nothing, as for a loop variable, the uses of the name may settle an entity.
+      return binding.value === unknown && kindOf(node) === 'entity' ? entity : binding.value;
     }
     const value = constant(node, scope);
     if (value) {

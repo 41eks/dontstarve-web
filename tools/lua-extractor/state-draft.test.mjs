@@ -598,3 +598,28 @@ test('a task field of an unknown prefab goes by the entity classes, and other TS
   assert.match(timer, /State: task call Task\.Cancel/);
   assert.doesNotMatch(drafts(timer), /Cancel/);
 });
+
+test('a loop variable whose uses make it an entity drafts as one, and one whose uses do not stays unknown', () => {
+  const body = `for i, v in ipairs(list) do
+    if not v:HasTag("busy") then
+      v.sg:HasStateTag("idle")
+    end
+  end
+  for i, other in ipairs(others) do
+    other.sg:HasStateTag("idle")
+    other:Remove()
+  end`;
+  const source = `local function mark(inst, list, others)\n  ${body}\nend`;
+  const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
+  assert.match(output, /read Entity\.tags via HasTag\("busy"\) → PrefabInstance\.hasTag/);
+  assert.match(drafts(output), /v\.sg!\.hasStateTag\("idle"\);/);
+  // Remove is a method of other classes too, so it proves nothing.
+  assert.match(output, /State: unknown call other:Remove\(\)/);
+  assert.doesNotMatch(drafts(output), /other\.sg/);
+
+  const state = `return StateGraph("x", { State{ name = "idle", onenter = function(inst, list, others)
+  ${body}
+end } }, {}, "idle")`;
+  const scaffold = emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options);
+  assert.match(drafts(scaffold), /v\.sg!\.hasStateTag\("idle"\);/);
+});

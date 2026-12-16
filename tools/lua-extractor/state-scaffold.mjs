@@ -1,6 +1,7 @@
 import { isValueImport } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { parseLua, stringValue } from './lua-eval.mjs';
+import { solveTypes } from './type-solver.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
 import { draftExpression } from './scaffold-js-draft.mjs';
 import { emitSourceScaffold, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
@@ -322,6 +323,7 @@ export function emitGraphFunctionScaffold(
 export function emitStateScaffold(source, file, selector, unexecuted = [], { stateHints, stateDrafts, luaRoot } = {}) {
   const [, line, stateName] = STATE_SELECTOR.exec(selector) ?? [];
   const chunk = parseLua(source);
+  solveTypes(chunk, luaRoot);
   const tables = stateTables(chunk);
   const matches = tables.filter(({ call, name }) => (line ? call.loc.start.line === Number(line) : name === stateName));
   if (matches.length !== 1) {

@@ -207,6 +207,9 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    binding, even inside a closure. [The drafter](state-draft.mjs) chooses `const` or `let` accordingly. It reads a
    position triple once, keeps world coordinates in world units and converts known DST lengths at a world boundary.
    Squaring a DST range produces `dst²`. The full spring-adjusted propagation range maps to the existing memo.
+   A name that its binding says nothing about, such as the `v` of `for i, v in ipairs(ents)`, is an entity when
+   [the type solver](type-solver.mjs) narrows it to one by its uses: beside `v:HasTag("busy")`,
+   `v.sg:HasStateTag("idle")` drafts as `v.sg!.hasStateTag("idle")`.
 3. A missing template, incompatible units, an unresolved call or an unsupported multi-return expansion leaves
    the original Lua and the numbered TODO. A local whose initializer was omitted is unavailable to later drafts
    in that body. The restricted mode also leaves constructor writes for review, including signal initialization.
