@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { eventPort, isPushed } from './event-ports.mjs';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
@@ -315,12 +316,19 @@ export function apiHints(node) {
       const receiver = call.base.base.name ?? 'inst';
       const sender = external ? (source.name ?? 'source') : receiver;
       const callback = listener?.name ?? 'fn';
+      const port = eventPort(event);
+      if (port) {
+        notes.add(`// API map: ListenForEvent("${event}", ${callback}): ${port}.`);
+        continue;
+      }
       const registration = `${receiver}.ListenForEvent(${literal(event)}, ${callback}${external ? ', ' + sender : ''})`;
       const dispatch = `${callback}(${sender}, data)`;
       const note = external
         ? ' A TheWorld source uses the injected worldEvents.on.'
         : ' The pusher registers the data shape in EntityEventData.';
-      notes.add(`// API map: ${registration} dispatches ${dispatch} with data: ${eventDataType(event)}.${note}`);
+      notes.add(
+        `// API map: ${registration} dispatches ${dispatch} with data: ${eventDataType(event)}.${note}${isPushed(event) ? '' : ' No TS code pushes it yet.'}`,
+      );
     }
   }
   return [...notes];

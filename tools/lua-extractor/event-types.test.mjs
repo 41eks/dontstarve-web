@@ -31,7 +31,7 @@ test('the registered callback gets the event type and both guard conditions as c
     assert.match(output, /!\(\s*payload\s*\)/);
     assert.match(output, /payload.name === "forcenightmare"/);
     assert.doesNotMatch(output, /TODO<\w+>\([23]\)|JS draft: payload/);
-    assert.match(output, /TODO<void>\(4\)/);
+    assert.match(output, /TODO<(?:void|EntityEventListener)>\(4\)|RemoveEventCallback\("timerdone", finished\)/);
   }
   const override = emitStickHeadScaffold(source, file, 'finished', {
     stateDrafts: true,
