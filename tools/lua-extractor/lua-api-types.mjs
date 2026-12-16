@@ -13,6 +13,9 @@ import ts from 'typescript';
  * - `apiHints` adds `// API map:` notes under a scaffold hole that registers one, as unit-hints.mjs does for lengths.
  */
 
+/** Default prefab persistence callbacks shared by profiles and scaffold analysis. */
+export const PREFAB_PERSIST_SLOTS = ['OnSave', 'OnLoad'];
+
 /** The imports the default contracts use, relative to packages/prefab/src/generated. */
 export const API_TYPE_IMPORTS = [
   ['EventData', '../../../componets/src/entityEvents'],
@@ -24,7 +27,7 @@ export const API_TYPE_IMPORTS = [
 ];
 
 /**
- * Contracts of the local functions a file passes to a shared builder, by the static use record.mjs lists:
+ * Contracts of the local functions a file passes to a shared builder, by the static use tools/profile/record.mjs lists:
  * prefabutil.lua MakePlacer's postinit_fn runs on the placer entity, which DeployPlacer / BuildingPlacer create as a
  * plain PrefabInstance (lua-api-map.md). A profile's own staticContracts win.
  */

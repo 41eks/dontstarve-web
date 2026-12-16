@@ -8,34 +8,11 @@ pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
 ```
 
-Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `runtime/recorder.lua` and `runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead. `--declarations` and `--replay` take an explicit prefab.
+Without `--prefab`, generation and `--check` run every profile, pighead first and then each generated schema profile below. All profiles share `tools/profile/runtime/recorder.lua` and `tools/profile/runtime/sandbox.lua`, so after changing either one, run `pnpm extract:lua --check` without `--prefab`: a change made for one prefab can make another prefab's snapshot out of date. A failing profile does not stop the others, and the run exits non-zero. `--prefab <id>` limits the run to one profile. `--callback-source`, `--scaffold` and `--unexecuted` print the output for one prefab, `--prefab` or pighead. `--declarations` and `--replay` take an explicit prefab.
 
-## Add a profile
+Profile definitions, the recorder and its replay runtime live in [`tools/profile`](../profile/README.md).
 
-Add `<prefab>-config.mjs` beside `pighead.mjs`. Its default export is `{ prefab, profile, config, signatures }`, plus `catalog(config)` and optionally `catalogSection` when the generated config also writes rows to `definitions.json`. `pighead.mjs` finds the file by that export, so there is no list to register it in. The schema constant is `<PREFAB>_CONFIG`. A config holds only the prefab-specific parts:
-
-- `profile`: the Lua file, extra `requires` and `stubs`, and the scenarios that make the prefab's random, save and callback branches run.
-- `config(snapshot)`: the fields the TS port reads, and checks that fail when the recording breaks an assumption the port relies on.
-- `signatures(snapshot)`: the TS types for callbacks and local functions.
-
-Shared readers live in `config-helpers.mjs`:
-
-- recording queries: `ops`, `one`, `args`, `written` and `tags`. These read the recorded entity's calls unless `{ entity, kind }` says otherwise; entity `0` is a global call.
-- art: `animAssets`, `archiveName`, `facings`, `bankClips`, `snapshotClips` and `clipSeconds`.
-- Lua presets: `hammerWorkable` and `propagator(recordings, 'small' | 'medium')`.
-- signature pieces: `prefabContract`, `persistRegistrations` and `workableRegistrations`.
-
-`profile.brainConstants` lists numeric `local` constants to read from the brain into `declarations.brainConstants`:
-an array of names for a prefab with one brain module, or `{ file: names }` for several brains or a shared helper
-(`bee.lua`'s `beebrain`, `killerbeebrain` and `beecommon`). `profile.prefabConstants` reads the prefab file's.
-
-A scenario can supply `animationFrames` keyed by clip for `AnimState:GetCurrentAnimationNumFrames()`. Read the counts
-from the mirrored bank with `bankClips`; the recorder returns the count for the current clip.
-
-`sortDependencies: true` records the prefab's `prefabs` list sorted. Use it when the Lua fills that list with `pairs()`,
-whose order differs between runs (`plant_normal.lua` adds every `VEGGIES` key), so `--check` stays stable.
-
-Held equipment items share `held-item.mjs`, which covers ground and floating art, the equip swap and `launchHaunt`. Move a reader into the shared modules when a second config needs it.
+## Pighead example
 
 Wasmoon runs the original `prefabs/stickheads.lua` for `pighead` and `mermhead` in fresh client, MasterSim, and full-moon MasterSim states. Both load the original tuning and standard component helpers. The MasterSim scenarios use different fixed seeds to expose values that vary with randomness. The checked-in pighead trace preserves call and assignment order, nil arguments, the pristine boundary, and callback registration and definition locations. Add `--callback-source` to print the callback slices to stdout.
 
@@ -870,7 +847,7 @@ scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParamete
 
 ### Functions the graph and brain use
 
-`declarations.functions` (`graph-functions.mjs`) lists every SG, brain and behaviour function the recorded graph and
+`declarations.functions` (`tools/profile/graph-functions.mjs`) lists every SG, brain and behaviour function the recorded graph and
 brain can reach, read from the Lua source:
 
 - graph roots: each state's `onenter` / `onexit` / `onupdate` / `ontimeout`, its event and timeline callbacks, the
@@ -910,7 +887,7 @@ Lua nodes and the seed of the scenario.
 pnpm extract:lua --prefab stagehand
 pnpm extract:lua --prefab stagehand --replay
 pnpm extract:lua --prefab stagehand --check
-node --test tools/lua-extractor/*.test.mjs
+node --test tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs
 ```
 
 - `stategraphOnly: true` leaves the recorded brain detached so a replay can drive the original graph with controlled inputs.
@@ -1037,7 +1014,7 @@ With `--sound-root`, Python reads the original FEV projects and adds `fmod` entr
 
 ## Clips
 
-Every snapshot carries `clipPlays`, a static scan (`clip-scan.mjs`) of each `AnimState:PlayAnimation` / `PushAnimation`. It covers three sources:
+Every snapshot carries `clipPlays`, a static scan (`tools/profile/clip-scan.mjs`) of each `AnimState:PlayAnimation` / `PushAnimation`. It covers three sources:
 
 - the prefab file;
 - every callback a recording registered from another file, such as `standardcomponents.lua`'s `DefaultBurntStructureFn`;
@@ -1081,7 +1058,7 @@ Across the game's stategraphs, the 807 builder calls give about 2450 named plays
 
 The values of separate parameters are not correlated, and a component's plays are not scanned. Lua's default for an omitted `PushAnimation` loop is not settled (see `packages/prefab/docs/lua-api-map.md`), so it stays `omitted`.
 
-A profile turns the plays into a schema clip table with `clipCatalog`, which reads the bank's `anim.bin` from the mirrored archive under `public/dst/data` (`anim-bin.mjs`):
+A profile turns the plays into a schema clip table with `clipCatalog`, which reads the bank's `anim.bin` from the mirrored archive under `public/dst/data` (`tools/profile/anim-bin.mjs`):
 
 - `clips`: every clip of the bank, with the facings it covers and its frame count;
 - `clipsNotInBank`: clips the Lua plays that the bank lacks, with where;
