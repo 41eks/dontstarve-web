@@ -670,7 +670,9 @@ Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnk
 constrain it or replace it with the real type when porting. [type-solver.mjs](type-solver.mjs) narrows it by every use
 in the file. Values that must be of the same kind, such as the two sides and the result of `a - b` or a `self` field and
 what is assigned to it, are narrowed together: `(self.pos - pos):LengthSq()` makes `pos` a `Vector3`. Loop variables get
-their type in the `Iterable`.
+their type in the `Iterable`. The order of the statements does not matter: after `local n = p:Cross(p)`, a later
+`p:LengthSq()` still makes `n` a `Vector3`. A name has one type in its whole scope, so a test such as
+`type(x) == "number"` does not narrow it.
 
 - A name that is compared with `<`, passed to `math`, added to a number or multiplied with is a `number`.
 - A name that Vector3's own methods are called on, or that is added to a vector, is a `Vector3`.

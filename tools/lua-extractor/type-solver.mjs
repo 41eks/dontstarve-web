@@ -186,6 +186,23 @@ export function solveTypes(chunk, root) {
     counted: variable => counted[find(variable)] && !textual[find(variable)],
   };
 
+  /** Calls whose result is of a known kind once the receiver is a vector: `{ receiver, result, kind }`. */
+  let vectorCalls = [];
+  /**
+   * Gives the result of each call on a vector its kind, again as long as that makes another receiver a vector. It runs
+   * after the walk, so that a use counts wherever it is written. Each round takes calls off the list, so it ends.
+   */
+  const settle = () => {
+    for (;;) {
+      const ready = vectorCalls.filter(({ receiver }) => solution.mask(receiver) === VECTOR);
+      if (!ready.length) {
+        return;
+      }
+      vectorCalls = vectorCalls.filter(call => !ready.includes(call));
+      ready.forEach(({ result, kind }) => narrow(result, kind));
+    }
+  };
+
   // Use lexical variables, not union-find groups: sharing a kind does not make two callbacks identical.
   const listeners = new Map();
   const listener = fn => ({ fn, events: new Set(), sources: new Set() });
@@ -386,9 +403,12 @@ export function solveTypes(chunk, root) {
       const tags = entity.tags ? (args.length > 1 ? args : []) : args.slice(0, 1);
       tags.forEach(tag => narrow(tag, STRING));
     }
-    return create(
-      isVector(node) ? VECTOR : solution.mask(receiver) === VECTOR ? (VECTOR_METHODS.get(method) ?? ANY) : ANY,
-    );
+    const result = create(isVector(node) ? VECTOR : ANY);
+    const kind = VECTOR_METHODS.get(method) ?? ANY;
+    if (kind !== ANY) {
+      vectorCalls.push({ receiver, result, kind });
+    }
+    return result;
   }
 
   /** Narrows `v` of a `v:Get()` whose three values are used. */
@@ -512,6 +532,7 @@ export function solveTypes(chunk, root) {
   }
 
   block(chunk.body, new Map());
+  settle();
   const listenerSources = new Map();
   for (const { fn, events, sources } of listeners.values()) {
     if (!sources.size) {

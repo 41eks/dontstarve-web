@@ -38,6 +38,24 @@ return Projectile`,
   assert.match(output, /Wait\(time: number\)/);
 });
 
+test('a use counts for the results of earlier calls, through a chain of them and from a later loop pass', () => {
+  // Only the last line makes p a vector; a, then b, follow from it, though b's call is written before a's value is known.
+  const [, parameters] = parametersOf(
+    'p, a, b, c, n',
+    `  for i = 1, n do
+    c = b:Dot(p)
+    b = a:Cross(p)
+    a = p:Cross(p)
+  end
+  p:LengthSq()`,
+  );
+  assert.equal(parameters, 'p: Vector3, a: Vector3, b: Vector3, c: number, n: number');
+
+  // The uses of p disagree, wherever they are written, so its call says nothing.
+  const [, disagreeing] = parametersOf('p, a', '  p:LengthSq()\n  a = p:Cross(p)\n  p = p.."s"');
+  assert.doesNotMatch(disagreeing, /Vector3/);
+});
+
 test('keeps one type parameter for a number or vector, and no type where the uses disagree', () => {
   const output = scaffold('pos, scale', '  local far = self.pos - pos\n  pos = far * scale\n  return far');
   assert.match(output, /<PosTypeUnknown extends number \| Vector3>\(pos: PosTypeUnknown, scale: number\)/);
