@@ -476,6 +476,7 @@ export function todoHelper(todo, file) {
  * written inside the body of another: the `omitted` locals of that one's drafts.
  * `returnOf(call, self)` gives the return type of a function of the scaffold that a call calls, and `returned` is what each
  * return of this one gives (return-types.mjs). `takesReturns` says that `returnType` comes from them, so it accepts each known one.
+ * `ownFields` are the fields of the class that `self` is an instance of (ownListFields).
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -493,6 +494,7 @@ export function scaffoldFunctionBody(
     stateHints,
     scope = new Map(),
     methods = new Map(),
+    ownFields = new Map(),
     entityType,
     constants = new Map(),
     luaRoot,
@@ -643,6 +645,13 @@ export function scaffoldFunctionBody(
         holder: entity,
         optional: true,
       };
+    }
+    const own =
+      self === 'this' && node.base.type === 'Identifier' && node.base.name === 'self'
+        ? ownFields.get(node.identifier.name)
+        : undefined;
+    if (own) {
+      return { name: `this.${node.identifier.name}`, ...own };
     }
     const base = conditionBinding(node.base);
     if (node.identifier.name === 'prefab' && isInstance(base)) {
@@ -1159,6 +1168,7 @@ export function scaffoldFunctionBody(
         ...inner,
       ]),
       methods,
+      ownFields,
       entityType,
       luaRoot,
       file,
