@@ -76,6 +76,8 @@ export interface PrefabComponents extends ActionComponents {
   finiteuses?:
     | import('../../componets/src/finiteuses').FiniteUses
     | import('../../inventory/src/entity').FiniteUsesComponent;
+  /** locomotor.lua on a creature. Its speeds are in world units per second. */
+  locomotor?: import('../../componets/src/locomotor').LocoMotor;
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
   lootdropper?: import('../../componets/src/lootdropper').LootDropper;
   perishable?: import('../../componets/src/perishable').Perishable;

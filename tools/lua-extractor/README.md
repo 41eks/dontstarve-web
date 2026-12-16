@@ -627,6 +627,8 @@ the component as its TS class ([component-calls.mjs](component-calls.mjs)): `ins
   `LuaFn` takes a function of a narrower entity; one written as `(inst: X) => void` takes only the exact type, so most of
   those keep a typed hole.
 - A nonzero number for a length or speed (`SetVerticalOffset`, `min_speed`) is a hole, because the port checks its unit.
+- `locomotor.walkspeed` and `runspeed` are converted, as `LocoMotor` takes world units: `walkspeed = dstUnitsToWorld(3);`
+  for `TUNING.PERD_WALK_SPEED`. A speed with any other name in it, `inst.landspeed`, keeps its hole.
 - Private members, signals, getters without a setter and methods with another arity keep the hole of the statement. So do
   components whose entity type names another class, such as `stackable` and `finiteuses` of an item.
 
@@ -787,7 +789,7 @@ With those types, a hole covers only what is unknown:
   statements can use. `%` and `^` stay holes.
 - In a component class, `self:Method(...)` calls the scaffolded method: `this.SetCondition(TODO<number>(159) - damage);`.
   A call with more or fewer arguments than the method has parameters stays a hole.
-- A statement with a `// Units:` note keeps its TODO, since its lengths need converting.
+- A statement with a `// Units:` note keeps its TODO, since its lengths need converting. A converted speed has no note.
 
 The value forms assume the Lua idioms: `(cond ? value : default)` differs when `value` is nil or false (a boolean
 `value` drafts `(cond && value) || default`), and `(value ?? default)` differs when `value` is false. Lua truthiness

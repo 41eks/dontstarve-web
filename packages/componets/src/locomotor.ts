@@ -211,8 +211,8 @@ export class LocoMotor {
   directdrive = false;
   triggerscreep = true;
   private readonly externalspeedmultiplier = new SourceModifierList();
-  walkspeed = DEFAULT_WALK_SPEED;
-  runspeed = DEFAULT_RUN_SPEED;
+  walkspeed: number = DEFAULT_WALK_SPEED;
+  runspeed: number = DEFAULT_RUN_SPEED;
   dest?: Dest;
   bufferedaction?: BufferedAction;
   private atdestfn?: LocoMotorReachDestinationFn;

@@ -90,6 +90,23 @@ test('an equip slot is the one of the project, which the constructor starts at t
   assert.match(output, / === "hand"\n/);
 });
 
+test('a speed of locomotor is converted to world units, unless a name in it has an unknown unit', () => {
+  const output = scaffold(
+    `inst:AddComponent("locomotor")
+    inst.components.locomotor.walkspeed = TUNING.NEW_RANGE * 1.5
+    inst.components.locomotor.runspeed = 7 / (1 + 1)
+    inst.components.locomotor.walkspeed = 0
+    inst.components.locomotor.runspeed = inst.landspeed`,
+  );
+  assert.match(output, /locomotor\.walkspeed = dstUnitsToWorld\(8 \* 1\.5\);/);
+  assert.match(output, /locomotor\.runspeed = dstUnitsToWorld\(7 \/ \(1 \+ 1\)\);/);
+  assert.match(output, /locomotor\.walkspeed = 0;/);
+  assert.match(output, /^import \{ dstUnitsToWorld \} from '@dontstarve-web\/animation\/units';/m);
+  // Only the hole still has to be converted.
+  assert.equal(output.match(/^\s*\/\/ Units: /gm).length, 1);
+  assert.doesNotMatch(output, /^\s*[^/\s].*runspeed = .*landspeed/m);
+});
+
 test('a constant that is a length keeps its hole and unit note', () => {
   const output = scaffold(
     `inst.components.combat:SetRange(TUNING.NEW_RANGE)
