@@ -45,6 +45,12 @@ const VECTOR_METHODS = new Map([
 ]);
 /** Methods of vector3.lua that no other class or engine object has. */
 const ONLY_VECTOR = new Set(['LengthSq', 'GetNormalized', 'GetNormalizedAndLength', 'IsVector3']);
+/**
+ * Methods that take a position as three coordinates. `Get` alone does not tell a vector, as Stackable and
+ * SourceModifierList have one too, but only that of a vector gives three values.
+ */
+const TAKES_COORDINATES =
+  /^(?:SetPosition|Teleport|AddWall|RemoveWall|WorldToLocalSpace)$|(?:AtPoint|ToPoint|FacePoint)$/;
 const STRING_METHODS = new Set([
   'byte',
   'find',
@@ -278,6 +284,9 @@ export function solveTypes(chunk, root) {
       args.forEach(argument => narrow(argument, NUMBER));
       return create(NUMBER);
     }
+    if (method ? TAKES_COORDINATES.test(method) : isVector(node)) {
+      narrowCoordinates(node.arguments.at(-1));
+    }
     if (!method) {
       value(node.base, scope);
       return create(isVector(node) ? VECTOR : ANY);
@@ -315,7 +324,23 @@ export function solveTypes(chunk, root) {
     );
   }
 
+  /** Narrows `v` of a `v:Get()` whose three values are used. */
+  function narrowCoordinates(node) {
+    if (
+      node?.type === 'CallExpression' &&
+      node.arguments.length === 0 &&
+      node.base.type === 'MemberExpression' &&
+      node.base.indexer === ':' &&
+      node.base.identifier.name === 'Get'
+    ) {
+      narrow(solved.get(node.base.base).variable, VECTOR);
+    }
+  }
+
   function assign(variables, init) {
+    if (variables.length > init.length) {
+      narrowCoordinates(init.at(-1)?.node);
+    }
     variables.forEach((variable, index) => {
       const given = init[index];
       // The last call or `...` may give several values, whose kinds are not known.

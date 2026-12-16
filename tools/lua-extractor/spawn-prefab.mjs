@@ -2,12 +2,29 @@
 import { WORLD_FX_PREFABS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
-import { isInstance } from './scaffold-types.mjs';
+import { isInstance, valueCode } from './scaffold-types.mjs';
 import { ownerMember } from './ts-components.mjs';
 import { variableOf } from './type-solver.mjs';
 
 /** What `worldServices.spawnPrefab` returns, and so the type of a name or field that holds it. */
 export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | undefined', optional: true });
+
+/** A vector expression as code, or undefined if a part of it is not known. */
+function vectorCode(node, { bindingOf, read, hole }) {
+  const entity = methodCall(node, 'GetPosition')?.entity;
+  if (entity) {
+    const binding = bindingOf(entity);
+    return isInstance(binding) ? `${read(binding)}.getPosition()` : undefined;
+  }
+  const written = valueCode(
+    node,
+    bindingOf,
+    read,
+    Object.assign(() => '', hole),
+    'vector',
+  );
+  return written.open || !written.named ? undefined : written.code;
+}
 
 /**
  * A coordinate of a position that the code has read. It is in world units, so it has no `kind`: arithmetic with the DST
@@ -16,15 +33,17 @@ export const SPAWNED = Object.freeze({ kind: 'entity', type: 'PrefabInstance | u
 const COORDINATE = Object.freeze({ type: 'number', coordinate: true });
 
 /**
- * `local x, y, z = e.Transform:GetWorldPosition()` of a known entity: `{ code, names }` with the bindings of its names,
+ * `local x, y, z = e.Transform:GetWorldPosition()` of a known entity, or `v:Get()` of a known vector: `{ code, names }` with the bindings of its names,
  * or undefined. `isFree(name)` says whether the code can declare the name.
  */
-export function positionLocals({ variables, init }, { bindingOf, read, isFree }) {
+export function positionLocals({ variables, init }, { bindingOf, read, hole, isFree }) {
   const source = init.length === 1 ? methodCall(init[0], 'GetWorldPosition', 'Transform')?.entity : undefined;
   const entity = source && bindingOf(source);
+  const got = init.length === 1 && !source ? methodCall(init[0], 'Get') : undefined;
+  const vector = got?.args.length === 0 ? vectorCode(got.entity, { bindingOf, read, hole }) : undefined;
   const names = variables.map(({ name }) => name);
   if (
-    !isInstance(entity) ||
+    (!isInstance(entity) && vector === undefined) ||
     names.length < 2 ||
     names.length > 3 ||
     new Set(names).size !== names.length ||
@@ -34,7 +53,7 @@ export function positionLocals({ variables, init }, { bindingOf, read, isFree })
   }
   const fields = names.map((name, index) => (name === 'xyz'[index] ? name : `${'xyz'[index]}: ${name}`));
   return {
-    code: `let { ${fields.join(', ')} } = ${read(entity)}.getPosition();`,
+    code: `let { ${fields.join(', ')} } = ${vector ?? `${read(entity)}.getPosition()`};`,
     names: names.map(name => ({ ...COORDINATE, name })),
   };
 }
@@ -282,6 +301,12 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
     const written = parts.map((part, index) => part ?? hole(args[index].loc.start.line, 'number'));
     return { code: `setPosition(${written.join(', ')})`, open: parts.includes(undefined) };
   };
+  /** The position of a call that runs here, where nothing can have changed it since. */
+  const positionHere = args => {
+    const got = args.length === 1 ? methodCall(args[0], 'Get') : undefined;
+    const vectorHere = got?.args.length === 0 ? vectorCode(got.entity, { bindingOf, read, hole }) : undefined;
+    return vectorHere ?? argumentsPosition(args);
+  };
   return {
     /**
      * The call statement `x.Transform:SetPosition(...)` as code, of a known entity to a known position. For
@@ -303,7 +328,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
           return undefined;
         }
         const world = known.find(binding => !binding.unbound);
-        const call = spawnCall(prefab, argumentsPosition(move.args), world, statement.loc.start.line);
+        const call = spawnCall(prefab, positionHere(move.args), world, statement.loc.start.line);
         if (move.args.length !== 3 || isWorldFx(prefab)) {
           return { ...call, code: `${call.code};` };
         }
@@ -318,7 +343,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
       if (moved && !moved.open) {
         return { code: `${read(entity)}.${moved.code};` };
       }
-      const at = argumentsPosition(move.args);
+      const at = positionHere(move.args);
       return at && { code: `${read(entity)}.copyPosition(${at});` };
     },
     /** The SetPosition that a spawn written before it has made. */

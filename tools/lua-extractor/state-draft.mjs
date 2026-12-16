@@ -1,7 +1,7 @@
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
-import { createJsDrafter, jsName } from './scaffold-js-syntax.mjs';
-import { draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
+import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
+import { coordinatesOf, draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
@@ -152,6 +152,11 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         node.arguments.length === 0
       ) {
         return 'CreateEntity()';
+      }
+      // No entity here leads to the world that spawns it (spawn-prefab.mjs writes the others): the port passes it in.
+      if (isGlobal(node.base, 'SpawnPrefab') && node.arguments.length === 1) {
+        const id = syntax.draftExpression(node.arguments[0], self);
+        return id === undefined ? null : `SpawnPrefab(${id})`;
       }
       if (node.base.indexer === '.') {
         if (fact(node.arguments.at(-1))?.arity) {
@@ -405,6 +410,47 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     return args?.length !== 3 || args.every(arg => fact(arg)?.unit === 'world' || arg.value === 0);
   }
 
+  /** A name or field by its Lua name, also one whose value has no draft: the port declares it where the Lua does. */
+  function namedReference(node, self) {
+    const known = referenceBase(node, self);
+    if (known) {
+      return known;
+    }
+    if (node.type === 'Identifier') {
+      return node.isLocal && node.name !== 'self' ? jsName(node.name) : undefined;
+    }
+    // A component's field may be a signal.
+    const isPlain =
+      node.type === 'MemberExpression' && node.indexer === '.' && fact(node.base)?.receiver !== 'component';
+    const base = isPlain ? namedReference(node.base, self) : undefined;
+    return base && base + '.' + node.identifier.name;
+  }
+
+  /**
+   * `x.Transform:SetPosition(v:Get())` as `x.copyPosition(v)`. The call says what both are, an entity and a vector, so
+   * neither needs a known type. A vector of DST lengths, such as a module's `OFFSET`, is left to the port.
+   */
+  function vectorPlacement(node, self) {
+    const { base, arguments: args } = node;
+    const transform = base?.type === 'MemberExpression' && base.indexer === ':' ? base.base : undefined;
+    if (
+      base?.identifier?.name !== 'SetPosition' ||
+      transform.type !== 'MemberExpression' ||
+      transform.identifier.name !== 'Transform' ||
+      args.length !== 1
+    ) {
+      return undefined;
+    }
+    const got = coordinatesOf(args[0]);
+    if (!got || ['dst', 'dst²'].includes(fact(got)?.unit) || /^[A-Z][A-Z\d_]+$/.test(got.name)) {
+      return undefined;
+    }
+    const isName = ['Identifier', 'MemberExpression'].includes(got.type);
+    const vector = isName ? namedReference(got, self) : syntax.draftExpression(got, self);
+    const entity = namedReference(transform.base, self);
+    return vector && entity ? `${entity}.copyPosition(${vector})` : undefined;
+  }
+
   function renderDraftStatement(node, hole, returnType, self) {
     let draft;
     switch (node.type) {
@@ -424,6 +470,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         // reference; the spawn-at adapter matches the whole statement and spawns through x's world services.
         draft =
           mappedCall(node.expression, self, true) ??
+          vectorPlacement(node.expression, self) ??
           (inWorldUnits(node.expression.arguments) ? draftSpawnAt(node.expression, self, syntax) : undefined) ??
           publicFunctionCall(node.expression, self);
         break;

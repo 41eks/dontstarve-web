@@ -126,7 +126,7 @@ test('unresolved side effects, shadowed builtins and references to omitted local
   local anim = inst.AnimState
   local duration = anim:GetCurrentAnimationLength()
   anim:PlayAnimation("idle")
-  local fx = SpawnPrefab("smoke")
+  local fx = mysteryfx("smoke")
   fx.AnimState:PlayAnimation("bad")
   local result = math.max(duration, 1)
   local temp = 0

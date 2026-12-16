@@ -482,6 +482,9 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
   since it registers the entity there. An effect of `world_fx.ts`, whose spawner returns nothing, and
   `SetPosition(e.Transform:GetWorldPosition())` are the spawn at that position. Without an entity that leads to the world,
   the chain is the draft `SpawnPrefab("x").setPosition(x, y, z)`.
+- `pt:Get()` makes `pt` a `Vector3` where its three values are used: in `SetPosition`, `Teleport` and the methods that take
+  a point, in `Vector3(...)` and in `local x, y, z = pt:Get()`. (`Get` of a stack or a modifier list gives one value.)
+  `SetPosition(pt:Get())` is then `copyPosition(pt)`, as a draft also when the type of neither side is known.
 
 Positions of known entities are code as well: `let { x, y, z } = inst.getPosition();`, `fx!.setPosition(x, 0, z);` and
 `fx!.copyPosition(inst.getPosition());`. Coordinates are in world units, so arithmetic on them keeps its hole: the port

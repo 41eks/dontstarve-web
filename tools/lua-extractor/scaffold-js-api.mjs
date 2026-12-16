@@ -114,7 +114,7 @@ function draftCallStatement(call, self, drafter) {
  * `SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition())`, spawning a prefab at an entity, through the
  * entity's world services: `x.worldServices?.fx?.spawn(id, x.getPosition())` for a prefab world_fx.ts plays
  * (WORLD_FX_PREFABS), `x.worldServices?.spawnPrefab?.(id, x.getPosition())` for any other. Three coordinates keep the chain,
- * `SpawnPrefab(id).setPosition(x, y, z)`, as no entity leads to the world. Undefined for another call.
+ * `SpawnPrefab(id).setPosition(x, y, z)`, and `v:Get()` is `.copyPosition(v)`, as no entity leads to the world. Undefined for another call.
  */
 export function draftSpawnAt(node, self, drafter) {
   const { base, arguments: args } = node;
@@ -138,6 +138,11 @@ export function draftSpawnAt(node, self, drafter) {
       : `SpawnPrefab(${id}).setPosition(${parts.join(', ')})`;
   }
   const [position] = args;
+  const vector = coordinatesOf(position);
+  if (vector) {
+    const [id, from] = [call.arguments[0], vector].map(arg => drafter.draftExpression(arg, self));
+    return id === undefined || from === undefined ? undefined : `SpawnPrefab(${id}).copyPosition(${from})`;
+  }
   const at =
     position.type === 'CallExpression' &&
     position.arguments.length === 0 &&
@@ -194,6 +199,24 @@ function worldPositionOf(node) {
     return node.base.base.base;
   }
   return undefined;
+}
+
+/**
+ * `v` of a `v:Get()` that gives the three coordinates of a position: a name or a field, whose type need not be known, as
+ * only a vector's Get gives three values, or a vector expression.
+ */
+export function coordinatesOf(node) {
+  if (
+    node.type !== 'CallExpression' ||
+    node.arguments.length !== 0 ||
+    node.base.type !== 'MemberExpression' ||
+    node.base.indexer !== ':' ||
+    node.base.identifier.name !== 'Get'
+  ) {
+    return undefined;
+  }
+  const vector = node.base.base;
+  return ['Identifier', 'MemberExpression'].includes(vector.type) || isVector(vector) ? vector : undefined;
 }
 
 /** Whether a Lua expression is a Vector3 value. */
@@ -354,7 +377,7 @@ function draftVectorCall(node, self, drafter) {
 
 /**
  * `x.Transform:SetPosition(...)` on an entity, in its lua-api-map form: `x.copyPosition(v)` for `v:Get()` of a vector
- * or for `y.Transform:GetWorldPosition()` (`y.getPosition()`), `x.setPosition(a, b, c)` for three values.
+ * (coordinatesOf) or for `y.Transform:GetWorldPosition()` (`y.getPosition()`), `x.setPosition(a, b, c)` for three values.
  */
 function draftSetPosition(node, self, drafter) {
   const { base, arguments: args } = node;
@@ -380,14 +403,8 @@ function draftSetPosition(node, self, drafter) {
       const drafted = drafter.draftReference(from, self);
       return drafted === undefined ? undefined : `${entity}.copyPosition(${drafted}.getPosition())`;
     }
-    const isGet =
-      arg.type === 'CallExpression' &&
-      arg.arguments.length === 0 &&
-      arg.base.type === 'MemberExpression' &&
-      arg.base.indexer === ':' &&
-      arg.base.identifier.name === 'Get' &&
-      isVector(arg.base.base);
-    const vector = isGet ? drafter.draftExpression(arg.base.base, self) : undefined;
+    const got = coordinatesOf(arg);
+    const vector = got && drafter.draftExpression(got, self);
     return vector === undefined ? undefined : `${entity}.copyPosition(${vector})`;
   }
   const drafted = args.map(arg => drafter.draftExpression(arg, self));
