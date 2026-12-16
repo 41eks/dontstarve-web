@@ -564,8 +564,8 @@ read under a usual name of an entity ([field-ports.mjs](field-ports.mjs)). The a
 the port of that code.
 
 A receiver that is a choice of entities, `(inst.entity:GetParent() or inst).Transform:GetWorldPosition()`, is
-`(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` drafts as
-`.rotation`, and `DEGREES` is the export of `packages/behaviours/src/simutil.ts`.
+`(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` of a known
+entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.rotation` for another. `DEGREES` is the export of `packages/behaviours/src/simutil.ts`.
 
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child

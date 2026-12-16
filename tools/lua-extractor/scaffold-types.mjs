@@ -4,7 +4,15 @@
  */
 import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
-import { childOfGetParent, isChoice, isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
+import {
+  childOfGetParent,
+  entityOfGetRotation,
+  isChoice,
+  isRandom,
+  isVector,
+  mathFunction,
+  randomNumber,
+} from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
 import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
@@ -290,7 +298,7 @@ export const isItem = ({ members, type }) =>
 /**
  * A read of an entity that state-api.mjs maps to a TS getter or method without arguments, as a binding whose name is its
  * code: `inst:GetSkinBuild()` is `{ name: 'inst.GetSkinBuild?.()', kind: 'string', optional: true }`. Undefined for a
- * read with a unit, which the port checks, and for a member of ItemEntity when the entity may be another one.
+ * read with a unit, which the port checks, other than the degrees of `inst.Transform:GetRotation()`, `inst.rotation`, and for a member of ItemEntity when the entity may be another one.
  */
 export function entityRead(node, bindingOf, read) {
   if (
@@ -305,6 +313,11 @@ export function entityRead(node, bindingOf, read) {
   if (child) {
     const binding = bindingOf(child);
     return isInstance(binding) ? { ...PARENT, name: `${read(binding)}.entityParent` } : undefined;
+  }
+  const turned = entityOfGetRotation(node);
+  if (turned) {
+    const binding = bindingOf(turned);
+    return isInstance(binding) ? { name: `${read(binding)}.rotation`, kind: 'number', type: 'number' } : undefined;
   }
   const entity = bindingOf(node.base.base);
   const api = isInstance(entity) ? stateAPI('EntityScript', node.base.identifier.name) : undefined;

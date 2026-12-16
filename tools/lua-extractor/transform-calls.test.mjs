@@ -16,7 +16,7 @@ test('a spawned local stays known to the statements after it', () => {
   for (const options of MODES) {
     assert.match(code(scaffold(source, options)), /\nfx!\.copyPosition\(inst\.getPosition\(\)\);/);
   }
-  assert.match(scaffold(source, MODES[1]), /JS draft: fx!\.setRotation\(inst\.rotation\);/);
+  assert.match(scaffold(source, MODES[1]), /\nfx!\.setRotation\(inst\.rotation\);/);
 });
 
 test('SpawnPrefab(id).Transform:SetPosition(x, y, z) keeps its chain', () => {
