@@ -87,18 +87,52 @@ function isOptionalField(node) {
 
 /** The table of `#t`. */
 const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '#' ? node.argument : undefined);
+/** Whether a node calls `table.insert` or another function of Lua's `table`. */
+const callsTable = ({ type, base }, name) =>
+  type === 'CallExpression' &&
+  base.type === 'MemberExpression' &&
+  isGlobal(base.base, 'table') &&
+  base.identifier.name === name;
+
 /** `{ list, position, value }` of `table.insert(list, value)` or `table.insert(list, position, value)`. */
 export function tableInsert(node) {
-  const { base, arguments: args } = node;
-  const isInsert =
-    node.type === 'CallExpression' &&
-    base.type === 'MemberExpression' &&
-    isGlobal(base.base, 'table') &&
-    base.identifier.name === 'insert' &&
-    [2, 3].includes(args.length);
-  return isInsert
+  const { arguments: args } = node;
+  return callsTable(node, 'insert') && [2, 3].includes(args.length)
     ? { list: args[0], position: args.length === 3 ? args[1] : undefined, value: args.at(-1) }
     : undefined;
+}
+
+/** `{ list, position }` of `table.remove(list)` or `table.remove(list, position)`. */
+export function tableRemove(node) {
+  const { arguments: args } = node;
+  return callsTable(node, 'remove') && [1, 2].includes(args.length) ? { list: args[0], position: args[1] } : undefined;
+}
+
+const RANDOM_POSITION = /^\(?(Math\.floor\(Math\.random\(\) \* [\w$.!]+\)) \+ 1\)?$/;
+/** The TS index, which counts from 0, of the Lua index that the code `position` gives. */
+function indexFrom0(position) {
+  if (/^[1-9]\d*$/.test(position)) {
+    return String(position - 1);
+  }
+  return RANDOM_POSITION.exec(position)?.[1] ?? `${position} - 1`;
+}
+
+/** The call that removes the element at the Lua index `position`, or the last one; `isValue` when its result is read. */
+export function removal(list, position, isValue) {
+  return position === undefined || position === `${list}.length`
+    ? `${list}.pop()`
+    : `${list}.splice(${indexFrom0(position)}, 1)${isValue ? '[0]' : ''}`;
+}
+
+/** `table.remove(list, i)` as `list.splice(i - 1, 1)`, with `[0]` when its result is read. */
+export function draftTableRemove(node, self, drafter, isValue = true) {
+  const removed = tableRemove(node);
+  if (!removed) {
+    return undefined;
+  }
+  const list = drafter.draftReference(removed.list, self);
+  const position = removed.position && drafter.draftExpression(removed.position, self);
+  return !list || (removed.position && !position) ? null : removal(list, position, isValue);
 }
 
 /** The call that inserts `value` before the Lua index `position`, or at the end: TS counts from 0. */
@@ -106,7 +140,7 @@ export function insertion(list, value, position) {
   if (position === undefined) {
     return `${list}.push(${value})`;
   }
-  return `${list}.splice(${/^[1-9]\d*$/.test(position) ? position - 1 : `${position} - 1`}, 0, ${value})`;
+  return `${list}.splice(${indexFrom0(position)}, 0, ${value})`;
 }
 
 /** `table.insert(list, value)` as `list.push(value)`. */
@@ -289,6 +323,10 @@ export function draftMathCall(node, self, drafter) {
 
 /** The global `assert(cond, message)` as a throw, with Lua's default message when it has none. */
 function draftCallStatement(call, self, drafter) {
+  const removed = draftTableRemove(call, self, drafter, false);
+  if (removed) {
+    return `// JS draft: ${removed};\n`;
+  }
   const { base, arguments: args } = call;
   if (base?.type !== 'Identifier' || base.name !== 'assert' || base.isLocal || !args.length || args.length > 2) {
     return undefined;
@@ -900,6 +938,7 @@ export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftRef
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
   draftTableInsert,
+  (node, self, drafter) => draftTableRemove(node, self, drafter),
   // `(a or b)(self)` calls one of two functions: as a JS method it would lose its `this`.
   node => (isChoice(node.base) ? null : undefined),
   draftGetParent,
