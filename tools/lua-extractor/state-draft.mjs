@@ -74,7 +74,8 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
     if (kind !== 'number' && kind !== 'string') {
       return undefined;
     }
-    const isMath = node.type === 'CallExpression' && isGlobal(node.base.base, 'math');
+    const isMath =
+      node.type === 'CallExpression' && node.base.type === 'MemberExpression' && isGlobal(node.base.base, 'math');
     return isMath ? [kind] : [kind, 'undefined'];
   }
   /** The TS types of a value: those it has here, when a local is also given one of unknown type. */

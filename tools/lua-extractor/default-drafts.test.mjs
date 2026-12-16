@@ -124,3 +124,17 @@ test('a default in another unit keeps the hole', () => {
   );
   assert.ok(!drafts(output).some(draft => draft.includes('far')), output);
 });
+
+test('the result of a local function that returns a number has a default', () => {
+  const output = emitPrefabScaffold(
+    `local function count(n) return n + 1 end
+    local function f(inst, n)
+      local total = count(n) or 5
+      local roll = math.random() or 5
+      return total + roll
+    end`,
+    'prefabs/newthing.lua',
+    { stateDrafts: true },
+  );
+  assert.ok(drafts(output).includes('const roll = (Math.random() ?? 5);'), output);
+});
