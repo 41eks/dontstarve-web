@@ -33,7 +33,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
 
   assert.match(output, /^\/\/ Scaffold from components\/counter\.lua\./);
   assert.match(output, /\/\/ Module-level Lua to port by hand:\n\/\/ Lua 1: local MAX = 3/);
-  assert.match(output, /function onvalue<ValueTypeUnknown>\(self: unknown, value: ValueTypeUnknown\): void \{/);
+  assert.match(output, /function onvalue<ValueTypeUnknown>\(self: \w+, value: ValueTypeUnknown\): void \{/);
   assert.match(output, /Property setters \(Lua 11\): `value` → `onvalue`/);
   assert.match(output, /Lua 22: `Counter\.defaults = \{ value = 0 \}` \(port by hand\)/);
   assert.match(

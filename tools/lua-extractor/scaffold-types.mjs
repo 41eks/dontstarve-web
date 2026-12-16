@@ -575,10 +575,10 @@ export function valueKind(node, bindingOf) {
 
 /**
  * `self:Method(...)` as a call of the scaffolded class's own method, with a hole for each argument that is not known.
- * `methods` maps its methods to their parameters' bindings. Undefined for another call, and for one with more or fewer
+ * `self` is the TS name of the instance, and `methods` maps its methods to their parameters' bindings. Undefined for another call, and for one with more or fewer
  * arguments than the method has parameters, which TS does not accept.
  */
-export function ownCall(call, methods, bindingOf, read, hole) {
+export function ownCall(call, self, methods, bindingOf, read, hole) {
   const { base } = call;
   const parameters =
     call.type === 'CallExpression' &&
@@ -624,5 +624,5 @@ export function ownCall(call, methods, bindingOf, read, hole) {
       (!kind || (binding.kind === kind && [...(needed ?? []).keys()].every(method => binding.methods.has(method))));
     return fits ? (optional || !kind ? binding.name : read(binding)) : unknown();
   });
-  return { code: `this.${base.identifier.name}(${args.join(', ')})`, open };
+  return { code: `${self}.${base.identifier.name}(${args.join(', ')})`, open };
 }
