@@ -751,7 +751,14 @@ export function analyzeState(
         const left = expression(node.left, scope);
         const right = expression(node.right, scope);
         const types = logicalTypes(node.operator, typesOf(left), typesOf(right));
-        const result = { ...temporary, ...inputs([left, right]), ...(types ? { types } : {}) };
+        // Values of different units have no unit together; the drafter leaves such a choice out.
+        const unit = node.operator === 'and' || !left.unit ? right.unit : left.unit;
+        const result = {
+          ...temporary,
+          ...inputs([left, right]),
+          ...(types ? { types } : {}),
+          ...(unit ? { unit } : {}),
+        };
         const read = derivedRead(node, right.owner);
         if (read) {
           return { ...temporary, ...typeOf(right), ...inputs([left, right]), read };

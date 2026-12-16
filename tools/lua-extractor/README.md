@@ -149,14 +149,16 @@ fields need signals.
 
 Drafts keep Lua's nil and truth where the type of a value is known. 0 and `""` are true in Lua, so a number or string that is a
 condition drafts as `(this.count !== undefined)`, and `not self.count` as its opposite. A field that its TS class empties with
-null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`. A value of unknown type stays as it is in
+null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`; a chain `c1 and v1 or c2 and v2 or d` is nested ternaries. A value of unknown type stays as it is in
 Lua: check whether it can be 0 or `""`.
 
 With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
 state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
 
-A `not`, `and` or `or` gets a state draft when the types of its operands say when they are true. `a or b` as a value also needs an
-`a` that is only a boolean or nil. A local has the types of every value it is given, and one of unknown type leaves the draft
+A `not`, `and` or `or` gets a state draft when the types of its operands say when they are true. `a or b` as a value is `a ?? b`,
+or `a || b` for an `a` that is only a boolean or nil, and `c and v or d` is `c ? v : d`, with `??` for a `v` that may be nil. A `v`
+that may be false, a default in another unit and an argument that the TS parameter cannot take keep the hole. The uses of a
+name can settle that it is a number or string, as `x or 5` does: check that it is never false. A local has the types of every value it is given, and one of unknown type leaves the draft
 out, as a type parameter or an alias such as `typeof A` does, which may be 0.
 
 Use `--state-drafts` with any scaffold selector to include state hints and restrict the JS drafts. The default
