@@ -13,6 +13,7 @@ import {
   settleReturns,
   unknownTypeName,
 } from './return-types.mjs';
+import { ownListFields } from './list-fields.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes, variableOf } from './type-solver.mjs';
@@ -249,7 +250,10 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   let found;
   /** The type after a function's `):`. */
   const returnsOf = fn => (returnsValue(fn.body) ? returnTypes.get(fn).type : 'void');
-  const body = (fn, { moved, prepared, returnType, self = null, scope, methods, ownFunctions = new Map() } = {}) => {
+  const body = (
+    fn,
+    { moved, prepared, returnType, self = null, scope, methods, ownFunctions = new Map(), ownFields } = {},
+  ) => {
     const own = returnTypes.get(fn);
     const result = scaffoldFunctionBody(source, fn, {
       stateHints: hints,
@@ -268,6 +272,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       self,
       scope,
       methods,
+      ownFields,
       luaRoot,
       file,
       taken,
@@ -329,6 +334,13 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
           .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
           .map(({ name, fn }) => [name, fn]),
       );
+      const memberNames = owner.members.map(member => member.name);
+      const ownFields = ownListFields(
+        chunk,
+        ctor,
+        [ctor, ...owner.members.flatMap(({ fn }) => fn ?? [])],
+        ['constructor', '__proto__', ...memberNames],
+      );
       const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
       const {
         fields,
@@ -337,9 +349,12 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       } = draftComponentConstructor(source, ctor, {
         plainClass,
         stateDrafts,
-        memberNames: owner.members.map(member => member.name),
+        memberNames: [...memberNames, ...ownFields.keys()],
       });
-      const declarations = [...fields].map(field => `declare ${field}?: unknown;`).join('\n');
+      const declarations = [
+        ...[...fields].map(field => `declare ${field}?: unknown;`),
+        ...[...ownFields].map(([field, { type, optional }]) => `declare ${field}${optional ? '?' : ''}: ${type};`),
+      ].join('\n');
       const ctorText = `constructor(${ctorParameters.list.join(', ')}) {\n${unused(ctorParameters.names)}${body(ctor, {
         moved: owner.moved,
         prepared: statements,
@@ -348,6 +363,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
         scope: ctorParameters.scope,
         methods: ownMethods,
         ownFunctions,
+        ownFields,
       })}\n}`;
       const methods = owner.members.map(entry => {
         if (entry.kind === 'alias' || entry.kind === 'local alias') {
@@ -367,6 +383,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
             scope,
             methods: ownMethods,
             ownFunctions,
+            ownFields,
           },
         )}\n}`;
       });
