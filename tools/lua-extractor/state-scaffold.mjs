@@ -142,7 +142,7 @@ function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types 
     body.componentTypes.forEach((module, name) => componentTypes.set(name, module));
     hasTodo ||= body.hasTodo;
     const notes = body.header.filter(note => {
-      if (note.includes(UNIT_IMPORT)) {
+      if (note.includes(UNIT_IMPORT) || note.startsWith('// AnimDone()')) {
         header.add(note);
         return false;
       }

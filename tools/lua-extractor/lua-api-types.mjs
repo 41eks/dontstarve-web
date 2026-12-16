@@ -63,6 +63,8 @@ export const ENTITY_METHODS = new Map([
   ['IsAsleep', { name: 'IsAsleep', returnsBoolean: true }],
   ['CancelAllPendingTasks', { name: 'CancelAllPendingTasks' }],
   ['SetPrefabName', { name: 'SetPrefabName' }],
+  ['PerformBufferedAction', { name: 'PerformBufferedAction', returnsBoolean: true }],
+  ['ClearBufferedAction', { name: 'ClearBufferedAction' }],
 ]);
 
 /**
@@ -360,6 +362,10 @@ const HANDLE_NOTES = new Map([
     'Transform:SetTwoFaced',
     'is written as sprite.setFacing(twoFacingFromRotation(rotation, heading)), following the camera heading (birds.ts).',
   ],
+  ...['SetMotorVelOverride', 'ClearMotorVelOverride'].map(name => [
+    `Physics:${name}`,
+    'has no TS form: PhysicsState (physicsState.ts) has one motor, which locomotor sets too. Add the override there, in DST order over the motor, before the port uses it.',
+  ]),
   ['Transform:SetNoFaced', 'is written as this.sprite.setFacing(0) (mandrake_active.ts).'],
 ]);
 

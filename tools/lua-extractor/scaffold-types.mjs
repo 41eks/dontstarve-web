@@ -255,7 +255,10 @@ export function queryCall(node, bindingOf, read) {
   const receiver = node.base.base;
   if (receiver.type === 'MemberExpression' && receiver.indexer === '.') {
     return (
-      graphQuery(node, bindingOf, read) ?? componentQuery(node, bindingOf, read) ?? entityQuery(node, bindingOf, read)
+      clipQuery(node, bindingOf, read) ??
+      graphQuery(node, bindingOf, read) ??
+      componentQuery(node, bindingOf, read) ??
+      entityQuery(node, bindingOf, read)
     );
   }
   return entityQuery(node, bindingOf, read);
@@ -265,6 +268,10 @@ export function queryCall(node, bindingOf, read) {
 export const isInstance = binding =>
   binding?.kind === 'entity' &&
   (!!binding.members || /^(?:PrefabInstance|ItemEntity|EventEntity)\b/.test(binding.type));
+
+/** Whether a binding is a PrefabInstance itself, not only an entity with some of its members. */
+export const isPrefabInstance = binding =>
+  isInstance(binding) && (!!binding.members || /^PrefabInstance\b/.test(binding.type));
 
 /**
  * What PrefabInstance.entityParent gives: an entity whose type declares no component. It is another entity than the
@@ -359,6 +366,15 @@ export function entityRead(node, bindingOf, read) {
     return isInstance(binding) ? { name: `${read(binding)}.rotation`, kind: 'number', type: 'number' } : undefined;
   }
   const entity = bindingOf(node.base.base);
+  // The components of a ported class may leave locomotor out.
+  if (node.base.identifier.name === 'GetBufferedAction' && isPrefabInstance(entity) && !entity.members) {
+    const code = read(entity);
+    return {
+      name: `(${code}.bufferedaction ?? ${code}.components.locomotor?.bufferedaction)`,
+      type: 'BufferedAction | undefined',
+      optional: true,
+    };
+  }
   const api = isInstance(entity) ? stateAPI('EntityScript', node.base.identifier.name) : undefined;
   const { template, arity } = api?.draft ?? {};
   if (
@@ -378,6 +394,23 @@ export function entityRead(node, bindingOf, read) {
     type: api.result.valueType,
     optional: nil === 'undefined',
   };
+}
+
+/** What InstanceAnimState tells about the clip it plays: Lua name → its number of arguments, each a string. */
+const CLIP_QUERIES = new Map([
+  ['AnimDone', 0],
+  ['IsCurrentAnimation', 1],
+]);
+
+/** `inst.AnimState.AnimDone()` of the scaffold's own entity: the clip of another one is not read. */
+function clipQuery(node, bindingOf, read) {
+  const { base: receiver, identifier } = node.base;
+  const entity = receiver.identifier.name === 'AnimState' ? bindingOf(receiver.base) : undefined;
+  if (!isInstance(entity) || entity.guest || CLIP_QUERIES.get(identifier.name) !== node.arguments.length) {
+    return undefined;
+  }
+  const args = node.arguments.map(arg => literalOrName(arg, 'string', bindingOf, read));
+  return args.includes(undefined) ? undefined : `${read(entity)}.AnimState.${identifier.name}(${args.join(', ')})`;
 }
 
 /** What PrefabInstance's `sg` offers of SG_METHODS that return a boolean. */

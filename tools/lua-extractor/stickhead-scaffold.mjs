@@ -1,6 +1,6 @@
 import { ANGLE_MODULE, angleConstantsIn, angleConstant } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
-import { entityCall } from './entity-calls.mjs';
+import { entityCall, persistsAssignment, pushCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
 import {
@@ -8,6 +8,7 @@ import {
   componentCall,
   componentField,
   componentLifecycle,
+  motorCall,
   speedAssignment,
   stackRemoval,
   stackSplit,
@@ -30,6 +31,7 @@ import { scaffoldState } from './state-analysis.mjs';
 import {
   inferBinding,
   isInstance,
+  isPrefabInstance,
   ownCall,
   provenBy,
   queryCall,
@@ -694,6 +696,9 @@ export function scaffoldFunctionBody(
     if (node.identifier.name === 'sg' && isInstance(base)) {
       return { name: `${read(base)}.sg`, type: 'PrefabInstance["sg"]', optional: true };
     }
+    if (node.identifier.name === 'bufferedaction' && isPrefabInstance(base)) {
+      return { name: `${read(base)}.bufferedaction`, type: 'BufferedAction | undefined', optional: true };
+    }
     const field = base?.fields?.get(node.identifier.name) ?? slotField(base, node.identifier.name);
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
@@ -950,7 +955,7 @@ export function scaffoldFunctionBody(
    * lengths, which the port converts, other than a speed of locomotor.
    */
   const knownStatement = (statement, rest) => {
-    const speed = speedAssignment(statement, entityContext);
+    const speed = speedAssignment(statement, entityContext) ?? motorCall(statement, entityContext);
     if (speed) {
       speed.imports.forEach(([name, module]) => componentTypes.set(name, module));
       return { code: speed.code, converted: true };
@@ -958,7 +963,10 @@ export function scaffoldFunctionBody(
     if (unitHints(source, statement).length) {
       return undefined;
     }
-    const graphCode = graphStatement(statement, entityContext, functionName);
+    const graphCode =
+      graphStatement(statement, entityContext, functionName) ??
+      persistsAssignment(statement, entityContext) ??
+      (statement.type === 'CallStatement' ? pushCall(statement.expression, entityContext) : undefined);
     if (graphCode) {
       return graphCode;
     }
@@ -1460,6 +1468,9 @@ export function scaffoldFunctionBody(
     (stateHints?.strict && statements.includes('dstUnitsToWorld('))
   ) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
+  }
+  if (/^[^/\n]*\.AnimState\.AnimDone\(\)/m.test(statements)) {
+    header.push('// AnimDone() is false until the prefab binds a logical clock with inst.AnimState.BindPlayback.');
   }
   if (statements.includes('.entityParent = ')) {
     header.push(

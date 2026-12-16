@@ -577,6 +577,19 @@ for (const method of ['ClearStateGraph', 'RemoveFromScene', 'ReturnToScene', 'St
   );
 }
 
+for (const method of ['PerformBufferedAction', 'ClearBufferedAction', 'Show', 'Hide']) {
+  register(
+    'EntityScript',
+    method,
+    /^(?:Show|Hide)$/.test(method) ? 'presentation' : 'lifecycle',
+    'EntityScript.' + method,
+    'call',
+    'PrefabInstance.' + method,
+    undefined,
+    { template: method + '()', arity: 0 },
+  );
+}
+
 // Explicitly verified, side-effect-free component queries can appear inside expressions. A test checks each against
 // the ported TS method's parameters and return type.
 export const COMPONENT_QUERIES = Object.freeze([

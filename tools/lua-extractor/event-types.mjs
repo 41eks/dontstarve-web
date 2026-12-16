@@ -10,6 +10,8 @@ const primitives = new Map([
   [ts.SyntaxKind.StringKeyword, 'string'],
 ]);
 
+const NO_DATA = new Set([ts.SyntaxKind.UndefinedKeyword, ts.SyntaxKind.UnknownKeyword, ts.SyntaxKind.AnyKeyword]);
+
 // Only a literal object (possibly absent) has both known Lua truthiness and known fields.
 // Never assume an arbitrary EventData<E> is an object: an unregistered event resolves to unknown.
 function objectShape(type) {
@@ -36,6 +38,8 @@ export function scalarFields(members) {
 }
 
 let shapes;
+/** The events whose data a pusher has to give, and those it may leave out. */
+const required = new Map();
 // Read the pusher's interface and its module augmentations once per extractor run.
 function eventShapes() {
   if (shapes) {
@@ -61,6 +65,11 @@ function eventShapes() {
             if (ts.isPropertySignature(member) && member.type && !member.questionToken) {
               shapes.set(member.name.text, objectShape(member.type));
             }
+            if (ts.isPropertySignature(member) && member.type) {
+              const parts = ts.isUnionTypeNode(member.type) ? member.type.types : [member.type];
+              const isOptional = parts.some(({ kind }) => NO_DATA.has(kind));
+              required.set(member.name.text, !member.questionToken && !isOptional);
+            }
           }
         }
       }
@@ -76,6 +85,18 @@ function eventShapes() {
     }
   }
   return shapes;
+}
+
+/** Whether PushEvent takes the event without data. One that EntityEventData does not have takes any. */
+export function eventNeedsData(event) {
+  eventShapes();
+  return required.get(event) ?? false;
+}
+
+/** Whether EntityEventData types the data of the event. */
+export function isTypedEvent(event) {
+  eventShapes();
+  return required.has(event);
 }
 
 /** A shared listener can only use fields present with the same kind on every event. */

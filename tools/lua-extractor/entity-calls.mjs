@@ -4,6 +4,8 @@
  */
 import { readFileSync } from 'node:fs';
 
+import { eventPort } from './event-ports.mjs';
+import { eventNeedsData, isTypedEvent } from './event-types.mjs';
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { isRandomFrame } from './scaffold-js-api.mjs';
@@ -31,6 +33,10 @@ const OWN_METHODS = new Set([
   'CancelAllPendingTasks',
   'SetPrefabName',
   'AddSoundEmitter',
+  'PerformBufferedAction',
+  'ClearBufferedAction',
+  'Show',
+  'Hide',
 ]);
 /** The TS types of arguments a hole can name without an import, and the one that has one. */
 const SIMPLE = /^(?:(?:string|number|boolean|null|undefined)(?: \| |$))+$/;
@@ -204,4 +210,48 @@ export function entityCall(node, context) {
     open = true;
   }
   return { code: `${read(entity)}${call.path}.${call.method}(${written.join(', ')});`, open };
+}
+
+/**
+ * `inst:PushEvent("ms_closepopups")` on a known entity as code. The type of its data follows the event's name, so only an
+ * event that EntityEventData does not have takes a known value. Undefined for a name that is no literal, and for an
+ * event that the port reports in another way (event-ports.mjs).
+ */
+export function pushCall(node, context) {
+  const { bindingOf, read, hole } = context;
+  if (node.type !== 'CallExpression' || node.base.indexer !== ':' || node.base.identifier.name !== 'PushEvent') {
+    return undefined;
+  }
+  const entity = bindingOf(node.base.base);
+  const [name, data, ...others] = node.arguments;
+  const event = name && stringValue(name);
+  if (!isInstance(entity) || event === undefined || others.length || eventPort(event)) {
+    return undefined;
+  }
+  const isAbsent = !data || data.type === 'NilLiteral';
+  const call = `${read(entity)}.PushEvent(${JSON.stringify(event)}`;
+  if (isAbsent && !eventNeedsData(event)) {
+    return { code: `${call});`, open: false };
+  }
+  const known = isAbsent || isTypedEvent(event) ? undefined : knownArgument(data, undefined, context);
+  const type = isTypedEvent(event) ? `EventData<${JSON.stringify(event)}>` : 'unknown';
+  return { code: `${call}, ${known ?? hole(node.loc.start.line, type)});`, open: known === undefined };
+}
+
+/** `inst.persists = false` on a known entity as code, or undefined for any other statement. */
+export function persistsAssignment({ type, variables = [], init = [] }, context) {
+  const [target] = variables;
+  if (
+    type !== 'AssignmentStatement' ||
+    variables.length !== 1 ||
+    init.length !== 1 ||
+    target.type !== 'MemberExpression' ||
+    target.indexer !== '.' ||
+    target.identifier.name !== 'persists'
+  ) {
+    return undefined;
+  }
+  const entity = context.bindingOf(target.base);
+  const value = isInstance(entity) ? knownArgument(init[0], 'boolean', context) : undefined;
+  return value && { code: `${context.read(entity)}.persists = ${value};` };
 }

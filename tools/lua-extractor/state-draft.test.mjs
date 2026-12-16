@@ -143,7 +143,7 @@ end`;
   const notes = drafts(text);
   assert.match(notes, /const duration: number = anim.GetCurrentAnimationLength\(\)/);
   assert.match(notes, /anim.PlayAnimation\("idle"\)/);
-  assert.match(notes, /inst.PushEvent\("done"\)/);
+  assert.match(text, /\ninst\.PushEvent\("done"\);/);
   assert.doesNotMatch(notes, /bad|fx|mystery|Math|result|temp \+|SetRadius|change|IsEnabled/);
   assert.match(text, /Lua 12: inst:AddTag\(mystery\(\)\)/);
   assert.match(text, /\ninst\.addTag\(TODO<string>\(12\)\);/);

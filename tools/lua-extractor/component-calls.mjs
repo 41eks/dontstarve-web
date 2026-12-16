@@ -5,6 +5,7 @@
  */
 import { knownArgument } from './entity-calls.mjs';
 import { stringValue } from './lua-eval.mjs';
+import { isRandom, randomNumber } from './scaffold-js-api.mjs';
 import { componentAccess, isInstance, isItem } from './scaffold-types.mjs';
 import {
   componentClass,
@@ -331,8 +332,8 @@ export function stackSplit(node, context, callbackName) {
 const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
 
 /**
- * A number of literals and constants, as Lua calculates it: `3 * 2.2` for `TUNING.X_WALK_SPEED * 2.2`. Undefined with any
- * name in it, whose unit is not known here.
+ * A number of literals, constants and `math.random`, as Lua calculates it: `3 * 2.2` for `TUNING.X_WALK_SPEED * 2.2`.
+ * Undefined with any name in it, whose unit is not known here.
  */
 function dstNumber(node, constantOf) {
   if (node.type === 'NumericLiteral') {
@@ -340,7 +341,7 @@ function dstNumber(node, constantOf) {
   }
   if (node.type === 'UnaryExpression' && node.operator === '-') {
     const value = dstNumber(node.argument, constantOf);
-    return value && `-(${value})`;
+    return value && (node.argument.type === 'NumericLiteral' ? `-${value}` : `-(${value})`);
   }
   if (node.type === 'BinaryExpression' && /^[-+*/]$/.test(node.operator)) {
     const [left, right] = [node.left, node.right].map(side => {
@@ -349,8 +350,41 @@ function dstNumber(node, constantOf) {
     });
     return left && right && `${left} ${node.operator} ${right}`;
   }
+  if (node.type === 'CallExpression' && isRandom(node)) {
+    const operands = node.arguments.map(argument => dstNumber(argument, constantOf));
+    return operands.includes(undefined) ? undefined : randomNumber(node, operands)?.code;
+  }
   const constant = constantOf(node);
   return constant?.kind === 'number' ? constant.name : undefined;
+}
+
+/**
+ * `{ code, imports }` of `inst.Physics:SetMotorVel(4, 0, 0)` on a known entity, converted to world units as
+ * speedAssignment does. Undefined for a speed with a name in it.
+ */
+export function motorCall(statement, { bindingOf, read, lengthOf }) {
+  const call = statement.type === 'CallStatement' ? statement.expression : undefined;
+  const receiver = call?.base?.base;
+  if (
+    call?.type !== 'CallExpression' ||
+    call.base.indexer !== ':' ||
+    call.base.identifier.name !== 'SetMotorVel' ||
+    receiver.type !== 'MemberExpression' ||
+    receiver.identifier.name !== 'Physics' ||
+    ![1, 2, 3].includes(call.arguments.length)
+  ) {
+    return undefined;
+  }
+  const entity = bindingOf(receiver.base);
+  const speeds = call.arguments.map(argument => dstNumber(argument, lengthOf));
+  if (!isInstance(entity) || speeds.includes(undefined)) {
+    return undefined;
+  }
+  const written = speeds.map(speed => (speed === '0' ? speed : `dstUnitsToWorld(${speed})`));
+  return {
+    code: `${read(entity)}.physics.SetMotorVel(${written.join(', ')});`,
+    imports: speeds.every(speed => speed === '0') ? [] : [['dstUnitsToWorld', UNITS_MODULE]],
+  };
 }
 
 /**

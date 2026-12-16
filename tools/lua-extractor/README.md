@@ -874,6 +874,13 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
   `statemem` or `mem`. An argument or value the scaffold cannot write is a hole in the code. `goToState` takes a literal
   name only: another one is a `TODO<StateName>`. `statemem` holds `unknown`, so a condition on one of its fields stays a
   draft, and a number saved there is still in DST units, as a local is.
+- Entity calls that states make most are code in every scaffold with a known entity: `PerformBufferedAction` and
+  `ClearBufferedAction`, also in a condition, `GetBufferedAction` (a read of `bufferedaction`, then of locomotor's),
+  `AnimDone` and `IsCurrentAnimation` of the scaffold's own entity, `Show` and `Hide`, a write to `persists`, and
+  `PushEvent` with a literal name. Data that `EntityEventData` types is a `TODO<EventData<"name">>`. `SetMotorVel` is
+  code when its speeds are calculations of numbers, constants and `math.random`, converted with `dstUnitsToWorld`.
+  `SetMotorVelOverride` and `ClearMotorVelOverride` have no TS form, which an `// API map:` note says. The graph of
+  `SGwilson.ts` has a context of its own, whose methods are `performBufferedAction` and `clearBufferedAction`.
 - `timeline` entries: `TimeEvent` and `FrameEvent` (`n * FRAMES`) with an inline function become `TimeEvent(time, sg
   => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
   `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
