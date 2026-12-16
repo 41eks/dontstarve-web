@@ -259,6 +259,18 @@ function sourceOf(path) {
   return sources.get(path);
 }
 
+/** The project module that `path` imports `name` from, or exports it from as `export type { X } from './x'` does. */
+function importedFrom(source, path, name) {
+  const from = source.statements.find(
+    s =>
+      (ts.isImportDeclaration(s) || ts.isExportDeclaration(s)) &&
+      s.moduleSpecifier?.text.startsWith('.') &&
+      (s.importClause?.namedBindings ?? s.exportClause)?.elements?.some(element => element.name.text === name),
+  );
+  const target = from && join(path, '..', `${from.moduleSpecifier.text}.ts`);
+  return target && existsSync(join(root, target)) ? target : undefined;
+}
+
 /** The members of `type FloaterSize = 'small' | 'med'` that a module declares or imports, or undefined for another type. */
 function literalUnion(path, name) {
   const source = sourceOf(path);
@@ -267,14 +279,8 @@ function literalUnion(path, name) {
     const types = ts.isUnionTypeNode(alias.type) ? [...alias.type.types] : [];
     return types.length && types.every(type => ts.isLiteralTypeNode(type)) ? types.map(typeText) : undefined;
   }
-  const from = source.statements.find(
-    s =>
-      ts.isImportDeclaration(s) &&
-      s.moduleSpecifier.text.startsWith('.') &&
-      s.importClause?.namedBindings?.elements?.some(element => element.name.text === name),
-  );
-  const target = from && join(path, '..', `${from.moduleSpecifier.text}.ts`);
-  return target && existsSync(join(root, target)) ? literalUnion(target, name) : undefined;
+  const target = importedFrom(source, path, name);
+  return target && literalUnion(target, name);
 }
 
 /**
@@ -314,14 +320,8 @@ function typeDeclaration(path, name) {
   if (node) {
     return { path, node };
   }
-  const from = source.statements.find(
-    s =>
-      ts.isImportDeclaration(s) &&
-      s.moduleSpecifier.text.startsWith('.') &&
-      s.importClause?.namedBindings?.elements?.some(element => element.name.text === name),
-  );
-  const target = from && join(path, '..', `${from.moduleSpecifier.text}.ts`);
-  return target && existsSync(join(root, target)) ? typeDeclaration(target, name) : undefined;
+  const target = importedFrom(source, path, name);
+  return target && typeDeclaration(target, name);
 }
 
 /**
@@ -381,8 +381,69 @@ export function componentMember(className, name) {
   return members.get(key);
 }
 
+const classNode = entry =>
+  sourceOf(entry.path).statements.find(s => ts.isClassDeclaration(s) && s.name?.text === entry.className);
+
+/**
+ * `{ path, parameters }` of a component class's constructor, without the entity it starts with. Each parameter has its
+ * `name`, `types`, `optional` and `rest`, as those of componentMember, `named`, the module that exports its type, and
+ * `plain` for a string, number or boolean. `defaults` are the defaults of the class's type parameters, as typeArgument.
+ */
+export function componentConstructor(className) {
+  const entry = componentClass(className);
+  const node = classNode(entry);
+  const generic = new Set(node.typeParameters?.map(parameter => parameter.name.text));
+  const constructor = node.members.filter(ts.isConstructorDeclaration).at(-1);
+  const parameters = [...(constructor?.parameters ?? [])].slice(1).map(p => {
+    const types = p.type
+      ? typeMembers(entry.path, p.type)
+      : [p.initializer ? initializerType(p.initializer) : 'unknown'];
+    const parts = p.type && ts.isUnionTypeNode(p.type) ? [...p.type.types] : [p.type];
+    const [reference, ...others] = parts.filter(part => part && part.getText() !== 'undefined');
+    const name = !others.length && reference && ts.isTypeReferenceNode(reference) ? reference.getText() : undefined;
+    const found = name && !generic.has(name) && /^\w+$/.test(name) ? exportedType(entry.path, name) : undefined;
+    return {
+      name: p.name.getText(),
+      // A union of literals stays the name that the port can import.
+      types: found ? [name, ...(parts.length > 1 ? ['undefined'] : [])] : types,
+      optional: !!(p.questionToken || p.initializer),
+      rest: !!p.dotDotDotToken,
+      named: found,
+      plain: !others.length && /^(?:string|number|boolean)$/.test(reference?.getText() ?? ''),
+    };
+  });
+  const defaults = (node.typeParameters ?? []).map(p => p.default && typeArgument(p.default, entry.path));
+  return { path: entry.path, parameters, defaults };
+}
+
+/** `{ name, path }` of a type argument that code can name, with the module to import it from if it needs one. */
+function typeArgument(type, path) {
+  const name = ts.isImportTypeNode(type) ? type.qualifier?.getText() : type.getText();
+  // typeImports imports the two entities.
+  if (/^(?:object|unknown|string|number|boolean|ItemEntity|PrefabInstance)$/.test(name)) {
+    return { name };
+  }
+  const found = /^\w+$/.test(name) && !ts.isImportTypeNode(type) ? exportedType(path, name) : undefined;
+  return found && { name, path: found };
+}
+
+/** The module that declares and exports the type that `path` calls `name`, or undefined. */
+function exportedType(path, name) {
+  const source = sourceOf(path);
+  const isExported = s =>
+    (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s) || ts.isClassDeclaration(s)) &&
+    s.name?.text === name &&
+    !s.typeParameters?.some(parameter => !parameter.default) &&
+    s.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword);
+  if (source.statements.some(isExported)) {
+    return path;
+  }
+  const target = importedFrom(source, path, name);
+  return target && exportedType(target, name);
+}
+
 function readMember(entry, name) {
-  const node = sourceOf(entry.path).statements.find(s => ts.isClassDeclaration(s) && s.name?.text === entry.className);
+  const node = classNode(entry);
   const constructor = node.members.find(ts.isConstructorDeclaration);
   const found = [...node.members, ...(constructor?.parameters.filter(p => p.modifiers?.length) ?? [])].filter(
     member => member.name?.getText() === name,
@@ -453,7 +514,10 @@ export function entityComponents(className) {
     }
     const entries = members.map(member => {
       const type = member.type && (ts.isImportTypeNode(member.type) ? member.type.qualifier : member.type.typeName);
-      return [member.name.getText(), { type: type?.getText(), optional: !!member.questionToken }];
+      const typeArguments = member.type?.typeArguments?.map(argument =>
+        typeArgument(argument, argument.getSourceFile().fileName),
+      );
+      return [member.name.getText(), { type: type?.getText(), optional: !!member.questionToken, typeArguments }];
     });
     declared.set(className, new Map(entries));
   }

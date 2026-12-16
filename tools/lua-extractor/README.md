@@ -569,6 +569,18 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
+`inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
+([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'health', Health, undefined, TODO<GameTimeScheduler>(12));`,
+with the imports of both.
+
+- An argument that the TS constructor takes and the Lua does not have, such as a scheduler or a spawn function, is a hole
+  of its type, and the `// API map:` line above names the constructor's parameters. One that may be `undefined` is not a
+  hole, except a scheduler, as the component's tasks do not run without it.
+- `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
+- A generic class gets the type arguments that the entity declares where TS would infer others: `WaterSource<ItemEntity>`.
+- The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on
+  an entity that is not an item, `FireFX`), and when the port has to choose its type arguments (`Container`).
+
 A constant is written as its value ([constant-values.mjs](constant-values.mjs)), below the Lua line with its name:
 `inst.components.health.SetMaxHealth(250);` for `TUNING.PIG_HEALTH`, `edible.foodtype = 'VEGGIE';` for `FOODTYPE.VEGGIE` and
 `SetWorkAction('CHOP');` for `ACTIONS.CHOP`. The values are those of the `// State: constant` lines.
