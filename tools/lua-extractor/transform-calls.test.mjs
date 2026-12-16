@@ -65,3 +65,57 @@ test('coordinates are declared once, and marked as used when only holes read the
   assert.match(output, /let \{ x: x2, y: y2 \} = other\.getPosition\(\);\nvoid \[y2\];/);
   assert.match(output, /\ninst\.setPosition\(x2, 0, z\);/);
 });
+
+test('a position v:Get() makes v a vector, and a field of unknown type has a draft', () => {
+  const source = `local function plant(pt, data)
+    local sapling = SpawnPrefab("acorn_sapling")
+    sapling.Transform:SetPosition(pt:Get())
+    sapling.Transform:SetPosition(data.pos:Get())
+  end
+  local function onhit(inst, pos, offset)
+    local x, y, z = pos:Get()
+    inst.Transform:SetPosition(pos:Get())
+    inst.Transform:SetPosition((pos + offset):Get())
+    SpawnPrefab("vex_hit").Transform:SetPosition(pos:Get())
+    SpawnPrefab("vex_hit").Transform:SetPosition(x, 0, z)
+  end`;
+  for (const options of MODES) {
+    const output = scaffold(source, options);
+    assert.match(output, /function plant<DataTypeUnknown>\(pt: Vector3, data: DataTypeUnknown\)/);
+    assert.match(output, /JS draft: (?:let|const) sapling = SpawnPrefab\("acorn_sapling"\);/);
+    assert.match(output, /JS draft: sapling\.copyPosition\(pt\);/);
+    assert.match(output, /function onhit\(inst: PrefabInstance, pos: Vector3, offset: Vector3\)/);
+    assert.match(output, /\nlet \{ x, y, z \} = pos;/);
+    assert.match(output, /\ninst\.copyPosition\(pos\);/);
+    assert.match(output, /\ninst\.copyPosition\(pos\.clone\(\)\.add\(offset\)\);/);
+    assert.match(output, /spawnPrefab\?\.\("vex_hit", pos\);/);
+    assert.match(output, /JS draft: sapling\.copyPosition\(data\.pos\);/);
+  }
+});
+
+test('state drafts place an entity by name at a vector by name, but not at a constant of DST lengths', () => {
+  const output = scaffold(
+    `local OFFSET = Vector3(1, 0, 2)
+    local function grow(inst, data)
+      local plant = makeplant()
+      local at = findspot()
+      plant.Transform:SetPosition(at:Get())
+      plant.Transform:SetPosition(OFFSET:Get())
+      plant:Grow(at)
+    end`,
+    { stateDrafts: true },
+  );
+  const notes = output.split('\n').filter(line => line.includes('// JS draft:'));
+  assert.deepEqual(
+    notes.map(line => line.trim()),
+    ['// JS draft: plant.copyPosition(at);'],
+  );
+});
+
+test('a Get with one value does not make its owner a vector', () => {
+  const output = scaffold(`local function take(stack, owner)
+    local item = stack:Get()
+    owner:GiveItem(stack:Get())
+  end`);
+  assert.doesNotMatch(output, /Vector3/);
+});

@@ -770,7 +770,7 @@ export function scaffoldFunctionBody(
     }
     if (statement.type === 'LocalStatement') {
       const isFree = name => !taken.has(name) && jsName(name) === name;
-      const position = positionLocals(statement, { bindingOf: conditionBinding, read, isFree });
+      const position = positionLocals(statement, { bindingOf: conditionBinding, read, hole, isFree });
       if (position) {
         position.names.forEach((binding, index) => {
           taken.add(binding.name);
