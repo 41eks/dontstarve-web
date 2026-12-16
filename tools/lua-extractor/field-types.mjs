@@ -1,4 +1,4 @@
-import { componentClass, componentRead } from './ts-components.mjs';
+import { componentClass, componentRead, isOpaqueAlias } from './ts-components.mjs';
 
 /** The members of a type's text: those of its outermost union, so that `Map<string | number, X>` is one. */
 export function typeParts(text) {
@@ -44,6 +44,13 @@ export function knownTypes(text, optional = false) {
   return types.includes('unknown') ? undefined : types;
 }
 
+/** The fact of a type that the TS class of a component declares, without `types` when an alias hides what it holds. */
+export function declaredTypes(className, text, optional) {
+  const types = knownTypes(text, optional);
+  const isOpaque = className && types?.some(type => isOpaqueAlias(className, type));
+  return { typeSource: 'ts', types: isOpaque ? undefined : types };
+}
+
 /**
  * What a retained field holds: `types`, whose `null` and `undefined` are how TS writes its nil, and `typeSource`, where
  * they come from. The first source that says anything answers, also when its type is unknown, which leaves `types` out:
@@ -59,7 +66,54 @@ export function fieldTypes({ component, name, mapped, declared, optional, lua })
     const className = component && componentClass(component)?.className;
     // A public field resolves the unions it names.
     const read = className && componentRead(className, name);
-    return { typeSource: 'ts', types: read ? knownTypes(read.types.join(' | ')) : knownTypes(declared, optional) };
+    return declaredTypes(className, read ? read.types.join(' | ') : declared, !read && optional);
   }
   return lua && lua !== 'unknown' ? { typeSource: 'lua', types: knownTypes(lua) } : {};
 }
+
+const FALSY = new Set(['undefined', 'null', 'false']);
+
+/** The types of an analysed value: those of a field, else of a call, a parameter, a constant or an entity. */
+export function typesOfValue(value) {
+  if (value?.types || value?.typeSource) {
+    return value.types;
+  }
+  const known = value?.valueType ?? value?.tsType ?? value?.luaType;
+  if (known !== undefined) {
+    return knownTypes(known);
+  }
+  return ['EntityScript', 'component', 'Task', 'sg'].includes(value?.receiver)
+    ? [value.receiver, 'undefined']
+    : undefined;
+}
+
+/** The types of several values together, or undefined when those of one are not known. */
+export function unionTypes(lists) {
+  if (lists.includes(undefined)) {
+    return undefined;
+  }
+  const types = [...new Set(lists.flat())];
+  return types.includes('boolean') ? types.filter(type => type !== 'true' && type !== 'false') : types;
+}
+
+/** The types of `left and right` or `left or right`: one side's own value, which is never made a boolean. */
+export function logicalTypes(operator, left, right) {
+  if (operator === 'and') {
+    // Nil or false stops it, whatever else the left side may be.
+    const stops = left ? left.flatMap(type => (type === 'boolean' ? 'false' : FALSY.has(type) ? type : [])) : undefined;
+    return unionTypes([stops ?? ['false', 'undefined'], right]);
+  }
+  const kept = left?.flatMap(type => (type === 'boolean' ? 'true' : FALSY.has(type) ? [] : type));
+  return unionTypes([kept, right]);
+}
+
+/**
+ * Whether a JS condition on a value of these types is written as Lua's: by a test for nil where 0 or "" is possible,
+ * else by the value itself. A type parameter or an indexed type does not say what it holds.
+ */
+export const isTestable = types =>
+  types !== undefined && !types.some(type => /^(?:T(?:[A-Z]\w*)?|any|unknown|void)$|\[["']/.test(type));
+
+/** Whether a value of these types is only ever a boolean or nil. */
+export const isBooleanOrNil = types =>
+  types !== undefined && types.every(type => type === 'boolean' || type === 'true' || FALSY.has(type));

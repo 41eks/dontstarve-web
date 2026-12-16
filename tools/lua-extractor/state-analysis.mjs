@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { fieldTypes as typesOfField } from './field-types.mjs';
+import { declaredTypes, fieldTypes as typesOfField, logicalTypes, typesOfValue, unionTypes } from './field-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { listenerOf, solveTypes } from './type-solver.mjs';
 import { setterKind } from './lua-setters.mjs';
@@ -30,6 +30,7 @@ function inputs(values) {
   const names = [...new Set(values.flatMap(value => value.inputs ?? (value.owner ? [value.owner] : [])))];
   return names.length ? { inputs: names } : {};
 }
+const typesOf = value => (value === nil ? ['undefined'] : typesOfValue(value));
 const snapshot = owner => ({ kind: 'snapshot', owner });
 function typeOf(value) {
   const { valueType, unit } = value ?? {};
@@ -252,6 +253,8 @@ export function analyzeState(
   const index = new WeakMap();
   const facts = new WeakMap();
   const bindings = new WeakMap();
+  // The types of every value that a local, named by the site of its declaration, is given.
+  const localTypes = new WeakMap();
   function record(node, scope, info) {
     if (collecting) {
       return;
@@ -321,7 +324,7 @@ export function analyzeState(
       } else if (name) {
         const declared = method?.types[fn.parameters.filter(p => p.name !== 'self').findIndex(p => p.name === name)];
         const value = entityNames.has(name) || usedAsEntity(fn, name) ? entity : unknown;
-        bind(scope, name, declared ? { ...value, tsType: declared } : value);
+        bind(scope, name, declared ? { ...value, tsType: declared, ...declaredTypes(owner, declared) } : value);
       }
     }
     block(fn.body, scope);
@@ -747,6 +750,8 @@ export function analyzeState(
       case 'LogicalExpression': {
         const left = expression(node.left, scope);
         const right = expression(node.right, scope);
+        const types = logicalTypes(node.operator, typesOf(left), typesOf(right));
+        const result = { ...temporary, ...inputs([left, right]), ...(types ? { types } : {}) };
         const read = derivedRead(node, right.owner);
         if (read) {
           return { ...temporary, ...typeOf(right), ...inputs([left, right]), read };
@@ -772,7 +777,7 @@ export function analyzeState(
           node.right.base.type === 'Identifier' &&
           node.right.base.name === node.left.name
         ) {
-          return { ...temporary, ...inputs([left, right]), guardedField: right.valueType };
+          return { ...result, guardedField: right.valueType };
         }
         // Lua's guarded value: predicate and value or nil.
         if (node.operator === 'and') {
@@ -780,7 +785,7 @@ export function analyzeState(
           if (right.receiver || (right.valueType === 'boolean' && left.valueType === 'boolean')) {
             return right;
           }
-          return { ...temporary, ...inputs([left, right]) };
+          return result;
         }
         if (left.valueType === 'boolean' && right.valueType === 'boolean') {
           return { ...temporary, ...boolean, ...inputs([left, right]) };
@@ -791,7 +796,7 @@ export function analyzeState(
         ) {
           return left;
         }
-        return { ...temporary, ...inputs([left, right]) };
+        return result;
       }
       case 'MemberExpression':
       case 'IndexExpression':
@@ -842,6 +847,10 @@ export function analyzeState(
         ...(value.inputs ? { inputs: value.inputs } : {}),
         access: local ? 'bind' : 'assign',
       });
+      const declaration = local ? site : previous.site;
+      if (declaration) {
+        localTypes.set(declaration, [...(localTypes.get(declaration) ?? []), typesOf(value)]);
+      }
       if (!local && previous.site) {
         previous.site.reassigned = true;
         bindings.set(variable, previous.site);
@@ -992,6 +1001,11 @@ export function analyzeState(
     site: node => index.get(node),
     fact: node => facts.get(node),
     binding: node => bindings.get(node),
+    /** The types a value may have; a local that is assigned again has those of all its values. */
+    types: node => {
+      const declaration = bindings.get(node);
+      return declaration?.reassigned ? unionTypes(localTypes.get(declaration)) : typesOf(facts.get(node));
+    },
   };
 }
 

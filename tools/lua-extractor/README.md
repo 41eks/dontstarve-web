@@ -155,6 +155,10 @@ Lua: check whether it can be 0 or `""`.
 With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
 state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
 
+A `not`, `and` or `or` gets a state draft when the types of its operands say when they are true. `a or b` as a value also needs an
+`a` that is only a boolean or nil. A local has the types of every value it is given, and one of unknown type leaves the draft
+out, as a type parameter or an alias such as `typeof A` does, which may be 0.
+
 Use `--state-drafts` with any scaffold selector to include state hints and restrict the JS drafts. The default
 scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
 

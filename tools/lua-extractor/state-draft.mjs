@@ -1,4 +1,4 @@
-import { knownTypes } from './field-types.mjs';
+import { isBooleanOrNil, isTestable, typesOfValue } from './field-types.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
@@ -54,22 +54,6 @@ function retainedRead(node, base, site, fact) {
   return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
 }
 
-/**
- * The TS types of a value: those of a field (field-types.mjs), of a call or a parameter, else the kind that the uses of
- * a name settle. Undefined when one of them is not known.
- */
-function valueTypes(node, value) {
-  if (value?.typeSource) {
-    return value.types;
-  }
-  const known = value?.valueType ?? value?.tsType ?? value?.luaType;
-  if (known !== undefined) {
-    return knownTypes(known);
-  }
-  const kind = kindOf(node);
-  return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
-}
-
 /** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */
 const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
 
@@ -77,17 +61,57 @@ const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
  * `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. `isOptional(node)`
  * says whether a name may be undefined here, so that a draft that uses it writes `!`.
  */
-export function createStateDrafter({ site, fact, binding }, fn, omitted = new Set(), isOptional = () => false) {
+export function createStateDrafter({ site, fact, binding, types }, fn, omitted = new Set(), isOptional = () => false) {
   const used = new Set();
   walkLua(fn, node => {
     if (node.type === 'Identifier') {
       used.add(jsName(node.name));
     }
   });
+  /** The kind that the uses of a name settle, for a value that no field declares. */
+  function kindTypes(node) {
+    const kind = fact(node)?.typeSource ? undefined : kindOf(node);
+    return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
+  }
+  /** The TS types of a value: those it has here, when a local is also given one of unknown type. */
+  const valueTypes = node => types(node) ?? typesOfValue(fact(node)) ?? kindTypes(node);
+
+  /** Whether the types of a Lua value say when it is true, so that a draft can test it. */
+  function hasTruth(node) {
+    switch (node.type) {
+      case 'LogicalExpression':
+        return hasTruth(node.left) && hasTruth(node.right);
+      case 'UnaryExpression':
+        return node.operator !== 'not' || hasTruth(node.argument);
+      case 'BinaryExpression':
+      case 'NilLiteral':
+        return true;
+      default:
+        return isTestable(types(node) ?? kindTypes(node));
+    }
+  }
+
+  /**
+   * Whether `and` or `or` as a value is JS's `&&` or `||`, which keep the operand that Lua keeps: a false left side is
+   * false or nil in both, not null. The left side of `or` has no other value that JS takes for false.
+   */
+  function keepsValue({ operator, left }) {
+    const kept = types(left);
+    if (operator === 'or') {
+      return isBooleanOrNil(kept);
+    }
+    const isScalar = kept?.some(type => /^(?:number|string|["'`\d-])/.test(type));
+    return (
+      hasTruth(left) && !kept?.includes('null') && !(isScalar && kept.some(type => /^(?:boolean|false)$/.test(type)))
+    );
+  }
+
   const syntax = createJsDrafter({
     ...DST_API,
     isBoolean: node => fact(node)?.valueType === 'boolean',
-    valueTypes: node => valueTypes(node, fact(node)),
+    isBooleanOrNil: node => isBooleanOrNil(types(node)),
+    allowTest: hasTruth,
+    valueTypes,
     draftLogical(node, self, drafter) {
       if (fact(node)?.nilDefault) {
         const value = drafter.draftReference(node.left.right, self);
@@ -111,16 +135,16 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         return false;
       }
       if (node.type === 'LogicalExpression') {
-        return (
-          fact(node)?.read ||
-          fact(node)?.nilDefault ||
-          (fact(node.left)?.valueType === 'boolean' && fact(node.right)?.valueType === 'boolean')
-        );
+        return fact(node)?.read || fact(node)?.nilDefault || keepsValue(node);
       }
       if (node.type === 'UnaryExpression' && node.operator === 'not') {
-        return fact(node.argument)?.valueType === 'boolean';
+        return hasTruth(node.argument);
       }
       if (node.type === 'BinaryExpression') {
+        // Nil has no unit.
+        if (node.right.type === 'NilLiteral') {
+          return true;
+        }
         const left = fact(node.left)?.unit,
           right = fact(node.right)?.unit;
         if (
