@@ -119,3 +119,42 @@ test('a Get with one value does not make its owner a vector', () => {
   end`);
   assert.doesNotMatch(output, /Vector3/);
 });
+
+test('a sum of vectors by name is a draft on a copy, and a scaled one only in the default mode', () => {
+  const source = `local OFFSET = Vector3(1, 0, 2)
+  local function spawn(inst, data)
+    local plant = makeplant()
+    local offset = findoffset()
+    plant.Transform:SetPosition((data.pos + offset):Get())
+    plant.Transform:SetPosition((data.pos - data.from + offset):Get())
+    plant.Transform:SetPosition((inst:GetPosition() + data.pos):Get())
+    plant.Transform:SetPosition((data.pos + data.dir * 2):Get())
+    plant.Transform:SetPosition((data.pos + OFFSET):Get())
+  end`;
+  const notes = options =>
+    scaffold(source, options)
+      .split('\n')
+      .flatMap(line => /JS draft: (plant\.copyPosition.*);/.exec(line)?.[1] ?? []);
+  const sums = [
+    'plant.copyPosition(data.pos.clone().add(offset))',
+    'plant.copyPosition(data.pos.clone().sub(data.from).add(offset))',
+    'plant.copyPosition(inst.getPosition().clone().add(data.pos))',
+  ];
+  assert.deepEqual(notes({ stateDrafts: true }), sums);
+  assert.deepEqual(notes({}).slice(0, 4), [
+    ...sums,
+    'plant.copyPosition(data.pos.clone().add(data.dir.clone().multiplyScalar(2)))',
+  ]);
+});
+
+test('v:Get() passes the point to an entity method and its coordinates to any other call', () => {
+  const output = scaffold(`local function check(doer, map, data, dir)
+    dir:Normalize()
+    local near = doer:GetDistanceSqToPoint(data.pos:Get())
+    local ok = map:IsPassableAtPoint(data.pos:Get())
+    local square = dir:LengthSq()
+  end`);
+  assert.match(output, /JS draft: dir\.normalize\(\);/);
+  assert.match(output, /JS draft: let near = doer\.GetDistanceSqToPoint\(data\.pos\);/);
+  assert.match(output, /JS draft: let ok = map\.IsPassableAtPoint\(\.\.\.data\.pos\.toArray\(\)\);/);
+});

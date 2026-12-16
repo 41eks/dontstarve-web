@@ -493,7 +493,7 @@ export function scaffoldFunctionBody(
   // These follow the functions inside `node` too.
   if (jsDraft && !enclosing) {
     markNonEntityLocals(source, node);
-    markVectorLocals(node);
+    markVectorLocals(node, kindOf);
   }
   let hasTodo = false;
   let hasUnits = false;

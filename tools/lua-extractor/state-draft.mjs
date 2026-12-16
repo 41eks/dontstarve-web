@@ -427,8 +427,32 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
   }
 
   /**
+   * A vector by the names in it, `pos.clone().add(offset)` for `pos + offset`. Undefined with DST lengths: those of a
+   * module's `OFFSET`, and a number that scales a vector, which may be one.
+   */
+  function namedVector(node, self) {
+    if (['dst', 'dst²'].includes(fact(node)?.unit) || /^[A-Z][A-Z\d_]+$/.test(node.name)) {
+      return undefined;
+    }
+    switch (node.type) {
+      case 'Identifier':
+      case 'MemberExpression':
+        return namedReference(node, self);
+      case 'BinaryExpression':
+        return ['+', '-'].includes(node.operator)
+          ? (DST_API.draftBinary(node, self, { draftExpression: namedVector }) ?? undefined)
+          : undefined;
+      default: {
+        const isPosition = node.base?.indexer === ':' && node.base.identifier.name === 'GetPosition';
+        const entity = isPosition && !node.arguments.length ? namedReference(node.base.base, self) : undefined;
+        return entity ? `${entity}.getPosition()` : syntax.draftExpression(node, self);
+      }
+    }
+  }
+
+  /**
    * `x.Transform:SetPosition(v:Get())` as `x.copyPosition(v)`. The call says what both are, an entity and a vector, so
-   * neither needs a known type. A vector of DST lengths, such as a module's `OFFSET`, is left to the port.
+   * neither needs a known type.
    */
   function vectorPlacement(node, self) {
     const { base, arguments: args } = node;
@@ -442,12 +466,9 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       return undefined;
     }
     const got = coordinatesOf(args[0]);
-    if (!got || ['dst', 'dst²'].includes(fact(got)?.unit) || /^[A-Z][A-Z\d_]+$/.test(got.name)) {
-      return undefined;
-    }
-    const isName = ['Identifier', 'MemberExpression'].includes(got.type);
-    const vector = isName ? namedReference(got, self) : syntax.draftExpression(got, self);
-    const entity = namedReference(transform.base, self);
+    const vector = got && namedVector(got, self);
+    const isSpawn = transform.base.type === 'CallExpression';
+    const entity = isSpawn ? syntax.draftExpression(transform.base, self) : namedReference(transform.base, self);
     return vector && entity ? `${entity}.copyPosition(${vector})` : undefined;
   }
 
