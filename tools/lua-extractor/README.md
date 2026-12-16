@@ -571,7 +571,7 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
-([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'lootdropper', LootDropper, TODO<LootSpawn>(12));`,
+([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'herdmember', HerdMember, TODO<HerdSpawn>(12));`,
 with the imports of both.
 
 - An argument that the TS constructor takes and the Lua does not have, such as a spawn function, is a hole
@@ -584,6 +584,12 @@ with the imports of both.
   `CreateEntity(world)` binds. An entity that such a function makes gets the world of the one it knows:
   `CreateEntity(inst.worldServices)`. A function with a Lua name `world`, or that the Lua stores in a field, takes no
   `world` and keeps the hole.
+- `world.getWatchWorldContent` and `world.componentUpdates` are written like the scheduler, also for a parameter that its
+  class leaves optional. `PrefabWorld` requires the services that the code uses, so a world without them is a type error.
+- `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
+  `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
+- An item is a special case: the constructor of `ItemEntity` adds `perishable`, and `inst.AddFueled()` and
+  `inst.AddTemperature()` add components that the item follows.
 - `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
 - A generic class gets the type arguments that the entity declares where TS would infer others: `WaterSource<ItemEntity>`.
 - The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on

@@ -31,9 +31,8 @@ test('a constructor argument that the Lua does not have is a hole of its type', 
   const output = scaffold('inst:AddComponent("health") inst:AddComponent("lootdropper") inst:AddComponent("pickable")');
   assert.match(output, /\/\/ API map: TS constructs Health\(inst, maxhealth\?, scheduler\?\)\./);
   assert.match(output, /addComponent\(inst, "health", Health, undefined, world\.scheduler\);/);
-  assert.match(output, /addComponent\(inst, "lootdropper", LootDropper, TODO<LootSpawn>\(\d+\)\);/);
+  assert.match(scaffold('inst:AddComponent("herdmember")'), /"herdmember", HerdMember, TODO<HerdSpawn>\(\d+\)\);/);
   assert.match(output, /addComponent\(inst, "pickable", Pickable, undefined, undefined\);/);
-  assert.match(output, /import type \{ LootSpawn \} from '\.\.\/\.\.\/componets\/src\/lootdropper';/);
 });
 
 test('the functions that make an entity take the world, whose scheduler the components get', () => {
@@ -55,6 +54,36 @@ test('the functions that make an entity take the world, whose scheduler the comp
     ),
     /= \(world: PrefabWorld\): PrefabInstance =>/,
   );
+});
+
+test('what the world gives a component is code, and the declared world requires it', () => {
+  const output = scaffold(
+    'inst:AddComponent("sleeper") inst:AddComponent("lootdropper") inst:AddComponent("embarker") inst:AddComponent("playerprox")',
+  );
+  // The class leaves the unit at 1, which is not the project's scale.
+  assert.match(output, /"sleeper", Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/);
+  assert.match(output, /"lootdropper", LootDropper, instLootSpawner\(inst\)\);/);
+  assert.match(output, /"embarker", Embarker, WORLD_SCALE, world\.componentUpdates\);/);
+  assert.match(output, /"playerprox", PlayerProx, world\.getWatchWorldContent\);/);
+  assert.match(output, /Pick<PrefabWorldContext, 'getWatchWorldContent' \| 'spawnGroundItem' \| 'componentUpdates'>/);
+  assert.match(output, /import \{ WORLD_SCALE \} from '@dontstarve-web\/animation\/units';/);
+  assert.match(output, /import \{ instLootSpawner \} from '\.\/groundPrefab';/);
+  const callback = scaffold(
+    'inst:AddComponent("combat") inst:ListenForEvent("attacked", OnAttacked)',
+    'local function OnAttacked(inst) inst:AddComponent("sleeper") end',
+  );
+  assert.match(callback, /Sleeper, inst\.worldServices!\.getWatchWorldContent!, undefined, WORLD_SCALE\);/);
+});
+
+test('an item has its own way to add the components that it follows', () => {
+  const output = scaffold(`inst:AddComponent("inventoryitem") inst:AddComponent("perishable")
+    inst:AddComponent("fueled") inst.components.perishable:StartPerishing()`);
+  assert.match(output, /\/\/ Ported: the constructor of ItemEntity adds perishable/);
+  assert.match(output, /\n\s*inst\.AddFueled\(\);/);
+  assert.match(output, /\n\s*inst\.components\.perishable\.StartPerishing\(\);/);
+  assert.doesNotMatch(output, /addComponent\(inst, "(?:perishable|fueled)"/);
+  // Any other entity gets the component itself.
+  assert.match(scaffold('inst:AddComponent("fueled")'), /addComponent\(inst, "fueled", Fueled, world\.scheduler\);/);
 });
 
 test('a callback takes the scheduler from the world of its entity', () => {

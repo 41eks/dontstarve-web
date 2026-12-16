@@ -860,11 +860,14 @@ export function scaffoldFunctionBody(
   /** Whether a call written as code reads the world of an entity, and whether an entity is made without one. */
   let needsWorld = false;
   let madeBare = false;
+  /** The services of the `world` parameter that the code uses. */
+  const services = new Set();
   /** A call that adds or removes a component, with its imports. */
   const lifecycleCall = call => {
     const found = componentLifecycle(call, entityContext, file, declaredNames);
     found?.imports.forEach(([name, module]) => componentTypes.set(name, module));
     needsWorld ||= !!found?.needsWorld;
+    found?.services?.forEach(service => services.add(service));
     return found;
   };
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
@@ -904,7 +907,7 @@ export function scaffoldFunctionBody(
       }
       const lifecycle = lifecycleCall(statement.expression);
       if (lifecycle) {
-        return { ...lifecycle, code: `${lifecycle.code};` };
+        return { ...lifecycle, code: lifecycle.statement ?? `${lifecycle.code};` };
       }
       const called = publicCall(statement.expression, entityContext, file, declaredNames);
       if (called) {
@@ -1175,6 +1178,7 @@ export function scaffoldFunctionBody(
     hasTodo ||= result.hasTodo;
     needsWorld ||= result.needsWorld;
     madeBare ||= result.madeBare;
+    result.services.forEach(service => services.add(service));
     hasUnits ||= result.header.some(note => note.includes(UNIT_IMPORT));
     result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
     const notes = result.header.filter(note => note.startsWith(UNREACHED));
@@ -1360,7 +1364,16 @@ export function scaffoldFunctionBody(
   if (readsAngleConstant) {
     angleConstantsIn(statements).forEach(name => componentTypes.set(name, componentModule(ANGLE_MODULE, file)));
   }
-  return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned, needsWorld, madeBare };
+  return {
+    header,
+    statements: statements + fallthrough,
+    hasTodo,
+    componentTypes,
+    returned,
+    needsWorld,
+    madeBare,
+    services,
+  };
 }
 
 const UNREACHED = '// No recorded scenario runs this function';

@@ -71,6 +71,18 @@ const FACTOR = /mult|factor|scale|modifier/i;
 const ITEM_CLASSES = new Set(['Equippable']);
 /** The types of callback parameters that declare members a PrefabInstance lacks. */
 const UNLIKE_ENTITY = new Set(['SleepingBagSleeper', 'UseableItemInst']);
+/** The types of constructor parameters that PrefabWorldContext has a service for. */
+const WORLD_SERVICES = {
+  GameTimeScheduler: 'scheduler',
+  GetWatchWorldContent: 'getWatchWorldContent',
+  ComponentUpdates: 'componentUpdates',
+};
+/** Parameters that take the world units of a DST unit. Most default to 1, which is not the project's scale. */
+const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);
+const UNITS_MODULE = '@dontstarve-web/animation/units';
+const LOOT_MODULE = 'packages/prefab/src/groundPrefab.ts';
+/** The methods of ItemEntity that add a component, which the item also follows. */
+const ITEM_METHODS = { fueled: 'AddFueled', temperature: 'AddTemperature' };
 /** Classes whose constructor takes less than a PrefabInstance has, so that only an item is enough. */
 const ITEM_ONLY = new Set(['Armor', 'Equippable', 'Perishable', 'Tool']);
 /** Classes that need an entity, or type arguments, that the scaffold cannot name. */
@@ -271,7 +283,8 @@ export function componentAssignment(target, value, context, callbackName) {
  * `inst:AddComponent("health")` and `inst:RemoveComponent("health")` as calls of components.ts: `{ code, open, note,
  * imports, binding }`, with a hole for each constructor argument that the TS class needs and the Lua does not have.
  * `imports` are the `[name, module]` the code reads, and `binding` is the component for a local that holds the result.
- * A scheduler is that of the `world` of the function that makes the entity, else of the entity's own world: `needsWorld`.
+ * What the world gives (`WORLD_SERVICES`) comes from the `world` of the function that makes the entity, whose `services` it
+ * then uses, else from the entity's own world: `needsWorld`. `statement` replaces the code of a call without a result.
  * Undefined when the entity's type does not declare the component as its class, or the scaffold of `file` has a name of
  * its own (`taken`) that the call reads.
  */
@@ -292,6 +305,15 @@ export function componentLifecycle(node, { bindingOf, read, hole, world }, file,
     return { code: `${fn}(${read(entity)}, ${JSON.stringify(component)})`, open: false, imports };
   }
   const { className } = found;
+  const binding = { component, holder: entity, optional: false };
+  const name = read(entity);
+  if (isItem(entity) && component === 'perishable') {
+    const statement = '// Ported: the constructor of ItemEntity adds perishable, with the wetness of the item.';
+    return { code: `${name}.components.perishable`, statement, open: false, imports: [], binding };
+  }
+  if (isItem(entity) && ITEM_METHODS[component]) {
+    return { code: `${name}.${ITEM_METHODS[component]}()`, open: false, imports: [], binding };
+  }
   const { path, parameters, defaults } = componentConstructor(className);
   if (
     taken.has(className) ||
@@ -320,27 +342,46 @@ export function componentLifecycle(node, { bindingOf, read, hole, world }, file,
       .forEach(type => imports.push([type.name, componentModule(type.path, file)]));
     classCode = `${className}<${typeArguments.map(type => type.name).join(', ')}>`;
   }
-  // A component's tasks run on the world's scheduler, which its class may leave optional.
-  const last = parameters.findLastIndex(({ optional, types }) => !optional || types.includes('GameTimeScheduler'));
   let needsWorld = false;
   let open = false;
-  const schedulerOf = isOptional => {
+  const services = [];
+  /** What the port gives from the entity's world, also for a parameter that its class leaves optional. */
+  const worldArgument = ({ name, optional, types }) => {
+    if (LENGTH_UNITS.has(name) && !taken.has('WORLD_SCALE')) {
+      imports.push(['WORLD_SCALE', UNITS_MODULE]);
+      return 'WORLD_SCALE';
+    }
+    if (types.includes('LootSpawn') && file.startsWith('prefabs/') && !taken.has('instLootSpawner')) {
+      imports.push(['instLootSpawner', componentModule(LOOT_MODULE, file)]);
+      services.push('spawnGroundItem');
+      return `instLootSpawner(${read(entity)})`;
+    }
+    const service = types.map(type => WORLD_SERVICES[type]).find(Boolean);
+    if (!service) {
+      return undefined;
+    }
     if (entity.unbound) {
       const own = world();
-      return own && `${own}.scheduler`;
+      if (own) {
+        services.push(service);
+      }
+      return own && `${own}.${service}`;
     }
     needsWorld = true;
-    return `${read(entity)}.${isOptional ? 'worldServices?.scheduler' : 'worldServices!.scheduler!'}`;
+    const isOptional = optional || types.includes('undefined');
+    return `${read(entity)}.${isOptional ? `worldServices?.${service}` : `worldServices!.${service}!`}`;
   };
-  const args = parameters.slice(0, last + 1).map(({ optional, types, named, plain }, index) => {
+  const isWorldArgument = ({ name, types }) =>
+    LENGTH_UNITS.has(name) || types.some(type => type === 'LootSpawn' || WORLD_SERVICES[type]);
+  const last = parameters.findLastIndex(parameter => !parameter.optional || isWorldArgument(parameter));
+  const args = parameters.slice(0, last + 1).map((parameter, index) => {
+    const { optional, types, named, plain } = parameter;
+    const given = worldArgument(parameter);
+    if (given) {
+      return given;
+    }
     if ((optional || types.includes('undefined')) && !types.includes('GameTimeScheduler')) {
       return 'undefined';
-    }
-    const scheduler = types.includes('GameTimeScheduler')
-      ? schedulerOf(optional || types.includes('undefined'))
-      : undefined;
-    if (scheduler) {
-      return scheduler;
     }
     open = true;
     const [wanted, ...others] = types.filter(type => type !== 'undefined');
@@ -356,8 +397,9 @@ export function componentLifecycle(node, { bindingOf, read, hole, world }, file,
     code: `${fn}(${[read(entity), JSON.stringify(component), classCode, ...args].join(', ')})`,
     open,
     needsWorld,
+    services,
     note: parameters.length ? `// API map: TS constructs ${className}(inst${names.join('')}).` : undefined,
     imports,
-    binding: { component, holder: entity, optional: false },
+    binding,
   };
 }
