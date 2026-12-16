@@ -80,6 +80,7 @@ const NEEDS_CHOICE = new Set([
   'Debuffable',
   'FireFX',
   'Placer',
+  'Shelf',
   'SlipperyFeet',
   'Spawner',
   'Unwrappable',
