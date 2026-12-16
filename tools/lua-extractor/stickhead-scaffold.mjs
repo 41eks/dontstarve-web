@@ -610,6 +610,12 @@ export function scaffoldFunctionBody(
     if (node.type === 'LogicalExpression') {
       return entityChoice(node, conditionBinding, read);
     }
+    if (node.type === 'UnaryExpression' && node.operator === '#') {
+      const list = conditionBinding(node.argument);
+      return ['list', 'string'].includes(list?.kind)
+        ? { name: `${read(list)}.length`, kind: 'number', type: 'number' }
+        : undefined;
+    }
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
     }
@@ -631,14 +637,14 @@ export function scaffoldFunctionBody(
     }
   };
   let readsAngleConstant = false;
-  /** The binding of an operand: a name in scope, a call that reads a known entity, or `DEGREES`. */
+  /** The binding of an operand: a name in scope, a call that reads a known entity, the length of a list, or `DEGREES`. */
   const valueBinding = node => {
     const angle = angleConstant(node);
     if (angle) {
       readsAngleConstant = true;
       return { name: angle, kind: 'number', type: 'number' };
     }
-    return node.type === 'CallExpression' ? conditionBinding(node) : bindingOf(node);
+    return ['CallExpression', 'UnaryExpression'].includes(node.type) ? conditionBinding(node) : bindingOf(node);
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
@@ -898,6 +904,10 @@ export function scaffoldFunctionBody(
       const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);
       return assigned && { code: `${field.name} = ${assigned};`, note };
     }
+    const isEmpty = value.type === 'TableConstructorExpression' && !value.fields.length;
+    if (field?.kind === 'list' && (isEmpty || value.type === 'NilLiteral')) {
+      return { code: `${field.name} = ${isEmpty ? '[]' : 'undefined'};` };
+    }
     const component =
       statement.type === 'AssignmentStatement'
         ? componentAssignment(target, value, entityContext, callbackName)
@@ -935,7 +945,8 @@ export function scaffoldFunctionBody(
     const line = value.loc.start.line;
     if (statement.type === 'LocalStatement') {
       const { name } = target;
-      if (opaque || taken.has(name) || jsName(name) !== name) {
+      const isList = value.type === 'TableConstructorExpression' && kindOf(target) === 'list';
+      if ((opaque && !isList) || taken.has(name) || jsName(name) !== name) {
         return undefined;
       }
       const add = (known, written) => {
@@ -967,6 +978,11 @@ export function scaffoldFunctionBody(
       }
       const binding = inferBinding(target, name, rest, { entityType });
       const { kind } = binding;
+      if (kind === 'list') {
+        return isEmpty
+          ? { ...add({ ...binding, optional: false }, {}), code: `let ${name}: unknown[] = [];` }
+          : add(binding, { open: true, code: hole(line, binding.type) });
+      }
       if (kind === 'number' || kind === 'vector') {
         const written = valueCode(value, valueBinding, read, hole, kind);
         // Arithmetic is never nil, whatever the code after it tests.
@@ -984,6 +1000,13 @@ export function scaffoldFunctionBody(
     }
     const seen = visible(target);
     const binding = seen?.absent ?? seen;
+    if (binding?.kind === 'list' && (isEmpty || !opaque)) {
+      names.set(target.name, binding);
+      proven.add(binding);
+      return isEmpty
+        ? { code: `${binding.name} = [];` }
+        : { open: true, code: `${binding.name} = ${hole(line, 'unknown[]')};` };
+    }
     const isValue = binding?.kind === 'number' || binding?.kind === 'vector';
     if (!binding || opaque || !(isValue || (isArithmetic && isTypedLike(value)(binding)))) {
       return undefined;

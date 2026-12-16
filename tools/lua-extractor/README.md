@@ -569,6 +569,13 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
+`#list` is `list.length`. A name whose length the file takes, and that nothing else says is a string or an object, is an
+`unknown[]`: `local items = {}` is `let items: unknown[] = [];`. A field such as `#inst.debris` is one too when the file
+gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
+declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. Any other
+length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
+`list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
+
 A call of a component's method and an assignment to one of its fields are code when every type the entity may have declares
 the component as its TS class ([component-calls.mjs](component-calls.mjs)): `inst.components.workable.SetWorkLeft(3);`,
 `inst.components.edible.hungervalue = 12.5;`, with `components.x!` when the entity may lack it. The class gives the types:

@@ -6,6 +6,7 @@
  * empty set means that the uses disagree, as when Lua gives a variable values of several kinds, and settles nothing.
  * `nil` is not a kind: whether a name may be nil is up to the code that tests it (scaffold-types.mjs `optional`).
  */
+import { isGlobal } from './scaffold-js-syntax.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -134,10 +135,15 @@ export function solveTypes(chunk, root) {
   const masks = [];
   /** Methods called on each variable. */
   const called = [];
+  /** Whether `#` is taken of each variable, and whether the code may hold a string in it too. */
+  const counted = [];
+  const textual = [];
   const create = (mask = ANY) => {
     parent.push(parent.length);
     masks.push(mask);
     called.push([]);
+    counted.push(false);
+    textual.push(false);
     return parent.length - 1;
   };
   const find = variable => {
@@ -165,10 +171,18 @@ export function solveTypes(chunk, root) {
       parent[b] = a;
       masks[a] &= masks[b];
       called[a].push(...called[b]);
+      counted[a] ||= counted[b];
+      textual[a] ||= textual[b];
     }
     return left;
   };
-  const solution = { mask: variable => masks[find(variable)], group: find, called: variable => called[find(variable)] };
+  const solution = {
+    chunk,
+    mask: variable => masks[find(variable)],
+    group: find,
+    called: variable => called[find(variable)],
+    counted: variable => counted[find(variable)] && !textual[find(variable)],
+  };
 
   // Use lexical variables, not union-find groups: sharing a kind does not make two callbacks identical.
   const listeners = new Map();
@@ -215,7 +229,12 @@ export function solveTypes(chunk, root) {
           narrow(argument, NUMBER | VECTOR);
           return argument;
         }
-        return create(node.operator === '#' ? NUMBER : OTHER);
+        if (node.operator === '#') {
+          narrow(argument, STRING | OTHER);
+          counted[find(argument)] = true;
+          return create(NUMBER);
+        }
+        return create(OTHER);
       }
       case 'LogicalExpression': {
         const left = value(node.left, scope);
@@ -309,6 +328,11 @@ export function solveTypes(chunk, root) {
       narrowCoordinates(node.arguments.at(-1));
     }
     if (!method) {
+      // `type(x) == "table"` and `string.len(x)`.
+      const isText = isGlobal(node.base, 'type') || (node.base.base && isGlobal(node.base.base, 'string'));
+      if (isText && args.length) {
+        textual[find(args[0])] = true;
+      }
       value(node.base, scope);
       return create(isVector(node) ? VECTOR : ANY);
     }
@@ -500,11 +524,18 @@ export function solveTypes(chunk, root) {
 
 /**
  * The kind a node of a solved file is narrowed to: `number`, `vector`, `string`, `entity`, or `arithmetic` for a number
- * or a vector. Undefined when its uses leave more, or disagree.
+ * or a vector, or `list` for a table whose length is taken. Undefined when its uses leave more, or disagree.
  */
 export function kindOf(node) {
   const found = solved.get(node);
-  return found && KINDS.get(found.solution.mask(found.variable));
+  if (!found) {
+    return undefined;
+  }
+  const { solution, variable } = found;
+  const mask = solution.mask(variable);
+  // Lua takes `#` of a string too, whose other uses would say so; a table with methods is an object.
+  const isList = solution.counted(variable) && (mask & ~STRING) === OTHER && !solution.called(variable).length;
+  return isList ? 'list' : KINDS.get(mask);
 }
 
 /** Set on a function only ever registered as a listener: its first argument is the entity that pushed the event. */
@@ -516,6 +547,9 @@ export function listenerOf(fn) {
 export function payloadOf(node) {
   return solved.get(node)?.payload;
 }
+
+/** The file a node was solved in. */
+export const chunkOf = node => solved.get(node)?.solution.chunk;
 
 /** Lexical identity before unification. Equal kinds do not imply equal callback or entity identities. */
 export function variableOf(node) {

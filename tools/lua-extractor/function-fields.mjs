@@ -1,7 +1,8 @@
 /**
- * Fields of an entity that hold a function: the slots PrefabInstance declares, such as OnSave, and the fields a prefab
+ * Fields of an entity that hold a list, or a function: the slots PrefabInstance declares, such as OnSave, and the fields a prefab
  * without a TS class gives its entity, `inst._onremove = function(...) ... end`, which its interface declares.
  */
+import { LIST_FIELD, listFields } from './list-fields.mjs';
 import { returnsValue, walkLua } from './lua-source.mjs';
 import { isInstance } from './scaffold-types.mjs';
 import { fieldOwners, fieldWrites } from './spawn-prefab.mjs';
@@ -82,6 +83,29 @@ export function declareFunctionFields(chunk, callbacks, parametersOf) {
         { type: `${type}["${name}"]`, optional: true, isFunction: true, parameters },
       ]),
     ]);
+  }
+}
+
+/**
+ * Declares the fields of unported prefabs that hold a list (see listFields). Adds them as `lists` to the members of the callbacks' instances and to their `fields`.
+ */
+export function declareListFields(chunk, callbacks) {
+  const owners = fieldOwners(callbacks);
+  const names = listFields(chunk);
+  walkLua(chunk, node => {
+    const name = node.type === 'MemberExpression' && node.identifier.name;
+    if (names.has(name)) {
+      for (const member of owners.get(variableOf(node.base))?.members ?? []) {
+        if (!member.functions?.has(name) && !member.spawned?.has(name)) {
+          (member.lists ??= new Set()).add(name);
+        }
+      }
+    }
+  });
+  for (const instance of owners.values()) {
+    const [first, ...others] = instance.members.map(({ lists }) => lists ?? new Set());
+    const shared = [...first].filter(name => others.every(names => names.has(name)));
+    instance.fields = new Map([...(instance.fields ?? []), ...shared.map(name => [name, LIST_FIELD])]);
   }
 }
 

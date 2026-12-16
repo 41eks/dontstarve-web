@@ -2,6 +2,7 @@
  * The TS types of the names a Lua body uses, from the kinds type-solver.mjs settles, and the entity queries, arithmetic
  * and calls the scaffold can write as code with them.
  */
+import { LIST_FIELD, listFieldsOf } from './list-fields.mjs';
 import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import {
@@ -102,6 +103,7 @@ const KIND_TYPES = new Map([
   ['number', 'number'],
   ['string', 'string'],
   ['vector', 'Vector3'],
+  ['list', 'unknown[]'],
 ]);
 
 /**
@@ -140,6 +142,12 @@ export function inferBinding(node, name, body, { entityType } = {}) {
   const listed = methods.size
     ? `{ ${[...methods].map(([method, signature]) => method + signature).join('; ')} }`
     : undefined;
+  const lists = kind === 'entity' && entityType ? [...listFieldsOf(node, lua, body)] : [];
+  if (lists.length) {
+    const type = `${entityType} & { ${lists.map(field => `${field}?: unknown[]`).join('; ')} }`;
+    const fields = new Map(lists.map(field => [field, LIST_FIELD]));
+    return { name, group, kind, type: nilable(type), optional, methods, fields };
+  }
   const type = kind === 'entity' ? (entityType ?? listed) : KIND_TYPES.get(kind);
   return type ? { name, group, kind, type: nilable(type), optional, methods } : { name, group };
 }

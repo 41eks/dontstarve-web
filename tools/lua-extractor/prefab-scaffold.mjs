@@ -1,6 +1,6 @@
 import { luaParameterNames, luaText, localFunctionNodes, parseLuaSource, returnsValue } from './lua-source.mjs';
 import { createEntityFunctions } from './create-entity.mjs';
-import { declareFunctionFields } from './function-fields.mjs';
+import { declareFunctionFields, declareListFields } from './function-fields.mjs';
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
@@ -123,6 +123,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     });
   });
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks });
+  declareListFields(chunk, callbacks);
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;

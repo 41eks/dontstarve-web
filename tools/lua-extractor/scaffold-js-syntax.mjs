@@ -162,7 +162,7 @@ function literalNumber(node) {
   return node.type === 'NumericLiteral' ? node.value : undefined;
 }
 
-const REFERENCE = /^[\w$]+!?(?:\.[\w$]+(?:(?:\?\.)?\(\))?)*$/;
+const REFERENCE = /^[\w$]+!?(?:\.[\w$]+(?:(?:\?\.)?\(\))?!?)*$/;
 
 /** Comparison operators, whose JS form keeps both operands apart. */
 const COMPARISONS = new Map([...EQUALITY_OPERATORS, ...['<', '>', '<=', '>='].map(operator => [operator, operator])]);
