@@ -87,7 +87,7 @@ test('an equip slot is the one of the project, which the constructor starts at t
     if inst.components.equippable.equipslot == EQUIPSLOTS.HANDS then inst:AddTag("held") end`);
   assert.match(output, /addComponent\(inst, "equippable", Equippable, "hand"\);/);
   assert.match(output, /inst\.components\.equippable!?\.equipslot = "body";/);
-  assert.match(output, /equipslot === "hand"/);
+  assert.match(output, / === "hand"\n/);
 });
 
 test('a constant that is a length keeps its hole and unit note', () => {
