@@ -305,6 +305,8 @@ export interface ArchiveSpriteCommands {
   setFacing(facing: number): void;
   facePoint(from: THREE.Vector3, to: THREE.Vector3): void;
   setColour(colour: readonly number[]): void;
+  /** AnimState:SetMultColour(r, g, b, a): the colour and the opacity together. */
+  setMultColour(colour: MultColour): void;
   /** AnimState:SetAddColour's rgb. */
   setAddColour(add: readonly number[]): void;
   setOpacity(opacity: number): void;
@@ -741,7 +743,9 @@ export class SpriteState
     return [colour?.[0] ?? 1, colour?.[1] ?? 1, colour?.[2] ?? 1, opacity ?? 1];
   }
 
-  setMultColour([r, g, b, opacity]: MultColour): void {
+  /** An alpha of 1 on a sprite that never had another declares no opacity, which a shared-material sprite cannot take. */
+  setMultColour([r, g, b, a]: MultColour): void {
+    const opacity = a === 1 && this.state.opacity === undefined ? undefined : a;
     this.write({ colour: [r, g, b], opacity });
   }
 

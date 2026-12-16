@@ -10,7 +10,7 @@ export type AnimStateSprite = Pick<
   | 'start'
   | 'playOnce'
   | 'pushAnimation'
-  | 'setColour'
+  | 'setMultColour'
   | 'setAddColour'
   | 'setAnimScale'
   | 'setFloatParams'
@@ -121,8 +121,12 @@ export class InstanceAnimState extends AnimState {
     return timing.frames / timing.frameRate;
   }
 
+  /** AnimState:AnimDone(); only the logical clock knows it, so an entity that never bound one is a porting error. */
   AnimDone(): boolean {
-    return this.playback?.AnimDone() ?? false;
+    if (!this.playback) {
+      throw new Error('AnimState has no logical playback clock');
+    }
+    return this.playback.AnimDone();
   }
 
   IsCurrentAnimation(name: string): boolean {
@@ -159,9 +163,9 @@ export class InstanceAnimState extends AnimState {
   SetOceanBlendParams(amount: number): void {
     this.sprite.setOceanBlendParams(amount);
   }
-  /** AnimState:SetMultColour(r, g, b, a): the entity's own multiplied colour; the source's callers keep alpha 1. */
-  SetMultColour(r: number, g: number, b: number, _a = 1): void {
-    this.sprite.setColour([r, g, b]);
+  /** AnimState:SetMultColour(r, g, b, a): the entity's own multiplied colour; the alpha is its opacity. */
+  SetMultColour(r: number, g: number, b: number, a = 1): void {
+    this.sprite.setMultColour([r, g, b, a]);
   }
   /** AnimState:SetAddColour(r, g, b, a): the entity's added colour; the source's freeze tint keeps alpha 0. */
   SetAddColour(r: number, g: number, b: number, _a = 0): void {

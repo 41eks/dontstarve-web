@@ -377,8 +377,8 @@ arithmetic or a Vector3, and a parameter that a registration in `CALLBACK_VALUE_
 `inst:AddTag("x")` drafts `inst.addTag("x")`, `inst:Remove()` drafts `inst.remove()`, and `HasTags` / `HasOneOfTags`
 and their aliases take the tags as one array. Calls of the StateGraphInstance methods in `SG_METHODS` on an `.sg`
 field use the TS `StateGraphInstance` names: `inst.sg:GoToState("idle")` drafts `inst.sg.goToState("idle")`,
-`inst.sg:HasStateTag("busy")` drafts `inst.sg.hasStateTag("busy")`, and `inst.sg:GetTimeInState()` drafts the getter
-`inst.sg.elapsedTime`. Other methods, such as `inst.entity:AddTag` or `inst.sg:ClearBufferedEvents`, keep their Lua
+`inst.sg:HasStateTag("busy")` drafts `inst.sg.hasStateTag("busy")`, and `inst.sg:GetTimeInState()` drafts
+`inst.sg.GetTimeInState()`. Other methods, such as `inst.entity:AddTag` or `inst.sg:ClearBufferedEvents`, keep their Lua
 names. Use the
 original Lua and the project API to fill each TODO, including the receiver, implicit `self`, and any unit conversions.
 

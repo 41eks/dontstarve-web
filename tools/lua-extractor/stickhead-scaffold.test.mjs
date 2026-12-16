@@ -105,7 +105,7 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
   const output = emitSourceScaffold(source, 'stategraphs/SGexample.lua', 'onupdate');
 
   assert.match(output, /\/\/ JS draft: inst.sg.hasStateTag\("busy"\)\nTODO<boolean>\(2\)/);
-  assert.match(output, /\/\/ JS draft: \(inst.sg.elapsedTime > 1\)\nTODO<number>\(2\) > 1/);
+  assert.match(output, /\/\/ JS draft: \(inst.sg.GetTimeInState\(\) > 1\)\nTODO<number>\(2\) > 1/);
   assert.match(output, /\/\/ JS draft: inst.sg.addStateTag\("idle"\);\nTODO<void>\(3\);/);
   // Methods without a TS form, and other receivers, keep the Lua name.
   assert.match(output, /\/\/ JS draft: inst.sg.ClearBufferedEvents\(\);\nTODO<void>\(5\);/);

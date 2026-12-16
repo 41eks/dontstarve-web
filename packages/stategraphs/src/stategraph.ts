@@ -222,8 +222,16 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       this.newStateListeners.delete(fn);
     };
   }
+  /** The graph's running clock, which state changes do not reset: the scheduler's time on a scheduler-backed graph. */
   get elapsedTime(): number {
     return this.clock;
+  }
+  /**
+   * StateGraphInstance:GetTimeInState: seconds since the current state was entered, at the moment of the call. It stands
+   * still while the graph is paused. `timeInState` is the same time as of the graph's last update or timer.
+   */
+  GetTimeInState(): number {
+    return this.scheduler ? (this.pausedAt ?? this.scheduler.now) - this.enteredAt : this.timeInState;
   }
   get stateRevision(): number {
     return this.revision;

@@ -875,10 +875,10 @@ function draftStateGraphCall(node, self, drafter) {
   }
   const receiver = drafter.draftReference(base.base, self);
   const drafted = node.arguments.map(arg => drafter.draftExpression(arg, self));
-  if (receiver === undefined || drafted.some(arg => arg === undefined) || (method.property && drafted.length > 0)) {
+  if (receiver === undefined || drafted.some(arg => arg === undefined)) {
     return undefined;
   }
-  return method.property ? `${receiver}.${method.name}` : `${receiver}.${method.name}(${drafted.join(', ')})`;
+  return `${receiver}.${method.name}(${drafted.join(', ')})`;
 }
 
 /** The entity `x` of `x.AnimState:Method(...)`, or undefined. */

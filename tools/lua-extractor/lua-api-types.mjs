@@ -88,8 +88,8 @@ export const CALLBACK_VALUE_PARAMETERS = new Map([
 /**
  * stategraph.lua StateGraphInstance methods and their TS form on `StateGraphInstance` (packages/stategraphs/src/
  * stategraph.ts): the same call under the camelCase name (`inst.sg:GoToState(s)` → `inst.sg.goToState(s)`).
- * `property` marks a method whose TS form is a getter: `inst.sg:GetTimeInState()` → `inst.sg.elapsedTime`. JS drafts use
- * this table for a receiver that is an `.sg` field; any other StateGraphInstance method keeps its Lua name.
+ * `InNewState` and `GetTimeInState` keep their Lua names. JS drafts use this table for a receiver that is an `.sg` field;
+ * any other StateGraphInstance method keeps its Lua name.
  * `returnsBoolean` marks the methods that return a boolean, as in ENTITY_METHODS.
  */
 export const SG_METHODS = new Map([
@@ -104,7 +104,7 @@ export const SG_METHODS = new Map([
   ['IsListeningForEvent', { name: 'isListeningForEvent' }],
   ['StartAction', { name: 'startAction' }],
   ['InNewState', { name: 'InNewState' }],
-  ['GetTimeInState', { name: 'elapsedTime', property: true }],
+  ['GetTimeInState', { name: 'GetTimeInState' }],
 ]);
 
 const CYCLE_PORT =

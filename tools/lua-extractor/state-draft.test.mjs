@@ -426,7 +426,7 @@ test('sg uses the shared method names and the callback receiver, with no queued 
   const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
   assert.match(output, /State: stategraph call StateGraphInstance.HandleEvent/);
   const notes = drafts(output);
-  assert.match(notes, /const elapsed: number = graph.elapsedTime;/);
+  assert.match(notes, /const elapsed: number = graph.GetTimeInState\(\);/);
   assert.match(notes, /const allowed: boolean = graph.hasAnyStateTag\("idle", "busy"\)/);
   // Known without a hole, so it is code instead of a draft.
   assert.match(output, /\ninst.sg!.hasStateTag\("busy"\)\n/);

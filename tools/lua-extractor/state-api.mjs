@@ -414,8 +414,7 @@ register(
   'check tile activity and alwaysActive',
 );
 
-// Use the shared StateGraphInstance names, including its elapsedTime getter.
-// Only predicates and the time getter are safe in expression position.
+// Use the shared StateGraphInstance names. Only predicates and the time query are safe in expression position.
 for (const [method, mapping] of SG_METHODS) {
   const predicate = mapping.returnsBoolean || method === 'IsListeningForEvent' || method === 'InNewState';
   const result = predicate
@@ -423,7 +422,6 @@ for (const [method, mapping] of SG_METHODS) {
     : method === 'GetTimeInState'
       ? { valueType: 'number', unit: 'seconds' }
       : undefined;
-  const property = mapping.property;
   register(
     'sg',
     method,
@@ -433,12 +431,13 @@ for (const [method, mapping] of SG_METHODS) {
     'StateGraphInstance.' + mapping.name,
     result,
     {
-      template: mapping.name + (property ? '' : '($args)'),
-      arity: property || method === 'InNewState' ? 0 : undefined,
+      template: mapping.name + '($args)',
+      arity: method === 'GetTimeInState' || method === 'InNewState' ? 0 : undefined,
     },
   );
 }
-// Lua HandleEvent dispatches immediately. pushEvent queues the event instead.
+// Lua HandleEvent dispatches immediately, while its PushEvent queues the event for the graph's next HandleEvents. The TS
+// pushEvent dispatches at once, which differs from PushEvent's timing.
 register(
   'sg',
   'HandleEvent',

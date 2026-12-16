@@ -1,6 +1,6 @@
 # Lua → TS API map
 
-查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，状态图方法的改名（`GoToState` → `goToState`、`GetTimeInState()` → `elapsedTime` 等）在它的 `SG_METHODS`，`standardcomponents.lua`、`componentutil.lua`、`physics.lua` 等文件的全局函数在 TS 的对应方式（同名同参及所在模块、另有写法或未移植）在它的 `PUBLIC_FUNCTIONS`，scaffold 的 `// JS draft:` 按它们写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
+查“这句 Lua 该怎么写”。只收现有代码用到的写法，每行的示例在 `packages/prefab/src`。规则和归属见 [display-declarations](display-declarations.md)、[instance-ownership](instance-ownership.md)。新增写法或实现了“未实现”项时，同一改动里更新本表。`WatchWorldState`、`ListenForEvent`、实体任务和 `MakePlacer` 的 `postinit_fn` 的回调参数与写法另有提取器副本 `tools/lua-extractor/lua-api-types.mjs`，scaffold 的签名和 `// API map:` 注释由它生成；实体方法的改名（`AddTag` → `addTag`、`Remove` → `remove`、标签数组等）在它的 `ENTITY_METHODS`，状态图方法的改名（`GoToState` → `goToState`、`HasStateTag` → `hasStateTag` 等）在它的 `SG_METHODS`，`standardcomponents.lua`、`componentutil.lua`、`physics.lua` 等文件的全局函数在 TS 的对应方式（同名同参及所在模块、另有写法或未移植）在它的 `PUBLIC_FUNCTIONS`，scaffold 的 `// JS draft:` 按它们写；改这几行时同步改它，并重新生成 schema（见 [lua-extractor](../../../tools/lua-extractor/README.md#shared-api-types)）。
 
 `sprite` 指 `inst.sprite`（`SpriteState`）。它只声明，由 display 绘制。
 
@@ -85,7 +85,7 @@
 | 装备改写 `owner.AnimState` | `EquipmentAnimState` 插槽（`declareAnimState`） | `equipmentVisual.ts` | 分层，不是后写者生效 |
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
-| `SetMultColour` | `sprite.setColour(rgba)` | `walls.ts` | |
+| `SetMultColour(r, g, b, a)` | `inst.AnimState.SetMultColour(r, g, b, a)` 或 `sprite.setMultColour([r, g, b, a])`；`sprite.setColour` 只写 rgb | `monkey.ts`、`shadowcreature.ts`、`walls.ts` | alpha 写入 sprite 的不透明度。会用到非 1 的 alpha 时，`assetOptions` 要写 `opacity: 1`，否则绘制时抛错；从未设过别的 alpha 时传 1 不声明不透明度，共享批次不受影响 |
 | `SetAddColour` | `inst.AnimState.SetAddColour` 写 sprite json 的 `tint.add` | `freezable.ts`、`componets/src/placer.ts` | 只有加色时实例化的 clip 留在共享批次，由批次的逐实例 `spriteTint` 加上；其他绘制路径用私有材质 |
 | `AnimState:SetScale(x, y[, z])` | `inst.AnimState.SetScale` 写 sprite json 的 `animScale`（`SpriteState.setAnimScale`） | `pond.ts`（nitre_formation）、`componets/src/hull.ts`（`SetBoatLip`） | 只缩放美术：archive sprite 的 visual 在朝向翻转之后乘上它，负值镜像；不改 transform、子实体和物理，与 `Transform:SetScale` 不同。共享批次从 visual 取缩放，实例化的 clip 留在批次里；resident 跨休眠保留。z 被忽略；plain-clip 的 FX 不接受 |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |
@@ -203,7 +203,7 @@
 | `inst.sg.mem`（`burn_on_electrocute`、`noelectrocute`、`nocorpse`） | `sg.mem`（`StateGraphMem`），换状态不清空 | `grassgekko.ts` | 只声明已用到的字段 |
 | SG／brain 中有名或匿名的 Lua 函数 | 模块顶层 `luaFunction('<Lua 名>', fn)`（`componets/src/luaTrace.ts`），匿名函数用快照的 `function@<行号>`；回调调用它，不内联 | `SGgrassgekko.ts`、`grassgekkobrain.ts`、`braincommon.ts` | 只有测试装了 `traceLuaCalls` 才记录；记录的参数个数取形参个数，与 Lua 录制一致 |
 | stategraph 的全局 `EventHandler`；`GoToState` 推的 `"newstate"` | `sg.listenForEvent(name, fn)`；`sg.onNewState(fn)` | `SGwilson.ts` | `listenForEvent` 决定 `isListeningForEvent`，即 `inst:PushEvent` 会不会转发；`newstate` 不是 sg 事件，`listenForEvent('newstate')` 会抛错 |
-| `inst.sg:GoToState(s)`、`HasState`、`AddStateTag`、`RemoveStateTag`、`HasStateTag`、`HasAnyStateTag`、`SetTimeout`、`PushEvent`、`IsListeningForEvent`、`StartAction`、`InNewState`、`GetTimeInState()` | `inst.sg.goToState(s)`、`hasState`、`addStateTag`、`removeStateTag`、`hasStateTag`、`hasAnyStateTag`、`setTimeout`、`pushEvent`、`isListeningForEvent`、`startAction`、`InNewState`、getter `inst.sg.elapsedTime` | `SGtentacle.ts`、`SGwilson.ts` | `packages/stategraphs/src/stategraph.ts` 的 `StateGraphInstance`；提取器副本是 `SG_METHODS`。其余方法（如 `ClearBufferedEvents`）没有 TS 形式 |
+| `inst.sg:GoToState(s)`、`HasState`、`AddStateTag`、`RemoveStateTag`、`HasStateTag`、`HasAnyStateTag`、`SetTimeout`、`PushEvent`、`IsListeningForEvent`、`StartAction`、`InNewState`、`GetTimeInState()` | `inst.sg.goToState(s)`、`hasState`、`addStateTag`、`removeStateTag`、`hasStateTag`、`hasAnyStateTag`、`setTimeout`、`pushEvent`、`isListeningForEvent`、`startAction`、`InNewState`、`GetTimeInState()` | `SGtentacle.ts`、`SGwilson.ts` | `packages/stategraphs/src/stategraph.ts` 的 `StateGraphInstance`；提取器副本是 `SG_METHODS`。其余方法（如 `ClearBufferedEvents`）没有 TS 形式 |
 | `sg.mem.x`（跨状态保留）与 `sg.statemem.x`（GoToState 时清空） | `sg.mem`、`sg.statemem`，类型来自 `StateGraphSpec` 的 `mem` | `SGtentacle.ts` | `mem` 在图的整个生命周期内保留；`statemem` 每次进入状态重置 |
 | `inst:DoTaskInTime(t, fn)` | `inst.DoTaskInTime(t, fn)`（`fn(inst)`） | `monkeypillar.ts` | 返回 `EntityTask`（`Cancel()`、`NextTime()`），Remove 自动取消，`onRemove` 里不再手写取消；Lua 的额外参数写进闭包。不要再为实体计时 `new ComponentTimer` 或调 `scheduler.schedule` |
 | `inst:DoPeriodicTask(t, fn, initialdelay, ...)` | `inst.DoPeriodicTask(t, fn, initialdelay)`；额外参数写进闭包：`inst:DoPeriodicTask(t, healowner, nil, owner)` → `inst.DoPeriodicTask(t, inst => healowner(inst, owner))` | `nightmarerock.ts`、`amulet.ts` | 同上；回调里 `Cancel()` 自己即停止；`initialdelay` 为 nil 时省略，两边都默认等于周期 |
@@ -265,7 +265,7 @@
 
 | Lua | TS | 差异 |
 | --- | --- | --- |
-| `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
+| `inst.AnimState:AnimDone()` | `InstanceAnimState.AnimDone()`，先用 `BindPlayback` 绑定逻辑时钟，未绑定时抛错 | `AnimState` 按源 clip 帧数发送 `animover`／`animqueueover`，独立于 display 的资源可用状态 |
 | `Follower:GetLeader()`、`IsNearLeader(dist)` | `Follower.GetLeader()`、`IsNearLeader(dist)` | 距离由实例构造时注入，用场景单位。库存领队的 item source 暂缺 |
 | `container_proxy:SetMaster`、`Open`／`Close` | `ContainerProxy` 附接世界共享 `Container`，监听 master 的开合并持有自己入口的回调 | 每分片一份 `shadow_container` 存档。网络 classified opener 在单机环境内没有对应实体 |
 | `TheWorld:GetPocketDimensionContainer("shadow")` | 世界注册的 `getShadowContainer` 复用本分片的 `ShadowContainerInstance`，首次访问时才生成 | `magician_chest.lua:119–121` 与暗影 Chester 共用。读档的 `OnLoadPostPass` 在分片实体全部恢复后附接 |
