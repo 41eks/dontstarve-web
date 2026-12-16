@@ -13,6 +13,7 @@
  * - Optional `valueTypes(node)`: the members of a value's TS type, `['number', 'undefined']`, when they are known. They say
  *   how TS writes Lua's nil and whether a condition has to test for it: 0 and "" are true in Lua.
  * - Optional `isBooleanOrNil(node)`: whether inferred types say so of a value.
+ * - Optional `mayBeNil(node)`: whether the `value` of `cond and value or default` may be nil, which gives the default.
  * - Optional `allowTest(node)` vetoes an `and` or `or` whose value is only tested, in place of `allowExpression`.
  * - Optional `allowExpression(node)` vetoes unsafe subexpressions before syntax fallback.
  * - `draftCall(call, self, drafter)`: the mapped form of a call; undefined for a call it does not map, null for one it
@@ -159,6 +160,7 @@ function bodyNames(statement) {
 }
 
 const isScalarType = type => /^(?:number|string|["'`-]|\d)/.test(type);
+const isFalseType = type => type === 'boolean' || type === 'false';
 const isBooleanType = type => /^(?:boolean|true|false)$/.test(type);
 
 /** What an empty value of these types is compared with, and how: null, undefined or, with `!= null`, both. */
@@ -314,6 +316,65 @@ export function createJsDrafter(api) {
   }
 
   /**
+   * `a or b`, which keeps `a` unless it is nil or false: `??` for a value that is not false, and `||` for one whose only
+   * false forms in JS are Lua's. `cond and value or default` is the Lua ternary, unless `value` is a boolean or nil. A
+   * stopped `cond and value` may be false, so in a chain such as `c1 and v1 or c2 and v2 or d` the rest is its default.
+   */
+  function draftDefault(node, self, rest) {
+    const { left, right } = node;
+    const fallback = rest ?? draftExpression(right, self);
+    if (fallback === undefined) {
+      return undefined;
+    }
+    // Only a guarded value inside the chain needs the rest of the chain in its place.
+    if (left.type === 'LogicalExpression' && left.operator === 'or' && isGuarded(left.right)) {
+      return draftDefault(left, self, joinDefault(left.right, fallback, self));
+    }
+    return joinDefault(left, fallback, self);
+  }
+
+  /** `cond and value`, whose `value` is not only a boolean or nil. */
+  const isGuarded = node => node.type === 'LogicalExpression' && node.operator === 'and' && !isBooleanOrNil(node.right);
+  /** Whether a value is what a guard stops with, false or nil, when no choice in it has another. */
+  const endsGuarded = node =>
+    isGuarded(node) || (node.type === 'LogicalExpression' && node.operator === 'or' && endsGuarded(node.right));
+  /** A value that endsGuarded with undefined for the false of its guard. */
+  function draftOrNil(node, self) {
+    return node.operator === 'and'
+      ? joinDefault(node, 'undefined', self)
+      : draftDefault(node, self, draftOrNil(node.right, self));
+  }
+
+  /** `side or rest`, where `rest` is drafted. */
+  function joinDefault(side, rest, self) {
+    if (rest === undefined) {
+      return undefined;
+    }
+    if (isGuarded(side)) {
+      const isOpen = endsGuarded(side.right);
+      const test = draftTest(side.left, self);
+      const value = (isOpen ? draftOrNil : draftExpression)(side.right, self);
+      if (test === undefined || value === undefined) {
+        return undefined;
+      }
+      // Undefined needs no default of undefined; null does.
+      const isDone = rest === 'undefined' && !api.valueTypes?.(side.right)?.includes('null');
+      return !isDone && (isOpen || api.mayBeNil?.(side.right))
+        ? `((${test} ? ${value} : undefined) ?? ${rest})`
+        : `(${test} ? ${value} : ${rest})`;
+    }
+    const value = draftExpression(side, self);
+    if (value === undefined) {
+      return undefined;
+    }
+    const types = isBooleanOrNil(side) ? [] : (api.valueTypes?.(side) ?? ['unknown']);
+    if (types.some(isScalarType) && types.some(isFalseType)) {
+      return `(${draftTest(side, self)} ? ${value} : ${rest})`;
+    }
+    return `(${value} ${types.length && !types.some(isFalseType) ? '??' : '||'} ${rest})`;
+  }
+
+  /**
    * These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
    * Lua truthiness differs from JS (0 and "" are true, only nil and false are false): draftTest writes the conditions
    * of values with known types, and any other is as it is in Lua. The value forms assume the
@@ -353,30 +414,17 @@ export function createJsDrafter(api) {
         if (mapped !== undefined) {
           return mapped ?? undefined;
         }
-        // `cond and value or default`, the Lua ternary, unless `value` is a boolean or nil (then it is `||`).
-        if (
-          node.operator === 'or' &&
-          node.left.type === 'LogicalExpression' &&
-          node.left.operator === 'and' &&
-          !isBooleanOrNil(node.left.right)
-        ) {
-          const parts = [
-            draftTest(node.left.left, self),
-            ...[node.left.right, node.right].map(part => draftExpression(part, self)),
-          ];
-          return parts.every(part => part !== undefined) ? `(${parts[0]} ? ${parts[1]} : ${parts[2]})` : undefined;
+        if (node.operator === 'or') {
+          return draftDefault(node, self);
         }
         const left = draftExpression(node.left, self);
         const right = draftExpression(node.right, self);
         // A number or string guard is nil, not 0 or "", when it stops an `and`.
-        if (node.operator === 'and' && scalarTypes(node.left)) {
+        if (scalarTypes(node.left)) {
           const test = draftTest(node.left, self);
           return test !== undefined && right !== undefined ? `(${test} ? ${right} : undefined)` : undefined;
         }
-        // `value or default` keeps `value` unless it is nil; after a value that is only ever a boolean or nil, `or` is
-        // `||`, whose false and undefined are Lua's false and nil.
-        const operator = node.operator === 'and' ? '&&' : isBooleanOrNil(node.left) ? '||' : '??';
-        return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+        return left !== undefined && right !== undefined ? `(${left} && ${right})` : undefined;
       }
       case 'UnaryExpression': {
         const mapped = api.draftUnary(node, self, drafter);

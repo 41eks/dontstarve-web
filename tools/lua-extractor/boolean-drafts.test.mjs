@@ -38,6 +38,7 @@ test('boolean fields, and a number by its nil, draft `not`, `and` and `or`', () 
     'return (this.count === undefined);',
     'return ((this.count !== undefined) ? this.lit : undefined);',
     'return !((this.count !== undefined) || this.lit);',
+    'return ((this.lit ? this.count : undefined) ?? false);',
   ]);
 });
 
@@ -45,8 +46,7 @@ test('an operand of unknown type keeps the hole', () => {
   const output = scaffold(
     'function Thing:A() return not self.other end',
     'function Thing:B() return self.other and self.lit end',
-    // `or` keeps a number, also 0, which `||` would not.
-    'function Thing:C() return self.count or 5 end',
+    'function Thing:C() return self.other or self.lit end',
   );
   assert.deepEqual(drafts(output), []);
 });

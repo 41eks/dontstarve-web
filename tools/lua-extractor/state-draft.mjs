@@ -1,4 +1,4 @@
-import { isBooleanOrNil, isTestable, typesOfValue } from './field-types.mjs';
+import { isBooleanOrNil, isTestable, knownTypes, mayAccept, needsUndefined, typesOfValue } from './field-types.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
@@ -18,7 +18,7 @@ import {
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
-import { componentClass, entityField } from './ts-components.mjs';
+import { componentClass, componentMethod, entityField, ownerMember } from './ts-components.mjs';
 import { kindOf } from './type-solver.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
@@ -71,7 +71,11 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
   /** The kind that the uses of a name settle, for a value that no field declares. */
   function kindTypes(node) {
     const kind = fact(node)?.typeSource ? undefined : kindOf(node);
-    return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
+    if (kind !== 'number' && kind !== 'string') {
+      return undefined;
+    }
+    const isMath = node.type === 'CallExpression' && isGlobal(node.base.base, 'math');
+    return isMath ? [kind] : [kind, 'undefined'];
   }
   /** The TS types of a value: those it has here, when a local is also given one of unknown type. */
   const valueTypes = node => types(node) ?? typesOfValue(fact(node)) ?? kindTypes(node);
@@ -87,29 +91,54 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
       case 'NilLiteral':
         return true;
       default:
-        return isTestable(types(node) ?? kindTypes(node));
+        return isTestable(allTypes(node));
     }
   }
 
+  /** The types of every value that a node may have, or undefined. */
+  const allTypes = node => types(node) ?? kindTypes(node);
+
+  /** Whether two values are lengths of one unit. A number of the Lua is a DST length, so only 0 is a world length too. */
+  function sameUnit(left, right) {
+    const units = [fact(left)?.unit, fact(right)?.unit];
+    const isWorld = units.some(unit => unit === 'world' || unit === 'world²');
+    return (
+      units[0] === units[1] ||
+      [left, right].some(side => side.value === 0 || side.type === 'NilLiteral') ||
+      (!isWorld && units.includes(undefined))
+    );
+  }
+
   /**
-   * Whether `and` or `or` as a value is JS's `&&` or `||`, which keep the operand that Lua keeps: a false left side is
-   * false or nil in both, not null. The left side of `or` has no other value that JS takes for false.
+   * Whether the types say enough for `and` or `or` as a value. `and` is JS's `&&` (a ternary after a number or string),
+   * which keeps the operand that Lua keeps, but for a null or a false beside numbers. The left side of `or` must not be
+   * false unseen, nor the `value` of `cond and value or default`.
    */
-  function keepsValue({ operator, left }) {
-    const kept = types(left);
+  function keepsValue({ operator, left, right }) {
     if (operator === 'or') {
-      return isBooleanOrNil(kept);
+      const isOr = left.type === 'LogicalExpression' && left.operator === 'or';
+      return sameUnit(left, right) && (!isOr || keepsValue(left)) && keepsDefault(isOr ? left.right : left);
     }
+    const kept = allTypes(left);
     const isScalar = kept?.some(type => /^(?:number|string|["'`\d-])/.test(type));
     return (
       hasTruth(left) && !kept?.includes('null') && !(isScalar && kept.some(type => /^(?:boolean|false)$/.test(type)))
     );
+  }
+  function keepsDefault(side) {
+    if (side.type !== 'LogicalExpression' || side.operator !== 'and') {
+      return isTestable(allTypes(side));
+    }
+    const value = allTypes(side.right);
+    const mayBeFalse = value?.some(type => type === 'boolean' || type === 'false');
+    return hasTruth(side.left) && isTestable(value) && (!mayBeFalse || isBooleanOrNil(value));
   }
 
   const syntax = createJsDrafter({
     ...DST_API,
     isBoolean: node => fact(node)?.valueType === 'boolean',
     isBooleanOrNil: node => isBooleanOrNil(types(node)),
+    mayBeNil: node => !!allTypes(node)?.some(type => type === 'undefined' || type === 'null'),
     allowTest: hasTruth,
     valueTypes,
     draftLogical(node, self, drafter) {
@@ -288,6 +317,17 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
     return args.every(arg => arg !== undefined) ? node.base.name + '(' + args.join(', ') + ')' : undefined;
   }
 
+  /** The types of each parameter of the TS method that a template such as `DoDelta($args)` calls, where it names them. */
+  function parameterTypes({ receiver, owner }, template) {
+    const name = /^(\w+)\(\$args\)$/.exec(template)?.[1];
+    const method =
+      name &&
+      (receiver === 'component'
+        ? componentMethod(owner, name)
+        : receiver === 'EntityScript' && ownerMember('PrefabInstance.' + name));
+    return method ? method.types?.map(type => type && knownTypes(type)) : undefined;
+  }
+
   function mappedCall(node, self, statement, tuple = false) {
     if (node.type !== 'CallExpression' || node.base.indexer !== ':') {
       return undefined;
@@ -353,11 +393,14 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
       const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
       return draftEntityCall(call, self, syntax);
     }
+    const wanted = parameterTypes(value, template);
     const parts = args.map((arg, index) => {
-      const value = syntax.draftExpression(arg, self);
-      if (value === undefined) {
+      const drafted = syntax.draftExpression(arg, self);
+      const given = arg.type === 'NilLiteral' ? ['undefined'] : types(arg);
+      if (drafted === undefined || !mayAccept(wanted?.[index], given)) {
         return undefined;
       }
+      const value = needsUndefined(wanted?.[index], given) ? `${drafted} ?? undefined` : drafted;
       const { unit: units, valueType, arity } = fact(arg) ?? {};
       if (api.draft.unitless && ['dst', 'dst²', 'world', 'world²'].includes(units)) {
         return undefined;
@@ -467,6 +510,9 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
       source.valueType !== field.valueType &&
       !field.valueType.split(' | ').includes(source.valueType)
     ) {
+      return undefined;
+    }
+    if (rhs.type !== 'NilLiteral' && !mayAccept(knownTypes(field.valueType), types(rhs))) {
       return undefined;
     }
     return base + '.' + field.write.replace('$value', () => value);

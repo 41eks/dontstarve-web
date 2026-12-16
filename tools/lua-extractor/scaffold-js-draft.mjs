@@ -5,6 +5,7 @@
 import { draftEntityCall, DST_API } from './scaffold-js-api.mjs';
 import { walkLua } from './lua-source.mjs';
 import { createJsDrafter } from './scaffold-js-syntax.mjs';
+import { isBooleanOrNil } from './field-types.mjs';
 import { componentAccess } from './scaffold-types.mjs';
 import { componentClass, componentRead } from './ts-components.mjs';
 import { kindOf } from './type-solver.mjs';
@@ -27,7 +28,11 @@ function valueTypes(node) {
   return read && !read.signal ? read.types : undefined;
 }
 
-const drafter = createJsDrafter({ ...DST_API, valueTypes });
+const drafter = createJsDrafter({
+  ...DST_API,
+  isBooleanOrNil: node => isBooleanOrNil(valueTypes(node)),
+  valueTypes,
+});
 export const { draftExpression, renderDraftCondition, draftLoop, renderDraftStatement } = drafter;
 
 /**

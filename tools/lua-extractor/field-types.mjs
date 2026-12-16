@@ -114,6 +114,32 @@ export function logicalTypes(operator, left, right) {
 export const isTestable = types =>
   types !== undefined && !types.some(type => /^(?:T(?:[A-Z]\w*)?|any|unknown|void)$|\[["']/.test(type));
 
+const KINDS = [
+  ['boolean', /^(?:boolean|true|false)$/],
+  ['number', /^-?\d|^number$/],
+  ['string', /^(?:string$|["'`])/],
+  ['nil', /^(?:undefined|null)$/],
+  ['object', /^(?:EntityScript|component|Task|sg|table|function|Vector3)(?:$|\()|^\{/],
+];
+const kindOfType = type => KINDS.find(([, pattern]) => pattern.test(type))?.[0];
+
+/**
+ * Whether a value of the types `given` may be one that `wanted` takes. Only what cannot fit is refused: a type that
+ * neither list spells out, such as an alias, may be anything, and so may an unknown one.
+ */
+export function mayAccept(wanted, given) {
+  const taken = wanted?.map(kindOfType);
+  const passed = given?.filter(type => kindOfType(type) !== 'nil').map(kindOfType);
+  if (!taken || !given || taken.includes(undefined) || passed.includes(undefined)) {
+    return true;
+  }
+  return passed.length ? passed.some(kind => taken.includes(kind)) : taken.includes('nil');
+}
+
+/** Whether a value of the types `given` is null where `wanted` takes only undefined for nil. */
+export const needsUndefined = (wanted, given) =>
+  !!given?.includes('null') && !!wanted?.includes('undefined') && !wanted.includes('null');
+
 /** Whether a value of these types is only ever a boolean or nil. */
 export const isBooleanOrNil = types =>
   types !== undefined && types.every(type => type === 'boolean' || type === 'true' || FALSY.has(type));
