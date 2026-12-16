@@ -3,7 +3,7 @@ import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
-import { componentAssignment, componentCall, componentLifecycle } from './component-calls.mjs';
+import { componentAssignment, componentCall, componentField, componentLifecycle } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
@@ -664,6 +664,8 @@ export function scaffoldFunctionBody(
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
     }
+    const member = componentField(node, entityContext);
+    return member?.nullable ? undefined : member;
   };
   let readsAngleConstant = false;
   /** The binding of an operand: a name in scope, a call that reads a known entity, the length of a list, or `DEGREES`. */
@@ -675,7 +677,17 @@ export function scaffoldFunctionBody(
     }
     return ['CallExpression', 'UnaryExpression'].includes(node.type)
       ? conditionBinding(node)
-      : (scalarConstant(node) ?? bindingOf(node));
+      : (scalarConstant(node) ?? bindingOf(node) ?? conditionField(node));
+  };
+  /** A component's field as a value in scope, where the null that TS empties it with is Lua's nil. */
+  const conditionField = node => {
+    const member = componentField(node, entityContext);
+    return member?.nullable ? { name: `${member.name} ?? undefined`, type: 'unknown', optional: true } : member;
+  };
+  /** The code of a component's field that TS empties with null, or undefined. */
+  const nullableField = node => {
+    const member = node.type === 'MemberExpression' ? componentField(node, entityContext) : undefined;
+    return member?.nullable ? member.name : undefined;
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
@@ -696,6 +708,7 @@ export function scaffoldFunctionBody(
       ? { code: field.name, named: true }
       : valueCode(node, valueBinding, read, hole);
   };
+  hole.nullable = nullableField;
   hole.constant = scalarConstant;
   hole.kind = node => conditionBinding(node)?.kind;
   /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
@@ -719,7 +732,9 @@ export function scaffoldFunctionBody(
       ? binding.name
       : binding?.kind || binding?.component || binding?.type
         ? `${binding.name} !== undefined`
-        : hole.query(node);
+        : nullableField(node)
+          ? `${nullableField(node)} !== null`
+          : hole.query(node);
   };
   hole.assuming = (condition, truth, write) =>
     inBlock([], () => {

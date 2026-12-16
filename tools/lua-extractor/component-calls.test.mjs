@@ -87,3 +87,37 @@ test('a local whose name is only a string or a property afterwards is marked as 
   const output = code('local grow = 2 inst.components.timer:StopTimer("grow")');
   assert.match(output, /let grow = 2;\nvoid \[grow\];/);
 });
+
+test('a field of a component is read in a condition, with the value of a signal and the null of a getter', () => {
+  const output = code(`inst:AddComponent("prototyper") inst:AddComponent("inventoryitem")
+    if inst.components.workable.workleft <= 3 and inst.components.prototyper.on then inst:AddTag("a") end
+    if inst.components.inventoryitem.owner == nil then inst:AddTag("b") end
+    if inst.components.inventoryitem.owner then inst:AddTag("c") end
+    local owner = inst.components.inventoryitem.owner
+    if owner ~= nil then inst:AddTag("d") end`);
+  assert.match(output, /\.workable\.workleft\.value <= 3 &&\n\s*inst\.components\.prototyper!?\.on\n/);
+  assert.match(output, /\.inventoryitem\.owner === null\n/);
+  assert.match(output, /\.inventoryitem\.owner !== null\n/);
+  // Code in scope tests a name for undefined.
+  assert.doesNotMatch(output, /owner = inst\.components\.inventoryitem\.owner;/);
+});
+
+test('a field that the type of an entity picks from the class is read, and one that it leaves out is a hole', () => {
+  const output = emitPrefabScaffold(
+    `local function Accept(inst, item)
+      if item.components.equippable ~= nil and item.components.equippable.equipslot == "head" then return true end
+      return item.components.equippable.dapperness > 1
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:AddComponent("trader")
+      inst.components.trader:SetAcceptTest(Accept)
+      return inst
+    end
+    return Prefab("newthing", fn)`,
+    'prefabs/newthing.lua',
+    { luaRoot: undefined },
+  );
+  assert.match(output, /item\.components\.equippable!?\.equipslot === "head"/);
+  assert.doesNotMatch(output, /^[^/\n]*equippable!?\.dapperness/m);
+});

@@ -402,6 +402,11 @@ export function createJsDrafter(api) {
       return undefined;
     }
     const ordered = !EQUALITY_OPERATORS.has(expression.operator);
+    const isNil = expression.right.type === 'NilLiteral' && !ordered;
+    const nullable = isNil ? hole.nullable?.(expression.left) : undefined;
+    if (nullable) {
+      return { note: '', code: `${nullable} ${operator} null` };
+    }
     const whole = draftNote(expression, self);
     const operand = (node, other) => {
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)

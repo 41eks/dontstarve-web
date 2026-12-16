@@ -10,6 +10,7 @@ import {
   componentClass,
   componentConstructor,
   componentMember,
+  componentRead,
   componentModule,
   entityComponents,
 } from './ts-components.mjs';
@@ -115,15 +116,16 @@ const SIMPLE = /^(?:string|number|boolean)$/;
 
 /**
  * `{ code, type, className }` of `x.components.name`: `inst.components.name`, with `!` when the entity may lack it, and
- * the TS type of it. Undefined unless every type `x` may have declares the component as its class.
+ * the TS type of it. Undefined unless every type `x` may have declares the component as its class, or as a Pick of it that
+ * has `member`.
  */
-function componentOf(node, { bindingOf, read, isMissing }) {
+function componentOf(node, { bindingOf, read, isMissing }, member) {
   const access = componentAccess(node);
   // `local health = inst.components.health` is the component by another name.
   const local = node.type === 'Identifier' ? bindingOf(node) : undefined;
   const entity = access ? bindingOf(access.holder) : local?.holder;
   const component = access?.component ?? local?.component;
-  const found = entity && declaredComponent(entity, component);
+  const found = entity && declaredComponent(entity, component, member);
   if (!found || (access && isMissing(`${entity.name}.components.${component}`))) {
     return undefined;
   }
@@ -135,7 +137,7 @@ function componentOf(node, { bindingOf, read, isMissing }) {
  * `{ type, className, optional, entity }` of a component as every type that an entity binding may have declares it: `type`
  * is the TS type of it. Undefined when one of them does not declare it as the class named like the component.
  */
-function declaredComponent(entity, component) {
+function declaredComponent(entity, component, member) {
   const found = componentClass(component);
   if (!found || !isInstance(entity)) {
     return undefined;
@@ -154,9 +156,12 @@ function declaredComponent(entity, component) {
     // The interface of an item takes the type that PrefabInstance declares (prefab-types.mjs).
     const own = member.types?.get(component);
     const taken = member.item ? (inherited ?? entityComponents('PrefabInstance').get(component)) : undefined;
-    return own ? { type: taken ? taken.type : own.className, optional: own.optional } : inherited;
+    return own ? { ...(taken ?? { type: own.className }), optional: own.optional } : inherited;
   });
-  if (declared.some(entry => entry?.type !== found.className)) {
+  const isDeclared = entry =>
+    entry?.type === found.className ||
+    (entry?.picked?.className === found.className && entry.picked.members.has(member));
+  if (!declared.every(isDeclared)) {
     return undefined;
   }
   // Its own list fields (list-fields.mjs) say nothing of its components.
@@ -280,6 +285,49 @@ export function componentAssignment(target, value, context, callbackName) {
   const written = valueOf(value, member, `${component.type}['${field}']`, component, context, callbackName);
   return { code: `${component.code}.${field} = ${written.code};`, open: !!written.open };
 }
+
+/**
+ * The binding of a read of a component's field, `inst.components.equippable!.equipslot`, as the TS class declares it:
+ * with the `kind` of a string, number or boolean, else with its `type` only, which a test for nil needs. Undefined for a
+ * member that is no public field and for a length, whose unit the port checks. A signal is its `.value`. `nullable` is a
+ * field that TS empties with null, which code in scope must not take for Lua's nil.
+ */
+export function componentField(node, context) {
+  if (node.type !== 'MemberExpression' || node.indexer !== '.') {
+    return undefined;
+  }
+  const field = node.identifier.name;
+  const component = componentOf(node.base, context, field);
+  const member = component && componentRead(component.className, field);
+  if (!member) {
+    return undefined;
+  }
+  const { types, signal } = member;
+  const name = `${component.code}.${field}${signal ? '.value' : ''}`;
+  const optional = types.includes('undefined');
+  if (types.includes('null')) {
+    return optional ? undefined : { name, nullable: true };
+  }
+  const kinds = new Set(types.filter(type => type !== 'undefined').map(scalarKind));
+  const [kind] = kinds.size === 1 ? kinds : [];
+  if (kind === 'number' && LENGTH.test(field) && !FACTOR.test(field)) {
+    return undefined;
+  }
+  return kind
+    ? { name, kind, type: kind, optional }
+    : { name, type: `${component.type}['${field}']${signal ? "['value']" : ''}`, optional: true };
+}
+
+const scalarKind = type =>
+  SIMPLE.test(type)
+    ? type
+    : /^['"]/.test(type)
+      ? 'string'
+      : /^-?\d/.test(type)
+        ? 'number'
+        : /^(?:true|false)$/.test(type)
+          ? 'boolean'
+          : undefined;
 
 /**
  * `inst:AddComponent("health")` and `inst:RemoveComponent("health")` as calls of components.ts: `{ code, open, note,
