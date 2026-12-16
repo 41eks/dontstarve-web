@@ -2,7 +2,7 @@
  * The TS types of the names a Lua body uses, from the kinds type-solver.mjs settles, and the entity queries, arithmetic
  * and calls the scaffold can write as code with them.
  */
-import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
+import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { isVector, mathFunction } from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
@@ -150,10 +150,21 @@ export function typeImports(text, eventModule = './entityEvents', instances = []
     ['EntityPersistData', './saveRecord'],
     ...instances,
   ]);
-  return [...modules]
-    .filter(([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code))
-    .map(([name, module]) => `import ${name === 'CreateEntity' ? '' : 'type '}{ ${name} } from '${module}';`)
-    .join('\n');
+  const used = [...modules].filter(
+    ([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code),
+  );
+  const functions = Map.groupBy(
+    used.filter(([name]) => PUBLIC_FUNCTIONS.has(name)),
+    ([, module]) => module,
+  );
+  return [
+    ...used
+      .filter(([name]) => !PUBLIC_FUNCTIONS.has(name))
+      .map(([name, module]) => `import ${name === 'CreateEntity' ? '' : 'type '}{ ${name} } from '${module}';`),
+    ...[...functions].map(
+      ([module, names]) => `import { ${names.map(([name]) => name).join(', ')} } from '${module}';`,
+    ),
+  ].join('\n');
 }
 
 /**
@@ -237,7 +248,8 @@ export function declaresComponent(binding, component) {
     : entityComponents(className).has(component);
 }
 
-const isItem = ({ members, type }) =>
+/** Whether every type an entity binding may have is an ItemEntity. */
+export const isItem = ({ members, type }) =>
   members ? members.every(({ item }) => item) : /^ItemEntity(?: \| undefined)?$/.test(type);
 
 /**

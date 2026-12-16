@@ -63,8 +63,11 @@ test('what a port has to decide stays a hole', () => {
   assert.match(sound, /PlaySound\(TODO<SoundEventPath>\(2\)\);/);
   // Equipment writes its owner's art through a slot of the owner's sprite.
   assert.doesNotMatch(code('owner:HasTag("x") owner.AnimState:PlayAnimation("idle")'), /owner\.AnimState/);
-  // A length, and an unmapped method.
-  assert.doesNotMatch(code('inst.Physics:SetCapsule(1, 2) inst.AnimState:SetLayer(1)'), /SetCapsule|SetLayer/);
+  // An unmapped method.
+  assert.doesNotMatch(code('inst.AnimState:SetLayer(1)'), /SetLayer/);
+  // A collider keeps DST units, and the unit of a name is not known.
+  const shape = code('inst.Physics:SetCapsule(.5, 2) inst.Physics:SetSphere(name)');
+  assert.match(shape, /inst\.physics\.SetCapsule\(0\.5, 2\);\ninst\.physics\.SetSphere\(TODO<number>\(2\)\);/);
   // A ported class may name its states.
   assert.doesNotMatch(code('inst.sg:GoToState("idle")', 'pigman'), /goToState/);
 });

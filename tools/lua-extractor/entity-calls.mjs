@@ -18,8 +18,9 @@ const PARTS = new Map([
   ['Physics', '.physics'],
   ['Transform', ''],
 ]);
-/** Lengths keep the hole of the whole statement: the port converts them. */
+/** Lengths keep the hole of the whole statement: the port converts them. Those of a collider stay in DST units. */
 const UNITS = new Set([undefined, 'degrees', 'ratio']);
+const hasKnownUnit = (part, { unit }) => UNITS.has(unit) || (part === 'Physics' && unit === 'dst');
 /** Entity methods without a callback or event data, whose TS types depend on the event. */
 const OWN_METHODS = new Set([
   'AddTag',
@@ -53,7 +54,8 @@ export function knownArgument(node, type, { bindingOf, read }) {
   const number = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : node;
   if (node.type === 'StringLiteral') {
     const value = stringValue(node);
-    return value !== undefined && (takes('string') || (takes('SoundEventPath') && isSound(value)))
+    return value !== undefined &&
+      (takes('string') || takes(`'${value}'`) || (takes('SoundEventPath') && isSound(value)))
       ? JSON.stringify(value)
       : undefined;
   }
@@ -106,13 +108,14 @@ function mapped(node) {
   if (PARTS.has(part)) {
     const { draft, tsOwner } = stateAPI(part, name) ?? {};
     const method = /^(\w+)\(\$args\)$/.exec(draft?.template)?.[1];
-    if (!method || draft.private || !UNITS.has(draft.unit)) {
+    if (!method || draft.private || !hasKnownUnit(part, draft)) {
       return undefined;
     }
     const { arity, minArgs = arity ?? 0, maxArgs = arity ?? Infinity } = draft;
     const count = node.arguments.length;
     const parameters = count >= minArgs && count <= maxArgs ? parametersOf(ownerMember(tsOwner)?.signature) : undefined;
-    return parameters && { entity: receiver.base, part, path: PARTS.get(part), method, parameters };
+    const inDst = draft.unit === 'dst';
+    return parameters && { entity: receiver.base, part, path: PARTS.get(part), method, parameters, inDst };
   }
   if (!OWN_METHODS.has(name)) {
     return undefined;
@@ -158,6 +161,11 @@ export function entityCall(node, context) {
   let open = false;
   const written = args.map((arg, index) => {
     const { type } = parameters[index];
+    // The scaffold does not know the unit of a named length.
+    if (call.inDst && arg.type !== 'NumericLiteral') {
+      open = true;
+      return hole(arg.loc.start.line, 'number');
+    }
     const known = knownArgument(arg, type, context);
     if (known !== undefined) {
       return known;

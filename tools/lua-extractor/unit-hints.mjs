@@ -36,21 +36,37 @@ const LENGTH_ARGUMENTS = new Map([
   ['ChaseAndAttack', [2]],
   ['SetDist', [0, 1]],
   ['SetRange', [0, 1]],
-  ['SetCapsule', [0, 1]],
-  ['SetSphere', [0]],
-  ['MakeCharacterPhysics', [2]],
-  ['MakeObstaclePhysics', [1]],
-  ['MakeSmallHeavyObstaclePhysics', [1]],
-  ['MakeHeavyObstaclePhysics', [1]],
-  ['MakeFlyingCharacterPhysics', [2]],
-  ['MakeTinyFlyingCharacterPhysics', [2]],
   ['SetWalkSpeed', [0]],
   ['SetRunSpeed', [0]],
 ]);
 
-/** The argument positions of a call that are lengths in DST units: LENGTH_ARGUMENTS for the callee name. */
-export function lengthArguments(name) {
-  return LENGTH_ARGUMENTS.get(name) ?? [];
+/**
+ * Calls whose TS takes these lengths and speeds in DST units, as the Lua writes them: PhysicsState keeps the sizes of a
+ * collider, which PhysicsBinding scales, and physics.ts those of a launch.
+ */
+const DST_ARGUMENTS = new Map([
+  ['SetCapsule', [0, 1]],
+  ['SetCylinder', [0, 1]],
+  ['SetSphere', [0]],
+  ...['Character', 'FlyingCharacter', 'TinyFlyingCharacter', 'GiantCharacter', 'FlyingGiantCharacter'].map(size => [
+    `Make${size}Physics`,
+    [2],
+  ]),
+  ...['Inventory', 'Ghost', 'TinyGhost'].map(size => [`Make${size}Physics`, [2]]),
+  ...['', 'Water', 'Small', 'Heavy', 'SmallHeavy'].map(size => [`Make${size}ObstaclePhysics`, [1, 2]]),
+  ['MakePondPhysics', [1, 2]],
+  ['MakeHauntableLaunch', [2]],
+  ['MakeHauntableLaunchAndIgnite', [3]],
+  ['MakeHauntableLaunchAndPerish', [3]],
+  ['MakeHauntableLaunchAndDropFirstItem', [3]],
+  ['Launch', [2]],
+  ['Launch2', [2, 4, 5, 6]],
+  ['LaunchAt', [4, 5]],
+]);
+
+/** The argument positions of a call whose TS takes DST units. */
+export function dstArguments(name) {
+  return DST_ARGUMENTS.get(name) ?? [];
 }
 
 /** Fields holding a speed in DST units per second. */
@@ -160,8 +176,15 @@ export function unitHints(source, node) {
       notes.set(key, `// Units: ${message}`);
     }
   };
+  const kept = new Set();
   for (const child of walk(node)) {
+    if (child.type === 'CallExpression') {
+      for (const index of dstArguments(calleeName(child.base))) {
+        [...walk(child.arguments[index])].forEach(part => kept.add(part));
+      }
+    }
     if (
+      !kept.has(child) &&
       child.type === 'MemberExpression' &&
       child.base.type === 'Identifier' &&
       child.base.name === 'TUNING' &&

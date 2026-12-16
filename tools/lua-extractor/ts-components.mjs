@@ -246,6 +246,61 @@ export function componentModule(path, file) {
   return own && module.startsWith(own) ? `./${module.slice(own.length)}` : module.replace(/^packages\//, '../../');
 }
 
+const sources = new Map();
+function sourceOf(path) {
+  if (!sources.has(path)) {
+    const text = readFileSync(join(root, path), 'utf8');
+    sources.set(path, ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true));
+  }
+  return sources.get(path);
+}
+
+/** The members of `type FloaterSize = 'small' | 'med'` that a module declares or imports, or undefined for another type. */
+function literalUnion(path, name) {
+  const source = sourceOf(path);
+  const alias = source.statements.find(s => ts.isTypeAliasDeclaration(s) && s.name.text === name);
+  if (alias) {
+    const types = ts.isUnionTypeNode(alias.type) ? [...alias.type.types] : [];
+    return types.length && types.every(type => ts.isLiteralTypeNode(type)) ? types.map(typeText) : undefined;
+  }
+  const from = source.statements.find(
+    s =>
+      ts.isImportDeclaration(s) &&
+      s.moduleSpecifier.text.startsWith('.') &&
+      s.importClause?.namedBindings?.elements?.some(element => element.name.text === name),
+  );
+  const target = from && join(path, '..', `${from.moduleSpecifier.text}.ts`);
+  return target && existsSync(join(root, target)) ? literalUnion(target, name) : undefined;
+}
+
+/**
+ * The parameters of a function that the module `path` exports: the members of each one's type, with `undefined` for an
+ * `optional` one. Undefined for a generic function and one with a rest parameter.
+ */
+export function exportedParameters(path, name) {
+  let fn;
+  for (const statement of sourceOf(path).statements) {
+    if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) {
+      fn = statement;
+    } else if (ts.isVariableStatement(statement)) {
+      const declaration = statement.declarationList.declarations.find(({ name: id }) => id.getText() === name);
+      fn = declaration?.initializer ?? fn;
+    }
+  }
+  if (!fn?.parameters || fn.typeParameters || fn.parameters.some(p => p.dotDotDotToken)) {
+    return undefined;
+  }
+  return fn.parameters.map(p => {
+    const optional = !!(p.questionToken || p.initializer);
+    const declared = p.type && ts.isUnionTypeNode(p.type) ? [...p.type.types] : p.type ? [p.type] : [];
+    const types = declared.flatMap(type => literalUnion(path, type.getText()) ?? [typeText(type)]);
+    if (!types.length) {
+      types.push(p.initializer ? initializerType(p.initializer) : 'unknown');
+    }
+    return { optional, types: optional && !types.includes('undefined') ? [...types, 'undefined'] : types };
+  });
+}
+
 /** The interfaces that declare `inst.components` of the entity classes every other one extends. */
 const ENTITY_COMPONENTS = {
   PrefabInstance: ['packages/prefab/src/prefabInstance.ts', 'PrefabComponents'],
