@@ -224,7 +224,7 @@ test('drafts Vector3 locals as three.js vectors, math functions as Math and Tran
   draft('lighting.copyPosition(normpos);');
   draft('lighting.copyPosition(other.getPosition());');
   draft('lighting.setPosition(1, 0, 2);');
-  draft('let r = math.random(3);');
+  draft('let r = Math.floor(Math.random() * 3) + 1;');
   // Normalize changes the vector in place, and GetWorldPosition returns three values: no draft.
   assert.doesNotMatch(output, /JS draft: unit\./);
   assert.doesNotMatch(output, /JS draft: let x =/);

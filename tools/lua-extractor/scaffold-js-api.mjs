@@ -12,7 +12,7 @@ import { EQUALITY_OPERATORS, isGlobal, markScopedNames } from './scaffold-js-syn
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 
 // Lua's math functions that JS Math has under the same name and meaning; math.max / math.min take any count in both.
-// math.random is left in its Lua form: its integer forms (random(n), random(m, n)) have no JS counterpart.
+// math.random has integer forms that JS lacks: see randomNumber.
 const MATH_FUNCTIONS = new Set([
   'abs',
   'acos',
@@ -66,11 +66,54 @@ function isOptionalField(node) {
   );
 }
 
-/** `math.pi` and `math.huge` as JS values. */
-function draftReference(node) {
+/** The table of `#t`. */
+const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '#' ? node.argument : undefined);
+
+/**
+ * `math.pi` and `math.huge` as JS values, and a random element, `t[math.random(#t)]`, whose index counts from 0 in TS.
+ */
+function draftReference(node, self, drafter) {
+  const pick = node.type === 'IndexExpression' && isRandom(node.index) ? node.index.arguments : [];
+  const counted = pick.length === 1 || (pick.length === 2 && pick[0].value === 1) ? lengthOf(pick.at(-1)) : undefined;
+  if (counted) {
+    const [table, list] = [node.base, counted].map(part => drafter.draftReference(part, self));
+    return table === undefined || list === undefined ? null : `${table}[Math.floor(Math.random() * ${list}.length)]`;
+  }
   return node.type === 'MemberExpression' && isGlobal(node.base, 'math')
     ? MATH_CONSTANTS.get(node.identifier.name)
     : undefined;
+}
+
+/** Whether a node is a call of Lua's `math.random`. */
+export function isRandom(node) {
+  const { base } = node;
+  return (
+    node.type === 'CallExpression' &&
+    base.type === 'MemberExpression' &&
+    isGlobal(base.base, 'math') &&
+    base.identifier.name === 'random' &&
+    node.arguments.length <= 2
+  );
+}
+
+/**
+ * `math.random(...)` as `{ code, compound }` for its arguments' code: a number in [0, 1), an integer from 1 to `n`, or
+ * one from `m` to `n`. Undefined when `m`, which is written twice, is more than a name, a field or a number.
+ */
+export function randomNumber(node, args) {
+  if (!args.length) {
+    return { code: 'Math.random()', compound: false };
+  }
+  const [low, high] = (args.length === 1 ? ['1', args[0]] : args).map(arg => arg.replace(/^\((-[\d.]+)\)$/, '$1'));
+  if (!/^-?[\w$.]+$/.test(low)) {
+    return undefined;
+  }
+  const isNumber = text => text.trim() !== '' && Number.isFinite(Number(text));
+  const span = low === '1' ? high : isNumber(low) && isNumber(high) ? String(high - low + 1) : `(${high} - ${low} + 1)`;
+  if (low === '0') {
+    return { code: `Math.floor(Math.random() * ${isNumber(high) ? span : `(${high} + 1)`})`, compound: false };
+  }
+  return { code: `Math.floor(Math.random() * ${span}) + ${low}`.replace('+ -', '- '), compound: true };
 }
 
 /** The JS Math function a call of Lua's `math` is, `math.atan(y, x)` as `Math.atan2`. Undefined for another call. */
@@ -87,8 +130,17 @@ export function mathFunction(node) {
       : undefined;
 }
 
-/** A `math` call as the JS one (see mathFunction). Undefined for another call. */
+/** A `math` call as the JS one (see mathFunction and randomNumber). Undefined for another call. */
 export function draftMathCall(node, self, drafter) {
+  if (isRandom(node)) {
+    const args = node.arguments.map(arg => {
+      const list = lengthOf(arg);
+      const drafted = list ? drafter.draftReference(list, self) : drafter.draftExpression(arg, self);
+      return list && drafted ? `${drafted}.length` : drafted;
+    });
+    const written = args.includes(undefined) ? undefined : randomNumber(node, args);
+    return written ? (written.compound ? `(${written.code})` : written.code) : null;
+  }
   const callee = mathFunction(node);
   if (callee === undefined) {
     return undefined;

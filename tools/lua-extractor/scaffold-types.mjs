@@ -4,7 +4,7 @@
  */
 import { ENTITY_METHODS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
-import { isVector, mathFunction } from './scaffold-js-api.mjs';
+import { isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
 import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
@@ -444,6 +444,11 @@ export function valueCode(node, bindingOf, read, hole, kind = 'number') {
     if (mathFunction(part)) {
       const operands = part.arguments.map(argument => write(argument, 'number'));
       return combine(`${mathFunction(part)}(${operands.map(({ code }) => code).join(', ')})`, operands);
+    }
+    if (isRandom(part)) {
+      const operands = part.arguments.map(argument => write(argument, 'number'));
+      const random = randomNumber(part, operands.map(wrap));
+      return random && combine(random.code, operands, random.compound);
     }
     const [method, count] = VECTOR_NUMBERS.get(methodOf(part)) ?? [];
     if (part.arguments.length !== count || valueKind(part.base.base, bindingOf) !== 'vector') {
