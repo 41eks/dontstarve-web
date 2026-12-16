@@ -567,6 +567,19 @@ A receiver that is a choice of entities, `(inst.entity:GetParent() or inst).Tran
 `(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` of a known
 entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.rotation` for another. `DEGREES` is the export of `packages/behaviours/src/simutil.ts`.
 
+A call of a component's method and an assignment to one of its fields are code when every type the entity may have declares
+the component as its TS class ([component-calls.mjs](component-calls.mjs)): `inst.components.workable.SetWorkLeft(3);`,
+`inst.components.edible.hungervalue = 12.5;`, with `components.x!` when the entity may lack it. The class gives the types:
+
+- An argument that is not known is a hole of its type, `TODO<number>(n)`, or of
+  `Parameters<NewthingInstance['components']['workable']['SetWorkAction']>[0]` for a type of the component's own.
+- A callback is named when the component passes at least its parameters and takes its result. A callback type written as
+  `LuaFn` takes a function of a narrower entity; one written as `(inst: X) => void` takes only the exact type, so most of
+  those keep a typed hole.
+- A nonzero number for a length or speed (`SetVerticalOffset`, `min_speed`) is a hole, because the port checks its unit.
+- Private members, signals, getters without a setter and methods with another arity keep the hole of the statement. So do
+  components whose entity type names another class, such as `stackable` and `finiteuses` of an item.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.

@@ -1,6 +1,7 @@
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
+import { componentAssignment, componentCall } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
@@ -122,10 +123,12 @@ function nameFunctions(statement, names) {
     names.has(node)
       ? {
           type: 'Identifier',
-          name: names.get(node),
+          name: names.get(node).name,
           isLocal: true,
           inlined: true,
           parameters: node.parameters.length,
+          returns: names.get(node).returns,
+          types: names.get(node).types,
           loc: node.loc,
           range: node.range,
         }
@@ -293,6 +296,15 @@ export function parameterList(parameters, names, body, { generic = true, entityT
     return `${name}: ${type}`;
   });
   return { typeParameters: types.length ? `<${types.join(', ')}>` : '', list, scope };
+}
+
+/** The type of each parameter in `list`: `unknown` for one with a type parameter of its own that takes anything. */
+export function parameterTypes(typeParameters, list) {
+  const open = new Set(typeParameters.slice(1, -1).split(', '));
+  return list.map(text => {
+    const type = text.slice(text.indexOf(': ') + 2);
+    return open.has(type) ? 'unknown' : type;
+  });
 }
 
 /** The names a function's body starts with: Lua parameter → binding, typed by its uses when `body` is given. */
@@ -533,13 +545,16 @@ export function scaffoldFunctionBody(
   let taken = new Set([todo, ...[...scope.values(), ...constants.values()].map(({ name }) => name)]);
   // The bindings TS has narrowed to a value here.
   let proven = new Set();
+  // The components it has narrowed to undefined here, which stay so for TS after an AddComponent.
+  let missing = new Set();
   const inBlock = (bindings, write) => {
-    const outer = { names, proven, taken };
+    const outer = { names, proven, taken, missing };
     names = new Map([...names, ...bindings]);
     taken = new Set([...taken, ...bindings.map(([, { name }]) => name)]);
     proven = new Set(proven);
+    missing = new Set(missing);
     const text = write();
-    ({ names, proven, taken } = outer);
+    ({ names, proven, taken, missing } = outer);
     return text;
   };
   // A nested Lua listener may close over the registering entity. Its module-level
@@ -566,6 +581,8 @@ export function scaffoldFunctionBody(
   const prove = (condition, truth) => {
     const absent = provenBy(condition, truth, bindingOf, false);
     provenBy(condition, truth, bindingOf).forEach(binding => proven.add(binding));
+    const componentBinding = side => (componentAccess(side) ? conditionBinding(side) : undefined);
+    provenBy(condition, truth, componentBinding, false).forEach(({ name }) => missing.add(name));
     // Lua uses a name it knows to be nil only after assigning it, in a hole TS cannot see: the name needs a hole too.
     for (const [lua, binding] of names) {
       if (absent.includes(binding)) {
@@ -663,7 +680,7 @@ export function scaffoldFunctionBody(
       return write();
     });
 
-  const entityContext = { bindingOf: conditionBinding, read, hole };
+  const entityContext = { bindingOf: conditionBinding, read, hole, isMissing: name => missing.has(name) };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,
@@ -706,7 +723,10 @@ export function scaffoldFunctionBody(
           .join('\n')
           .replace(/^\s*\/\/.*$/gm, '')
           // The `x:` of `let { x: x2 } =` is a field.
-          .replace(/^\s*let \{.*\} = /gm, pattern => pattern.replace(/[xyz]: /g, ''));
+          .replace(/^\s*let \{.*\} = /gm, pattern => pattern.replace(/[xyz]: /g, ''))
+          // A string and a property may have the same name.
+          .replace(/"(?:[^"\\\n]|\\.)*"|'\w+'/g, '""')
+          .replace(/(?<!\.)\.\w+/g, '');
         const unread = declared.filter(name => {
           const escaped = name.replaceAll('$', '\\$');
           const read = code.replace(new RegExp(`^\\s*(?:(?:let )?${escaped} = |void \\[${escaped}\\];)`, 'gm'), '');
@@ -735,6 +755,8 @@ export function scaffoldFunctionBody(
   };
   /** The functions that locals of this body hold: variable → `{ name, parameters }`. */
   const localFunctions = new Map();
+  /** The return types of localFunctions; a function without a result has none. */
+  const localReturns = new Map();
   /** The TS name of the function an argument is, unless an event does not give it all of its parameters. */
   const functionName = (node, accepted = 2) => {
     if (node.inlined) {
@@ -747,6 +769,29 @@ export function scaffoldFunctionBody(
     const id = variableOf(node) ?? memberOf(node);
     const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
     return found?.parameters <= accepted ? found.name : undefined;
+  };
+  /** The TS name of a function that a component calls as `callback` (componentMember), when its parameters and result fit. */
+  const callbackName = (node, { parameters, types: passed, returns, strict }) => {
+    const name = functionName(node, parameters);
+    const own = node.inlined
+      ? node.types
+      : (localFunctions.get(variableOf(node)) ?? functionNames.get(variableOf(node) ?? memberOf(node)))?.types;
+    const isOptional = type => / \| undefined$/.test(type);
+    // Even a LuaFn takes no function that expects nil where the component has a value.
+    const fits = (type, index) =>
+      type === 'unknown' ||
+      type === passed[index] ||
+      (!strict && (!isOptional(type) || isOptional(passed[index]) || passed[index] === 'unknown'));
+    if (!own?.every(fits)) {
+      return undefined;
+    }
+    if (name === undefined || returns.some(type => ['void', 'unknown', 'any'].includes(type))) {
+      return name;
+    }
+    const call = { type: 'CallExpression', base: node, arguments: [], loc: node.loc, range: node.range };
+    const result = node.inlined ? node.returns : (localReturns.get(variableOf(node)) ?? returnOf(call, self));
+    const types = result && !result.open ? result.type.split(' | ') : [undefined];
+    return types.every(type => returns.includes(type)) ? name : undefined;
   };
   /** Whether a call written as code reads the world of an entity that has none yet. */
   let needsWorld = false;
@@ -775,7 +820,8 @@ export function scaffoldFunctionBody(
       const entityCode =
         parentAssignment(statement.expression, entityContext) ??
         entityCall(statement.expression, entityContext) ??
-        listenCall(statement.expression, entityContext, functionName);
+        listenCall(statement.expression, entityContext, functionName) ??
+        componentCall(statement.expression, entityContext, callbackName);
       if (entityCode) {
         return entityCode;
       }
@@ -842,6 +888,13 @@ export function scaffoldFunctionBody(
       const assigned = value.type === 'NilLiteral' ? 'undefined' : functionName(value, field.parameters);
       const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);
       return assigned && { code: `${field.name} = ${assigned};`, note };
+    }
+    const component =
+      statement.type === 'AssignmentStatement'
+        ? componentAssignment(target, value, entityContext, callbackName)
+        : undefined;
+    if (component) {
+      return component;
     }
     const isSpawned =
       target.type === 'Identifier'
@@ -1006,6 +1059,8 @@ export function scaffoldFunctionBody(
     const declaration = returnsValue(fn.body) && returns.open ? `type ${ownReturn} = ${returns.definition};\n` : '';
     return {
       name,
+      returns: returnsValue(fn.body) ? returns : undefined,
+      types: parameterTypes(typeParameters, list),
       code: `${declaration}const ${name} = ${typeParameters}(${list.join(', ')}): ${returnsValue(fn.body) ? returns.type : 'void'} => {\n${code}\n};\nvoid [${name}];`,
     };
   };
@@ -1119,14 +1174,19 @@ export function scaffoldFunctionBody(
         statement.init.forEach((fn, index) => {
           const variable = statement.variables[index] && variableOf(statement.variables[index]);
           if (constants.has(fn) && variable !== undefined) {
-            localFunctions.set(variable, { name: constants.get(fn).name, parameters: fn.parameters.length });
+            localFunctions.set(variable, {
+              name: constants.get(fn).name,
+              parameters: fn.parameters.length,
+              types: constants.get(fn).types,
+            });
+            localReturns.set(variable, constants.get(fn).returns);
           }
         });
       }
       if (statement.type === 'LocalStatement' && statement.init.every(value => constants.has(value))) {
         return comment;
       }
-      statement = nameFunctions(statement, new Map([...constants].map(([fn, { name }]) => [fn, name])));
+      statement = nameFunctions(statement, constants);
     }
     const known = jsDraft ? knownStatement(statement, rest) : undefined;
     if (known) {

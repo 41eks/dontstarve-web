@@ -301,6 +301,126 @@ export function exportedParameters(path, name) {
   });
 }
 
+/** The type alias or interface `name` that a module declares or imports: `{ path, node }`. */
+function typeDeclaration(path, name) {
+  const source = sourceOf(path);
+  const node = source.statements.find(
+    s => (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) && s.name.text === name,
+  );
+  if (node) {
+    return { path, node };
+  }
+  const from = source.statements.find(
+    s =>
+      ts.isImportDeclaration(s) &&
+      s.moduleSpecifier.text.startsWith('.') &&
+      s.importClause?.namedBindings?.elements?.some(element => element.name.text === name),
+  );
+  const target = from && join(path, '..', `${from.moduleSpecifier.text}.ts`);
+  return target && existsSync(join(root, target)) ? typeDeclaration(target, name) : undefined;
+}
+
+/**
+ * `{ parameters, types, returns, strict }` of a function type: how many arguments it gets, their types and the members of
+ * its result's type. A LuaFn, which is not `strict`, also takes a function of a narrower entity.
+ */
+function callbackType(path, type) {
+  if (ts.isParenthesizedTypeNode(type)) {
+    return callbackType(path, type.type);
+  }
+  if (ts.isUnionTypeNode(type)) {
+    return type.types.map(part => callbackType(path, part)).find(Boolean);
+  }
+  if (ts.isFunctionTypeNode(type)) {
+    return {
+      parameters: type.parameters.length,
+      returns: typeMembers(path, type.type),
+      types: type.parameters.map(p => (p.type ? typeText(p.type) : 'unknown')),
+      strict: true,
+    };
+  }
+  if (!ts.isTypeReferenceNode(type) || !ts.isIdentifier(type.typeName)) {
+    return undefined;
+  }
+  if (type.typeName.text === 'LuaFn') {
+    const [list, result] = type.typeArguments;
+    const isList = ts.isTupleTypeNode(list);
+    return isList
+      ? {
+          parameters: list.elements.length,
+          types: list.elements.map(element => typeText(ts.isNamedTupleMember(element) ? element.type : element)),
+          returns: result ? typeMembers(path, result) : ['void'],
+        }
+      : undefined;
+  }
+  const found = typeDeclaration(path, type.typeName.text);
+  return found && ts.isTypeAliasDeclaration(found.node) ? callbackType(found.path, found.node.type) : undefined;
+}
+
+/** The members of a declared type, with those of a union of literals that it names. */
+function typeMembers(path, type) {
+  const parts = ts.isUnionTypeNode(type) ? [...type.types] : [type];
+  return parts.flatMap(part => literalUnion(path, part.getText()) ?? [typeText(part)]);
+}
+
+const members = new Map();
+/**
+ * A public member of a component's class: `{ parameters }` of a method, or `{ types, readonly }` of a field or accessor.
+ * Each parameter and field has its `name`, the members of its declared `types` (`undefined` for an optional one) and, when
+ * it takes a function, the `callback` (callbackType). Undefined for a private or overloaded one, and for a signal.
+ */
+export function componentMember(className, name) {
+  const key = `${className}.${name}`;
+  if (!members.has(key)) {
+    members.set(key, readMember(componentClass(className), name));
+  }
+  return members.get(key);
+}
+
+function readMember(entry, name) {
+  const node = sourceOf(entry.path).statements.find(s => ts.isClassDeclaration(s) && s.name?.text === entry.className);
+  const constructor = node.members.find(ts.isConstructorDeclaration);
+  const found = [...node.members, ...(constructor?.parameters.filter(p => p.modifiers?.length) ?? [])].filter(
+    member => member.name?.getText() === name,
+  );
+  const hidden = ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static;
+  if (!found.length || found.some(member => ts.getCombinedModifierFlags(member) & hidden)) {
+    return undefined;
+  }
+  const generic = new Set(node.typeParameters?.map(parameter => parameter.name.text));
+  const describe = ({ type, initializer, questionToken }, isOptional) => {
+    const types = type ? typeMembers(entry.path, type) : [initializer ? initializerType(initializer) : 'unknown'];
+    return {
+      name,
+      types: isOptional && !types.includes('undefined') ? [...types, 'undefined'] : types,
+      callback: type && callbackType(entry.path, type),
+      generic,
+      optional: isOptional,
+    };
+  };
+  const [member] = found;
+  if (ts.isMethodDeclaration(member)) {
+    return found.length > 1
+      ? undefined
+      : {
+          parameters: member.parameters.map(p => ({
+            ...describe(p, !!(p.questionToken || p.initializer)),
+            name: p.name.getText(),
+            rest: !!p.dotDotDotToken,
+          })),
+        };
+  }
+  const setter = found.find(ts.isSetAccessorDeclaration);
+  if (setter) {
+    return describe(setter.parameters[0], false);
+  }
+  if (ts.isGetAccessorDeclaration(member) || entry.fields.get(name)?.signal || entry.unreadable.has(name)) {
+    return undefined;
+  }
+  const isReadonly = (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Readonly) !== 0;
+  return { ...describe(member, !!member.questionToken), readonly: isReadonly };
+}
+
 /** The interfaces that declare `inst.components` of the entity classes every other one extends. */
 const ENTITY_COMPONENTS = {
   PrefabInstance: ['packages/prefab/src/prefabInstance.ts', 'PrefabComponents'],
