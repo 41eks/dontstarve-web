@@ -6,7 +6,7 @@ export interface FormationMember<Target> {
   isValid(): boolean;
   readonly components: {
     formationfollower: FormationFollower<Target, any>;
-    follower?: Follower<Target>;
+    follower?: Pick<Follower<Target>, 'leader' | 'SetLeader' | 'StopFollowing'>;
     health?: { IsDead(): boolean };
     /** inventoryitem:GetContainer(): whether a holder has the member. */
     inventoryitem?: { readonly owner?: unknown };

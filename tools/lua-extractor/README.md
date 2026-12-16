@@ -418,6 +418,8 @@ A field of such a component is read as its class declares it, in a condition, a 
 - A field that TS empties with `null` is compared with it, `inventoryitem.owner !== null`.
 - Where the entity's type has a `Pick` of the class, only the picked members are code, also in a call and an assignment.
   `PrefabComponents` in `prefabInstance.ts` is the place to add one: `ActionComponents['fueled'] & Pick<Fueled, 'rate'>`.
+  A method that takes a child of one prefab, `childspawner.GoHome`, is declared there with `child: never` and keeps its
+  hole, as do callbacks.
 - A length, a private field and one without a declared type keep their hole.
 
 `inst.sg ~= nil` is `inst.sg !== undefined` for a `PrefabInstance` or a type that extends it.

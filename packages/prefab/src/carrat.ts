@@ -63,7 +63,7 @@ export class CarratInstance extends ItemEntity {
     combat: Combat;
     eater: Eater;
     lootdropper: LootDropper;
-    homeseeker: HomeSeeker;
+    homeseeker: HomeSeeker<PrefabInstance>;
     inspectable: Inspectable;
     cookable: Cookable<CarratInstance>;
     sleeper?: Sleeper;

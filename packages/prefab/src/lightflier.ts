@@ -244,7 +244,8 @@ type LightFlierComponents = ItemEntity['components'] & {
   homeseeker: HomeSeeker<LightFlierFlowerInstance>;
   knownlocations: KnownLocations;
   formationfollower: FormationFollower<LightFlierPlayer, LightFlier>;
-  follower: Follower<LightFlierPlayer>;
+  /** The leader is a player entity in the Lua. The formation sets the view of it that LightFlierServices gives. */
+  follower: Follower<LightFlierPlayer & PrefabInstance>;
   locomotor?: LocoMotor;
   sleeper?: Sleeper;
   freezable?: Freezable;
@@ -334,7 +335,7 @@ export function MakeLightFlier(inst: LightFlier): void {
   addComponent(inst, 'homeseeker', HomeSeeker<LightFlierFlowerInstance>);
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'formationfollower', FormationFollower<LightFlierPlayer, LightFlier>);
-  addComponent(inst, 'follower', Follower<LightFlierPlayer>);
+  addComponent(inst, 'follower', Follower<LightFlierPlayer & PrefabInstance>);
   const saved = inst.lightflier;
   if (saved?.knownHome) {
     inst.components.knownlocations.RememberLocation('home', new Vector3(...saved.knownHome));

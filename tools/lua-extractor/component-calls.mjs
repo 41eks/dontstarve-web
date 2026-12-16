@@ -106,6 +106,7 @@ const DECLARED_ARGUMENTS = new Set([
   'Debuff',
   'Fillable',
   'Healer',
+  'HomeSeeker',
   'ObjectSpawner',
   'Plantable',
   'Upgradeable',
