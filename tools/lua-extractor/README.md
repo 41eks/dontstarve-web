@@ -567,6 +567,7 @@ A receiver that is a choice of entities, `(inst.entity:GetParent() or inst).Tran
 `(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` of a known
 entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.rotation` for another. `DEGREES` and
 `RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
+`PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child

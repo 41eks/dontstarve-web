@@ -27,6 +27,27 @@ for (const stateDrafts of [false, true]) {
   });
 }
 
+for (const stateDrafts of [false, true]) {
+  test(`PI, PI2 and TWOPI are code${stateDrafts ? ' with state drafts' : ''}`, () => {
+    const scaffold = body =>
+      emitPrefabScaffold(`local function f(inst, data)\n${body}\nend`, 'prefabs/newthing.lua', { stateDrafts });
+    const half = scaffold('local half = PI / 2\nlocal back = -PI');
+    assert.match(half, /\nlet half = Math\.PI \/ 2;/);
+    assert.match(half, /\nlet back = -Math\.PI;/);
+    assert.doesNotMatch(half, /simutil/);
+    const turn = scaffold('local theta = math.random() * TWOPI\nlocal step = PI2 / 8\nlocal a, b = TWOPI, PI');
+    assert.match(turn, /\nimport \{ PI2 \} from '\.\.\/\.\.\/behaviours\/src\/simutil';\n/);
+    assert.match(turn, /\nlet theta = Math\.random\(\) \* PI2;/);
+    assert.match(turn, /\nlet step = PI2 \/ 8;/);
+    // A draft gives the same names.
+    const draft = emitPrefabScaffold(
+      'local function f(inst)\n  inst._t = math.random() * TWOPI + PI\nend',
+      'prefabs/newthing.lua',
+    );
+    assert.match(draft, /JS draft: inst\._t = \(\(Math\.random\(\) \* PI2\) \+ Math\.PI\);/);
+  });
+}
+
 test('a component imports DEGREES too, while a draft alone and a local of that name import nothing', () => {
   const component = emitComponentScaffold(
     `local Turner = Class(function(self, inst) self.inst = inst end)
