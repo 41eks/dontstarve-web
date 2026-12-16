@@ -44,7 +44,7 @@ for (const stateDrafts of [false, true]) {
   });
 }
 
-test('the interface of a prefab declares its list fields', () => {
+test('a callback takes an entity with its list fields', () => {
   const output = scaffold(`local function OnHit(inst)
       return #inst.debris
     end
@@ -55,7 +55,7 @@ test('the interface of a prefab declares its list fields', () => {
       return inst
     end
     return Prefab("newthing", fn)`);
-  assert.match(output, /\ndebris\?: unknown\[\];\n/);
+  assert.match(output, /function OnHit\(inst: PrefabInstance & \{ debris\?: unknown\[\] \}\): number/);
   assert.match(output, /\nreturn inst\.debris!\.length;/);
 });
 
@@ -67,7 +67,7 @@ test('a length that is not of a known list is a draft, and the index of a last e
       data.names[#data.names + 1] = last
       local b = #inst.label
       inst.label = "x"
-      if word:sub(1, 1) == "a" and #word > 1 then
+      if word.."s" == "As" and #word > 1 then
         inst:Remove()
       end
       if type(anim) == "table" then
@@ -78,6 +78,7 @@ test('a length that is not of a known list is a draft, and the index of a last e
   assert.match(output, /JS draft: let last = data\.names\[data\.names\.length - 1\];/);
   assert.match(output, /JS draft: let before = data\.names\[data\.names\.length - 2\];/);
   assert.match(output, /JS draft: data\.names\[data\.names\.length\] = last;/);
+  assert.match(output, /\nword\.length > 1\n/);
   // A field that holds a string, a string and a value that may be one are no lists.
   assert.match(output, /\nlet b = TODO<number>\(6\);/);
   assert.match(output, /word: string/);

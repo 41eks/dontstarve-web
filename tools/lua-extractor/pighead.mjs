@@ -227,7 +227,7 @@ async function main() {
   if (values['sound-root'] !== undefined || values['sound-source'] !== undefined) {
     throw new Error('--sound-root and --sound-source require --sound-emitter');
   }
-  if (values['state-analysis'] !== undefined || values['state-hints'] || values['state-drafts']) {
+  if (values['state-analysis'] !== undefined || values.scaffold !== undefined) {
     await loadLuaConstants(values['source-root']);
   }
   if (values['state-analysis'] !== undefined) {

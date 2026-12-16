@@ -576,6 +576,17 @@ declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstan
 length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
 `list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
 
+A constant is written as its value ([constant-values.mjs](constant-values.mjs)), below the Lua line with its name:
+`inst.components.health.SetMaxHealth(250);` for `TUNING.PIG_HEALTH`, `edible.foodtype = 'VEGGIE';` for `FOODTYPE.VEGGIE` and
+`SetWorkAction('CHOP');` for `ACTIONS.CHOP`. The values are those of the `// State: constant` lines.
+
+- `// Constant: a world setting can change TUNING.X; the value is the default.` marks a value that the port may have to read
+  from the world instead.
+- Numbers come from `TUNING` only. In other tables they are ids and masks, such as tiles and layers, which the project has
+  its own of. `EQUIPSLOTS` keeps its hole too: the project's slots are `hand`, `body` and `head`.
+- A constant named as a length, or stored under such a name, keeps its hole and `// Units:` note.
+- `FRAMES` is `1 / 30`, and `PI` and `TWOPI` use `Math.PI`.
+
 A call of a component's method and an assignment to one of its fields are code when every type the entity may have declares
 the component as its TS class ([component-calls.mjs](component-calls.mjs)): `inst.components.workable.SetWorkLeft(3);`,
 `inst.components.edible.hungervalue = 12.5;`, with `components.x!` when the entity may lack it. The class gives the types:

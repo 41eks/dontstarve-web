@@ -49,7 +49,7 @@ function isSound(path) {
  * An argument as code for a parameter of type `type`, undefined for any type: a literal or a name whose type fits, or
  * undefined when only a hole can say it.
  */
-export function knownArgument(node, type, { bindingOf, read }) {
+export function knownArgument(node, type, { bindingOf, read, constantOf }) {
   const types = type?.split(' | ');
   const takes = name => !types || types.includes('unknown') || types.includes(name);
   const number = node.type === 'UnaryExpression' && node.operator === '-' ? node.argument : node;
@@ -68,6 +68,15 @@ export function knownArgument(node, type, { bindingOf, read }) {
   }
   if (node.type === 'NilLiteral') {
     return takes('undefined') ? 'undefined' : undefined;
+  }
+  const constant = constantOf?.(node);
+  if (constant) {
+    const isString = constant.name.startsWith('"');
+    const value = isString ? JSON.parse(constant.name) : undefined;
+    const isTaken =
+      (constant.kind && takes(constant.kind)) ||
+      (isString && (takes(`'${value}'`) || (takes('SoundEventPath') && isSound(value))));
+    return isTaken ? constant.name : undefined;
   }
   const binding = bindingOf(node);
   const declared =

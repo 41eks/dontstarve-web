@@ -87,7 +87,9 @@ function isOptionalField(node) {
 
 /** The table of `#t`. */
 const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '#' ? node.argument : undefined);
-const hasLength = node => lengthOf(node) !== undefined || childNodes(node).some(hasLength);
+/** Whether an index is calculated from a length. An element read inside it is a value of its own. */
+const hasLength = node =>
+  lengthOf(node) !== undefined || (node.type !== 'IndexExpression' && childNodes(node).some(hasLength));
 
 /** The index of `t[#t]`, `t[#t + 1]` or `t[#t - n]` in TS, which counts from 0: `t.length - 1`. Undefined for another. */
 function draftLastIndex(node, self, drafter) {
