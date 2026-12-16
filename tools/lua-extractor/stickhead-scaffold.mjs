@@ -610,6 +610,8 @@ export function scaffoldFunctionBody(
       return { name: `${base.name}.${node.identifier.name}`, ...field };
     }
   };
+  /** The binding of an operand: a name in scope, or a call that reads a known entity. */
+  const valueBinding = node => (node.type === 'CallExpression' ? conditionBinding(node) : bindingOf(node));
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
     const known = node && conditionBinding(node);
@@ -627,7 +629,7 @@ export function scaffoldFunctionBody(
     const field = node.type === 'MemberExpression' && conditionBinding(node);
     return field?.kind === 'number' && !field.optional
       ? { code: field.name, named: true }
-      : valueCode(node, bindingOf, read, hole);
+      : valueCode(node, valueBinding, read, hole);
   };
   hole.kind = node => conditionBinding(node)?.kind;
   /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
@@ -798,11 +800,11 @@ export function scaffoldFunctionBody(
       if (known) {
         return { code: `return ${known.name};` };
       }
-      const kind = valueKind(value, bindingOf);
+      const kind = valueKind(value, valueBinding);
       if ((kind !== 'number' && kind !== 'vector') || returnsLength(node, value)) {
         return undefined;
       }
-      const result = valueCode(value, bindingOf, read, hole, kind);
+      const result = valueCode(value, valueBinding, read, hole, kind);
       return result.named || result.literal ? { ...result, code: `return ${result.code};` } : undefined;
     }
     if (statement.type === 'LocalStatement') {
@@ -889,7 +891,7 @@ export function scaffoldFunctionBody(
       const binding = inferBinding(target, name, rest, { entityType });
       const { kind } = binding;
       if (kind === 'number' || kind === 'vector') {
-        const written = valueCode(value, bindingOf, read, hole, kind);
+        const written = valueCode(value, valueBinding, read, hole, kind);
         // Arithmetic is never nil, whatever the code after it tests.
         return written.hole && value.type !== 'BinaryExpression'
           ? add(binding, { open: true, code: hole(line, binding.type) })
@@ -910,7 +912,7 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     const written = isValue
-      ? valueCode(value, bindingOf, read, hole, binding.kind)
+      ? valueCode(value, valueBinding, read, hole, binding.kind)
       : { open: true, code: hole(line, binding.typeName) };
     names.set(target.name, binding);
     proven.add(binding);

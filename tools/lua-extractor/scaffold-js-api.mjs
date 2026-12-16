@@ -112,6 +112,17 @@ export function isChoice(node) {
   );
 }
 
+/** The entity `x` of `x.Transform:GetRotation()`, which is `x.rotation` in degrees, or undefined for another node. */
+export function entityOfGetRotation(node) {
+  const handle =
+    node.type === 'CallExpression' && node.arguments.length === 0 && methodName(node) === 'GetRotation'
+      ? node.base.base
+      : undefined;
+  return handle?.type === 'MemberExpression' && handle.indexer === '.' && handle.identifier.name === 'Transform'
+    ? handle.base
+    : undefined;
+}
+
 /** `x.Transform:GetRotation()` as `x.rotation`, and `x.Transform:SetRotation(angle)` as `x.setRotation(angle)`. */
 function draftRotation(node, self, drafter) {
   const method = methodName(node);

@@ -12,7 +12,14 @@ import { join } from 'node:path';
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { eventPayload } from './event-types.mjs';
-import { childOfGetParent, isChoice, isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
+import {
+  childOfGetParent,
+  entityOfGetRotation,
+  isChoice,
+  isRandom,
+  isVector,
+  mathFunction,
+} from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
 const VECTOR = 2;
@@ -324,6 +331,9 @@ export function solveTypes(chunk, root) {
       return create(ENTITY);
     }
     called[find(receiver)].push(method);
+    if (entityOfGetRotation(node)) {
+      return create(NUMBER);
+    }
     const entity = ENTITY_METHODS.get(method);
     const owner = onlyOwner(method, root);
     if ((entity && !SHARED_METHODS.has(method)) || owner?.file === 'entityscript.lua') {
