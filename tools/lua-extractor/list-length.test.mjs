@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { emitComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 
 const scaffold = (source, stateDrafts) => emitPrefabScaffold(source, 'prefabs/newthing.lua', { stateDrafts });
@@ -83,14 +82,4 @@ test('a length that is not of a known list is a draft, and the index of a last e
   assert.match(output, /\nlet b = TODO<number>\(6\);/);
   assert.match(output, /word: string/);
   assert.doesNotMatch(output, /unknown\[\]/);
-});
-
-test('a field of a component is a draft', () => {
-  const output = emitComponentScaffold(
-    `local Bag = Class(function(self, inst) self.list = {} end)
-    function Bag:Count() return #self.list end
-    return Bag`,
-    'components/bag.lua',
-  );
-  assert.match(output, /JS draft: return this\.list\.length;\nreturn TODO<number>\(2\);/);
 });

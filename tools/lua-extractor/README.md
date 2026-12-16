@@ -603,7 +603,9 @@ element is read: `let fx = list.splice(i - 1, 1)[0] as PrefabInstance;`, with th
 removes nothing in Lua and the last element in TS. A name whose length the file takes or that these calls change, and that nothing else says is a string or an object, is an
 `unknown[]`: `local items = {}` is `let items: unknown[] = [];`. A field such as `#inst.debris` is one too when the file
 gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
-declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. Any other
+declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. A
+component's own `self.list` is a field of its class by the same rules, unless the file gives it a named key too:
+`declare list: unknown[];`, or `declare list?: unknown[];` when the constructor does not set it or it may be nil. Any other
 length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
 `list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
 
