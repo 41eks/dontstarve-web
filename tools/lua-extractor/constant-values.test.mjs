@@ -20,7 +20,7 @@ writeFileSync(
 writeFileSync(
   join(luaRoot, 'tuning.lua'),
   `local day = 480
-  TUNING = { NEW_HEALTH = day / 2, NEW_MAX = 4, NEW_COLD = -5, NEW_RANGE = 8, NESTED = { RANGE = 3 }, NEW_OPEN = true }`,
+  TUNING = { NEW_HEALTH = day / 2, NEW_MAX = 4, NEW_COLD = -5, NEW_RANGE = 8, NEW_MAXDIST = 6, NESTED = { RANGE = 3 }, NEW_OPEN = true }`,
 );
 writeFileSync(
   join(luaRoot, 'actions.lua'),
@@ -85,11 +85,12 @@ test('a constant that is a length keeps its hole and unit note', () => {
   const output = scaffold(
     `inst.components.combat:SetRange(TUNING.NEW_RANGE)
     local reach = TUNING.NESTED.RANGE
-    local dist = TUNING.NEW_MAX`,
+    local dist = TUNING.NEW_MAX
+    inst.components.health:SetMaxHealth(TUNING.NEW_MAXDIST)`,
   );
   assert.match(output, /write dstUnitsToWorld\(TUNING\.NESTED\.RANGE\)/);
   assert.match(output, /write dstUnitsToWorld\(TUNING\.NEW_MAX\)/);
-  assert.doesNotMatch(output, /SetRange\(8|let (?:reach|dist) = \d/);
+  assert.doesNotMatch(output, /SetMaxHealth\(6|SetRange\(8|let (?:reach|dist) = \d/);
 });
 
 test('a constant that a world setting changes is noted, and compares with a literal', () => {

@@ -18,6 +18,10 @@ const CALCULATED = new Map([
  */
 const OWN_VALUES = new Set(['EQUIPSLOTS']);
 
+/** TUNING names of a length or speed in DST units, `DIVINING_MAXDIST`, which the port converts; not `WALK_SPEED_MULT`. */
+const LENGTH = /(?:DIST|DISTANCE|DISTSQ|DSQ|RANGE|RADIUS|SPEED|HEIGHT|OFFSET|SPACING|(?:^|[._])RAD)(?=$|[._])/;
+const FACTOR = /MULT|SCALE|PERCENT|CHANCE|ANGLE|DAMAGE|TIME/;
+
 /** `TUNING.PIG_HEALTH` for a chain of named fields on a global; undefined for any other expression. */
 export function globalPath(node) {
   if (node.type === 'Identifier') {
@@ -75,6 +79,9 @@ export function constantValue(node, luaRoot, source) {
     (type !== 'string' && table !== 'TUNING') ||
     (type === 'number' && !Number.isFinite(value))
   ) {
+    return undefined;
+  }
+  if (type === 'number' && LENGTH.test(path) && !FACTOR.test(path)) {
     return undefined;
   }
   // `-(-1)` and `x - -1`.
