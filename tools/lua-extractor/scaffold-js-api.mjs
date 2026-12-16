@@ -6,7 +6,7 @@
  * these through DST_API; each hook gets that drafter for the sub-expressions it maps.
  */
 import { CALLBACK_VALUE_PARAMETERS, ENTITY_METHODS, SG_METHODS, WORLD_FX_PREFABS } from './lua-api-types.mjs';
-import { parseLua, stringValue } from './lua-eval.mjs';
+import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { EQUALITY_OPERATORS, isGlobal, markScopedNames } from './scaffold-js-syntax.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -87,6 +87,19 @@ function isOptionalField(node) {
 
 /** The table of `#t`. */
 const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '#' ? node.argument : undefined);
+/** Whether an index is calculated from a length. An element read inside it is a value of its own. */
+const hasLength = node =>
+  lengthOf(node) !== undefined || (node.type !== 'IndexExpression' && childNodes(node).some(hasLength));
+
+/** The index of `t[#t]`, `t[#t + 1]` or `t[#t - n]` in TS, which counts from 0: `t.length - 1`. Undefined for another. */
+function draftLastIndex(node, self, drafter) {
+  const isOffset =
+    node.type === 'BinaryExpression' && ['+', '-'].includes(node.operator) && node.right.type === 'NumericLiteral';
+  const count = isOffset ? node.left : node;
+  const offset = isOffset ? (node.operator === '+' ? node.right.value : -node.right.value) - 1 : -1;
+  const length = lengthOf(count) && drafter.draftExpression(count, self);
+  return length && (offset === 0 ? length : `${length} ${offset < 0 ? '-' : '+'} ${Math.abs(offset)}`);
+}
 
 /**
  * `math.pi` and `math.huge` as JS values, and a random element, `t[math.random(#t)]`, whose index counts from 0 in TS.
@@ -105,6 +118,10 @@ function draftReference(node, self, drafter) {
   if (counted) {
     const [table, list] = [node.base, counted].map(part => drafter.draftReference(part, self));
     return table === undefined || list === undefined ? null : `${table}[Math.floor(Math.random() * ${list}.length)]`;
+  }
+  if (node.type === 'IndexExpression' && hasLength(node.index)) {
+    const [table, index] = [drafter.draftReference(node.base, self), draftLastIndex(node.index, self, drafter)];
+    return table === undefined || index === undefined ? null : `${table}[${index}]`;
   }
   return node.type === 'MemberExpression' && isGlobal(node.base, 'math')
     ? MATH_CONSTANTS.get(node.identifier.name)
@@ -222,9 +239,7 @@ export function mathFunction(node) {
 export function draftMathCall(node, self, drafter) {
   if (isRandom(node)) {
     const args = node.arguments.map(arg => {
-      const list = lengthOf(arg);
-      const drafted = list ? drafter.draftReference(list, self) : drafter.draftExpression(arg, self);
-      return list && drafted ? `${drafted}.length` : drafted;
+      return drafter.draftExpression(arg, self);
     });
     const written = args.includes(undefined) ? undefined : randomNumber(node, args);
     return written ? (written.compound ? `(${written.code})` : written.code) : null;
@@ -479,8 +494,15 @@ function draftBinary(node, self, drafter) {
   }
 }
 
-/** `-v` of a vector as a negated copy; null for another operand. */
+/** `#t` as `t.length`, and `-v` of a vector as a negated copy; null for another operand. */
 function draftUnary(node, self, drafter) {
+  const list = lengthOf(node);
+  if (list) {
+    const drafted = ['Identifier', 'MemberExpression', 'IndexExpression', 'CallExpression'].includes(list.type)
+      ? drafter.draftExpression(list, self)
+      : undefined;
+    return drafted && `${drafted}.length`;
+  }
   if (node.operator !== '-' || !isVector(node.argument)) {
     return null;
   }

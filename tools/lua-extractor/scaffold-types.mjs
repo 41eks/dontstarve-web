@@ -2,6 +2,7 @@
  * The TS types of the names a Lua body uses, from the kinds type-solver.mjs settles, and the entity queries, arithmetic
  * and calls the scaffold can write as code with them.
  */
+import { LIST_FIELD, listFieldsOf } from './list-fields.mjs';
 import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import {
@@ -102,6 +103,7 @@ const KIND_TYPES = new Map([
   ['number', 'number'],
   ['string', 'string'],
   ['vector', 'Vector3'],
+  ['list', 'unknown[]'],
 ]);
 
 /**
@@ -141,7 +143,23 @@ export function inferBinding(node, name, body, { entityType } = {}) {
     ? `{ ${[...methods].map(([method, signature]) => method + signature).join('; ')} }`
     : undefined;
   const type = kind === 'entity' ? (entityType ?? listed) : KIND_TYPES.get(kind);
-  return type ? { name, group, kind, type: nilable(type), optional, methods } : { name, group };
+  return type
+    ? declareLists({ name, group, kind, type: nilable(type), optional, methods }, node, body)
+    : { name, group };
+}
+
+/** Adds the list fields that `body` uses of a PrefabInstance to the type of its binding, unless its interface has them. */
+export function declareLists(binding, node, body) {
+  const lists =
+    !binding?.members && /^PrefabInstance(?: \| undefined)?$/.test(binding?.type)
+      ? [...listFieldsOf(node, node.name, body)]
+      : [];
+  if (lists.length) {
+    const declared = lists.map(field => `${field}?: unknown[]`).join('; ');
+    binding.type = binding.type.replace('PrefabInstance', `PrefabInstance & { ${declared} }`);
+    binding.fields = new Map([...(binding.fields ?? []), ...lists.map(field => [field, LIST_FIELD])]);
+  }
+  return binding;
 }
 
 /**

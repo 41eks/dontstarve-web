@@ -581,6 +581,13 @@ with the imports of both.
 - The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on
   an entity that is not an item, `FireFX`), and when the port has to choose its type arguments (`Container`).
 
+`#list` is `list.length`. A name whose length the file takes, and that nothing else says is a string or an object, is an
+`unknown[]`: `local items = {}` is `let items: unknown[] = [];`. A field such as `#inst.debris` is one too when the file
+gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
+declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. Any other
+length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
+`list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
+
 A constant is written as its value ([constant-values.mjs](constant-values.mjs)), below the Lua line with its name:
 `inst.components.health.SetMaxHealth(250);` for `TUNING.PIG_HEALTH`, `edible.foodtype = 'VEGGIE';` for `FOODTYPE.VEGGIE` and
 `SetWorkAction('CHOP');` for `ACTIONS.CHOP`. The values are those of the `// State: constant` lines.

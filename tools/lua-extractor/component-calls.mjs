@@ -145,7 +145,8 @@ function declaredComponent(entity, component) {
   if (declared.some(entry => entry?.type !== found.className)) {
     return undefined;
   }
-  const type = entity.type.replace(/ \| undefined$/, '');
+  // Its own list fields (list-fields.mjs) say nothing of its components.
+  const type = entity.type.replace(/ & \{[^}]*\}/, '').replace(/ \| undefined$/, '');
   if (!/^\w+(?: \| \w+)*$/.test(type)) {
     return undefined;
   }
