@@ -12,11 +12,12 @@ const CALCULATED = new Map([
   ['PI2', '(2 * Math.PI)'],
   ['TWOPI', '(2 * Math.PI)'],
 ]);
-/**
- * Tables whose strings the project spells in another way: equippable's slots are `hand`, `body` and `head`.
- * Numbers outside TUNING are ids and masks, which the project has its own of.
- */
-const OWN_VALUES = new Set(['EQUIPSLOTS']);
+/** The project's EquipmentKind for the Lua slots. It has none for EQUIPSLOTS.BEARD. */
+const EQUIPMENT_KINDS = new Map([
+  ['EQUIPSLOTS.HANDS', 'hand'],
+  ['EQUIPSLOTS.BODY', 'body'],
+  ['EQUIPSLOTS.HEAD', 'head'],
+]);
 
 /** TUNING names of a length or speed in DST units, `DIVINING_MAXDIST`, which the port converts; not `WALK_SPEED_MULT`. */
 const LENGTH = /(?:DIST|DISTANCE|DISTSQ|DSQ|RANGE|RADIUS|SPEED|HEIGHT|OFFSET|SPACING|(?:^|[._])RAD)(?=$|[._])/;
@@ -55,7 +56,8 @@ function assignedPaths(source) {
 /**
  * The constant that `node` reads, as a binding whose name is its value: `{ name: '250', kind: 'number', type: 'number',
  * constant: 'TUNING.PIG_HEALTH' }`, with `setting` when a world setting can change it. `ACTIONS.CHOP` is the action's
- * name. Undefined for any other node, and until loadLuaConstants has run the scripts under `luaRoot`.
+ * name, and `EQUIPSLOTS.HANDS` the project's `hand`. Numbers outside TUNING are ids and masks, which the project has its
+ * own of. Undefined for them, for any other node, and until loadLuaConstants has run the scripts under `luaRoot`.
  */
 export function constantValue(node, luaRoot, source) {
   const path = ['Identifier', 'MemberExpression'].includes(node.type) ? globalPath(node) : undefined;
@@ -67,8 +69,12 @@ export function constantValue(node, luaRoot, source) {
   }
   const [table, field, ...nested] = path.split('.');
   const found = isConstantPath(path) ? luaSignatures(luaRoot)?.constant(path) : undefined;
-  if (!found || OWN_VALUES.has(table)) {
+  if (!found) {
     return undefined;
+  }
+  if (table === 'EQUIPSLOTS') {
+    const kind = EQUIPMENT_KINDS.get(path);
+    return kind && { name: JSON.stringify(kind), kind: 'string', type: 'string', constant: path };
   }
   if (table === 'ACTIONS' && found.type === 'Action' && !nested.length) {
     return { name: JSON.stringify(field), type: 'Action', constant: path };

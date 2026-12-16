@@ -486,6 +486,51 @@ function readMember(entry, name) {
   return { ...describe(member, !!member.questionToken), readonly: isReadonly };
 }
 
+/**
+ * A public field as code reads it: `{ types, signal }`, also for a getter and for a signal, whose `types` are those of its
+ * value. Undefined for a method, and when the class names no type.
+ */
+export function componentRead(className, name) {
+  const entry = componentClass(className);
+  const isPublic = member =>
+    !(
+      ts.getCombinedModifierFlags(member) &
+      (ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static)
+    );
+  const find = field => classNode(entry).members.find(m => m.name?.getText() === field && !ts.isSetAccessor(m));
+  const member = find(name);
+  if (member && isPublic(member) && ts.isGetAccessorDeclaration(member)) {
+    const signal = !!entry.fields.get(name)?.signal;
+    const type = signal ? member.type?.typeArguments?.[0] : member.type;
+    return type && { types: typeMembers(entry.path, type), signal };
+  }
+  if (member && isPublic(member) && ts.isPropertyDeclaration(member) && entry.fields.get(name)?.signal) {
+    const types = signalTypes(entry.path, member, find);
+    return types && { types, signal: true };
+  }
+  const { types } = componentMember(className, name) ?? {};
+  return types && { types, signal: false };
+}
+
+/** The types of a signal's value: those it declares, or those of the signal that `readonlySignal(this.state)` wraps. */
+function signalTypes(path, { type, initializer }, find) {
+  const declared = type ? type.typeArguments?.[0] : initializer?.typeArguments?.[0];
+  if (declared) {
+    return typeMembers(path, declared);
+  }
+  const argument = !type && initializer && ts.isCallExpression(initializer) ? initializer.arguments[0] : undefined;
+  if (!argument) {
+    return undefined;
+  }
+  if (ts.isPropertyAccessExpression(argument) && argument.expression.kind === ts.SyntaxKind.ThisKeyword) {
+    const wrapped = find(argument.name.text);
+    return wrapped && ts.isPropertyDeclaration(wrapped) ? signalTypes(path, wrapped, find) : undefined;
+  }
+  const value = ts.isPrefixUnaryExpression(argument) ? argument.operand : argument;
+  const found = initializer.expression.getText() === 'createSignal' ? initializerType(value) : 'unknown';
+  return found === 'unknown' ? undefined : [found];
+}
+
 /** The interfaces that declare `inst.components` of the entity classes every other one extends. */
 const ENTITY_COMPONENTS = {
   PrefabInstance: ['packages/prefab/src/prefabInstance.ts', 'PrefabComponents'],
@@ -504,20 +549,32 @@ function interfaceMembers([path, name]) {
   return node.members;
 }
 
-/** The components `inst.components` of a PrefabInstance or ItemEntity declares: name → `{ type, optional }`. */
+/** `{ className, members }` of `Pick<Equippable, 'IsRestricted' | 'equipslot'>`. */
+function pickedMembers({ typeArguments: [from, keys] }) {
+  const name = ts.isImportTypeNode(from) ? from.qualifier?.getText() : from.typeName?.getText();
+  const literals = ts.isUnionTypeNode(keys) ? [...keys.types] : [keys];
+  return { className: name, members: new Set(literals.map(key => key.literal?.text)) };
+}
+
+/** The components `inst.components` of a PrefabInstance or ItemEntity declares: name → `{ type, optional }`, with `picked` for a Pick. */
 export function entityComponents(className) {
   if (!declared.has(className)) {
     const members = [...interfaceMembers(ENTITY_COMPONENTS[className])];
     if (className === 'PrefabInstance') {
       const actions = interfaceMembers(ACTION_COMPONENTS).find(member => member.name?.getText() === 'components');
-      members.push(...actions.type.members);
+      // What PrefabComponents declares itself replaces what it inherits.
+      members.unshift(...actions.type.members);
     }
     const entries = members.map(member => {
       const type = member.type && (ts.isImportTypeNode(member.type) ? member.type.qualifier : member.type.typeName);
       const typeArguments = member.type?.typeArguments?.map(argument =>
         typeArgument(argument, argument.getSourceFile().fileName),
       );
-      return [member.name.getText(), { type: type?.getText(), optional: !!member.questionToken, typeArguments }];
+      const picked = type?.getText() === 'Pick' ? pickedMembers(member.type) : undefined;
+      return [
+        member.name.getText(),
+        { type: type?.getText(), optional: !!member.questionToken, typeArguments, picked },
+      ];
     });
     declared.set(className, new Map(entries));
   }

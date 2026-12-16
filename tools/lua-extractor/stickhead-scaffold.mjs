@@ -3,7 +3,7 @@ import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
-import { componentAssignment, componentCall, componentLifecycle } from './component-calls.mjs';
+import { componentAssignment, componentCall, componentField, componentLifecycle } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
@@ -676,6 +676,8 @@ export function scaffoldFunctionBody(
     if (field && (!base.optional || proven.has(base))) {
       return { name: `${base.name}.${node.identifier.name}`, ...field };
     }
+    const member = componentField(node, entityContext);
+    return member?.nullable ? undefined : member;
   };
   let readsAngleConstant = false;
   /** The binding of an operand: a name in scope, a call that reads a known entity, the length of a list, or `DEGREES`. */
@@ -687,7 +689,17 @@ export function scaffoldFunctionBody(
     }
     return ['CallExpression', 'UnaryExpression'].includes(node.type)
       ? conditionBinding(node)
-      : (scalarConstant(node) ?? bindingOf(node));
+      : (scalarConstant(node) ?? bindingOf(node) ?? conditionField(node));
+  };
+  /** A component's field as a value in scope, where the null that TS empties it with is Lua's nil. */
+  const conditionField = node => {
+    const member = componentField(node, entityContext);
+    return member?.nullable ? { name: `${member.name} ?? undefined`, type: 'unknown', optional: true } : member;
+  };
+  /** The code of a component's field that TS empties with null, or undefined. */
+  const nullableField = node => {
+    const member = node.type === 'MemberExpression' ? componentField(node, entityContext) : undefined;
+    return member?.nullable ? member.name : undefined;
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
@@ -708,6 +720,7 @@ export function scaffoldFunctionBody(
       ? { code: field.name, named: true }
       : valueCode(node, valueBinding, read, hole);
   };
+  hole.nullable = nullableField;
   hole.constant = scalarConstant;
   hole.kind = node => conditionBinding(node)?.kind;
   /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
@@ -731,7 +744,9 @@ export function scaffoldFunctionBody(
       ? binding.name
       : binding?.kind || binding?.component || binding?.type
         ? `${binding.name} !== undefined`
-        : hole.query(node);
+        : nullableField(node)
+          ? `${nullableField(node)} !== null`
+          : hole.query(node);
   };
   hole.assuming = (condition, truth, write) =>
     inBlock([], () => {
@@ -881,11 +896,14 @@ export function scaffoldFunctionBody(
   /** Whether a call written as code reads the world of an entity, and whether an entity is made without one. */
   let needsWorld = false;
   let madeBare = false;
+  /** The services of the `world` parameter that the code uses. */
+  const services = new Set();
   /** A call that adds or removes a component, with its imports. */
   const lifecycleCall = call => {
     const found = componentLifecycle(call, entityContext, file, declaredNames);
     found?.imports.forEach(([name, module]) => componentTypes.set(name, module));
     needsWorld ||= !!found?.needsWorld;
+    found?.services?.forEach(service => services.add(service));
     return found;
   };
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
@@ -925,7 +943,7 @@ export function scaffoldFunctionBody(
       }
       const lifecycle = lifecycleCall(statement.expression);
       if (lifecycle) {
-        return { ...lifecycle, code: `${lifecycle.code};` };
+        return { ...lifecycle, code: lifecycle.statement ?? `${lifecycle.code};` };
       }
       const called = publicCall(statement.expression, entityContext, file, declaredNames);
       if (called) {
@@ -1201,6 +1219,7 @@ export function scaffoldFunctionBody(
     hasTodo ||= result.hasTodo;
     needsWorld ||= result.needsWorld;
     madeBare ||= result.madeBare;
+    result.services.forEach(service => services.add(service));
     hasUnits ||= result.header.some(note => note.includes(UNIT_IMPORT));
     result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
     const notes = result.header.filter(note => note.startsWith(UNREACHED));
@@ -1389,7 +1408,16 @@ export function scaffoldFunctionBody(
   if (readsAngleConstant) {
     angleConstantsIn(statements).forEach(name => componentTypes.set(name, componentModule(ANGLE_MODULE, file)));
   }
-  return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned, needsWorld, madeBare };
+  return {
+    header,
+    statements: statements + fallthrough,
+    hasTodo,
+    componentTypes,
+    returned,
+    needsWorld,
+    madeBare,
+    services,
+  };
 }
 
 const UNREACHED = '// No recorded scenario runs this function';

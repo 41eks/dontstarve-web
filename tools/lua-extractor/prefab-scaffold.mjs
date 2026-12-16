@@ -198,12 +198,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   let texts;
   let needsWorld = false;
   let madeBare = false;
+  const services = new Set();
   const worldUsers = new Set();
   let knownUsers;
   const render = returnTypes => {
     knownUsers = worldUsers.size;
     needsWorld = false;
     madeBare = false;
+    services.clear();
     written.clear();
     componentTypes.clear();
     header.clear();
@@ -264,6 +266,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       hasTodo ||= result.hasTodo;
       needsWorld ||= result.needsWorld;
       madeBare ||= result.madeBare;
+      result.services.forEach(service => services.add(service));
       result.header.forEach(line => header.add(line));
       const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
       if (nested) {
@@ -297,9 +300,10 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
         '// inst.worldServices: call inst.BindWorld(world) on each entity below that is made without a world.',
     );
   }
+  const required = [...services].map(service => `'${service}'`).join(' | ');
   const worldType = worldUsers.size
     ? `/** TheWorld as the functions that make an entity get it. Narrow it to what the prefab reads when porting it. */
-type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'scheduler'>>;`
+type PrefabWorld = PrefabWorldContext${required ? ` & Required<Pick<PrefabWorldContext, ${required}>>` : ''};`
     : '';
   const imports = typeImports(
     [worldType, types.text, returnText, ...texts].join('\n'),

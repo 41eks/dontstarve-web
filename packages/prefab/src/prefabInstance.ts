@@ -113,6 +113,11 @@ export interface PrefabComponents extends ActionComponents {
   firefx?: import('../../componets/src/firefx').FireFX;
   /** armor.lua, whose condition staff.lua destroystructure reads from an armor item. */
   armor?: import('../../componets/src/armor').Armor;
+  /**
+   * equippable.lua on an item or a heavy chesspiece, whose equipslot pigman.lua ShouldAcceptItem reads from the item it is
+   * offered. Picked from the class: its inst type parameter is the owning prefab's.
+   */
+  equippable?: Pick<import('../../componets/src/equippable').Equippable, 'IsRestricted' | 'equipslot'>;
   /** stackable.lua on an item inst, of which destroystructure removes one. */
   stackable?: import('../../inventory/src/entity').StackableComponent;
   /** What slipperyfeet's TheSim:FindEntities reads from each surface it finds, such as a frozen pond. */

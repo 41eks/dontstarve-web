@@ -169,6 +169,7 @@ export function declareLists(binding, node, body) {
 export const isValueImport = (name, module, code) =>
   PUBLIC_FUNCTIONS.has(name) ||
   module.endsWith('/simutil') ||
+  ['WORLD_SCALE', 'instLootSpawner'].includes(name) ||
   ['addComponent', 'removeComponent'].includes(name) ||
   new RegExp(`\\baddComponent\\([^\\n]*?, ["']\\w+["'], ${name}\\b`).test(code);
 

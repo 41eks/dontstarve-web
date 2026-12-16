@@ -117,7 +117,7 @@ end`;
   const scaffold = emitPrefabScaffold(other, 'prefabs/example.lua', options);
   assert.match(scaffold, /^\s*inst.components.burnable !== undefined$/m);
   const notes = drafts(scaffold);
-  assert.match(notes, /const hot: boolean = inst.components.burnable!.burning.value/);
+  assert.match(scaffold, /^\s*let hot = inst\.components\.burnable!?\.burning\.value;$/m);
   assert.doesNotMatch(notes, /SetBurning|burning =|heat_this_update/);
 });
 
