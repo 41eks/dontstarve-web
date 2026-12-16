@@ -2,6 +2,7 @@ import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
+  isAngleConstant,
   isChoice,
   childOfGetParent,
   coordinatesOf,
@@ -79,8 +80,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       }
     },
     allowExpression(node) {
-      // simutil.ts exports the Lua global under its name.
-      if (isGlobal(node, 'DEGREES')) {
+      if (isAngleConstant(node)) {
         return true;
       }
       if (node.type === 'Identifier' && !node.isLocal && node.name !== 'self') {

@@ -23,7 +23,7 @@ for (const stateDrafts of [false, true]) {
     );
     // `other or inst` says that other may be nil.
     assert.match(output, /other: PrefabInstance \| undefined/);
-    assert.match(output, /JS draft: (?:let|const) theta = \(-\(inst\.entityParent \?\? inst\)\.rotation \* DEGREES\);/);
+    assert.match(output, /\nlet theta = \(-\(inst\.entityParent \?\? inst\)\.rotation\) \* DEGREES;/);
     assert.match(output, /JS draft: inst\.angle = \(\(inst\.entityParent \?\? inst\)\.rotation \* DEGREES\);/);
     assert.match(output, /\nlet \{ x, y, z \} = \(other \?\? inst\)\.getPosition\(\);/);
     assert.match(

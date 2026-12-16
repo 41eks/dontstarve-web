@@ -1,3 +1,4 @@
+import { isValueImport } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { parseLua, stringValue } from './lua-eval.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
@@ -235,7 +236,7 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 
     const typed = typeImports.length > 0 || used.has('State');
     return `${[...header].join('\n')}
 import { ${imports} } from './stategraph';
-${[...componentTypes].map(([name, module]) => `import type { ${name} } from '${module}';`).join('\n')}
+${[...componentTypes].map(([name, module]) => `import ${isValueImport(name, module) ? '' : 'type '}{ ${name} } from '${module}';`).join('\n')}
 ${
   typed
     ? `

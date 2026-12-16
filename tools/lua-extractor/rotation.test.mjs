@@ -30,7 +30,7 @@ for (const stateDrafts of [false, true]) {
     assert.match(output, /\ninst\.setRotation\(other\.rotation\);/);
     assert.match(output, /\ninst\.setRotation\(\(inst\.entityParent \?\? inst\)\.rotation - 90\);/);
     assert.match(output, /\ninst\.rotation > 90\n/);
-    assert.match(output, /theta = \(inst\.rotation \* DEGREES\);\nlet theta = inst\.rotation \* TODO<number>\(10\);/);
+    assert.match(output, /\nlet theta = inst\.rotation \* DEGREES;/);
     assert.match(output, /\nlet unknown = TODO<number>\(11\);/);
     assert.match(output, /function g\(inst: PrefabInstance\): number \{\n(?:void.*\n|\/\/.*\n)*return inst\.rotation;/);
   });
