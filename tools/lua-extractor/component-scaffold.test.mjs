@@ -38,7 +38,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   assert.match(output, /Lua 22: `Counter\.defaults = \{ value = 0 \}` \(port by hand\)/);
   assert.match(
     output,
-    /export class Counter \{\nconstructor\(inst: unknown\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\n\/\/ JS draft: this\.inst = inst;\nTODO<void>\(9\);/,
+    /export class Counter \{\ndeclare inst: PrefabInstance;\n\nconstructor\(inst: PrefabInstance\) \{\nvoid \[inst\];\n\/\/ Lua 9: self\.inst = inst\nthis\.inst = inst;/,
   );
   assert.match(output, /\/\/ Lua 10: self\.value = 0\n\/\/ JS draft: this\.value = 0;\nTODO<void>\(10\);/);
   assert.match(
@@ -47,7 +47,7 @@ test('scaffolds a component class with its setters, methods, aliases and local f
   );
   // Method bodies are drafted with `this` for the Lua `self`; a module function keeps its `self` parameter.
   assert.match(output, /\/\/ JS draft: this\.value = \(this\.value \+ n\);\nTODO<void>\(16\);/);
-  assert.match(output, /\/\/ JS draft: self\.inst\.addTag\("full"\);\nTODO<void>\(3\);/);
+  assert.match(output, /\/\/ Lua 3[^\n]*\nself\.inst\.addTag\("full"\);/);
   assert.match(
     output,
     /static Clamp\(n: number\): number \{\nvoid \[n\];\n\/\/ Lua 19[^\n]*\n\/\/ JS draft: return Math\.min\(n, MAX\);/,
