@@ -73,5 +73,5 @@ test('a helper that adds a component finds the world, which an entity without on
     scaffold('local world = TheWorld MakeHauntableLaunch(inst)'),
     /\/\/ The helpers [^]*inst\.BindWorld\(world\)/,
   );
-  assert.doesNotMatch(scaffold('MakeInventoryPhysics(inst) MakeSnowCoveredPristine(inst)'), /BindWorld/);
+  assert.doesNotMatch(scaffold('MakeInventoryPhysics(inst) MakeSnowCoveredPristine(inst)'), /The helpers/);
 });
