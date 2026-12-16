@@ -591,7 +591,10 @@ removes nothing in Lua and the last element in TS. A name whose length the file 
 gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
 declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. A
 component's own `self.list` is a field of its class by the same rules, unless the file gives it a named key too:
-`declare list: unknown[];`, or `declare list?: unknown[];` when the constructor does not set it or it may be nil. Any other
+`declare list: unknown[];`, or `declare list?: unknown[];` when the constructor does not set it or it may be nil. The
+`self` of a local function in a component's file is an instance of the class, `function onhealth(self: Health, …)`, so
+its lists and methods are code there too. In a file with several classes it is the one that has the function as a property
+setter or method or calls it with its own `self`; it is `unknown` when that is none or more than one. Any other
 length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
 `list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
 
