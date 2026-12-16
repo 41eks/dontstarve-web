@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { eventPayload } from './event-types.mjs';
-import { isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
+import { childOfGetParent, isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
 const VECTOR = 2;
@@ -304,6 +304,11 @@ export function solveTypes(chunk, root) {
     // Only an entity pushes events, TheWorld too, which a port reaches in another way.
     if (callback && args.length === 3 && !isWorld(node.arguments[2])) {
       narrow(args[2], ENTITY);
+    }
+    const child = childOfGetParent(node);
+    if (child) {
+      narrow(solved.get(child).variable, ENTITY);
+      return create(ENTITY);
     }
     called[find(receiver)].push(method);
     const entity = ENTITY_METHODS.get(method);

@@ -73,6 +73,11 @@ const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '
  * `math.pi` and `math.huge` as JS values, and a random element, `t[math.random(#t)]`, whose index counts from 0 in TS.
  */
 function draftReference(node, self, drafter) {
+  const parent = draftGetParent(node, self, drafter);
+  if (parent !== undefined) {
+    // What follows a reference needs it to be there.
+    return parent && `${parent}!`;
+  }
   const pick = node.type === 'IndexExpression' && isRandom(node.index) ? node.index.arguments : [];
   const counted = pick.length === 1 || (pick.length === 2 && pick[0].value === 1) ? lengthOf(pick.at(-1)) : undefined;
   if (counted) {
@@ -82,6 +87,27 @@ function draftReference(node, self, drafter) {
   return node.type === 'MemberExpression' && isGlobal(node.base, 'math')
     ? MATH_CONSTANTS.get(node.identifier.name)
     : undefined;
+}
+
+/** The entity `x` of `x.entity:GetParent()`, which is `x.entityParent`, or undefined for another node. */
+export function childOfGetParent(node) {
+  const handle =
+    node.type === 'CallExpression' && node.arguments.length === 0 && methodName(node) === 'GetParent'
+      ? node.base.base
+      : undefined;
+  return handle?.type === 'MemberExpression' && handle.indexer === '.' && handle.identifier.name === 'entity'
+    ? handle.base
+    : undefined;
+}
+
+/** `x.entity:GetParent()` as `x.entityParent`. */
+function draftGetParent(node, self, drafter) {
+  const child = childOfGetParent(node);
+  if (!child) {
+    return undefined;
+  }
+  const entity = drafter.draftReference(child, self);
+  return entity === undefined ? null : `${entity}.entityParent`;
 }
 
 /** Whether a node is a call of Lua's `math.random`. */
@@ -496,11 +522,15 @@ function draftSetPosition(node, self, drafter) {
 }
 
 /**
- * A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), or an `.inst` field.
+ * A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), an `.inst` field, or
+ * the parent of one.
  * DST names entities this way and the entity methods (HasTag, Remove, IsValid) belong almost only to entities, so a name
  * is one unless markNonEntityLocals found it holds something else; then its methods keep their Lua names.
  */
 function isEntityReceiver(node) {
+  if (childOfGetParent(node)) {
+    return true;
+  }
   if (node.type === 'Identifier') {
     return node.name !== 'self' && node.name !== 'TheWorld' && !NON_ENTITY_NAMES.has(node);
   }
@@ -747,6 +777,7 @@ export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftRef
 
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
+  draftGetParent,
   draftSpriteCall,
   draftEntityCall,
   draftStateGraphCall,

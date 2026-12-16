@@ -23,6 +23,7 @@ import {
   componentAccess,
   declaresComponent,
   entityRead,
+  asInstance,
   typeImports,
   valueCode,
   valueKind,
@@ -742,7 +743,7 @@ export function scaffoldFunctionBody(
     if (value.type !== 'CallExpression' && value.type !== 'MemberExpression') {
       return undefined;
     }
-    const known = conditionBinding(value);
+    const known = asInstance(conditionBinding(value));
     if (known) {
       return known;
     }
@@ -1029,7 +1030,7 @@ export function scaffoldFunctionBody(
           : written !== undefined || statement.arguments.length > 1
             ? undefined
             : returnedValue(value, {
-                bindingOf: conditionBinding,
+                bindingOf: value => asInstance(conditionBinding(value)),
                 isProven: binding => proven.has(binding),
                 isQuery: call => hole.query(call) !== undefined,
                 returnOf: call => returnOf(call, self),

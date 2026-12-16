@@ -488,6 +488,16 @@ for (const [kind, names] of [
 }
 register('EntityScript', 'AddChild', 'lifecycle', 'Entity.parent', 'call', 'PrefabInstance.AddChild');
 register('entity', 'SetParent', 'engine-retained', 'Entity.parent', 'write', 'PrefabInstance.entityParent');
+register(
+  'entity',
+  'GetParent',
+  'engine-retained',
+  'Entity.parent',
+  'read',
+  'PrefabInstance.entityParent',
+  { receiver: 'EntityScript' },
+  { template: 'entityParent', adapter: 'parent', arity: 0 },
+);
 register('Task', 'Cancel', 'task', 'Task.Cancel', 'call', 'EntityTask.Cancel', undefined, {
   template: 'Cancel()',
   arity: 0,
