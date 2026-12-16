@@ -38,6 +38,39 @@ test('a method of a declared component is called with known arguments and typed 
   assert.match(output, /\.timer\.StartTimer\("grow", 10\);/);
 });
 
+test('a removed part of a stack is used up with Consume, or split off for another count', () => {
+  const output = code(
+    `inst:AddComponent("inventoryitem")
+    inst:AddComponent("stackable")
+    inst.components.stackable:Get():Remove()
+    inst.components.stackable:Get(1):Remove()
+    inst.components.stackable:Get(3):Remove()
+    inst.components.workable:Get():Remove()`,
+  );
+  assert.equal(output.match(/\ninst\.components\.stackable\.Consume\(\);/g)?.length, 2);
+  assert.match(output, /\ninst\.components\.stackable\.Get\(3\)\.remove\(\);/);
+  assert.doesNotMatch(output, /workable\.(?:Get|Consume)/);
+});
+
+test('the item that a stack gives is an entity for a local, and for the name of the stack itself', () => {
+  const output = code(
+    `inst:AddComponent("inventoryitem")
+    inst:AddComponent("stackable")
+    local item = inst.components.stackable:Get()
+    item:AddTag("split")
+    item.components.health:SetMaxHealth(5)
+    local some = inst.components.stackable:Get(UnknownCount())`,
+    'local function ondeploy(inst, pt) inst = inst.components.stackable:Get() inst:Remove() end',
+  );
+  assert.match(
+    output,
+    /let item = inst\.components\.stackable\.Get\(\) as NewthingInstance;\n\s*item\.addTag\("split"\);/,
+  );
+  assert.match(output, /item\.components\.health\.SetMaxHealth\(5\);/);
+  assert.match(output, /let some = inst\.components\.stackable\.Get\(TODO<number>\) as NewthingInstance;/);
+  assert.match(output, /\n\s*inst = inst\.components\.stackable!\.Get\(\);\n\s*inst\.remove\(\);/);
+});
+
 test('an argument that Lua leaves out is undefined for a required parameter', () => {
   assert.match(code('inst.components.combat:SetRetargetFunction(nil)'), /SetRetargetFunction\(undefined, undefined\);/);
 });

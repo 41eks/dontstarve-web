@@ -274,6 +274,59 @@ export function componentCall(node, context, callbackName) {
   };
 }
 
+/**
+ * `{ code, open }` of `inst.components.stackable:Get():Remove()`, which uses up items of a stack: `Consume()` for one, the
+ * project's way to do it without spawning the item first, and `Get(n).remove()` for more.
+ */
+export function stackRemoval(node, context, callbackName) {
+  if (
+    node.type !== 'CallExpression' ||
+    node.arguments.length ||
+    node.base.type !== 'MemberExpression' ||
+    node.base.indexer !== ':' ||
+    node.base.identifier.name !== 'Remove'
+  ) {
+    return undefined;
+  }
+  const got = node.base.base;
+  if (got.type !== 'CallExpression' || got.base.identifier?.name !== 'Get' || got.base.indexer !== ':') {
+    return undefined;
+  }
+  const component = componentOf(got.base.base, context, 'Get');
+  if (component?.className !== 'Stackable') {
+    return undefined;
+  }
+  const [count] = got.arguments;
+  if (!count || (got.arguments.length === 1 && count.type === 'NumericLiteral' && count.value === 1)) {
+    return { code: `${component.code}.Consume();` };
+  }
+  const call = componentCall(got, context, callbackName);
+  return call && { ...call, code: call.code.replace(/;$/, '.remove();') };
+}
+
+/**
+ * `{ code, open, binding }` of the value `inst.components.stackable:Get(n)`: the item it gives, which is of the prefab of
+ * `inst`. TS knows it as an ItemEntity, so that a type of its own needs a cast.
+ */
+export function stackSplit(node, context, callbackName) {
+  if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.identifier.name !== 'Get') {
+    return undefined;
+  }
+  const component = componentOf(node.base.base, context, 'Get');
+  const call = component?.className === 'Stackable' ? componentCall(node, context, callbackName) : undefined;
+  if (!call) {
+    return undefined;
+  }
+  const { entity } = component;
+  const type = isItem(entity) ? entity.type.replace(/ \| undefined$/, '') : 'ItemEntity';
+  const code = call.code.replace(/;$/, '');
+  return {
+    code: type === 'ItemEntity' ? code : `${code} as ${type}`,
+    open: call.open,
+    binding: { kind: 'entity', type, ...(isItem(entity) && entity.members ? { members: entity.members } : {}) },
+  };
+}
+
 /** The speeds of LocoMotor, in DST units per second in the Lua and in world units in TS. */
 const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
 
