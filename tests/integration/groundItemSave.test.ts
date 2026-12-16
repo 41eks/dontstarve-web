@@ -686,7 +686,7 @@ describe('trap', () => {
     'starvation-timer',
   ])('matches the original SGtrap playback and component calls in %s', async name => {
     const snapshot: { recordings: TrapReplay[] } = JSON.parse(
-      await readFile(new URL('../../tools/lua-extractor/snapshots/trap.json', import.meta.url), 'utf8'),
+      await readFile(new URL('../../tools/profile/snapshots/trap.json', import.meta.url), 'utf8'),
     );
     const recording = snapshot.recordings.find(entry => entry.scenario.name === name);
     const input = recording?.scenario.replay;

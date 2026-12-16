@@ -4,10 +4,10 @@
 
 ## 重跑与查询
 
-在仓库根目录设置 DST_LUA_ROOT。以下循环从 [快照](snapshots/pigman.json) 逐一生成 290 个声明函数的 scaffold。签名、参数、方法标志、引用和函数调用顺序都可由快照查询。ordered 的 key 为同一场景的全局顺序，value 含 tick。functionCall 记录 function、caller、args、returns。visit、transition、timeline 和 actionResult 分别表示节点访问、切换、时间线和动作实际结果。未执行清单按函数和分支列出，包含各 behaviour 与 commonstates。
+在仓库根目录设置 DST_LUA_ROOT。以下循环从 [快照](../profile/snapshots/pigman.json) 逐一生成 290 个声明函数的 scaffold。签名、参数、方法标志、引用和函数调用顺序都可由快照查询。ordered 的 key 为同一场景的全局顺序，value 含 tick。functionCall 记录 function、caller、args、returns。visit、transition、timeline 和 actionResult 分别表示节点访问、切换、时间线和动作实际结果。未执行清单按函数和分支列出，包含各 behaviour 与 commonstates。
 
 ```bash
-f=tools/lua-extractor/snapshots/pigman.json
+f=tools/profile/snapshots/pigman.json
 pnpm extract:lua --prefab pigman
 for option in declarations replay unexecuted check; do pnpm extract:lua --prefab pigman --"$option"; done
 pnpm extract:lua --prefab pigman --scaffold normal --state-drafts

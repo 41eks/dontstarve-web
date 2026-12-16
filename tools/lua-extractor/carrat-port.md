@@ -3,7 +3,7 @@
 `prefabs/carrat.lua:940` 注册 `fn`（663–817）。仅处理可入栏的活体和它自身的钻地形态。941 的 `carrat_planted` 是另一种世界生成实体。没有独立皮肤表或 SetParent 子实体。颜色改变三个符号和库存图标。初始动画为单次 planted，MasterSim 注册 SG 后立即进入 emerge_fast。
 
 - [profile](carrat-config.mjs) 录制 client 42、master 42（声明、烹饪与丢下）、master-seed 43、colour 44（蓝色钻地存档、重置）、yotc 45（活动构造、绿色、牛伴生和当日训练标记）、burrow 46（钻地及出土，存档值 true → false）及种子 47 的 17 次回放。小型传热预设逐场景核对，输出 small。随机颜色按 64–85 行的七色加 NEUTRAL，首个抖动间隔为 1 到 30 秒的整数。
-- [快照](snapshots/carrat.json) 的 declarations.stategraphs 来自 759 行 SGcarrat，初始 emerge_fast，47 个状态、12 个全局事件、4 个动作。878–938 行的 CommonStates 展开 18 个状态，逐个来源见各状态 declaration。SetBrain 实参为 brains/carratbrain.lua，另有 braincommon 和 8 个 behaviour 模块。对照测试见 [rabbit.test.ts](../../tests/integration/rabbit.test.ts)。
+- [快照](../profile/snapshots/carrat.json) 的 declarations.stategraphs 来自 759 行 SGcarrat，初始 emerge_fast，47 个状态、12 个全局事件、4 个动作。878–938 行的 CommonStates 展开 18 个状态，逐个来源见各状态 declaration。SetBrain 实参为 brains/carratbrain.lua，另有 braincommon 和 8 个 behaviour 模块。对照测试见 [rabbit.test.ts](../../tests/integration/rabbit.test.ts)。
 - [schema](../../packages/prefab/src/generated/carrat.schema.ts) 提供 38 个 prefab 签名，调用处见[实体](../../packages/prefab/src/carrat.ts)。[状态图](../../packages/stategraphs/src/SGcarrat.ts) 使用同一 clip 表、声音键和 tuning，[行为树](../../packages/brains/src/carratbrain.ts) 使用距离、周期、赛事参数和 Wander 时间表。SG 接收 sg 并用 sg.context 访问 inst。brain 方法用 this，适配闭包捕获 inst。SG / brain 的 LuaSignature 和引用保留在 declarations.functions，TS 对 unknown 按实例接口收窄。fn 通过闭包取得 world，未向生成签名增加参数。
 - [物品注册](../../packages/prefab/src/itemPrefabs.ts) 沿用场景 items 与 prefabDefinitions 的地面物品入口，共用世界 PrefabEntityManager。导入器与反序列化仅开放本 ID 的字段。普通世界不恢复 YOTC 专属标志。丢下后眩晕，入栏启动腐败，出土恢复新鲜度。没有自定义 LoadPostPass。
 
@@ -13,7 +13,7 @@
 
 ```bash
 export DST_LUA_ROOT=/data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
-f=tools/lua-extractor/snapshots/carrat.json
+f=tools/profile/snapshots/carrat.json
 pnpm extract:lua --prefab carrat
 for option in unexecuted declarations replay check; do pnpm extract:lua --prefab carrat --"$option"; done
 pnpm extract:lua --scaffold prefabs/carrat.lua --state-drafts

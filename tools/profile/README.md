@@ -1,6 +1,6 @@
 # Lua profile recording
 
-`pnpm extract:lua` records Lua scenarios defined here. `record.mjs` runs the Wasmoon recorder and its replay runtime. `generate.mjs` writes or verifies the snapshots and generated prefab schemas. Snapshots are shared with the [Lua extractor](../lua-extractor/README.md) under `tools/lua-extractor/snapshots`.
+`pnpm extract:lua` records Lua scenarios defined here. `record.mjs` runs the Wasmoon recorder and its replay runtime. `generate.mjs` writes or verifies the snapshots and generated prefab schemas. Snapshots are shared with the [Lua extractor](../lua-extractor/README.md) under `tools/profile/snapshots`.
 
 ## Add a profile
 

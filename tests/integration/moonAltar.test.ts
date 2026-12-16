@@ -32,7 +32,7 @@ import { createTestArea } from '../fixtures/tileMapFixture';
 
 const position = new Vector3(10, 0, 20).multiplyScalar(WORLD_SCALE);
 const transform = { position: position.toArray(), rotationY: 0 };
-const scenarioFile = new URL('../../tools/lua-extractor/snapshots/moon_altar.json', import.meta.url);
+const scenarioFile = new URL('../../tools/profile/snapshots/moon_altar.json', import.meta.url);
 interface Operation {
   readonly target: string;
   readonly name: string;

@@ -18,12 +18,12 @@ pnpm extract:lua --prefab hutch --check
 python3 packages/prefab/scripts/import-building-skins.py --prefab hutch --check
 ```
 
-Each entry in [the snapshot](snapshots/hutch.json) under `declarations.functions` gives the full signature and input names, implicit receiver, source and declaring callback, callers, and scaffold selector. The following prints the runnable command for every row, including anonymous callbacks, CommonStates helpers, and the brain's behaviour methods.
+Each entry in [the snapshot](../profile/snapshots/hutch.json) under `declarations.functions` gives the full signature and input names, implicit receiver, source and declaring callback, callers, and scaffold selector. The following prints the runnable command for every row, including anonymous callbacks, CommonStates helpers, and the brain's behaviour methods.
 
 ```bash
 node --input-type=module - <<'JS'
 import { readFileSync } from 'node:fs';
-const snapshot = JSON.parse(readFileSync('tools/lua-extractor/snapshots/hutch.json', 'utf8'));
+const snapshot = JSON.parse(readFileSync('tools/profile/snapshots/hutch.json', 'utf8'));
 for (const { scaffold, signature, referencedBy, calledBy } of snapshot.declarations.functions) {
   console.log('#', signature, [...referencedBy, ...calledBy].join('; '));
   console.log(`pnpm extract:lua --prefab hutch --scaffold '${scaffold}'`);

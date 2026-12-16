@@ -55,7 +55,7 @@ type Recording = {
 
 async function luaReplay(name: string) {
   const snapshot: { recordings: Recording[] } = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/hutch.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/hutch.json', import.meta.url), 'utf8'),
   );
   const recording = snapshot.recordings.find(recording => recording.scenario.name === name);
   if (!recording?.scenario.replay || !recording.replay) {

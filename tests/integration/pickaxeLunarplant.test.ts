@@ -284,7 +284,7 @@ interface RecordedOperation {
 
 it('replays the recorded set-bonus owner events with the Lua damage and planar bonus sequence', async () => {
   const snapshot = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/pickaxe_lunarplant.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/pickaxe_lunarplant.json', import.meta.url), 'utf8'),
   ) as {
     recordings: {
       scenario: { equip: { ownerEvents: [string, { item?: { prefab: string }; eslot: string }][] } };

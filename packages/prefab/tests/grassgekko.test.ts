@@ -325,7 +325,7 @@ interface Snapshot {
 }
 
 const snapshot: Snapshot = JSON.parse(
-  await readFile(new URL('../../../tools/lua-extractor/snapshots/grassgekko.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../../tools/profile/snapshots/grassgekko.json', import.meta.url), 'utf8'),
 );
 const REPLAYS = snapshot.recordings.filter(({ replay }) => replay).map(({ scenario }) => scenario.name);
 

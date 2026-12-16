@@ -28,7 +28,7 @@ import type { HeldEntityRecord, SavedTransform } from '../../packages/prefab/src
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { createBufferedAction } from '../../packages/stategraphs/src';
 import { collectInventoryActions, collectSceneActions } from '../../packages/stategraphs/src/componentactions';
-import snapshot from '../../tools/lua-extractor/snapshots/bundle.json' with { type: 'json' };
+import snapshot from '../../tools/profile/snapshots/bundle.json' with { type: 'json' };
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
