@@ -33,6 +33,8 @@ import {
   type FrameDressing,
   type SpriteTint,
   type SymbolOverride,
+  inSymbolFrames,
+  type SymbolFrames,
 } from './spriteDressing';
 
 /** Animation/build sources supplied by callers; no prefab or inventory metadata. */
@@ -333,8 +335,11 @@ export interface ArchiveSprite {
   setFacing(facing: number): void;
   /** AnimState:SetBuild among the definition's `buildArchives`; the clip and frame are kept. */
   setBuildArchive(archive: string): void;
-  /** Follower:FollowSymbol: where `symbol` plus an offset in animation pixels is on the current frame; false when the frame has no such symbol. */
-  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3): boolean;
+  /**
+   * Follower:FollowSymbol: where `symbol` plus an offset in animation pixels is on the current frame; false when the frame
+   * has no such symbol, or none of its frames in `frames`. Of several, the last element counts, as the engine searches.
+   */
+  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean;
   /** AnimState:OverrideSymbol / ClearOverrideSymbol among the preloaded build archives. */
   setSymbolOverride(symbol: string, archive?: string, sourceSymbol?: string): void;
   /** AnimState:Hide / Show for a named symbol layer, such as MakeSnowCovered's `snow`. */
@@ -1025,9 +1030,10 @@ function constructArchiveSprite(
       }
       redraw();
     },
-    getSymbolPosition(symbol, x, y, target) {
-      const element = animation.frames[Math.max(0, previousFrame)]?.elements.find(
-        element => element.imageHash === smallHash(symbol),
+    getSymbolPosition(symbol, x, y, target, frames) {
+      const hash = smallHash(symbol);
+      const element = animation.frames[Math.max(0, previousFrame)]?.elements.findLast(
+        element => element.imageHash === hash && inSymbolFrames(element, frames),
       );
       if (!element) {
         return false;
@@ -1127,9 +1133,10 @@ export interface SharedArchiveFrames {
   frame(name: string, index: number): readonly ResolvedSprite[];
   /**
    * An instance of these frames in the shared batches, at `root`'s origin and with no node of its own: an effect
-   * child its owner draws. Every instance of a clip shares one composed appearance.
+   * child its owner draws. Every instance of a clip shares one composed appearance. `foot` orders it when that is not
+   * `root`, as a symbol follower is ordered with its owner.
    */
-  retainAtRoot(root: THREE.Object3D): SharedFrameInstance;
+  retainAtRoot(root: THREE.Object3D, foot?: THREE.Object3D): SharedFrameInstance;
 }
 
 /** One shared-batch instance of an archive's shared frames. Its owner lists `sprite` for the pass while it shows. */
@@ -1138,6 +1145,8 @@ export interface SharedFrameInstance {
   /** Draws frame `index` of `name`. */
   show(name: string, index: number): void;
   hide(): void;
+  /** The effect's AnimState:SetScale(x, y). */
+  setScale(x: number, y: number): void;
   dispose(): void;
 }
 
@@ -1179,8 +1188,9 @@ export async function preloadSharedArchiveFrames(
       const clip = find(name);
       return clip && { frameRate: clip.frameRate, frameCount: clip.frames.length };
     },
-    retainAtRoot(root) {
-      const sprite = assets.instancedSprites.retainAtRoot(root, scale);
+    retainAtRoot(root, foot) {
+      const sprite = assets.instancedSprites.retainAtRoot(root, scale, foot);
+      sprite.setOpacity(definition.multColour?.[3] ?? 1);
       sprite.setDepthOffset(true);
       sprite.setFacesCamera(true);
       return {
@@ -1198,6 +1208,7 @@ export async function preloadSharedArchiveFrames(
           );
         },
         hide: () => sprite.hide(),
+        setScale: (x, y) => sprite.setArtScale(x, y),
         dispose: () => sprite.dispose(),
       };
     },

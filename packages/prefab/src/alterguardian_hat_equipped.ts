@@ -1,6 +1,5 @@
 import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animState';
-import type { ArchiveSpriteCommands, PrefabDisplay, SpriteResources } from '@dontstarve-web/display';
-import { createSignal } from '@dontstarve-web/signals';
+import type { ArchiveSpriteCommands, SpriteResources } from '@dontstarve-web/display';
 import { createArchiveEntity, type PrefabInstance } from './prefabInstance';
 
 /** Where the display loads the FX entity's art: its own archive, and the item skin's build that SetSkin names. */
@@ -12,13 +11,11 @@ export interface AlterguardianHatEquippedArt {
 }
 
 const PREFAB = 'alterguardian_hat_equipped';
-// A follower is shown for as long as it exists; its removal takes the declaration away.
-const SHOWN = createSignal(true);
 let nextId = 0;
 
 /**
- * SetBank / SetBuild("hat_alterguardian_equipped") from the FX archive, in the owner's shared archive art. Its frames are
- * merged into the owner's; SetMultColour needs the sprite's own material copies.
+ * SetBank / SetBuild("hat_alterguardian_equipped") from the FX archive, in the owner's shared archive art. SetMultColour
+ * needs the sprite's own material copies.
  */
 export function alterguardianHatEquippedSource(sprites: SpriteResources, archive: string) {
   return sprites.archive(
@@ -29,7 +26,7 @@ export function alterguardianHatEquippedSource(sprites: SpriteResources, archive
 
 /**
  * alterguardian_hat_equipped.lua: one of the crown's two layers, spawned under its owner (SpawnPrefab followed by
- * OnActivated's SetParent). Its frame is merged into the owner's at the followed symbol, as the owner draws its followers.
+ * OnActivated's SetParent), drawn before or after the owner at its hair symbol.
  */
 export class AlterguardianHatEquipped {
   readonly instance: PrefabInstance;
@@ -37,14 +34,13 @@ export class AlterguardianHatEquipped {
   private readonly anim: AnimState;
   private readonly art: AlterguardianHatEquippedArt;
   private readonly key = `${PREFAB}:${nextId++}`;
-  private readonly display: PrefabDisplay;
 
   constructor(art: AlterguardianHatEquippedArt, owner: PrefabInstance<ArchiveSpriteCommands>) {
     this.art = art;
     this.owner = owner;
     const anim = (this.anim = new AnimState());
     // The display loads the archive before it draws the layer.
-    const { instance, display } = createArchiveEntity(
+    const { instance } = createArchiveEntity(
       PREFAB,
       alterguardianHatEquippedSource(art.sprites, art.archive),
       { name: 'idle' },
@@ -57,28 +53,26 @@ export class AlterguardianHatEquipped {
         instance.addTag('FX');
         instance.addTag('DECOR');
         instance.persists = false;
+        // Transform:SetNoFaced()
+        instance.sprite.setFacing(0);
       },
       owner.status,
     );
     this.instance = instance;
-    this.display = display;
     // SetSymbolMultColour("flame_swap", ...) is not ported: flame_swap only has art once SetFlameLevel overrides it.
     anim.SetSymbolLightOverride('flame_swap', 0.5);
     // SetBloomEffectHandle: approximated by a local halo of p4_piece, drawn just behind it.
     anim.SetSymbolBloom('p4_piece');
-    instance.onRemove(() => owner.sprite.detachFx(this.key));
   }
 
-  /** Follower:FollowSymbol(owner, "hair") on one side of the owner, then activate_pre into the activate_loop. */
+  /** OnActivated: it follows the owner's hair on one side of the owner, with activate_pre into the activate_loop. */
   OnActivated(isFront: boolean): void {
+    this.owner.AddChild(this.instance);
     this.anim.Hide(isFront ? 'back' : 'front');
-    this.owner.sprite.attachFx(this.key, {
-      sprite: this.instance.sprite,
-      display: this.display,
-      active: SHOWN,
-      sortLayer: 2,
-      composite: { symbol: 'hair', finalOffset: isFront ? 1 : -1, noFaced: true },
-    });
+    // AnimState:SetFinalOffset(is_front and 1 or -1)
+    this.instance.sprite.setDepthOffset(isFront);
+    this.instance.sprite.setBehindFoot(!isFront);
+    this.instance.AddFollower().FollowSymbol(this.owner, 'hair', 0, 0, 0); // "swap_hat"
     this.instance.sprite.playOnce('activate_pre');
     this.instance.sprite.pushAnimation('activate_loop', true);
   }

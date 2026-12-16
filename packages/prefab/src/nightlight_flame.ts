@@ -22,5 +22,4 @@ export const NIGHTLIGHT_FLAME: CampfireFireKind = {
   prefab: NIGHTLIGHT_FLAME_ID,
   levels: FIRE_LEVELS,
   tags: ['FX'],
-  finalOffset: 3,
 };

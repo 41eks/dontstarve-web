@@ -6,7 +6,13 @@ import { ResidentSprite } from '@dontstarve-web/animation/residentSprite';
 import type { ResolvedAnimState } from '@dontstarve-web/animation/animState';
 import type { SpriteOceanShading } from '@dontstarve-web/animation/oceanShading';
 import type { ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
-import type { SpriteArtSource, SpriteTint, CompositeSpriteFrame, SpriteSkin } from '@dontstarve-web/animation/sprite';
+import type {
+  SpriteArtSource,
+  SpriteTint,
+  CompositeSpriteFrame,
+  SpriteSkin,
+  SymbolFrames,
+} from '@dontstarve-web/animation/sprite';
 
 type SymbolOverrides = Parameters<ArchiveSprite['setSymbolOverrides']>[0];
 type SymbolOverride = Parameters<ArchiveSprite['overrideSymbol']>[1];
@@ -49,7 +55,7 @@ export interface DisplayEngine {
   setTint?(tint: SpriteTint): void;
   setComposites?(frames: readonly CompositeSpriteFrame[]): void;
   getResolvedFrame?(): readonly ResolvedSprite[];
-  getSymbolPosition?(symbol: string, x: number, y: number, target: THREE.Vector3): boolean;
+  getSymbolPosition?(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean;
   /** AnimState:SetAnimation-like change of the current clip's name, keeping whether it loops. */
   setAnimation?(name: string): void;
   setFacing(facing: number, mirrored?: boolean): void;
@@ -117,8 +123,8 @@ export class ArchiveEngine implements DisplayEngine {
   get numFrames(): number {
     return this.resident.frameCount;
   }
-  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3): boolean {
-    return this.resident.getSymbolPosition(symbol, x, y, target);
+  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean {
+    return this.resident.getSymbolPosition(symbol, x, y, target, frames);
   }
   get currentAnimationLength(): number {
     return this.resident.currentAnimationLength;

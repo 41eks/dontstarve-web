@@ -133,8 +133,12 @@ it('loads with its Lua clip, tags, components, flame, aura and art, and goes out
     }
     expect(inst.hasTag('canlight')).toBe(false);
     expect(Object.keys(inst.components).sort()).toEqual([...CONFIG.components].sort());
-    // 300 of 540 is section 3 of 4; the flame follows fire_marker in front of the light and does not outlive it.
-    expect(s.flame()).toMatchObject({ animation: 'level3', composite: { symbol: 'fire_marker', finalOffset: 3 } });
+    // 300 of 540 is section 3 of 4; the flame stands at fire_marker, not in its layer, and does not outlive the light.
+    expect(s.flame()).toMatchObject({
+      animation: 'level3',
+      sortLayer: 2,
+      follow: { layered: false, symbol: { value: { symbol: 'fire_marker' } } },
+    });
     const aura = (distance: number) =>
       inst.components.sanityaura.GetAura({
         GetDistanceSqToInst: () => 0,

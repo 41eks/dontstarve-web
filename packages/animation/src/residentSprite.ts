@@ -13,7 +13,7 @@ import type {
   PercentAnimationController,
   TransientSpriteAnimationController,
 } from './sprite';
-import type { BuildOverride, CompositeSpriteFrame, SpriteTint, SymbolOverride } from './spriteDressing';
+import type { BuildOverride, CompositeSpriteFrame, SpriteTint, SymbolFrames, SymbolOverride } from './spriteDressing';
 import type { ResolvedAnimState } from './animState';
 import type { ResolvedSprite } from './animationAssets';
 
@@ -151,8 +151,8 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
     return this.sprite?.frame ?? 0;
   }
   /** The symbol's point in the entity root's frame, as a follower parented to the root reads it. */
-  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3): boolean {
-    if (!this.sprite?.getSymbolPosition(symbol, x, y, target)) {
+  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean {
+    if (!this.sprite?.getSymbolPosition(symbol, x, y, target, frames)) {
       return false;
     }
     toParentFrame(this.sprite.model, target);

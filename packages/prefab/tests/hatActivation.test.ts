@@ -76,9 +76,11 @@ describe('Enlightened Crown source activation', () => {
     expect(crown.activated.value).toBe(true);
     expect(crownLight()).toMatchObject({ radius: 12, intensity: 0.8, falloff: 0.5 });
     // Each layer is its own FX entity following the owner's hair, one behind and one in front of it.
-    expect(declared().map(({ composite }) => composite)).toEqual([
-      { symbol: 'hair', finalOffset: 1, noFaced: true },
-      { symbol: 'hair', finalOffset: -1, noFaced: true },
+    expect(
+      declared().map(({ follow, sortLayer }) => [follow!.symbol.value.symbol, follow!.layered, sortLayer]),
+    ).toEqual([
+      ['hair', false, 2],
+      ['hair', false, 0],
     ]);
     const { front, back } = crown.layers;
     for (const layer of [front!, back!]) {
