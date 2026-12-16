@@ -4,7 +4,7 @@
  */
 import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
-import { childOfGetParent, isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
+import { childOfGetParent, isChoice, isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
 import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
@@ -225,10 +225,31 @@ export const isInstance = binding =>
 const PARENT = Object.freeze({ kind: 'entity', type: 'EventEntity | undefined', optional: true, guest: true });
 
 /** A binding as the value of a local or a return: a parent becomes a PrefabInstance, whose components are known. */
-export const asInstance = binding =>
-  binding?.type === PARENT.type
-    ? { ...binding, name: `${binding.name} as PrefabInstance | undefined`, type: 'PrefabInstance | undefined' }
-    : binding;
+export const asInstance = binding => {
+  if (!isParent(binding)) {
+    return binding;
+  }
+  const type = binding.type.replace('EventEntity', 'PrefabInstance');
+  return { ...binding, name: `${binding.name} as ${type}`, type };
+};
+const isParent = binding => /^EventEntity\b/.test(binding?.type);
+
+/** `(target or inst)` of two known entities, as `(target ?? inst)`: what both have is known. */
+export function entityChoice(node, bindingOf, read) {
+  const [left, right] = isChoice(node) ? [node.left, node.right].map(bindingOf) : [];
+  if (!isInstance(left) || !isInstance(right)) {
+    return undefined;
+  }
+  const sides = [left, right];
+  return {
+    kind: 'entity',
+    name: `(${left.name} ?? ${read(right)})`,
+    type: sides.some(isParent) ? 'EventEntity' : sides.every(isItem) ? 'ItemEntity' : 'PrefabInstance',
+    optional: false,
+    guest: sides.some(({ guest }) => guest),
+    unbound: sides.some(({ unbound }) => unbound),
+  };
+}
 
 /** The Lua entity and component of `inst.components.sanity`: `{ holder, component }`, or undefined for another node. */
 export function componentAccess(node) {
@@ -244,7 +265,7 @@ export function componentAccess(node) {
 
 /** Whether `components` of every type an entity binding may have declares the component. */
 export function declaresComponent(binding, component) {
-  if (!isInstance(binding) || binding.type === PARENT.type) {
+  if (!isInstance(binding) || isParent(binding)) {
     return false;
   }
   const [className] = /^\w+/.exec(binding.type);

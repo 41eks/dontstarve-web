@@ -537,6 +537,10 @@ is `TODO<number>(n)` or, for a type with a name of its own, `TODO<Parameters<typ
 declares no components, so a local or a return of it is `inst.entityParent as PrefabInstance | undefined`. In a state draft
 the `x` need not be known: the call says that it is an entity.
 
+A receiver that is a choice of entities, `(inst.entity:GetParent() or inst).Transform:GetWorldPosition()`, is
+`(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` drafts as
+`.rotation`, and `DEGREES` is the export of `packages/behaviours/src/simutil.ts`.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.

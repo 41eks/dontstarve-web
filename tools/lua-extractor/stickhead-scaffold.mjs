@@ -21,6 +21,7 @@ import {
   queryCall,
   componentAccess,
   declaresComponent,
+  entityChoice,
   entityRead,
   asInstance,
   typeImports,
@@ -575,6 +576,9 @@ export function scaffoldFunctionBody(
   const conditionBinding = node => {
     if (node.type === 'CallExpression') {
       return entityRead(node, conditionBinding, read);
+    }
+    if (node.type === 'LogicalExpression') {
+      return entityChoice(node, conditionBinding, read);
     }
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
