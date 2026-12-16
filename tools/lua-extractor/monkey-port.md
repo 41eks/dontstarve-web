@@ -5,7 +5,7 @@
 在仓库根目录设置 DST_LUA_ROOT。以下命令按快照逐个生成所有声明函数的 scaffold，包括 CommonStates、两个 brain、behaviours 和匿名回调。未进入的函数和分支按源码行与条件列在 --unexecuted 中。该命令的 prefab 部分只统计构造场景。
 
 ```bash
-f=tools/lua-extractor/snapshots/monkey.json
+f=tools/profile/snapshots/monkey.json
 pnpm extract:lua --prefab monkey
 for option in declarations replay unexecuted check; do pnpm extract:lua --prefab monkey --"$option"; done
 jq -r '(.localFunctions[] | select(.topLevel) | .name), .declarations.functions[].scaffold' "$f" | sort -u |
@@ -14,7 +14,7 @@ jq '.declarations.functions[] | {file,startLine,parameters,method,signature,refe
 jq '.recordings[] | select(.replay) | {scenario, expected:[.replay.operations|to_entries[]|{order:.key}+.value]}' "$f"
 ```
 
-[快照](snapshots/monkey.json) 中 scenario 是输入，expected 的索引是同 tick 内顺序。functionCall 的 function、caller、args、returns 对应被调函数、调用点、实参和返回值。visit 给出节点状态与目标。actionCommit 只表示尝试，actionResult 的 args[0] 表示实际成功。录制器按 30 Hz 推进，时间线的声明帧和执行 tick 分列。
+[快照](../profile/snapshots/monkey.json) 中 scenario 是输入，expected 的索引是同 tick 内顺序。functionCall 的 function、caller、args、returns 对应被调函数、调用点、实参和返回值。visit 给出节点状态与目标。actionCommit 只表示尝试，actionResult 的 args[0] 表示实际成功。录制器按 30 Hz 推进，时间线的声明帧和执行 tick 分列。
 
 |场景|输入与预期|
 |---|---|

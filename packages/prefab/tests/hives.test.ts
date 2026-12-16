@@ -308,7 +308,7 @@ interface LuaOperation {
 
 async function luaScenario(id: 'beehive' | 'wasphive', scenario: string): Promise<LuaOperation[]> {
   const snapshot: { recordings: { scenario: { name: string }; operations: LuaOperation[] }[] } = JSON.parse(
-    await readFile(new URL(`../../../tools/lua-extractor/snapshots/${id}.json`, import.meta.url), 'utf8'),
+    await readFile(new URL(`../../../tools/profile/snapshots/${id}.json`, import.meta.url), 'utf8'),
   );
   const recording = snapshot.recordings.find(entry => entry.scenario.name === scenario);
   if (!recording) {

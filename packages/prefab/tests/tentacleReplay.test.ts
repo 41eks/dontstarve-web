@@ -36,7 +36,7 @@ interface Snapshot {
 
 /** The Lua replay of the checked-in tentacle snapshot, the reference this test replays through the TS port. */
 const snapshot = JSON.parse(
-  await readFile(new URL('../../../tools/lua-extractor/snapshots/tentacle.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../../tools/profile/snapshots/tentacle.json', import.meta.url), 'utf8'),
 ) as Snapshot;
 
 /** The tentacle spawns at the replay's start tick, so GetTime() and combat's cooldown start where the Lua clock did. */

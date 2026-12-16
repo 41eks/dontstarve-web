@@ -270,7 +270,7 @@ it.each(['replay-land', 'replay-threat', 'replay-drop-hit', 'replay-peck', 'repl
   'matches the original Lua bird graph and brain in %s',
   async name => {
     const snapshot: { recordings: BirdReplay[] } = JSON.parse(
-      await readFile(new URL('../../tools/lua-extractor/snapshots/canary.json', import.meta.url), 'utf8'),
+      await readFile(new URL('../../tools/profile/snapshots/canary.json', import.meta.url), 'utf8'),
     );
     const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name);
     const input = recording?.scenario.replay;

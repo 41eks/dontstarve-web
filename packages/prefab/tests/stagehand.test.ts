@@ -291,7 +291,7 @@ interface LuaReplayRecording {
 
 it.each(['master-day', 'master-night-standing'])('matches the original Lua stagehand replay in %s', async name => {
   const snapshot: { recordings: LuaReplayRecording[] } = JSON.parse(
-    await readFile(new URL('../../../tools/lua-extractor/snapshots/stagehand.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../../tools/profile/snapshots/stagehand.json', import.meta.url), 'utf8'),
   );
   const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name);
   const input = recording?.scenario.replay;

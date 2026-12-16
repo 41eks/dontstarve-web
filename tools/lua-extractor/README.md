@@ -326,7 +326,7 @@ The output type-checks, under `strict`, `noUnusedLocals` and `noUnusedParameters
 ## Stategraph and brain declarations
 
 Set `declarations: true` on a representative scenario in a prefab profile. Generation writes the declarations to
-`snapshots/<prefab>.json`. `--declarations` prints that part of the checked-in snapshot. Each recorded `SetBrain`
+`tools/profile/snapshots/<prefab>.json`. `--declarations` prints that part of the checked-in snapshot. Each recorded `SetBrain`
 also identifies the Lua module returned by `require` when the class came from a `brains/` module.
 
 ```sh

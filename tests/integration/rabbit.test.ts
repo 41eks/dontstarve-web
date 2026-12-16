@@ -331,7 +331,7 @@ const rabbitReplays = ['replay-food', 'replay-held-bait', 'replay-drop-hit', 're
 
 it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', async name => {
   const snapshot: { recordings: RabbitReplay[] } = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/rabbit.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/rabbit.json', import.meta.url), 'utf8'),
   );
   const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name);
   const input = recording?.scenario.replay;
@@ -678,7 +678,7 @@ interface CarratRecording {
   };
 }
 const carratLua: { recordings: CarratRecording[] } = JSON.parse(
-  await readFile(new URL('../../tools/lua-extractor/snapshots/carrat.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../tools/profile/snapshots/carrat.json', import.meta.url), 'utf8'),
 );
 it.each(carratLua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
   'replays carrat %s',

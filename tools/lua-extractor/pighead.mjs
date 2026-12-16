@@ -42,7 +42,7 @@ async function checkedSnapshot(prefab, file, source) {
   const sha256 = createHash('sha256').update(source).digest('hex');
   if (snapshot.inputs.find(({ path }) => path === file)?.sha256 !== sha256) {
     throw new Error(
-      `snapshots/${prefab}.json was recorded from another ${file}; run pnpm extract:lua --prefab ${prefab}`,
+      `tools/profile/snapshots/${prefab}.json was recorded from another ${file}; run pnpm extract:lua --prefab ${prefab}`,
     );
   }
   return snapshot;

@@ -52,7 +52,7 @@ interface LuaRecording {
 /** The recorded Lua scenario's AnimState Play / Push calls on the prefab's own entity. */
 async function luaAnimations(profile: string, scenario: string) {
   const snapshot: { recordings: LuaRecording[] } = JSON.parse(
-    await readFile(new URL(`../../tools/lua-extractor/snapshots/${profile}.json`, import.meta.url), 'utf8'),
+    await readFile(new URL(`../../tools/profile/snapshots/${profile}.json`, import.meta.url), 'utf8'),
   );
   const recording = snapshot.recordings.find(candidate => candidate.scenario.name === scenario);
   if (!recording) {

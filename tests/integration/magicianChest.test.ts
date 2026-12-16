@@ -239,7 +239,7 @@ it('executes the recorded construction and container callbacks, and finishes wor
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   const snapshot: { recordings: { scenario: { name: string }; operations: Operation[] }[] } = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/magician_chest.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/magician_chest.json', import.meta.url), 'utf8'),
   );
   const lua = snapshot.recordings.find(({ scenario }) => scenario.name === 'master')!.operations;
   const expected = lua.filter(({ target, name }) => target === 'AnimState' && /^(Play|Push)Animation$/.test(name));

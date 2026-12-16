@@ -65,7 +65,7 @@ interface ReplayCase {
 
 async function replayCase(name: string) {
   const snapshot: { recordings: ReplayCase[] } = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/chester.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/chester.json', import.meta.url), 'utf8'),
   );
   const recorded = snapshot.recordings.find(recording => recording.scenario.name === name);
   if (!recorded?.scenario.replay || !recorded.replay) {
