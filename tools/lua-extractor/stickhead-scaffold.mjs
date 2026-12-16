@@ -37,7 +37,7 @@ import {
 } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, listenerOf, memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
-import { listInsert } from './list-calls.mjs';
+import { listInsert, listRemove } from './list-calls.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
 import { typeComponents } from './prefab-types.mjs';
@@ -889,6 +889,10 @@ export function scaffoldFunctionBody(
       if (entityCode) {
         return entityCode;
       }
+      const removed = listRemove(statement.expression, entityContext, false);
+      if (removed) {
+        return { ...removed, code: `${removed.code};` };
+      }
       const lifecycle = lifecycleCall(statement.expression);
       if (lifecycle) {
         return { ...lifecycle, code: `${lifecycle.code};` };
@@ -915,6 +919,10 @@ export function scaffoldFunctionBody(
       const binding = bindingOf(value);
       if (binding && (binding.kind || binding.typeName || takesReturns)) {
         return { code: `return ${binding.name};` };
+      }
+      const removed = takesReturns && returnType !== 'void' ? listRemove(value, entityContext, true) : undefined;
+      if (removed) {
+        return { ...removed, code: `return ${removed.code} as ${returnType};` };
       }
       const known = takesReturns ? knownRead(value) : undefined;
       if (known) {
@@ -1035,6 +1043,12 @@ export function scaffoldFunctionBody(
       }
       const binding = inferBinding(target, name, rest, { entityType });
       const { kind } = binding;
+      const removed = listRemove(value, entityContext, true);
+      if (removed) {
+        // What the code after it does with the element says its type.
+        const cast = binding.type ? ` as ${binding.type}` : '';
+        return add(binding, { ...removed, code: removed.code + cast });
+      }
       if (kind === 'list') {
         return isEmpty
           ? { ...add({ ...binding, optional: false }, {}), code: `let ${name}: unknown[] = [];` }
@@ -1057,6 +1071,15 @@ export function scaffoldFunctionBody(
     }
     const seen = visible(target);
     const binding = seen?.absent ?? seen;
+    const held = binding?.type ?? binding?.typeName;
+    const removed = held ? listRemove(value, entityContext, true) : undefined;
+    if (removed) {
+      names.set(target.name, binding);
+      if (binding.optional) {
+        proven.delete(binding);
+      }
+      return { ...removed, code: `${binding.name} = ${removed.code} as ${held};` };
+    }
     if (binding?.kind === 'list' && (isEmpty || !opaque)) {
       names.set(target.name, binding);
       proven.add(binding);

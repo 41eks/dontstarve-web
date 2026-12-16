@@ -587,8 +587,10 @@ with the imports of both.
   an entity that is not an item, `FireFX`), and when the port has to choose its type arguments (`Container`).
 
 `#list` is `list.length`, and `table.insert(list, x)` is `list.push(x);`, or `list.splice(0, 0, x);` for
-`table.insert(list, 1, x)`. An inserted value that is not known is a `TODO<unknown>(n)`. A name whose length the file takes
-or that it inserts into, and that nothing else says is a string or an object, is an
+`table.insert(list, 1, x)`. An inserted value that is not known is a `TODO<unknown>(n)`.
+`table.remove(list)` is `list.pop();` and `table.remove(list, i)` is `list.splice(i - 1, 1);`, followed by `[0]` where the
+element is read: `let fx = list.splice(i - 1, 1)[0] as PrefabInstance;`, with the type that the code after it needs. An `i` of 0
+removes nothing in Lua and the last element in TS. A name whose length the file takes or that these calls change, and that nothing else says is a string or an object, is an
 `unknown[]`: `local items = {}` is `let items: unknown[] = [];`. A field such as `#inst.debris` is one too when the file
 gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
 declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. Any other

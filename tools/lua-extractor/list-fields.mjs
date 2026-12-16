@@ -1,6 +1,6 @@
 /** Fields of entities that hold a list, as `inst.debris` in `#inst.debris`. */
 import { walkLua } from './lua-source.mjs';
-import { tableInsert } from './scaffold-js-api.mjs';
+import { tableInsert, tableRemove } from './scaffold-js-api.mjs';
 import { entityMemberNames } from './ts-components.mjs';
 import { chunkOf, kindOf } from './type-solver.mjs';
 
@@ -16,8 +16,8 @@ const isList = value =>
 const isOther = value => value.type !== 'NilLiteral' && !isList(value) && !/^(?:Call|Member|Ident)/.test(value.type);
 
 /**
- * The names of the fields of a file that hold a list: those it takes `#` of or fills with
- * table.insert, gives a table without keys, and never a
+ * The names of the fields of a file that hold a list: those it takes `#` of or changes with
+ * table.insert or table.remove, gives a table without keys, and never a
  * value of another kind. PrefabInstance declares none of them.
  */
 export function listFields(chunk) {
@@ -28,9 +28,9 @@ export function listFields(chunk) {
       if (node.type === 'UnaryExpression' && node.operator === '#' && node.argument.type === 'MemberExpression') {
         counted.add(node.argument.identifier.name);
       }
-      const filled = tableInsert(node)?.list;
-      if (filled?.type === 'MemberExpression') {
-        counted.add(filled.identifier.name);
+      const changed = (tableInsert(node) ?? tableRemove(node))?.list;
+      if (changed?.type === 'MemberExpression') {
+        counted.add(changed.identifier.name);
       }
       if (node.type === 'AssignmentStatement') {
         node.variables.forEach((target, index) => {

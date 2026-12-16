@@ -22,6 +22,7 @@ import {
   isVector,
   mathFunction,
   tableInsert,
+  tableRemove,
 } from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
@@ -136,7 +137,7 @@ export function solveTypes(chunk, root) {
   const masks = [];
   /** Methods called on each variable. */
   const called = [];
-  /** Whether `#` is taken of each variable or a value inserted into it, and whether the code may hold a string in it too. */
+  /** Whether `#` is taken of each variable or a value inserted into it or removed, and whether the code may hold a string in it too. */
   const counted = [];
   const textual = [];
   const create = (mask = ANY) => {
@@ -334,10 +335,11 @@ export function solveTypes(chunk, root) {
       if (isText && args.length) {
         textual[find(args[0])] = true;
       }
-      if (tableInsert(node)) {
+      const changed = tableInsert(node) ?? tableRemove(node);
+      if (changed) {
         narrow(args[0], OTHER);
         counted[find(args[0])] = true;
-        if (args.length === 3) {
+        if (changed.position) {
           narrow(args[1], NUMBER);
         }
       }
@@ -533,7 +535,7 @@ export function solveTypes(chunk, root) {
 /**
  * The kind a node of a solved file is narrowed to: `number`, `vector`, `string`, `entity`, or `arithmetic` for a number
  * or a vector, or `list` for a table whose length is taken or that
- * table.insert fills. Undefined when its uses leave more, or disagree.
+ * table.insert or table.remove changes. Undefined when its uses leave more, or disagree.
  */
 export function kindOf(node) {
   const found = solved.get(node);
