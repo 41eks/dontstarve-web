@@ -54,6 +54,7 @@ import { EntityGrid } from './entityGrid';
 import { RegisterDeploySmartRadius, RegisterGroundTargetBlocker, type MapEntities } from './mapEntities';
 import type { PrefabWorldContext } from './worldContext';
 import { SoundEmitter } from './soundEmitter';
+import { Follower } from './follower';
 import { InstanceAnimState } from './instanceAnimState';
 
 export type ActionComponents = ComponentActionEntity['components'];
@@ -648,6 +649,12 @@ export class PrefabInstance<
     const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : () => this.getPosition()));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
+  }
+  /** inst.Follower, once AddFollower made it. */
+  Follower?: Follower;
+  /** inst.entity:AddFollower(). */
+  AddFollower(): Follower {
+    return (this.Follower ??= new Follower(this));
   }
   /** EntityScript:Hide(): entity:Hide() stops drawing the entity until Show(). */
   Hide(): void {

@@ -56,7 +56,20 @@ export async function checkCrown() {
     advancePlayer(animation, 0.1);
   }
   const orbit = capture('Crown: floating orbit');
-  const bloomMaterials = (mesh.material as THREE.Material[]).filter(material => material.name.endsWith(':bloom'));
+  // Each layer follows the hair symbol on a node of its own, drawn by its own display.
+  const layers = () => player.children.filter(child => child.name === 'symbol-follower');
+  const layerMaterials = (layer: THREE.Object3D) => {
+    const materials: THREE.Material[] = [];
+    layer.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        materials.push(...[object.material].flat());
+      }
+    });
+    return materials;
+  };
+  const bloomMaterials = layers()
+    .flatMap(layerMaterials)
+    .filter(material => material.name.endsWith(':bloom'));
   const withBloom = renderer.domElement.toDataURL();
   bloomMaterials.forEach(material => {
     material.opacity = 0;
@@ -75,12 +88,11 @@ export async function checkCrown() {
     for (const mirrored of [false, true]) {
       facePlayer(animation, facing, mirrored);
       advancePlayer(animation, 0.04);
-      const names = mesh.geometry.groups.map(g => (mesh.material as THREE.Material[])[g.materialIndex!].name);
-      if (
-        !names[0].includes('hat_alterguardian_equipped') ||
-        !names.at(-1)!.includes('hat_alterguardian_equipped') ||
-        visual.children.length !== 1
-      ) {
+      const sortLayers = display.fxRenderEntries.value.map(entry => entry.sortLayer);
+      const drawn = layers().map(
+        layer => layer.visible && layerMaterials(layer).some(({ name }) => name.includes('hat_alterguardian_equipped')),
+      );
+      if (`${sortLayers}` !== '2,0' || `${drawn}` !== 'true,true' || visual.children.length !== 1) {
         failures.push(`${facing}:${mirrored}`);
       }
     }

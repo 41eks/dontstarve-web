@@ -82,12 +82,18 @@ class FxInst implements WilsonFx {
   }
 
   private declare(display: import('@dontstarve-web/display').PrefabDisplay): void {
+    const { symbol } = this;
+    if (symbol !== undefined) {
+      // SGwilson.lua book2: Follower:FollowSymbol(inst.GUID, "swap_book_fx_over" / "swap_book_fx_under", 0, 0, 0, true)
+      this.instance.AddFollower().FollowSymbol(this.owner.instance, symbol, 0, 0, 0, true);
+      return;
+    }
     this.owner.instance.sprite.attachFx(this.key, {
       sprite: this.instance.sprite,
       display,
       active: ACTIVE,
       sortLayer: 2,
-      composite: { symbol: this.symbol, detached: this.detached },
+      composite: { detached: this.detached },
     });
   }
 
@@ -103,7 +109,7 @@ class FxInst implements WilsonFx {
     this.instance.remove();
   }
   detach(): void {
-    if (!this.isValid() || this.detached) {
+    if (!this.isValid() || this.detached || this.symbol !== undefined) {
       return;
     }
     this.detached = this.owner.groundPoint();
@@ -111,10 +117,7 @@ class FxInst implements WilsonFx {
     if (!fx) {
       throw new Error(`${this.owner.instance.prefab} no longer declares the book fx ${this.key}`);
     }
-    this.owner.instance.sprite.attachFx(this.key, {
-      ...fx,
-      composite: { symbol: this.symbol, detached: this.detached },
-    });
+    this.owner.instance.sprite.attachFx(this.key, { ...fx, composite: { detached: this.detached } });
   }
   pushEvent(name: 'fail_fx'): void {
     const definition = FX_PREFABS[this.prefab];

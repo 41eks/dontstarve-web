@@ -10,7 +10,7 @@ import {
 import type { SymbolBuild } from './animState';
 import type { SymbolOverride } from './spriteDressing';
 
-export type { CompositeSpriteFrame, SpriteTint } from './spriteDressing';
+export type { CompositeSpriteFrame, SpriteTint, SymbolFrames } from './spriteDressing';
 
 export interface SpriteAnimationController {
   start(name: string): void;

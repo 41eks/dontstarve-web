@@ -11,7 +11,7 @@ import { TILE_SIZE } from './tile';
 
 export const CAMPFIREFIRE_ID = 'campfirefire';
 export const CAMPFIREFIRE_ARCHIVE = 'campfire_fire.zip';
-/** campfirefire.lua SetBank/SetBuild("campfire_fire"). Its frames are merged into the owner's, never batched on their own. */
+/** campfirefire.lua SetBank/SetBuild("campfire_fire"). */
 export const CAMPFIREFIRE_ART = {
   animationArchive: CAMPFIREFIRE_ARCHIVE,
   buildArchives: [CAMPFIREFIRE_ARCHIVE],
@@ -41,8 +41,6 @@ export interface CampfireFireKind {
   readonly prefab: string;
   readonly levels: readonly FireFXLevel[];
   readonly tags: readonly string[];
-  /** SetFinalOffset of a fire that follows its symbol without followlayered. */
-  readonly finalOffset?: number;
 }
 const CAMPFIREFIRE: CampfireFireKind = { prefab: CAMPFIREFIRE_ID, levels: FIRE_LEVELS, tags: ['FX', 'HASHEATER'] };
 
@@ -51,12 +49,15 @@ const SHOWN = createSignal(true);
 let nextId = 0;
 
 /**
- * campfirefire.lua, spawned by its owner's Burnable:SpawnFX. It follows the owner's symbol (followlayered), so its
- * frame is merged into the owner's at that symbol's layer; SetFinalOffset(3) only orders it among that layer's
- * followers. SetBloomEffectHandle has no renderer here.
+ * campfirefire.lua, spawned by its owner's Burnable:SpawnFX. It follows the owner's symbol: with followlayered it is drawn
+ * in that symbol's layer, otherwise at the symbol's position after its owner (SetFinalOffset(3)). SetBloomEffectHandle
+ * has no renderer here.
  */
 export class CampfireFire implements BurnFX, FireFXInst {
   readonly instance: PrefabInstance;
+  get prefab(): string {
+    return this.instance.prefab;
+  }
   /** The fx is the inst its firefx sees; the component is stored on, and torn down with, the fx's prefab instance. */
   get components(): PrefabComponents {
     return this.instance.components;
@@ -83,7 +84,7 @@ export class CampfireFire implements BurnFX, FireFXInst {
   ) {
     this.owner = owner;
     this.key = `${kind.prefab}:${nextId++}`;
-    // It only plays and queues clips: its owner merges it from the fire's shared frames, with no display of its own.
+    // It only plays and queues clips: its owner's display draws it from the fire's shared frames, with no display of its own.
     const instance = new PrefabInstance(
       kind.prefab,
       new SpriteState({ name: kind.levels[0].anim, plainClips: source }),
@@ -97,16 +98,11 @@ export class CampfireFire implements BurnFX, FireFXInst {
     this.instance = instance;
     owner.AddChild(instance);
     instance.onRemove(() => this.OnRemoveEntity());
-    owner.sprite.attachFx(this.key, {
-      sprite: instance.sprite,
-      active: SHOWN,
-      sortLayer: 2,
-      composite: {
-        symbol: data.follow,
-        offset: [data.x, data.y],
-        ...(kind.finalOffset === undefined ? {} : { finalOffset: kind.finalOffset }),
-      },
-    });
+    if (data.follow === undefined) {
+      owner.sprite.attachFx(this.key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
+    } else {
+      this.FollowSymbol(owner, data.follow, data.x, data.y, data.z, data.followlayered);
+    }
     const firefx = addComponent(this, 'firefx', FireFX);
     firefx.levels = kind.levels;
     if (updates) {
@@ -123,6 +119,11 @@ export class CampfireFire implements BurnFX, FireFXInst {
         firefx.OnEntityWake();
       }
     });
+  }
+
+  /** fx.Follower:FollowSymbol, as Burnable:SpawnFX and FixFX call it on the owner that spawned this fire. */
+  FollowSymbol(_inst: unknown, symbol: string, x: number, y: number, z: number, layered?: boolean): void {
+    this.instance.AddFollower().FollowSymbol(this.owner, symbol, x, y, z, layered);
   }
 
   Remove(): void {
@@ -182,7 +183,7 @@ export class CampfireFire implements BurnFX, FireFXInst {
     return {
       set: json => light.instance.light.set(json && { ...json, radius: json.radius * (TILE_SIZE / 4) }),
       // FireFX parents it to this entity, then Burnable:SpawnFX AttachLightTo(inst), the owner that spawned this fire. This
-      // entity's frame is merged into the owner's, so its own model is not in the scene: the light stands at the owner either way.
+      // entity has no model in the scene: the light stands at the owner either way.
       SetParent: () => light.setParent(this.owner),
       Remove: () => light.remove(),
     };

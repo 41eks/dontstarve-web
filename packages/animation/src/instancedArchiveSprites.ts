@@ -32,6 +32,8 @@ export interface InstancedSprite {
   setErosion(value: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams, independent for each entity in a shared batch. */
   setOceanShading(value: SpriteOceanShading): void;
+  /** AnimState:SetScale(x, y) of a sprite retained at a root, which has no node of its own to scale. */
+  setArtScale(x: number, y: number): void;
   /**
    * Drawn after the others on its foot (a positive SetFinalOffset, as fire.lua's effect after its owner): its foot key
    * takes sort layer 2, as an ordinary billboard's does.
@@ -167,12 +169,12 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
 
   /**
    * A camera-faced billboard drawn at `root`'s origin, as an effect child drawn by its owner, that has no node of its
-   * own: placed by the root and `scale`, ordered by the root's foot.
+   * own: placed by the root and `scale`, ordered by the root's foot, or by `foot`.
    */
-  retainAtRoot(root: THREE.Object3D, scale: number): InstancedSprite {
+  retainAtRoot(root: THREE.Object3D, scale: number, foot = root): InstancedSprite {
     const visual = new THREE.Group();
     visual.scale.set(scale, -scale, scale);
-    return this.retain(root, visual, [1, 1, 1], 1, root, true);
+    return this.retain(root, visual, [1, 1, 1], 1, foot, true);
   }
 
   retain(
@@ -184,6 +186,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
     atRoot = false,
   ): InstancedSprite {
     const stopPass = registerSceneRenderPass(model, this);
+    const baseScale = visual.scale.clone();
     const entry: Entry = {
       pass: this,
       id: visual.id,
@@ -251,6 +254,10 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
           entry.facesCamera = enabled;
           entry.transformVersion++;
         }
+      },
+      setArtScale: (x, y) => {
+        visual.scale.set(baseScale.x * x, baseScale.y * y, baseScale.z);
+        entry.transformVersion++;
       },
       dispose: () => {
         if (entry.disposed) {

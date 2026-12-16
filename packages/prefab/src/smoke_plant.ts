@@ -39,20 +39,11 @@ export function spawnSmokePlant(source: ArchiveSpriteSource, owner: PrefabInstan
   instance.setPosition(owner.position.x, owner.position.y, owner.position.z);
   instance.AddSoundEmitter().PlaySound('dontstarve_DLC001/summer/smolder', 'smolder');
   owner.light.declare(key, instance.light.json);
-  owner.sprite.attachFx(key, {
-    sprite: instance.sprite,
-    active: SHOWN,
-    sortLayer: 2,
-    ...(data?.follow === undefined
-      ? {}
-      : {
-          composite: {
-            symbol: data.follow,
-            offset: [data.x, data.y] as const,
-            ...(data.followlayered ? {} : { finalOffset: 2 }),
-          },
-        }),
-  });
+  if (data?.follow === undefined) {
+    owner.sprite.attachFx(key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
+  } else {
+    instance.AddFollower().FollowSymbol(owner, data.follow, data.x, data.y, data.z, data.followlayered);
+  }
   instance.onRemove(() => {
     owner.sprite.detachFx(key);
     owner.light.declare(key, undefined);

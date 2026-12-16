@@ -201,9 +201,8 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 启迪之冠激活时按 `hats.lua` 的 `alterguardian_activate` 生成两个
 `alterguardian_hat_equipped` FX 实体（`alterguardian_hat_equipped.ts`，`FX`、`DECOR`、
 `persists = false`），各自 `OnActivated(owner, is_front)`：`Hide("back" / "front")`，
-在玩家 sprite 上以 `attachFx` 声明跟随 `hair`、`SetFinalOffset(±1)` 与 `SetNoFaced()`，
-并播放自己的 `activate_pre` → `activate_loop`。玩家 display 把两者的帧分别合入自身帧的
-最前与最后，仍是同一 `BufferGeometry`。实体的 AnimState 声明 `SetSymbolLightOverride("flame_swap", 0.5)`；
+以 `Follower.FollowSymbol` 跟随玩家的 `hair`（非 layered，只取位置），声明 `SetFinalOffset(±1)` 与 `SetNoFaced()`，
+并播放自己的 `activate_pre` → `activate_loop`。两者由各自的 display 绘制，分别排在玩家之前与之后。实体的 AnimState 声明 `SetSymbolLightOverride("flame_swap", 0.5)`；
 有皮肤时 `SetSkin` 覆盖 `p4_piece` / `fx_glow`。用源冠冕贴图的局部模糊加色光晕近似原版
 `SetBloomEffectHandle`；模糊限制在图集元素边界内。原版只给 `flame_swap` 设光照覆盖，
 `fx_glow` 与光晕在夜间由冠冕自身光源照亮。理智下降时 `OnDeactivated` 播放 `activate_pst`，
@@ -225,8 +224,8 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 `Burnable:SetFXLevel(段, 段内比例)` 设置火焰等级；熄灭把燃料归零，燃到最高段后熄灭掉落 1 个木炭。
 `Burnable:AddBurnFX("campfirefire", (0, 25, 0), "firefx", true, nil, true)` 由 `SpawnFX` / `KillFX`
 通过世界注入的 `FireFxHost.spawnCampfire` 生成和移除 `campfirefire`（`campfirefire.ts`，闪烁注册在 `ComponentUpdates` 上，`FX`、`HASHEATER`、`persists = false`，
-`anim/campfire_fire.zip`）：它以 `attachFx` 的 `composite` 跟随火坑的 `firefx` 符号，偏移在符号空间内，
-帧合入火坑同一 `BufferGeometry` 的该符号层。`firefx` 组件（`packages/componets/src/firefx.ts`）按
+`anim/campfire_fire.zip`）：它以 `Follower.FollowSymbol`（`followlayered`）跟随火坑的 `firefx` 符号，偏移在符号空间内，
+帧合入火坑同一 `BufferGeometry` 的该符号层，画在符号自己的美术之后。`firefx` 组件（`packages/componets/src/firefx.ts`）按
 等级播放 `level1`–`level4`、调整 `firefx_light` 子实体的半径／亮度并按 `OnUpdate` 闪烁，管理
 `campfire` 循环声与 `fireBurstSmall/Large`、`fireOut`；光源挂在火坑上。各皮肤的 `SetFXOffset`
 与换肤后的 `restart_firepit` 已接入。保存 `firepit.fueled.fuel`（满燃料时按 Lua 省略）与

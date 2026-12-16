@@ -257,7 +257,10 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
     await display.artLoaded();
     const shown = () => [...display.acidGlobLook!].filter(([, visible]) => visible).map(([symbol]) => symbol);
     const smokes = () =>
-      [...tree.sprite.peekFx().values()].map(fx => ({ symbol: fx.composite?.symbol, shown: fx.active.value }));
+      [...tree.sprite.peekFx().values()].map(fx => ({
+        symbol: fx.follow?.symbol.value.symbol,
+        shown: fx.active.value,
+      }));
     expect(shown()).toEqual([]);
     expect(smokes().map(smoke => smoke.symbol)).toEqual(['swap_acidglob1', 'swap_acidglob2', 'swap_acidglob3']);
     expect(smokes().some(smoke => smoke.shown)).toBe(false);
@@ -268,22 +271,19 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
     expect(tree.components.acidinfusible?.IsInfused()).toBe(true);
     expect(shown()).toEqual(['swap_acidglob2']);
     expect(smokes().map(smoke => smoke.shown)).toEqual([false, true, false]);
-    // The tree's billboard merges the shown puff from the frames every smoke shares; no smoke has a display.
+    // The shown puff stands at its glob, drawn in the shared batches from the frames every smoke shares, with no display.
     const fx = [...tree.sprite.peekFx().values()] as SharedFxJson[];
     expect(fx.map(entry => entry.display)).toEqual([undefined, undefined, undefined]);
     await display.artLoaded();
     const frames = await fx[1].sprite.sprite.value.plainClips!.frames!();
     const puff = fx[1].sprite.sprite.value.clip.name;
-    const smokeImages = new Set(
-      Array.from({ length: frames.clip(puff)!.frameCount }, (_, index) => frames.frame(puff, index)).flatMap(parts =>
-        parts.map(part => part.image),
-      ),
-    );
-    const merged = () => display.resolveFrame().filter(part => smokeImages.has(part.image)).length;
-    for (let frame = 0; merged() === 0 && frame < 60; frame++) {
-      display.update(1 / 30);
-    }
-    expect(merged()).toBeGreaterThan(0);
+    display.update(1 / 30);
+    expect(display.batchedEffects).toHaveLength(1);
+    const [node] = tree.transform.model.children.filter(child => child.name === 'symbol-follower');
+    const glob = new THREE.Vector3();
+    expect(display.getSymbolPosition('swap_acidglob2', 0, 0, glob)).toBe(true);
+    expect(node.position).toEqual(glob);
+    expect(glob.y).toBeGreaterThan(0);
     expect(frames.frame(puff, 0)).toBe(frames.frame(puff, 0));
     // Plain clips are a promise the sprite keeps: anything else it might declare is refused where it is written.
     const smokeSprite = fx[1].sprite as SpriteState;

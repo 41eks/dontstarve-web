@@ -39,7 +39,7 @@ import {
   type AcidGlobLook,
 } from './spriteState';
 import { smallHash, type ResolvedSprite } from '@dontstarve-web/animation/animationAssets';
-import type { SpriteArtSource, SpriteSkin } from '@dontstarve-web/animation/sprite';
+import type { SpriteArtSource, SpriteSkin, SymbolFrames } from '@dontstarve-web/animation/sprite';
 import {
   mergeAnimStates,
   resolveAnimState,
@@ -442,7 +442,12 @@ export class PrefabDisplay {
           return;
         }
         const declaredFx = watchSignal(state.fx, stop => this.cleanups.push(stop));
-        const fx = (this.fx = new FxAttachments(this.model, () => this.engine.setComposites?.(fx.compositeFrames())));
+        const fx = (this.fx = new FxAttachments(
+          this.model,
+          () => this.engine.setComposites?.(fx.compositeFrames()),
+          (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
+        ));
+        this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
         this.cleanups.push(createEffect(() => fx.apply(declaredFx.get())));
       }),
     );
@@ -554,6 +559,11 @@ export class PrefabDisplay {
     return this.engine.getResolvedFrame?.() ?? [];
   }
 
+  /** Where a symbol of the drawn frame is in the entity root's frame; false when it has none. */
+  getSymbolPosition(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean {
+    return this.engine.getSymbolPosition?.(symbol, x, y, target, frames) ?? false;
+  }
+
   private updateSymbolFollowers(json: SpriteJson): void {
     for (const [node, fx] of this.symbolNodes) {
       if (!json.followers?.has(node)) {
@@ -625,6 +635,25 @@ export class PrefabDisplay {
         const current = active.value && !following.value && peekWorldContent(WorldContentKey.CameraRotation);
         if (current && !this.facing?.equals(current)) {
           this.faceCamera(current);
+        }
+      }),
+    );
+  }
+
+  /** A billboard the shared batches turn to the camera is turned here too while an effect stands at one of its symbols. */
+  private followCameraForSymbols(fx: FxAttachments): void {
+    const watchWorldContent = this.json.value.billboard ? getBoundWatchWorldContent() : undefined;
+    if (!watchWorldContent || this.disposed) {
+      return;
+    }
+    const active = createMemo(() => fx.placedFollowers.get() > 0 && this.status.get() === 'active');
+    this.cleanups.push(() => active.dispose());
+    const camera = watchWorldContent(WorldContentKey.CameraRotation, stop => this.cleanups.push(stop), { active });
+    this.cleanups.push(
+      createRenderEffect(() => {
+        const rotation = camera.get();
+        if (active.get()) {
+          this.faceCamera(rotation);
         }
       }),
     );

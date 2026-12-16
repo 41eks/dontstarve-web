@@ -31,20 +31,29 @@ export interface BuildOverride {
   readonly materials: THREE.MeshBasicMaterial[];
 }
 
-/** A child frame merged in the owner's layer order, or retained at a detached world point. */
+/**
+ * A child frame merged into the owner's: with `symbol`, a layered follower (Follower:FollowSymbol's `layered`) drawn right
+ * after that symbol's own art in the symbol's full transform; otherwise in front of the owner, or at a detached world point.
+ */
 export interface CompositeSpriteFrame {
   readonly sprites: readonly ResolvedSprite[];
   readonly symbol?: number;
+  /** FollowSymbol's frameBegin and frameEnd: it is drawn only on the symbol's frames from the first up to, not including, the second. */
+  readonly symbolFrames?: SymbolFrames;
   readonly detached?: { readonly position: ReadonlyVector3; readonly mirrored: boolean };
-  /** AnimState:SetFinalOffset of a follower: negative draws it behind the whole owner, positive in front, 0 at the symbol's layer. */
-  readonly finalOffset?: number;
-  /** Transform:SetNoFaced: the follower keeps its own orientation, unmirrored by the owner's facing. */
-  readonly noFaced?: boolean;
+  /** The follower keeps its own orientation (FollowSymbol's `ownFacing`, or SetNoFaced): the owner's facing does not mirror it. */
+  readonly ownFacing?: boolean;
   /** Follower:FollowSymbol's x/y offset, in the followed symbol's space. */
   readonly offset?: readonly [number, number];
-  /** The follower's AnimState:SetScale(scale, scale): its own art scaled about its origin. */
-  readonly scale?: number;
+  /** The follower's AnimState:SetScale(x, y): its own art scaled about its origin. */
+  readonly scale?: readonly [number, number];
 }
+
+/** A range of a symbol's frames: begin <= frame < end. */
+export type SymbolFrames = readonly [begin: number, end: number];
+
+export const inSymbolFrames = (element: AnimElement, frames: SymbolFrames | undefined): boolean =>
+  !frames || (element.imageIndex >= frames[0] && element.imageIndex < frames[1]);
 
 /**
  * `colour` / `amount` blend the art towards a colour (Wortox's portal tint); `add` is AnimState:SetAddColour's rgb, added to
@@ -64,11 +73,13 @@ export function sameComposites(a: readonly CompositeSpriteFrame[], b: readonly C
         frame.sprites === b[i].sprites &&
         frame.symbol === b[i].symbol &&
         frame.detached === b[i].detached &&
-        frame.finalOffset === b[i].finalOffset &&
-        frame.noFaced === b[i].noFaced &&
+        frame.symbolFrames?.[0] === b[i].symbolFrames?.[0] &&
+        frame.symbolFrames?.[1] === b[i].symbolFrames?.[1] &&
+        frame.ownFacing === b[i].ownFacing &&
         frame.offset?.[0] === b[i].offset?.[0] &&
         frame.offset?.[1] === b[i].offset?.[1] &&
-        frame.scale === b[i].scale,
+        frame.scale?.[0] === b[i].scale?.[0] &&
+        frame.scale?.[1] === b[i].scale?.[1],
     )
   );
 }
@@ -235,6 +246,15 @@ export interface FrameDressing {
 }
 
 const compositePoint = new THREE.Vector3();
+const MIRROR: Matrix2D = [-1, 0, 0, 1, 0, 0];
+
+/** A composite's parts under `matrix`, at the follower's own scale. */
+function placed(fx: CompositeSpriteFrame, matrix: Matrix2D): ResolvedSprite[] {
+  return fx.sprites.map(sprite => ({
+    ...sprite,
+    element: { ...sprite.element, matrix: composeSpriteMatrix(scaled(matrix, fx.scale), sprite.element.matrix) },
+  }));
+}
 
 /** One drawn frame of `frames` (the clip's and any skin layers'), in DST layer order, with the sprite's dressing applied. */
 export function resolveDressedFrame(
@@ -246,7 +266,7 @@ export function resolveDressedFrame(
   // Each halo part, with the unpadded image its blur is bounded to.
   const halos = new Map<ResolvedSprite, BuildImage>();
   for (const fx of composites) {
-    if (fx.symbol !== undefined && !fx.finalOffset) {
+    if (fx.symbol !== undefined) {
       const entries = followers.get(fx.symbol) ?? [];
       entries.push(fx);
       followers.set(fx.symbol, entries);
@@ -257,69 +277,41 @@ export function resolveDressedFrame(
       .filter(element => (!animState || animStateVisible(animState, element)) && dressing.visible(element))
       .sort((a, b) => b.z - a.z)
       .flatMap(element => {
-        // Follower anchors can have no image in the owner's build. Resolve them before looking up body art.
-        const followed = followers.get(element.imageHash);
-        // Followers are their own entities; the owner's symbol light override and bloom are for its own art.
-        if (followed) {
-          return followed.flatMap(fx =>
-            fx.sprites.map(sprite => ({
-              ...sprite,
-              element: {
-                ...sprite.element,
-                matrix: composeSpriteMatrix(
-                  scaled(followMatrix(element.matrix, fx.offset), fx.scale),
-                  sprite.element.matrix,
-                ),
-              },
-            })),
-          );
-        }
+        // Layered followers are drawn after the symbol's own art, which the owner's build may not have. They are their
+        // own entities; the owner's symbol light override and bloom are for its own art.
+        const followed = (followers.get(element.imageHash) ?? [])
+          .filter(fx => inSymbolFrames(element, fx.symbolFrames))
+          .flatMap(fx => {
+            const matrix = followMatrix(element.matrix, fx.offset);
+            return placed(fx, fx.ownFacing && dressing.mirrored ? composeSpriteMatrix(matrix, MIRROR) : matrix);
+          });
         const declared = animState && resolveAnimStateSymbol(animState, element, dressing.animStateElapsed);
         const own = declared ?? dressing.resolveArt(element);
         const parts = own === undefined ? [] : Array.isArray(own) ? own : [own];
         const light = animState?.symbolLightOverrides.get(element.imageHash);
         const lit = light === undefined ? parts : parts.map(part => ({ ...part, lightOverride: light }));
         if (animState?.blooms.has(element.imageHash)) {
-          return lit.flatMap(part => [bloomHalo(part, halos), part]);
+          return [...lit.flatMap(part => [bloomHalo(part, halos), part]), ...followed];
         }
         // A followed animation's own SetSymbolBloom names its parts' symbols, not the owner's.
         const followerBlooms = animState?.symbolAnimations.get(element.imageHash)?.blooms;
-        return followerBlooms
+        const bloomed = followerBlooms
           ? lit.flatMap(part => (followerBlooms.has(part.element.imageHash) ? [bloomHalo(part, halos), part] : [part]))
           : lit;
+        return followed.length > 0 ? [...bloomed, ...followed] : bloomed;
       }),
   );
-  const elements = frames[0].elements;
-  const back: ResolvedSprite[] = [],
-    front: ResolvedSprite[] = [];
-  for (const fx of composites) {
-    if (fx.symbol !== undefined && !fx.finalOffset) {
-      continue;
-    }
-    let matrix: Matrix2D = [1, 0, 0, 1, 0, 0];
+  const front = composites.flatMap(fx => {
     if (fx.symbol !== undefined) {
-      // Follower:FollowSymbol takes the symbol's position only; SetFinalOffset draws it before or after the owner.
-      const anchor = elements.find(element => element.imageHash === fx.symbol);
-      if (!anchor) {
-        continue;
-      }
-      const [a, b, c, d, tx, ty] = anchor.matrix,
-        [x, y] = fx.offset ?? [0, 0];
-      matrix = fx.noFaced
-        ? [dressing.mirrored ? -1 : 1, 0, 0, 1, a * x + c * y + tx, b * x + d * y + ty]
-        : followMatrix(anchor.matrix, fx.offset);
-    } else if (fx.detached) {
-      const point = dressing.toVisual(fx.detached.position, compositePoint);
-      matrix = [fx.detached.mirrored === dressing.mirrored ? 1 : -1, 0, 0, 1, point.x, point.y];
+      return [];
     }
-    (fx.finalOffset! < 0 ? back : front).push(
-      ...fx.sprites.map(sprite => ({
-        ...sprite,
-        element: { ...sprite.element, matrix: composeSpriteMatrix(scaled(matrix, fx.scale), sprite.element.matrix) },
-      })),
-    );
-  }
-  return [...back, ...sprites, ...front].map(sprite => ({
+    if (!fx.detached) {
+      return placed(fx, [1, 0, 0, 1, 0, 0]);
+    }
+    const point = dressing.toVisual(fx.detached.position, compositePoint);
+    return placed(fx, [fx.detached.mirrored === dressing.mirrored ? 1 : -1, 0, 0, 1, point.x, point.y]);
+  });
+  return [...sprites, ...front].map(sprite => ({
     ...sprite,
     materials: sprite.materials.map(material => dressing.materials.dress(material, halos.get(sprite))),
   }));
@@ -404,8 +396,8 @@ function createBloomMaterial(base: THREE.MeshBasicMaterial, image: BuildImage): 
 }
 
 /** A follower's placement with its own AnimState scale applied to its art. */
-function scaled(matrix: Matrix2D, scale: number | undefined): Matrix2D {
-  return scale === undefined || scale === 1 ? matrix : composeSpriteMatrix(matrix, [scale, 0, 0, scale, 0, 0]);
+function scaled(matrix: Matrix2D, scale: readonly [number, number] | undefined): Matrix2D {
+  return scale ? composeSpriteMatrix(matrix, [scale[0], 0, 0, scale[1], 0, 0]) : matrix;
 }
 
 /** A followed symbol's transform moved by the follower's offset in that symbol's space. */

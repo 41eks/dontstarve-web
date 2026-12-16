@@ -1,5 +1,5 @@
 import { SpriteState, type AcidGlobsJson, type SpriteResources } from '@dontstarve-web/display';
-import { createRenderEffect, createSignal, readonlySignal, untrack, type Signal } from '@dontstarve-web/signals';
+import { createRenderEffect, untrack } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { animationLengths } from './animationTimings';
@@ -9,45 +9,25 @@ export const ACIDSMOKE_ENDLESS_ID = 'acidsmoke_endless';
 /** acidraindrop.lua assets_endless: Asset("ANIM", "anim/nitre_smoke_dense_fx.zip"), bank and build of that name. */
 const ARCHIVE = 'nitre_smoke_dense_fx.zip';
 const LENGTHS = animationLengths(ARCHIVE);
-let nextId = 0;
 
-/** acidsmoke_endless and what acidraindrop.lua keeps on it, followed by its owner's swap_acidglob symbol. */
+/** acidsmoke_endless and what acidraindrop.lua keeps on it. */
 export interface AcidSmokeEndless {
   readonly instance: PrefabInstance<SpriteState>;
-  readonly owner: PrefabInstance;
-  readonly key: string;
-  /** inst:Show() / inst:Hide(). */
-  readonly shown: Signal<boolean>;
-  /** RestartFx's AnimState:SetScale(r, r). */
-  scale: number;
-  /** Follower:FollowSymbol's symbol. */
-  symbol: string;
   _queue_hide?: boolean;
-}
-
-/** The follower as the owner's display merges it: at the followed symbol's layer, at the smoke's own scale. */
-function declare(inst: AcidSmokeEndless): void {
-  inst.owner.sprite.attachFx(inst.key, {
-    sprite: inst.instance.sprite,
-    active: readonlySignal(inst.shown),
-    sortLayer: 2,
-    composite: { symbol: inst.symbol, scale: inst.scale },
-  });
 }
 
 /** RestartFx: a random scale and one of smoke_1..3. */
 function RestartFx(inst: AcidSmokeEndless): void {
-  inst.scale = 0.4 * Math.random() + 0.1;
-  const clip = `smoke_${1 + Math.floor(Math.random() * 3)}`;
-  inst.instance.AnimState.PlayAnimation(clip);
-  declare(inst);
+  const r = 0.4 * Math.random() + 0.1;
+  inst.instance.AnimState.SetScale(r, r);
+  inst.instance.AnimState.PlayAnimation(`smoke_${1 + Math.floor(Math.random() * 3)}`);
 }
 
 /** OnAnimOverEndless: hide if asked to, otherwise puff again in 3-5 seconds. */
 function OnAnimOverEndless(inst: AcidSmokeEndless): void {
   if (inst._queue_hide) {
     inst._queue_hide = undefined;
-    inst.shown.set(false);
+    inst.instance.Hide();
   } else {
     inst.instance.DoTaskInTime(3 + 2 * Math.random(), () => RestartFx(inst));
   }
@@ -60,14 +40,8 @@ function EndlessHide(inst: AcidSmokeEndless): void {
 
 /** inst.DoCustomShow (EndlessShow). */
 function EndlessShow(inst: AcidSmokeEndless): void {
-  inst.shown.set(true);
+  inst.instance.Show();
   OnAnimOverEndless(inst);
-}
-
-/** Follower:FollowSymbol(owner.GUID, symbol). */
-function FollowSymbol(inst: AcidSmokeEndless, symbol: string): void {
-  inst.symbol = symbol;
-  declare(inst);
 }
 
 /**
@@ -101,24 +75,15 @@ function spawnAcidSmokeEndless(
   instance.BindScheduler(scheduler);
   const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
   instance.AnimState.BindPlayback(animstate);
-  const inst: AcidSmokeEndless = {
-    instance,
-    owner,
-    key: `${ACIDSMOKE_ENDLESS_ID}:${nextId++}`,
-    shown: createSignal(true),
-    scale: 1,
-    symbol,
-  };
+  const inst: AcidSmokeEndless = { instance };
   RestartFx(inst);
   instance.ListenForEvent('animover', () => OnAnimOverEndless(inst));
-  instance.onRemove(() => {
-    animstate.dispose();
-    owner.sprite.detachFx(inst.key);
-  });
+  instance.onRemove(() => animstate.dispose());
+  instance.AddFollower().FollowSymbol(owner, symbol);
   // ListenForEvent("onremove", ..., inst): the smoke goes with the tree.
   owner.onRemove(() => instance.remove());
   // MakeAcidSmokeForSymbol: acidsmoke:Hide().
-  inst.shown.set(false);
+  instance.Hide();
   return inst;
 }
 
@@ -155,7 +120,9 @@ export function MakeAcidSmokes(
   );
   // CLIENT_OnBloomedDirty, then on each change.
   const follow = (bloomed: boolean) =>
-    smokes.forEach((smoke, i) => FollowSymbol(smoke, `swap_acidglob${bloomed ? '_bloom' : ''}${i + 1}`));
+    smokes.forEach((smoke, i) =>
+      smoke.instance.Follower!.FollowSymbol(owner, `swap_acidglob${bloomed ? '_bloom' : ''}${i + 1}`),
+    );
   owner.onRemove(
     createRenderEffect(() => {
       const bloomed = globs.bloomed.get();

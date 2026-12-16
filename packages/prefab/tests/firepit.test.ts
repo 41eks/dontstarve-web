@@ -84,7 +84,7 @@ it('burns its fuel down through the fire levels, goes out empty and relights whe
     expect(components.burnable!.IsBurning()).toBe(true);
     expect(components.inspectable!.getstatus!()).toBe('NORMAL');
     let current = fire(model);
-    expect(current.fx).toMatchObject({ composite: { symbol: 'firefx', offset: [0, 25] } });
+    expect(current.fx!.follow).toMatchObject({ layered: true, symbol: { value: { symbol: 'firefx', x: 0, y: 25 } } });
     // campfirefire only plays and queues clips: the pit merges it from the fire's shared frames, with no display.
     expect(current.fx!.display).toBeUndefined();
     expect(current.animation).toBe('level3');
@@ -229,7 +229,9 @@ it('keeps a selected skin and its fire offset through the building save shape', 
       skinname: 'firepit_hole',
       components: { building: {}, firepit: { fueled: { fuel: 200 } } },
     }) as THREE.Group;
-    await vi.waitFor(() => expect(fire(model).fx).toMatchObject({ composite: { offset: [0, 25 + 26] } }));
+    await vi.waitFor(() =>
+      expect(fire(model).fx).toMatchObject({ follow: { symbol: { value: { x: 0, y: 25 + 26 } } } }),
+    );
     const { record } = placement.exportRecords()[0];
     expect(record.components.building).toEqual({});
     expect(record.skinname).toBe('firepit_hole');

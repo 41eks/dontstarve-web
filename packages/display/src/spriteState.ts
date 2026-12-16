@@ -357,8 +357,8 @@ export interface SpriteClipDeclaration {
   readonly plainClips?: ArchiveSpriteSource;
 }
 
-/** What a plain-clip entity may write: its clip and queue, and `frame` only to clear it. */
-const PLAIN_CLIP_WRITES: ReadonlySet<string> = new Set(['clip', 'queue', 'frame']);
+/** What a plain-clip entity may write: its clip and queue, its scale, Show / Hide, and `frame` only to clear it. */
+const PLAIN_CLIP_WRITES: ReadonlySet<string> = new Set(['clip', 'queue', 'frame', 'animScale', 'visible']);
 
 function assertPlainClipWrite(patch: Partial<SpriteDeclaration>): void {
   for (const key of Object.keys(patch)) {
