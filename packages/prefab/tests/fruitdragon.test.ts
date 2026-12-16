@@ -183,6 +183,7 @@ it('wins a harmless challenge against another fruit dragon, which panics and los
     expect(winner._min_challenge_attacks).toBe(0);
 
     winner.PushEvent('doattack', { target: loser });
+    scene.advance(FRAME);
     expect(winner.sg.stateName).toBe('challenge_attack_pre');
     // doattack suggests the challenger to the challenged dragon.
     expect(loser.components.combat.target).toBe(winner);
@@ -210,6 +211,7 @@ it('breathes a fire ring when ripe, lit from frame 16 to 37, then uses its plain
     dragon.MakeRipe(true);
 
     dragon.PushEvent('doattack', { target: victim });
+    scene.advance(FRAME);
     expect(dragon.sg.stateName).toBe('attack_fire');
     scene.advance(17 * FRAME);
     expect(dragon.light.json.value).toBeDefined();
@@ -223,6 +225,7 @@ it('breathes a fire ring when ripe, lit from frame 16 to 37, then uses its plain
     scene.advance(1);
     expect(dragon.sg.stateName).toBe('idle');
     dragon.PushEvent('doattack', { target: victim });
+    scene.advance(FRAME);
     expect(dragon.sg.stateName).toBe('attack');
   } finally {
     scene.dispose();

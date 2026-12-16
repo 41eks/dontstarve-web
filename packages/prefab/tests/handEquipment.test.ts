@@ -158,23 +158,28 @@ it("goes through SGwilson's equip and unequip handlers: item_out, item_in and it
   try {
     expect(animation.sg.stateName).toBe('idle');
     equipper.equip('torch');
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('item_out');
     settle();
     expect(animation.sg.stateName).toBe('idle');
     equipper.equip('strawhat', undefined, 'head');
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('item_hat');
     settle();
     equipper.equip(null);
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('item_in');
     settle();
     // A state with its own unequip handler takes the event instead: shell_enter leaves for GetUnequipState's item_hat.
     animation.sg.goToState('shell_enter');
     equipper.equip(null, undefined, 'head');
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('item_hat');
     settle();
     // Busy, non-idle states keep running.
     animation.sg.goToState('shell_hit');
     equipper.equip('torch');
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('shell_hit');
   } finally {
     equipper.dispose();

@@ -102,6 +102,7 @@ describe('Pig King prefab', () => {
         'antlion_sinkhole_blocker',
         'inspectable',
         'trader',
+        'idle',
       ]);
       // pigking.lua MakeObstaclePhysics(inst, 2, .5): a static body on the feet origin; the height is dropped.
       const body = king.physicsBody!;

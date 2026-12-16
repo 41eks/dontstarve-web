@@ -62,6 +62,7 @@ it('plays the Wortox voice in SGwilson talk and stops it at the state timeout', 
   vi.mocked(PlaySound).mockClear();
 
   instance.PushEvent('ontalk', { duration: 2.5 });
+  instance.sg.update(1 / 30);
   expect(instance.sg.stateName).toBe('talk');
   expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/characters/wortox/talk_LP', undefined);
   killSound.mockClear();

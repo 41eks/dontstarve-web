@@ -248,6 +248,7 @@ it('dies without loot during the nightmare dawn, and drops nightmare fuel when t
     world.run(2);
 
     killed.components.health.Kill();
+    world.run(1 / 30);
     expect(world.loot).toEqual(['nightmarefuel', 'nightmarefuel']);
 
     // isnightmaredawn: ScheduleCleanup kills it within the dawn phase, with no loot.

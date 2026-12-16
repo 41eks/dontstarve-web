@@ -606,7 +606,7 @@ describe('trap', () => {
       const save = deserializeSave(json, SAVE_CATALOG);
       await loaded.restoreAll(save.world.entities);
       loadSavedInventory(restored.inventory, save, SAVE_CATALOG.recipes);
-      restored.manager.scheduler.advance(0.01);
+      restored.manager.scheduler.advance(1 / 30);
       const restoredArmed = trapAt(restored.manager, armed.id);
       const restoredFull = trapAt(restored.manager, full.id);
       const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
@@ -617,7 +617,7 @@ describe('trap', () => {
       expect(restoredArmed.components.trap.OnSave().bait).toBe(bait.entityId);
       expect(restoredArmed.components.trap.IsBaited()).toBe(true);
       expect(restoredArmed.hasTag('canbait')).toBe(false);
-      expect(restoredFull.components.timer.GetTimeLeft('foodspoil')).toBeCloseTo(3.89);
+      expect(restoredFull.components.timer.GetTimeLeft('foodspoil')).toBeCloseTo(3.9 - 1 / 30);
       expect(restoredFull.hasTag('trapsprung')).toBe(true);
       expect(restoredFull.sprite.sprite.value.clip).toMatchObject({ name: 'trap_loop', loop: false });
 
@@ -639,7 +639,7 @@ describe('trap', () => {
         target: restoredFull,
       });
       expect(check.do()).toBe(true);
-      restored.manager.scheduler.advance(0.01);
+      restored.manager.scheduler.advance(1 / 30);
       expect(restoredFull.sg?.stateName).toBe('idle');
       expect(restoredFull.components.finiteuses.GetUses()).toBe(7);
       expect(check.do()).toBe(false);

@@ -252,6 +252,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   const combat = addComponent(attacker, 'combat', Combat);
   expect(combat.CanTarget(mole)).toBe(true);
   combat.DoAttack(mole);
+  f.scheduler.advance(1 / 30);
   expect(mole.stategraph.stateName).toBe('stunned');
   expect(mole.components.health.currenthealth).toBe(13);
   expect(mole.components.inventoryitem.canbepickedup).toBe(true);
@@ -412,6 +413,7 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   expect(played).toHaveBeenCalledWith('dontstarve_DLC001/creatures/mole/sniff', 'sniff');
   mole.PushEvent('gotosleep');
   f.scheduler.advance(1 / 30);
+  f.scheduler.advance(1 / 30);
   expect(stopped).toHaveBeenCalledWith('sniff');
   expect(stopped).toHaveBeenCalledWith('stunned');
   played.mockClear();
@@ -425,7 +427,6 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   played.mockClear();
   f.scheduler.advance(10);
   expect(played).not.toHaveBeenCalled();
-  expect(mole.stategraph.sg.timelineSnapshot!.value.status).toBe('paused');
   mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
   expect(mole.stategraph.stateName).toBe('stunned');

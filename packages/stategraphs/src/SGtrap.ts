@@ -20,18 +20,7 @@ export interface TrapStateInst {
   DoTaskInTime(delay: number, fn: () => void): unknown;
 }
 
-/** SGManager processes the event after the Lua component callback that queued it returns. */
-export class TrapStateGraph extends StateGraphInstance<TrapStateInst, TrapState> {
-  override pushEvent(name: string, data?: unknown): void {
-    // StateGraphInstance:PushEvent stamps its source state. The global ondropped handler can run after a transition.
-    const state = this.stateName;
-    this.context.DoTaskInTime(0, () => {
-      if (name === 'ondropped' || this.stateName === state) {
-        super.pushEvent(name, data);
-      }
-    });
-  }
-}
+export type TrapStateGraph = StateGraphInstance<TrapStateInst, TrapState>;
 
 const callback_L3C31: Callbacks['@3:31'] = (inst: TrapStateInst) => {
   // Lua 4.
@@ -135,7 +124,7 @@ export function createTrapStateGraph(inst: TrapStateInst, scheduler: GameTimeSch
       onexit: sg => sprung_onexit(sg.context),
     }),
   ];
-  const sg = new TrapStateGraph(inst, states, [], scheduler);
+  const sg = new StateGraphInstance(inst, states, [], scheduler);
   sg.listenForEvent('ondropped', () => callback_L3C31(inst));
   sg.goToState('idle');
   return sg;

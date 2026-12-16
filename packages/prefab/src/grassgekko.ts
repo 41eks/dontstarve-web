@@ -378,10 +378,8 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
       shownStatus = status;
       untrack(() => {
         if (status === 'asleep') {
-          inst.sg.pause();
           inst.animstate.pause();
         } else if (status === 'active') {
-          inst.sg.resume();
           inst.animstate.resume();
         }
       });

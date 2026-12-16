@@ -189,15 +189,18 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
 
     // 4 s minimum wait with a full pond; a click on the pond while waiting would stop fishing, so wait for the bite.
     scheduler.advance(4);
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('fishing_nibble');
     expect(rodOf().FishIsBiting()).toBe(true);
     expect(reelString()).toBe('上钩');
     controller.request(pondEntity()); // REEL: Hook
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('fishing_strain');
     expect(rodOf().HasHookedFish()).toBe(true);
     expect(reelString()).toBe('收线');
     expect(fishable().fishleft).toBe(9);
     controller.request(pondEntity()); // REEL: Reel
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('catchfish');
     expect(landed).toEqual([]);
     advance(23);
@@ -217,10 +220,13 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     controller.update(0);
     advanceUntil(() => animation.sg.stateName === 'fishing');
     scheduler.advance(40); // nibble: 4 + (1 - .9) * 36 s
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('fishing_nibble');
     controller.request(pondEntity());
+    advancePlayer(animation, 1 / 30);
     expect(fishable().fishleft).toBe(8);
     scheduler.advance(5 * (8 / 9) + 0.01);
+    advancePlayer(animation, 1 / 30);
     expect(animation.sg.stateName).toBe('loserod');
     expect(tool.isRemoved).toBe(true);
     expect(fishable().fishleft).toBe(9);

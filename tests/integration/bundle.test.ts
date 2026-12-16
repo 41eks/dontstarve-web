@@ -549,8 +549,9 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
       ['twigs', { stack: 3 }],
     ]);
     expect(instance.sg.currentAnimation).toBe('wrap_pst');
-    advance(1, () => instance.sg.stateName === 'idle');
-    expect(instance.sg.stateName).toBe('idle');
+    advance(1, () => instance.sg.hasStateTag('idle'));
+    // idle goes on with what is left of the line said over the bundling.
+    expect(instance.sg.stateName).toBe('talk');
 
     // Leaving bundling any other way stops it: the items and a bundlewrap of the same skin come back.
     const second = startBundling();

@@ -85,6 +85,7 @@ it('floats in the flight loop, discharges on its spark delay and disappears when
     scene.tick(46);
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'land' });
     inst.PushEvent('animover');
+    scene.tick(1);
     expect(inst.isRemoved).toBe(true);
   } finally {
     scene.dispose();

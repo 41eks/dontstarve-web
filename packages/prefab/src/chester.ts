@@ -996,7 +996,6 @@ export function chesterPrefabs(world: ChesterWorld) {
           OnUpdate(dt) {
             if (inst.status.value === 'active') {
               inst.components.locomotor.update(dt);
-              inst.sg.update(dt);
               inst.brain?.tick(world.scheduler.now);
             }
           },

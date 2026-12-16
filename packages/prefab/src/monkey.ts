@@ -515,10 +515,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
       shownStatus = status;
       untrack(() => {
         if (status === 'asleep') {
-          inst.sg.pause();
           inst.animstate.pause();
         } else if (status === 'active') {
-          inst.sg.resume();
           inst.animstate.resume();
         }
       });

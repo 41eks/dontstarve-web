@@ -110,7 +110,7 @@ describe('yellowstaff source lighting', () => {
 
     // SGwilson.lua amulet_rebirth: SetUp({ 150 / 255, 46 / 255, 46 / 255 }, 1.7, 1) on entering.
     graph.goToState('amulet_rebirth');
-    graph.update(0);
+    graph.update(1 / 30);
     expect(setUp).toHaveBeenLastCalledWith([150 / 255, 46 / 255, 46 / 255], 1.7, 1);
     setUp.mockRestore();
     player.remove();

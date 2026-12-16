@@ -482,7 +482,7 @@ export function playDrop(inst: PlayerInstance, onDrop: () => boolean, onCancel?:
   }
   cancelEmote(inst);
   const action: PlayerAction<WilsonAction> = new BufferedAction('DROP', onDrop);
-  const stop = inst.sg.listenForEvent('actionfailed', data => {
+  const stop = inst.ListenForEvent('actionfailed', (_inst, data) => {
     if (data.action === action) {
       stop();
       onCancel?.();

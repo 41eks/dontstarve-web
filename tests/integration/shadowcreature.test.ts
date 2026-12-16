@@ -183,6 +183,7 @@ it('appears, targets a crazy player, attacks it, and dies to it with loot and a 
     world.player.components.combat!.DoAttack(creature as never);
     expect(creature.components.health.IsDead()).toBe(true);
     expect(world.sanity.current).toBe(sanityBefore + horror.sanityreward);
+    world.run(1 / 30);
     expect(creature.sg?.stateName).toBe('death');
     expect(creature.hasTag('NOCLICK')).toBe(true);
     expect(world.loot).toEqual(['nightmarefuel', 'nightmarefuel']);

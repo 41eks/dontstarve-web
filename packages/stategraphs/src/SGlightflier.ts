@@ -315,9 +315,6 @@ export class LightFlierStateGraph {
   startAction(action: import('./bufferedaction').BufferedAction): boolean {
     return this.sg.startAction(action);
   }
-  update(dt: number): void {
-    this.sg.update(dt);
-  }
   dispose(): void {
     this.sg.dispose();
   }

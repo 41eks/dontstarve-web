@@ -183,22 +183,19 @@ describe('wild beefalo behavior', () => {
   it('times graze_empty from entry and begins the next idle timeout during the post animation', () => {
     const s = setup();
     s.inst.StopBrain();
-    const idleTimer = s.inst.sg.timeoutSnapshot!.value;
     s.scheduler.advanceTo(0.9);
-    expect(s.inst.sg.timeoutSnapshot!.value).toBe(idleTimer);
+    expect(s.inst.state).toBe('idle');
     s.scheduler.advanceTo(1);
     expect(s.inst.state).toBe('graze_empty');
     expect(s.playAnimation).toHaveBeenLastCalledWith('graze2_pre', false);
     expect(s.pushAnimation).toHaveBeenLastCalledWith('graze2_loop', false);
-    const grazeTimer = s.inst.sg.timeoutSnapshot!.value;
     // No animation completion yet: the timeout must still run during the pre animation.
     s.scheduler.advanceTo(1.9);
-    expect(s.inst.sg.timeoutSnapshot!.value).toBe(grazeTimer);
+    expect(s.inst.state).toBe('graze_empty');
     s.scheduler.advanceTo(2);
     expect(s.inst.state).toBe('idle');
     expect(s.clip()).toBe('graze2_pst');
     expect(s.pushAnimation).toHaveBeenLastCalledWith('idle_loop', true);
-    expect(s.inst.sg.timeoutSnapshot!.value).toEqual({ status: 'scheduled', endTime: 3 });
     s.complete();
     expect(s.clip()).toBe('idle_loop');
     s.dispose();
@@ -230,20 +227,24 @@ describe('wild beefalo behavior', () => {
       const luaWalk = operations.find(operation => operation.kind === 'transition' && operation.name === 'walk_start')!;
       s.scheduler.advance(luaWalk.tick * FRAMES);
       locomotor.WalkInDirection(0);
+      s.scheduler.advance(FRAMES);
       s.complete();
       s.scheduler.advance(41 * FRAMES);
       locomotor.Stop();
+      s.scheduler.advance(FRAMES);
       s.complete();
       sleeper.GoToSleep();
+      s.scheduler.advance(FRAMES);
       s.complete();
       s.scheduler.advance(46 * FRAMES);
       sleeper.WakeUp();
+      s.scheduler.advance(FRAMES);
       s.complete();
       s.inst.sg.goToState('alert');
 
       const luaStates = operations.filter(({ kind }) => kind === 'transition').map(({ name }) => name);
-      // onNewState publishes the final state after nested onenter transitions from the source init and alert states.
-      expect(states).toEqual(luaStates.slice(2).filter(name => name !== 'alert'));
+      // GoToState pushes newstate after onenter, so alert's comes after the state its onenter goes to.
+      expect(states).toEqual([...luaStates.slice(2, -2), 'actual_alert', 'alert']);
       expect(clips).toEqual(
         operations
           .filter(({ target, name }) => target === 'AnimState' && /^(Play|Push)Animation$/.test(name))
@@ -266,17 +267,22 @@ describe('wild beefalo behavior', () => {
       s.inst.StopBrain();
       const locomotor = s.inst.components.locomotor;
       locomotor.WalkInDirection(0);
+      s.scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('walk_start');
       locomotor.RunInDirection(0);
+      s.scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('run_start');
       expect(s.clip()).toBe('run2_pre');
       s.complete();
       expect(s.inst.state).toBe('run');
       expect(s.clip()).toBe('run2_loop');
       locomotor.WalkInDirection(0);
+      s.scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('walk_start');
       locomotor.RunInDirection(0);
+      s.scheduler.advance(FRAMES);
       locomotor.Stop();
+      s.scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('run_stop');
       expect(s.clip()).toBe('run2_pst');
       s.complete();
@@ -291,11 +297,12 @@ describe('wild beefalo behavior', () => {
     s.inst.StopBrain();
     s.scheduler.advanceTo(1);
     s.inst.components.sleeper.GoToSleep();
+    s.scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
-    expect(s.inst.sg.timeoutSnapshot!.value).toEqual({ status: 'stopped' });
     // `nowake` keeps sleep_pre playing until animover, even if waking occurs during it.
     s.inst.components.sleeper.WakeUp();
     s.inst.StopBrain();
+    s.scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
     s.complete();
     expect(s.inst.state).toBe('wake');
@@ -381,6 +388,7 @@ describe('wild beefalo behavior', () => {
     // The day/night effect reacts in a microtask without advancing game time.
     s.setNight(true);
     await new Promise(resolve => setTimeout(resolve, 0));
+    s.scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
     expect(s.inst.components.sleeper.IsAsleep()).toBe(true);
     expect(s.inst.physics.GetMotorSpeed()).toBe(0);
@@ -394,6 +402,7 @@ describe('wild beefalo behavior', () => {
     s.setNight(false);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.inst.components.sleeper.IsAsleep()).toBe(false);
+    s.scheduler.advance(FRAMES);
     expect(s.clip()).toBe('sleep_pst');
     s.complete();
     expect(s.inst.state).toBe('idle');

@@ -120,6 +120,8 @@ it('restores the imported stagehand and requests its declared bank, snow and ski
         CONFIG.physics.blocker,
         CONFIG.snow.tag,
         'canlight',
+        'hiding',
+        'idle',
         'HAMMER_workable',
         'inspectable',
         'locomotor',
@@ -173,6 +175,7 @@ it('keeps the extinguish clip and appearance across tile sleep while its burn FX
     const fx = context.spawnCampfire.mock.results[0].value.instance as PrefabInstance;
     const display = prefabDisplay(inst.transform.model)!;
     await display.artLoaded();
+    context.scheduler.advance(1 / 30);
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.extinguish.name, loop: false });
     expect(fx.entityParent).toBe(inst);
     expect(fx.status.value).toBe('active');
@@ -215,6 +218,7 @@ it('round-trips the real c_spawn and c_save path, retaining only the source pers
     for (let index = 0; index < CONFIG.workable.workLeft; index++) {
       expect(workable.WorkedBy({}, 2)).toBe(true);
     }
+    first.scheduler.advance(1 / 30);
     first.scheduler.advance(1 / 30);
     expect(spawned.sg.stateName).toBe('giveup');
     expect(workable.CanBeWorked()).toBe(false);

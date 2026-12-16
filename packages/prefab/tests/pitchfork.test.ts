@@ -60,7 +60,7 @@ describe('pitchfork source art and TERRAFORM timing', () => {
       const digging = () => animation.sg.isPerformingAction('TERRAFORM');
       animationEquipper.equip(tool);
       // SGwilson's equip handler plays item_out (16 frames) from idle; the held art shows by its end.
-      advance(animation, 20);
+      advance(animation, 30);
       const held = player.getObjectByProperty('isMesh', true) as THREE.Mesh;
       await vi.waitFor(() =>
         expect((held.material as THREE.Material[]).some(material => material.name === `ground:swap_${tool}`)).toBe(

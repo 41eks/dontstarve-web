@@ -98,7 +98,7 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
     '    if inst.sg:HasStateTag("busy") and inst.sg:GetTimeInState() > 1 then',
     '        inst.sg:AddStateTag("idle")',
     '    end',
-    '    inst.sg:ClearBufferedEvents()',
+    '    inst.sg:PreviewAction()',
     '    inst.brain:GoToState("idle")',
     'end',
   ].join('\n');
@@ -108,7 +108,7 @@ test('drafts stategraph calls on an sg field under their StateGraphInstance name
   assert.match(output, /\/\/ JS draft: \(inst.sg.GetTimeInState\(\) > 1\)\nTODO<number>\(2\) > 1/);
   assert.match(output, /\/\/ JS draft: inst.sg.addStateTag\("idle"\);\nTODO<void>\(3\);/);
   // Methods without a TS form, and other receivers, keep the Lua name.
-  assert.match(output, /\/\/ JS draft: inst.sg.ClearBufferedEvents\(\);\nTODO<void>\(5\);/);
+  assert.match(output, /\/\/ JS draft: inst.sg.PreviewAction\(\);\nTODO<void>\(5\);/);
   assert.match(output, /\/\/ JS draft: inst.brain.GoToState\("idle"\);\nTODO<void>\(6\);/);
 });
 

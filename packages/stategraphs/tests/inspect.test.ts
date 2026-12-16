@@ -135,6 +135,7 @@ describe('ACTIONS.LOOKAT', () => {
     const talker = addComponent(doer, 'talker', Talker, scheduler);
     expect(createBufferedAction('LOOKAT', { doer, target: instance }).do()).toBe(true);
     expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
+    graph.update(1 / 30);
     expect(graph.stateName).toBe('talk');
     expect(graph.animationClip).toBe(idleClip);
     expect(player.SoundEmitter.PlaySound).toHaveBeenCalledExactlyOnceWith(
@@ -142,6 +143,7 @@ describe('ACTIONS.LOOKAT', () => {
       'talk',
     );
     scheduler.advance(2.5);
+    graph.update(1 / 30);
     expect(graph.stateName).toBe('idle');
     expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
     graph.dispose();
@@ -158,9 +160,11 @@ describe('ACTIONS.LOOKAT', () => {
     const talker = addComponent(doer, 'talker', Talker, scheduler);
     try {
       expect(graph.pushBufferedAction(createBufferedAction('LOOKAT', { doer, target: instance }))).toBe(true);
+      graph.update(1 / 30);
       expect(graph.stateName).toBe('talk');
       graph.onMovementInput(true, true);
       graph.requestMovement('walk');
+      graph.update(1 / 30);
       expect(graph.stateName).toBe('walk');
       expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
       expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);

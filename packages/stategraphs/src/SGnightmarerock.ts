@@ -110,7 +110,7 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
 export class NightmareRockStateGraph {
   readonly sg: Graph;
 
-  constructor(inst: NightmareRockStateInst, scheduler?: GameTimeScheduler) {
+  constructor(inst: NightmareRockStateInst, scheduler: GameTimeScheduler) {
     this.sg = new StateGraphInstance(inst, states, [], scheduler);
     this.sg.goToState('idle');
   }
@@ -126,9 +126,6 @@ export class NightmareRockStateGraph {
   }
   pushEvent(name: string, data?: unknown): void {
     this.sg.pushEvent(name, data);
-  }
-  update(dt: number): void {
-    this.sg.update(dt);
   }
   dispose(): void {
     this.sg.dispose();

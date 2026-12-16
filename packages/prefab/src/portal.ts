@@ -107,11 +107,9 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
       createEffect(() => {
         const value = status.get();
         if (value === 'asleep') {
-          this.sg.pause();
           this.animstate.pause();
         } else if (value === 'active') {
           this.animstate.resume();
-          this.sg.resume();
         }
       }),
     );

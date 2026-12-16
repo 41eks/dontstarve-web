@@ -138,6 +138,7 @@ it('flinches a living player into hit for six frames, and shells into shell_hit'
   const inst = wilsonPlayer(() => 1);
   const graph = inst.sg;
   graph.pushEvent('attacked', {});
+  graph.update(1 / 30);
   expect(graph.stateName).toBe('hit');
   expect(played(inst)).toEqual(['dontstarve/wilson/hit', 'dontstarve/characters/wilson/hurt']);
   graph.update(5 / 30);

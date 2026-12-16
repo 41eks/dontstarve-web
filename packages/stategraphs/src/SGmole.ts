@@ -396,15 +396,6 @@ export class MoleStateGraph {
   pushEvent(name: string, data?: unknown): void {
     this.sg.pushEvent(name, data);
   }
-  update(dt: number): void {
-    this.sg.update(dt);
-  }
-  pause(): void {
-    this.sg.pause();
-  }
-  resume(): void {
-    this.sg.resume();
-  }
   dispose(): void {
     this.sg.dispose();
   }

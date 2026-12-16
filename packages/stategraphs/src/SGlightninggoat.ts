@@ -253,9 +253,6 @@ export class LightningGoatStateGraph {
   goToState(name: LightningGoatStateName): void {
     this.sg.goToState(name);
   }
-  update(dt: number): void {
-    this.sg.update(dt);
-  }
   dispose(): void {
     this.sg.dispose();
   }

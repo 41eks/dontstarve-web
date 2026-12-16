@@ -249,6 +249,10 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
             inst.PushEvent('animqueueover');
             continue;
           }
+          if (inst.animstate.animation.value.loop) {
+            // The recording calls the looping idle done; a clip that loops is already playing again by the tick.
+            vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
+          }
           inst.animstate.resume();
           inst.animstate.SetTime(inst.animstate.length - dt / 2);
         } else if (step.bufferedAction) {
@@ -372,6 +376,7 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     expect(reload.registry.exportRecords()).toEqual(entities);
     restored.components.werebeast.SetWere(90);
     expect(restored.GetPersistData().werebeast).toEqual({ time: 90 });
+    reload.scheduler.advance(1 / 30);
     expect(restored.sprite.sprite.value.clip.name).toEqual(CONFIG.clips.transform_pig_were.name);
     await prefabDisplay(restored.transform.model)!.artLoaded();
   } finally {

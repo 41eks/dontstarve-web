@@ -211,8 +211,10 @@ it('retargets a character found by the _combat and _health replica tags, and eme
     expect(creature.hasTag('_combat') && creature.hasTag('_health')).toBe(true);
 
     // The retarget task runs every 2 ± 0.5 seconds.
-    scheduler.advance(3);
-    updates.update(0);
+    for (let tick = 0; tick < 120 && inst.sg!.stateName !== 'attack_pre'; tick++) {
+      scheduler.advance(1 / 30);
+      updates.update(1 / 30);
+    }
     expect(inst.components.combat.target).toBe(creature);
     // newcombattarget sent it to taunt; past .75 seconds there its TryAttack starts the attack.
     expect(inst.sg!.stateName).toBe('attack_pre');

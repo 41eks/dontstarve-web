@@ -412,7 +412,7 @@ test('component helpers resolve netvars against the declared Class spelling', ()
   );
 });
 
-test('sg uses the shared method names and the callback receiver, with no queued substitute for HandleEvent', () => {
+test('sg uses the shared method names and the callback receiver', () => {
   const source = `local function update(inst)
     local graph = inst.sg
     local elapsed = graph:GetTimeInState()
@@ -424,14 +424,14 @@ test('sg uses the shared method names and the callback receiver, with no queued 
     inst.components.sg:GoToState("unknown")
   end`;
   const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
-  assert.match(output, /State: stategraph call StateGraphInstance.HandleEvent/);
   const notes = drafts(output);
   assert.match(notes, /const elapsed: number = graph.GetTimeInState\(\);/);
   assert.match(notes, /const allowed: boolean = graph.hasAnyStateTag\("idle", "busy"\)/);
   // Known without a hole, so it is code instead of a draft.
   assert.match(output, /\ninst.sg!.hasStateTag\("busy"\)\n/);
   assert.match(notes, /graph.goToState\("idle"\)/);
-  assert.doesNotMatch(notes, /attack|unknown/);
+  assert.match(notes, /graph.handleEvent\("attack"\)/);
+  assert.doesNotMatch(notes, /unknown/);
   const state = 'local idle = State{name="idle", onenter=function(inst) inst.sg:GoToState("walk") end}';
   assert.match(
     emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options),

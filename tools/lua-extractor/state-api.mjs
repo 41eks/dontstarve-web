@@ -436,19 +436,6 @@ for (const [method, mapping] of SG_METHODS) {
     },
   );
 }
-// Lua HandleEvent dispatches immediately, while its PushEvent queues the event for the graph's next HandleEvents. The TS
-// pushEvent dispatches at once, which differs from PushEvent's timing.
-register(
-  'sg',
-  'HandleEvent',
-  'stategraph',
-  'StateGraphInstance.HandleEvent',
-  'call',
-  undefined,
-  undefined,
-  undefined,
-  'immediate dispatch requires a handler',
-);
 
 // entityscript.lua forwards tag operations to self.entity. Other methods can produce
 // events, handles or lifecycle changes without being retained engine properties.
@@ -467,7 +454,7 @@ for (const [access, names] of [
   }
 }
 for (const [kind, names] of [
-  ['event', ['PushEvent', 'ListenForEvent', 'RemoveEventCallback']],
+  ['event', ['PushEvent', 'PushEventImmediate', 'ListenForEvent', 'RemoveEventCallback']],
   ['task', ['DoTaskInTime', 'DoPeriodicTask', 'PushEventInTime', 'CancelAllPendingTasks']],
   ['lifecycle', ['Remove', 'IsValid', 'SetPrefabName']],
 ]) {

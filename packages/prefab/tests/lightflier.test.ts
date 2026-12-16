@@ -271,6 +271,7 @@ it('drops one bulb on death and cancels owned tasks on disposal while preserving
   home.components.pickable.Pick();
   const fly = [...s.habitat.flies][0];
   fly.components.health.DoDelta(-25);
+  s.scheduler.advance(1 / 30);
   expect(s.loot).toEqual(['lightbulb']);
   expect(home.components.childspawner.numchildrenoutside).toBe(0);
   const recall = home._call_for_lightflier_task;
@@ -315,6 +316,7 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
     await task();
     const swapFrozen = () => fly.sprite.sprite.value.appearance.get('archive-symbol:swap_frozen');
     fly.components.freezable!.AddColdness(1, 1);
+    s.scheduler.advance(1 / 30);
     expect(fly.stategraph.stateName).toBe('frozen');
     // commonstates' frozen states: swap_frozen from frozen.zip while frozen or thawing, cleared on unfreeze.
     expect(swapFrozen()).toMatchObject({ archive: 'frozen.zip', sourceSymbol: 'frozen' });

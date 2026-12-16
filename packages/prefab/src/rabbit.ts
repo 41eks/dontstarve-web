@@ -438,7 +438,6 @@ export function UpdateRabbit(inst: RabbitInstance, dt: number): void {
       inst.components.locomotor.update(dt);
     }
   }
-  inst.sg.update(dt);
   inst.erosion?.update();
   // Physics:SetMotorVel: the binding drives a body along the heading; without one the rabbit moves itself.
   const speed = inst.physics.GetMotorSpeed();

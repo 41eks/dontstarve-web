@@ -723,7 +723,6 @@ export function UpdateLightFlier(inst: LightFlier, dt: number): void {
       inst.locomotor.update(step);
     }
   }
-  inst.stategraph.update(dt);
   inst.erosion?.update();
   // Physics:SetMotorVel: the binding drives a body along the heading; without one the flier moves itself.
   const speed = inst.physics.GetMotorSpeed();

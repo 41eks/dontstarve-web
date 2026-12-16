@@ -373,13 +373,13 @@ function OnSpitout(inst: Companion, data: Spitout | undefined): void {
       inst.setPosition(at.x + Math.cos(radians) * radius, 0, at.z - Math.sin(radians) * radius);
       inst.physics.Teleport();
     }
-    inst.PushEvent('knockback', {
+    inst.PushEventImmediate('knockback', {
       knocker: attacker,
       radius: data?.radius ?? radius / WORLD_SCALE + 1,
       strengthmult: data?.strengthmult,
     });
   } else {
-    inst.PushEvent('knockback', undefined);
+    inst.PushEventImmediate('knockback', undefined);
   }
 }
 

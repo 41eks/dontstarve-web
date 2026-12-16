@@ -10,6 +10,7 @@ import {
   StateGraphInstance,
   TimeEvent,
 } from './stategraph.ts';
+import { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import { wortoxStates } from './SGwortox.ts';
 import type { Vector3 } from 'three';
@@ -341,7 +342,11 @@ export interface WilsonStateInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   readonly components: {
-    readonly health?: { SetInvincible(invincible: boolean): void; readonly takingfiredamage?: boolean };
+    readonly health?: {
+      IsDead(): boolean;
+      SetInvincible(invincible: boolean): void;
+      readonly takingfiredamage?: boolean;
+    };
     readonly hunger?: { readonly current: number };
     /** The player's burnable, which bedroll reads; players do not have one yet. */
     readonly burnable?: { IsBurning(): boolean };
@@ -442,6 +447,10 @@ export interface WilsonStateMem {
   checkfall: boolean;
   slipping: boolean;
   unequipped: boolean;
+  /** The talk overrides: stops the voice the state plays over its own clips. */
+  talktask: () => void;
+  /** sg.mem: game time until which a line said outside idle lasts, so that idle goes on with talk. */
+  queuetalk_timeout: number;
   tweenElapsed: number;
   istweencomplete: boolean;
   usedamulet: boolean;
@@ -498,6 +507,10 @@ export interface WilsonStateData {
   portal_jumpin: PortalJumpData;
   portal_jumpout: PortalJumpData | undefined;
   jumpin: JumpInData;
+  /** The talk voice shell_enter hands over. */
+  shell_idle: (() => void) | undefined;
+  /** The impact's own sound was skipped, so hit skips its too. */
+  hit: 'noimpactsound' | undefined;
 }
 
 export interface WilsonStateSpec {
@@ -530,15 +543,47 @@ const talkSounds = new Map<string, SoundEventPath>([
   ['wilson', 'dontstarve/characters/wilson/talk_LP'],
 ]);
 
-function DoTalkSound(entity: WilsonStateInst): void {
+function DoTalkSound(entity: WilsonStateInst): boolean {
+  // Not ported (Lua 176-178): talksoundoverride.
+  // Lua 179-182
   const sound = talkSounds.get(entity.prefab);
   if (sound && !entity.hasTag('mime')) {
     entity.SoundEmitter.PlaySound(sound, 'talk');
+    return true;
   }
+  return false;
 }
 
 function StopTalkSound(entity: WilsonStateInst): void {
+  // Not ported (Lua 186-188): endtalksound, which plays unless the sound stops at once.
   entity.SoundEmitter.KillSound('talk');
+}
+
+function CancelTalk_Override(inst: WilsonInstance): void {
+  // Lua 193-197
+  if (inst.statemem.talktask) {
+    inst.statemem.talktask();
+    inst.statemem.talktask = undefined;
+    StopTalkSound(inst.context.entity);
+  }
+}
+
+/** True: the state's own talk voice stands for the stategraph's `ontalk`. */
+function OnTalk_Override(inst: WilsonInstance): boolean {
+  // Lua 201
+  CancelTalk_Override(inst);
+  // Lua 202-204
+  if (DoTalkSound(inst.context.entity)) {
+    inst.statemem.talktask = inst.schedule(1.5 + Math.random() * 0.5, () => CancelTalk_Override(inst));
+  }
+  // Lua 205
+  return true;
+}
+
+function OnDoneTalking_Override(inst: WilsonInstance): boolean {
+  // Lua 209-210
+  CancelTalk_Override(inst);
+  return true;
 }
 
 /**
@@ -673,6 +718,19 @@ function onEnterIdle(inst: WilsonInstance, pushanim: boolean): void {
   if (!pushanim && graph.requestedMovement !== 'idle') {
     inst.goToState(graph.requestedMovement);
     return;
+  }
+  // Lua 4126-4141. Not ported: mime.
+  if (inst.mem.queuetalk_timeout !== undefined) {
+    const remaining_talk_time = inst.mem.queuetalk_timeout - inst.elapsedTime;
+    inst.mem.queuetalk_timeout = undefined;
+    if (
+      !(pushanim || graph.entity.hasTag('ignoretalking')) &&
+      remaining_talk_time > 1 &&
+      !graph.entity.hasTag('mime')
+    ) {
+      inst.goToState('talk');
+      return;
+    }
   }
   // The heavy-lifting idle has no funny idles.
   const idle = IsHeavyLifting(graph.entity)
@@ -1915,18 +1973,36 @@ const states: WilsonState[] = [
       TimeEvent(6 * FRAMES, inst => inst.context.entity.SoundEmitter.PlaySound('dontstarve/movement/foley/hideshell')),
     ],
     events: [
+      EventHandler('ontalk', OnTalk_Override),
+      EventHandler('donetalking', OnDoneTalking_Override),
       // The default unequip handler is ignored while busy.
       EventHandler('unequip', (inst, data) => inst.goToState(GetUnequipState(data))),
     ],
-    ontimeout: inst => inst.goToState('shell_idle'),
+    ontimeout: inst => {
+      // Transfer talk task to shell_idle state
+      const { talktask } = inst.statemem;
+      inst.statemem.talktask = undefined;
+      inst.goToState('shell_idle', talktask);
+    },
+    onexit: CancelTalk_Override,
   }),
   State({
     name: 'shell_idle',
     tags: ['hiding', 'notalking', 'shell', 'nomorph', 'idle'],
-    onenter: inst => {
+    onenter: (inst, talktask) => {
       inst.context.entity.locomotor?.stop();
       inst.context.pushClips([clip('hideshell_idle')]);
+      // Transferred over from shell_enter so it doesn't cut off abruptly
+      inst.statemem.talktask = talktask;
     },
+    events: [
+      EventHandler('ontalk', inst => {
+        inst.context.pushClips([clip('hitshell'), clip('hideshell_idle')]);
+        return OnTalk_Override(inst);
+      }),
+      EventHandler('donetalking', OnDoneTalking_Override),
+    ],
+    onexit: CancelTalk_Override,
   }),
   State({
     name: 'shell_hit',
@@ -1949,12 +2025,16 @@ const states: WilsonState[] = [
     // SGwilson.lua hit: player_actions' 21-frame `hit` stuns for min(21, 6) frames.
     name: 'hit',
     tags: ['busy', 'pausepredict', 'keepchannelcasting'],
-    onenter: inst => {
+    onenter: (inst, frozen) => {
       ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
       inst.context.playClips([clip('hit')]);
-      playHitSounds(inst.context.entity);
+      // Lua 12563-12568
+      if (frozen !== 'noimpactsound') {
+        inst.context.entity.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+      }
+      DoHurtSound(inst.context.entity);
       inst.setTimeout(6 * FRAMES);
     },
     ontimeout: inst => {
@@ -3153,6 +3233,8 @@ export class WilsonStateGraph {
   /** The entity the states act on, as `inst` in the source. */
   readonly entity: WilsonStateInst;
   private sg: WilsonInstance;
+  /** The game time of the player's frame updates, which its stategraph runs on. */
+  private readonly scheduler = new GameTimeScheduler();
   private ghost = false;
   private loadingGhostFlag = false;
   private bufferedAction: PlayerAction<WilsonAction> | null = null;
@@ -3192,124 +3274,196 @@ export class WilsonStateGraph {
   }
 
   private createGraph(): WilsonInstance {
-    this.sg = new StateGraphInstance(this, [...states, ...wortoxStates, ...applicationStates], actionHandlers);
-    // stategraph.lua pushes "newstate" to the inst on every GoToState.
-    this.sg.onNewState(() => this.entity.PushEvent('newstate', { statename: this.sg.stateName }));
-    // SGwilson.lua EventHandler("toolbroke"): ignored during nointerrupt states.
-    this.sg.listenForEvent('toolbroke', data => {
-      if (this.sg.hasStateTag('nointerrupt')) {
+    this.sg = new StateGraphInstance(
+      this,
+      [...states, ...wortoxStates, ...applicationStates],
+      actionHandlers,
+      this.scheduler,
+    );
+    this.sg.BindInst(this.entity);
+    this.listenForEvents();
+    return this.sg;
+  }
+
+  /**
+   * SGwilson.lua events. Each runs on the tick, after the current state's own handler for the event. The states of
+   * unported components (riding, parrying, pinned, electrocute, the were-forms, acting and others) are never entered.
+   */
+  private listenForEvents(): void {
+    const sg = this.sg,
+      inst = this.entity;
+    // Lua 1747-1789
+    sg.listenForEvent('locomote', () => {
+      // Lua 1751-1753
+      if (sg.hasAnyStateTag('busy', 'overridelocomote')) {
         return;
       }
-      this.releaseAction();
-      this.sg.goToState('toolbroke', data.tool);
-    });
-    // SGwilson.lua EventHandler("equip"): lifting a heavy body item, item_hat over a carried one, else item_out for a
-    // hand item and item_hat otherwise, from an idle or channeling state. The rider (heavylifting_mount_start),
-    // catch_equip and wereplayer branches belong to unported components.
-    this.sg.listenForEvent('equip', data => {
-      if (this.sg.handlesEvent('equip') || this.sg.hasStateTag('acting') || this.ghost) {
-        return;
-      }
-      if (data?.eslot === 'BODY' && data.item?.hasTag('heavy')) {
-        this.sg.goToState('heavylifting_start');
-      } else if (IsHeavyLifting(this.entity)) {
-        if (this.sg.hasAnyStateTag('idle', 'moving')) {
-          this.sg.goToState('heavylifting_item_hat');
+      // Not ported (Lua 1758-1763): the gym.
+      // Lua 1764-1768
+      if (sg.hasAnyStateTag('bedroll', 'tent', 'waking')) {
+        const bag = inst.components.sleepingbaguser?.bed;
+        if (bag && sg.hasStateTag('sleeping')) {
+          bag.DoWakeUp();
         }
-      } else if (this.sg.hasAnyStateTag('idle', 'channeling')) {
-        this.sg.goToState(data.eslot === 'HANDS' ? 'item_out' : 'item_hat');
-      }
-    });
-    // SGwilson.lua EventHandler("unequip") + GetUnequipState: putting a heavy body item down, item_hat over a carried
-    // one, else item_hat off a non-hand slot and item_in otherwise.
-    this.sg.listenForEvent('unequip', data => {
-      if (this.sg.handlesEvent('unequip') || this.sg.hasStateTag('acting') || this.ghost) {
         return;
       }
-      if (data?.eslot === 'BODY' && data.item?.hasTag('heavy')) {
-        if (!this.sg.hasStateTag('busy')) {
-          this.sg.goToState('heavylifting_stop');
-        }
-      } else if (IsHeavyLifting(this.entity)) {
-        if (this.sg.hasAnyStateTag('idle', 'moving')) {
-          this.sg.goToState('heavylifting_item_hat');
-        }
-      } else if (this.sg.hasAnyStateTag('idle', 'channeling')) {
-        this.sg.goToState(GetUnequipState(data));
+      // Lua 1769-1787: requestMovement enters and leaves the gaits; the states that hold it back yield to it here.
+      if (sg.hasAnyStateTag('shell', 'talking')) {
+        this.finish();
       }
     });
-    // SGwilson.lua EventHandler("death"): every state yields except one that has already died.
-    this.sg.listenForEvent('death', () => {
-      if (this.sg.hasStateTag('dead')) {
-        return;
+    // Lua 1790-1794
+    sg.listenForEvent('blocked', () => {
+      if (!inst.components.health?.IsDead() && sg.hasStateTag('shell')) {
+        sg.goToState('shell_hit');
       }
-      this.sg.goToState('death');
     });
-    // SGwilson.lua EventHandler("attacked") for the ported states; electric, parry, pinned and stunlock branches need
-    // unported components. A living stategraph is never in a dead state while its health is above zero.
-    this.sg.listenForEvent('attacked', () => {
-      if (this.sg.hasStateTag('dead')) {
+    // Lua 1806-1902
+    sg.listenForEvent('attacked', data => {
+      // Lua 1808: the player has health; drowning and falling are not ported.
+      if (sg.hasStateTag('dead') || inst.components.health?.IsDead()) {
         return;
       }
-      if (this.sg.hasStateTag('sleeping')) {
-        playHitSounds(this.entity);
-        const bag = this.entity.components.sleepingbaguser?.bed;
+      // Lua 1809-1810
+      if (data.weapon?.hasTag('tranquilizer') && sg.hasAnyStateTag('bedroll', 'knockout')) {
+        return;
+      }
+      // Not ported (Lua 1811-1814): transform and dismounting.
+      if (sg.hasStateTag('sleeping')) {
+        // Lua 1816-1817
+        playHitSounds(inst);
+        // Lua 1818-1824
+        const bag = inst.components.sleepingbaguser?.bed;
         if (bag) {
           bag.DoWakeUp();
         } else {
-          this.sg.statemem.iswaking = true;
-          this.sg.goToState('wakeup');
+          sg.statemem.iswaking = true;
+          sg.goToState('wakeup');
         }
-      } else if (this.sg.hasStateTag('nointerrupt')) {
-        playHitSounds(this.entity);
-      } else if (this.sg.hasStateTag('shell')) {
-        this.sg.goToState('shell_hit');
+        // Not ported (Lua 1825-1835): parrying, devoured and suspended.
+      } else if (sg.hasStateTag('nointerrupt')) {
+        // Not ported (Lua 1837-1838): electrocute.
+        // Lua 1840-1841
+        playHitSounds(inst);
+        // Not ported (Lua 1843-1851): hit_spike and hit_push.
+      } else if (sg.hasStateTag('shell')) {
+        // Lua 1853
+        sg.goToState('shell_hit');
+        // Not ported (Lua 1854-1870): pinned_hit, hit_darkness, electrocute and wx_shield_hit.
+      } else if (sg.hasStateTag('nostunlock')) {
+        // Lua 1872-1873
+        playHitSounds(inst);
       } else {
-        this.sg.goToState('hit');
+        // Not ported (Lua 1875-1896): combat.playerstunlock, so every hit stuns.
+        // Lua 1898
+        sg.goToState('hit', data.noimpactsound ? 'noimpactsound' : undefined);
       }
     });
     // CommonHandlers.OnHop: a moving or idle player hops; otherwise the hop is cancelled. hop_antic belongs to
     // swimming, which is not ported.
-    this.sg.listenForEvent('onhop', () => {
-      if (!this.isDead && this.sg.hasAnyStateTag('moving', 'idle')) {
-        if (!this.sg.hasStateTag('jumping')) {
-          this.sg.goToState('hop_pre');
+    sg.listenForEvent('onhop', () => {
+      if (!this.isDead && sg.hasAnyStateTag('moving', 'idle')) {
+        if (!sg.hasStateTag('jumping')) {
+          sg.goToState('hop_pre');
         }
       } else {
-        this.entity.components.embarker?.Cancel();
+        inst.components.embarker?.Cancel();
       }
     });
-    // SGwilson.lua EventHandler("blocked"): armor soaked the hit.
-    this.sg.listenForEvent('blocked', () => {
-      if (this.sg.hasStateTag('shell')) {
-        this.sg.goToState('shell_hit');
+    // Lua 1995-1999
+    sg.listenForEvent('feetslipped', () => {
+      if (sg.hasStateTag('running') && !sg.hasStateTag('noslip')) {
+        sg.goToState('slip');
       }
     });
-    // SGwilson.lua EventHandler("locomote"): talking and idle shell states yield to movement.
-    this.sg.listenForEvent('locomote', () => {
-      if ((this.sg.hasStateTag('shell') || this.sg.hasStateTag('talking')) && !this.sg.hasStateTag('busy')) {
-        this.finish();
+    // Lua 2016-2045
+    sg.listenForEvent('equip', data => {
+      // Lua 2017-2019
+      if (sg.hasStateTag('acting')) {
+        return;
+      }
+      // Not ported (Lua 2020-2021): EQUIPSLOTS.BEARD, which the inventory does not have.
+      if (data.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        // Not ported (Lua 2023-2026): riding.
+        // Lua 2028
+        sg.goToState('heavylifting_start');
+      } else if (IsHeavyLifting(inst)) {
+        // Lua 2032-2034
+        if (sg.hasAnyStateTag('idle', 'moving')) {
+          sg.goToState('heavylifting_item_hat');
+        }
+      } else if (sg.hasAnyStateTag('idle', 'channeling') && !inst.hasTag('wereplayer')) {
+        // Lua 2036-2040. Not ported: catch_equip, for a thrown item caught back.
+        sg.goToState(data.eslot === 'HANDS' ? 'item_out' : 'item_hat');
+      }
+      // Not ported (Lua 2041-2042): projectileowner.
+    });
+    // Lua 2047-2063
+    sg.listenForEvent('unequip', data => {
+      // Cancel states without a Lua-local unequip handler when they used the removed hand item.
+      if (data.eslot === 'HANDS' && data.item && this.usesHandItem(data.item)) {
+        this.cancelActionUsingHandItem(data.item);
+        return;
+      }
+      // Lua 2048-2050
+      if (sg.hasStateTag('acting')) {
+        return;
+      }
+      if (data.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        // Lua 2052-2054
+        if (!sg.hasStateTag('busy')) {
+          sg.goToState('heavylifting_stop');
+        }
+      } else if (IsHeavyLifting(inst)) {
+        // Lua 2057-2059
+        if (sg.hasAnyStateTag('idle', 'moving')) {
+          sg.goToState('heavylifting_item_hat');
+        }
+      } else if (sg.hasAnyStateTag('idle', 'channeling')) {
+        // Lua 2061
+        sg.goToState(GetUnequipState(data));
       }
     });
-    // SGwilson.lua EventHandler("ontalk"): the acting, closeinspect and mime branches are not ported.
-    this.sg.listenForEvent('ontalk', data => {
-      if (this.sg.hasStateTag('idle') && !this.sg.hasStateTag('notalking')) {
-        this.sg.goToState('talk', data.noanim);
+    // Lua 2065-2086
+    sg.listenForEvent('death', () => {
+      // Lua 2066-2069: wakeup on death to "consume" sleeping bag first
+      const bag = inst.components.sleepingbaguser?.bed;
+      if (bag && sg.hasAnyStateTag('bedroll', 'tent')) {
+        bag.DoWakeUp();
+      }
+      // Not ported (Lua 2071-2072, 2075-2081): corpse and death_hosted.
+      // Lua 2073, 2083
+      if (!sg.hasStateTag('dead')) {
+        sg.goToState('death');
       }
     });
-    // SGwilson.lua EventHandler("fishingcancel")
-    this.sg.listenForEvent('fishingcancel', () => {
-      if (this.sg.hasStateTag('fishing') && !this.sg.hasStateTag('busy')) {
-        this.sg.goToState('fishing_pst');
+    // Lua 2088-2114
+    sg.listenForEvent('ontalk', data => {
+      // Not ported (Lua 2089-2096): acting.
+      if (sg.hasStateTag('idle') && !sg.hasStateTag('notalking')) {
+        // Not ported (Lua 2098-2104, 2107-2109): closeinspect and mime.
+        // Lua 2105-2106
+        if (!inst.hasTag('mime')) {
+          sg.goToState('talk', data.noanim);
+        }
+      } else if (data.duration !== undefined && !data.noanim) {
+        // Lua 2111-2112
+        sg.mem.queuetalk_timeout = data.duration + sg.elapsedTime;
       }
     });
-    // SGwilson.lua EventHandler("feetslipped")
-    this.sg.listenForEvent('feetslipped', () => {
-      if (this.sg.hasStateTag('running') && !this.sg.hasStateTag('noslip')) {
-        this.sg.goToState('slip');
+    // Lua 2220-2225
+    sg.listenForEvent('toolbroke', data => {
+      if (!sg.hasStateTag('nointerrupt')) {
+        this.releaseAction();
+        sg.goToState('toolbroke', data.tool);
       }
     });
-    return this.sg;
+    // Lua 2234-2239. inst:HasTag("busy") is the state tag the stategraph gives the entity.
+    sg.listenForEvent('fishingcancel', () => {
+      if (sg.hasStateTag('fishing') && !sg.hasStateTag('busy')) {
+        sg.goToState('fishing_pst');
+      }
+    });
   }
 
   get stateName(): WilsonStateName {
@@ -3388,14 +3542,12 @@ export class WilsonStateGraph {
   }
   pushEvent(name: string, data?: unknown): void {
     this.sg.pushEvent(name, data);
-    // Cancel states without a Lua-local unequip handler when they used the removed hand item.
-    const unequip = name === 'unequip' ? (data as EventData<'unequip'>) : undefined;
-    if (unequip?.eslot === 'HANDS' && unequip.item) {
-      this.cancelActionUsingHandItem(unequip.item);
-    }
+  }
+  handleEvent(name: string, data?: unknown): void {
+    this.sg.handleEvent(name, data);
   }
   update(dt: number): void {
-    this.sg.update(dt);
+    this.scheduler.advance(dt);
   }
 
   /** Release the current graph's animation, voice and action when the entity removes or replaces it. */
@@ -3430,9 +3582,12 @@ export class WilsonStateGraph {
   }
 
   cancelActionUsingHandItem(item: ItemEntity): void {
-    if (this.activeAction?.invobject === item && !this.isSoulHopping) {
+    if (this.activeAction && this.usesHandItem(item)) {
       this.cancelAction(this.activeAction.action);
     }
+  }
+  private usesHandItem(item: ItemEntity): boolean {
+    return this.activeAction?.invobject === item && !this.isSoulHopping;
   }
 
   get blocksActionRequests(): boolean {
@@ -3521,9 +3676,8 @@ export class WilsonStateGraph {
     this.ghost = true;
     this.dispose();
     this.movementState = 'idle';
-    this.sg = new StateGraphInstance(this, ghostStates, ghostActionHandlers);
-    // stategraph.lua pushes "newstate" to the inst on every GoToState.
-    this.sg.onNewState(() => this.entity.PushEvent('newstate', { statename: this.sg.stateName }));
+    this.sg = new StateGraphInstance(this, ghostStates, ghostActionHandlers, this.scheduler);
+    this.sg.BindInst(this.entity);
     // SGwilsonghost.lua EventHandler("attacked"): a ghost is never dead, so it always flinches.
     this.sg.listenForEvent('attacked', () => this.sg.goToState('hit'));
     this.loadingGhostFlag = loading;
@@ -3637,7 +3791,7 @@ export class WilsonStateGraph {
     if (!action) {
       return false;
     }
-    this.pushEvent('performaction', { action });
+    this.entity.PushEvent('performaction', { action });
     // A notification listener may cancel or replace the action before execution.
     if (this.bufferedAction !== action) {
       return false;
@@ -3646,7 +3800,7 @@ export class WilsonStateGraph {
     if (action.do()) {
       return true;
     }
-    this.pushEvent('actionfailed', { action });
+    this.entity.PushEvent('actionfailed', { action });
     return false;
   }
 
@@ -3654,7 +3808,7 @@ export class WilsonStateGraph {
     const action = this.bufferedAction;
     this.bufferedAction = null;
     if (action) {
-      this.pushEvent('actionfailed', { action });
+      this.entity.PushEvent('actionfailed', { action });
     }
   }
 
@@ -3663,7 +3817,7 @@ export class WilsonStateGraph {
     const action = this.bufferedAction;
     this.bufferedAction = null;
     if (action) {
-      this.pushEvent('actionfailed', { action, reason });
+      this.entity.PushEvent('actionfailed', { action, reason });
     }
   }
 

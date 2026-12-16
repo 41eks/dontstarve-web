@@ -371,11 +371,12 @@ it.each(['replay-land', 'replay-threat', 'replay-drop-hit', 'replay-peck', 'repl
         );
         expect(timeline?.args[0]).toMatchObject({ frame: 60 });
         const entered = operations.find(op => op.kind === 'transition' && op.name === 'flyaway')!;
-        const pushed = operations.find(op => op.kind === 'event' && op.name === 'flyaway');
-        // Lua's SGManager handles an event pushed by the brain on the next tick's update; the TS graph enters at once.
-        expect(flyawayTick).toBe(pushed ? pushed.tick : entered.tick);
-        // Both clocks sum frames, so TimeEvent(2) lands as many ticks after entering flyaway on either side.
-        expect(removedTick! - flyawayTick!).toBe(removed.tick - entered.tick);
+        // The brain pushes flyaway after SGManager:Update, so the graph takes it on the next tick.
+        expect(flyawayTick).toBe(entered.tick);
+        // The recorder's GetTickTime is exactly 1 / 30, so its StateGraphWrangler:Sleep wakes a whole-tick wait a tick
+        // late; the game's is a float a little above it, which wakes it on time.
+        expect(removedTick! - flyawayTick!).toBe(60);
+        expect(removed.tick - entered.tick).toBe(61);
         expect(canary.isRemoved).toBe(true);
         expect(canary.GetHeight()).toBeGreaterThan(2);
       } else {

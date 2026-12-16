@@ -224,8 +224,8 @@ For example, in a component method these lines can appear beside separate holes.
 ```
 
 In `plantables.lua`, the sound call drafts as `deployer.SoundEmitter!.PlaySound("dontstarve/common/plant")`.
-Adding the emitter is a lifecycle operation. State graph drafts reuse `SG_METHODS`. Lua `HandleEvent` dispatches
-immediately, so it has no template for the queued TS `pushEvent`. Facing, shadow and layer settings without
+Adding the emitter is a lifecycle operation. State graph drafts reuse `SG_METHODS`: `PushEvent` is
+the queued `pushEvent` and `HandleEvent` the immediate `handleEvent`. Facing, shadow and layer settings without
 a matching setter also keep their hints and TODOs.
 
 Physics shapes use DST units. Positions and motor speeds use world units. `Physics:Teleport` moves the entity

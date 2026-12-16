@@ -79,9 +79,11 @@ it('slides a running player over a slipperyfeettarget, then falls on held input 
   expect(inst.motorSpeed).toBeCloseTo(6 * 0.6);
   inst.wantsToMoveForward = true;
   graph.pushEvent('locomote');
+  step(1);
   expect(graph.stateName).toBe('slip'); // too early to fall
   step(18);
   graph.pushEvent('locomote');
+  step(1);
   expect(graph.stateName).toBe('slip_fall');
   expect(inst.motorSpeed).toBeCloseTo(6 * 0.25 * 0.8);
   step(10);
@@ -89,6 +91,7 @@ it('slides a running player over a slipperyfeettarget, then falls on held input 
   step(5);
   expect(graph.stateName).toBe('slip_fall_loop');
   graph.pushEvent('locomote');
+  step(1);
   expect(graph.stateName).toBe('slip_fall_pst');
   step(14);
   expect(graph.stateName).toBe('run'); // the pushed idle resumes movement once the clip ends

@@ -35,6 +35,7 @@ import {
   MOONBUTTERFLY_PERISH_TIME,
   MOONBUTTERFLY_SPEED,
 } from './moonbutterflyTuning';
+import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
 import { animationLengths } from './animationTimings';
@@ -200,6 +201,8 @@ export const BUTTERFLY_DEFINITIONS: Readonly<Record<ButterflyPrefabId, Butterfly
 
 /** What the butterfly's fn takes from the world besides its item registry. */
 export interface ButterflyServices {
+  /** The game clock its stategraph runs on. */
+  readonly scheduler: GameTimeScheduler;
   readonly random?: () => number;
   /** lootdropper:DropLoot's item spawns at the butterfly's position. */
   readonly dropLoot?: (itemIds: readonly string[], position: THREE.Vector3) => void;
@@ -258,7 +261,7 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
 export function MakeButterflyCreature(
   inst: ButterflyEntity,
   butterflyWorld: ButterflyWorld,
-  services: ButterflyServices = {},
+  services: ButterflyServices,
 ): void {
   const { definition } = inst;
   inst.animation = services.animation ?? inst.sprite;
@@ -281,7 +284,7 @@ export function MakeButterflyCreature(
   if (definition.pollinates) {
     addComponent(inst, 'pollinator', Pollinator<BrainEntity>);
   }
-  inst.stategraph = new ButterflyStateGraph(stateContext(inst));
+  inst.stategraph = new ButterflyStateGraph(stateContext(inst), services.scheduler);
   inst.SetStateGraph(() => inst.stategraph.sg);
   inst.SetBrain(definition.createBrain);
   inst.ListenForEvent('ondropped', OnDropped);
@@ -377,7 +380,6 @@ export function UpdateButterfly(inst: ButterflyEntity, dt: number): void {
       return;
     }
   }
-  inst.stategraph.update(step);
   if (inst.removed) {
     return;
   }
@@ -474,7 +476,7 @@ export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefab
       if (!(inst instanceof ButterflyEntity)) {
         return;
       }
-      MakeButterflyCreature(inst, world.butterflyWorld, { dropLoot });
+      MakeButterflyCreature(inst, world.butterflyWorld, { scheduler: world.scheduler, dropLoot });
       const flicker = prefab === MOONBUTTERFLY_ID ? bindMoonButterfly(inst) : undefined;
       inst.onRemove(
         world.componentUpdates.register({

@@ -217,10 +217,6 @@ export function tentaclePrefabs(
         radius: CONFIG.physics.radius,
         height: CONFIG.physics.height,
       },
-      onSpawned: inst => {
-        // update.lua: SGManager:Update each frame.
-        inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => inst.sg?.update(dt) }));
-      },
     },
   };
 }

@@ -355,7 +355,6 @@ export function UpdateBird(inst: BirdInstance, dt: number): void {
     return;
   }
   // update.lua Update: SGManager:Update, then BrainManager:Update.
-  inst.sg.update(dt);
   if (!isDead(inst) && !inst.isRemoved) {
     inst.brain?.tick(inst.getTime());
   }

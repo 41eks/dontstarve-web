@@ -106,7 +106,6 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   /** SGmole stunned's sg.statemem.playtask / killtask. */
   playtask?: EntityTask;
   killtask?: EntityTask;
-  stateTags = new Set<string>();
   randomSource: () => number = Math.random;
 
   get home(): MolehillInstance | undefined {
@@ -353,8 +352,6 @@ export function BindMoleWorld(
   }
   inst.stategraph = new MoleStateGraph(stateContext(inst), scheduler);
   inst.SetStateGraph(() => inst.stategraph.sg);
-  inst.stategraph.sg.onNewState(() => SyncStateTags(inst));
-  SyncStateTags(inst);
   // A held mole is in limbo, where SetBrain makes no brain until it returns to the scene.
   inst.SetBrain(mole => new MoleBrain(mole, WORLD_SCALE));
   inst.homechecktask = inst.DoTaskInTime(inst.make_home_delay, TestForMakeHome);
@@ -379,21 +376,6 @@ export function BindMoleWorld(
 function TestForMakeHome(inst: Mole): void {
   if (!inst.home?.isValid()) {
     inst.needs_home_time = inst.getTime();
-  }
-}
-
-/** The stategraph's tags the source's other code reads as entity tags. */
-function SyncStateTags(inst: Mole): void {
-  for (const tag of inst.stateTags) {
-    inst.removeTag(tag);
-  }
-  inst.stateTags = new Set(
-    ['noattack', 'noelectrocute', 'busy', 'sleeping', 'canwxscan', 'canelectrocute'].filter(tag =>
-      inst.stategraph.hasStateTag(tag),
-    ),
-  );
-  for (const tag of inst.stateTags) {
-    inst.addTag(tag);
   }
 }
 
@@ -517,7 +499,6 @@ export function UpdateMole(inst: Mole, dt: number): void {
   if (inst.locomotor.isUpdating) {
     inst.locomotor.update(dt);
   }
-  inst.stategraph.update(dt);
   // Physics:SetMotorVel: the binding drives a body along the heading; without one the mole moves itself.
   const speed = inst.physics.GetMotorSpeed();
   if (speed > 0) {

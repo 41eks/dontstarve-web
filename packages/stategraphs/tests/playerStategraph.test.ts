@@ -128,7 +128,7 @@ it('keeps a buffered action when the same action, target and invobject is pushed
   const fish = (fn: () => void, target = pond): PlayerAction<'FISH'> =>
     new BufferedAction('FISH', fn, undefined, { invobject: rod, target });
   const failed: unknown[] = [];
-  animation.sg.listenForEvent('actionfailed', data => failed.push((data as { action: unknown }).action));
+  animation.ListenForEvent('actionfailed', (_inst, { action }) => failed.push(action));
   const cast = vi.fn(),
     repeat = vi.fn(),
     other = vi.fn();

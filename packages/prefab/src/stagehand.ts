@@ -249,10 +249,8 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
       shownStatus = status;
       untrack(() => {
         if (status === 'asleep') {
-          inst.sg.pause();
           inst.animstate.pause();
         } else if (status === 'active') {
-          inst.sg.resume();
           inst.animstate.resume();
         }
       });

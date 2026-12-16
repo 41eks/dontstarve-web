@@ -34,9 +34,7 @@ test('scheduler-backed state timers stay discrete, prioritize timeout and cancel
     scheduler,
   );
   graph.goToState('active');
-  const waiting = graph.timeoutSnapshot.value;
   scheduler.advanceTo(0.39);
-  assert.equal(graph.timeoutSnapshot.value, waiting);
   assert.deepEqual(events, [['timeline', 0.2]]);
   scheduler.advanceTo(0.4);
   assert.deepEqual(events, [
@@ -44,7 +42,6 @@ test('scheduler-backed state timers stay discrete, prioritize timeout and cancel
     ['timeout', 0.4],
   ]);
   assert.equal(graph.stateName, 'stopped');
-  assert.deepEqual(graph.timeoutSnapshot.value, { status: 'stopped' });
   graph.goToState('active');
   scheduler.advance(0.1);
   graph.goToState('stopped');
@@ -55,7 +52,6 @@ test('scheduler-backed state timers stay discrete, prioritize timeout and cancel
   graph.dispose();
   scheduler.advance(1);
   assert.equal(events.length, 2);
-  assert.deepEqual(graph.timelineSnapshot.value, { status: 'stopped' });
 });
 
 function taggedObject(prefab, tags = []) {
@@ -100,6 +96,8 @@ function createEntity(host = {}) {
     TheSim: { FindEntities: () => [] },
     prefab: 'wilson',
     hasTag: () => false,
+    addTag() {},
+    removeTag() {},
     components: {},
     PushEvent: (name, data) => {
       if (name === 'newstate') {
@@ -121,7 +119,7 @@ function createEntity(host = {}) {
   };
 }
 
-function actor() {
+function actor(pushPlayerEvent) {
   const played = [],
     sounds = [],
     casting = [],
@@ -152,6 +150,7 @@ function actor() {
       return { remove: () => casting.push(false) };
     },
     onStateChanged() {},
+    pushPlayerEvent,
   });
   const graph = new WilsonStateGraph(entity);
   return { graph, entity, played, sounds, casting, stopped };
@@ -199,12 +198,13 @@ for (const [label, action, commitFrame, invobject] of [
   ['reskin CASTSPELL', 'CASTSPELL', 9, reskinTool],
 ]) {
   test(`${label} commits once at its source frame, including the correct pre-animation clock`, () => {
-    const { graph } = actor();
     const events = [];
     let executed = 0;
-    graph.listenForEvent('performaction', ({ action: buffered }) => {
-      events.push(buffered.action);
-      assert.equal(executed, 0); // Lua's notification is before execution.
+    const { graph } = actor((name, data) => {
+      if (name === 'performaction') {
+        events.push(data.action.action);
+        assert.equal(executed, 0); // Lua's notification is before execution.
+      }
     });
     assert.equal(
       graph.pushBufferedAction(
@@ -247,10 +247,13 @@ for (const [label, action, commitFrame, invobject] of [
   if (invobject === reskinTool) {
     for (const reason of ['unequip', 'cancel']) {
       test(`${label} discards uncommitted work on ${reason}`, () => {
-        const { graph } = actor();
         let executed = 0;
         const failures = [];
-        graph.listenForEvent('actionfailed', ({ action }) => failures.push(action.action));
+        const { graph } = actor((name, data) => {
+          if (name === 'actionfailed') {
+            failures.push(data.action.action);
+          }
+        });
         graph.pushBufferedAction(
           new BufferedAction(
             action,
@@ -295,10 +298,14 @@ test('cast sound precedes commitment, committed effects keep running and early i
   assert.deepEqual(casting, [true, true, false]);
 });
 
-test('a performaction listener can cancel before the action runs and unsubscribe afterward', () => {
-  const { graph } = actor();
-  let executed = 0;
-  const unsubscribe = graph.listenForEvent('performaction', () => graph.cancelAction());
+test('a performaction listener can cancel before the action runs', () => {
+  let executed = 0,
+    cancelling = true;
+  const { graph } = actor(name => {
+    if (cancelling && name === 'performaction') {
+      graph.cancelAction();
+    }
+  });
   graph.pushBufferedAction(
     new BufferedAction('TERRAFORM', () => {
       executed++;
@@ -307,7 +314,7 @@ test('a performaction listener can cancel before the action runs and unsubscribe
   graph.update(25 * FRAMES);
   assert.equal(executed, 0);
   assert.equal(graph.stateName, 'idle');
-  unsubscribe();
+  cancelling = false;
   graph.pushBufferedAction(
     new BufferedAction('TERRAFORM', () => {
       executed++;
@@ -318,11 +325,14 @@ test('a performaction listener can cancel before the action runs and unsubscribe
 });
 
 test('pending actions revalidate at execution and report failure without performing work', () => {
-  const { graph } = actor();
   let valid = true,
     executed = 0;
   const failures = [];
-  graph.listenForEvent('actionfailed', ({ action }) => failures.push(action.action));
+  const { graph } = actor((name, data) => {
+    if (name === 'actionfailed') {
+      failures.push(data.action.action);
+    }
+  });
   graph.pushBufferedAction(
     new BufferedAction(
       'NET',
@@ -407,31 +417,6 @@ test('emote queues emit each animation completion and loop only their final clip
   assert.equal(events.at(-1), 'animqueueover');
 });
 
-test('the timeline runner preserves overshoot and drops the old state timeline on transition', () => {
-  const observed = [];
-  const graph = new StateGraphInstance({}, [
-    {
-      name: 'first',
-      tags: ['old'],
-      timeline: [
-        TimeEvent(0.2, inst => {
-          observed.push('first');
-          inst.goToState('second');
-        }),
-        TimeEvent(0.2, () => observed.push('stale')),
-      ],
-    },
-    { name: 'second', timeline: [TimeEvent(0.1, () => observed.push('second'))] },
-  ]);
-  graph.goToState('first');
-  graph.update(0.35);
-  assert.deepEqual(observed, ['first', 'second']);
-  assert.ok(Math.abs(graph.timeInState - 0.15) < 1e-8);
-  assert.equal(graph.hasStateTag('old'), false);
-  graph.update(1);
-  assert.deepEqual(observed, ['first', 'second']);
-});
-
 test('mining keeps Lua pre-state tags and enters idle while the post-animation still plays', () => {
   const { graph, played } = actor();
   graph.pushBufferedAction(new BufferedAction('MINE', () => {}));
@@ -479,60 +464,10 @@ test('turf DEPLOY commits at frame 6 and times out at frame 10 without restartin
   assert.equal(executed, 1);
 });
 
-test('state callbacks receive entry data, run timeout before a simultaneous timeline, and update once after callbacks', () => {
-  const observed = [];
-  const graph = new StateGraphInstance({}, [
-    {
-      name: 'active',
-      onenter: (inst, data) => {
-        observed.push(['enter', data]);
-        inst.setTimeout(0.2);
-      },
-      timeline: [TimeEvent(0.2, () => observed.push(['timeline']))],
-      ontimeout: () => observed.push(['timeout']),
-      onupdate: (inst, dt) => observed.push(['update', dt, inst.timeInState]),
-      onexit: (_inst, nextState) => observed.push(['exit', nextState]),
-    },
-    { name: 'done' },
-  ]);
-  graph.goToState('active', { value: 7 });
-  graph.update(0.3);
-  graph.goToState('done');
-  assert.deepEqual(observed, [
-    ['enter', { value: 7 }],
-    ['timeout'],
-    ['timeline'],
-    ['update', 0.3, 0.3],
-    ['exit', 'done'],
-  ]);
-});
-
-test('a timeout transition drops old callbacks and updates the next state with the remaining time', () => {
-  const observed = [];
-  const graph = new StateGraphInstance({}, [
-    {
-      name: 'first',
-      onenter: inst => inst.setTimeout(0.2),
-      ontimeout: inst => inst.goToState('second'),
-      timeline: [TimeEvent(0.2, () => observed.push('stale timeline'))],
-      onupdate: () => observed.push('stale update'),
-      onexit: () => observed.push('exit'),
-    },
-    {
-      name: 'second',
-      onupdate: (_inst, dt) => observed.push(dt),
-    },
-  ]);
-  graph.goToState('first');
-  graph.update(0.3);
-  assert.equal(observed[0], 'exit');
-  assert.equal(observed.length, 2);
-  assert.ok(Math.abs(observed[1] - 0.1) < 1e-8);
-});
-
 test('action handlers receive the incoming action, evaluate conditions, and support constant or rejected destinations', () => {
   const received = [];
   const context = { enabled: true };
+  const scheduler = new GameTimeScheduler();
   const graph = new StateGraphInstance(
     context,
     [
@@ -550,6 +485,7 @@ test('action handlers receive the incoming action, evaluate conditions, and supp
         inst => inst.context.enabled,
       ),
     ],
+    scheduler,
   );
   graph.goToState('idle');
   const target = taggedObject('rock1', ['workable']);
@@ -557,7 +493,7 @@ test('action handlers receive the incoming action, evaluate conditions, and supp
   assert.equal(graph.startAction(action), true);
   assert.equal(graph.stateName, 'work');
   assert.deepEqual(received, [action]);
-  graph.update(0.3);
+  scheduler.advance(0.3);
   graph.statemem.retained = 7;
   context.enabled = false;
   assert.equal(graph.startAction(action), false);
@@ -567,7 +503,6 @@ test('action handlers receive the incoming action, evaluate conditions, and supp
   assert.equal(graph.startAction(new BufferedAction('UNKNOWN', () => {})), false);
   assert.equal(graph.stateName, 'work');
   assert.equal(graph.hasStateTag('working'), true);
-  assert.equal(graph.timeInState, 0.3);
   assert.equal(graph.statemem.retained, 7);
   assert.equal(graph.startAction(new BufferedAction('STATIC', () => {})), true);
   assert.deepEqual(graph.statemem, {});
@@ -853,6 +788,7 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
   );
   graph.update(2 * FRAMES);
   graph.pushEvent('toolbroke', { tool: { prefab: 'bugnet' } });
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'toolbroke');
   assert.equal(played.at(-1), 'hit');
   assert.deepEqual(sounds.at(-1), 'dontstarve/wilson/use_break');
@@ -864,6 +800,7 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
   assert.deepEqual(equipped, ['bugnet']);
 
   graph.pushEvent('toolbroke', { tool: { prefab: 'axe', nobrokentoolfx: true } });
+  graph.update(FRAMES);
   assert.deepEqual(spawned, ['brokentool']);
 });
 
@@ -891,30 +828,42 @@ test('armorsnurtleshell shell states hide, block hits, and yield to movement or 
   graph.update(2 * FRAMES);
   assert.equal(log.filter(entry => entry === 'sound:dontstarve/movement/foley/hideshell').length, 1);
   graph.pushEvent('locomote');
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'shell_enter', 'the busy entry ignores locomote');
   graph.update(17 * FRAMES);
   assert.equal(graph.stateName, 'shell_idle');
   assert.equal(graph.hasStateTag('busy'), false);
   assert.equal(graph.hasStateTag('shell'), true);
 
+  // shell_idle voices a line itself and returns true, which keeps it from the stategraph's talk state.
+  graph.pushEvent('ontalk', { duration: 2 });
+  graph.update(FRAMES);
+  assert.equal(graph.stateName, 'shell_idle');
+  assert.equal(log.at(-1), 'sound:dontstarve/characters/wilson/talk_LP');
+
   graph.pushEvent('blocked');
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'shell_hit');
   assert.equal(log.at(-2), 'sound:dontstarve/wilson/hit');
   graph.update(3 * FRAMES);
   assert.equal(graph.stateName, 'shell_idle');
 
   graph.pushEvent('blocked');
+  graph.update(FRAMES);
   graph.pushEvent('unequip', { eslot: 'HANDS' });
   graph.update(3 * FRAMES);
   assert.equal(graph.stateName, 'idle', 'unequipping during a hit returns to idle, not the shell');
 
   graph.goToState('shell_idle');
   graph.pushEvent('locomote');
+  graph.update(FRAMES);
   assert.equal(graph.hasStateTag('shell'), false);
   graph.goToState('shell_idle');
   graph.pushEvent('unequip', { eslot: 'HANDS' });
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'item_in');
   graph.pushEvent('blocked');
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'item_in', 'blocked only matters while hiding');
 });
 
@@ -933,6 +882,7 @@ test('death drops everything, plays the clip and holds the dead state against ev
   });
   const graph = new WilsonStateGraph(entity);
   graph.pushEvent('death', { cause: 'unknown' });
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'death');
   assert.equal(graph.hasStateTag('dead'), true);
   assert.equal(entity.controllerEnabled, false);
@@ -995,6 +945,7 @@ test('a ghost idles, runs, howls on appear and hit, refuses actions and never ju
   assert.equal(graph.pushBufferedAction(new BufferedAction('PICK', () => true)), false, 'no ghost action handler');
 
   graph.pushEvent('attacked');
+  graph.update(FRAMES);
   assert.equal(graph.stateName, 'hit');
   assert.equal(graph.hasStateTag('busy'), true);
   graph.update(4 * FRAMES);

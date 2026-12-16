@@ -128,13 +128,16 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     expect(seen).toHaveBeenCalledTimes(2);
   });
 
-  it('forwards a pushed event to the stategraph only when it listens, then to the brain', () => {
-    const inst = entity('pigman');
+  it('queues a pushed event for the stategraph tick when it listens, and gives it to the brain at once', () => {
+    const inst = entity('pigman'),
+      scheduler = new GameTimeScheduler();
     const handled: string[] = [];
-    const sg = new StateGraphInstance<null, 'idle' | 'hit'>(null, [
-      { name: 'idle', events: [{ name: 'attacked', fn: () => handled.push('attacked') }] },
-      { name: 'hit' },
-    ]);
+    const sg = new StateGraphInstance<null, 'idle' | 'hit'>(
+      null,
+      [{ name: 'idle', events: [{ name: 'attacked', fn: () => handled.push('attacked') }] }, { name: 'hit' }],
+      [],
+      scheduler,
+    );
     sg.goToState('idle');
     inst.sg = sg;
     // GoToState's "newstate" reaches its own followers, and the inst echoing it does not loop back into the stategraph.
@@ -152,8 +155,13 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     const hit = { attacker: entity('wilson'), damage: 10 };
     inst.PushEvent('attacked', hit);
     inst.PushEvent('ignored');
-    expect(handled).toEqual(['attacked']);
     expect(heard).toHaveBeenCalledExactlyOnceWith(hit);
+    expect(handled).toEqual([]);
+    scheduler.advance(1 / 30);
+    expect(handled).toEqual(['attacked']);
+    // EntityScript:PushEventImmediate does not wait for the tick.
+    inst.PushEventImmediate('attacked', hit);
+    expect(handled).toEqual(['attacked', 'attacked']);
   });
 
   it('removes in EntityScript order: onremove while valid, tasks cancelled, components, then OnRemoveEntity', () => {
@@ -283,10 +291,12 @@ describe('EntityScript queries on PrefabInstance', () => {
     inst.setRotation(30);
     expect(inst.GetAngleToPoint(inst.getPosition())).toBeCloseTo(30);
 
-    const sg = new StateGraphInstance<null, 'idle' | 'attack'>(null, [
-      { name: 'idle' },
-      { name: 'attack', tags: ['busy'] },
-    ]);
+    const sg = new StateGraphInstance<null, 'idle' | 'attack'>(
+      null,
+      [{ name: 'idle' }, { name: 'attack', tags: ['busy'] }],
+      [],
+      new GameTimeScheduler(),
+    );
     inst.sg = sg;
     sg.goToState('attack');
     inst.FacePoint(0, 0, -2);
@@ -375,13 +385,14 @@ describe('EntityScript queries on PrefabInstance', () => {
   });
 
   it('replaces and clears the stategraph, stops it in limbo, and releases it with the entity', () => {
-    const inst = entity('pigman');
+    const inst = entity('pigman'),
+      scheduler = new GameTimeScheduler();
     const graph = () => {
-      const sg = new StateGraphInstance<null, 'idle'>(null, [{ name: 'idle' }]);
+      const sg = new StateGraphInstance<null, 'idle'>(null, [{ name: 'idle' }], [], scheduler);
       sg.goToState('idle');
       return Object.assign(sg, {
-        pauseSpy: vi.spyOn(sg, 'pause'),
-        resumeSpy: vi.spyOn(sg, 'resume'),
+        stopSpy: vi.spyOn(sg, 'Stop'),
+        startSpy: vi.spyOn(sg, 'Start'),
         disposeSpy: vi.spyOn(sg, 'dispose'),
       });
     };
@@ -392,12 +403,12 @@ describe('EntityScript queries on PrefabInstance', () => {
     expect(inst.sg).toBe(second);
 
     inst.RemoveFromScene();
-    expect(second.pauseSpy).toHaveBeenCalledOnce();
+    expect(second.stopSpy).toHaveBeenCalledOnce();
     // A stategraph set in limbo starts stopped, and ReturnToScene starts it.
     const third = inst.SetStateGraph(graph);
-    expect(third.pauseSpy).toHaveBeenCalledOnce();
+    expect(third.stopSpy).toHaveBeenCalledOnce();
     inst.ReturnToScene();
-    expect(third.resumeSpy).toHaveBeenCalledOnce();
+    expect(third.startSpy).toHaveBeenCalledOnce();
 
     inst.ClearStateGraph();
     expect(inst.sg).toBeUndefined();
@@ -435,12 +446,10 @@ describe('EntityScript queries on PrefabInstance', () => {
     scheduler.advance(5);
     expect(fired).not.toHaveBeenCalled();
     inst.ReturnToScene();
-    scheduler.advance(0.9);
     expect(fired).not.toHaveBeenCalled();
-    scheduler.advance(0.2);
-    expect(fired).toHaveBeenCalledOnce();
-    scheduler.advance(1);
-    expect(fired).toHaveBeenLastCalledWith('timeout');
+    // StateGraphInstance:Update counts from lastupdatetime, so its first tick back covers the time in limbo.
+    scheduler.advance(1 / 30);
+    expect(fired.mock.calls).toEqual([['timeout'], []]);
     scheduler.dispose();
   });
 });

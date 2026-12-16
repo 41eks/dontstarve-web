@@ -102,6 +102,7 @@ it('runs the placed timeline and returns to idle without advancing the display',
     const inst = placement.prefabs.spawnAs(MoondialInstance, MOONDIAL_ID, new THREE.Vector3());
     expect(inst.components.inspectable?.GetStatus()).toBe('GENERIC');
     inst.PushEvent('onbuilt');
+    scheduler.advance(FRAMES);
     expect(inst.sg.stateName).toBe('placed');
 
     scheduler.advance(4 * FRAMES);

@@ -398,7 +398,6 @@ function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld, dt: number): void 
     }
   }
   const step = Math.min(dt, 0.1);
-  inst.sg.update(step);
   inst.brain?.tick(world.scheduler.now);
   inst.components.locomotor.update(step);
 }

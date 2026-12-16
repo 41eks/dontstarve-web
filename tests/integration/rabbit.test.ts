@@ -392,13 +392,18 @@ it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', 
     const food = request ? targets.get((request.args[0] as { target: string }).target) : undefined;
     const timeout = operations.find(op => op.kind === 'setTimeout' && op.name === 'eat');
     const firstCommitTick = timeout ? timeout.tick + Math.round(Number(timeout.args[0]) / dt) : undefined;
-    let tick = 0;
+    let tick = 0,
+      attackedTick: number | undefined;
     for (const step of input.steps) {
       if ('advance' in step) {
         for (let i = 0; i < step.advance; i++) {
           tick++;
           context.world.scheduler.advance(dt);
           context.world.update(dt);
+          if (tick - 1 === attackedTick) {
+            expect(rabbit.sg.stateName).toBe('hit');
+            expect(rabbit.components.inventoryitem.canbepickedup).toBe(pickupFlags.at(-1));
+          }
           if (food && firstCommitTick !== undefined && tick < firstCommitTick) {
             expect(food.isRemoved).toBe(false);
             expect(commit).not.toHaveBeenCalled();
@@ -427,8 +432,7 @@ it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', 
         const state = rabbit.sg.stateName;
         rabbit.PushEvent(step.event, step.data);
         if (step.event === 'attacked') {
-          expect(rabbit.sg.stateName).toBe('hit');
-          expect(rabbit.components.inventoryitem.canbepickedup).toBe(pickupFlags.at(-1));
+          attackedTick = tick;
         }
         if (step.event === 'animover') {
           const handler = operations.find(

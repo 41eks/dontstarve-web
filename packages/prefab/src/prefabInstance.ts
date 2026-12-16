@@ -213,14 +213,19 @@ export interface PrefabComponents extends ActionComponents {
 }
 
 /**
- * inst.sg as other code reads and drives it, and the lifecycle EntityScript runs on it: stopped in limbo (pause),
- * started again on ReturnToScene (resume), and released with the entity (dispose).
+ * inst.sg as other code reads and drives it, and the lifecycle EntityScript runs on it: stopped in limbo (Stop),
+ * started again on ReturnToScene (Start), hibernated and woken with the entity's tile, and released with the entity (dispose).
  */
 type EntityStateGraph = Pick<
   StateGraphInstance<unknown, string>,
-  'stateName' | 'hasStateTag' | 'pushEvent' | 'listenForEvent' | 'isListeningForEvent'
+  'stateName' | 'hasStateTag' | 'pushEvent' | 'handleEvent' | 'listenForEvent' | 'isListeningForEvent'
 > &
-  Partial<Pick<StateGraphInstance<unknown, string>, 'pause' | 'resume' | 'dispose' | 'startAction' | 'update'>> & {
+  Partial<
+    Pick<
+      StateGraphInstance<unknown, string>,
+      'BindInst' | 'Start' | 'Stop' | 'Hibernate' | 'Wake' | 'dispose' | 'startAction'
+    >
+  > & {
     /** inst.sg:GoToState(name, data) from outside the graph, which does not know the graph's declared state data. */
     goToState(name: string, data?: unknown): void;
   };
@@ -706,8 +711,9 @@ export class PrefabInstance<
     this.ClearStateGraph();
     const sg = create(this);
     this.sg = sg;
+    sg.BindInst?.(this);
     if (this.inlimbo) {
-      sg.pause?.();
+      sg.Stop?.();
     }
     return sg;
   }
@@ -1011,20 +1017,30 @@ export class PrefabInstance<
   }
   /**
    * EntityScript:PushEvent: every fn listening for it, called fn(inst, data) from a copy of the list, then the stategraph
-   * when it listens for the event, then the brain. Listeners run whether or not a display draws the entity.
+   * when it listens for the event, which handles it on SGManager's next tick, then the brain. Listeners run whether or not
+   * a display draws the entity.
    */
   PushEvent<E extends string>(event: E, ...[data]: EventDataArgs<E>): void {
+    this.callListeners(event, data);
+    if (this.sg?.isListeningForEvent(event)) {
+      // conventions-allow sg-forward: EntityScript:PushEvent's own forward to inst.sg.
+      this.sg.pushEvent(event, data);
+    }
+    this.brain?.PushEvent(event, data);
+  }
+  /** EntityScript:PushEventImmediate: as PushEvent, but the stategraph handles the event before this returns. */
+  PushEventImmediate<E extends string>(event: E, ...[data]: EventDataArgs<E>): void {
+    this.callListeners(event, data);
+    this.sg?.handleEvent(event, data);
+    this.brain?.PushEvent(event, data);
+  }
+  private callListeners(event: string, data: unknown): void {
     const listeners = this.event_listeners?.get(event);
     if (listeners) {
       for (const fn of [...listeners.values()].flat()) {
         fn(this, data);
       }
     }
-    if (this.sg?.isListeningForEvent(event)) {
-      // conventions-allow sg-forward: EntityScript:PushEvent's own forward to inst.sg.
-      this.sg.pushEvent(event, data);
-    }
-    this.brain?.PushEvent(event, data);
   }
 
   /**
@@ -1364,8 +1380,7 @@ export class PrefabInstance<
       this.physicsState.SetActive(false);
     }
     this.syncAwake();
-    // sg:Stop(): stategraph time stands still in limbo.
-    this.sg?.pause?.();
+    this.sg?.Stop?.();
     this.PushEvent('enterlimbo');
   }
 
@@ -1380,8 +1395,7 @@ export class PrefabInstance<
       this.physicsState.SetActive(true);
     }
     this.syncAwake();
-    // sg:Start()
-    this.sg?.resume?.();
+    this.sg?.Start?.();
     this.PushEvent('exitlimbo');
   }
 
@@ -1434,7 +1448,7 @@ export class PrefabInstance<
     this.PushEvent('entitysleep');
     this.OnEntitySleep?.(this);
     this.disableBrain();
-    // SGManager:Hibernate stops updating the graph, which catches up on waking; its game-time timers stand for that.
+    this.sg?.Hibernate?.();
     this.forEachComponent(component => component.OnEntitySleep?.());
   }
 
@@ -1447,7 +1461,7 @@ export class PrefabInstance<
     this.OnEntityWake?.(this);
     if (!this.inlimbo) {
       this.enableBrain();
-      // SGManager:Wake: the graph's game-time timers ran on while it hibernated.
+      this.sg?.Wake?.();
     }
     this.forEachComponent(component => component.OnEntityWake?.());
   }

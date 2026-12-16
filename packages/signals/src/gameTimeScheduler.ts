@@ -6,22 +6,40 @@ interface ScheduledTask {
   run?: () => void;
 }
 
+/** update.lua Update: what follows RunScheduler on a tick (SGManager). It names the next tick it has work on. */
+export interface TickUpdate {
+  /** Game time of the next tick with work, or undefined while there is none. */
+  nextTickTime(): number | undefined;
+  update(): void;
+}
+
+/** Floating-point slack between a sum of frame times and the tick it stands for. */
+const TICK_EPSILON = 1e-6;
+
 /** One task queue per running scene. Time advances only with active game time. */
 export class GameTimeScheduler {
   private time: number;
+  private finished: number;
   private readonly tasks: ScheduledTask[] = [];
   private nextOrder = 0;
   private disposed = false;
+  /** Runs on each tick it asks for, after the tasks due by that tick. */
+  tickUpdate?: TickUpdate;
 
   constructor(initialTime = 0) {
     if (!Number.isFinite(initialTime) || initialTime < 0) {
       throw new RangeError('Invalid game time');
     }
     this.time = initialTime;
+    this.finished = initialTime;
   }
 
   get now(): number {
     return this.time;
+  }
+  /** Where the last advance ended: the ticks up to it are over, even for what was added to them since. */
+  get finishedTime(): number {
+    return this.finished;
   }
 
   schedule(delay: number, run: () => void): () => void {
@@ -55,14 +73,23 @@ export class GameTimeScheduler {
       return;
     }
     // Callbacks observe their actual deadline, even when one frame crosses several tasks.
-    while (this.tasks.length && this.tasks[0].at <= time && !this.disposed) {
-      const task = this.removeTask(0);
-      this.time = task.at;
-      const run = task.run!;
-      task.run = undefined;
-      run();
+    while (!this.disposed) {
+      const tick = this.tickUpdate?.nextTickTime() ?? Infinity;
+      if (this.tasks.length && this.tasks[0].at <= Math.min(time, tick) + TICK_EPSILON) {
+        const task = this.removeTask(0);
+        this.time = Math.max(this.time, Math.min(task.at, time));
+        const run = task.run!;
+        task.run = undefined;
+        run();
+      } else if (tick <= time + TICK_EPSILON) {
+        this.time = Math.max(this.time, Math.min(tick, time));
+        this.tickUpdate!.update();
+      } else {
+        break;
+      }
     }
     this.time = time;
+    this.finished = time;
   }
 
   dispose(): void {

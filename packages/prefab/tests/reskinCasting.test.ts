@@ -89,7 +89,8 @@ it('casts at source frame nine once and cancels before commitment on unequip or 
   expect(cast).toHaveBeenCalledOnce();
   expect(animation.sg.isPerformingAction('CASTSPELL')).toBe(false);
   push();
-  advance(animation, 8);
+  // The tick that commits the cast updates the state before it hands it the unequip.
+  advance(animation, 7);
   await animationEquipper.equip(null);
   advance(animation, 30);
   expect(cast).toHaveBeenCalledOnce();

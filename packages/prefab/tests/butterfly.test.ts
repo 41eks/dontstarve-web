@@ -56,7 +56,7 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
     testSavedItem,
   );
   prefabs.track(entity);
-  MakeButterflyCreature(entity, world, { animation, random: () => 0, dropLoot });
+  MakeButterflyCreature(entity, world, { scheduler, animation, random: () => 0, dropLoot });
   const controller = entity;
   const add = (prefab: string, tags: readonly string[], position: THREE.Vector3) => {
     const inst = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
@@ -92,10 +92,12 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
       complete = undefined;
       callback?.();
       UpdateButterfly(entity, 0);
+      scheduler.advance(1 / 30);
     },
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
         UpdateButterfly(entity, 0.1);
+        scheduler.advance(0.1);
       }
     },
   };
@@ -195,6 +197,7 @@ describe('moonbutterfly', () => {
     const dropLoot = vi.fn();
     const s = setup('moonbutterfly', dropLoot);
     s.controller.PushEvent('death');
+    s.tick(0.1);
     expect(s.controller.state).toBe('death');
     expect(s.animation.playOnce).toHaveBeenLastCalledWith('death', expect.any(Function));
     expect(dropLoot).toHaveBeenCalledWith(['moonbutterflywings'], expect.any(THREE.Vector3));

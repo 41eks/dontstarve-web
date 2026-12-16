@@ -114,6 +114,7 @@ it('loads with its fx child and runs SGmultiplayerportal idle, spawn and rez sta
       'antlion_sinkhole_blocker',
       'moonportal',
       'moontrader',
+      'idle',
       'inspectable',
       'resurrector',
     ]);

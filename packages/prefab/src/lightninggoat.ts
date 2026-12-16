@@ -365,7 +365,6 @@ function OnUpdate(inst: LightningGoatInstance, world: LightningGoatWorld, dt: nu
     }
   }
   const step = Math.min(dt, 0.1);
-  inst.stategraph.update(step);
   inst.brain?.tick(world.scheduler.now);
   inst.components.locomotor.update(step);
 }

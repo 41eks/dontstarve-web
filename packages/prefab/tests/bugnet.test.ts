@@ -64,7 +64,7 @@ describe('original bugnet assets and Wilson action', () => {
     const controllerEquipper = createPlayerEquipper(controller);
     controllerEquipper.equip('bugnet');
     // SGwilson's equip handler plays item_out (16 frames) from idle; the held art shows by its end.
-    advance(controller, 20);
+    advance(controller, 30);
     const mesh = player.getObjectByProperty('isMesh', true) as THREE.Mesh;
     // The player's display loads the named swap build, then draws it.
     await vi.waitFor(() =>

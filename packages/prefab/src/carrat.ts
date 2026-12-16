@@ -394,7 +394,6 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
                   inst.components.locomotor.update(dt);
                 }
               }
-              inst.sg.update(dt);
             },
           }),
         );

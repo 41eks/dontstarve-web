@@ -91,7 +91,7 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName>[] = [
 export class PigKingStateGraph {
   readonly sg: PigKingGraph;
 
-  constructor(inst: PigKingStateInst, scheduler?: GameTimeScheduler) {
+  constructor(inst: PigKingStateInst, scheduler: GameTimeScheduler) {
     this.sg = new StateGraphInstance(inst, states, [], scheduler);
     this.sg.goToState('idle');
   }
@@ -107,9 +107,6 @@ export class PigKingStateGraph {
   }
   pushEvent(name: string, data?: unknown): void {
     this.sg.pushEvent(name, data);
-  }
-  update(dt: number): void {
-    this.sg.update(dt);
   }
   dispose(): void {
     this.sg.dispose();

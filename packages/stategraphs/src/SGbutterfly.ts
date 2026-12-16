@@ -1,6 +1,7 @@
 import type { BufferedAction } from './bufferedaction.ts';
 import { ActionHandler, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
+import type { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
 
 export type ButterflyStateName = 'moving' | 'death' | 'idle' | 'land' | 'land_idle' | 'pollinate' | 'takeoff';
@@ -134,8 +135,8 @@ const actionHandlers: StateActionHandler<ButterflyStateInst, ButterflyStateName>
 export class ButterflyStateGraph {
   readonly sg: SGInstance;
 
-  constructor(inst: ButterflyStateInst, initialState: ButterflyStateName = 'takeoff') {
-    this.sg = new StateGraphInstance(inst, states, actionHandlers);
+  constructor(inst: ButterflyStateInst, scheduler: GameTimeScheduler, initialState: ButterflyStateName = 'takeoff') {
+    this.sg = new StateGraphInstance(inst, states, actionHandlers, scheduler);
     this.sg.listenForEvent('locomote', () => {
       if (!this.sg.hasStateTag('busy')) {
         const isMoving = this.sg.hasStateTag('moving');
@@ -168,8 +169,5 @@ export class ButterflyStateGraph {
   /** StateGraphInstance:StartAction */
   startAction(action: BufferedAction): boolean {
     return this.sg.startAction(action);
-  }
-  update(dt: number): void {
-    this.sg.update(dt);
   }
 }

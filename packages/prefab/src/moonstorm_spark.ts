@@ -187,11 +187,6 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   electricattacks.AddSource(inst);
 
   inst.SetStateGraph(entity => SporeStateGraph(entity, world.scheduler));
-  inst.onRemove(
-    world.componentUpdates.register({
-      OnUpdate: dt => inst.sg?.update(dt),
-    }),
-  );
   inst.sparktask = inst.DoTaskInTime(
     CONFIG.timing.sparkDelay.base + Math.random() * CONFIG.timing.sparkDelay.variance,
     () => dospark(inst),
