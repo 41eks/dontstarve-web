@@ -1,1 +1,0 @@
-{"extends": "./tsconfig.json", "compilerOptions": {"noEmit": true, "incremental": false, "composite": false}, "include": ["packages/*/src/zz_*.ts", "src/vite-env.d.ts"], "exclude": []}
