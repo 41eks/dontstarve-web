@@ -9,7 +9,7 @@ import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 const scaffold = (body, { before = '', id = 'newthing', luaRoot } = {}) =>
   emitPrefabScaffold(
     `local function OnSave(inst, data) end
-    local function SetSize(inst, size) return size * 2 end
+    local function SetSize(inst, size) return size < 2 end
     ${before}
     local function fn()
       local inst = CreateEntity()

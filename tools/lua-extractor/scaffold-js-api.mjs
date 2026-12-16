@@ -78,6 +78,9 @@ function draftReference(node, self, drafter) {
     // What follows a reference needs it to be there.
     return parent && `${parent}!`;
   }
+  if (isChoice(node)) {
+    return drafter.draftExpression(node, self) ?? null;
+  }
   const pick = node.type === 'IndexExpression' && isRandom(node.index) ? node.index.arguments : [];
   const counted = pick.length === 1 || (pick.length === 2 && pick[0].value === 1) ? lengthOf(pick.at(-1)) : undefined;
   if (counted) {
@@ -98,6 +101,35 @@ export function childOfGetParent(node) {
   return handle?.type === 'MemberExpression' && handle.indexer === '.' && handle.identifier.name === 'entity'
     ? handle.base
     : undefined;
+}
+
+/** Whether a node is `a or b` of two values that may be receivers, such as `(target or inst).Transform`. */
+export function isChoice(node) {
+  return (
+    node.type === 'LogicalExpression' &&
+    node.operator === 'or' &&
+    (['Identifier', 'MemberExpression'].includes(node.right.type) || childOfGetParent(node.right) !== undefined)
+  );
+}
+
+/** `x.Transform:GetRotation()` as `x.rotation`, and `x.Transform:SetRotation(angle)` as `x.setRotation(angle)`. */
+function draftRotation(node, self, drafter) {
+  const method = methodName(node);
+  const handle = ['GetRotation', 'SetRotation'].includes(method) ? node.base.base : undefined;
+  if (
+    handle?.type !== 'MemberExpression' ||
+    handle.indexer !== '.' ||
+    handle.identifier.name !== 'Transform' ||
+    node.arguments.length !== (method === 'SetRotation' ? 1 : 0)
+  ) {
+    return undefined;
+  }
+  const entity = drafter.draftReference(handle.base, self);
+  if (entity === undefined || method === 'GetRotation') {
+    return entity === undefined ? null : `${entity}.rotation`;
+  }
+  const angle = drafter.draftExpression(node.arguments[0], self);
+  return angle === undefined ? null : `${entity}.setRotation(${angle})`;
 }
 
 /** `x.entity:GetParent()` as `x.entityParent`. */
@@ -522,14 +554,17 @@ function draftSetPosition(node, self, drafter) {
 }
 
 /**
- * A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), an `.inst` field, or
- * the parent of one.
+ * A receiver drafted as an entity: a name such as `inst` or `target` (not `self` or `TheWorld`), an `.inst` field,
+ * the parent of one, or a choice that ends in one.
  * DST names entities this way and the entity methods (HasTag, Remove, IsValid) belong almost only to entities, so a name
  * is one unless markNonEntityLocals found it holds something else; then its methods keep their Lua names.
  */
 function isEntityReceiver(node) {
   if (childOfGetParent(node)) {
     return true;
+  }
+  if (isChoice(node)) {
+    return isEntityReceiver(node.right);
   }
   if (node.type === 'Identifier') {
     return node.name !== 'self' && node.name !== 'TheWorld' && !NON_ENTITY_NAMES.has(node);
@@ -777,6 +812,8 @@ export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftRef
 
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
+  // `(a or b)(self)` calls one of two functions: as a JS method it would lose its `this`.
+  node => (isChoice(node.base) ? null : undefined),
   draftGetParent,
   draftSpriteCall,
   draftEntityCall,
@@ -784,6 +821,7 @@ const CALL_DRAFTS = [
   draftSpawnAt,
   draftVectorCall,
   draftSetPosition,
+  draftRotation,
   draftMathCall,
 ];
 

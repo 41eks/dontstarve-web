@@ -2,6 +2,7 @@ import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
+  isChoice,
   childOfGetParent,
   coordinatesOf,
   draftEntityCall,
@@ -78,6 +79,10 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       }
     },
     allowExpression(node) {
+      // simutil.ts exports the Lua global under its name.
+      if (isGlobal(node, 'DEGREES')) {
+        return true;
+      }
       if (node.type === 'Identifier' && !node.isLocal && node.name !== 'self') {
         return false;
       }
@@ -191,6 +196,9 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
 
   /** A reference that a field or a method follows. */
   function referenceBase(node, self) {
+    if (isChoice(node)) {
+      return namedChoice(node, self);
+    }
     const base = syntax.draftReference(node, self);
     return base && node.type === 'Identifier' && isOptional(node) ? base + '!' : base;
   }
@@ -444,6 +452,12 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     return base && base + '.' + node.identifier.name;
   }
 
+  /** The entity `(x.entity:GetParent() or x)` as `(x.entityParent ?? x)`: a receiver, so both sides are one. */
+  function namedChoice({ left, right }, self) {
+    const parts = [namedParent(left, self) ?? namedReference(left, self), namedReference(right, self)];
+    return parts.every(Boolean) ? `(${parts[0].replace(/!$/, '')} ?? ${parts[1]})` : undefined;
+  }
+
   /** `x.entity:GetParent()` as `x.entityParent`: the call says that `x` is an entity. */
   function namedParent(node, self) {
     const child = childOfGetParent(node);
@@ -451,11 +465,21 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     return entity && `${entity}.entityParent`;
   }
 
-  /** `x.field = y.entity:GetParent()`: the port declares the field. */
+  /** `x.field = y.entity:GetParent()`, or a value read from that parent: the port declares the field. */
   function parentAssignment(node, self) {
     const [target] = node.variables;
     const isField = node.variables.length === 1 && target.type === 'MemberExpression';
-    const parent = isField && node.init.length === 1 ? namedParent(node.init[0], self) : undefined;
+    const [value] = node.init;
+    if (!isField || node.init.length !== 1) {
+      return undefined;
+    }
+    let readsParent = false;
+    walkLua(value, part => {
+      readsParent ||= childOfGetParent(part) !== undefined;
+    });
+    const isLength = ['dst', 'dst²', 'world', 'world²'].includes(fact(value)?.unit);
+    const parent =
+      namedParent(value, self) ?? (readsParent && !isLength ? syntax.draftExpression(value, self) : undefined);
     const field = parent && namedReference(target, self);
     return field && `${field} = ${parent}`;
   }

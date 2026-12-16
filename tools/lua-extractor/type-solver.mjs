@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
 import { eventPayload } from './event-types.mjs';
-import { childOfGetParent, isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
+import { childOfGetParent, isChoice, isRandom, isVector, mathFunction } from './scaffold-js-api.mjs';
 
 const NUMBER = 1;
 const VECTOR = 2;
@@ -142,6 +142,15 @@ export function solveTypes(chunk, root) {
   const narrow = (variable, mask) => {
     masks[find(variable)] &= mask;
   };
+  /** Narrows a value that has a field or method of an entity, and both sides of `(target or inst)`. */
+  const narrowEntity = node => {
+    narrow(solved.get(node).variable, ENTITY);
+    if (isChoice(node)) {
+      const { left, right } = node;
+      narrowEntity(left.type === 'LogicalExpression' && left.operator === 'and' ? left.right : left);
+      narrowEntity(right);
+    }
+  };
   const same = (left, right) => {
     const [a, b] = [find(left), find(right)];
     if (a !== b) {
@@ -222,7 +231,11 @@ export function solveTypes(chunk, root) {
         return create();
       case 'MemberExpression': {
         const base = value(node.base, scope);
-        narrow(base, ENTITY_FIELDS.has(node.identifier.name) ? ENTITY : VECTOR | ENTITY | OTHER);
+        if (ENTITY_FIELDS.has(node.identifier.name)) {
+          narrowEntity(node.base);
+        } else {
+          narrow(base, VECTOR | ENTITY | OTHER);
+        }
         if (node.base.type === 'Identifier' && node.base.name === 'self') {
           const { name } = node.identifier;
           if (!fields.has(name)) {
@@ -307,14 +320,14 @@ export function solveTypes(chunk, root) {
     }
     const child = childOfGetParent(node);
     if (child) {
-      narrow(solved.get(child).variable, ENTITY);
+      narrowEntity(child);
       return create(ENTITY);
     }
     called[find(receiver)].push(method);
     const entity = ENTITY_METHODS.get(method);
     const owner = onlyOwner(method, root);
     if ((entity && !SHARED_METHODS.has(method)) || owner?.file === 'entityscript.lua') {
-      narrow(receiver, ENTITY);
+      narrowEntity(node.base.base);
     } else if (ONLY_VECTOR.has(method)) {
       narrow(receiver, VECTOR);
     } else {
