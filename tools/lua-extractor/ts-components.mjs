@@ -64,10 +64,21 @@ function classProperties(node) {
 /**
  * How TS reads each field: `signal` fields hold their value in `.value`, and a `private` one is out of reach outside the
  * class. A field whose declaration names neither a type nor a recognizable initializer is left out. Getters count as
- * reads: those that create something on first use (`physics`, `AnimState`) leave the entity's state as it was.
+ * reads: those that create something on first use (`physics`, `AnimState`) leave the entity's state as it was. `write` is
+ * how the class itself gives it a value: `assign`, also through an `accessor`, or `set` for a signal that has it.
  */
 function classFields(node) {
   const fields = new Map();
+  const accessors = new Set(node.members.filter(ts.isSetAccessorDeclaration).map(member => member.name.getText()));
+  const writeOf = (member, type, signal, created) => {
+    if (ts.isGetAccessorDeclaration(member)) {
+      return accessors.has(member.name.getText()) ? 'accessor' : undefined;
+    }
+    if (signal) {
+      return (type ? /^Signal</.test(type.getText()) : created === 'createSignal') ? 'set' : undefined;
+    }
+    return ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Readonly ? undefined : 'assign';
+  };
   const add = (member, type, initializer) => {
     const created = initializer && ts.isCallExpression(initializer) && initializer.expression.getText();
     const signal = type
@@ -75,7 +86,11 @@ function classFields(node) {
       : /^(?:createSignal|createMemo|readonlySignal)$/.test(created || '');
     if (type || signal || (initializer && initializerType(initializer) !== 'unknown')) {
       const hidden = ts.ModifierFlags.Private | ts.ModifierFlags.Protected;
-      fields.set(member.name.getText(), { signal, private: (ts.getCombinedModifierFlags(member) & hidden) !== 0 });
+      fields.set(member.name.getText(), {
+        signal,
+        private: (ts.getCombinedModifierFlags(member) & hidden) !== 0,
+        write: writeOf(member, type, signal, created),
+      });
     }
   };
   for (const member of node.members) {

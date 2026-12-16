@@ -152,6 +152,11 @@ condition drafts as `(this.count !== undefined)`, and `not self.count` as its op
 null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`; a chain `c1 and v1 or c2 and v2 or d` is nested ternaries. A value of unknown type stays as it is in
 Lua: check whether it can be 0 or `""`.
 
+With `--state-drafts`, a write of a field without a mapping follows its TS declaration: `this.lit = !this.wet`, or `.set(...)` on
+a writable signal, with the `null` or `undefined` that the type takes. These keep the hole: a field that the class only reads, a
+value that the type cannot take, a length or speed (nothing says its unit), and a field with a Lua property setter, unless the
+setter only copies to the replica, the TS class has an accessor, or the setter only adds tags and the field is a signal.
+
 With `--state-drafts`, the types of a field come from the first of these that has it ([field-types.mjs](field-types.mjs)): its
 state-api.mjs mapping, its declaration in the ported class, and what the Lua assigns to it.
 

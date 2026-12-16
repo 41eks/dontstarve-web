@@ -839,7 +839,10 @@ export function analyzeState(
         value = { ...(i >= values.length ? values.at(-1) : value), valueType: 'number', arity: undefined };
       }
       if (variable.type !== 'Identifier') {
-        field(variable, scope, 'write', value, i < values.length ? node.init[i] : undefined);
+        const written = field(variable, scope, 'write', value, i < values.length ? node.init[i] : undefined);
+        if (!collecting) {
+          facts.set(variable, written);
+        }
         return;
       }
       const local = node.type === 'LocalStatement';

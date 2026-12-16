@@ -68,6 +68,8 @@ const ITEM_TYPES = new Set([
 const LENGTH = /range|radius|dist|speed|offset|height|spacing|(?:^|_)rad(?:$|_)/i;
 /** Speeds that multiply another one. */
 const FACTOR = /mult|factor|scale|modifier/i;
+/** Whether a name is that of a length or a speed, whose unit its type does not show. */
+export const namesLength = name => LENGTH.test(name) && !FACTOR.test(name);
 /** The classes whose callbacks get an entity with members that only an ItemEntity has. */
 const ITEM_CLASSES = new Set(['Equippable']);
 /** The types of callback parameters that declare members a PrefabInstance lacks. */

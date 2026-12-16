@@ -19,7 +19,8 @@ const scaffold = (...lines) =>
     'components/thing.lua',
     { stateDrafts: true },
   );
-const drafts = output => [...output.matchAll(/\/\/ JS draft: (.*)/g)].map(([, draft]) => draft);
+/** The drafts of a scaffold, without those of the fields it sets up. */
+const drafts = output => [...output.matchAll(/\/\/ JS draft: (?!this\.\w+ = )(.*)/g)].map(([, draft]) => draft);
 
 test('boolean fields, and a number by its nil, draft `not`, `and` and `or`', () => {
   const output = scaffold(
