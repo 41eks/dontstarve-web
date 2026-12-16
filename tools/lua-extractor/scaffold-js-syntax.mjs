@@ -405,9 +405,9 @@ export function createJsDrafter(api) {
     const operand = (node, other) => {
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
         ? draftExpression(node, self)
-        : undefined;
+        : hole.constant?.(node)?.name;
       if (literal !== undefined) {
-        return { code: literal, note: '' };
+        return { code: literal, note: '', literal: true };
       }
       const line = node.loc.start.line;
       if (ordered) {
@@ -423,7 +423,8 @@ export function createJsDrafter(api) {
     const [left, right] = [operand(expression.left, expression.right), operand(expression.right, expression.left)];
     // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
     const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number', BooleanLiteral: 'boolean' };
-    const apart = (node, other) => other.type !== 'NilLiteral' && hole.kind(node) !== literalKinds[other.type];
+    const apart = (node, other) =>
+      other.type !== 'NilLiteral' && hole.kind(node) !== (literalKinds[other.type] ?? hole.constant?.(other)?.kind);
     const kind = hole.kind(expression.left);
     const alike = (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);
     const cast =
@@ -431,7 +432,12 @@ export function createJsDrafter(api) {
       ((left.named && right.named) ||
         (left.named && !right.open && hole.kind(expression.left) && apart(expression.left, expression.right)) ||
         (right.named && !left.open && hole.kind(expression.right) && apart(expression.right, expression.left)));
-    const first = cast ? `(${left.code} as unknown)` : left.code;
+    // Nor between two different literals, one of them a constant: `4 === 0`.
+    const literalType =
+      left.literal && right.literal
+        ? (hole.constant?.(expression.left) ?? hole.constant?.(expression.right))?.kind
+        : undefined;
+    const first = literalType ? `(${left.code} as ${literalType})` : cast ? `(${left.code} as unknown)` : left.code;
     const note = left.open || right.open ? whole || `${left.note}${right.note}` : '';
     return { note, code: `${first} ${operator} ${right.code}` };
   }

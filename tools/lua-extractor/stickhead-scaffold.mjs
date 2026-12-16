@@ -2,6 +2,7 @@ import { ANGLE_MODULE, angleConstantsIn, isAngleConstant } from './scaffold-js-a
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
+import { constantValue, settingNotes } from './constant-values.mjs';
 import { componentAssignment, componentCall } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
@@ -533,7 +534,8 @@ export function scaffoldFunctionBody(
       outerComment(source, luaNode, functions),
       ...hints,
       ...apiHints(luaNode),
-      ...(stateHints?.hints(luaNode, functions) ?? []),
+      // The `// State:` lines say so too.
+      ...(stateHints?.hints(luaNode, functions) ?? (jsDraft ? settingNotes(luaNode, luaRoot, source) : [])),
     ].join('\n');
   };
   // The Lua names the code at this point can use: parameters, loop variables and the locals written as code. Any other
@@ -602,6 +604,12 @@ export function scaffoldFunctionBody(
       declared.forEach(({ name }) => names.delete(name));
     }
   };
+  const constantOf = node => constantValue(node, jsDraft ? luaRoot : undefined, source);
+  /** A number or string constant. A boolean one is a value only: TS narrows what a literal condition decides. */
+  const scalarConstant = node => {
+    const found = constantOf(node);
+    return found?.kind === 'number' || found?.kind === 'string' ? found : undefined;
+  };
   // Only expose scalar and item fields of events and saves in conditions, after narrowing an optional payload.
   const conditionBinding = node => {
     if (node.type === 'CallExpression') {
@@ -609,6 +617,10 @@ export function scaffoldFunctionBody(
     }
     if (node.type === 'LogicalExpression') {
       return entityChoice(node, conditionBinding, read);
+    }
+    const constant = scalarConstant(node);
+    if (constant) {
+      return constant;
     }
     if (node.type !== 'MemberExpression' || node.indexer !== '.') {
       return bindingOf(node);
@@ -637,7 +649,7 @@ export function scaffoldFunctionBody(
       readsAngleConstant = true;
       return { name: node.name, kind: 'number', type: 'number' };
     }
-    return node.type === 'CallExpression' ? conditionBinding(node) : bindingOf(node);
+    return node.type === 'CallExpression' ? conditionBinding(node) : (scalarConstant(node) ?? bindingOf(node));
   };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
@@ -658,6 +670,7 @@ export function scaffoldFunctionBody(
       ? { code: field.name, named: true }
       : valueCode(node, valueBinding, read, hole);
   };
+  hole.constant = scalarConstant;
   hole.kind = node => conditionBinding(node)?.kind;
   /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
   hole.component = node => {
@@ -688,7 +701,7 @@ export function scaffoldFunctionBody(
       return write();
     });
 
-  const entityContext = { bindingOf: conditionBinding, read, hole, isMissing: name => missing.has(name) };
+  const entityContext = { bindingOf: conditionBinding, read, hole, isMissing: name => missing.has(name), constantOf };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,

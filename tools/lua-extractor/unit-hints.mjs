@@ -6,6 +6,8 @@
  * to a field or local named as a length, or a squared distance compared against a value.
  */
 
+import { globalPath, readsConstant } from './constant-values.mjs';
+
 export const UNIT_IMPORT = "import { dstUnitsToWorld } from '@dontstarve-web/animation/units';";
 
 /** TUNING constants named as a distance, radius, range or speed. */
@@ -79,7 +81,10 @@ const SQUARED_LENGTH_NAME = /(?:range|radius|dist|distance|(?:^|_)rad)_?sq$/i;
 /** Whether a function named as a length returns a bare number, which is then one in DST units. */
 export function returnsLength(fn, value) {
   const name = fn.identifier && variableName(fn.identifier);
-  return isLengthLiteral(value) && (LENGTH_NAME.test(name ?? '') || SQUARED_LENGTH_NAME.test(name ?? ''));
+  return (
+    (isLengthLiteral(value) || readsConstant(value)) &&
+    (LENGTH_NAME.test(name ?? '') || SQUARED_LENGTH_NAME.test(name ?? ''))
+  );
 }
 
 /** A number literal, negated or not, other than zero. */
@@ -186,8 +191,7 @@ export function unitHints(source, node) {
     if (
       !kept.has(child) &&
       child.type === 'MemberExpression' &&
-      child.base.type === 'Identifier' &&
-      child.base.name === 'TUNING' &&
+      /^TUNING(?:\.|$)/.test(globalPath(child.base) ?? '') &&
       TUNING_LENGTH.test(child.identifier.name)
     ) {
       const value = text(source, child);
@@ -217,9 +221,9 @@ export function unitHints(source, node) {
         const value = text(source, init);
         if (variable.type === 'MemberExpression' && SPEED_FIELDS.has(name)) {
           note(value, `${name} ${value} is in DST units per second; write dstUnitsToWorld(${value}).`);
-        } else if (isLengthLiteral(init) && SQUARED_LENGTH_NAME.test(name)) {
+        } else if ((isLengthLiteral(init) || readsConstant(init)) && SQUARED_LENGTH_NAME.test(name)) {
           note(`sq ${value}`, `${name} ${value} is a squared length in DST units; write dstUnitsToWorld(d) ** 2.`);
-        } else if (isLengthLiteral(init) && LENGTH_NAME.test(name)) {
+        } else if ((isLengthLiteral(init) || readsConstant(init)) && LENGTH_NAME.test(name)) {
           note(value, `${name} ${value} is a length in DST units; write dstUnitsToWorld(${value}).`);
         }
       });
