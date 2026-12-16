@@ -280,7 +280,7 @@ test('CreateEntity() declares the inst the rest of fn drafts on, and SetPrefabNa
 end`;
   const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
   const notes = drafts(output);
-  assert.match(output, /\nlet inst = CreateEntity\(\);\n/);
+  assert.match(output, /\nlet inst = CreateEntity\(world\);\n/);
   assert.match(output, /\ninst.AnimState.SetBank\("frog"\);/);
   assert.match(output, /\ninst.addTag\("animal"\);/);
   assert.match(output, /\ninst.SetPrefabName\("frog"\);/);

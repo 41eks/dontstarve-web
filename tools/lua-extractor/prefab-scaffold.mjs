@@ -196,10 +196,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       .filter(([id], index, all) => id !== undefined && all.filter(([other]) => other === id).length === 1),
   );
   let texts;
+  let needsWorld = false;
+  let madeBare = false;
   const worldUsers = new Set();
   let knownUsers;
   const render = returnTypes => {
     knownUsers = worldUsers.size;
+    needsWorld = false;
+    madeBare = false;
     written.clear();
     componentTypes.clear();
     header.clear();
@@ -258,6 +262,8 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
       found.set(fn, mergeReturns(result.returned, returnNames.get(fn)));
       hasTodo ||= result.hasTodo;
+      needsWorld ||= result.needsWorld;
+      madeBare ||= result.madeBare;
       result.header.forEach(line => header.add(line));
       const docs = [`Lua ${lineLabel(statement)}: \`${lua}\`.`];
       if (nested) {
@@ -285,6 +291,12 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const declared = constantDeclarations(source, constants, texts);
   const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
   const types = instanceTypes(written);
+  if (needsWorld && madeBare) {
+    header.add(
+      '// The helpers of standardcomponents.ts that add a component, and each addComponent below that has no `world`, read\n' +
+        '// inst.worldServices: call inst.BindWorld(world) on each entity below that is made without a world.',
+    );
+  }
   const worldType = worldUsers.size
     ? `/** TheWorld as the functions that make an entity get it. Narrow it to what the prefab reads when porting it. */
 type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'scheduler'>>;`

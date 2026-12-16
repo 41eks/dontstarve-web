@@ -1551,9 +1551,16 @@ export function createArchiveEntity<Instance extends PrefabInstance<SpriteState,
  * is its root and whose AnimState faces the camera (the engine's default orientation) with no animation playing yet.
  * The prefab fn's SetBank / SetBuild / PlayAnimation give it its art. Not ported: the `name` argument, the entity's
  * display name, which PrefabInstance does not have.
+ *
+ * `world` is the Lua's global TheWorld, bound at once so that what the fn calls finds it in `inst.worldServices`. Without
+ * it the entity has no world until BindWorld.
  */
-export function CreateEntity(): PrefabInstance {
-  return new PrefabInstance('', new SpriteState({ name: '', none: true, billboard: true }));
+export function CreateEntity(world?: Partial<PrefabWorldContext>): PrefabInstance {
+  const inst = new PrefabInstance('', new SpriteState({ name: '', none: true, billboard: true }));
+  if (world) {
+    inst.BindWorld(world);
+  }
+  return inst;
 }
 
 export function createEmptyEntity<Instance extends PrefabInstance<SpriteState, object> = PrefabInstance>(

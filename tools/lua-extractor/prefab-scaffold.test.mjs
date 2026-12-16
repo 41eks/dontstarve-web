@@ -58,7 +58,7 @@ test('scaffolds a whole prefab file: local, nested, table and guarded functions,
   assert.match(output, /\/\/ Lua 16: local function onburnt is scaffolded as the module function onburnt below;/);
   assert.match(
     output,
-    /\/\*\* Lua 12-20: `local function fn`\. Declared inside another function: it closes over that function's locals\. \*\/\nexport function fn_L12C5\(\): PrefabInstance \{\n\/\/ Lua 13: local inst = CreateEntity\(\)\nlet inst = CreateEntity\(\);/,
+    /\/\*\* Lua 12-20: `local function fn`\. Declared inside another function: it closes over that function's locals\. `world` is TheWorld, a global in the Lua\. \*\/\nexport function fn_L12C5\(world: PrefabWorld\): PrefabInstance \{\n\/\/ Lua 13: local inst = CreateEntity\(\)\nlet inst = CreateEntity\(world\);/,
   );
   assert.match(output, /\/\*\* Lua 23: `local function fn`\. \*\/\nexport function fn\(\): void \{/);
   assert.ok(isPrefabScaffold('prefabs/thing.lua'));

@@ -42,6 +42,34 @@ it('preloads an item before its stack, then finishes loading its configured comp
   }
 });
 
+it('binds the world to a CreateEntity(world) entity before its fn goes on, and spawning keeps it', () => {
+  const world = { scheduler: new GameTimeScheduler() };
+  const manager = new PrefabEntityManager<'probe', PrefabInstance>(
+    new PrefabDisplayGroup(new THREE.Scene()),
+    undefined,
+    {},
+    {
+      probe: {
+        fn: () => {
+          const inst = CreateEntity(world);
+          expect(inst.worldServices).toBe(world);
+          inst.DoTaskInTime(1, () => inst.addTag('done'));
+          return inst;
+        },
+      },
+    },
+  );
+  try {
+    const inst = manager.spawn('probe', new THREE.Vector3());
+    expect(inst.worldServices).toBe(world);
+    world.scheduler.advance(1);
+    expect(inst.hasTag('done')).toBe(true);
+  } finally {
+    manager.dispose();
+  }
+  expect(CreateEntity().worldServices).toBeUndefined();
+});
+
 it('spawns a CreateEntity() fn under its prefab ID, as SetPrefabName names it, and then keeps the name', () => {
   const manager = new PrefabEntityManager<'probe', PrefabInstance>(
     new PrefabDisplayGroup(new THREE.Scene()),
