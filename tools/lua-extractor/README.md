@@ -588,6 +588,7 @@ with the imports of both.
   class leaves optional. `PrefabWorld` requires the services that the code uses, so a world without them is a type error.
 - `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
   `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
+- `Equippable` starts with `'hand'`, as the Lua constructor does; `equipslot = 'body';` follows where the Lua sets it.
 - An item is a special case: the constructor of `ItemEntity` adds `perishable`, and `inst.AddFueled()` and
   `inst.AddTemperature()` add components that the item follows.
 - `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
@@ -613,7 +614,7 @@ A constant is written as its value ([constant-values.mjs](constant-values.mjs)),
 - `// Constant: a world setting can change TUNING.X; the value is the default.` marks a value that the port may have to read
   from the world instead.
 - Numbers come from `TUNING` only. In other tables they are ids and masks, such as tiles and layers, which the project has
-  its own of. `EQUIPSLOTS` keeps its hole too: the project's slots are `hand`, `body` and `head`.
+  its own of. `EQUIPSLOTS.HANDS`, `BODY` and `HEAD` are the project's `hand`, `body` and `head`; `BEARD` keeps its hole.
 - A constant named as a length, or stored under such a name, keeps its hole and `// Units:` note.
 - `FRAMES` is `1 / 30`, and `PI` and `TWOPI` use `Math.PI`.
 

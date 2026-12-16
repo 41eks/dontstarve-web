@@ -80,6 +80,8 @@ const WORLD_SERVICES = {
 /** Parameters that take the world units of a DST unit. Most default to 1, which is not the project's scale. */
 const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);
 const UNITS_MODULE = '@dontstarve-web/animation/units';
+/** What the Lua constructor starts with, for a parameter that TS requires: equippable.lua 29, EQUIPSLOTS.HANDS. */
+const LUA_DEFAULTS = { EquipmentKind: '"hand"' };
 const LOOT_MODULE = 'packages/prefab/src/groundPrefab.ts';
 /** The methods of ItemEntity that add a component, which the item also follows. */
 const ITEM_METHODS = { fueled: 'AddFueled', temperature: 'AddTemperature' };
@@ -376,7 +378,7 @@ export function componentLifecycle(node, { bindingOf, read, hole, world }, file,
   const last = parameters.findLastIndex(parameter => !parameter.optional || isWorldArgument(parameter));
   const args = parameters.slice(0, last + 1).map((parameter, index) => {
     const { optional, types, named, plain } = parameter;
-    const given = worldArgument(parameter);
+    const given = LUA_DEFAULTS[types[0]] ?? worldArgument(parameter);
     if (given) {
       return given;
     }

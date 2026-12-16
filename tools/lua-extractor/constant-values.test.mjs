@@ -14,7 +14,7 @@ const luaRoot = mkdtempSync(join(tmpdir(), 'lua-constants-'));
 writeFileSync(
   join(luaRoot, 'constants.lua'),
   `FOODTYPE = { MEAT = "MEAT" }
-  EQUIPSLOTS = { HANDS = "hands" }
+  EQUIPSLOTS = { HANDS = "hands", BODY = "body", BEARD = "beard" }
   LAYERS = { BACK = 3 }`,
 );
 writeFileSync(
@@ -73,12 +73,21 @@ test('an action is its name where TS takes that name', () => {
 test('a value that the project writes in another way keeps its hole', () => {
   const output = scaffold(
     `inst.components.health:SetMaxHealth(LAYERS.BACK)
-    inst.components.edible.foodtype = EQUIPSLOTS.HANDS
+    inst.components.edible.foodtype = EQUIPSLOTS.BEARD
     inst.components.health:SetMinHealth(TUNING.NOT_THERE)`,
   );
   assert.match(output, /SetMaxHealth\(TODO<number>\(\d+\)\);/);
   assert.match(output, /foodtype = TODO<string>\(\d+\);/);
   assert.match(output, /SetMinHealth\(TODO<number>\(\d+\)\);/);
+});
+
+test('an equip slot is the one of the project, which the constructor starts at the hands', () => {
+  const output = scaffold(`inst:AddComponent("inventoryitem") inst:AddComponent("equippable")
+    inst.components.equippable.equipslot = EQUIPSLOTS.BODY
+    if inst.components.equippable.equipslot == EQUIPSLOTS.HANDS then inst:AddTag("held") end`);
+  assert.match(output, /addComponent\(inst, "equippable", Equippable, "hand"\);/);
+  assert.match(output, /inst\.components\.equippable!?\.equipslot = "body";/);
+  assert.match(output, /equipslot === "hand"/);
 });
 
 test('a constant that is a length keeps its hole and unit note', () => {
