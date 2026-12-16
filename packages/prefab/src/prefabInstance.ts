@@ -114,10 +114,38 @@ export interface PrefabComponents extends ActionComponents {
   /** armor.lua, whose condition staff.lua destroystructure reads from an armor item. */
   armor?: import('../../componets/src/armor').Armor;
   /**
-   * equippable.lua on an item or a heavy chesspiece, whose equipslot pigman.lua ShouldAcceptItem reads from the item it is
-   * offered. Picked from the class: its inst type parameter is the owning prefab's.
+   * Fields that prefab functions read and write on an entity of any type. They are picked from the classes, whose inst type
+   * parameter is the owning prefab's; the members that actions use are those of ActionComponents.
    */
-  equippable?: Pick<import('../../componets/src/equippable').Equippable, 'IsRestricted' | 'equipslot'>;
+  fueled?: ActionComponents['fueled'] &
+    Pick<
+      import('../../componets/src/fueled').Fueled,
+      'rate' | 'sections' | 'bonusmult' | 'currentfuel' | 'maxfuel' | 'consuming' | 'fueltype' | 'accepting'
+    >;
+  inventoryitem?: ActionComponents['inventoryitem'] &
+    Pick<
+      import('../../componets/src/inventoryitem').InventoryItem<
+        import('@dontstarve-web/inventory').ItemEntity,
+        import('../../componets/src/inventoryitem').ItemHolder
+      >,
+      'owner' | 'canbepickedup' | 'canbepickedupalive' | 'nobounce' | 'cangoincontainer' | 'pushlandedevents'
+    >;
+  equippable?: ActionComponents['equippable'] &
+    Pick<
+      import('../../componets/src/equippable').Equippable,
+      'equipslot' | 'walkspeedmult' | 'dapperness' | 'is_magic_dapperness' | 'insulated' | 'isequipped'
+    >;
+  crop?: ActionComponents['crop'] &
+    Pick<import('../../componets/src/crop').Crop, 'product_prefab' | 'growthpercent' | 'matured'>;
+  grower?: ActionComponents['grower'] &
+    Pick<import('../../componets/src/grower').Grower, 'level' | 'growrate' | 'cycles_left' | 'max_cycles_left'>;
+  occupiable?: ActionComponents['occupiable'] &
+    Pick<
+      import('../../componets/src/occupiable').Occupiable<import('@dontstarve-web/inventory').ItemEntity>,
+      'occupanttype'
+    >;
+  wateryprotection?: ActionComponents['wateryprotection'] &
+    Pick<import('../../componets/src/wateryprotection').WateryProtection, 'addwetness' | 'protection_dist'>;
   /** stackable.lua on an item inst, of which destroystructure removes one. */
   stackable?: import('../../inventory/src/entity').StackableComponent;
   /** What slipperyfeet's TheSim:FindEntities reads from each surface it finds, such as a frozen pond. */
