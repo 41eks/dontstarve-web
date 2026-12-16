@@ -4,7 +4,7 @@ import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import { coordinatesOf, draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
-import { lengthArguments } from './unit-hints.mjs';
+import { dstArguments } from './unit-hints.mjs';
 import { componentClass, entityField } from './ts-components.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
@@ -201,9 +201,9 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
 
   /**
    * A call statement of a Lua public function its TS module exports under the same name with Lua's parameters
-   * (`same` in PUBLIC_FUNCTIONS), such as MakeCharacterPhysics(inst, 1, .3). Its length arguments (unit-hints.mjs)
-   * become world units; a callback argument, or a DST length anywhere else, keeps the hole, since the TS signature
-   * decides those.
+   * (`same` in PUBLIC_FUNCTIONS), such as MakeCharacterPhysics(inst, 1, .3). Its length arguments that the TS
+   * takes in DST units (unit-hints.mjs) stay as they are; a callback argument, or a DST length anywhere else, keeps the
+   * hole, since the TS signature decides those.
    */
   function publicFunctionCall(node, self) {
     if (
@@ -214,20 +214,15 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     ) {
       return undefined;
     }
-    const lengths = lengthArguments(node.base.name);
+    const inDst = dstArguments(node.base.name);
     const args = node.arguments.map((arg, index) => {
       const value = syntax.draftExpression(arg, self);
       const { unit, arity, valueType } = fact(arg) ?? {};
       if (value === undefined || arity || valueType === 'function' || arg.inlined) {
         return undefined;
       }
-      if (!lengths.includes(index)) {
-        return ['dst', 'dst²', 'world', 'world²'].includes(unit) ? undefined : value;
-      }
-      if (unit === 'world' || value === '0') {
-        return value;
-      }
-      return unit === 'dst' || arg.type === 'NumericLiteral' ? 'dstUnitsToWorld(' + value + ')' : undefined;
+      const isLength = ['dst', 'dst²', 'world', 'world²'].includes(unit);
+      return isLength && !(unit === 'dst' && inDst.includes(index)) ? undefined : value;
     });
     return args.every(arg => arg !== undefined) ? node.base.name + '(' + args.join(', ') + ')' : undefined;
   }

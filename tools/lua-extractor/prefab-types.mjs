@@ -74,6 +74,10 @@ function prefabInterface({ name, id, components, types, item, spawned = [] }, im
       return `// ${component}: ${found ? `${found.className} in ${found.path}` : 'no TS class of that name'}.`;
     }
     const { className, path, typeArguments, optional } = known;
+    // An item is passed as a PrefabInstance too, whose type for the component may be narrower than the class's defaults.
+    if (item && entityComponents('PrefabInstance').has(component)) {
+      return `${component}${optional ? '?' : ''}: NonNullable<PrefabInstance['components']['${component}']>;`;
+    }
     imports.set(className, componentModule(path, 'prefabs/'));
     const args = typeArguments.length ? `<${typeArguments.join(', ')}>` : '';
     return `${component}${optional ? '?' : ''}: ${className}${args};`;

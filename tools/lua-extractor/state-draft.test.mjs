@@ -288,7 +288,7 @@ end`;
   assert.doesNotMatch(notes, /named|debug name|"fx"/);
 });
 
-test('a same-name public function drafts with its lengths in world units, and notes say where handle calls go', () => {
+test('a same-name public function is code with the radius of its collider in DST units, and notes say where handle calls go', () => {
   const source = `local function onhaunt(inst) return true end
 local function fn()
   local inst = CreateEntity()
@@ -301,8 +301,8 @@ local function fn()
 end`;
   const output = emitPrefabScaffold(source, 'prefabs/frog.lua', options);
   const notes = drafts(output);
-  assert.match(notes, /MakeCharacterPhysics\(inst, 1, dstUnitsToWorld\(0?\.3\)\);/);
-  assert.match(notes, /MakeHauntableLaunch\(inst\);/);
+  assert.match(output, /\nMakeCharacterPhysics\(inst, 1, 0\.3\);/);
+  assert.doesNotMatch(output, /dstUnitsToWorld/);
   // A callback argument keeps the hole: the TS signature decides its parameters.
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
   assert.match(output, /API map: entity:AddTransform has no TS call/);
@@ -501,7 +501,7 @@ test('engine handles separate declarations from adapters and move the transform 
   assert.match(output, /\ninst.minimap.SetIcon\("plant.png"\)/);
   assert.match(output, /\ninst.AnimState.SetSymbolLightOverride\("glow", 1\)/);
   assert.match(notes, /inst.physics.SetCollisionMask\(COLLISION.WORLD, COLLISION.CHARACTERS\)/);
-  assert.match(notes, /inst.physics.SetCapsule\(1, 2\)/);
+  assert.match(output, /\ninst.physics.SetCapsule\(1, 2\);/);
   assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);
   assert.match(notes, /inst.copyPosition\(target.getPosition\(\)\); inst.physics.Teleport\(\)/);
   assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|SetSixFaced|frames|OnHit|components.Physics/);

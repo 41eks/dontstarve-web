@@ -1,5 +1,6 @@
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
+import { publicCall } from './public-calls.mjs';
 import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
 import { positionLocals, SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
 import {
@@ -713,6 +714,8 @@ export function scaffoldFunctionBody(
       prove(condition, false);
     }
   };
+  /** Whether a call written as code reads the world of an entity that has none yet. */
+  let needsWorld = false;
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
   const knownRead = value => {
     if (value.type !== 'CallExpression' && value.type !== 'MemberExpression') {
@@ -739,6 +742,12 @@ export function scaffoldFunctionBody(
         parentAssignment(statement.expression, entityContext) ?? entityCall(statement.expression, entityContext);
       if (entityCode) {
         return entityCode;
+      }
+      const called = publicCall(statement.expression, entityContext, file, declaredNames);
+      if (called) {
+        componentTypes.set(called.name, called.module);
+        needsWorld ||= called.needsWorld;
+        return called;
       }
       const placed = spawns.place(statement);
       if (placed) {
@@ -1094,6 +1103,12 @@ export function scaffoldFunctionBody(
     : '';
   if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
+  }
+  if (needsWorld) {
+    header.push(
+      '// The helpers of standardcomponents.ts that add a component read inst.worldServices: call inst.BindWorld(world)',
+      '// before them in the function that makes the entity.',
+    );
   }
   if (statements.includes('.entityParent = ')) {
     header.push(

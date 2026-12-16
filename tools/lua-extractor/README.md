@@ -203,7 +203,7 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    restricted mode uses the default scaffold's spawn-at draft for that exact statement:
    `x.worldServices?.spawnPrefab?.(id, x.getPosition())`, or `fx?.spawn` for a world FX prefab.
    A call statement of a public function marked `same` in `PUBLIC_FUNCTIONS` drafts as the same call, such as
-   `MakeCharacterPhysics(inst, 1, dstUnitsToWorld(0.3))`: its length arguments (unit-hints.mjs) become world units.
+   `MakeCharacterPhysics(inst, 1, 0.3)`: the lengths that the TS takes in DST units (unit-hints.mjs) stay as they are.
    A function argument (a local function or a function expression) or a DST length at another position keeps the
    hole, since the TS signature decides those. `CreateEntity()` drafts as prefabInstance.ts `CreateEntity()`.
 2. [The analyzer](state-analysis.mjs) follows aliases, typed reads and calculations. The JSON report includes
@@ -249,10 +249,12 @@ The command reads the Lua source and the checked-in snapshot, and prints TypeScr
 Lua lengths and speeds are DST units, while the project works in world units (`WORLD_SCALE` per DST unit). Under the Lua source of a hole, a `// Units:` line names each DST length the statement writes, and the scaffold header gives the import of `dstUnitsToWorld` (`@dontstarve-web/animation/units`) that converts them. `unit-hints.mjs` reads the statement AST:
 
 - `TUNING` constants named as a distance, range, radius or speed;
-- arguments in known length positions (`FindEntities`, `IsNear`, `FindWalkableOffset`, `RunAway`, `Wander`, `Follow`, `Leash`, `SetDist`, `SetRange`, the `Make*Physics` radius and others); a function passed there, such as the `max_dist` of `Wander`, returns the length;
+- arguments in known length positions (`FindEntities`, `IsNear`, `FindWalkableOffset`, `RunAway`, `Wander`, `Follow`, `Leash`, `SetDist`, `SetRange` and others); a function passed there, such as the `max_dist` of `Wander`, returns the length;
 - `walkspeed` / `runspeed` assignments;
 - a number written to a field or local named as a length (`attackrange`, `hitdist`, `MAX_RADIUS`; combat.lua `self.attackrange = 3`), or as a squared one (`attackrangesq`), and a number compared with such a squared name (`attackrangesq > 4`);
 - a value compared with a squared distance (`GetDistanceSqToInst`, `distsq`), written as `dstUnitsToWorld(d) ** 2`.
+
+The sizes of a collider (`Make*Physics`, `SetCapsule`, `SetSphere`, `SetCylinder`) and the lengths and speeds of `Launch`, `Launch2`, `LaunchAt` and `MakeHauntableLaunch*` get no note: their TS takes DST units, as the Lua writes them.
 
 It does not follow values through locals, so a length computed elsewhere still has to be found by reading the Lua. The notes apply to the function, SG, brain, behaviour and component scaffolds alike.
 
@@ -513,8 +515,19 @@ of that type. These keep a hole for the port to decide:
 
 - `PushAnimation("idle", TODO<boolean>(n))` when the Lua omits `loop`, whose default in the engine is not known;
 - `PlaySound(TODO<SoundEventPath>(n))` for an event that `sound.ts` does not have yet;
-- the whole statement for a call with lengths or a callback, for `AnimState` of another parameter than the first, such as
+- the whole statement for a call with lengths, other than those of a collider, or with a callback, for `AnimState` of another parameter than the first, such as
   an equip callback's `owner`, whose art is written through a slot, and for `sg:GoToState` of a prefab with a TS class.
+
+A statement that calls a public function marked `same` in `PUBLIC_FUNCTIONS` ([lua-api-types.mjs](lua-api-types.mjs)) on a
+known entity is that call ([public-calls.mjs](public-calls.mjs)), with its import: `MakeInventoryPhysics(inst);`,
+`MakeInventoryFloatable(inst, "med", undefined, 0.6);`. The types come from the TS signature. An argument that is not known
+is `TODO<number>(n)` or, for a type with a name of its own, `TODO<Parameters<typeof MakeSmallBurnable>[2]>(n)`.
+
+- A length that the TS takes in DST units is written as it is when it is a number. A name or a `TUNING` constant is a
+  hole, since the port may have converted it.
+- `MakeHauntableLaunch` and `Launch` need an item, whose `inventoryphysics` they use; another entity keeps the whole hole.
+- The helpers that add a component read `inst.worldServices`, which an entity that `fn` makes does not have yet. A note at
+  the top of the scaffold says to call `inst.BindWorld(world)` first.
 
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
