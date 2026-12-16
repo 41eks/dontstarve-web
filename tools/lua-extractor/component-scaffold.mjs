@@ -14,10 +14,18 @@ import {
   unknownTypeName,
 } from './return-types.mjs';
 import { ownListFields } from './list-fields.mjs';
+import { OWNER, ownsEntity } from './owner-entity.mjs';
 import { typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes, variableOf } from './type-solver.mjs';
-import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import {
+  lineLabel,
+  luaComment,
+  parameterList,
+  parameterTypes,
+  scaffoldFunctionBody,
+  todoHelper,
+} from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
 /** Component sources `--scaffold <file>` turns into one class scaffold. */
@@ -272,6 +280,16 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     ),
   ]);
   const called = calledFunctions(chunk);
+  // The local functions that a listener or another callback may name.
+  const calledBack = new Map(
+    localFunctions.map((fn, index) => {
+      const { typeParameters, list } = signature(fn.parameters, fn.body, {
+        selfType: selfOwner(fn, [...classes.values()])?.name,
+      });
+      const types = parameterTypes(typeParameters, list);
+      return [variableOf(fn.identifier), { name: functionNames[index].exportName, parameters: types.length, types }];
+    }),
+  );
   let returnTypes;
   let found;
   /** The type after a function's `):`. */
@@ -300,6 +318,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       methods,
       ownFields,
       ownSelf,
+      functionNames: calledBack,
       luaRoot,
       file,
       taken,
@@ -345,6 +364,9 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       ],
       ['constructor', '__proto__', ...memberNames],
     );
+    if (!memberNames.includes('inst') && ownsEntity(chunk, owner.ctor, file, luaRoot)) {
+      ownFields.set('inst', OWNER);
+    }
     return { ownMethods, ownFunctions, ownFields, memberNames };
   };
 
@@ -383,6 +405,11 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       }
       const { ownMethods, ownFunctions, ownFields, memberNames } = factsOf(owner);
       const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
+      if (ownFields.has('inst')) {
+        const index = ctorParameters.names.indexOf('inst');
+        ctorParameters.list[index] = `inst: ${OWNER.type}`;
+        ctorParameters.scope.set('inst', { ...OWNER, name: 'inst' });
+      }
       const {
         fields,
         statements,
@@ -490,6 +517,9 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     // A component's own class is the one the scaffold declares.
     typeImports([returnText, ...functions, ...classTexts].join('\n'), undefined, [
       ['PrefabInstance', '../../prefab/src/prefabInstance'],
+      ['EntityEventListener', '../../prefab/src/prefabInstance'],
+      ['SoundEventPath', '../../prefab/src/sound'],
+      ['PrefabWorldContext', '../../prefab/src/worldContext'],
       ...[...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
     ]),
     ...header,

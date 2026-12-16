@@ -600,6 +600,12 @@ setter or method or calls it with its own `self`; it is `unknown` when that is n
 length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
 `list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
 
+`self.inst` is the entity that a component is on ([owner-entity.mjs](owner-entity.mjs)): `declare inst: PrefabInstance;`, set
+by `constructor(inst: PrefabInstance)`, so what is code for an entity of a prefab is code for `this.inst` too, as in
+`this.inst.components.health!.SetMaxHealth(100);`. The port may give it a narrower interface with only the members it uses. It stays
+`unknown` when the constructor does not keep its `inst` there or the file sets it again, and in a component that only
+the prefabs of a world add, such as `hounded`, whose `inst` is `TheWorld`.
+
 A constant is written as its value ([constant-values.mjs](constant-values.mjs)), below the Lua line with its name:
 `inst.components.health.SetMaxHealth(250);` for `TUNING.PIG_HEALTH`, `edible.foodtype = 'VEGGIE';` for `FOODTYPE.VEGGIE` and
 `SetWorkAction('CHOP');` for `ACTIONS.CHOP`. The values are those of the `// State: constant` lines.

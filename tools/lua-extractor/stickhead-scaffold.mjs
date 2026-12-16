@@ -524,7 +524,7 @@ export function scaffoldFunctionBody(
   const componentTypes = new Map();
   for (const { name } of parameters.slice(1)) {
     const binding = scope.get(name);
-    if (binding) {
+    if (binding && !binding.isOwner) {
       binding.guest = true;
     }
   }
@@ -1013,6 +1013,9 @@ export function scaffoldFunctionBody(
       const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);
       return assigned && { code: `${field.name} = ${assigned};`, note };
     }
+    if (field?.isOwner && bindingOf(value)?.isOwner) {
+      return { code: `${field.name} = ${bindingOf(value).name};` };
+    }
     const isEmpty = value.type === 'TableConstructorExpression' && !value.fields.length;
     if (field?.kind === 'list' && (isEmpty || value.type === 'NilLiteral')) {
       return { code: `${field.name} = ${isEmpty ? '[]' : 'undefined'};` };
@@ -1326,8 +1329,8 @@ export function scaffoldFunctionBody(
     }
     const line = statement.loc.start.line;
     const initializer = prepared?.get(statement);
-    if (initializer) {
-      return `${commented(statement)}\n${initializer.code ?? `${initializer.draft}${hole(line)};`}`;
+    if (initializer?.code) {
+      return `${commented(statement)}\n${initializer.code}`;
     }
     if (jsDraft && statement.type === 'FunctionDeclaration' && statement.isLocal) {
       return `${commented(statement, [statement])}\n${renderFunction(statement, statement.identifier.name).code}`;
@@ -1371,6 +1374,9 @@ export function scaffoldFunctionBody(
           ? comment
           : comment.replace(/^void \[([\w$]+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
       return [used.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
+    }
+    if (initializer) {
+      return `${comment}\n${initializer.draft}${hole(line)};`;
     }
     const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
     if (draft !== undefined) {

@@ -170,7 +170,7 @@ test('a component tested for nil is code where the entity type declares it, and 
   const component = emitComponentScaffold(
     `local Combat = Class(function(self, inst) self.inst = inst end)
 function Combat:Test(target)
-  if self.inst.components.health ~= nil and target.components.combat ~= nil then return true end
+  if target.components.health ~= nil and target.components.combat ~= nil then return true end
 end
 return Combat`,
     'components/combat.lua',
