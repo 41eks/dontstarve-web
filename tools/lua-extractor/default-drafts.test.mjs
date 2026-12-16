@@ -4,7 +4,8 @@ import { emitComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 import { mayAccept, needsUndefined } from './field-types.mjs';
 
-const drafts = output => [...output.matchAll(/\/\/ JS draft: (.*)/g)].map(([, draft]) => draft);
+/** The drafts of a scaffold, without those of the fields it sets up. */
+const drafts = output => [...output.matchAll(/\/\/ JS draft: (?!this\.\w+ = )(.*)/g)].map(([, draft]) => draft);
 /** The drafts of `return <expression>` in a component with fields of each kind. */
 const returned = (...expressions) =>
   drafts(

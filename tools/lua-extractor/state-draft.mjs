@@ -1,6 +1,7 @@
 import { isBooleanOrNil, isTestable, knownTypes, mayAccept, needsUndefined, typesOfValue } from './field-types.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
+import { namesLength } from './component-calls.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
   angleConstant,
@@ -474,6 +475,67 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
     return `const ${temp}: ${result.valueType} = ${vector}; ${keyword} { ${fields.join(', ')} } = ${temp}`;
   }
 
+  /**
+   * A write of a retained field with no registered mapping (see retainedRead), as the port's class takes it: assigned, or
+   * set on its signal. A Lua property setter has to run with it, as packages/componets/AGENTS.md ports each kind: one for
+   * the replica is not ported, tags derive from a signal, and any other is an accessor. Undefined for a field that the
+   * class only reads, for a type that it cannot take and for a length, whose unit nothing here says.
+   */
+  function retainedWrite(target, rhs, value, self) {
+    const written = site(target);
+    const base = target.type === 'MemberExpression' && target.indexer === '.' && referenceBase(target.base, self);
+    if (!base || written?.kind !== 'lua-retained' || written.access !== 'write') {
+      return undefined;
+    }
+    const name = target.identifier.name;
+    const { receiver, owner } = fact(target.base) ?? {};
+    const isOwn = target.base.type === 'Identifier' && target.base.name === 'self';
+    const ported = receiver === 'component' ? componentClass(owner) : undefined;
+    const declared =
+      receiver === 'component' ? ported?.fields.get(name) : (entityField(name) ?? fact(target)?.declared);
+    // The port declares a field of `self` that it does not have yet; a method or an unreadable field is no such field.
+    const isNew = !declared && isOwn && receiver === 'component';
+    if (
+      isNew
+        ? ported?.unreadable.has(name) || ported?.methods.has(name)
+        : !declared?.write || (declared.private && !isOwn)
+    ) {
+      return undefined;
+    }
+    const write = declared?.write ?? 'assign';
+    const does = written.setter?.does;
+    if (does && does !== 'replica' && write !== 'accessor' && !(does === 'tags' && write === 'set')) {
+      return undefined;
+    }
+    const given = rhs.type === 'NilLiteral' ? ['undefined'] : allTypes(rhs);
+    const isNumber = !given || given.includes('number');
+    const unit = fact(rhs)?.unit;
+    if (['dst', 'dst²', 'world', 'world²'].includes(unit) || (namesLength(name) && isNumber && rhs.value !== 0)) {
+      return undefined;
+    }
+    const { types: wanted, typeSource } = fact(target) ?? {};
+    const isDeclared = typeSource === 'ts';
+    // A Lua function gets DST's arguments, which a declared callback may not.
+    if (isDeclared && (!mayAccept(wanted, given) || fact(rhs)?.valueType === 'function')) {
+      return undefined;
+    }
+    const hasNull = isDeclared && !!wanted?.includes('null');
+    const hasUndefined = !isDeclared || !!wanted?.includes('undefined');
+    if (rhs.type === 'NilLiteral' && !hasNull && !hasUndefined) {
+      return undefined;
+    }
+    const empty = hasNull && !hasUndefined ? 'null' : 'undefined';
+    const other = empty === 'null' ? 'undefined' : 'null';
+    const code =
+      rhs.type === 'NilLiteral'
+        ? empty
+        : isDeclared && hasNull !== hasUndefined && given?.includes(other)
+          ? `${value} ?? ${empty}`
+          : value;
+    const path = `${base}${receiver === 'component' && target.base.type === 'MemberExpression' ? '!.' : '.'}${name}`;
+    return write === 'set' ? `${path}.set(${code})` : `${path} = ${code}`;
+  }
+
   function assignment(node, self) {
     if (node.variables.length !== 1 || node.init.length !== 1) {
       return undefined;
@@ -490,7 +552,7 @@ export function createStateDrafter({ site, fact, binding, types }, fn, omitted =
     }
     const field = stateField(site(target)?.owner);
     if (!field?.write) {
-      return undefined;
+      return retainedWrite(target, rhs, value, self);
     }
     const base = referenceBase(target.base, self);
     if (!base) {
