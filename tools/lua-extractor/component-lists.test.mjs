@@ -52,9 +52,9 @@ for (const stateDrafts of [false, true]) {
         local b = #self.text
         local c = #other.list
       end
-      local function count(self)
-        self.items = {}
-        return #self.items
+      local function count(other)
+        other.items = {}
+        return #other.items
       end
       return Bag`,
     );

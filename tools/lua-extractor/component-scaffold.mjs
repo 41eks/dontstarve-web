@@ -2,7 +2,7 @@ import { basename } from 'node:path';
 
 import { parseLua } from './lua-eval.mjs';
 
-import { luaParameterNames, luaText, returnsValue } from './lua-source.mjs';
+import { luaParameterNames, luaText, returnsValue, walkLua } from './lua-source.mjs';
 import { draftComponentConstructor } from './scaffold-js-draft.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
 import {
@@ -68,11 +68,37 @@ function memberName(node, owner) {
 }
 
 /**
+ * The class whose instance a local function takes as its parameter `self`: the one that has it as a property setter or a
+ * method, or whose own functions call it with their `self`. Without any of these it is the only class of the file.
+ */
+function selfOwner(fn, owners) {
+  const index = fn.parameters.findIndex(({ type, name }) => type === 'Identifier' && name === 'self');
+  if (index === -1) {
+    return undefined;
+  }
+  const { name } = fn.identifier;
+  const takesSelf = owner => {
+    let found = owner.members.some(({ kind, target }) => kind === 'local alias' && target === name);
+    const search = node => {
+      if (node.type === 'CallExpression' && node.base.type === 'Identifier' && node.base.name === name) {
+        found ||= node.arguments[index]?.type === 'Identifier' && node.arguments[index].name === 'self';
+      }
+    };
+    [owner.ctor, ...owner.members.flatMap(member => member.fn ?? [])].forEach(code => walkLua(code, search));
+    const setters = owner.props?.type === 'TableConstructorExpression' ? owner.props.fields : [];
+    return found || setters.some(({ value }) => value.type === 'Identifier' && value.name === name);
+  };
+  const found = owners.filter(takesSelf);
+  return found.length ? (found.length === 1 ? found[0] : undefined) : owners.length === 1 ? owners[0] : undefined;
+}
+
+/**
  * A TS scaffold of a whole Lua component: each `Class` becomes a class whose constructor, methods (`function X:M`,
  * `X.M = function`, and the constructor's own `function self:M` / `self.M = function`) and aliases (`X.A = X.B`) keep
  * their Lua bodies as numbered holes, the file's local and global functions become module functions, and every other
  * top-level statement (requires, constants, tables, loops) is listed as Lua to port by hand. The class `return`ed by the
- * file is exported. Parameters are `unknown`; a method returns the type of its returns
+ * file is exported. Parameters are `unknown`, but for the
+ * `self` of a local function (selfOwner); a method returns the type of its returns
  * (return-types.mjs).
  */
 export function emitComponentScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
@@ -252,7 +278,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const returnsOf = fn => (returnsValue(fn.body) ? returnTypes.get(fn).type : 'void');
   const body = (
     fn,
-    { moved, prepared, returnType, self = null, scope, methods, ownFunctions = new Map(), ownFields } = {},
+    { moved, prepared, returnType, self = null, scope, methods, ownFunctions = new Map(), ownFields, ownSelf } = {},
   ) => {
     const own = returnTypes.get(fn);
     const result = scaffoldFunctionBody(source, fn, {
@@ -273,6 +299,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       scope,
       methods,
       ownFields,
+      ownSelf,
       luaRoot,
       file,
       taken,
@@ -291,11 +318,44 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
   const unused = names => (names.length ? `void [${names.join(', ')}];\n` : '');
   const lua = node => `/** Lua ${lineLabel(node)}. */`;
 
+  const ownerOf = new Map(localFunctions.map(fn => [fn, selfOwner(fn, [...classes.values()])]));
+  /** What the code of a class and of the local functions that take an instance of it knows of its members. */
+  const factsOf = owner => {
+    // What `self:Method(...)` calls: the parameters of each public method, but for one with varargs.
+    const ownMethods = new Map(
+      owner.members
+        .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
+        .map(({ name, fn, explicitSelf }) => [name, fn, fn.parameters.slice(explicitSelf ? 1 : 0)])
+        .filter(([, , parameters]) => parameters.every(({ type }) => type === 'Identifier'))
+        .map(([name, fn, parameters]) => [name, [...signature(parameters, fn.body).scope.values()]]),
+    );
+    const ownFunctions = new Map(
+      owner.members
+        .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
+        .map(({ name, fn }) => [name, fn]),
+    );
+    const memberNames = owner.members.map(member => member.name);
+    const ownFields = ownListFields(
+      chunk,
+      owner.ctor,
+      [
+        owner.ctor,
+        ...owner.members.flatMap(({ fn }) => fn ?? []),
+        ...localFunctions.filter(fn => ownerOf.get(fn) === owner),
+      ],
+      ['constructor', '__proto__', ...memberNames],
+    );
+    return { ownMethods, ownFunctions, ownFields, memberNames };
+  };
+
   const writeFunctions = () =>
     localFunctions.map((fn, index) => {
-      const { typeParameters, list, names, scope } = signature(fn.parameters, fn.body);
+      const owner = ownerOf.get(fn);
+      const { typeParameters, list, names, scope } = signature(fn.parameters, fn.body, { selfType: owner?.name });
+      const { ownMethods, ownFunctions, ownFields } = owner ? factsOf(owner) : {};
+      const own = owner && { methods: ownMethods, ownFunctions, ownFields, ownSelf: 'self' };
       const returns = returnsOf(fn);
-      return `${lua(fn)}\nfunction ${functionNames[index].exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null), scope })}\n}`;
+      return `${lua(fn)}\nfunction ${functionNames[index].exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused(names)}${body(fn, { self: selfIn(fn.parameters, null), scope, ...own })}\n}`;
     });
 
   const writeClasses = () =>
@@ -321,26 +381,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
       for (const note of owner.notes) {
         docs.push(`Lua ${lineLabel(note)}: \`${luaText(source, note).split('\n')[0].trim()}\` (port by hand).`);
       }
-      // What `self:Method(...)` calls: the parameters of each public method, but for one with varargs.
-      const ownMethods = new Map(
-        owner.members
-          .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
-          .map(({ name, fn, explicitSelf }) => [name, fn, fn.parameters.slice(explicitSelf ? 1 : 0)])
-          .filter(([, , parameters]) => parameters.every(({ type }) => type === 'Identifier'))
-          .map(([name, fn, parameters]) => [name, [...signature(parameters, fn.body).scope.values()]]),
-      );
-      const ownFunctions = new Map(
-        owner.members
-          .filter(({ fn, isStatic, private: hidden }) => fn && !isStatic && !hidden)
-          .map(({ name, fn }) => [name, fn]),
-      );
-      const memberNames = owner.members.map(member => member.name);
-      const ownFields = ownListFields(
-        chunk,
-        ctor,
-        [ctor, ...owner.members.flatMap(({ fn }) => fn ?? [])],
-        ['constructor', '__proto__', ...memberNames],
-      );
+      const { ownMethods, ownFunctions, ownFields, memberNames } = factsOf(owner);
       const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
       const {
         fields,

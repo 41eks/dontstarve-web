@@ -275,7 +275,12 @@ export function parseSourceScaffold(value, sources = []) {
  * `entityType` names the type of an entity, which is otherwise the methods called on it. A constructor cannot declare any, and `self` is the
  * component, so those stay `unknown`. `scope` maps the Lua names the body starts with to their bindings.
  */
-export function parameterList(parameters, names, body, { generic = true, entityType, prefabCallback } = {}) {
+export function parameterList(
+  parameters,
+  names,
+  body,
+  { generic = true, entityType, prefabCallback, selfType = 'unknown' } = {},
+) {
   const scope = parameterScope(parameters, names, generic ? body : undefined, { entityType });
   if (prefabCallback) {
     bindPrefabCallback(scope, parameters, prefabCallback);
@@ -288,7 +293,7 @@ export function parameterList(parameters, names, body, { generic = true, entityT
       return `...${name}: unknown[]`;
     }
     if (!generic || (name === 'self' && !prefabCallback)) {
-      return `${name}: unknown`;
+      return `${name}: ${name === 'self' ? selfType : 'unknown'}`;
     }
     const binding = scope.get(parameters[i].name) ?? {};
     const { kind, type: known } = binding;
@@ -474,9 +479,10 @@ export function todoHelper(todo, file) {
  * `callbackOf(fn)` gives what a prefab file knows of a callback (prefab-callbacks.mjs). `entityFunctions`, the
  * functions of a prefab file that make an entity, writes CreateEntity() and their calls as code (create-entity.mjs). `enclosing` is set for a function
  * written inside the body of another: the `omitted` locals of that one's drafts.
- * `returnOf(call, self)` gives the return type of a function of the scaffold that a call calls, and `returned` is what each
+ * `returnOf(call, receiver)` gives the return type of a function of the scaffold that a call calls, and `returned` is what each
  * return of this one gives (return-types.mjs). `takesReturns` says that `returnType` comes from them, so it accepts each known one.
- * `ownFields` are the fields of the class that `self` is an instance of (ownListFields).
+ * `ownSelf` is the TS name of an instance of the scaffolded class, whose own methods are `methods` and whose list fields are
+ * `ownFields` (ownListFields).
  * `renderReturn(statement)` may write a return statement itself (an SG builder's `return EventHandler(...)`).
  */
 export function scaffoldFunctionBody(
@@ -495,6 +501,7 @@ export function scaffoldFunctionBody(
     scope = new Map(),
     methods = new Map(),
     ownFields = new Map(),
+    ownSelf = 'this',
     entityType,
     constants = new Map(),
     luaRoot,
@@ -509,6 +516,11 @@ export function scaffoldFunctionBody(
   },
 ) {
   const { body, loc, parameters } = node;
+  // Whether the Lua `self` here is an instance of the scaffolded class, which returnOf knows as `this`.
+  // A listener's `self` is an object that holds the name (see `captured`).
+  const selfName = self?.self ?? self;
+  const isOwn = selfName !== null && selfName === ownSelf;
+  const receiver = isOwn ? 'this' : self;
   const componentTypes = new Map();
   for (const { name } of parameters.slice(1)) {
     const binding = scope.get(name);
@@ -647,11 +659,11 @@ export function scaffoldFunctionBody(
       };
     }
     const own =
-      self === 'this' && node.base.type === 'Identifier' && node.base.name === 'self'
+      isOwn && node.base.type === 'Identifier' && node.base.name === 'self'
         ? ownFields.get(node.identifier.name)
         : undefined;
     if (own) {
-      return { name: `this.${node.identifier.name}`, ...own };
+      return { name: `${selfName}.${node.identifier.name}`, ...own };
     }
     const base = conditionBinding(node.base);
     if (node.identifier.name === 'prefab' && isInstance(base)) {
@@ -862,7 +874,7 @@ export function scaffoldFunctionBody(
       return name;
     }
     const call = { type: 'CallExpression', base: node, arguments: [], loc: node.loc, range: node.range };
-    const result = node.inlined ? node.returns : (localReturns.get(variableOf(node)) ?? returnOf(call, self));
+    const result = node.inlined ? node.returns : (localReturns.get(variableOf(node)) ?? returnOf(call, receiver));
     const types = result && !result.open ? result.type.split(' | ') : [undefined];
     return types.every(type => returns.includes(type)) ? name : undefined;
   };
@@ -925,7 +937,7 @@ export function scaffoldFunctionBody(
       if (placed) {
         return placed;
       }
-      const call = self === 'this' ? ownCall(statement.expression, methods, bindingOf, read, hole) : undefined;
+      const call = isOwn ? ownCall(statement.expression, selfName, methods, bindingOf, read, hole) : undefined;
       return call && { ...call, code: `${call.code};` };
     }
     if (statement.type === 'ReturnStatement' && statement.arguments.length === 1 && returnType !== 'never') {
@@ -1052,7 +1064,7 @@ export function scaffoldFunctionBody(
       if (lifecycle?.binding) {
         return { ...add({ ...lifecycle.binding, name }, lifecycle) };
       }
-      const result = returnOf(value, self);
+      const result = returnOf(value, receiver);
       if (result && !result.open) {
         const held = returnedBinding(result, target, callbackOf(target)?.instance);
         return add({ ...held, name }, { open: true, code: hole(line, held.type) });
@@ -1169,6 +1181,7 @@ export function scaffoldFunctionBody(
       ]),
       methods,
       ownFields,
+      ownSelf: luaParameterNames(fn).includes('self') ? undefined : ownSelf,
       entityType,
       luaRoot,
       file,
@@ -1247,7 +1260,7 @@ export function scaffoldFunctionBody(
                 bindingOf: value => asInstance(conditionBinding(value)),
                 isProven: binding => proven.has(binding),
                 isQuery: call => hole.query(call) !== undefined,
-                returnOf: call => returnOf(call, self),
+                returnOf: call => returnOf(call, receiver),
               }),
       );
     }
