@@ -162,8 +162,15 @@ export function declareLists(binding, node, body) {
   return binding;
 }
 
-/** Whether a name is imported as a value: a public function, or an angle factor of simutil.ts. */
-export const isValueImport = (name, module) => PUBLIC_FUNCTIONS.has(name) || module.endsWith('/simutil');
+/**
+ * Whether a name is imported as a value: a public function, an angle factor of simutil.ts, components.ts's addComponent
+ * or a component class that `code` gives to it.
+ */
+export const isValueImport = (name, module, code) =>
+  PUBLIC_FUNCTIONS.has(name) ||
+  module.endsWith('/simutil') ||
+  ['addComponent', 'removeComponent'].includes(name) ||
+  new RegExp(`\\baddComponent\\([^\\n]*?, ["']\\w+["'], ${name}\\b`).test(code);
 
 /** The imports for the types inferBinding writes, where the code of a scaffold uses them. */
 export function typeImports(text, eventModule = './entityEvents', instances = []) {
@@ -184,12 +191,12 @@ export function typeImports(text, eventModule = './entityEvents', instances = []
     ([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code),
   );
   const functions = Map.groupBy(
-    used.filter(([name, module]) => isValueImport(name, module)),
+    used.filter(([name, module]) => isValueImport(name, module, code)),
     ([, module]) => module,
   );
   return [
     ...used
-      .filter(([name, module]) => !isValueImport(name, module))
+      .filter(([name, module]) => !isValueImport(name, module, code))
       .map(([name, module]) => `import ${name === 'CreateEntity' ? '' : 'type '}{ ${name} } from '${module}';`),
     ...[...functions].map(
       ([module, names]) => `import { ${names.map(([name]) => name).join(', ')} } from '${module}';`,

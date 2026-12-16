@@ -569,8 +569,21 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
-`#list` is `list.length`, and `table.insert(list, x)` is `list.push(x);`, or `list.splice(0, 0, x);` for `table.insert(list, 1, x)`.
-An inserted value that is not known is a `TODO<unknown>(n)`. A name whose length the file takes or that it inserts into, and that nothing else says is a string or an object, is an
+`inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
+([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'health', Health, undefined, TODO<GameTimeScheduler>(12));`,
+with the imports of both.
+
+- An argument that the TS constructor takes and the Lua does not have, such as a scheduler or a spawn function, is a hole
+  of its type, and the `// API map:` line above names the constructor's parameters. One that may be `undefined` is not a
+  hole, except a scheduler, as the component's tasks do not run without it.
+- `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
+- A generic class gets the type arguments that the entity declares where TS would infer others: `WaterSource<ItemEntity>`.
+- The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on
+  an entity that is not an item, `FireFX`), and when the port has to choose its type arguments (`Container`).
+
+`#list` is `list.length`, and `table.insert(list, x)` is `list.push(x);`, or `list.splice(0, 0, x);` for
+`table.insert(list, 1, x)`. An inserted value that is not known is a `TODO<unknown>(n)`. A name whose length the file takes
+or that it inserts into, and that nothing else says is a string or an object, is an
 `unknown[]`: `local items = {}` is `let items: unknown[] = [];`. A field such as `#inst.debris` is one too when the file
 gives it a table without keys and no other kind of value ([list-fields.mjs](list-fields.mjs)): the interface of the prefab
 declares `debris?: unknown[];`, and an entity of another type is a `PrefabInstance & { debris?: unknown[] }`. Any other

@@ -6,7 +6,15 @@
 import { knownArgument } from './entity-calls.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { componentAccess, isInstance, isItem } from './scaffold-types.mjs';
-import { componentClass, componentMember, entityComponents } from './ts-components.mjs';
+import {
+  componentClass,
+  componentConstructor,
+  componentMember,
+  componentModule,
+  entityComponents,
+} from './ts-components.mjs';
+
+const COMPONENTS_MODULE = 'packages/prefab/src/components.ts';
 
 /** The types of the components' parameters that any PrefabInstance has: each names what the component needs of it. */
 const ENTITY_TYPES = new Set([
@@ -63,6 +71,32 @@ const FACTOR = /mult|factor|scale|modifier/i;
 const ITEM_CLASSES = new Set(['Equippable']);
 /** The types of callback parameters that declare members a PrefabInstance lacks. */
 const UNLIKE_ENTITY = new Set(['SleepingBagSleeper', 'UseableItemInst']);
+/** Classes whose constructor takes less than a PrefabInstance has, so that only an item is enough. */
+const ITEM_ONLY = new Set(['Armor', 'Equippable', 'Perishable', 'Tool']);
+/** Classes that need an entity, or type arguments, that the scaffold cannot name. */
+const NEEDS_CHOICE = new Set([
+  'Container',
+  'Cooker',
+  'Debuffable',
+  'FireFX',
+  'Placer',
+  'Shelf',
+  'SlipperyFeet',
+  'Spawner',
+  'Unwrappable',
+]);
+/** Generic classes whose type arguments, as TS infers them from the entity, are not those that the entity declares. */
+const DECLARED_ARGUMENTS = new Set([
+  'BlinkStaff',
+  'Debuff',
+  'Fillable',
+  'Healer',
+  'ObjectSpawner',
+  'Plantable',
+  'Upgradeable',
+  'WaterSource',
+  'WateryProtection',
+]);
 const SIMPLE = /^(?:string|number|boolean)$/;
 
 /**
@@ -71,16 +105,28 @@ const SIMPLE = /^(?:string|number|boolean)$/;
  */
 function componentOf(node, { bindingOf, read, isMissing }) {
   const access = componentAccess(node);
-  const entity = access && bindingOf(access.holder);
-  const found = access && componentClass(access.component);
+  // `local health = inst.components.health` is the component by another name.
+  const local = node.type === 'Identifier' ? bindingOf(node) : undefined;
+  const entity = access ? bindingOf(access.holder) : local?.holder;
+  const component = access?.component ?? local?.component;
+  const found = entity && declaredComponent(entity, component);
+  if (!found || (access && isMissing(`${entity.name}.components.${component}`))) {
+    return undefined;
+  }
+  const name = access ? `${read(entity)}.components.${component}${found.optional ? '!' : ''}` : read(local);
+  return { ...found, code: name };
+}
+
+/**
+ * `{ type, className, optional, entity }` of a component as every type that an entity binding may have declares it: `type`
+ * is the TS type of it. Undefined when one of them does not declare it as the class named like the component.
+ */
+function declaredComponent(entity, component) {
+  const found = componentClass(component);
   if (!found || !isInstance(entity)) {
     return undefined;
   }
-  const { component } = access;
   const base = isItem(entity) ? 'ItemEntity' : 'PrefabInstance';
-  if (isMissing(`${entity.name}.components.${component}`)) {
-    return undefined;
-  }
   const declared = (entity.members ?? [undefined]).map(member => {
     const inherited = entityComponents(
       member ? (member.from ? member.base : member.item && 'ItemEntity') || 'PrefabInstance' : base,
@@ -107,7 +153,7 @@ function componentOf(node, { bindingOf, read, isMissing }) {
   const optional = declared.some(entry => entry.optional);
   const indexed = `${type.includes(' ') ? `(${type})` : type}['components']['${component}']`;
   return {
-    code: `${read(entity)}.components.${component}${optional ? '!' : ''}`,
+    optional,
     type: optional ? `NonNullable<${indexed}>` : indexed,
     className: found.className,
     entity,
@@ -219,4 +265,80 @@ export function componentAssignment(target, value, context, callbackName) {
   }
   const written = valueOf(value, member, `${component.type}['${field}']`, component, context, callbackName);
   return { code: `${component.code}.${field} = ${written.code};`, open: !!written.open };
+}
+
+/**
+ * `inst:AddComponent("health")` and `inst:RemoveComponent("health")` as calls of components.ts: `{ code, open, note,
+ * imports, binding }`, with a hole for each constructor argument that the TS class needs and the Lua does not have.
+ * `imports` are the `[name, module]` the code reads, and `binding` is the component for a local that holds the result.
+ * Undefined when the entity's type does not declare the component as its class, or the scaffold of `file` has a name of
+ * its own (`taken`) that the call reads.
+ */
+export function componentLifecycle(node, { bindingOf, read, hole }, file, taken) {
+  const method = node.type === 'CallExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
+  if (!['AddComponent', 'RemoveComponent'].includes(method) || node.arguments.length !== 1) {
+    return undefined;
+  }
+  const entity = bindingOf(node.base.base);
+  const component = stringValue(node.arguments[0]);
+  const found = component && entity && declaredComponent(entity, component);
+  const fn = method === 'AddComponent' ? 'addComponent' : 'removeComponent';
+  if (!found || taken.has(fn)) {
+    return undefined;
+  }
+  const imports = [[fn, componentModule(COMPONENTS_MODULE, file)]];
+  if (fn === 'removeComponent') {
+    return { code: `${fn}(${read(entity)}, ${JSON.stringify(component)})`, open: false, imports };
+  }
+  const { className } = found;
+  const { path, parameters, defaults } = componentConstructor(className);
+  if (
+    taken.has(className) ||
+    NEEDS_CHOICE.has(className) ||
+    (ITEM_ONLY.has(className) && !isItem(entity)) ||
+    parameters.some(({ rest }) => rest)
+  ) {
+    return undefined;
+  }
+  imports.push([className, componentModule(path, file)]);
+  let classCode = className;
+  // An interface of the scaffold that declares `WaterSource<HotspringInstance>` has what TS infers.
+  const own = (entity.members ?? []).map(member => (member?.item ? undefined : member?.types?.get(component)));
+  if (DECLARED_ARGUMENTS.has(className) && !own.some(type => type?.typeArguments.length)) {
+    // The type arguments that a ported class of its own declares are not known here.
+    if (entity.members?.some(member => member?.from && member.components.has(component))) {
+      return undefined;
+    }
+    const inherited = entityComponents(isItem(entity) ? 'ItemEntity' : 'PrefabInstance').get(component);
+    const typeArguments = defaults.map((type, index) => inherited?.typeArguments?.[index] ?? type);
+    if (typeArguments.some(type => !type || taken.has(type.name) || (type.name === 'ItemEntity' && !isItem(entity)))) {
+      return undefined;
+    }
+    typeArguments
+      .filter(type => type.path)
+      .forEach(type => imports.push([type.name, componentModule(type.path, file)]));
+    classCode = `${className}<${typeArguments.map(type => type.name).join(', ')}>`;
+  }
+  // A component's tasks run on the world's scheduler, which its class may leave optional.
+  const last = parameters.findLastIndex(({ optional, types }) => !optional || types.includes('GameTimeScheduler'));
+  const args = parameters.slice(0, last + 1).map(({ optional, types, named, plain }, index) => {
+    if ((optional || types.includes('undefined')) && !types.includes('GameTimeScheduler')) {
+      return 'undefined';
+    }
+    const [wanted, ...others] = types.filter(type => type !== 'undefined');
+    const isNamed = !others.length && named && !taken.has(wanted);
+    if (isNamed) {
+      imports.push([wanted, componentModule(named, file)]);
+    }
+    const type = isNamed || plain ? wanted : `ConstructorParameters<typeof ${classCode}>[${index + 1}]`;
+    return hole(node.loc.start.line, type);
+  });
+  const names = parameters.map(({ name, optional }) => `, ${name}${optional ? '?' : ''}`);
+  return {
+    code: `${fn}(${[read(entity), JSON.stringify(component), classCode, ...args].join(', ')})`,
+    open: args.some(arg => arg !== 'undefined'),
+    note: parameters.length ? `// API map: TS constructs ${className}(inst${names.join('')}).` : undefined,
+    imports,
+    binding: { component, holder: entity, optional: false },
+  };
 }

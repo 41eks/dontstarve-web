@@ -60,7 +60,7 @@ test('a prefab without a TS class gets an interface of the components its constr
   assert.match(moonpig, /\n\s*burnable\?: Burnable;/);
   assert.match(moonpig, /\n\s*sleeper\?: Sleeper;/);
   assert.match(moonpig, /\/\/ notported: no TS class of that name\./);
-  assert.match(output, /import type \{ Health \} from '\.\.\/\.\.\/componets\/src\/health';/);
+  assert.match(output, /import \{ Health \} from '\.\.\/\.\.\/componets\/src\/health';/);
   // Not exported: an exported class of the same name is then an error, not a silent merge.
   assert.doesNotMatch(output, /export interface/);
 });

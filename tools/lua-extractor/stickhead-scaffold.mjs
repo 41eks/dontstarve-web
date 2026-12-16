@@ -3,7 +3,7 @@ import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
-import { componentAssignment, componentCall } from './component-calls.mjs';
+import { componentAssignment, componentCall, componentLifecycle } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
@@ -637,7 +637,12 @@ export function scaffoldFunctionBody(
     const access = componentAccess(node);
     const entity = access && conditionBinding(access.holder);
     if (entity && declaresComponent(entity, access.component)) {
-      return { name: `${read(entity)}.components.${access.component}`, component: access.component };
+      return {
+        name: `${read(entity)}.components.${access.component}`,
+        component: access.component,
+        holder: entity,
+        optional: true,
+      };
     }
     const base = conditionBinding(node.base);
     if (node.identifier.name === 'prefab' && isInstance(base)) {
@@ -828,6 +833,12 @@ export function scaffoldFunctionBody(
   };
   /** Whether a call written as code reads the world of an entity that has none yet. */
   let needsWorld = false;
+  /** A call that adds or removes a component, with its imports. */
+  const lifecycleCall = call => {
+    const found = componentLifecycle(call, entityContext, file, declaredNames);
+    found?.imports.forEach(([name, module]) => componentTypes.set(name, module));
+    return found;
+  };
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
   const knownRead = value => {
     if (value.type !== 'CallExpression' && value.type !== 'MemberExpression') {
@@ -858,6 +869,10 @@ export function scaffoldFunctionBody(
         listInsert(statement.expression, entityContext);
       if (entityCode) {
         return entityCode;
+      }
+      const lifecycle = lifecycleCall(statement.expression);
+      if (lifecycle) {
+        return { ...lifecycle, code: `${lifecycle.code};` };
       }
       const called = publicCall(statement.expression, entityContext, file, declaredNames);
       if (called) {
@@ -985,6 +1000,10 @@ export function scaffoldFunctionBody(
       const spawned = spawns.write(statement, target, value);
       if (spawned) {
         return spawned.statement ? { code: spawned.statement } : add({ ...SPAWNED, name }, spawned);
+      }
+      const lifecycle = lifecycleCall(value);
+      if (lifecycle?.binding) {
+        return { ...add({ ...lifecycle.binding, name }, lifecycle) };
       }
       const result = returnOf(value, self);
       if (result && !result.open) {
