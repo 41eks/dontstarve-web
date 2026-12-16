@@ -272,6 +272,62 @@ export function componentCall(node, context, callbackName) {
   };
 }
 
+/** The speeds of LocoMotor, in DST units per second in the Lua and in world units in TS. */
+const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
+
+/**
+ * A number of literals and constants, as Lua calculates it: `3 * 2.2` for `TUNING.X_WALK_SPEED * 2.2`. Undefined with any
+ * name in it, whose unit is not known here.
+ */
+function dstNumber(node, constantOf) {
+  if (node.type === 'NumericLiteral') {
+    return String(node.value);
+  }
+  if (node.type === 'UnaryExpression' && node.operator === '-') {
+    const value = dstNumber(node.argument, constantOf);
+    return value && `-(${value})`;
+  }
+  if (node.type === 'BinaryExpression' && /^[-+*/]$/.test(node.operator)) {
+    const [left, right] = [node.left, node.right].map(side => {
+      const value = dstNumber(side, constantOf);
+      return value && side.type === 'BinaryExpression' ? `(${value})` : value;
+    });
+    return left && right && `${left} ${node.operator} ${right}`;
+  }
+  const constant = constantOf(node);
+  return constant?.kind === 'number' ? constant.name : undefined;
+}
+
+/**
+ * `{ code, imports }` of `inst.components.locomotor.walkspeed = 3`, converted to world units. Undefined for any other
+ * statement, and for a speed that is not a calculation of numbers and constants.
+ */
+export function speedAssignment(statement, context) {
+  const { type, variables, init } = statement;
+  const [target] = variables ?? [];
+  if (
+    type !== 'AssignmentStatement' ||
+    variables.length !== 1 ||
+    init.length !== 1 ||
+    target.type !== 'MemberExpression' ||
+    !SPEED_FIELDS.has(target.identifier?.name)
+  ) {
+    return undefined;
+  }
+  const field = target.identifier.name;
+  const component = componentOf(target.base, context, field);
+  const speed = component?.className === 'LocoMotor' ? dstNumber(init[0], context.lengthOf) : undefined;
+  if (speed === undefined) {
+    return undefined;
+  }
+  return speed === '0'
+    ? { code: `${component.code}.${field} = 0;`, imports: [] }
+    : {
+        code: `${component.code}.${field} = dstUnitsToWorld(${speed});`,
+        imports: [['dstUnitsToWorld', UNITS_MODULE]],
+      };
+}
+
 /** `{ code, open }` of `inst.components.x.field = value`, or undefined for one that keeps its hole. */
 export function componentAssignment(target, value, context, callbackName) {
   if (target.type !== 'MemberExpression' || target.indexer !== '.') {

@@ -58,8 +58,9 @@ function assignedPaths(source) {
  * constant: 'TUNING.PIG_HEALTH' }`, with `setting` when a world setting can change it. `ACTIONS.CHOP` is the action's
  * name, and `EQUIPSLOTS.HANDS` the project's `hand`. Numbers outside TUNING are ids and masks, which the project has its
  * own of. Undefined for them, for any other node, and until loadLuaConstants has run the scripts under `luaRoot`.
+ * A length is undefined too, unless the caller converts it (`inDstUnits`).
  */
-export function constantValue(node, luaRoot, source) {
+export function constantValue(node, luaRoot, source, inDstUnits = false) {
   const path = ['Identifier', 'MemberExpression'].includes(node.type) ? globalPath(node) : undefined;
   if (path === undefined || assignedPaths(source).has(path)) {
     return undefined;
@@ -87,7 +88,7 @@ export function constantValue(node, luaRoot, source) {
   ) {
     return undefined;
   }
-  if (type === 'number' && LENGTH.test(path) && !FACTOR.test(path)) {
+  if (type === 'number' && !inDstUnits && LENGTH.test(path) && !FACTOR.test(path)) {
     return undefined;
   }
   // `-(-1)` and `x - -1`.

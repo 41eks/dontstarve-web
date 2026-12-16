@@ -3,7 +3,13 @@ import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
-import { componentAssignment, componentCall, componentField, componentLifecycle } from './component-calls.mjs';
+import {
+  componentAssignment,
+  componentCall,
+  componentField,
+  componentLifecycle,
+  speedAssignment,
+} from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
 import { publicCall } from './public-calls.mjs';
@@ -546,7 +552,6 @@ export function scaffoldFunctionBody(
   // the shared registrations it makes (see lua-api-types.mjs).
   const commented = (luaNode, functions = []) => {
     const hints = unitHints(source, luaNode);
-    hasUnits ||= hints.length > 0;
     return [
       outerComment(source, luaNode, functions),
       ...hints,
@@ -770,6 +775,7 @@ export function scaffoldFunctionBody(
     hole,
     isMissing: name => missing.has(name),
     constantOf,
+    lengthOf: node => constantValue(node, jsDraft ? luaRoot : undefined, source, true),
     world: ownWorld,
     entityWorld: () => entityWorld(),
   };
@@ -921,9 +927,14 @@ export function scaffoldFunctionBody(
   /**
    * A statement whose form is known, with holes for its unknown operands only: a known read (knownRead) in a new local or
    * returned, a number or vector assigned to a name or to a new local, a known value returned and a call of the class's own method. Undefined for any other, and for one with DST
-   * lengths, which the port converts.
+   * lengths, which the port converts, other than a speed of locomotor.
    */
   const knownStatement = (statement, rest) => {
+    const speed = speedAssignment(statement, entityContext);
+    if (speed) {
+      speed.imports.forEach(([name, module]) => componentTypes.set(name, module));
+      return { code: speed.code, converted: true };
+    }
     if (unitHints(source, statement).length) {
       return undefined;
     }
@@ -1377,7 +1388,8 @@ export function scaffoldFunctionBody(
         statement === luaStatement
           ? comment
           : comment.replace(/^void \[([\w$]+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
-      return [used.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
+      const shown = known.converted ? used.replace(/^\/\/ Units: .*\n?/gm, '') : used;
+      return [shown.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
     }
     if (initializer) {
       return `${comment}\n${initializer.draft}${hole(line)};`;
@@ -1400,7 +1412,11 @@ export function scaffoldFunctionBody(
   const fallthrough = fallsThrough
     ? `\n// Lua ${loc.end.line}: fill the fallthrough return.\nreturn ${hole(loc.end.line, returnType)};`
     : '';
-  if (hasUnits || (stateHints?.strict && statements.includes('dstUnitsToWorld('))) {
+  if (
+    hasUnits ||
+    /^\s*\/\/ Units: /m.test(statements) ||
+    (stateHints?.strict && statements.includes('dstUnitsToWorld('))
+  ) {
     header.push(`// Lengths and speeds marked "Units" are in DST units; convert them with ${UNIT_IMPORT}`);
   }
   if (statements.includes('.entityParent = ')) {
