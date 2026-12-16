@@ -515,6 +515,10 @@ of that type. These keep a hole for the port to decide:
 
 - `PushAnimation("idle", TODO<boolean>(n))` when the Lua omits `loop`, whose default in the engine is not known;
 - `PlaySound(TODO<SoundEventPath>(n))` for an event that `sound.ts` does not have yet;
+- `inst.sprite.setFrame(TODO<number>(n))` for `AnimState:SetFrame` of a frame that is not known. A random frame,
+  `math.random(inst.AnimState:GetCurrentAnimationNumFrames()) - 1`, is `inst.sprite.setFrameAt(Math.random())`. Elsewhere
+  the count drafts as `inst.sprite.numFrames`, which is 0 until the art is drawn: take it from the clip's schema when the
+  entity is made;
 - the whole statement for a call with lengths, other than those of a collider, or with a callback, for `AnimState` of another parameter than the first, such as
   an equip callback's `owner`, whose art is written through a slot, and for `sg:GoToState` of a prefab with a TS class.
 

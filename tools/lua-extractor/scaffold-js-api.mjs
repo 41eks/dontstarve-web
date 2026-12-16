@@ -691,8 +691,63 @@ function draftStateGraphCall(node, self, drafter) {
   return method.property ? `${receiver}.${method.name}` : `${receiver}.${method.name}(${drafted.join(', ')})`;
 }
 
+/** The entity `x` of `x.AnimState:Method(...)`, or undefined. */
+function animStateOwner(node, method) {
+  const handle = methodName(node) === method ? node.base.base : undefined;
+  return handle?.type === 'MemberExpression' && handle.indexer === '.' && handle.identifier.name === 'AnimState'
+    ? handle.base
+    : undefined;
+}
+
+/** Whether two nodes are the same name, or the same field of one. */
+const isSamePath = (a, b) =>
+  a.type === b.type &&
+  (a.type === 'Identifier'
+    ? a.name === b.name
+    : a.type === 'MemberExpression' && a.identifier.name === b.identifier.name && isSamePath(a.base, b.base));
+
+/**
+ * Whether `x.AnimState:SetFrame(...)` draws a random frame of x's clip, `math.random(x.AnimState:GetCurrentAnimationNumFrames()) - 1`,
+ * which the sprite takes as a fraction: it has no frame count before its art has loaded.
+ */
+export function isRandomFrame(node) {
+  const owner = animStateOwner(node, 'SetFrame');
+  const [frame] = node.arguments;
+  if (!owner || frame?.type !== 'BinaryExpression' || frame.operator !== '-' || frame.right.value !== 1) {
+    return false;
+  }
+  const count = isRandom(frame.left) && frame.left.arguments.length === 1 ? frame.left.arguments[0] : undefined;
+  const counted = count?.type === 'CallExpression' && animStateOwner(count, 'GetCurrentAnimationNumFrames');
+  return Boolean(counted) && isSamePath(counted, owner);
+}
+
+/**
+ * The AnimState calls that the entity's sprite has: `x.sprite.setFrame(n)`, `x.sprite.setFrameAt(Math.random())` for a
+ * random frame, and `x.sprite.numFrames`. `entityOf` writes the entity.
+ */
+export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftReference) {
+  const counted = node.arguments.length === 0 ? animStateOwner(node, 'GetCurrentAnimationNumFrames') : undefined;
+  const owner = counted ?? (node.arguments.length === 1 ? animStateOwner(node, 'SetFrame') : undefined);
+  if (!owner) {
+    return undefined;
+  }
+  const entity = entityOf(owner, self);
+  if (!entity) {
+    return null;
+  }
+  if (counted) {
+    return `${entity}.sprite.numFrames /* 0 until drawn */`;
+  }
+  if (isRandomFrame(node)) {
+    return `${entity}.sprite.setFrameAt(Math.random())`;
+  }
+  const frame = drafter.draftExpression(node.arguments[0], self);
+  return frame === undefined ? null : `${entity}.sprite.setFrame(${frame})`;
+}
+
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
+  draftSpriteCall,
   draftEntityCall,
   draftStateGraphCall,
   draftSpawnAt,

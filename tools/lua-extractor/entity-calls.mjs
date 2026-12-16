@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { ENTITY_METHODS } from './lua-api-types.mjs';
 import { stringValue } from './lua-eval.mjs';
+import { isRandomFrame } from './scaffold-js-api.mjs';
 import { isInstance } from './scaffold-types.mjs';
 import { stateAPI } from './state-api.mjs';
 import { ownerMember } from './ts-components.mjs';
@@ -107,7 +108,7 @@ function mapped(node) {
   }
   if (PARTS.has(part)) {
     const { draft, tsOwner } = stateAPI(part, name) ?? {};
-    const method = /^(\w+)\(\$args\)$/.exec(draft?.template)?.[1];
+    const [, sprite, method] = /^(sprite\.)?(\w+)\(\$args\)$/.exec(draft?.template) ?? [];
     if (!method || draft.private || !hasKnownUnit(part, draft)) {
       return undefined;
     }
@@ -115,7 +116,16 @@ function mapped(node) {
     const count = node.arguments.length;
     const parameters = count >= minArgs && count <= maxArgs ? parametersOf(ownerMember(tsOwner)?.signature) : undefined;
     const inDst = draft.unit === 'dst';
-    return parameters && { entity: receiver.base, part, path: PARTS.get(part), method, parameters, inDst };
+    return (
+      parameters && {
+        entity: receiver.base,
+        part,
+        path: sprite ? '.sprite' : PARTS.get(part),
+        method,
+        parameters,
+        inDst,
+      }
+    );
   }
   if (!OWN_METHODS.has(name)) {
     return undefined;
@@ -148,6 +158,9 @@ export function entityCall(node, context) {
   // The class of a ported prefab may type its sg by the names of its states.
   if (call.part === 'sg' && entity.members?.some(({ from }) => from)) {
     return undefined;
+  }
+  if (isRandomFrame(node)) {
+    return { code: `${read(entity)}.sprite.setFrameAt(Math.random());`, open: false };
   }
   const { parameters } = call;
   if (args.length > parameters.length || parameters.includes(undefined)) {

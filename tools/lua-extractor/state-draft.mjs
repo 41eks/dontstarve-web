@@ -1,7 +1,14 @@
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
-import { coordinatesOf, draftEntityCall, draftMathCall, draftSpawnAt, DST_API } from './scaffold-js-api.mjs';
+import {
+  coordinatesOf,
+  draftEntityCall,
+  draftMathCall,
+  draftSpawnAt,
+  draftSpriteCall,
+  DST_API,
+} from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
@@ -282,6 +289,9 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     ) {
       return undefined;
     }
+    if (adapter === 'sprite') {
+      return draftSpriteCall(node, self, syntax, referenceBase) ?? undefined;
+    }
     if (adapter === 'entity') {
       const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
       return draftEntityCall(call, self, syntax);
@@ -472,6 +482,15 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     return vector && entity ? `${entity}.copyPosition(${vector})` : undefined;
   }
 
+  /** `x.AnimState:SetFrame(n)` by the names in it: only an entity has an AnimState, and a frame has no unit. */
+  function namedFrame(node, self) {
+    const draftExpression = (arg, own) =>
+      syntax.draftExpression(arg, own) ??
+      (['Identifier', 'MemberExpression'].includes(arg.type) ? namedReference(arg, own) : undefined);
+    const isFrame = node.type === 'CallExpression' && node.base.identifier?.name === 'SetFrame';
+    return isFrame ? (draftSpriteCall(node, self, { draftExpression }, namedReference) ?? undefined) : undefined;
+  }
+
   function renderDraftStatement(node, hole, returnType, self) {
     let draft;
     switch (node.type) {
@@ -492,6 +511,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         draft =
           mappedCall(node.expression, self, true) ??
           vectorPlacement(node.expression, self) ??
+          namedFrame(node.expression, self) ??
           (inWorldUnits(node.expression.arguments) ? draftSpawnAt(node.expression, self, syntax) : undefined) ??
           publicFunctionCall(node.expression, self);
         break;
