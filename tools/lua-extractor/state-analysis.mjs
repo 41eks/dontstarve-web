@@ -1,10 +1,11 @@
 import { basename } from 'node:path';
+import { fieldTypes as typesOfField } from './field-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { listenerOf, solveTypes } from './type-solver.mjs';
 import { setterKind } from './lua-setters.mjs';
 import { commonField, instanceField } from './prefab-callbacks.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
-import { componentClass, componentMethod, ownerMember } from './ts-components.mjs';
+import { componentClass, componentMethod, entityField, ownerMember } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
 import {
   componentName,
@@ -458,10 +459,24 @@ export function analyzeState(
       handles.set(owner, agrees ? next : undefined);
     }
     const handle = handles.get(owner);
+    const held = typesOfField({
+      component: base.receiver === 'component' ? base.owner : undefined,
+      name,
+      mapped: mapping?.valueType,
+      declared: ts,
+      optional: base.receiver === 'component' ? optional : (entityField(name) ?? declared)?.optional,
+      lua: luaType,
+    });
     const nilable = ts && ts + (optional && !ts.endsWith('undefined') ? ' | undefined' : '');
     // TS may hold the task as something else, such as a cancel function: the type says so to the drafter.
     if (TASK_TYPE.test(ts) || (!collecting && handle?.receiver === 'Task')) {
-      return { receiver: 'Task', field: true, ...(ts ? { tsType: nilable } : {}), ...(declared ? { declared } : {}) };
+      return {
+        receiver: 'Task',
+        field: true,
+        ...held,
+        ...(ts ? { tsType: nilable } : {}),
+        ...(declared ? { declared } : {}),
+      };
     }
     // Restrict shared EntityScript field inference to confirmed network constructors.
     if (
@@ -469,11 +484,12 @@ export function analyzeState(
       handle &&
       (base.receiver === 'component' || handle.receiver === 'netvar' || handle.receiver === 'net_event')
     ) {
-      return handle;
+      return { ...handle, ...held };
     }
     const tsType = fullType;
     return {
       ...snapshot(owner),
+      ...held,
       ...(declared ? { declared } : {}),
       ...typeOf(mapping),
       ...(tsType ? { tsType } : {}),
