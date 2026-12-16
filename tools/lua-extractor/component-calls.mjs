@@ -302,6 +302,29 @@ export function stackRemoval(node, context, callbackName) {
   return call && { ...call, code: call.code.replace(/;$/, '.remove();') };
 }
 
+/**
+ * `{ code, open, binding }` of the value `inst.components.stackable:Get(n)`: the item it gives, which is of the prefab of
+ * `inst`. TS knows it as an ItemEntity, so that a type of its own needs a cast.
+ */
+export function stackSplit(node, context, callbackName) {
+  if (node.type !== 'CallExpression' || node.base.type !== 'MemberExpression' || node.base.identifier.name !== 'Get') {
+    return undefined;
+  }
+  const component = componentOf(node.base.base, context, 'Get');
+  const call = component?.className === 'Stackable' ? componentCall(node, context, callbackName) : undefined;
+  if (!call) {
+    return undefined;
+  }
+  const { entity } = component;
+  const type = isItem(entity) ? entity.type.replace(/ \| undefined$/, '') : 'ItemEntity';
+  const code = call.code.replace(/;$/, '');
+  return {
+    code: type === 'ItemEntity' ? code : `${code} as ${type}`,
+    open: call.open,
+    binding: { kind: 'entity', type, ...(isItem(entity) && entity.members ? { members: entity.members } : {}) },
+  };
+}
+
 /** The speeds of LocoMotor, in DST units per second in the Lua and in world units in TS. */
 const SPEED_FIELDS = new Set(['walkspeed', 'runspeed']);
 

@@ -52,6 +52,25 @@ test('a removed part of a stack is used up with Consume, or split off for anothe
   assert.doesNotMatch(output, /workable\.(?:Get|Consume)/);
 });
 
+test('the item that a stack gives is an entity for a local, and for the name of the stack itself', () => {
+  const output = code(
+    `inst:AddComponent("inventoryitem")
+    inst:AddComponent("stackable")
+    local item = inst.components.stackable:Get()
+    item:AddTag("split")
+    item.components.health:SetMaxHealth(5)
+    local some = inst.components.stackable:Get(UnknownCount())`,
+    'local function ondeploy(inst, pt) inst = inst.components.stackable:Get() inst:Remove() end',
+  );
+  assert.match(
+    output,
+    /let item = inst\.components\.stackable\.Get\(\) as NewthingInstance;\n\s*item\.addTag\("split"\);/,
+  );
+  assert.match(output, /item\.components\.health\.SetMaxHealth\(5\);/);
+  assert.match(output, /let some = inst\.components\.stackable\.Get\(TODO<number>\) as NewthingInstance;/);
+  assert.match(output, /\n\s*inst = inst\.components\.stackable!\.Get\(\);\n\s*inst\.remove\(\);/);
+});
+
 test('an argument that Lua leaves out is undefined for a required parameter', () => {
   assert.match(code('inst.components.combat:SetRetargetFunction(nil)'), /SetRetargetFunction\(undefined, undefined\);/);
 });

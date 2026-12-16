@@ -10,6 +10,7 @@ import {
   componentLifecycle,
   speedAssignment,
   stackRemoval,
+  stackSplit,
 } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
@@ -1062,6 +1063,15 @@ export function scaffoldFunctionBody(
       proven.delete(binding);
       return { ...spawned, code: `${binding.name} = ${spawned.code};` };
     }
+    const split =
+      statement.type === 'AssignmentStatement' && target.type === 'Identifier'
+        ? stackSplit(value, entityContext, callbackName)
+        : undefined;
+    // `inst = inst.components.stackable:Get()`: the name goes on with the split item, of the same prefab.
+    const reused = split && visible(target);
+    if (reused && !reused.absent && !reused.optional && ['PrefabInstance', split.binding.type].includes(reused.type)) {
+      return { code: `${reused.name} = ${split.code};`, open: split.open };
+    }
     const opaque = [
       'NilLiteral',
       'StringLiteral',
@@ -1097,6 +1107,10 @@ export function scaffoldFunctionBody(
       const spawned = spawns.write(statement, target, value);
       if (spawned) {
         return spawned.statement ? { code: spawned.statement } : add({ ...SPAWNED, name }, spawned);
+      }
+      const split = stackSplit(value, entityContext, callbackName);
+      if (split) {
+        return add({ ...split.binding, name }, split);
       }
       const lifecycle = lifecycleCall(value);
       if (lifecycle?.binding) {
