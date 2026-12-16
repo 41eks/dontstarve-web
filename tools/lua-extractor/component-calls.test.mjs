@@ -38,6 +38,20 @@ test('a method of a declared component is called with known arguments and typed 
   assert.match(output, /\.timer\.StartTimer\("grow", 10\);/);
 });
 
+test('a removed part of a stack is used up with Consume, or split off for another count', () => {
+  const output = code(
+    `inst:AddComponent("inventoryitem")
+    inst:AddComponent("stackable")
+    inst.components.stackable:Get():Remove()
+    inst.components.stackable:Get(1):Remove()
+    inst.components.stackable:Get(3):Remove()
+    inst.components.workable:Get():Remove()`,
+  );
+  assert.equal(output.match(/\ninst\.components\.stackable\.Consume\(\);/g)?.length, 2);
+  assert.match(output, /\ninst\.components\.stackable\.Get\(3\)\.remove\(\);/);
+  assert.doesNotMatch(output, /workable\.(?:Get|Consume)/);
+});
+
 test('an argument that Lua leaves out is undefined for a required parameter', () => {
   assert.match(code('inst.components.combat:SetRetargetFunction(nil)'), /SetRetargetFunction\(undefined, undefined\);/);
 });

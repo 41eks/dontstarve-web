@@ -9,6 +9,7 @@ import {
   componentField,
   componentLifecycle,
   speedAssignment,
+  stackRemoval,
 } from './component-calls.mjs';
 import { slotField } from './function-fields.mjs';
 import { unreadField } from './field-ports.mjs';
@@ -944,6 +945,7 @@ export function scaffoldFunctionBody(
         entityCall(statement.expression, entityContext) ??
         listenCall(statement.expression, entityContext, functionName) ??
         componentCall(statement.expression, entityContext, callbackName) ??
+        stackRemoval(statement.expression, entityContext, callbackName) ??
         listInsert(statement.expression, entityContext);
       if (entityCode) {
         return entityCode;

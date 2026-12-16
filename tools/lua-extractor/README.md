@@ -637,6 +637,8 @@ A call of a component's method and an assignment to one of its fields are code w
 the component as its TS class ([component-calls.mjs](component-calls.mjs)): `inst.components.workable.SetWorkLeft(3);`,
 `inst.components.edible.hungervalue = 12.5;`, with `components.x!` when the entity may lack it. The class gives the types:
 
+- `inst.components.stackable:Get():Remove()` is `inst.components.stackable.Consume();`, which does not spawn the item it
+  uses up. `Get(n)` with another count stays `Get(n).remove();`.
 - An argument that is not known is a hole of its type, `TODO<number>(n)`, or of
   `Parameters<NewthingInstance['components']['workable']['SetWorkAction']>[0]` for a type of the component's own.
 - A callback is named when the component passes at least its parameters and takes its result. A callback type written as
