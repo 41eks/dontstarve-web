@@ -1,4 +1,4 @@
-import { ANGLE_MODULE, angleConstantsIn, isAngleConstant } from './scaffold-js-api.mjs';
+import { ANGLE_MODULE, angleConstantsIn, angleConstant } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
@@ -645,9 +645,10 @@ export function scaffoldFunctionBody(
   let readsAngleConstant = false;
   /** The binding of an operand: a name in scope, a call that reads a known entity, or `DEGREES`. */
   const valueBinding = node => {
-    if (isAngleConstant(node)) {
+    const angle = angleConstant(node);
+    if (angle) {
       readsAngleConstant = true;
-      return { name: node.name, kind: 'number', type: 'number' };
+      return { name: angle, kind: 'number', type: 'number' };
     }
     return node.type === 'CallExpression' ? conditionBinding(node) : (scalarConstant(node) ?? bindingOf(node));
   };

@@ -7,6 +7,7 @@
  * The api object answers, each hook getting the drafter so that it can draft the sub-expressions it maps:
  * - `isBooleanCall(call)`: whether a call always returns a boolean.
  * - `isOptionalField(node)`: whether a field is optional in TS, so a draft that reads through it writes `!`.
+ * - Optional `draftName(node)`: the JS form of a Lua global with another name, undefined for any other name.
  * - `draftReference(node, self, drafter)`: a mapped reference, undefined for syntax fallback, null to omit.
  * - Optional `isBoolean(node)` and `draftLogical(node, self, drafter)` use inferred types and guarded values.
  * - Optional `allowExpression(node)` vetoes unsafe subexpressions before syntax fallback.
@@ -261,7 +262,7 @@ export function createJsDrafter(api) {
         return scope.names.get(node.name);
       }
       const ownSelf = scope ? scope.self : self;
-      return node.name === 'self' ? (ownSelf ?? undefined) : jsName(node.name);
+      return node.name === 'self' ? (ownSelf ?? undefined) : (api.draftName?.(node) ?? jsName(node.name));
     }
     const member =
       node.type === 'MemberExpression' && node.base.type === 'Identifier'

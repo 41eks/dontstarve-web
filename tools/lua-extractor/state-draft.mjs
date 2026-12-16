@@ -2,7 +2,7 @@ import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
-  isAngleConstant,
+  angleConstant,
   isChoice,
   childOfGetParent,
   coordinatesOf,
@@ -80,7 +80,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       }
     },
     allowExpression(node) {
-      if (isAngleConstant(node)) {
+      if (angleConstant(node)) {
         return true;
       }
       if (node.type === 'Identifier' && !node.isLocal && node.name !== 'self') {

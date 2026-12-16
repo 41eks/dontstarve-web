@@ -35,15 +35,23 @@ const MATH_CONSTANTS = new Map([
   ['huge', 'Infinity'],
 ]);
 
-/** constants.lua's angle factors, which ANGLE_MODULE exports under the same names. */
-const ANGLE_CONSTANTS = new Set(['DEGREES', 'RADIANS']);
+/** constants.lua's angle constants in TS. ANGLE_MODULE exports those that are not of Math. */
+const ANGLE_CONSTANTS = new Map([
+  ['DEGREES', 'DEGREES'],
+  ['RADIANS', 'RADIANS'],
+  ['PI', 'Math.PI'],
+  ['PI2', 'PI2'],
+  ['TWOPI', 'PI2'],
+]);
 export const ANGLE_MODULE = 'packages/behaviours/src/simutil.ts';
-export const isAngleConstant = node =>
-  node.type === 'Identifier' && ANGLE_CONSTANTS.has(node.name) && isGlobal(node, node.name);
-/** The angle factors that TS code reads, outside its comments. */
+const ANGLE_EXPORTS = [...new Set(ANGLE_CONSTANTS.values())].filter(name => !name.includes('.'));
+/** The TS form of a Lua global that is an angle constant, or undefined for another node. */
+export const angleConstant = node =>
+  node.type === 'Identifier' && isGlobal(node, node.name) ? ANGLE_CONSTANTS.get(node.name) : undefined;
+/** The exports of ANGLE_MODULE that TS code reads, outside its comments. */
 export const angleConstantsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
-  return [...ANGLE_CONSTANTS].filter(name => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
+  return ANGLE_EXPORTS.filter(name => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
 };
 
 /** A method call's name (`x:Name(...)`), or undefined for another call. */
@@ -861,6 +869,7 @@ function draftCall(node, self, drafter) {
 export const DST_API = Object.freeze({
   isBooleanCall,
   isOptionalField,
+  draftName: angleConstant,
   draftReference,
   draftCall,
   draftBinary,
