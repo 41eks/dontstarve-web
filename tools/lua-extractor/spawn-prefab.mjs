@@ -384,17 +384,19 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
   };
 }
 
-/**
- * Declares the fields of unported prefabs that only ever hold a spawned prefab or nil: sets `spawned`, their names, on
- * the members of the callbacks' instances and `fields`, what scaffoldFunctionBody knows of them, on the instances.
- */
-export function declareSpawnedFields(chunk, callbacks) {
+/** The instances that only unported prefabs have, by the variable that holds one: each callback's first parameter, or local. */
+export function fieldOwners(callbacks) {
   const owners = new Map();
   for (const [fn, { instance }] of callbacks) {
     if (instance?.members.every(({ from }) => !from)) {
       owners.set(variableOf(fn.type === 'Identifier' ? fn : fn.parameters[0]), instance);
     }
   }
+  return owners;
+}
+
+/** Every assignment to a field in the file: name → `[{ target, value }]`. */
+export function fieldWrites(chunk) {
   const writes = new Map();
   walkLua(chunk, node => {
     if (node.type !== 'AssignmentStatement') {
@@ -407,7 +409,16 @@ export function declareSpawnedFields(chunk, callbacks) {
       }
     });
   });
-  for (const [name, found] of writes) {
+  return writes;
+}
+
+/**
+ * Declares the fields of unported prefabs that only ever hold a spawned prefab or nil: sets `spawned`, their names, on
+ * the members of the callbacks' instances and `fields`, what scaffoldFunctionBody knows of them, on the instances.
+ */
+export function declareSpawnedFields(chunk, callbacks) {
+  const owners = fieldOwners(callbacks);
+  for (const [name, found] of fieldWrites(chunk)) {
     const isSpawned = ({ value }) => spawnedPrefab(value) && !isWorldFx(spawnedPrefab(value));
     const taken = ['PrefabInstance', 'ItemEntity'].some(owner => ownerMember(`${owner}.${name}`));
     if (
