@@ -4,7 +4,7 @@
  */
 import { ENTITY_METHODS, PUBLIC_FUNCTIONS, SG_METHODS } from './lua-api-types.mjs';
 import { childNodes, stringValue } from './lua-eval.mjs';
-import { isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
+import { childOfGetParent, isRandom, isVector, mathFunction, randomNumber } from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
 import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
 import { groupOf, kindOf, payloadOf } from './type-solver.mjs';
@@ -215,7 +215,20 @@ export function queryCall(node, bindingOf, read) {
 
 /** Whether a binding has all of PrefabInstance's members, not only those that a constraint lists. */
 export const isInstance = binding =>
-  binding?.kind === 'entity' && (!!binding.members || /^(?:PrefabInstance|ItemEntity)\b/.test(binding.type));
+  binding?.kind === 'entity' &&
+  (!!binding.members || /^(?:PrefabInstance|ItemEntity|EventEntity)\b/.test(binding.type));
+
+/**
+ * What PrefabInstance.entityParent gives: an entity whose type declares no component. It is another entity than the
+ * scaffold's, as a guest is.
+ */
+const PARENT = Object.freeze({ kind: 'entity', type: 'EventEntity | undefined', optional: true, guest: true });
+
+/** A binding as the value of a local or a return: a parent becomes a PrefabInstance, whose components are known. */
+export const asInstance = binding =>
+  binding?.type === PARENT.type
+    ? { ...binding, name: `${binding.name} as PrefabInstance | undefined`, type: 'PrefabInstance | undefined' }
+    : binding;
 
 /** The Lua entity and component of `inst.components.sanity`: `{ holder, component }`, or undefined for another node. */
 export function componentAccess(node) {
@@ -231,7 +244,7 @@ export function componentAccess(node) {
 
 /** Whether `components` of every type an entity binding may have declares the component. */
 export function declaresComponent(binding, component) {
-  if (!isInstance(binding)) {
+  if (!isInstance(binding) || binding.type === PARENT.type) {
     return false;
   }
   const [className] = /^\w+/.exec(binding.type);
@@ -265,6 +278,11 @@ export function entityRead(node, bindingOf, read) {
     node.arguments.length
   ) {
     return undefined;
+  }
+  const child = childOfGetParent(node);
+  if (child) {
+    const binding = bindingOf(child);
+    return isInstance(binding) ? { ...PARENT, name: `${read(binding)}.entityParent` } : undefined;
   }
   const entity = bindingOf(node.base.base);
   const api = isInstance(entity) ? stateAPI('EntityScript', node.base.identifier.name) : undefined;

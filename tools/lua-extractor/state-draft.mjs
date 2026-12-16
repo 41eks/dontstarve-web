@@ -2,6 +2,7 @@ import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
+  childOfGetParent,
   coordinatesOf,
   draftEntityCall,
   draftMathCall,
@@ -247,6 +248,9 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     if (!api?.draft || (!statement && api.access !== 'read' && api.result?.valueType !== 'boolean')) {
       return undefined;
     }
+    if (api.draft.adapter === 'parent') {
+      return namedParent(node, self);
+    }
     const { target, adapter, template, arity, unit, minArgs, maxArgs, literal } = api.draft;
     const args = node.arguments;
     if (literal !== undefined) {
@@ -426,6 +430,10 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
     if (known) {
       return known;
     }
+    const parent = namedParent(node, self);
+    if (parent) {
+      return `${parent}!`;
+    }
     if (node.type === 'Identifier') {
       return node.isLocal && node.name !== 'self' ? jsName(node.name) : undefined;
     }
@@ -434,6 +442,22 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
       node.type === 'MemberExpression' && node.indexer === '.' && fact(node.base)?.receiver !== 'component';
     const base = isPlain ? namedReference(node.base, self) : undefined;
     return base && base + '.' + node.identifier.name;
+  }
+
+  /** `x.entity:GetParent()` as `x.entityParent`: the call says that `x` is an entity. */
+  function namedParent(node, self) {
+    const child = childOfGetParent(node);
+    const entity = child && namedReference(child, self);
+    return entity && `${entity}.entityParent`;
+  }
+
+  /** `x.field = y.entity:GetParent()`: the port declares the field. */
+  function parentAssignment(node, self) {
+    const [target] = node.variables;
+    const isField = node.variables.length === 1 && target.type === 'MemberExpression';
+    const parent = isField && node.init.length === 1 ? namedParent(node.init[0], self) : undefined;
+    const field = parent && namedReference(target, self);
+    return field && `${field} = ${parent}`;
   }
 
   /**
@@ -503,7 +527,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
         }
         return syntax.renderDraftStatement(node, hole, returnType, self);
       case 'AssignmentStatement':
-        draft = assignment(node, self);
+        draft = assignment(node, self) ?? parentAssignment(node, self);
         break;
       case 'CallStatement':
         // SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition()) has no receiver mappedCall can

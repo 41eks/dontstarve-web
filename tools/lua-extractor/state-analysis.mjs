@@ -692,6 +692,9 @@ export function analyzeState(
       api,
       ...inputs(values),
     });
+    if (result?.receiver) {
+      return result;
+    }
     if (info?.access === 'read' || result?.valueType) {
       return { ...snapshot(info.owner), ...result };
     }

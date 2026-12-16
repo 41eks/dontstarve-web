@@ -533,6 +533,10 @@ is `TODO<number>(n)` or, for a type with a name of its own, `TODO<Parameters<typ
 - The helpers that add a component read `inst.worldServices`, which an entity that `fn` makes does not have yet. A note at
   the top of the scaffold says to call `inst.BindWorld(world)` first.
 
+`x.entity:GetParent()` is `x.entityParent`, also in conditions and before a call: `inst.entityParent!.addTag("x");`. Its type
+declares no components, so a local or a return of it is `inst.entityParent as PrefabInstance | undefined`. In a state draft
+the `x` need not be known: the call says that it is an entity.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.
