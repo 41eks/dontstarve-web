@@ -5,11 +5,29 @@
 import { draftEntityCall, DST_API } from './scaffold-js-api.mjs';
 import { walkLua } from './lua-source.mjs';
 import { createJsDrafter } from './scaffold-js-syntax.mjs';
+import { componentAccess } from './scaffold-types.mjs';
+import { componentClass, componentRead } from './ts-components.mjs';
+import { kindOf } from './type-solver.mjs';
 import { unitHints } from './unit-hints.mjs';
 
 export { markNonEntityLocals, markVectorLocals } from './scaffold-js-api.mjs';
 
-const drafter = createJsDrafter(DST_API);
+/**
+ * The TS types of a value: what the type solver settles, or what the TS class of another entity's component declares.
+ * A signal has none here, as a draft without state analysis does not write its `.value`.
+ */
+function valueTypes(node) {
+  const kind = kindOf(node);
+  if (kind === 'number' || kind === 'string') {
+    return [kind, 'undefined'];
+  }
+  const access = node.type === 'MemberExpression' && node.indexer === '.' ? componentAccess(node.base) : undefined;
+  const className = access && componentClass(access.component)?.className;
+  const read = className && componentRead(className, node.identifier.name);
+  return read && !read.signal ? read.types : undefined;
+}
+
+const drafter = createJsDrafter({ ...DST_API, valueTypes });
 export const { draftExpression, renderDraftCondition, draftLoop, renderDraftStatement } = drafter;
 
 /**

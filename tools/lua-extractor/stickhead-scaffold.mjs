@@ -1024,12 +1024,16 @@ export function scaffoldFunctionBody(
       const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);
       return assigned && { code: `${field.name} = ${assigned};`, note };
     }
-    if (field?.isOwner && bindingOf(value)?.isOwner) {
+    if (field?.isOwner && !field.hasSetter && bindingOf(value)?.isOwner) {
       return { code: `${field.name} = ${bindingOf(value).name};` };
     }
     const isEmpty = value.type === 'TableConstructorExpression' && !value.fields.length;
     if (field?.kind === 'list' && (isEmpty || value.type === 'NilLiteral')) {
-      return { code: `${field.name} = ${isEmpty ? '[]' : 'undefined'};` };
+      const code = `${field.name} = ${isEmpty ? '[]' : 'undefined'};`;
+      // A write that runs a property setter is a draft, or a hole alone with the stricter state drafts.
+      return field.hasSetter
+        ? { code: `${hole(statement.loc.start.line)};`, note: stateHints?.strict ? undefined : `// JS draft: ${code}` }
+        : { code };
     }
     const component =
       statement.type === 'AssignmentStatement'

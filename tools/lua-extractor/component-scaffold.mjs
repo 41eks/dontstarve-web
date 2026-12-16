@@ -367,6 +367,12 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     if (!memberNames.includes('inst') && ownsEntity(chunk, owner.ctor, file, luaRoot)) {
       ownFields.set('inst', OWNER);
     }
+    // Lua runs the property setter after an assignment, which code that only assigns the field would leave out.
+    for (const { type, key } of owner.props?.type === 'TableConstructorExpression' ? owner.props.fields : []) {
+      if (type === 'TableKeyString' && ownFields.has(key.name)) {
+        ownFields.set(key.name, { ...ownFields.get(key.name), hasSetter: true });
+      }
+    }
     return { ownMethods, ownFunctions, ownFields, memberNames };
   };
 

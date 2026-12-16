@@ -17,7 +17,8 @@ import {
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
-import { componentClass, entityField } from './ts-components.mjs';
+import { componentClass, componentRead, entityField } from './ts-components.mjs';
+import { kindOf } from './type-solver.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
 // the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
@@ -52,6 +53,30 @@ function retainedRead(node, base, site, fact) {
   return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
 }
 
+/**
+ * The TS types of a value: those of its mapping or TS declaration, else what the Lua assigns to the field, with
+ * `undefined` for its nil. Undefined when one of them is not known.
+ */
+function valueTypes(node, value) {
+  const { valueType, tsType, luaType, owner } = value ?? {};
+  const [className, name] = owner?.split('.') ?? [];
+  const ported = !valueType && tsType ? componentClass(className) : undefined;
+  const read = ported && componentRead(ported.className, name);
+  if (read) {
+    return read.types;
+  }
+  const known = valueType ?? tsType ?? luaType;
+  if (known === undefined) {
+    const kind = kindOf(node);
+    return kind === 'number' || kind === 'string' ? [kind, 'undefined'] : undefined;
+  }
+  const types = known.split(' | ').map(type => (type === 'nil' ? 'undefined' : type));
+  if (ported?.optional.has(name)) {
+    types.push('undefined');
+  }
+  return types.includes('unknown') ? undefined : types;
+}
+
 /** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */
 const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
 
@@ -69,6 +94,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
   const syntax = createJsDrafter({
     ...DST_API,
     isBoolean: node => fact(node)?.valueType === 'boolean',
+    valueTypes: node => valueTypes(node, fact(node)),
     draftLogical(node, self, drafter) {
       if (fact(node)?.nilDefault) {
         const value = drafter.draftReference(node.left.right, self);
