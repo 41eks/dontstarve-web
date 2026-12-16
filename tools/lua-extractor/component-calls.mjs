@@ -11,6 +11,7 @@ import {
   componentClass,
   componentConstructor,
   componentMember,
+  componentMethod,
   componentRead,
   componentModule,
   entityComponents,
@@ -273,6 +274,19 @@ export function componentCall(node, context, callbackName) {
     code: `${component.code}.${method}(${written.map(({ code }) => code).join(', ')});`,
     open: written.some(({ open }) => open),
   };
+}
+
+const NO_HOLE = Object.assign(() => '', { number: () => ({ code: '', open: true }) });
+/** `inst.components.health!.IsDead()` as code: a method that returns a boolean, when all of its arguments are known. */
+export function componentQuery(node, context) {
+  const method = node.type === 'CallExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
+  const access = method && componentAccess(node.base.base);
+  const declared = access && componentMethod(access.component, method);
+  if (declared?.returnType !== 'boolean' || declared.private) {
+    return undefined;
+  }
+  const call = componentCall(node, { ...context, hole: NO_HOLE }, () => undefined);
+  return call && !call.open ? call.code.replace(/;$/, '') : undefined;
 }
 
 /**

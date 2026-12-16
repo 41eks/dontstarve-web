@@ -26,6 +26,15 @@ const SIMPLE = /^(?:string|number|boolean)$/;
 /** The helpers that only declare a collider, a tag or a look, so they need no world. */
 const WORLDLESS = /Physics(?:Colliders)?$|Pristine$/;
 
+/** The module of a public function that can be called with an entity alone, `PlayFootstep(inst)`, or undefined. */
+export function entityFunction(node, file) {
+  const fn = node.type === 'Identifier' && !node.isLocal ? PUBLIC_FUNCTIONS.get(node.name) : undefined;
+  const [first, ...others] = (fn?.port === 'same' && exportedParameters(fn.module, node.name)) || [];
+  return first?.types.some(type => ENTITY_TYPES.has(type)) && others.every(({ optional }) => optional)
+    ? componentModule(fn.module, file)
+    : undefined;
+}
+
 /** `{ 1.1, 0.9, 1.1 }` for a parameter that takes `readonly [number, number, number]`. */
 function tuple(node, types) {
   const type = types.find(name => /^readonly \[number(?:, number)*\]$/.test(name));

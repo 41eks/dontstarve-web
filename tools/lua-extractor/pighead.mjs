@@ -11,6 +11,7 @@ import { loadProfiles, profileSnapshotFile } from '../profile/profiles.mjs';
 import { readSoundEmitterSchema, resolveSoundEvents } from './sound-emitter.mjs';
 import { commentOutFunctions } from './comment-out.mjs';
 import { emitComponentScaffold, isComponentScaffold } from './component-scaffold.mjs';
+import { emitGraphFileScaffold, isGraphScaffold } from './graph-file.mjs';
 import { emitPrefabScaffold, isPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
 import { emitGraphFunctionScaffold, emitStateScaffold, STATE_SELECTOR } from './state-scaffold.mjs';
@@ -141,11 +142,15 @@ async function main() {
   if ((values.declarations || values.replay) && !values.prefab) {
     throw new Error(`Pass --prefab <prefab id> with ${values.replay ? '--replay' : '--declarations'}`);
   }
-  if (scaffold && (isComponentScaffold(values.scaffold) || isPrefabScaffold(values.scaffold))) {
+  if (scaffold && [isComponentScaffold, isPrefabScaffold, isGraphScaffold].some(matches => matches(values.scaffold))) {
     // A whole component (one class scaffold) or a whole prefab file (its module functions), from the Lua source alone.
     const file = values.scaffold;
     const source = await readFile(resolve(values['source-root'], file), 'utf8');
-    const emit = isComponentScaffold(file) ? emitComponentScaffold : emitPrefabScaffold;
+    const emit = isComponentScaffold(file)
+      ? emitComponentScaffold
+      : isGraphScaffold(file)
+        ? emitGraphFileScaffold
+        : emitPrefabScaffold;
     await printScaffold(emit(source, file, stateOptions));
     return;
   }

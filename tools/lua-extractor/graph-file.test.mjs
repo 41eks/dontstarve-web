@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { emitGraphFileScaffold, isGraphScaffold } from './graph-file.mjs';
+
+const emit = (...lines) => emitGraphFileScaffold(lines.join('\n'), 'stategraphs/SGexample.lua');
+const includes = (output, codes) => codes.forEach(code => assert.ok(output.includes(code), `${code}\n---\n${output}`));
+
+test('selects whole SG files only', () => {
+  assert.ok(isGraphScaffold('stategraphs/SGpig.lua'));
+  assert.ok(!isGraphScaffold('stategraphs/SGpig.lua#State:idle'));
+  assert.ok(!isGraphScaffold('prefabs/pigman.lua'));
+});
+
+test('writes the tables of a graph and builds it', () => {
+  const output = emit(
+    'local actionhandlers = {',
+    '  ActionHandler(ACTIONS.EAT, "eat"),',
+    '  ActionHandler(ACTIONS.CHOP, function(inst) if inst:HasTag("busy") then return "chop" end end),',
+    '}',
+    'local events = { EventHandler("wake", function(inst) inst.sg:GoToState("idle") end) }',
+    'local states = { State{ name = "idle", tags = { "idle" } } }',
+    'return StateGraph("my pig", states, events, "idle", actionhandlers)',
+  );
+  includes(output, [
+    'export const actionhandlers: StateActionHandler<Context, StateName>[] = [',
+    'ActionHandler<Context, StateName>("EAT", "eat")',
+    'ActionHandler<Context, StateName>("CHOP", sg => {',
+    'nil.\nreturn undefined;',
+    'export const events: StateEvent<Context, StateName>[] = [',
+    'EventHandler<Context, StateName>("wake", sg => {',
+    'State<Context, StateName>({',
+    'export type StateName = "idle" | "eat" | "chop";',
+    'export function MyPigStateGraph(inst: Context, scheduler?: GameTimeScheduler)',
+    'new StateGraphInstance<Context, StateName>(inst, states, actionhandlers, scheduler);',
+    'sg.goToState("idle");',
+  ]);
+  assert.doesNotMatch(output, /\bTODO<\w/);
+});
+
+test('calls the functions of the file that a graph names as callbacks', () => {
+  const output = emit(
+    'local function go_to_idle(inst) inst.sg:GoToState("idle") end',
+    'local function shared(inst) inst:Hide() end',
+    'local function other(inst, target) shared(target) end',
+    'local states = { State{ name = "idle",',
+    '  onenter = shared,',
+    '  events = { EventHandler("animover", go_to_idle) },',
+    '  timeline = { TimeEvent(2 * FRAMES, PlayFootstep) },',
+    '} }',
+    'return StateGraph("a", states, {}, "idle")',
+  );
+  includes(output, [
+    'export function go_to_idle(inst: Context): void',
+    'inst.sg.goToState("idle");',
+    'EventHandler<Context, StateName>("animover", sg => go_to_idle(sg.context))',
+    'sg => PlayFootstep(sg.context)',
+  ]);
+  // Another entity is passed to it as well, which need not have this graph.
+  assert.doesNotMatch(output, /function shared\(inst: Context\)/);
+  assert.doesNotMatch(output, /for \(const event of/);
+});
+
+test('calls the ported CommonStates and CommonHandlers builders and names the others', () => {
+  const output = emit(
+    'local events = { CommonHandlers.OnSleep(), CommonHandlers.OnAttacked(nil, 3), CommonHandlers.OnHop() }',
+    'local states = {}',
+    'CommonStates.AddFrozenStates(states)',
+    'CommonStates.AddSimpleActionState(states, "pickup", "pig_pickup", 10 * FRAMES, { "busy" })',
+    'CommonStates.AddWalkStates(states, { walktimeline = { TimeEvent(0, PlayFootstep) } }, nil, true)',
+    'CommonStates.AddHopStates(states, true)',
+    'return StateGraph("a", states, events, "pickup")',
+  );
+  includes(output, [
+    'CommonHandlers.OnSleep<Context, StateName, DefaultStateGraphSpec>()',
+    // Its name, max_hitreacts, needs the Lua source.
+    'CommonHandlers.OnAttacked of commonstates.ts takes no argument 2.',
+    "'stategraphs/commonstates.lua#CommonHandlers.OnHop'",
+    'CommonStates.AddFrozenStates<Context, StateName, DefaultStateGraphSpec>(states);',
+    'CommonStates.AddSimpleActionState<Context, StateName>(states, "pickup", "pig_pickup",',
+    'walktimeline: [',
+    'CommonStates.AddHopStates has no TS port',
+    "import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';",
+  ]);
+});

@@ -1,11 +1,12 @@
 import { ANGLE_MODULE, angleConstantsIn, angleConstant } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
-import { entityCall, persistsAssignment, pushCall } from './entity-calls.mjs';
+import { entityCall, knownArgument, persistsAssignment, pushCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
 import {
   componentAssignment,
   componentCall,
+  componentQuery,
   componentField,
   componentLifecycle,
   motorCall,
@@ -524,6 +525,7 @@ export function scaffoldFunctionBody(
     entityFunctions,
     returnOf = () => undefined,
     takesReturns = false,
+    callsFunctions = false,
     enclosing,
   },
 ) {
@@ -573,7 +575,12 @@ export function scaffoldFunctionBody(
   const lets = new Map();
   // Every TS name declared so far in this block and around it: a `let` of the same name would hide it from the start of
   // the block, or declare it twice.
-  let taken = new Set([todo, ...[...scope.values(), ...constants.values()].map(({ name, graph }) => graph ?? name)]);
+  let taken = new Set([
+    todo,
+    ...[...scope.values(), ...constants.values()].map(({ name, graph }) =>
+      graph && name.startsWith(`${graph}.`) ? graph : name,
+    ),
+  ]);
   // The bindings TS has narrowed to a value here.
   let proven = new Set();
   // The components it has narrowed to undefined here, which stay so for TS after an AddComponent.
@@ -763,7 +770,7 @@ export function scaffoldFunctionBody(
     const args = found.typeArguments.length && !isOwn ? `<${found.typeArguments.join(', ')}>` : '';
     return `${found.className}${args} | undefined`;
   };
-  hole.query = node => queryCall(node, conditionBinding, read);
+  hole.query = node => queryCall(node, conditionBinding, read) ?? componentQuery(node, entityContext);
   hole.test = node => {
     const binding = conditionBinding(node);
     if (binding?.isMemory) {
@@ -901,6 +908,35 @@ export function scaffoldFunctionBody(
     const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
     return found?.parameters <= accepted ? found.name : undefined;
   };
+  /**
+   * A call statement of a function of the file as code, with a hole for each argument that is not known. `never` fits
+   * a parameter whose type is open in the function's own signature.
+   */
+  const localCall = call => {
+    const id = call.type === 'CallExpression' ? (variableOf(call.base) ?? memberOf(call.base)) : undefined;
+    const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
+    const { arguments: args = [] } = call;
+    if (!found?.types || found.takesWorld || args.length > found.types.length || found.types.length === 0) {
+      return found?.types?.length === 0 && !args.length ? { code: `${found.name}();` } : undefined;
+    }
+    if (args.some(({ type }) => ['VarargLiteral', 'FunctionDeclaration'].includes(type))) {
+      return undefined;
+    }
+    let open = false;
+    const written = found.types.map((type, index) => {
+      const arg = args[index] ?? { type: 'NilLiteral', loc: call.loc };
+      const binding = bindingOf(arg);
+      const known =
+        type === 'Context'
+          ? binding?.type === 'Context' && !binding.optional
+            ? binding.name
+            : undefined
+          : knownArgument(arg, type === 'unknown' ? undefined : type, entityContext);
+      open ||= known === undefined;
+      return known ?? hole(arg.loc.start.line, /TypeUnknown\b/.test(type) ? 'never' : type);
+    });
+    return { code: `${found.name}(${written.join(', ')});`, open };
+  };
   /** The TS name of a function that a component calls as `callback` (componentMember), when its parameters and result fit. */
   const callbackName = (node, { parameters, types: passed, returns, strict }) => {
     const name = functionName(node, parameters);
@@ -998,6 +1034,10 @@ export function scaffoldFunctionBody(
       const placed = spawns.place(statement);
       if (placed) {
         return placed;
+      }
+      const local = callsFunctions ? localCall(statement.expression) : undefined;
+      if (local) {
+        return local;
       }
       const call = isOwn ? ownCall(statement.expression, selfName, methods, bindingOf, read, hole) : undefined;
       return call && { ...call, code: `${call.code};` };

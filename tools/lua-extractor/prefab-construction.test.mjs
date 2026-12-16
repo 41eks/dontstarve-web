@@ -132,12 +132,13 @@ test('queries on the components, sg and sleep of a typed entity are code', () =>
   assert.equal(written('data.item:HasTag("edible")'), 'data.item.hasTag("edible")');
   assert.equal(written('data.item ~= nil'), 'data.item !== undefined');
   assert.equal(written('data.item.prefab == "log"'), 'data.item.prefab === "log"');
-  // A component without a TS class or not added, an unknown method, an unknown owner and an unknown argument.
+  assert.equal(written('other.components.health:IsDead()'), 'other.components.health!.IsDead()');
+  // PrefabComponents declares combat, which the prefab does not add: a query with known arguments is code all the same.
+  assert.equal(written('inst.components.combat:HasTarget()'), 'inst.components.combat!.HasTarget()');
+  // A component without a TS class, an unknown method and an unknown argument.
   for (const condition of [
     'inst.components.notported:IsReady()',
-    'inst.components.combat:HasTarget()',
     'inst.components.health:NoSuchQuery()',
-    'other.components.health:IsDead()',
     'inst.sg:HasStateTag(tags[1])',
     'inst.components.health:IsDead(1, 2, 3)',
   ]) {

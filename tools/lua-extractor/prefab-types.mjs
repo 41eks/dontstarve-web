@@ -44,7 +44,7 @@ export function typeComponents(callbacks, taken = new Set()) {
 /** The declarations and `[name, module]` imports for the instance types of `callbacks`, after typeComponents. */
 export function prefabTypes(callbacks) {
   const instances = [...callbacks.values()].flatMap(({ instance }) => instance ?? []);
-  const members = new Map(instances.flatMap(instance => instance.members.map(member => [member.name, member])));
+  const members = new Map(instances.flatMap(({ members: types = [] }) => types.map(member => [member.name, member])));
   const imports = new Map();
   const interfaces = [];
   for (const member of members.values()) {

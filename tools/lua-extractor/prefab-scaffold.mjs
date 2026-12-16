@@ -4,7 +4,7 @@ import { declareFunctionFields, declareListFields } from './function-fields.mjs'
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
-import { typeImports } from './scaffold-types.mjs';
+import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
 import {
   calledFunctions,
   mergeReturns,
@@ -97,8 +97,10 @@ function topLevelFunctions(chunk) {
  * port passes as parameters or keeps as a closure where the Lua does. Bodies are numbered holes under their Lua source,
  * parameters are `unknown`, and every other top-level statement (assets, `prefabs` lists, requires, constants and the
  * final `return Prefab(...)`) is listed as Lua to port by hand.
+ *
+ * `graph` makes it the scaffold of an SG file instead (graph-file.mjs), whose functions take the graph's entity.
  */
-export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}) {
+export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaRoot } = {}, graph = undefined) {
   const nodes = parseLuaSource(source);
   const chunk = nodes.find(node => node.type === 'Chunk');
   const listeners = solveTypes(chunk, luaRoot);
@@ -124,6 +126,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   });
   const hints = scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot, callbacks });
   declareListFields(chunk, callbacks);
+  graph?.entities(chunk, callbacks);
   let todo = 'TODO';
   while (new RegExp(`\\b${todo}\\b`).test(source)) {
     todo = '_' + todo;
@@ -132,7 +135,9 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   const header = new Set();
 
   const topLevel = new Set(chunk.body);
-  const locals = localFunctionNodes(nodes).map(fn => ({
+  // A function inside a callback of a graph stays where it is.
+  const local = localFunctionNodes(nodes).filter(fn => !graph || topLevel.has(fn));
+  const locals = local.map(fn => ({
     name: fn.identifier.name,
     lua: `local function ${fn.identifier.name}`,
     statement: fn,
@@ -196,6 +201,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       .filter(([id], index, all) => id !== undefined && all.filter(([other]) => other === id).length === 1),
   );
   let texts;
+  let parts;
   let needsWorld = false;
   let madeBare = false;
   const services = new Set();
@@ -238,28 +244,37 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       })),
       worldUsers,
     );
+    functionNames.forEach(entry => {
+      entry.takesWorld = worldUsers.has(functions[entry.index].fn);
+    });
+    const shared = {
+      stateHints: hints,
+      todo,
+      returnOf,
+      moved,
+      callbackOf,
+      functionNames,
+      entityFunctions,
+      jsDraft: true,
+      entityType: ENTITY_TYPE,
+      luaRoot,
+      file,
+      taken,
+      constants,
+      callsFunctions: !!graph,
+    };
+    parts = graph?.render(source, chunk, shared, worldUsers);
     texts = functions.map(({ fn, lua, nested, guard, statement }, index) => {
       const { exportName, parameterNames } = names[index];
       const { typeParameters, list, scope } = signatures[index];
       const own = returnTypes.get(fn);
       const returns = returnsValue(fn.body) ? own.type : 'void';
       const result = scaffoldFunctionBody(source, fn, {
-        stateHints: hints,
-        todo,
+        ...shared,
         returnType: own.type,
         takesReturns: true,
-        returnOf,
-        moved,
         scope,
-        callbackOf,
-        functionNames,
-        entityFunctions,
-        jsDraft: true,
-        entityType: ENTITY_TYPE,
-        luaRoot,
-        file,
-        taken,
-        constants,
+        renderReturn: parts?.renderReturn,
       });
       result.componentTypes.forEach((module, name) => componentTypes.set(name, module));
       found.set(fn, mergeReturns(result.returned, returnNames.get(fn)));
@@ -282,6 +297,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
       return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
     });
+    if (parts) {
+      parts.finish(texts);
+      parts.componentTypes.forEach((module, name) => componentTypes.set(name, module));
+      // The graph's own import has it.
+      componentTypes.delete('FRAMES');
+      parts.header.forEach(line => header.add(line));
+      hasTodo = new RegExp(`\\b${todo}<`).test([...texts, ...parts.texts].join('\n').replace(/^\s*\/\/.*$/gm, ''));
+    }
     return found;
   };
   const returnTypes = settleReturns(returnNames, render);
@@ -291,8 +314,11 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
   }
   const returnText = returnDeclarations(returnTypes, texts);
 
-  const declared = constantDeclarations(source, constants, texts);
-  const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
+  const all = [...texts, ...(parts?.texts ?? [])];
+  const declared = constantDeclarations(source, constants, all);
+  const notes = chunk.body.filter(
+    statement => !defined.has(statement) && !declared.ported.has(statement) && !parts?.ported.has(statement),
+  );
   const types = instanceTypes(written);
   if (needsWorld && madeBare) {
     header.add(
@@ -306,13 +332,14 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
 type PrefabWorld = PrefabWorldContext${required ? ` & Required<Pick<PrefabWorldContext, ${required}>>` : ''};`
     : '';
   const imports = typeImports(
-    [worldType, types.text, returnText, ...texts].join('\n'),
+    [worldType, types.text, returnText, parts?.declarations ?? '', ...all].join('\n'),
     '../../componets/src/entityEvents',
-    [...new Map([...types.imports, ...componentTypes])],
+    [...new Map([...(graph ? PREFAB_MODULES : []), ...types.imports, ...componentTypes])],
   );
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
-    imports,
+    [imports, parts?.imports].filter(Boolean).join('\n'),
+    parts?.declarations,
     worldType,
     types.text,
     returnText,
@@ -321,7 +348,7 @@ type PrefabWorld = PrefabWorldContext${required ? ` & Required<Pick<PrefabWorldC
       ? `// Module-level Lua to port by hand:\n${notes.map(statement => luaComment(source, statement)).join('\n')}`
       : '',
     declared.text,
-    ...texts,
+    ...all,
   ];
   return `${sections.filter(Boolean).join('\n\n')}\n`;
 }

@@ -1,8 +1,9 @@
 import { isPortedSound } from './entity-calls.mjs';
 import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
+import { entityFunction } from './public-calls.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { parseLua, stringValue } from './lua-eval.mjs';
-import { solveTypes } from './type-solver.mjs';
+import { memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
 import { draftExpression } from './scaffold-js-draft.mjs';
 import { emitSourceScaffold, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
@@ -26,7 +27,7 @@ const TIMELINE_FIELD = 'timeline';
 const EVENTS_FIELD = 'events';
 
 /** Every `State{ ... }` (or `State({ ... })`) table of a Lua source, in source order. */
-function stateTables(chunk) {
+export function stateTables(chunk) {
   const tables = [];
   walkLua(chunk, node => {
     const isState =
@@ -40,12 +41,12 @@ function stateTables(chunk) {
   return tables;
 }
 
-function isGlobal(node, name) {
+export function isGlobal(node, name) {
   return node?.type === 'Identifier' && node.name === name && !node.isLocal;
 }
 
 /** A timeline time made of numbers, FRAMES and + - * / only, so the draft compiles beside the FRAMES import. */
-function timeDraft(node) {
+export function timeDraft(node) {
   if (node.type === 'NumericLiteral' && Number.isFinite(node.value)) {
     return String(node.value);
   }
@@ -65,7 +66,7 @@ function timeDraft(node) {
 }
 
 /** `CommonHandlers.X(...)`: a commonstates.lua builder the entry calls, or undefined. */
-function commonHandler(node) {
+export function commonHandler(node) {
   return node.type === 'CallExpression' &&
     node.base.type === 'MemberExpression' &&
     node.base.indexer === '.' &&
@@ -75,7 +76,7 @@ function commonHandler(node) {
 }
 
 /** A callback passed by reference (`PlayFootstep`, `fns.onenter`), which its own selector scaffolds. */
-function isReference(node) {
+export function isReference(node) {
   return (
     (node?.type === 'Identifier' || (node?.type === 'MemberExpression' && node.indexer === '.')) &&
     draftExpression(node, null) !== undefined
@@ -94,9 +95,13 @@ const CONTEXT = Object.freeze({
 /**
  * The stategraph entries a scaffold writes as TS: TimeEvent / FrameEvent, EventHandler and the callbacks they hold,
  * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
- * imports; holes are typed over the scaffold's `Context` and `StateName`.
+ * imports; holes are typed over the scaffold's `Context` and `StateName`. A scaffold of the whole file gives `shared`,
+ * what scaffoldFunctionBody knows of the file's functions, and `handlers`, how it writes a call of a CommonHandlers builder.
  */
-function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types = '' }) {
+export function graphEntries(
+  source,
+  { file, todo, regions = [], stateHints, luaRoot, types = '', contextType = CONTEXT.type, shared = {}, handlers },
+) {
   const used = new Set();
   const componentTypes = new Map();
   const header = new Set();
@@ -109,7 +114,7 @@ function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types 
   const head = node => luaComment(source, node).split('\n')[0];
 
   /** A Lua callback as a TS arrow: `sg` first, then the Lua parameters after the entity under their Lua names. */
-  const callback = (fn, extra = []) => {
+  const callback = (fn, extra = [], returnType = 'void') => {
     const [entity, ...rest] = luaParameterNames(fn);
     const names = [
       'sg',
@@ -122,12 +127,13 @@ function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types 
     };
     const body = scaffoldFunctionBody(source, fn, {
       todo,
-      returnType: 'void',
+      ...shared,
+      returnType,
       unexecuted: regions,
       jsDraft: true,
       self: scope,
       scope: new Map([
-        ...(entity ? [[entity, CONTEXT]] : []),
+        ...(entity ? [[entity, { ...CONTEXT, type: contextType }]] : []),
         ...rest
           .slice(0, extra.length)
           .map((luaName, index) => [
@@ -161,7 +167,21 @@ function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types 
    * A callback the Lua passes by reference, as an arrow over `sg` that calls it with the entity: the Lua function
    * takes `inst`, the TS callback the graph. The call stays a TODO until that function is ported (its own selector).
    */
-  const referenced = (fn, extra = []) => {
+  const referenced = (fn, extra = [], returnType = 'void') => {
+    const known = shared.functionNames?.get(variableOf(fn) ?? memberOf(fn));
+    if (known?.types?.[0] === contextType && known.parameters <= extra.length + 1 && !known.takesWorld) {
+      const taken = extra.slice(0, known.parameters - 1);
+      if (known.types.slice(1).every(type => type === 'unknown')) {
+        const call = `${known.name}(${['sg.context', ...taken].join(', ')})`;
+        const result = returnType === 'void' ? call : `${call} as ${returnType}`;
+        return `${taken.length ? `(${['sg', ...taken].join(', ')})` : 'sg'} => ${result}`;
+      }
+    }
+    const module = extra.length ? undefined : entityFunction(fn, file);
+    if (module) {
+      componentTypes.set(fn.name, module);
+      return `sg => ${fn.name}(sg.context)`;
+    }
     const names = ['sg', ...extra];
     const parameters = names.length === 1 ? 'sg' : `(${names.join(', ')})`;
     const call = `${draftExpression(fn, null)}(${['sg.context', ...extra].join(', ')})`;
@@ -170,12 +190,16 @@ void [${names.join(', ')}];
 // Lua ${fn.loc.start.line}: ${luaComment(source, fn)
       .split('\n')[0]
       .replace(/^\/\/ Lua \d+: /, '')}, which its own selector scaffolds
-${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 'void')};
+${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? '' : 'return '}${hole(fn.loc.start.line, returnType)};
 }`;
   };
 
   /** A `CommonHandlers.X(...)` entry: the call drafted, the builder's selector named, and a typed hole. */
   const builder = (entry, name, type) => {
+    const call = handlers?.(entry, name);
+    if (call) {
+      return call;
+    }
     used.add(type);
     const args = entry.arguments.map(arg => draftExpression(arg, null));
     const draft =
@@ -289,6 +313,8 @@ type StateName = ${union};
     eventEntry,
     isEntry,
     preamble,
+    componentTypes,
+    header,
     get hasTodo() {
       return hasTodo;
     },
@@ -381,10 +407,26 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
     regions: unexecuted.filter(region => region.file === file),
     luaRoot,
   });
-  const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;
-  used.add('State');
-  // The names that the state's GoToState calls use: the graph's StateName union starts from them.
-  const stateNames = new Set(name === undefined ? [] : [name]);
+  entries.used.add('State');
+  const stateNames = new Set([...(name === undefined ? [] : [name]), ...namedStates(table)]);
+  const fields = stateFields(source, { table, name }, entries);
+
+  const label = name ?? `@${call.loc.start.line}`;
+  const exportName =
+    name !== undefined && /^[A-Za-z_]\w*$/.test(name) ? `${name}_state` : `state_L${call.loc.start.line}`;
+  return `// Scaffold from ${file}:${call.loc.start.line} (State ${label}).
+// The callbacks take the graph as \`sg\`: the Lua entity parameter is \`sg.context\` and its \`.sg\` is \`sg\`.
+${entries.preamble(`State<Context, StateName>\n${fields.join('\n')}`, { stateNames })}
+${entries.hasTodo ? todoHelper(todo, file) : ''}
+export const ${exportName} = State<Context, StateName>({
+${fields.join('\n')}
+});
+`;
+}
+
+/** The names that the GoToState calls of a State table use, and those its onexit compares. */
+export function namedStates(table) {
+  const stateNames = new Set();
   walkLua(table, node => {
     if (
       node.type === 'CallExpression' &&
@@ -411,7 +453,12 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
       });
     }
   }
+  return stateNames;
+}
 
+/** The fields of a `State({ ... })` call for a Lua State table, with `entries` (graphEntries). */
+export function stateFields(source, { table, name }, entries) {
+  const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;
   /** A field value this scaffold cannot write: its Lua source and a typed hole. */
   const field = (key, value, type, note = '') =>
     `// Lua ${luaRange(value)}: ${key} = …${note}\n${key}: ${hole(value.loc.start.line, type)},`;
@@ -424,7 +471,7 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
     return `${key}: [\n${value.fields.map(item => `${entry(item.value)},`).join('\n')}\n],`;
   };
 
-  const fields = table.fields.map((item, index) => {
+  return table.fields.map((item, index) => {
     if (item.type !== 'TableKeyString') {
       return `// Lua ${luaRange(item)}: not a StateDefinition field.\n${commentOut(luaComment(source, item))}`;
     }
@@ -469,25 +516,13 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
     }
     return `// Lua ${luaRange(item)}: ${key} has no StateDefinition field.\n${commentOut(luaComment(source, item))}`;
   });
-
-  const label = name ?? `@${call.loc.start.line}`;
-  const exportName =
-    name !== undefined && /^[A-Za-z_]\w*$/.test(name) ? `${name}_state` : `state_L${call.loc.start.line}`;
-  return `// Scaffold from ${file}:${call.loc.start.line} (State ${label}).
-// The callbacks take the graph as \`sg\`: the Lua entity parameter is \`sg.context\` and its \`.sg\` is \`sg\`.
-${entries.preamble(`State<Context, StateName>\n${fields.join('\n')}`, { stateNames })}
-${entries.hasTodo ? todoHelper(todo, file) : ''}
-export const ${exportName} = State<Context, StateName>({
-${fields.join('\n')}
-});
-`;
 }
 
-function luaRange({ loc: { start, end } }) {
+export function luaRange({ loc: { start, end } }) {
   return start.line === end.line ? `${start.line}` : `${start.line}-${end.line}`;
 }
 
 /** A Lua comment block whose first line is its `// Lua n:` label: kept as plain source under the note above it. */
-function commentOut(comment) {
+export function commentOut(comment) {
   return comment.replace(/^\/\/ Lua [\d-]+: /, '//   ');
 }

@@ -316,6 +316,9 @@ export function bindPrefabCallback(scope, parameters, callback) {
     owner.members = callback.instance?.members;
     owner.fields = callback.instance?.fields;
     owner.optional = false;
+    if (callback.graph) {
+      owner.graph = `${owner.name}.sg`;
+    }
   }
   const record = scope.get(data?.name);
   if (record && slots.has(callback.slot)) {

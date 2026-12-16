@@ -887,7 +887,7 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
 - A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`, `onenter = onenterfrozen`) keeps the time or event
   name and becomes an arrow over `sg` whose TODO drafts the call with the entity (`PlayFootstep(sg.context)`): the Lua
   function takes `inst`. Scaffold that function with its own selector.
-- A `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
+- In a State scaffold, a `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
   (`stategraphs/commonstates.lua#CommonHandlers.X`, below). `SoundTimeEvent` and `SoundFrameEvent` become a `TimeEvent`
   that plays the sound, when `SoundEventPath` has it. Any other entry is one typed TODO under its Lua source.
 - A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
@@ -895,6 +895,33 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
 - `Context` (`PrefabInstance`) and `StateName` (this state, the states it goes to by name and those its `onexit`
   compares) are placeholders for the graph's own types.
 - States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
+
+### A whole SG file
+
+```sh
+pnpm extract:lua --scaffold stategraphs/SGpig.lua
+```
+
+A `stategraphs/` file without `#<selector>` prints one TS module for the whole graph, in the form of the ports under
+`packages/stategraphs/src`. `graph-file.mjs` writes it on top of the whole prefab file scaffold, from the Lua source alone:
+
+- The tables of states, events, action handlers and timelines become typed constants, in Lua order. Their entries are
+  those of the State scaffold above. `ActionHandler(ACTIONS.CHOP, …)` takes a state name, a function or a condition as Lua does.
+- The file's functions are module functions. One that only gets the graph's entity takes `inst: Context`, so that its
+  `inst.sg` is the graph, and a callback passed by name calls it: `sg => go_to_idle(sg.context)`. One that gets
+  another entity as well keeps `PrefabInstance`. Engine functions with a port are called too (`PlayFootstep`).
+- `CommonStates.AddX(states, …)` and `CommonHandlers.X(…)` are calls of the builders in
+  `packages/stategraphs/src/commonstates.ts`. `common-states.mjs` reads their parameters there: a Lua argument or table
+  key that the port does not take is a `// Not ported:` comment with its Lua, and one it cannot write is a hole. A builder without a
+  port is a hole that names its selector.
+- `return StateGraph("pig", …)` becomes `PigStateGraph(inst, scheduler)`, which builds the `StateGraphInstance`, listens
+  for the events and enters the default state.
+- `StateName` lists every state that the file names and those that its builders add. `Context` is a placeholder for the
+  class of the prefab. Requires, constants and loops are listed at the top as Lua to port by hand.
+
+Every SG file (261) scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParameters`, with and without
+`--state-drafts`. To repeat such a check, delete the files of the last run first: the scaffold reads the classes
+under `packages/*/src` and takes generated ones for ports.
 
 ### CommonHandlers and other entry builders
 
