@@ -50,9 +50,9 @@ test('scaffolds a State table as one TS State with its callbacks taking the grap
   );
   // The entity parameter is sg.context and its .sg is the graph.
   assert.match(output, /onenter: \(sg, data\) => \{\nvoid \[sg, data\];/);
-  assert.match(output, /\/\/ JS draft: sg\.context\.components\.locomotor!\.WalkForward\(\);\nTODO<void>\(8\);/);
-  assert.match(output, /\/\/ JS draft: sg\.hasStateTag\("busy"\)\nTODO<boolean>\(9\)/);
-  assert.match(output, /\/\/ JS draft: sg\.goToState\("idle"\);\nTODO<void>\(10\);/);
+  assert.match(output, /\nsg\.context\.components\.locomotor!\.WalkForward\(\);\n/);
+  assert.match(output, /\/\/ Lua 9: inst\.sg:HasStateTag\("busy"\)\nsg\.hasStateTag\("busy"\)\n/);
+  assert.match(output, /\/\/ Lua 10: inst\.sg:GoToState\("idle"\)\nsg\.goToState\("idle"\);/);
 });
 
 test('writes timeline times and event names, holing only what the scaffold cannot write', () => {
@@ -73,7 +73,7 @@ test('writes timeline times and event names, holing only what the scaffold canno
   );
   assert.match(
     output,
-    /EventHandler\("animover", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 23: inst\.sg:GoToState\("moving"\)\n\/\/ JS draft: sg\.goToState\("moving"\);/,
+    /EventHandler\("animover", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 23: inst\.sg:GoToState\("moving"\)\nsg\.goToState\("moving"\);/,
   );
   // A CommonHandlers entry names the selector of its builder and drafts the call.
   assert.match(
@@ -111,17 +111,17 @@ test('writes a CommonHandlers builder that returns an EventHandler or TimeEvent 
   assert.match(animover, /import \{ EventHandler \} from '\.\/stategraph';/);
   assert.match(
     animover,
-    /\/\/ Lua 7-13: return EventHandler\("animover", function\(inst\)\nreturn EventHandler\("animover", sg => \{\nvoid \[sg\];/,
+    /\/\/ Lua 7-13: return EventHandler\("animover", function\(inst\)\nreturn EventHandler<Context, StateName>\("animover", sg => \{\nvoid \[sg\];/,
   );
   assert.match(animover, /\/\/ JS draft: sg\.mem\.sleeping\nTODO<boolean>\(8\)/);
-  assert.match(animover, /\/\/ JS draft: sg\.goToState\("sleep"\);\nTODO<void>\(9\);/);
+  assert.match(animover, /\/\/ Lua 9: inst\.sg:GoToState\("sleep"\)\nsg\.goToState\("sleep"\);/);
   // The builder's own parameter stays a closure.
   assert.match(animover, /\/\/ JS draft: nextstate\(sg\.context\);\nTODO<void>\(11\);\n\}\n\}\);/);
 
   const freeze = emitGraphFunctionScaffold(commonstates, 'stategraphs/commonstates.lua', 'CommonHandlers.OnFreeze');
   assert.match(
     freeze,
-    /return EventHandler\("freeze", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 4: onfreeze, which its own selector scaffolds\n\/\/ JS draft: onfreeze\(sg\.context, data\);\nTODO<void>\(4\);\n\}\);/,
+    /return EventHandler<Context, StateName>\("freeze", \(sg, data\) => \{\nvoid \[sg, data\];\n\/\/ Lua 4: onfreeze, which its own selector scaffolds\n\/\/ JS draft: onfreeze\(sg\.context, data\);\nTODO<void>\(4\);\n\}\);/,
   );
 
   // A time that is a parameter stays a TODO.
@@ -131,7 +131,7 @@ test('writes a CommonHandlers builder that returns an EventHandler or TimeEvent 
     'CommonHandlers.OnNoSleepTimeEvent',
   );
   assert.match(time, /import \{ TimeEvent \} from '\.\/stategraph';/);
-  assert.match(time, /return TimeEvent\(TODO<number>\(16\), sg => \{/);
+  assert.match(time, /return TimeEvent<Context, StateName>\(TODO<number>\(16\), sg => \{/);
 });
 
 test('keeps the last of a repeated key and notes fields StateDefinition does not have', () => {

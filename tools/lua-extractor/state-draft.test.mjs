@@ -434,8 +434,8 @@ test('sg uses the shared method names and the callback receiver, with no queued 
   assert.doesNotMatch(notes, /attack|unknown/);
   const state = 'local idle = State{name="idle", onenter=function(inst) inst.sg:GoToState("walk") end}';
   assert.match(
-    drafts(emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options)),
-    /sg.goToState\("walk"\)/,
+    emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options),
+    /\nsg\.goToState\("walk"\);/,
   );
 });
 

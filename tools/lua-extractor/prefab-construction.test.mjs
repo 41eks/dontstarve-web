@@ -332,5 +332,5 @@ test('a parameter of an inner function hides the state graph names around it', (
   end}`;
   const text = emitStateScaffold(source, 'stategraphs/SGexample.lua', 'State:idle', [], {});
   assert.match(text, /JS draft: inst\.addTag\("inner"\);/);
-  assert.match(text, /JS draft: sg\.context\.addTag\("outer"\);/);
+  assert.match(text, /\nsg\.context\.addTag\("outer"\);/);
 });

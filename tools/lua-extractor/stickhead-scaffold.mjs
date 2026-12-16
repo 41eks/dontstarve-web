@@ -42,6 +42,7 @@ import {
   typeImports,
   valueCode,
   valueKind,
+  PREFAB_MODULES,
 } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, listenerOf, memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
@@ -57,7 +58,8 @@ import {
   renderDraftCondition,
   renderDraftStatement,
 } from './scaffold-js-draft.mjs';
-import { jsName } from './scaffold-js-syntax.mjs';
+import { graphMemory, graphOf, graphStatement } from './graph-calls.mjs';
+import { isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import { createStateDrafter } from './state-draft.mjs';
 import { UNIT_IMPORT, returnsLength, unitHints } from './unit-hints.mjs';
 
@@ -454,7 +456,7 @@ function emitFunctionScaffold(
   const imports = typeImports(
     `${preamble}\n${signature}\n${statements}`,
     file.startsWith('components/') ? './entityEvents' : '../../componets/src/entityEvents',
-    [...componentTypes],
+    [...PREFAB_MODULES, ...componentTypes],
   );
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
 ${imports ? `${imports}\n` : ''}${preamble}
@@ -569,7 +571,7 @@ export function scaffoldFunctionBody(
   const lets = new Map();
   // Every TS name declared so far in this block and around it: a `let` of the same name would hide it from the start of
   // the block, or declare it twice.
-  let taken = new Set([todo, ...[...scope.values(), ...constants.values()].map(({ name }) => name)]);
+  let taken = new Set([todo, ...[...scope.values(), ...constants.values()].map(({ name, graph }) => graph ?? name)]);
   // The bindings TS has narrowed to a value here.
   let proven = new Set();
   // The components it has narrowed to undefined here, which stay so for TS after an AddComponent.
@@ -631,6 +633,11 @@ export function scaffoldFunctionBody(
   const constantOf = node => constantValue(node, jsDraft ? luaRoot : undefined, source);
   /** A number or string constant. A boolean one is a value only: TS narrows what a literal condition decides. */
   const scalarConstant = node => {
+    // stategraph.ts has the length of a frame.
+    if (file?.startsWith('stategraphs/') && isGlobal(node, 'FRAMES')) {
+      componentTypes.set('FRAMES', './stategraph');
+      return { name: 'FRAMES', kind: 'number', type: 'number' };
+    }
     const found = constantOf(node);
     return found?.kind === 'number' || found?.kind === 'string' ? found : undefined;
   };
@@ -675,6 +682,14 @@ export function scaffoldFunctionBody(
     const base = conditionBinding(node.base);
     if (node.identifier.name === 'prefab' && isInstance(base)) {
       return { name: `${read(base)}.prefab`, kind: 'string' };
+    }
+    const memory = graphMemory(node, conditionBinding);
+    if (memory) {
+      return memory;
+    }
+    const graph = graphOf(node, conditionBinding);
+    if (graph) {
+      return { name: graph, type: 'StateGraphInstance' };
     }
     if (node.identifier.name === 'sg' && isInstance(base)) {
       return { name: `${read(base)}.sg`, type: 'PrefabInstance["sg"]', optional: true };
@@ -746,6 +761,9 @@ export function scaffoldFunctionBody(
   hole.query = node => queryCall(node, conditionBinding, read);
   hole.test = node => {
     const binding = conditionBinding(node);
+    if (binding?.isMemory) {
+      return undefined;
+    }
     // Lua's "" and 0 are true, so a string or number is tested for nil.
     return ['entity', 'event', 'persist', 'boolean'].includes(binding?.kind)
       ? binding.name
@@ -921,7 +939,7 @@ export function scaffoldFunctionBody(
     }
     const known = asInstance(conditionBinding(value));
     if (known) {
-      return known;
+      return known.isMemory ? undefined : known;
     }
     const query = hole.query(value);
     return query && { name: query, kind: 'boolean', type: 'boolean' };
@@ -939,6 +957,10 @@ export function scaffoldFunctionBody(
     }
     if (unitHints(source, statement).length) {
       return undefined;
+    }
+    const graphCode = graphStatement(statement, entityContext, functionName);
+    if (graphCode) {
+      return graphCode;
     }
     if (statement.type === 'CallStatement') {
       const entityCode =
@@ -1367,6 +1389,7 @@ export function scaffoldFunctionBody(
       return `${commented(statement, [statement])}\n${renderFunction(statement, statement.identifier.name).code}`;
     }
     const inline = jsDraft ? inlineFunctions(statement) : [];
+    const made = new Set();
     let comment = commented(
       statement,
       inline.map(({ fn }) => fn),
@@ -1374,6 +1397,7 @@ export function scaffoldFunctionBody(
     if (inline.length) {
       const constants = new Map(inline.map(({ fn, name }) => [fn, renderFunction(fn, name)]));
       comment += `\n${[...constants.values()].map(({ code }) => code).join('\n')}`;
+      constants.forEach(({ name }) => made.add(name));
       if (statement.type === 'LocalStatement') {
         statement.init.forEach((fn, index) => {
           const variable = statement.variables[index] && variableOf(statement.variables[index]);
@@ -1403,7 +1427,9 @@ export function scaffoldFunctionBody(
       const used =
         statement === luaStatement
           ? comment
-          : comment.replace(/^void \[([\w$]+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
+          : comment.replace(/^void \[([\w$]+)\];\n?/gm, (text, name) =>
+              made.has(name) && known.code.includes(name) ? '' : text,
+            );
       const shown = known.converted ? used.replace(/^\/\/ Units: .*\n?/gm, '') : used;
       return [shown.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
     }

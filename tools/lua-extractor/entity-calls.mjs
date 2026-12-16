@@ -37,7 +37,7 @@ const SIMPLE = /^(?:(?:string|number|boolean|null|undefined)(?: \| |$))+$/;
 
 let sounds;
 /** Whether packages/prefab/src/sound.ts has the event. */
-function isSound(path) {
+export function isPortedSound(path) {
   if (!sounds) {
     const text = readFileSync(new URL('../../packages/prefab/src/sound.ts', import.meta.url), 'utf8');
     sounds = new Set([...text.matchAll(/^ {2}'([^']+)': \{/gm)].map(([, name]) => name));
@@ -56,7 +56,7 @@ export function knownArgument(node, type, { bindingOf, read, constantOf }) {
   if (node.type === 'StringLiteral') {
     const value = stringValue(node);
     return value !== undefined &&
-      (takes('string') || takes(`'${value}'`) || (takes('SoundEventPath') && isSound(value)))
+      (takes('string') || takes(`'${value}'`) || (takes('SoundEventPath') && isPortedSound(value)))
       ? JSON.stringify(value)
       : undefined;
   }
@@ -75,7 +75,7 @@ export function knownArgument(node, type, { bindingOf, read, constantOf }) {
     const value = isString ? JSON.parse(constant.name) : undefined;
     const isTaken =
       (constant.kind && takes(constant.kind)) ||
-      (isString && (takes(`'${value}'`) || (takes('SoundEventPath') && isSound(value))));
+      (isString && (takes(`'${value}'`) || (takes('SoundEventPath') && isPortedSound(value))));
     return isTaken ? constant.name : undefined;
   }
   const binding = bindingOf(node);

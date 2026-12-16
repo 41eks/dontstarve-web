@@ -1,4 +1,5 @@
-import { isValueImport } from './scaffold-types.mjs';
+import { isPortedSound } from './entity-calls.mjs';
+import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { parseLua, stringValue } from './lua-eval.mjs';
 import { solveTypes } from './type-solver.mjs';
@@ -81,12 +82,21 @@ function isReference(node) {
   );
 }
 
+/** The Lua entity of a callback: the one that the graph `sg` drives. */
+const CONTEXT = Object.freeze({
+  name: 'sg.context',
+  kind: 'entity',
+  type: 'PrefabInstance',
+  optional: false,
+  graph: 'sg',
+});
+
 /**
  * The stategraph entries a scaffold writes as TS: TimeEvent / FrameEvent, EventHandler and the callbacks they hold,
  * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
  * imports; holes are typed over the scaffold's `Context` and `StateName`.
  */
-function graphEntries(source, { file, todo, regions, stateHints }) {
+function graphEntries(source, { file, todo, regions, stateHints, luaRoot, types = '' }) {
   const used = new Set();
   const componentTypes = new Map();
   const header = new Set();
@@ -116,8 +126,17 @@ function graphEntries(source, { file, todo, regions, stateHints }) {
       unexecuted: regions,
       jsDraft: true,
       self: scope,
-      scope: new Map(rest.slice(0, extra.length).map((luaName, index) => [luaName, { name: names[index + 1] }])),
+      scope: new Map([
+        ...(entity ? [[entity, CONTEXT]] : []),
+        ...rest
+          .slice(0, extra.length)
+          .map((luaName, index) => [
+            luaName,
+            { name: names[index + 1], ...(extra[index] === 'dt' ? { kind: 'number', type: 'number' } : {}) },
+          ]),
+      ]),
       stateHints,
+      luaRoot,
       file,
     });
     body.componentTypes.forEach((module, name) => componentTypes.set(name, module));
@@ -185,10 +204,17 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 
           used.add('FRAMES');
         }
         const at = seconds ?? hole(time.loc.start.line, 'number');
-        return `${comment}\nTimeEvent(${at}, ${fn.type === 'FunctionDeclaration' ? callback(fn) : referenced(fn)})`;
+        return `${comment}\nTimeEvent${types}(${at}, ${fn.type === 'FunctionDeclaration' ? callback(fn) : referenced(fn)})`;
       }
       if (kind === 'SoundTimeEvent' || kind === 'SoundFrameEvent') {
         const sound = stringValue(fn);
+        if (seconds !== undefined && isPortedSound(sound)) {
+          used.add('TimeEvent');
+          if (seconds.includes('FRAMES')) {
+            used.add('FRAMES');
+          }
+          return `${comment}\nTimeEvent${types}(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))`;
+        }
         const draft =
           !stateHints?.strict && seconds !== undefined && sound !== undefined
             ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))\n`
@@ -214,7 +240,7 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 
       if (eventName !== undefined && (fn?.type === 'FunctionDeclaration' || isReference(fn))) {
         used.add('EventHandler');
         const arrow = fn.type === 'FunctionDeclaration' ? callback(fn, ['data']) : referenced(fn, ['data']);
-        return `${comment}\nEventHandler(${JSON.stringify(eventName)}, ${arrow})`;
+        return `${comment}\nEventHandler${types}(${JSON.stringify(eventName)}, ${arrow})`;
       }
     }
     used.add('StateEvent');
@@ -228,21 +254,24 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${hole(fn.loc.start.line, 
       commonHandler(node) !== undefined);
 
   /** The imports and placeholder types the entries need. */
-  const preamble = ({ stateNames } = {}) => {
-    const typeImports = ['StateDefinition', 'StateEvent', 'TimelineEvent'].filter(type => used.has(type));
+  const preamble = (text, { stateNames } = {}) => {
+    if (componentTypes.delete('FRAMES') && /\bFRAMES\b/.test(text.replace(/^\s*\/\/.*$/gm, ''))) {
+      used.add('FRAMES');
+    }
+    const graphTypes = ['StateDefinition', 'StateEvent', 'TimelineEvent'].filter(type => used.has(type));
     const valueImports = ['EventHandler', 'FRAMES', 'State', 'TimeEvent'].filter(value => used.has(value));
-    const imports = [...valueImports, ...typeImports.map(type => `type ${type}`)].join(', ');
+    const imports = [...valueImports, ...graphTypes.map(type => `type ${type}`)].join(', ');
     const union = stateNames?.size ? [...stateNames].map(state => JSON.stringify(state)).join(' | ') : 'string';
     // The placeholders only matter where a hole is typed over them.
-    const typed = typeImports.length > 0 || used.has('State');
+    const typed = /<Context\b/.test(text);
     return `${[...header].join('\n')}
 import { ${imports} } from './stategraph';
-${[...componentTypes].map(([name, module]) => `import ${isValueImport(name, module) ? '' : 'type '}{ ${name} } from '${module}';`).join('\n')}
+${typeImports(`${text}\n${typed ? 'PrefabInstance' : ''}`, '../../componets/src/entityEvents', [...PREFAB_MODULES, ...componentTypes])}
 ${
   typed
     ? `
-/** The entity the graph drives (\`sg.context\`): replace with the graph's context type. */
-type Context = unknown;
+/** The entity the graph drives (\`sg.context\`): replace with the class of its prefab. */
+type Context = PrefabInstance;
 /** ${stateNames ? 'This state and the states it goes to' : 'The graph’s states'}: replace with the graph's state name union. */
 type StateName = ${union};
 `
@@ -279,6 +308,7 @@ export function emitGraphFunctionScaffold(
   { stateHints, stateDrafts, luaRoot } = {},
 ) {
   let entries;
+  let text = '';
   const output = emitSourceScaffold(source, file, selector, unexecuted, {
     stateHints,
     stateDrafts,
@@ -287,6 +317,9 @@ export function emitGraphFunctionScaffold(
         file,
         todo,
         stateHints: hints,
+        luaRoot,
+        // Nothing around a returned entry says what its callback gets.
+        types: '<Context, StateName>',
         regions: unexecuted.filter(region => region.file === file),
       });
       return {
@@ -307,12 +340,13 @@ export function emitGraphFunctionScaffold(
           }
           // The entry's head comment, then `return <call>;`.
           const [comment, ...rest] = code.split('\n');
+          text += `${rest.join('\n')}\n`;
           return `${comment.replace(/^(\/\/ Lua [\d-]+: )/, '$1return ')}\nreturn ${rest.join('\n')};`;
         },
         get hasTodo() {
           return entries.hasTodo;
         },
-        preamble: () => (entries.used.size ? entries.preamble() : ''),
+        preamble: () => (entries.used.size ? entries.preamble(text) : ''),
       };
     },
   });
@@ -345,10 +379,11 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
     todo,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     regions: unexecuted.filter(region => region.file === file),
+    luaRoot,
   });
   const { used, hole, head, callback, referenced, timelineEntry, eventEntry } = entries;
   used.add('State');
-  // Names the state's GoToState calls use: the graph's StateName union starts from them.
+  // The names that the state's GoToState calls use: the graph's StateName union starts from them.
   const stateNames = new Set(name === undefined ? [] : [name]);
   walkLua(table, node => {
     if (
@@ -362,6 +397,20 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
       }
     }
   });
+  // onexit compares the state that comes next, which TS takes only from the union.
+  for (const { key, value: fn } of table.fields.filter(({ type }) => type === 'TableKeyString')) {
+    const next = key.name === 'onexit' && fn.type === 'FunctionDeclaration' ? fn.parameters[1]?.name : undefined;
+    if (next !== undefined) {
+      walkLua(fn.body, node => {
+        const sides =
+          node.type === 'BinaryExpression' && ['==', '~='].includes(node.operator) ? [node.left, node.right] : [];
+        const compared = sides.some(side => side.name === next) && sides.map(stringValue).find(Boolean);
+        if (compared) {
+          stateNames.add(compared);
+        }
+      });
+    }
+  }
 
   /** A field value this scaffold cannot write: its Lua source and a typed hole. */
   const field = (key, value, type, note = '') =>
@@ -426,7 +475,7 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
     name !== undefined && /^[A-Za-z_]\w*$/.test(name) ? `${name}_state` : `state_L${call.loc.start.line}`;
   return `// Scaffold from ${file}:${call.loc.start.line} (State ${label}).
 // The callbacks take the graph as \`sg\`: the Lua entity parameter is \`sg.context\` and its \`.sg\` is \`sg\`.
-${entries.preamble({ stateNames })}
+${entries.preamble(`State<Context, StateName>\n${fields.join('\n')}`, { stateNames })}
 ${entries.hasTodo ? todoHelper(todo, file) : ''}
 export const ${exportName} = State<Context, StateName>({
 ${fields.join('\n')}

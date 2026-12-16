@@ -866,8 +866,14 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
 - Fields keep their Lua order. `name` and literal `tags` are written out; `onenter`, `onexit`, `onupdate` and
   `ontimeout` become arrows over `sg` followed by the Lua parameters StateDefinition passes (`data`, `nextState`,
   `dt`), with bodies scaffolded as in the function scaffold.
-- Callbacks take the graph, not the entity: the drafts write the Lua entity parameter as `sg.context` and its `.sg`
-  as `sg` (`inst.sg:GoToState("moving")` drafts `sg.goToState("moving")`, see `SG_METHODS`).
+- Callbacks take the graph, not the entity: the Lua entity parameter is `sg.context` and its `.sg` is `sg`. The entity
+  is known, a `PrefabInstance`, so its calls are code as in a prefab scaffold
+  (`sg.context.components.combat!.StartAttack();`).
+- The graph's own calls are code too (`graph-calls.mjs`): `GoToState`, `AddStateTag`, `RemoveStateTag`, `SetTimeout`
+  and `PushEvent`, the queries `HasStateTag`, `HasAnyStateTag`, `HasState` and `InNewState`, and a write to a field of
+  `statemem` or `mem`. An argument or value the scaffold cannot write is a hole in the code. `goToState` takes a literal
+  name only: another one is a `TODO<StateName>`. `statemem` holds `unknown`, so a condition on one of its fields stays a
+  draft, and a number saved there is still in DST units, as a local is.
 - `timeline` entries: `TimeEvent` and `FrameEvent` (`n * FRAMES`) with an inline function become `TimeEvent(time, sg
   => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
   `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
@@ -875,11 +881,12 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
   name and becomes an arrow over `sg` whose TODO drafts the call with the entity (`PlayFootstep(sg.context)`): the Lua
   function takes `inst`. Scaffold that function with its own selector.
 - A `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
-  (`stategraphs/commonstates.lua#CommonHandlers.X`, below). Any other entry (`SoundFrameEvent`, with a draft) is one
-  typed TODO under its Lua source.
+  (`stategraphs/commonstates.lua#CommonHandlers.X`, below). `SoundTimeEvent` and `SoundFrameEvent` become a `TimeEvent`
+  that plays the sound, when `SoundEventPath` has it. Any other entry is one typed TODO under its Lua source.
 - A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
   `StateDefinition` counterpart (`server_states`) stay as notes.
-- `Context` and `StateName` (this state and the states it goes to by name) are placeholders for the graph's own types.
+- `Context` (`PrefabInstance`) and `StateName` (this state, the states it goes to by name and those its `onexit`
+  compares) are placeholders for the graph's own types.
 - States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
 
 ### CommonHandlers and other entry builders
@@ -893,8 +900,9 @@ pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnNoSle
 pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnFreeze'
 ```
 
-`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler('animover', sg => { … })`, whose body drafts
-`sg.mem.sleeping`, `sg.goToState("sleep")` and `nextstate(sg.context)`: the builder's parameters stay closures.
+`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler<Context, StateName>('animover', sg => { … })`,
+whose body has `sg.goToState("sleep")` and drafts `sg.mem.sleeping` and `nextstate(sg.context)`: the builder's
+parameters stay closures.
 `CommonHandlers.OnFreeze()` returns `EventHandler("freeze", onfreeze)`, so its arrow drafts `onfreeze(sg.context,
 data)`. A time that is not numbers and `FRAMES` (`OnNoSleepTimeEvent`'s `t`) is a `TODO<number>`. A builder that
 returns anything else (`CommonHandlers.OnNoSleepFrameEvent` returns another builder's call) keeps the usual return

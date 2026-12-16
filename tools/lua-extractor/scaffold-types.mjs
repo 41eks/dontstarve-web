@@ -169,9 +169,19 @@ export function declareLists(binding, node, body) {
 export const isValueImport = (name, module, code) =>
   PUBLIC_FUNCTIONS.has(name) ||
   module.endsWith('/simutil') ||
-  ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner'].includes(name) ||
+  ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner', 'FRAMES'].includes(name) ||
   ['addComponent', 'removeComponent'].includes(name) ||
   new RegExp(`\\baddComponent\\([^\\n]*?, ["']\\w+["'], ${name}\\b`).test(code);
+
+/** The modules of packages/prefab that typeImports names, from another package. */
+export const PREFAB_MODULES = [
+  ['PrefabInstance', '../../prefab/src/prefabInstance'],
+  ['CreateEntity', '../../prefab/src/prefabInstance'],
+  ['EntityEventListener', '../../prefab/src/prefabInstance'],
+  ['SoundEventPath', '../../prefab/src/sound'],
+  ['PrefabWorldContext', '../../prefab/src/worldContext'],
+  ['EntityPersistData', '../../prefab/src/saveRecord'],
+];
 
 /** The imports for the types inferBinding writes, where the code of a scaffold uses them. */
 export function typeImports(text, eventModule = './entityEvents', instances = []) {
@@ -372,11 +382,21 @@ export function entityRead(node, bindingOf, read) {
 
 /** What PrefabInstance's `sg` offers of SG_METHODS that return a boolean. */
 const GRAPH_QUERIES = new Set(['HasStateTag', 'IsListeningForEvent']);
+/** What the graph itself has besides, to its own callbacks. */
+const OWN_GRAPH_QUERIES = new Set([...GRAPH_QUERIES, 'HasState', 'InNewState', 'HasAnyStateTag']);
 
 /** `inst.sg!.hasStateTag("busy")`: Lua calls it on an sg it knows to be there. */
 function graphQuery(node, bindingOf, read) {
   const { base: receiver, identifier } = node.base;
   const entity = receiver.identifier.name === 'sg' ? bindingOf(receiver.base) : undefined;
+  if (entity?.graph && OWN_GRAPH_QUERIES.has(identifier.name)) {
+    const args = node.arguments.map(arg => literalOrName(arg, 'string', bindingOf, read));
+    const isTaken =
+      identifier.name === 'HasAnyStateTag' ? args.length > 0 : args.length === +(identifier.name !== 'InNewState');
+    return isTaken && !args.includes(undefined)
+      ? `${entity.graph}.${SG_METHODS.get(identifier.name).name}(${args.join(', ')})`
+      : undefined;
+  }
   if (!isInstance(entity) || !GRAPH_QUERIES.has(identifier.name) || node.arguments.length !== 1) {
     return undefined;
   }

@@ -15,7 +15,7 @@ import {
 } from './return-types.mjs';
 import { ownListFields } from './list-fields.mjs';
 import { OWNER, ownsEntity } from './owner-entity.mjs';
-import { typeImports } from './scaffold-types.mjs';
+import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { solveTypes, variableOf } from './type-solver.mjs';
 import {
@@ -522,10 +522,7 @@ export function emitComponentScaffold(source, file, { stateHints, stateDrafts, l
     `// Scaffold from ${file}.`,
     // A component's own class is the one the scaffold declares.
     typeImports([returnText, ...functions, ...classTexts].join('\n'), undefined, [
-      ['PrefabInstance', '../../prefab/src/prefabInstance'],
-      ['EntityEventListener', '../../prefab/src/prefabInstance'],
-      ['SoundEventPath', '../../prefab/src/sound'],
-      ['PrefabWorldContext', '../../prefab/src/worldContext'],
+      ...PREFAB_MODULES,
       ...[...componentTypes].filter(([name]) => ![...classes.values()].some(owner => owner.name === name)),
     ]),
     ...header,
