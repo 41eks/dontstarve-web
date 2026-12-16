@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 
-import { persistRegistrations } from './config-helpers.mjs';
+import { PREFAB_PERSIST_SLOTS } from './lua-api-types.mjs';
 import { scalarFields } from './event-types.mjs';
 import { constructPrefabs } from './prefab-construction.mjs';
 import { stringValue } from './lua-eval.mjs';
@@ -12,7 +12,7 @@ import { declareSpawnedFields } from './spawn-prefab.mjs';
 import { declaredFields, entityField } from './ts-components.mjs';
 import { variableOf } from './type-solver.mjs';
 
-const slots = new Set(persistRegistrations('PrefabInstance').map(rule => rule.name));
+const slots = new Set(PREFAB_PERSIST_SLOTS);
 const moduleRoot = new URL('../../packages/prefab/src/', import.meta.url);
 function parseModule(path) {
   return ts.createSourceFile(path.href, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
