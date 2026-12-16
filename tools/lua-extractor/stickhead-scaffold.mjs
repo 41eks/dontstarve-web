@@ -37,6 +37,7 @@ import {
 } from './scaffold-types.mjs';
 import { componentOf, groupOf, kindOf, listenerOf, memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
+import { listInsert } from './list-calls.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
 import { typeComponents } from './prefab-types.mjs';
@@ -883,7 +884,8 @@ export function scaffoldFunctionBody(
         parentAssignment(statement.expression, entityContext) ??
         entityCall(statement.expression, entityContext) ??
         listenCall(statement.expression, entityContext, functionName) ??
-        componentCall(statement.expression, entityContext, callbackName);
+        componentCall(statement.expression, entityContext, callbackName) ??
+        listInsert(statement.expression, entityContext);
       if (entityCode) {
         return entityCode;
       }

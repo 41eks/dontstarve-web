@@ -87,6 +87,41 @@ function isOptionalField(node) {
 
 /** The table of `#t`. */
 const lengthOf = node => (node.type === 'UnaryExpression' && node.operator === '#' ? node.argument : undefined);
+/** `{ list, position, value }` of `table.insert(list, value)` or `table.insert(list, position, value)`. */
+export function tableInsert(node) {
+  const { base, arguments: args } = node;
+  const isInsert =
+    node.type === 'CallExpression' &&
+    base.type === 'MemberExpression' &&
+    isGlobal(base.base, 'table') &&
+    base.identifier.name === 'insert' &&
+    [2, 3].includes(args.length);
+  return isInsert
+    ? { list: args[0], position: args.length === 3 ? args[1] : undefined, value: args.at(-1) }
+    : undefined;
+}
+
+/** The call that inserts `value` before the Lua index `position`, or at the end: TS counts from 0. */
+export function insertion(list, value, position) {
+  if (position === undefined) {
+    return `${list}.push(${value})`;
+  }
+  return `${list}.splice(${/^[1-9]\d*$/.test(position) ? position - 1 : `${position} - 1`}, 0, ${value})`;
+}
+
+/** `table.insert(list, value)` as `list.push(value)`. */
+export function draftTableInsert(node, self, drafter) {
+  const insert = tableInsert(node);
+  if (!insert) {
+    return undefined;
+  }
+  const list = drafter.draftReference(insert.list, self);
+  const [value, position] = [insert.value, insert.position].map(part => part && drafter.draftExpression(part, self));
+  return [list, value, insert.position && (position ?? null)].some(part => part === null) || !list || !value
+    ? null
+    : insertion(list, value, position);
+}
+
 /** Whether an index is calculated from a length. An element read inside it is a value of its own. */
 const hasLength = node =>
   lengthOf(node) !== undefined || (node.type !== 'IndexExpression' && childNodes(node).some(hasLength));
@@ -864,6 +899,7 @@ export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftRef
 
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
+  draftTableInsert,
   // `(a or b)(self)` calls one of two functions: as a JS method it would lose its `this`.
   node => (isChoice(node.base) ? null : undefined),
   draftGetParent,

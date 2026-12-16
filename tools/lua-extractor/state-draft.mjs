@@ -10,6 +10,7 @@ import {
   draftMathCall,
   draftSpawnAt,
   draftSpriteCall,
+  draftTableInsert,
   DST_API,
 } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
@@ -560,6 +561,7 @@ export function createStateDrafter({ site, fact, binding }, fn, omitted = new Se
           mappedCall(node.expression, self, true) ??
           vectorPlacement(node.expression, self) ??
           namedFrame(node.expression, self) ??
+          draftTableInsert(node.expression, self, syntax) ??
           (inWorldUnits(node.expression.arguments) ? draftSpawnAt(node.expression, self, syntax) : undefined) ??
           publicFunctionCall(node.expression, self);
         break;
