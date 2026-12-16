@@ -10,6 +10,8 @@
  * - Optional `draftName(node)`: the JS form of a Lua global with another name, undefined for any other name.
  * - `draftReference(node, self, drafter)`: a mapped reference, undefined for syntax fallback, null to omit.
  * - Optional `isBoolean(node)` and `draftLogical(node, self, drafter)` use inferred types and guarded values.
+ * - Optional `valueTypes(node)`: the members of a value's TS type, `['number', 'undefined']`, when they are known. They say
+ *   how TS writes Lua's nil and whether a condition has to test for it: 0 and "" are true in Lua.
  * - Optional `allowExpression(node)` vetoes unsafe subexpressions before syntax fallback.
  * - `draftCall(call, self, drafter)`: the mapped form of a call; undefined for a call it does not map, null for one it
  *   knows to have no draft.
@@ -154,6 +156,21 @@ function bodyNames(statement) {
   return { read, assigned };
 }
 
+const isScalarType = type => /^(?:number|string|["'`-]|\d)/.test(type);
+const isBooleanType = type => /^(?:boolean|true|false)$/.test(type);
+
+/** What an empty value of these types is compared with, and how: null, undefined or, with `!= null`, both. */
+function emptyOf(types = []) {
+  const isNull = types.includes('null');
+  return { empty: isNull ? 'null' : 'undefined', loose: isNull && types.includes('undefined') };
+}
+
+/** `text` compared with the nil of its types: `x !== undefined`, or `x === null` without `present`. */
+function nilTest(text, types, present) {
+  const { empty, loose } = emptyOf(types);
+  return `${text} ${present ? '!' : '='}=${loose ? '' : '='} ${empty}`;
+}
+
 /** The value of a number literal, also a negative one. */
 function literalNumber(node) {
   if (node.type === 'UnaryExpression' && node.operator === '-' && node.argument.type === 'NumericLiteral') {
@@ -296,7 +313,8 @@ export function createJsDrafter(api) {
 
   /**
    * These are syntax drafts for unresolved expressions. Keep the TODO until the receiver and arguments are ported.
-   * Lua truthiness differs from JS (0 and "" are true, only nil and false are false), and the value forms assume the
+   * Lua truthiness differs from JS (0 and "" are true, only nil and false are false): draftTest writes the conditions
+   * of values with known types, and any other is as it is in Lua. The value forms assume the
    * idioms: `a and b or c` drafts `(a ? b : c)`, which differs when `b` is nil or false, and `a or b` drafts `(a ?? b)`,
    * which differs when `a` is false.
    */
@@ -320,7 +338,13 @@ export function createJsDrafter(api) {
         }
         const left = draftExpression(node.left, self);
         const right = draftExpression(node.right, self);
-        return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+        if (left === undefined || right === undefined) {
+          return undefined;
+        }
+        if (EQUALITY_OPERATORS.has(node.operator) && node.right.type === 'NilLiteral') {
+          return `(${nilTest(left, api.valueTypes?.(node.left), node.operator === '~=')})`;
+        }
+        return `(${left} ${operator} ${right})`;
       }
       case 'LogicalExpression': {
         const mapped = api.draftLogical?.(node, self, drafter);
@@ -334,11 +358,19 @@ export function createJsDrafter(api) {
           node.left.operator === 'and' &&
           !isBoolean(node.left.right)
         ) {
-          const parts = [node.left.left, node.left.right, node.right].map(part => draftExpression(part, self));
+          const parts = [
+            draftTest(node.left.left, self),
+            ...[node.left.right, node.right].map(part => draftExpression(part, self)),
+          ];
           return parts.every(part => part !== undefined) ? `(${parts[0]} ? ${parts[1]} : ${parts[2]})` : undefined;
         }
         const left = draftExpression(node.left, self);
         const right = draftExpression(node.right, self);
+        // A number or string guard is nil, not 0 or "", when it stops an `and`.
+        if (node.operator === 'and' && scalarTypes(node.left)) {
+          const test = draftTest(node.left, self);
+          return test !== undefined && right !== undefined ? `(${test} ? ${right} : undefined)` : undefined;
+        }
         // `value or default` keeps `value` unless it is nil; after a value that is only ever a boolean or nil, `or` is
         // `||`, whose false and undefined are Lua's false and nil.
         const operator = node.operator === 'and' ? '&&' : isBooleanOrNil(node.left) ? '||' : '??';
@@ -349,7 +381,14 @@ export function createJsDrafter(api) {
         if (mapped !== null) {
           return mapped;
         }
-        const argument = draftExpression(node.argument, self);
+        if (node.operator === 'not') {
+          const types = scalarTypes(node.argument);
+          const value = types && !types.some(isBooleanType) ? draftExpression(node.argument, self) : undefined;
+          if (value !== undefined) {
+            return `(${nilTest(value, types, false)})`;
+          }
+        }
+        const argument = (node.operator === 'not' ? draftTest : draftExpression)(node.argument, self);
         if (argument === undefined || (node.operator !== 'not' && node.operator !== '-')) {
           return undefined;
         }
@@ -384,6 +423,39 @@ export function createJsDrafter(api) {
     }
   }
 
+  /**
+   * A Lua value as a JS condition. A number or string is tested for nil, as Lua takes 0 and "" for true; any other
+   * value has no false form but nil and false, so it stays as it is.
+   */
+  function draftTest(node, self) {
+    if (node.type === 'LogicalExpression' && (!api.allowExpression || api.allowExpression(node))) {
+      const mapped = api.draftLogical?.(node, self, drafter);
+      if (mapped === undefined) {
+        const [left, right] = [node.left, node.right].map(side => draftTest(side, self));
+        const operator = node.operator === 'and' ? '&&' : '||';
+        return left !== undefined && right !== undefined ? `(${left} ${operator} ${right})` : undefined;
+      }
+    }
+    const text = draftExpression(node, self);
+    const types = text === undefined ? undefined : scalarTypes(node);
+    if (!types) {
+      return text;
+    }
+    const test = nilTest(text, types, true);
+    return types.some(isBooleanType) ? `(${test} && ${text} !== false)` : `(${test})`;
+  }
+
+  /** The types of a value that may be a number or a string, or undefined. */
+  function scalarTypes(node) {
+    const types = api.valueTypes?.(node);
+    return types?.some(isScalarType) ? types : undefined;
+  }
+
+  function draftTestNote(expression, self) {
+    const draft = draftTest(expression, self);
+    return draft ? `// JS draft: ${draft}\n` : '';
+  }
+
   function draftNote(expression, self, prefix = '', suffix = '') {
     const draft = draftExpression(expression, self);
     return draft ? `// JS draft: ${prefix}${draft}${suffix}\n` : '';
@@ -408,9 +480,13 @@ export function createJsDrafter(api) {
       return { note: '', code: `${nullable} ${operator} null` };
     }
     const whole = draftNote(expression, self);
+    // The nil of a field that TS empties with null.
+    const { empty, loose } = emptyOf(isNil ? api.valueTypes?.(expression.left) : undefined);
     const operand = (node, other) => {
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
-        ? draftExpression(node, self)
+        ? isNil && node.type === 'NilLiteral'
+          ? empty
+          : draftExpression(node, self)
         : hole.constant?.(node)?.name;
       if (literal !== undefined) {
         return { code: literal, note: '', literal: true };
@@ -445,7 +521,7 @@ export function createJsDrafter(api) {
         : undefined;
     const first = literalType ? `(${left.code} as ${literalType})` : cast ? `(${left.code} as unknown)` : left.code;
     const note = left.open || right.open ? whole || `${left.note}${right.note}` : '';
-    return { note, code: `${first} ${operator} ${right.code}` };
+    return { note, code: `${first} ${loose ? operator.slice(0, -1) : operator} ${right.code}` };
   }
 
   /**
@@ -482,7 +558,7 @@ export function createJsDrafter(api) {
     const comparison = renderComparison(condition, hole, self);
     return comparison
       ? `${comparison.note}${comparison.code}`
-      : `${draftNote(condition, self)}${hole(condition.loc.start.line, 'boolean')}`;
+      : `${draftTestNote(condition, self)}${hole(condition.loc.start.line, 'boolean')}`;
   }
 
   /**

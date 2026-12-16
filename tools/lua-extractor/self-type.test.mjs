@@ -27,7 +27,9 @@ for (const stateDrafts of [false, true]) {
     assert.match(output, /function onlist\w*<\w+>\(self: Bag, list: \w+\): void/);
     assert.match(output, /\nself\.Refresh\(1\);/);
     assert.match(output, /function Reset<\w+>\(inst: \w+, self: Bag\): number/);
-    assert.match(output, /\nself\.list = \[\];/);
+    // onlist runs after this one, which the port has to do too.
+    assert.doesNotMatch(output, /\nself\.list = \[\];/);
+    assert.equal(output.includes('// JS draft: self.list = [];\nTODO<void>(3);'), !stateDrafts);
     assert.match(output, /\nself\.list\.push\(inst\);/);
     assert.match(output, /const later = \(\): number => \{\n(?:\/\/.*\n)+return self\.list\.length;/);
     // Its own parameter hides the instance.
