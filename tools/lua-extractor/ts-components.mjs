@@ -361,6 +361,20 @@ function callbackType(path, type) {
   return found && ts.isTypeAliasDeclaration(found.node) ? callbackType(found.path, found.node.type) : undefined;
 }
 
+/**
+ * Whether the class's file knows `name` as an alias that does not show what it holds, such as `typeof A | typeof B`,
+ * which may be 0.
+ */
+export function isOpaqueAlias(className, name) {
+  const entry = componentClass(className);
+  const found = entry && /^\w+$/.test(name) ? typeDeclaration(entry.path, name) : undefined;
+  return (
+    !!found &&
+    ts.isTypeAliasDeclaration(found.node) &&
+    /^[(|\s]*(?:typeof|number|string|boolean|bigint)\b/.test(found.node.type.getText())
+  );
+}
+
 /** The members of a declared type, with those of a union of literals that it names. */
 function typeMembers(path, type) {
   const parts = ts.isUnionTypeNode(type) ? [...type.types] : [type];

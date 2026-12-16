@@ -12,6 +12,8 @@
  * - Optional `isBoolean(node)` and `draftLogical(node, self, drafter)` use inferred types and guarded values.
  * - Optional `valueTypes(node)`: the members of a value's TS type, `['number', 'undefined']`, when they are known. They say
  *   how TS writes Lua's nil and whether a condition has to test for it: 0 and "" are true in Lua.
+ * - Optional `isBooleanOrNil(node)`: whether inferred types say so of a value.
+ * - Optional `allowTest(node)` vetoes an `and` or `or` whose value is only tested, in place of `allowExpression`.
  * - Optional `allowExpression(node)` vetoes unsafe subexpressions before syntax fallback.
  * - `draftCall(call, self, drafter)`: the mapped form of a call; undefined for a call it does not map, null for one it
  *   knows to have no draft.
@@ -223,7 +225,7 @@ export function createJsDrafter(api) {
    * only when nil or false), or `a or b` of two such values.
    */
   function isBooleanOrNil(node) {
-    if (isBoolean(node) || node.type === 'NilLiteral') {
+    if (isBoolean(node) || node.type === 'NilLiteral' || api.isBooleanOrNil?.(node)) {
       return true;
     }
     if (node.type !== 'LogicalExpression') {
@@ -351,12 +353,12 @@ export function createJsDrafter(api) {
         if (mapped !== undefined) {
           return mapped ?? undefined;
         }
-        // `cond and value or default`, the Lua ternary, unless `value` is a boolean (then it is `||`).
+        // `cond and value or default`, the Lua ternary, unless `value` is a boolean or nil (then it is `||`).
         if (
           node.operator === 'or' &&
           node.left.type === 'LogicalExpression' &&
           node.left.operator === 'and' &&
-          !isBoolean(node.left.right)
+          !isBooleanOrNil(node.left.right)
         ) {
           const parts = [
             draftTest(node.left.left, self),
@@ -428,7 +430,7 @@ export function createJsDrafter(api) {
    * value has no false form but nil and false, so it stays as it is.
    */
   function draftTest(node, self) {
-    if (node.type === 'LogicalExpression' && (!api.allowExpression || api.allowExpression(node))) {
+    if (node.type === 'LogicalExpression' && (!api.allowTest || api.allowTest(node))) {
       const mapped = api.draftLogical?.(node, self, drafter);
       if (mapped === undefined) {
         const [left, right] = [node.left, node.right].map(side => draftTest(side, self));
