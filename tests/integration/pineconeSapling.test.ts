@@ -237,7 +237,7 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
     expect(afterPlant).toHaveLength(2);
     expect(afterPlant[1].transform.position).toEqual(plantPoint.toArray());
     expect(world.inventory.GetActiveItem()).toBe(held);
-    expect(held.components.stackable.count).toBe(2);
+    expect(held.components.stackable.stacksize).toBe(2);
     actor.sg.update(1 / 30);
 
     groundPoint.mockReturnValue(dropPoint);
@@ -249,7 +249,7 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
     actor.sg.update(10 / 30);
     expect(world.inventory.GetActiveItem()?.id).toBeUndefined();
     expect(held.position.toArray()).toEqual(dropPoint.toArray());
-    expect(held.components.stackable.count).toBe(2);
+    expect(held.components.stackable.stacksize).toBe(2);
 
     world.scheduler.advance(30);
     let json = '';

@@ -35,7 +35,7 @@ it('plants one dug_sapling_moon off a stack: plant spawned and transplanted, the
   expect(OnTransplant).toHaveBeenCalledOnce();
   expect(PlaySound).toHaveBeenCalledWith('dontstarve/common/plant');
   // stackable:Get():Remove() takes one; the rest of the stack stays.
-  expect(item.components.stackable.count).toBe(2);
+  expect(item.components.stackable.stacksize).toBe(2);
   expect(item.isRemoved).toBe(false);
 });
 

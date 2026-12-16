@@ -205,7 +205,7 @@ export interface PrefabComponents extends ActionComponents {
     | 'ReleaseChild'
   >;
   /** stackable.lua on an item inst, of which destroystructure removes one. */
-  stackable?: import('../../inventory/src/entity').StackableComponent;
+  stackable?: import('../../componets/src/stackable').Stackable;
   /** What slipperyfeet's TheSim:FindEntities reads from each surface it finds, such as a frozen pond. */
   slipperyfeettarget?: import('../../componets/src/slipperyfeettarget').SlipperyFeetTarget;
   /** placer.lua on a placer entity, which follows the mouse while its player builds or deploys. */

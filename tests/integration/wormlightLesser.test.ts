@@ -80,7 +80,7 @@ it('gives the glowing wormlight, keeps its light, edible, fuel and stack state, 
     expect(item.prefab).toBe(WORMLIGHT_LESSER_ID);
     expect(item.listTags()).toEqual(expect.arrayContaining(['lightbattery', 'vasedecoration', 'light']));
     expect(item.light.peek()).toMatchObject({ intensity: 0.5, falloff: 0.7 });
-    expect(item.components.stackable?.count).toBe(2);
+    expect(item.components.stackable?.stacksize).toBe(2);
     expect(item.components.fuel?.fuelvalue).toBe(WORMLIGHT_LESSER_CONFIG.fuel.fuelvalue);
     expect(item.components.edible?.healthvalue).toBe(WORMLIGHT_LESSER_CONFIG.edible.health);
     expect(item.components.edible?.hungervalue).toBe(WORMLIGHT_LESSER_CONFIG.edible.hunger);
@@ -110,7 +110,7 @@ it('gives the glowing wormlight, keeps its light, edible, fuel and stack state, 
     try {
       loadSavedInventory(restored, saved, SAVE_CATALOG.recipes);
       const kept = restored.FindItem(entity => entity.id === item.id)!;
-      expect([kept.prefab, kept.components.stackable?.count, kept.components.fuel?.fuelvalue]).toEqual([
+      expect([kept.prefab, kept.components.stackable?.stacksize, kept.components.fuel?.fuelvalue]).toEqual([
         WORMLIGHT_LESSER_ID,
         2,
         WORMLIGHT_LESSER_CONFIG.fuel.fuelvalue,

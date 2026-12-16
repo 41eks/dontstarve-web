@@ -594,7 +594,7 @@ function SwitchToShadowContainerProxy(inst: ChesterInstance): void {
         !inventory.transfer(
           { containerId: containerId(inst), slotKey },
           { containerId: containerId(master.inst), slotKey },
-          item.components.stackable.count,
+          item.components.stackable.stacksize,
           item.snapshot(),
         )
       ) {

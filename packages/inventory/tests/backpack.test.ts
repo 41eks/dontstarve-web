@@ -53,8 +53,8 @@ describe('entity-owned backpack containers', () => {
       onSignalChange(slot.entity, item => {
         observed.push(item);
         // A transaction commits every slot before any subscriber runs.
-        expect(slots[0].entity.value?.components.stackable.count ?? 0).toBe(inventory.get(first)?.count ?? 0);
-        expect(slots[7].entity.value?.components.stackable.count ?? 0).toBe(inventory.get(last)?.count ?? 0);
+        expect(slots[0].entity.value?.components.stackable.stacksize ?? 0).toBe(inventory.get(first)?.count ?? 0);
+        expect(slots[7].entity.value?.components.stackable.stacksize ?? 0).toBe(inventory.get(last)?.count ?? 0);
       }),
     );
     // Splitting keeps the source inst in place: only the receiving slot changes.

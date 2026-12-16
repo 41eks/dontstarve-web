@@ -65,8 +65,7 @@ type MonkeyWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinde
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
-    itemSpecs: ConstructorParameters<typeof Inventory>[3];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[4]>;
+    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
     getPoopPositions(): Iterable<ReadonlyVector3>;
   };
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
@@ -444,7 +443,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   );
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.itemSpecs, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'thief', Thief);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {

@@ -28,7 +28,7 @@ import {
   PLAYER_EQUIPMENT_CONTAINER_ID,
   BACKPACK_SLOT_COUNT,
 } from './addresses';
-import { InventorySlot, StorageSlot, type ItemSlot } from './slots';
+import { InventorySlot, StorageSlot, stackableMaxSize, type ItemSlot } from './slots';
 import { PreparedFoodSlot } from './preparedFoodSlot';
 import type { Container, ContainerInst } from '../../componets/src/container';
 import type { InventoryAppearance } from '../../componets/src/inventoryitem';
@@ -148,6 +148,14 @@ export class InventoryStore {
     entity.configure(this.requireItemSpec(entity.prefab));
     entity.components.inventoryitem.SetDefaultAppearance(this.defaultAppearance(entity.prefab));
   }
+  /**
+   * How many `itemId` one stack in `slot` holds: stackable.maxsize of the stack there, else of the `item` going in, else the
+   * spec of an item that is still to be made, within what the slot itself allows.
+   */
+  private stackLimit(slot: ItemSlot, itemId: string, item?: ItemEntity): number {
+    const limit = stackableMaxSize(itemId, slot.getEntity(), item) ?? this.requireItemSpec(itemId).maxStack;
+    return Math.min(limit, slot.maxStack?.(itemId, item) ?? limit);
+  }
   private readonly appearances = new Map<string, (skinId: string | undefined) => InventoryAppearance>();
   /** One stable resolver per prefab, so reconfiguring an item does not change its tile. */
   private defaultAppearance(itemId: string): (skinId: string | undefined) => InventoryAppearance {
@@ -204,7 +212,7 @@ export class InventoryStore {
       if (!item || item.prefab !== prefab) {
         continue;
       }
-      const count = Math.min(amount, item.components.stackable.count);
+      const count = Math.min(amount, item.components.stackable.stacksize);
       const consumed = this.extract(address, count, item);
       if (consumed) {
         consumed.remove();
@@ -297,14 +305,14 @@ export class InventoryStore {
       }
       const entity = slot.getEntity();
       if (entity?.prefab === prefab) {
-        count += entity.components.stackable.count;
+        count += entity.components.stackable.stacksize;
       }
     }
     return count >= amount;
   }
   Unequip(kind: EquipmentKind): ItemEntity | null {
     const entity = this.GetEquippedItem(kind);
-    return entity ? this.extract(equipmentSlotAddress(kind), entity.components.stackable.count, entity) : null;
+    return entity ? this.extract(equipmentSlotAddress(kind), entity.components.stackable.stacksize, entity) : null;
   }
   /** inventory.lua FindItem: item slots and the equipped backpack, never equipment or the cursor. */
   FindItem(test: (item: ItemEntity) => boolean): ItemEntity | null {
@@ -393,7 +401,7 @@ export class InventoryStore {
     speedmult?: number,
   ): void {
     const held = entity.components.inventoryitem.slot;
-    if (held && this.extract(held.address, entity.components.stackable.count, entity) !== entity) {
+    if (held && this.extract(held.address, entity.components.stackable.stacksize, entity) !== entity) {
       return;
     }
     const position = dropPosition ?? this.actor.getPosition();
@@ -442,17 +450,16 @@ export class InventoryStore {
 
   /** inventory.lua CanAcceptCount, Lua 912-1010. Count the same receiving slots as GiveItem, including overflow. */
   CanAcceptCount(item: ItemEntity): number {
-    return this.acceptCount(item.snapshot(false), this.receptionSlots());
+    return this.acceptCount(item.snapshot(false), this.receptionSlots(), item);
   }
 
-  private acceptCount(state: InventoryStack, slots: readonly RegisteredItemSlot[]): number {
-    const spec = this.requireItemSpec(state.itemId);
+  private acceptCount(state: InventoryStack, slots: readonly RegisteredItemSlot[], item: ItemEntity): number {
     const capacity = slots.reduce((total, { slot }) => {
       const stack = slot.get();
       return (
         total +
         (!stack || isSameStack(stack, state.itemId, state.skinId)
-          ? Math.max(0, Math.min(spec.maxStack, slot.maxStack?.(state.itemId) ?? spec.maxStack) - (stack?.count ?? 0))
+          ? Math.max(0, this.stackLimit(slot, state.itemId, item) - (stack?.count ?? 0))
           : 0)
       );
     }, 0);
@@ -466,7 +473,7 @@ export class InventoryStore {
     dropPosition?: import('../../componets/src/inventoryitem').ItemPosition,
   ): boolean {
     const state = entity.snapshot(),
-      count = this.acceptCount(state, slots);
+      count = this.acceptCount(state, slots, entity);
     if (count === 0) {
       this.DropItem(entity, dropPosition);
       return true;
@@ -568,7 +575,7 @@ export class InventoryStore {
       if (
         !Number.isSafeInteger(stack.count) ||
         stack.count <= 0 ||
-        stack.count > Math.min(spec.maxStack, slot.maxStack?.(stack.itemId) ?? spec.maxStack) ||
+        stack.count > this.stackLimit(slot, stack.itemId) ||
         !slot.accepts(spec, stack.itemId) ||
         !this.validUses(stack, spec) ||
         !this.validRecord(stack)
@@ -600,7 +607,7 @@ export class InventoryStore {
     this.worldContainers.set(containerId, container);
     container.dropItem = (entity, slot, position) => {
       const address = { containerId, slotKey: String(slot - 1) };
-      const item = this.extract(address, entity.components.stackable.count, entity);
+      const item = this.extract(address, entity.components.stackable.stacksize, entity);
       if (!item) {
         return;
       }
@@ -813,7 +820,7 @@ export class InventoryStore {
         if (
           !Number.isSafeInteger(item.count) ||
           item.count <= 0 ||
-          item.count > Math.min(spec.maxStack, registration.slot.maxStack?.(item.itemId) ?? spec.maxStack) ||
+          item.count > this.stackLimit(registration.slot, item.itemId) ||
           !registration.slot.accepts(spec, item.itemId) ||
           !this.validUses(item, spec) ||
           !this.validRecord(item)
@@ -899,11 +906,11 @@ export class InventoryStore {
       return undefined;
     }
 
-    const limit = Math.min(spec.maxStack, slot.maxStack?.(held.prefab) ?? spec.maxStack);
-    const heldCount = held.components.stackable.count;
+    const limit = this.stackLimit(slot, held.prefab, held);
+    const heldCount = held.components.stackable.stacksize;
     const target = slot.getEntity();
     if (!target || (limit > 1 && target.components.stackable.CanStackWith(held))) {
-      const amount = Math.min(heldCount, limit - (target?.components.stackable.count ?? 0));
+      const amount = Math.min(heldCount, limit - (target?.components.stackable.stacksize ?? 0));
       return amount > 0 ? { kind: 'transfer', amount } : undefined;
     }
 
@@ -913,8 +920,7 @@ export class InventoryStore {
       heldCount <= limit &&
       cursor &&
       this.acceptsItem(cursor, targetSpec, target.prefab) &&
-      target.components.stackable.count <=
-        Math.min(targetSpec.maxStack, cursor.maxStack?.(target.prefab) ?? targetSpec.maxStack)
+      target.components.stackable.stacksize <= this.stackLimit(cursor, target.prefab, target)
     ) {
       return { kind: 'swap' };
     }
@@ -934,7 +940,7 @@ export class InventoryStore {
       return true;
     }
     entity.flush();
-    const count = entity.components.stackable.count;
+    const count = entity.components.stackable.stacksize;
     const candidates = [...(preferred ? [preferred] : []), ...this.inventorySlots().map(({ address }) => address)];
     return candidates.some(
       address => this.getEntity(cursor) === entity && this.transfer(cursor, address, count, entity.snapshot()),
@@ -981,10 +987,7 @@ export class InventoryStore {
       ) {
         continue;
       }
-      const count = Math.min(
-        remaining,
-        Math.min(spec.maxStack, slot.maxStack?.(state.itemId) ?? spec.maxStack) - (current?.count ?? 0),
-      );
+      const count = Math.min(remaining, this.stackLimit(slot, state.itemId, entity) - (current?.count ?? 0));
       if (count <= 0) {
         continue;
       }
@@ -1100,7 +1103,7 @@ export class InventoryStore {
       (expected && entity !== expected) ||
       !Number.isSafeInteger(count) ||
       count < 1 ||
-      count > entity.components.stackable.count
+      count > entity.components.stackable.stacksize
     ) {
       return null;
     }
@@ -1264,16 +1267,19 @@ export class InventoryStore {
     const changes: InventorySlotDelta[] = [];
     let remaining = count;
 
-    for (const { address } of this.inventorySlots()) {
+    for (const { address, slot } of this.inventorySlots()) {
       if (remaining <= 0) {
         break;
       }
       const key = addressKey(address);
       const stack = working.get(key);
-      if (!stack || !isSameStack(stack, itemId, skinId) || stack.count >= spec.maxStack) {
+      if (!stack || !isSameStack(stack, itemId, skinId)) {
         continue;
       }
-      const added = Math.min(remaining, spec.maxStack - stack.count);
+      const added = Math.min(remaining, this.stackLimit(slot, itemId) - stack.count);
+      if (added <= 0) {
+        continue;
+      }
       changes.push({
         slot: address,
         itemId,
@@ -1336,7 +1342,7 @@ export class InventoryStore {
       if (stack && !isSameStack(stack, itemId, skinId)) {
         return total;
       }
-      return total + Math.max(0, spec.maxStack - (stack?.count ?? 0));
+      return total + Math.max(0, this.stackLimit(slot, itemId) - (stack?.count ?? 0));
     }, 0);
     const accepted = Math.min(count, capacity);
     return accepted > 0 && this.add(itemId, accepted, skinId, onReceived) ? accepted : 0;
@@ -1364,7 +1370,7 @@ export class InventoryStore {
         if (!spec || !destinations.has(registration) || !this.acceptsItem(slot, spec, recipe.productId)) {
           return 0;
         }
-        return Math.min(spec.maxStack, slot.maxStack?.(recipe.productId) ?? spec.maxStack);
+        return this.stackLimit(slot, recipe.productId);
       },
     );
     if (!result) {
@@ -1456,7 +1462,10 @@ export class InventoryStore {
         return false;
       }
       const nextCount = (current?.count ?? 0) + change.delta;
-      if (nextCount > Math.min(spec.maxStack, slot.maxStack?.(change.itemId) ?? spec.maxStack)) {
+      if (
+        nextCount >
+        this.stackLimit(slot, change.itemId, change.entityId ? this.entities.get(change.entityId) : undefined)
+      ) {
         return false;
       }
       const sourceIndex = moved.findIndex(
@@ -1767,14 +1776,14 @@ export class InventoryStore {
               slot: address,
               itemId: entity.prefab,
               skinId: entity.skinId,
-              delta: -entity.components.stackable.count,
+              delta: -entity.components.stackable.stacksize,
             },
           ]),
         replace: prefab => {
           if (slot.getEntity() !== entity) {
             return false;
           }
-          const count = entity.components.stackable.count;
+          const count = entity.components.stackable.stacksize;
           if (
             this.applySlotChanges([
               { slot: address, entityId: entity.id, itemId: entity.prefab, skinId: entity.skinId, delta: -count },

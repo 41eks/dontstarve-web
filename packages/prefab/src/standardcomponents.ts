@@ -463,7 +463,7 @@ export function DefaultBurntFn(inst: PrefabInstance, world: BurntWorld, beforeRe
   }
   // Lua 31-41: ash stays at the burnt entity's position and inherits its stack size, up to the ash stack limit.
   if (!world.isOcean?.(inst.position)) {
-    const count = Math.min(ASH_MAX_STACK, inst.components.stackable?.count ?? 1);
+    const count = Math.min(ASH_MAX_STACK, inst.components.stackable?.stacksize ?? 1);
     world.spawnGroundItem({ ...catalog.items.ash, itemId: 'ash', count }, inst.position);
   }
   // Lua 43: inst:Remove()
@@ -1197,7 +1197,7 @@ function onperish(inst: ItemEntity): void {
     // Lua 934
     if (container && inst.components.lootdropper !== undefined) {
       // Lua 935
-      const stacksize = inst.components.stackable.count;
+      const stacksize = inst.components.stackable.stacksize;
       // Lua 936
       if (inst.components.health !== undefined) {
         // Lua 937

@@ -14,7 +14,7 @@ export interface ExplosiveTarget extends WorkInst {
     workable?: Workable;
     burnable?: Burnable;
     inventoryitem?: unknown;
-    stackable?: { readonly count: number };
+    stackable?: { readonly stacksize: number };
     fueled?: unknown;
     combat?: Combat;
     explosiveresist?: ExplosiveResist;
@@ -68,7 +68,7 @@ export class Explosive {
     }
     this.exploded = true;
     this.onexplodefn?.(this.inst);
-    const stacksize = this.inst.components.stackable?.count ?? 1;
+    const stacksize = this.inst.components.stackable?.stacksize ?? 1;
     // The explosive inst is the worker of every target it works; `working` and `explosion` events name it.
     let workablecount = EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS;
     for (const target of this.find(this.inst.getPosition(), this.explosiverange * this.unitsPerMeter)) {
@@ -82,7 +82,7 @@ export class Explosive {
         if (target.components.inventoryitem !== undefined) {
           if (workablecount > 0) {
             workablecount--;
-            workdamage *= target.components.stackable?.count ?? 1;
+            workdamage *= target.components.stackable?.stacksize ?? 1;
           } else {
             dowork = false;
           }

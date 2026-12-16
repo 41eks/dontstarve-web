@@ -1,7 +1,6 @@
 import { InventorySlot } from './slots';
 import type { ItemEntity } from './entity';
-import { batch } from '../../signals/src';
-import type { EquipmentKind, InventoryItemSpec, InventoryStack } from './types';
+import type { EquipmentKind, InventoryStack } from './types';
 import type { Vector3 } from 'three';
 import type { ContainerInst } from '../../componets/src/container';
 import type { CreatureInventorySave, HeldEntityRecord } from '../../prefab/src/saveRecord';
@@ -55,13 +54,12 @@ export class CreatureInventory {
     inst: CreatureInventoryInst,
     maxslots: number,
     drop: (item: ItemEntity, position: Vector3) => void,
-    itemSpecs: Readonly<Record<string, Pick<InventoryItemSpec, 'maxStack'>>> = {},
     spawn?: (state: InventoryStack) => ItemEntity,
   ) {
     this.inst = inst;
     this.drop = drop;
     this.spawn = spawn;
-    this.slots = Array.from({ length: maxslots }, () => new InventorySlot(itemSpecs));
+    this.slots = Array.from({ length: maxslots }, () => new InventorySlot());
   }
   /** Lua 589 */
   GetNumSlots() {
@@ -101,7 +99,7 @@ export class CreatureInventory {
       item.isRemoved ||
       equippable.IsRestricted() ||
       (item.components.inventoryitem.owner && item.components.inventoryitem.owner !== this.inst) ||
-      item.components.stackable.count !== 1
+      item.components.stackable.stacksize !== 1
     ) {
       return false;
     }
@@ -214,13 +212,13 @@ export class CreatureInventory {
   }
   /** inventory.lua CanAcceptCount, Lua 912-945. Creature inventories have ordinary slots and no overflow. */
   CanAcceptCount(item: ItemEntity): number {
-    const stacksize = item.components.stackable.count;
+    const stacksize = item.components.stackable.stacksize;
     let acceptcount = 0;
     for (const slot of this.slots) {
       const v = slot.getEntity();
       if (v) {
         if (v.components.stackable.CanStackWith(item)) {
-          acceptcount += Math.max(0, slot.maxStack(item.prefab) - v.components.stackable.count);
+          acceptcount += Math.max(0, v.components.stackable.RoomLeft());
           if (acceptcount >= stacksize) {
             return stacksize;
           }
@@ -237,41 +235,20 @@ export class CreatureInventory {
       return false;
     }
     item.flush();
-    const stackLimit = this.slots[0]?.maxStack(item.prefab) ?? 1;
-    if (stackLimit > 1) {
-      for (const slot of this.slots) {
-        const current = slot.getEntity();
-        if (
-          !current ||
-          current.prefab !== item.prefab ||
-          current.skinId !== item.skinId ||
-          current.components.stackable.count >= stackLimit
-        ) {
-          continue;
-        }
-        current.flush();
-        const previous = current.components.stackable.count,
-          received = Math.min(stackLimit - previous, item.components.stackable.count);
-        const a = current.snapshot().freshnessPercent,
-          b = item.snapshot().freshnessPercent;
-        const consumed = received === item.components.stackable.count;
-        batch(() => {
-          if (a !== undefined && b !== undefined) {
-            current.setFreshnessPercent((a * previous + b * received) / (previous + received));
-          }
-          if (item.GetIsWet()) {
-            current.setWet(true);
-          }
-          current.components.stackable.count += received;
-          if (consumed) {
-            item.destroy();
-          } else {
-            item.components.stackable.count -= received;
-          }
-        });
-        if (consumed) {
-          return true;
-        }
+    for (const slot of this.slots) {
+      const current = slot.getEntity();
+      // inventory.lua GiveItem, Lua 1141: a full stack is passed over.
+      if (!current || current.components.stackable.IsFull() || !current.components.stackable.CanStackWith(item)) {
+        continue;
+      }
+      current.flush();
+      // Settling its freshness can rot the stack away.
+      if (current.isRemoved) {
+        continue;
+      }
+      // Lua 1146: leftovers = self.itemslots[slot].components.stackable:Put(inst, src_pos)
+      if (!current.components.stackable.Put(item)) {
+        return true;
       }
     }
     const index = this.slots.findIndex(slot => slot.getEntity() === null);
@@ -327,7 +304,7 @@ export class CreatureInventory {
         if (!this.spawn || slot.getEntity() !== item) {
           return false;
         }
-        const replacement = this.spawn({ itemId: prefab, count: item.components.stackable.count });
+        const replacement = this.spawn({ itemId: prefab, count: item.components.stackable.stacksize });
         this.RemoveItem(item);
         item.destroy();
         this.PutInSlot(index, replacement);

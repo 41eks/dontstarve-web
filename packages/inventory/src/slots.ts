@@ -8,7 +8,8 @@ export interface ItemSlot {
   getEntity(): ItemEntity | null;
   setEntity(entity: ItemEntity | null): void;
   accepts(spec: InventoryItemSpec, itemId?: string): boolean;
-  maxStack?(itemId: string): number;
+  /** How many `itemId` one stack in this slot holds; `item` is the inst that would go in. */
+  maxStack?(itemId: string, item?: ItemEntity): number;
 }
 
 const DEFAULT_MAX_STACK = 40;
@@ -85,6 +86,15 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   watermelon: 20,
 };
 
+/** stackable.maxsize of the first inst that is an `itemId`; undefined when only its spec can tell. */
+export function stackableMaxSize(
+  itemId: string,
+  ...items: readonly (ItemEntity | null | undefined)[]
+): number | undefined {
+  return items.find(item => item?.prefab === itemId)?.components.stackable.maxsize;
+}
+
+/** The limit before an inst exists: its prefab gives it to stackable.maxsize, which holds from then on. */
 export function inventoryItemMaxStack(itemId: string): number {
   return ITEM_MAX_STACKS[itemId] ?? DEFAULT_MAX_STACK;
 }
@@ -114,8 +124,12 @@ export class InventorySlot implements ItemSlot {
     return true;
   }
 
-  maxStack(itemId: string): number {
-    return this.itemSpecs[itemId]?.maxStack ?? inventoryItemMaxStack(itemId);
+  maxStack(itemId: string, item?: ItemEntity): number {
+    return (
+      stackableMaxSize(itemId, this.entityState.value, item) ??
+      this.itemSpecs[itemId]?.maxStack ??
+      inventoryItemMaxStack(itemId)
+    );
   }
 }
 

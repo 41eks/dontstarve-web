@@ -487,7 +487,7 @@ export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefab
           },
         }),
       );
-      inst.ListenForEvent('ondropped', () => dropStackIndividually(inst, world));
+      inst.ListenForEvent('ondropped', () => dropStackIndividually(inst));
     },
   });
   return { [BUTTERFLY_ID]: definition(BUTTERFLY_ID), [MOONBUTTERFLY_ID]: definition(MOONBUTTERFLY_ID) };

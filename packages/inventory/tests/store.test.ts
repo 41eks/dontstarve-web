@@ -42,10 +42,10 @@ it('ConsumeByName consumes item slots then the active stack, preserves unrelated
   );
   store.ConsumeByName('twigs', 3);
   expect(store.getEntity(inventorySlotAddress(0))).toBeNull();
-  expect(store.getEntity(cursor)!.components.stackable.count).toBe(1);
+  expect(store.getEntity(cursor)!.components.stackable.stacksize).toBe(1);
   store.ConsumeByName('twigs', 20);
   expect(store.getEntity(cursor)).toBeNull();
-  expect(store.getEntity(storage)!.components.stackable.count).toBe(3);
+  expect(store.getEntity(storage)!.components.stackable.stacksize).toBe(3);
   store.dispose();
 });
 
@@ -326,7 +326,9 @@ describe('craft', () => {
     expect(slots.map(slot => slot.get())).toEqual([{ itemId: 'twigs', count: 2 }, { itemId: 'axe', count: 1 }, null]);
   });
 
-  it('uses slot max-stack definitions when placing products', () => {
+  it('fills a stack to its maxsize and an empty slot to its spec when placing products', () => {
+    const held = inventorySlotHolding({ itemId: 'axe', count: 39 });
+    held.getEntity()!.components.stackable.maxsize = 40;
     const next = craft(
       {
         recipeId: 'axe',
@@ -335,15 +337,12 @@ describe('craft', () => {
         ingredients: {},
         buffered: false,
       },
-      [
-        inventorySlotHolding({ itemId: 'axe', count: 40 }, { axe: { maxStack: 40 } }),
-        inventorySlotHolding(null, { axe: { maxStack: 40 } }),
-      ],
+      [held, inventorySlotHolding(null, { axe: { maxStack: 40 } })],
     );
 
     expect(next).toEqual([
       { itemId: 'axe', count: 40 },
-      { itemId: 'axe', count: 2 },
+      { itemId: 'axe', count: 1 },
     ]);
   });
 });

@@ -46,7 +46,6 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
   ['death', 'emerge', 'emerge_voice', 'hurt', 'move', 'retract', 'jump', 'pickup', 'sniff', 'sleep'] as const
 ).map(name => `${SOUND_PREFIX}${name}` as const);
 export interface MoleWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
-  itemSpecs?: Readonly<Record<string, Pick<import('@dontstarve-web/inventory').InventoryItemSpec, 'maxStack'>>>;
   cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
   isWalkable(position: Vector3): boolean;
@@ -336,7 +335,7 @@ export function BindMoleWorld(
     },
   };
   inst.BindWorld({ ...inst.worldServices, restoreItem: record => services.restoreItem(record) });
-  addComponent(inst, 'inventory', Inventory, 3, services.dropItem, services.itemSpecs).LoadSnapshot(
+  addComponent(inst, 'inventory', Inventory, 3, services.dropItem).LoadSnapshot(
     inst.saved?.items ?? [],
     services.spawnItem,
   );

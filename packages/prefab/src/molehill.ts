@@ -76,7 +76,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
     this.sprite.setMeshOrder(-0.5);
     this.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => this.onRemove(stop));
     this.BindWorld({ restoreItem: record => world.restoreItem(record) });
-    const inventory = addComponent(this, 'inventory', Inventory, 50, world.dropItem, world.itemSpecs);
+    const inventory = addComponent(this, 'inventory', Inventory, 50, world.dropItem);
     const spawner = addComponent(
       this,
       'spawner',

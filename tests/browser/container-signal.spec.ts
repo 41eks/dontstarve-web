@@ -43,7 +43,7 @@ test('renders container slot insts through shared slots and releases replaced pa
   await expect(panel.locator('[data-slot-key="1"] .inventory-slot__count')).toHaveText('3');
   await page.evaluate(() => {
     const { container } = (window as any).containerBinding;
-    container.GetItemInSlot(2).components.stackable.count = 2;
+    container.GetItemInSlot(2).components.stackable.stacksize = 2;
   });
   // The inst's tile carries the count; the slot keeps the same inst.
   await expect(panel.locator('[data-slot-key="1"] .inventory-slot__count')).toHaveText('2');
@@ -55,7 +55,7 @@ test('renders container slot insts through shared slots and releases replaced pa
     state.panel.open({ containerId: 'container:second', slotCount: 2 });
     state.panel.bindContainer(next.slots, state.toItem);
     state.stop();
-    state.container.GetItemInSlot(2).components.stackable.count = 9;
+    state.container.GetItemInSlot(2).components.stackable.stacksize = 9;
     next.LoadSnapshot({ slots: [{ slotKey: '0', item: { itemId: 'cutgrass', count: 4 } }] });
     state.next = next;
   });

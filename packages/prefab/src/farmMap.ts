@@ -93,7 +93,7 @@ export function createFarmMap({ turf, entities }: { turf: TurfMap; entities: Far
         item.prefab !== FARM_PLOW_ITEM_ID ||
         item.isRemoved ||
         item.components.inventoryitem.owner ||
-        item.components.stackable.count !== 1
+        item.components.stackable.stacksize !== 1
       ) {
         throw new Error('Deployment requires one detached farm_plow_item');
       }

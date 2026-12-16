@@ -53,7 +53,7 @@ it.each([
   kit.components.forgerepair!.SetRepairMaterial('lunarplant');
   expect(forgerepairable.Repair(doer, kit)).toBe(false);
   kit.components.forgerepair!.SetRepairMaterial(MATERIAL);
-  expect(kit.components.stackable.count).toBe(3);
+  expect(kit.components.stackable.stacksize).toBe(3);
 
   finish();
   expect(onbroken).toHaveBeenCalledExactlyOnceWith(inst);
@@ -61,7 +61,7 @@ it.each([
   expect(forgerepairable.Repair(doer, kit)).toBe(true);
   expect(component.GetPercent()).toBe(1);
   expect(inst.hasTag(TAG)).toBe(false);
-  expect(kit.components.stackable.count).toBe(2);
+  expect(kit.components.stackable.stacksize).toBe(2);
   expect(onrepaired).toHaveBeenCalledExactlyOnceWith(inst, doer, kit);
 
   // RemoveComponent takes the tag with it.

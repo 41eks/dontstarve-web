@@ -267,7 +267,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   expect(mole.components.eater!.Eat(food)).toBe(true);
   expect(mole.components.health.currenthealth).toBe(23);
   expect(mole.components.perishable.GetPercent()).toBe(1);
-  expect(food.components.stackable.count).toBe(1);
+  expect(food.components.stackable.stacksize).toBe(1);
   // Held, the mole is in limbo: _DisableBrain_Internal dropped its brain.
   expect(mole.inlimbo).toBe(true);
   expect(mole.brain).toBeUndefined();
@@ -288,7 +288,7 @@ it('saves an occupied molehill with its stored items and releases the same child
   const extra = f.bait('goldnugget', new THREE.Vector3(), 1);
   mole.components.inventory!.GiveItem(extra);
   expect(extra.isRemoved).toBe(true);
-  expect(bait.components.stackable.count).toBe(5);
+  expect(bait.components.stackable.stacksize).toBe(5);
   const hill = f.spawnHill(new THREE.Vector3(9, 0, 15)),
     model = hill.transform.model;
   hill.components.spawner.TakeOwnership(mole);

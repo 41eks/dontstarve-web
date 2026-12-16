@@ -18,7 +18,7 @@ it('preloads an item before its stack, then finishes loading its configured comp
   const item = testItem({ itemId: 'log', count: 1 });
   const order: string[] = [];
   item.OnPreLoad = (self, data) => {
-    expect(self.components.stackable.count).toBe(1);
+    expect(self.components.stackable.stacksize).toBe(1);
     expect(data.stackable).toEqual({ stack: 3 });
     order.push('preload');
   };
@@ -28,7 +28,7 @@ it('preloads an item before its stack, then finishes loading its configured comp
   };
   try {
     item.SetPersistData({ stackable: { stack: 3 }, workable: { workleft: 2 } });
-    expect(item.components.stackable.count).toBe(3);
+    expect(item.components.stackable.stacksize).toBe(3);
     expect(order).toEqual(['preload']);
     item.configure({
       configureEntity: self => {

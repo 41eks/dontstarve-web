@@ -20,7 +20,7 @@ export function createInventorySlotItem(
       ...(entity.skinId === undefined ? {} : { skinId: entity.skinId }),
       name: current.name ?? spec.name,
       count: current.count,
-      maxStack: spec.maxStack,
+      maxStack: entity.components.stackable.maxsize,
       icon: current.image?.icon ?? spec.icon,
       ...(current.image ? { atlas: current.image.atlas } : spec.atlas ? { atlas: spec.atlas } : {}),
       ...(equipslot ? { equippable: equipslot } : {}),

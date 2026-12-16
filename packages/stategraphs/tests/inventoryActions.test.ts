@@ -95,11 +95,11 @@ it('gives one item from a stack through the shared action and passes the detache
     expect(action.target).toBe(target.instance);
     expect(s.controller.DoAction(action)).toBe(true);
     s.graph.update(13 / 30);
-    expect(source.components.stackable.count).toBe(1);
+    expect(source.components.stackable.stacksize).toBe(1);
     expect(accepted).toHaveBeenCalledOnce();
     const taken = accepted.mock.calls[0][0];
     expect(taken).not.toBe(source);
-    expect(taken.components.stackable.count).toBe(1);
+    expect(taken.components.stackable.stacksize).toBe(1);
     expect(taken.isRemoved).toBe(true);
   } finally {
     target.instance.remove();
@@ -112,7 +112,7 @@ it('limits GIVE to the receiving inventory capacity and distinguishes refusal fr
   const s = setup(),
     target = s.inventory.entities.create({ itemId: 'log', count: 1 });
   const trader = addComponent(target, 'trader', Trader);
-  const inventory = addComponent(target, 'inventory', Inventory, 1, vi.fn(), { twigs: { maxStack: 4 } });
+  const inventory = addComponent(target, 'inventory', Inventory, 1, vi.fn());
   try {
     target.copyPosition(s.instance.position);
     trader.SetAcceptStacks();
@@ -122,6 +122,7 @@ it('limits GIVE to the receiving inventory capacity and distinguishes refusal fr
     trader.SetOnAccept(accepted);
     trader.SetOnRefuse(refused);
     const held = s.inventory.entities.create({ itemId: 'twigs', count: 2 });
+    held.components.stackable.maxsize = 4;
     expect(inventory.GiveItem(held)).toBe(true);
     s.inventory.add('twigs', 5);
     s.inventory.transfer(inventorySlotAddress(0), cursorSlotAddress(), 5);
@@ -133,17 +134,17 @@ it('limits GIVE to the receiving inventory capacity and distinguishes refusal fr
     trader.SetAcceptTest(() => false);
     expect(give()).toBe(true);
     expect(refused).toHaveBeenCalledOnce();
-    expect(source.components.stackable.count).toBe(5);
+    expect(source.components.stackable.stacksize).toBe(5);
     const wants = vi.fn(() => true);
     trader.SetAcceptTest(wants);
     expect(give()).toBe(true);
     expect(wants).toHaveBeenCalledWith(target, source, s.instance, 2);
     expect(accepted).toHaveBeenCalledWith(target, s.instance, expect.anything(), 2);
-    expect(held.components.stackable.count).toBe(4);
-    expect(source.components.stackable.count).toBe(3);
+    expect(held.components.stackable.stacksize).toBe(4);
+    expect(source.components.stackable.stacksize).toBe(3);
     expect(give()).toBe(false);
     expect(s.inventory.GetActiveItem()).toBe(source);
-    expect(source.components.stackable.count).toBe(3);
+    expect(source.components.stackable.stacksize).toBe(3);
     expect(accepted).toHaveBeenCalledOnce();
     expect(refused).toHaveBeenCalledOnce();
   } finally {
@@ -173,11 +174,11 @@ it('feeds the original held animal at the Lua long-action timeout, preserving id
     s.controller.cancel();
     s.graph.update(1);
     expect(eat).not.toHaveBeenCalled();
-    expect(food.components.stackable.count).toBe(2);
+    expect(food.components.stackable.stacksize).toBe(2);
     s.use(livestock);
     s.graph.update(1);
     expect(eat).toHaveBeenCalledExactlyOnceWith(food, s.instance);
-    expect(food.components.stackable.count).toBe(1);
+    expect(food.components.stackable.stacksize).toBe(1);
     expect(s.inventory.getEntity(inventorySlotAddress(5))).toBe(livestock);
   } finally {
     s.dispose();
@@ -204,13 +205,13 @@ it('selects wet fuel from the real active item and rejects an item detached befo
     const detached = s.inventory.extract(cursor, 2, fuel)!;
     s.graph.update(1 / 30);
     expect(lantern.components.fueled!.currentfuel).toBe(0);
-    expect(detached.components.stackable.count).toBe(2);
+    expect(detached.components.stackable.stacksize).toBe(2);
     s.graph.update(1);
     expect(s.inventory.receiveAt(cursor, detached)).toBe(true);
     s.use(lantern);
     s.graph.update(6 / 30);
     expect(s.inventory.GetActiveItem()).toBe(fuel);
-    expect(fuel.components.stackable.count).toBe(1);
+    expect(fuel.components.stackable.stacksize).toBe(1);
     expect(lantern.components.fueled!.currentfuel).toBeGreaterThan(0);
     expect(takeFuel).toHaveBeenCalledWith(expect.anything(), s.instance);
   } finally {
@@ -245,12 +246,12 @@ it('uses active seeds on the real soil instance through PLANTSOIL and the Lua lo
     expect(s.graph.stateName).toBe('dolongaction');
     s.graph.update(0.9);
     s.controller.cancel();
-    expect(seeds.components.stackable.count).toBe(2);
+    expect(seeds.components.stackable.stacksize).toBe(2);
     expect(soil.isRemoved).toBe(false);
     click();
     s.graph.update(1);
     expect(soil.isRemoved).toBe(true);
-    expect(seeds.components.stackable.count).toBe(1);
+    expect(seeds.components.stackable.stacksize).toBe(1);
     expect(farm.decor()).toEqual([]);
     expect(farm.seeds()).toMatchObject([
       { prefabId: 'farm_plant_randomseed', record: { transform: { position: position.toArray() } } },

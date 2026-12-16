@@ -172,9 +172,9 @@ function tryspawn(inst: CaveHoleInstance): void {
       const item = inst.components.objectspawner.SpawnObject(prefab);
       if (item?.components.stackable) {
         if (prefab === 'thulecite') {
-          item.components.stackable.count = 1 + Math.floor(Math.random() * 3);
+          item.components.stackable.stacksize = 1 + Math.floor(Math.random() * 3);
         } else if (prefab === 'thulecite_pieces') {
-          item.components.stackable.count = 5 + Math.floor(Math.random() * 3);
+          item.components.stackable.stacksize = 5 + Math.floor(Math.random() * 3);
         }
       }
       if (!item) {

@@ -32,7 +32,7 @@ export function configureTurfEntity(entity: ItemEntity): void {
   entity.addTag('molebait');
   entity.addTag('deployable');
   addComponent(entity, 'deployable', Deployable, (point, deployer, map) => {
-    if (entity.components.inventoryitem.owner || entity.components.stackable.count !== 1) {
+    if (entity.components.inventoryitem.owner || entity.components.stackable.stacksize !== 1) {
       throw new Error('Turf deployment requires one detached item');
     }
     PlaySound('dontstarve/wilson/dig', deployer.position);

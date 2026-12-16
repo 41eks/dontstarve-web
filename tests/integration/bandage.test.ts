@@ -96,7 +96,7 @@ it('heals the player and a creature with ACTIONS.HEAL, spends one poultice and r
     expect(ground.components.hauntable).toBeDefined();
 
     const bandage = scene.inventory.getEntity(inventorySlotAddress(0))!;
-    expect([bandage.prefab, bandage.components.stackable?.count, bandage.components.healer?.health]).toEqual([
+    expect([bandage.prefab, bandage.components.stackable?.stacksize, bandage.components.healer?.health]).toEqual([
       BANDAGE_ID,
       3,
       HEALING_MEDLARGE,
@@ -112,16 +112,16 @@ it('heals the player and a creature with ACTIONS.HEAL, spends one poultice and r
     health.DoDelta(-100);
     expect(createBufferedAction('HEAL', { doer, invobject: bandage }).do()).toBe(true);
     expect(health.currenthealth).toBe(80);
-    expect(bandage.components.stackable?.count).toBe(2);
+    expect(bandage.components.stackable?.stacksize).toBe(2);
 
     // USEITEM.healer on another creature with health; a dead one is not healed and keeps the poultice.
     expect(collectUseItemActions(bandage, doer, pig, false)).toContain('HEAL');
     pigHealth.DoDelta(-200);
     expect(createBufferedAction('HEAL', { doer, target: pig, invobject: bandage }).do()).toBe(true);
-    expect([pigHealth.currenthealth, bandage.components.stackable?.count]).toEqual([80, 1]);
+    expect([pigHealth.currenthealth, bandage.components.stackable?.stacksize]).toEqual([80, 1]);
     pigHealth.DoDelta(-pigHealth.currenthealth);
     expect(createBufferedAction('HEAL', { doer, target: pig, invobject: bandage }).do()).toBe(false);
-    expect(bandage.components.stackable?.count).toBe(1);
+    expect(bandage.components.stackable?.stacksize).toBe(1);
 
     let json = '';
     const before = scene.registry.exportRecords();
@@ -154,7 +154,7 @@ it('heals the player and a creature with ACTIONS.HEAL, spends one poultice and r
     try {
       loadSavedInventory(restored, saved, SAVE_CATALOG.recipes);
       const kept = restored.FindItem(entity => entity.id === bandage.id)!;
-      expect([kept.components.stackable?.count, kept.components.healer?.health]).toEqual([1, HEALING_MEDLARGE]);
+      expect([kept.components.stackable?.stacksize, kept.components.healer?.health]).toEqual([1, HEALING_MEDLARGE]);
 
       // The last one is used up.
       expect(createBufferedAction('HEAL', { doer, invobject: bandage }).do()).toBe(true);

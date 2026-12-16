@@ -243,14 +243,14 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
     expect(repairable!.Repair(undefined, staff)).toBe(false);
     // repairable.lua removes one of the repair item's stack.
     expect(repairable!.Repair(undefined, rock)).toBe(true);
-    expect(rock.components.stackable.count).toBe(1);
+    expect(rock.components.stackable.stacksize).toBe(1);
     expect(workable!.workleft.value).toBe(6);
     expect(getMoonbaseState(model).phase.peek()).toBe('full');
     expect(components(model).repairable).toBeUndefined();
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('fix_full');
     expect(play).toHaveBeenLastCalledWith('dontstarve/common/together/moonbase/repair', model.position);
     expect(repairable!.Repair(undefined, rock)).toBe(false);
-    expect(rock.components.stackable.count).toBe(1);
+    expect(rock.components.stackable.stacksize).toBe(1);
 
     const take = vi.fn(() => true);
     expect(trader!.AcceptGift(staff, take)).toBe(true);

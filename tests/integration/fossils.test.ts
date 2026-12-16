@@ -119,7 +119,7 @@ it('restores both fossil poses, then reloads their art and the parented ripples 
     const expectPose = () => {
       expect(piece.sprite.sprite.value.clip).toMatchObject({ name: PIECE.clips.f4.name, loop: false });
       expect(piece.fossiltype).toBe(4);
-      expect(piece.components.stackable.count).toBe(3);
+      expect(piece.components.stackable.stacksize).toBe(3);
       expect(mound.sprite.sprite.value.clip).toMatchObject({ name: MOUND.clips['2_6'].name, loop: false });
       expect(mound.GetPersistData()).toMatchObject({ fossilStalker: { moundsize: 6, form: 2 } });
       expect(mound.components.workable.GetWorkLeft()).toBe(6);
@@ -198,7 +198,7 @@ it('round-trips spawned fossils and repairs the mound using a held fossil stack'
       expect(mound.components.repairable.Repair(undefined, held)).toBe(true);
     }
     expect(mound.components.repairable.Repair(undefined, held)).toBe(false);
-    expect(held.components.stackable.count).toBe(1);
+    expect(held.components.stackable.stacksize).toBe(1);
     expect(mound.components.workable.GetWorkLeft()).toBe(8);
     expect(MOUND.poses[7]).toContain(mound.sprite.sprite.value.clip.name);
     const expectedMoundPose = mound.sprite.sprite.value.clip.name;
@@ -237,7 +237,7 @@ it('round-trips spawned fossils and repairs the mound using a held fossil stack'
     expect(restoredHeld).toBeInstanceOf(FossilPieceInstance);
     expect(restoredHeld?.id).toBe(held.id);
     expect(restoredHeld?.GetPersistData()).toMatchObject({ fossiltype: held.fossiltype });
-    expect(restoredHeld?.components.stackable.count).toBe(1);
+    expect(restoredHeld?.components.stackable.stacksize).toBe(1);
 
     restoredMound.components.workable.WorkedBy({ getPosition: () => position }, 1);
     expect(restoredMound.isRemoved).toBe(true);

@@ -93,7 +93,11 @@ it('repairs a broken lunarplant tool with ACTIONS.REPAIR, spends one kit and rou
 
     const kit = scene.inventory.getEntity(inventorySlotAddress(0))!;
     const pickaxe = scene.inventory.getEntity(inventorySlotAddress(1))!;
-    expect([kit.prefab, kit.components.stackable?.count, pickaxe.prefab]).toEqual([CONFIG.prefab, 3, PICKAXE.prefab]);
+    expect([kit.prefab, kit.components.stackable?.stacksize, pickaxe.prefab]).toEqual([
+      CONFIG.prefab,
+      3,
+      PICKAXE.prefab,
+    ]);
     expect(kit.hasTag(`forgerepair_${CONFIG.repairMaterial}`)).toBe(true);
     expect(INVENTORY_ITEM_SPECS[CONFIG.prefab]?.maxStack).toBe(CONFIG.stackSize);
 
@@ -110,12 +114,12 @@ it('repairs a broken lunarplant tool with ACTIONS.REPAIR, spends one kit and rou
     expect(pickaxe.components.finiteuses.GetUses()).toBe(PICKAXE.uses);
     expect(pickaxe.hasTag(PICKAXE.broken.tag)).toBe(false);
     expect(pickaxe.components.equippable?.equipslot).toBe('hand');
-    expect(kit.components.stackable?.count).toBe(2);
+    expect(kit.components.stackable?.stacksize).toBe(2);
     // forge_repair_kits.lua OnRepaired: the doer's one event.
     expect(events.mock.calls.filter(([name]) => name === CONFIG.repairedEvent)).toEqual([[CONFIG.repairedEvent]]);
     // Full uses: forgerepairable:Repair refuses before OnRepair spends a kit.
     expect(repair()).toBe(false);
-    expect(kit.components.stackable?.count).toBe(2);
+    expect(kit.components.stackable?.stacksize).toBe(2);
 
     let json = '';
     const before = scene.registry.exportRecords();
@@ -148,7 +152,7 @@ it('repairs a broken lunarplant tool with ACTIONS.REPAIR, spends one kit and rou
     try {
       loadSavedInventory(restored, saved, SAVE_CATALOG.recipes);
       const kept = restored.FindItem(entity => entity.id === kit.id)!;
-      expect(kept.components.stackable?.count).toBe(2);
+      expect(kept.components.stackable?.stacksize).toBe(2);
       expect(kept.components.forgerepair?.repairmaterial).toBe(CONFIG.repairMaterial);
     } finally {
       restored.dispose();

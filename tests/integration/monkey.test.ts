@@ -68,7 +68,6 @@ function setup() {
     scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
     dropItem: vi.fn(),
-    itemSpecs: SAVE_CATALOG.items,
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
     getPoopPositions: () => [],

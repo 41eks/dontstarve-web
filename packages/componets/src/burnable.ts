@@ -25,7 +25,7 @@ const MAX_SMOLDER_TIME = 30;
 interface Smotherer {
   components: {
     finiteuses?: { Use(): void };
-    stackable?: { Get(): { Remove(): void } };
+    stackable?: { Get(): { remove(): unknown } };
     health?: { DoFireDamage(amount: number, source?: undefined, instant?: boolean): void };
     combat?: object;
   };
@@ -715,7 +715,7 @@ export class Burnable implements DerivedTags {
       if (c.finiteuses) {
         c.finiteuses.Use();
       } else if (c.stackable) {
-        c.stackable.Get().Remove();
+        c.stackable.Get().remove();
       } else if (c.health && c.combat) {
         c.health.DoFireDamage(3, undefined, true);
         smotherer.PushEvent?.('burnt', undefined);
@@ -767,7 +767,7 @@ export class Burnable implements DerivedTags {
       if (c.finiteuses) {
         c.finiteuses.Use();
       } else if (c.stackable) {
-        c.stackable.Get().Remove();
+        c.stackable.Get().remove();
       }
     }
     if (

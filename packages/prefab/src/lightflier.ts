@@ -808,7 +808,7 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
         // The camera heading only shapes the drawn flier, so its bridge follows it only while it is awake.
         const awake = createMemo(() => inst.status.get() === 'active');
         BindLightFlierPhysics(fly, world.physics);
-        inst.ListenForEvent('ondropped', () => dropStackIndividually(inst, world));
+        inst.ListenForEvent('ondropped', () => dropStackIndividually(inst));
         sprite.setLightOverride(1);
         const heading = habitat?.services.cameraHeading
           ? watchSignal(habitat.services.cameraHeading, stop => inst.onRemove(stop), awake)

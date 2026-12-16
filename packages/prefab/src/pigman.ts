@@ -59,8 +59,7 @@ type PigmanWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinde
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
     dropItem: ConstructorParameters<typeof Inventory>[2];
-    itemSpecs: ConstructorParameters<typeof Inventory>[3];
-    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[4]>;
+    spawnItem: NonNullable<ConstructorParameters<typeof Inventory>[3]>;
   };
 
 import { WerePigBrain } from '../../brains/src/werepigbrain';
@@ -204,7 +203,7 @@ function OnGetItemFromPlayer(inst: PigmanInstance, giver: unknown, item: ItemEnt
       (foodtype === 'MEAT' || foodtype === 'HORRIBLE') &&
       (inventory.GetItems().includes(item) ||
         (item.isRemoved &&
-          inventory.GetItems().some(i => i.prefab === item.prefab && i.components.stackable.count > 1)))
+          inventory.GetItems().some(i => i.prefab === item.prefab && i.components.stackable.stacksize > 1)))
     ) {
       if (giver instanceof PrefabInstance && combat.TargetIs(giver)) {
         combat.SetTarget(undefined);
@@ -549,7 +548,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
     }),
   );
   addComponent(inst, 'follower', Follower<PrefabInstance>);
-  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.itemSpecs, world.spawnItem);
+  addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
   addComponent(inst, 'knownlocations', KnownLocations);
   const trader = addComponent(inst, 'trader', Trader);

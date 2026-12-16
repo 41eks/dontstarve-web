@@ -66,7 +66,6 @@ export function registerMolehills(
   const { prefabs } = target;
   const moleWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
   const habitat = createMoleHabitat({
-    itemSpecs: SAVE_CATALOG.items,
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraHeading: view.cameraHeading,
     isWalkable: moleWalkable,
@@ -381,7 +380,6 @@ export function registerPigmen(
 
     physics: world,
     pathfinder,
-    itemSpecs: SAVE_CATALOG.items,
     restoreItem(record) {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);
@@ -434,7 +432,6 @@ export function registerMonkeys(
     physics: world,
     pathfinder,
     FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(turfMap, nodes, point),
-    itemSpecs: SAVE_CATALOG.items,
     restoreItem(record) {
       const item = inventory.entities.restore(record);
       inventory.configureItem(item);

@@ -454,12 +454,10 @@ export function bindItemWorld(
  * butterfly.lua / fireflies.lua / lightflier.lua OnDropped: a dropped stack lets its insects go one at a time, each
  * stackable:Get() dropped where the stack lies.
  */
-export function dropStackIndividually(inst: ItemEntity, world: Pick<ItemPrefabWorld, 'spawnItem'>): void {
+export function dropStackIndividually(inst: ItemEntity): void {
   const stackable = inst.components.stackable;
-  while (!inst.isRemoved && stackable.count > 1) {
-    const { entityId: _id, ...state } = inst.snapshot(false);
-    stackable.count--;
-    const item = world.spawnItem({ ...state, count: 1 });
+  while (!inst.isRemoved && stackable.IsStack()) {
+    const item = stackable.Get();
     const { x, y, z } = inst.transform.position;
     item.setPosition(x, y, z);
     item.components.inventoryitem.OnDropped();

@@ -185,7 +185,7 @@ it('restores a skinned snow Chester and round-trips a world spawn through debug 
         expect.stringContaining('/anim/dynamic/chester_horn.zip'),
       ]),
     );
-    expect(chester.components.container?.GetItemInSlot(4)?.components.stackable.count).toBe(2);
+    expect(chester.components.container?.GetItemInSlot(4)?.components.stackable.stacksize).toBe(2);
     context.awake.set(false);
     await vi.waitFor(() => expect(chester.status.value).toBe('asleep'));
     context.tick(15);

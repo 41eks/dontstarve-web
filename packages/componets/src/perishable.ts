@@ -42,7 +42,7 @@ export interface PerishableInst {
   hasTag?(tag: string): boolean;
   readonly components: {
     inventoryitem: { readonly owner: PerishableOwner | null; readonly slot: PerishableSlot | null };
-    stackable?: { count: number };
+    stackable?: { stacksize: number };
   };
   readonly transform?: { readonly position: { readonly x: number; readonly y: number; readonly z: number } };
   PushEvent(name: string, data: unknown): void;
@@ -51,7 +51,7 @@ export interface PerishableInst {
 
 /** The replacement SpawnPrefab made: an inst placed where the perished one was. */
 export interface PerishReplacement {
-  readonly components: { stackable?: { count: number } };
+  readonly components: { stackable?: { stacksize: number } };
   readonly transform: { setPosition(x: number, y: number, z: number): void };
   PushEvent(name: string, data?: unknown): void;
 }
@@ -163,6 +163,34 @@ export class Perishable {
   }
   GetPercent(): number {
     return this.percentMemo.value ?? 0;
+  }
+
+  /** perishremainingtime: undefined before SetPerishTime. */
+  get perishremainingtime(): number | undefined {
+    const timer = this.timerState.value;
+    return timer.status === 'stopped' ? undefined : timer.status === 'perished' ? 0 : timer.remainingSeconds;
+  }
+
+  /** Lua 168-178. `percent` publishes the perishchange. */
+  Dilute(number: number, timeleft: number): void {
+    if (
+      // Lua 169: self.inst.components.stackable
+      this.inst.components.stackable !== undefined
+    ) {
+      this.flush();
+      // Lua 171: local perishtime = self.perishremainingtime or self.perishtime
+      const perishtime = this.perishremainingtime ?? this.perishtime.value;
+      if (
+        // Lua 170: self.perishremainingtime or self.perishtime
+        perishtime !== undefined
+      ) {
+        // Lua 172: self.perishremainingtime = (self.inst.components.stackable.stacksize * perishtime + number * timeleft) / ( number + self.inst.components.stackable.stacksize )
+        const stacksize = this.inst.components.stackable.stacksize;
+        this.SetPercent((stacksize * perishtime + number * timeleft) / (number + stacksize) / this.perishtime.value!);
+      }
+      // Not ported (Lua 173-175): an item without a perish time has no percent to show the time left against.
+      //   else self.perishremainingtime = timeleft end
+    }
   }
 
   SetPerishTime(time: number): void {
@@ -362,7 +390,7 @@ export class Perishable {
     }
     const stackable = this.inst.components.stackable;
     if (goop.components.stackable && stackable) {
-      goop.components.stackable.count = stackable.count;
+      goop.components.stackable.stacksize = stackable.stacksize;
     }
     const position = this.inst.transform?.position;
     if (position) {

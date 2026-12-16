@@ -263,8 +263,8 @@ describe('DST item identity and ownership', () => {
       expect(accepts).toHaveBeenCalledExactlyOnceWith(receiving, incoming);
       accepts.mockReturnValue(true);
       expect(stackable.CanStackWith(incoming)).toBe(true);
-      expect(stackable.count).toBe(20);
-      expect(incoming.components.stackable.count).toBe(3);
+      expect(stackable.stacksize).toBe(20);
+      expect(incoming.components.stackable.stacksize).toBe(3);
     } finally {
       entities.dispose();
     }
@@ -278,8 +278,8 @@ describe('DST item identity and ownership', () => {
     expect(split).not.toBe(original);
     expect(split.id).not.toBe(original.id);
     expect(store.getEntity(a)).toBe(original);
-    expect(original.components.stackable.count).toBe(5);
-    expect(split.components.stackable.count).toBe(3);
+    expect(original.components.stackable.stacksize).toBe(5);
+    expect(split.components.stackable.stacksize).toBe(3);
     expect(store.receive(split)).toBe(true);
     expect(store.getEntity(a)).toBe(original);
     expect(store.get(a)?.count).toBe(8);

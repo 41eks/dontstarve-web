@@ -203,7 +203,7 @@ function callback_L2277C19(act: PlayerAction): boolean {
   // Lua 2293: act.target.components.trader:IsAcceptingStacks()
   if (trader.IsAcceptingStacks()) {
     // Lua 2294-2301: inventory:CanAcceptCount(act.invobject) or stackable.stacksize or 1
-    count = trader.inst.components?.inventory?.CanAcceptCount?.(item) ?? item.components.stackable.count;
+    count = trader.inst.components?.inventory?.CanAcceptCount?.(item) ?? item.components.stackable.stacksize;
     // Lua 2303-2304
     if (count <= 0) {
       return false;

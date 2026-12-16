@@ -1,6 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { peekWorldContent, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
-import type { InventoryItemSpec, InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
+import type { InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
 import type { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
@@ -66,8 +66,6 @@ export interface CatcoonDenWorld {
   spawnItem?: (state: InventoryStack) => ItemEntity;
   /** inventory:DropItem: the item lands in the world. Without it the item announces its own drop. */
   dropItem?: (item: ItemEntity, position: ReadonlyVector3) => void;
-  /** The item specs of the den inventory slots. */
-  itemSpecs?: Readonly<Record<string, Pick<InventoryItemSpec, 'maxStack'>>>;
   /** SpawnSaveRecord of a cached inventory item, for the inventory's OnLoad. */
   restoreItem?: (record: import('./saveRecord').HeldEntityRecord) => ItemEntity;
 }
@@ -341,7 +339,6 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
     CreatureInventory,
     CONFIG.childspawn.inventorySlots,
     (item: ItemEntity, position: ReadonlyVector3) => (world.dropItem ?? dropItemFromDen)(item, position),
-    world.itemSpecs,
     world.spawnItem,
   );
   inventory.HandleLeftoversFn = leftovers => OnInventoryFull(inst, leftovers);

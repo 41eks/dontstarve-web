@@ -209,13 +209,13 @@ it('maps every inventory wall skin to the correct world build and consumes the s
     clickAndCommit();
     expect(placement.exportRecords()).toEqual([]);
     expect(store.GetActiveItem()).toBe(held);
-    expect(held?.components.stackable.count).toBe(2);
+    expect(held?.components.stackable.stacksize).toBe(2);
     spawnAllowed = true;
     clickAndCommit();
     expect(placement.exportRecords()[0].prefabId).toBe('wall_stone');
     expect(placement.exportRecords()[0].record.skinname).toBe('wall_stone_an');
     expect(store.get(inventorySlotAddress(0))?.count).toBe(2);
-    expect(store.GetActiveItem()?.components.stackable.count).toBe(1);
+    expect(store.GetActiveItem()?.components.stackable.stacksize).toBe(1);
 
     // The occupied wall slot has no deploy action, so the remaining unit returns to its original slot.
     expect(actor.rightClick()).toBe(true);

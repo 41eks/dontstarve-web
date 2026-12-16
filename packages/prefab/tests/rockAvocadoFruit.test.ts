@@ -180,11 +180,11 @@ it('mines a stack through the common tool action, rolls each consumed fruit, gro
       worker = testPlayer({ position: point });
     expect(performToolWork('MINE', target.entity, miner, pickaxe)).toBe(true);
     expect(pickaxe.components.finiteuses.remaining).toBe(uses! - 1);
-    expect(entity.components.stackable.count).toBe(4);
+    expect(entity.components.stackable.stacksize).toBe(4);
     expect(entity.components.workable!.GetWorkLeft()).toBe(4);
     random.mockReturnValueOnce(0.655).mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
     expect(entity.components.workable!.WorkedBy(worker, 3)).toBe(true);
-    expect(entity.components.stackable.count).toBe(1);
+    expect(entity.components.stackable.stacksize).toBe(1);
     expect(entity.components.workable!.GetWorkLeft()).toBe(1);
     const products = s.ground.groundStacks().filter(stack => stack.entityId !== entity.id);
     expect(products.map(stack => [stack.itemId, stack.count])).toEqual([

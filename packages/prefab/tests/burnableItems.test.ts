@@ -77,7 +77,7 @@ it('burns dropped live grass/log stacks to prepared ash, notifies signals and im
         await manager.drop(
           { ...INVENTORY_ITEM_SPECS[entity.prefab], ...entity.snapshot(), entity },
           position,
-          () => inventory.extract(inventorySlotAddress(index), entity.components.stackable.count)!,
+          () => inventory.extract(inventorySlotAddress(index), entity.components.stackable.stacksize)!,
         ),
       ).toBe(true);
     }

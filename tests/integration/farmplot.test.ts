@@ -180,7 +180,7 @@ it('plants seeds in a spawned plot, fertilizes and harvests the grown crop, and 
     expect(seeds.components.plantable?.growtime).toBe(SEEDS_GROW_TIME);
     expect(collectUseItemActions(seeds, world.doer, plot, false)).toContain('PLANT');
     expect(act(world, 'PLANT', plot, seeds)).toBe(true);
-    expect(seeds.components.stackable.count).toBe(1);
+    expect(seeds.components.stackable.stacksize).toBe(1);
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/wilson/plant_seeds', expect.anything());
     const [crop] = world.crops();
     expect(world.crops()).toHaveLength(slow.grower.croppoints.length);

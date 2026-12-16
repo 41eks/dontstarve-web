@@ -24,7 +24,7 @@ export interface TradeItem {
   readonly components?: {
     itemmimic?: object;
     readonly inventoryitem?: { readonly owner?: unknown };
-    readonly stackable?: { readonly count: number };
+    readonly stackable?: { readonly stacksize: number };
     edible?: import('./edible').Edible;
     fertilizer?: import('./fertilizer').Fertilizer;
     bathbomb?: import('./bathbomb').BathBomb;
@@ -99,7 +99,7 @@ function unownedGift<Item extends TradeItem>(item: Item, count: number): Removab
   if (
     item.isRemoved ||
     item.components?.inventoryitem?.owner != null ||
-    (item.components?.stackable?.count ?? 1) !== count
+    (item.components?.stackable?.stacksize ?? 1) !== count
   ) {
     return undefined;
   }

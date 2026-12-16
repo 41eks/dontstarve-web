@@ -14,7 +14,7 @@
 | `packages/ui/src/chest-inventory-panel.ts` | 控制建筑容器面板开关和屏幕定位；相机、画布及玩家对象由应用注入，`main.ts` 注册逐帧 `update()` |
 | `src/main.ts` | 将 store 通知同步到 UI，将 UI 事件转为库存操作或游戏动作 |
 
-`InventorySlot`、`HandSlot`、`BodySlot`、`HeadSlot` 各自实现具体槽位行为，不共享实现父类。`InventorySlot` 提供物品堆叠上限；纯函数 `craft()` 根据配方输入及槽位计算新库存结果，`InventoryStore` 原子提交。
+`InventorySlot`、`HandSlot`、`BodySlot`、`HeadSlot` 各自实现具体槽位行为，不共享实现父类。`InventorySlot` 提供物品堆叠上限（槽内或要放入的实体读 `stackable.maxsize`，还没有实体的物品读规格的 `maxStack`）；纯函数 `craft()` 根据配方输入及槽位计算新库存结果，`InventoryStore` 原子提交。
 
 应用中的 `createInventoryStore()` 默认建立空玩家槽位；`src/main.ts` 从 `src/save/initialSave.ts` 读取的存档（默认 `public/saves/Cluster_1/Master.json`）恢复玩家库存：`loadSavedInventory()` 调用 `InventoryStore.loadSaved()`，按 `inventory.lua` `OnLoad` 对每条物品记录 `SpawnSaveRecord`（`ItemEntityRegistry.restore()`），再一次提交到对应槽位；保存用 `exportSaved()` 写出 `{ items, equip, activeitem }`（见 [存档系统](dst-save-system.md) 的“物品记录”）。建筑容器按 Lua 的 `SpawnSaveRecord` 顺序恢复：实体生成时创建 `container`，`Container.OnLoad()` 读入 `components.container`，再用 `registerContainer()` 登记地址（见 [prefab README](../packages/prefab/README.md) 的 `MakeBuildingContainer`）；`world:<prefab>:<entityId>` 地址只供 UI 和物品转移使用，`exportState()` 与 `replaceState()` 都不处理已登记的世界容器。初始物品不再硬编码在 `src/inventoryItems.ts` 中。存档设计见 [存档文档](dst-save-system.md)。
 
@@ -53,7 +53,7 @@ Lua 使用双向关联：inventory/container 保存物品成员与槽位，物�
 
 ### 项目的物品实体
 
-`packages/inventory/src/entity.ts` 的 `ItemEntity` 继承 `PrefabInstance`。身份、标签、事件、皮肤、持久化、status 和 Transform 复用基类；物品组件（stackable、perishable、fueled、finiteuses、inventoryitem）挂在同一个 components 对象上。各具体槽位直接保存实体引用，`getEntity()` 返回引用，`get()` 返回用于 UI 与领域计算的独立快照。`InventoryStack` 是快照类型，不再是槽位中的另一份可变权威状态。`ItemEntityRegistry` 构造时就带着所属 world 的 SpawnPrefab（`src/prefabWorld.ts` 先建 `PrefabEntityManager`，`createInventoryStore(itemWorld)` 再建库存），`create()` 只经它生成物品 prefab 实例，库存和世界共用同一实体。
+`packages/inventory/src/entity.ts` 的 `ItemEntity` 继承 `PrefabInstance`。身份、标签、事件、皮肤、持久化、status 和 Transform 复用基类；物品组件（stackable、perishable、fueled、finiteuses、inventoryitem）挂在同一个 components 对象上。`stackable` 是 `packages/componets/src/stackable.ts` 的 `Stackable`，持有数量 `stacksize` 和上限 `maxsize`；`configure()` 首次运行时用规格的 `maxStack` 设定 `maxsize`，此后以组件为准。各具体槽位直接保存实体引用，`getEntity()` 返回引用，`get()` 返回用于 UI 与领域计算的独立快照。`InventoryStack` 是快照类型，不再是槽位中的另一份可变权威状态。`ItemEntityRegistry` 构造时就带着所属 world 的 SpawnPrefab（`src/prefabWorld.ts` 先建 `PrefabEntityManager`，`createInventoryStore(itemWorld)` 再建库存），`create()` 只经它生成物品 prefab 实例，库存和世界共用同一实体。
 
 `InventoryStore.transfer()` 从源实体取得完整状态，验证后原子提交；整件转移使用同一个引用。`extract()` 交出整件原实体或创建部分堆叠的新实体，`receive()` 接收地面的实体并按需合堆。空间不足、目标不接受或源实体已被替换时不改变归属。消耗和移除仍由 store 提交，entity 的 owner 回调检查槽位是否还持有自己，避免旧实体影响替代物。制造仍先使用纯函数计算快照，提交时复用剩余材料的实体并为新产品创建实体。
 

@@ -22,7 +22,7 @@ export class PreparedFoodSlot implements ItemSlot {
     return this.entityState.value;
   }
   setEntity(entity: ItemEntity | null): void {
-    if (entity && entity.components.stackable.count !== 1) {
+    if (entity && entity.components.stackable.stacksize !== 1) {
       throw new RangeError('Prepared food slots hold one item');
     }
     this.entityState.set(entity);

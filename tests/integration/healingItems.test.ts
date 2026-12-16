@@ -125,7 +125,7 @@ it('spawns, gives, heals with and saves the spider gland salve, flapping bandage
       expect(collectUseItemActions(item, doer, pig, false)).toContain('HEAL');
       health.SetCurrentHealth(100);
       expect(createBufferedAction('HEAL', { doer, target: pig, invobject: item }).do()).toBe(true);
-      expect([health.currenthealth, item.components.stackable?.count]).toEqual([100 + amount, 1]);
+      expect([health.currenthealth, item.components.stackable?.stacksize]).toEqual([100 + amount, 1]);
     }
     // bandage_butterflywings OnHealFn: only Walter\x27s first aid skill restores sanity; no doer has a skill tree.
     expect(sanity.DoDelta).not.toHaveBeenCalled();

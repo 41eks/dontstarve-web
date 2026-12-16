@@ -191,7 +191,7 @@ const SMOTHER_DAMAGE = 3;
 //   TODO<void>(38);
 // }
 
-// Not ported (Lua 41-46): nothing pushes stacksizechange; the inventory reports its stacks itself.
+// Not ported (Lua 41-46): nothing listens for the owner's stacksizechange; Stackable tells the holder's slot of the change.
 // /** Lua 41-46. */
 // function OnStackSizeChange(inst: unknown, data: unknown): void {
 //   void [inst, data];

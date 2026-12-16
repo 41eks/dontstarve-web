@@ -87,7 +87,7 @@ const LOOT_MODULE = 'packages/prefab/src/groundPrefab.ts';
 /** The methods of ItemEntity that add a component, which the item also follows. */
 const ITEM_METHODS = { fueled: 'AddFueled', temperature: 'AddTemperature' };
 /** Classes whose constructor takes less than a PrefabInstance has, so that only an item is enough. */
-const ITEM_ONLY = new Set(['Armor', 'Equippable', 'Perishable', 'Tool']);
+const ITEM_ONLY = new Set(['Armor', 'Equippable', 'Perishable', 'Stackable', 'Tool']);
 /** Classes that need an entity, or type arguments, that the scaffold cannot name. */
 const NEEDS_CHOICE = new Set([
   'Container',

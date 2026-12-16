@@ -124,6 +124,15 @@ test('a generic class gets the type arguments that the entity declares', () => {
   );
 });
 
+test('the limit of a stack is a field of the component, on an item only', () => {
+  const stack = 'inst:AddComponent("stackable") inst.components.stackable.maxsize = 10';
+  const item = scaffold(`inst:AddComponent("inventoryitem") ${stack}`);
+  assert.match(item, /addComponent\(inst, "stackable", Stackable\);/);
+  assert.match(item, /inst\.components\.stackable\.maxsize = 10;/);
+  // A moon spore has a stackable without an inventoryitem, which the class does not take.
+  assert.doesNotMatch(scaffold(stack), /addComponent\(/);
+});
+
 test('a component without a class, or that the entity does not fit, keeps its hole', () => {
   const output = scaffold('inst:AddComponent("notported") inst:AddComponent("tool") inst:AddComponent("firefx")');
   assert.doesNotMatch(output, /addComponent\(/);

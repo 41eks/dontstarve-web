@@ -43,7 +43,7 @@ export function bindPlayerBundler(
         ? null
         : inventory.extract(
             { containerId: bundleContainerId(bundlinginst), slotKey: String(slot - 1) },
-            item.components.stackable.count,
+            item.components.stackable.stacksize,
             item,
           );
     },

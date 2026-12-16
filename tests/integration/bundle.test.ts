@@ -203,8 +203,8 @@ it('round-trips a spawned bundle, a wrapped held bundle and a given bundlewrap s
     expect(held.components.inventoryitem.image.value).toMatchObject({ icon: 'bundle_large.tex' });
     // STACK_SIZE_MEDITEM: 25 wraps fill one stack of 20 and start another.
     const wraps = context.inventory.getEntity(inventorySlotAddress(1));
-    expect(wraps?.components.stackable.count).toBe(WRAP_CONFIG.stackSize);
-    expect(context.inventory.getEntity(inventorySlotAddress(2))?.components.stackable.count).toBe(5);
+    expect(wraps?.components.stackable.stacksize).toBe(WRAP_CONFIG.stackSize);
+    expect(context.inventory.getEntity(inventorySlotAddress(2))?.components.stackable.stacksize).toBe(5);
     expect(wraps?.components.fuel?.fuelvalue).toBe(WRAP_CONFIG.fuel);
     expect(wraps?.components.bundlemaker).toMatchObject({
       bundlingprefab: WRAP_CONFIG.bundlingPrefab,
@@ -248,7 +248,7 @@ it('round-trips a spawned bundle, a wrapped held bundle and a given bundlewrap s
     expect(restoredHeld.suffix).toBe('_large');
     expect(restoredHeld.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.idle_large.name });
     const restoredWraps = restored.inventory.getEntity(inventorySlotAddress(1));
-    expect([restoredWraps?.prefab, restoredWraps?.components.stackable.count]).toEqual([
+    expect([restoredWraps?.prefab, restoredWraps?.components.stackable.stacksize]).toEqual([
       WRAP_CONFIG.prefab,
       WRAP_CONFIG.stackSize,
     ]);
@@ -511,7 +511,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
       }),
     );
     // OnStartBundling takes one bundlewrap from the stack; the wrap's skin names the bundle's.
-    expect(wrap.components.stackable.count).toBe(1);
+    expect(wrap.components.stackable.stacksize).toBe(1);
     expect([bundler.itemprefab, bundler.wrappedprefab, bundler.wrappedskinname]).toEqual([
       'bundlewrap',
       'bundle',
@@ -567,7 +567,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
     expect(
       held
         .filter(item => item.prefab === 'twigs')
-        .map(item => item.components.stackable.count)
+        .map(item => item.components.stackable.stacksize)
         .sort(),
     ).toEqual([2]);
 
@@ -601,7 +601,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
     // A reload starts from the saved world: the twigs returned above are the ones the record holds.
     for (const item of heldItems().filter(item => item.prefab === 'twigs')) {
       context.inventory
-        .extract(item.components.inventoryitem.slot!.address, item.components.stackable.count, item)
+        .extract(item.components.inventoryitem.slot!.address, item.components.stackable.stacksize, item)
         ?.remove();
     }
     removeComponent(instance, 'bundler');

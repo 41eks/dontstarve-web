@@ -276,7 +276,7 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
         workable.SetWorkable(false);
 
         // stackable.forcedropsingle: a dropped stack lets its insects go one at a time.
-        inst.ListenForEvent('ondropped', inst => dropStackIndividually(inst, world));
+        inst.ListenForEvent('ondropped', inst => dropStackIndividually(inst));
 
         const inventoryitem = inst.components.inventoryitem;
         inventoryitem.SetOnDroppedFn(ondropped);

@@ -179,7 +179,6 @@ export class BirdcageInstance extends PrefabInstance {
       Inventory,
       CONFIG.inventorySlots,
       (item, position) => world.dropItem?.(item, position),
-      undefined,
       world.spawnItem,
     );
 

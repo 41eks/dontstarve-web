@@ -96,7 +96,7 @@ it('c_spawns and c_gives the raw mandrake with its object clip, edible values an
 
     const mandrake = scene.inventory.getEntity(inventorySlotAddress(0))!;
     const { edible } = mandrake.components;
-    expect([mandrake.prefab, mandrake.components.stackable?.count]).toEqual([MANDRAKE_ID, 2]);
+    expect([mandrake.prefab, mandrake.components.stackable?.stacksize]).toEqual([MANDRAKE_ID, 2]);
     expect([edible?.foodtype, edible?.healthvalue, edible?.hungervalue]).toEqual([
       CONFIG.edible.foodtype,
       CONFIG.edible.healthvalue,
@@ -130,7 +130,7 @@ it('c_spawns and c_gives the raw mandrake with its object clip, edible values an
     try {
       loadSavedInventory(reloaded, save, SAVE_CATALOG.recipes);
       const item = reloaded.getEntity(inventorySlotAddress(0))!;
-      expect([item.prefab, item.components.stackable?.count, item.components.edible?.healthvalue]).toEqual([
+      expect([item.prefab, item.components.stackable?.stacksize, item.components.edible?.healthvalue]).toEqual([
         MANDRAKE_ID,
         2,
         CONFIG.edible.healthvalue,

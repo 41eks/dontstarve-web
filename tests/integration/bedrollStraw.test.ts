@@ -109,7 +109,7 @@ it('loads a saved straw bedroll stack with its art, components and haunt, and ke
     const bedroll = context.bedroll('saved:bedroll');
     const sprite = () => bedroll.sprite.sprite.value;
     expect(sprite().clip).toMatchObject({ name: CONFIG.clips.idle.name, loop: CONFIG.loop });
-    expect(bedroll.components.stackable.count).toBe(3);
+    expect(bedroll.components.stackable.stacksize).toBe(3);
     expect(bedroll.components.fuel?.fuelvalue).toBe(CONFIG.fuel);
     expect(bedroll.components.burnable?.burntime).toBe(CONFIG.burnable.burnTime);
     expect(bedroll.components.sleepingbag).toMatchObject({
@@ -131,7 +131,7 @@ it('loads a saved straw bedroll stack with its art, components and haunt, and ke
     await context.area.visit(position);
     await vi.waitFor(() => expect(bedroll.status.value).toBe('active'));
     expect(sprite().clip).toMatchObject({ name: CONFIG.clips.idle.name, loop: CONFIG.loop });
-    expect(bedroll.components.stackable.count).toBe(3);
+    expect(bedroll.components.stackable.stacksize).toBe(3);
   } finally {
     context.dispose();
   }
@@ -144,11 +144,11 @@ it('round-trips a spawned and a given straw bedroll stack through c_save', async
     expect((await context.command('c_spawn("bedroll_straw"); c_give("bedroll_straw", 12)')).ok).toBe(true);
     const bedroll = context.bedroll();
     expect(bedroll.position.toArray()).toEqual(position.toArray());
-    bedroll.components.stackable.count = 4;
+    bedroll.components.stackable.stacksize = 4;
     // STACK_SIZE_LARGEITEM: twelve given fill one stack of ten and start another.
     const held = context.inventory.getEntity(inventorySlotAddress(0));
-    expect(held?.components.stackable.count).toBe(CONFIG.stackSize);
-    expect(context.inventory.getEntity(inventorySlotAddress(1))?.components.stackable.count).toBe(2);
+    expect(held?.components.stackable.stacksize).toBe(CONFIG.stackSize);
+    expect(context.inventory.getEntity(inventorySlotAddress(1))?.components.stackable.stacksize).toBe(2);
 
     let json = '';
     expect(
@@ -173,10 +173,13 @@ it('round-trips a spawned and a given straw bedroll stack through c_save', async
     const restoredBedroll = restored.bedroll(bedroll.entityId);
     expect(restoredBedroll.prefab).toBe(CONFIG.prefab);
     expect(restoredBedroll.position.toArray()).toEqual(position.toArray());
-    expect(restoredBedroll.components.stackable.count).toBe(4);
+    expect(restoredBedroll.components.stackable.stacksize).toBe(4);
     expect(restoredBedroll.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.idle.name });
     const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
-    expect([restoredHeld?.prefab, restoredHeld?.components.stackable.count]).toEqual([CONFIG.prefab, CONFIG.stackSize]);
+    expect([restoredHeld?.prefab, restoredHeld?.components.stackable.stacksize]).toEqual([
+      CONFIG.prefab,
+      CONFIG.stackSize,
+    ]);
     expect(restoredHeld?.components.sleepingbag?.sanity_tick).toBe(CONFIG.sleepingbag.sanityTick);
   } finally {
     restored.dispose();
@@ -213,7 +216,7 @@ it('sleeps the player on a held straw bedroll through SGwilson bedroll, using on
     expect(sleepIn()).toBe(true);
     frames(1);
     expect(instance.sg.stateName).not.toBe('bedroll');
-    expect(bedroll.components.stackable.count).toBe(3);
+    expect(bedroll.components.stackable.stacksize).toBe(3);
 
     clockstate.set({ phase: 'night', timeinphase: 0 });
     clips();
@@ -254,7 +257,7 @@ it('sleeps the player on a held straw bedroll through SGwilson bedroll, using on
     frames(1);
     expect(instance.sg.stateName).toBe('wakeup');
     expect(clips()).toEqual([{ name: 'bedroll_wakeup', loop: false }]);
-    expect(bedroll.components.stackable.count).toBe(2);
+    expect(bedroll.components.stackable.stacksize).toBe(2);
     expect([sleeper.bed, bedroll.hasTag('hassleeper')]).toEqual([undefined, false]);
     frames(60);
     expect(instance.sg.stateName).toBe('idle');

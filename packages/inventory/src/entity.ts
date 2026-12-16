@@ -15,13 +15,14 @@ import {
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import { newItemEntityId } from './entityId';
-import { StorageSlot } from './slots';
+import { inventoryItemMaxStack, StorageSlot } from './slots';
 import { Container } from '../../componets/src/container';
 import { BACKPACK_SLOT_COUNT } from './addresses';
 import { InventoryItem } from '../../componets/src/inventoryitem';
 import { MiniMapEntity } from '../../componets/src/minimapentity';
 import { Equippable } from '../../componets/src/equippable';
 import { Perishable, type PerishWorld } from '../../componets/src/perishable';
+import { Stackable } from '../../componets/src/stackable';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { Vector3 } from 'three';
 import type { Fuel } from '../../componets/src/fuel';
@@ -65,59 +66,6 @@ export interface HeldSlot {
 /** The sleeper an item's `onuse` dresses: its AnimState symbol overrides. */
 export interface ItemUseSleeper {
   readonly AnimState: Pick<import('../../prefab/src/instanceAnimState').InstanceAnimState, 'OverrideSymbol'>;
-}
-
-/** stackable.lua: stack size belongs to the item, independent of its current slot. */
-export class StackableComponent {
-  private readonly entity: ItemEntity;
-  private readonly state;
-  readonly size;
-  constructor(entity: ItemEntity, count: number) {
-    this.entity = entity;
-    this.state = createSignal(count);
-    this.size = readonlySignal(this.state);
-  }
-  get count(): number {
-    return this.state.value;
-  }
-  set count(value: number) {
-    this.state.set(value);
-  }
-  /** stackable.lua StackSize. */
-  StackSize(): number {
-    return this.state.value;
-  }
-  /** stackable.lua CanStackWith: the receiving prefab may further restrict compatible items. */
-  CanStackWith(item: ItemEntity): boolean {
-    const inst = this.entity;
-    if (inst.prefab !== item.prefab || inst.skinId !== item.skinId) {
-      return false;
-    }
-    return inst.stackable_CanStackWithFn === undefined || inst.stackable_CanStackWithFn(inst, item);
-  }
-
-  /** stackable.lua OnSave: only a stack of more than one is written. */
-  OnSave(): { stack: number } | undefined {
-    return this.count !== 1 ? { stack: this.count } : undefined;
-  }
-  OnLoad(data: { stack?: number }): void {
-    if (data.stack !== undefined) {
-      this.count = data.stack;
-    }
-  }
-  /** stackable:Get():Remove(), without creating a temporary entity just to destroy it. The owner recounts materials. */
-  Consume(): boolean {
-    this.entity.flush();
-    if (this.entity.isRemoved || this.count < 1) {
-      return false;
-    }
-    if (this.count === 1) {
-      return this.entity.remove();
-    }
-    this.count--;
-    this.entity.components.inventoryitem.slot?.changed();
-    return true;
-  }
 }
 
 const USESDEPLETED: readonly string[] = Object.freeze(['usesdepleted']);
@@ -276,7 +224,7 @@ export interface ItemComponents {
   sleeper?: import('../../componets/src/sleeper').Sleeper;
   sanityaura?: import('../../componets/src/sanityaura').SanityAura;
   freezable?: import('../../componets/src/freezable').Freezable;
-  stackable: StackableComponent;
+  stackable: Stackable;
   fueled?: Fueled<ItemEntity>;
   finiteuses: FiniteUsesComponent;
   inventoryitem: InventoryItem<ItemEntity, ItemOwner, HeldSlot>;
@@ -473,7 +421,9 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     super(state.itemId, new SpriteState({ name: state.itemId, none: true }));
     this.entityId = state.entityId ?? newItemEntityId();
     this.wetState.set(state.wet ?? false);
-    addComponent(this, 'stackable', StackableComponent, state.count);
+    const stackable = addComponent(this, 'stackable', Stackable);
+    stackable.stacksize = state.count;
+    stackable.maxsize = inventoryItemMaxStack(state.itemId);
     addComponent(this, 'finiteuses', FiniteUsesComponent, state.remainingUses);
     addComponent(this, 'inventoryitem', InventoryItem<ItemEntity, ItemOwner, HeldSlot>);
     addComponent(this, 'inspectable', Inspectable);
@@ -653,7 +603,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       ...(this.lowTemp === undefined ? {} : { lowTemp: Math.floor(this.lowTemp) }),
       ...(includeIdentity ? { entityId: this.id } : {}),
       itemId: this.prefab,
-      count: this.components.stackable.count,
+      count: this.components.stackable.stacksize,
       ...(this.skinId === undefined ? {} : { skinId: this.skinId }),
       ...(this.variant === undefined ? {} : { variant: this.variant }),
       ...(remainingFuel === undefined ? {} : { remainingFuel }),
@@ -691,7 +641,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       armor.OnLoad(state.armor);
     }
     batch(() => {
-      this.components.stackable.count = state.count;
+      this.components.stackable.stacksize = state.count;
       const fueled = this.components.fueled;
       // fueled.lua OnSave omits a full inst.
       if (!fueled) {
@@ -711,13 +661,24 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
 
   configure(
     spec: Pick<
-      InventoryItemSpec,
-      'maxUses' | 'maxFuel' | 'perishTime' | 'perishReplacement' | 'equippable' | 'canGoInContainer' | 'configureEntity'
+      Partial<InventoryItemSpec>,
+      | 'maxStack'
+      | 'maxUses'
+      | 'maxFuel'
+      | 'perishTime'
+      | 'perishReplacement'
+      | 'equippable'
+      | 'canGoInContainer'
+      | 'configureEntity'
     >,
   ): void {
     // fn adds equippable once; a prefab that removes it later (pickaxe_lunarplant.lua DisableComponents) keeps it off.
     if (spec.equippable && !this.configured) {
       addComponent(this, 'equippable', Equippable<ItemEntity>, spec.equippable).equipslot = spec.equippable;
+    }
+    // The prefab's fn sets the limit once; what changes maxsize later, such as SetIgnoreMaxSize, keeps it.
+    if (spec.maxStack !== undefined && !this.configured) {
+      this.components.stackable.maxsize = spec.maxStack;
     }
     this.components.inventoryitem.cangoincontainer = spec.canGoInContainer !== false;
     batch(() => {

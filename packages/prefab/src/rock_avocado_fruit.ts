@@ -63,7 +63,7 @@ export class RockAvocadoFruit {
     if (!presentation) {
       throw new Error('Stone fruit mining requires a world to spawn its products');
     }
-    const count = this.entity.components.stackable.count;
+    const count = this.entity.components.stackable.stacksize;
     const worked = Math.max(1, Math.min(count, Math.ceil(workdone)));
     if (count > worked) {
       presentation.sprite.playOnce('mined', () => presentation.sprite.playOnce('idle'));
@@ -96,7 +96,7 @@ export class RockAvocadoFruit {
     if (worked === count) {
       this.entity.remove();
     } else {
-      this.entity.components.stackable.count = count - worked;
+      this.entity.components.stackable.stacksize = count - worked;
       this.workable.SetWorkLeft(count - worked);
     }
   }

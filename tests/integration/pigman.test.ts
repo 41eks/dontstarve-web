@@ -69,7 +69,6 @@ function setup() {
     scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
     dropItem: vi.fn(),
-    itemSpecs: SAVE_CATALOG.items,
     spawnItem: bag.entities.create.bind(bag.entities),
     restoreItem: bag.entities.restore.bind(bag.entities),
     getPoopPositions: () => [],
@@ -355,7 +354,7 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     const items = createPickupInventory();
     try {
       loadSavedInventory(items, saved, SAVE_CATALOG.recipes);
-      expect(items.FindItem(item => item.prefab === CONFIG.token)?.components.stackable.count).toBe(2);
+      expect(items.FindItem(item => item.prefab === CONFIG.token)?.components.stackable.stacksize).toBe(2);
     } finally {
       items.dispose();
     }

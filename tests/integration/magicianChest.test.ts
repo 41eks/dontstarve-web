@@ -222,7 +222,7 @@ it('restores burnt art and clears hail, then round-trips a debug spawn and the s
       }
       expect(copies[1].position.toArray()).toEqual(spawned.position.toArray());
       expect(copies[1].AnimState.IsCurrentAnimation(CONFIG.clips.closed.name)).toBe(true);
-      expect(restored.shadow().components.container.GetItemInSlot(4)?.components.stackable.count).toBe(2);
+      expect(restored.shadow().components.container.GetItemInSlot(4)?.components.stackable.stacksize).toBe(2);
     } finally {
       restored.dispose();
     }
@@ -310,7 +310,7 @@ it('executes the recorded construction and container callbacks, and finishes wor
     expect(
       context.dropLoot.mock.calls.flatMap(([items]) => items.map(({ itemId }: { itemId: string }) => itemId)),
     ).toContain('boards');
-    expect(master.GetItemInSlot(4)?.components.stackable.count).toBe(2);
+    expect(master.GetItemInSlot(4)?.components.stackable.stacksize).toBe(2);
 
     const burning = context.prefabs.spawnAs(MagicianChestInstance, ID, POS);
     burning.components.burnable?.Ignite();

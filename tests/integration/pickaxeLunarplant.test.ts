@@ -143,7 +143,7 @@ it('loads a saved broken pickaxe, keeps it broken through tile sleep and floatin
     const kit = scene.world.entities.get('saved:lunarplant_kit')!;
     expect(forgerepairable.Repair(doer, { components: {} })).toBe(false);
     expect(forgerepairable.Repair(doer, kit)).toBe(true);
-    expect(kit.components.stackable.count).toBe(1);
+    expect(kit.components.stackable.stacksize).toBe(1);
     expect(item.components.finiteuses.GetUses()).toBe(CONFIG.uses);
     expect(state().clip.name).toBe(CONFIG.clips.idle.name);
     expect(item.hasTag(CONFIG.broken.tag)).toBe(false);

@@ -105,6 +105,12 @@ export interface EntityEventData {
     readonly overtime?: boolean;
     readonly sanitymode: number;
   };
+  /** stackable.lua SetStackSize and Put. */
+  stacksizechange: {
+    readonly stacksize: number;
+    readonly oldstacksize: number;
+    readonly src_pos?: import('./inventoryitem').ItemPosition;
+  };
   /** teleporter.lua PushDoneTeleporting: what arrived, nil when it went invalid on the way. */
   doneteleporting: import('./teleporter').TeleporterTraveller | undefined;
   /** SGwilson.lua jumpin, at the teleporter the player jumps into: the player. */
