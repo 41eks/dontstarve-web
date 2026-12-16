@@ -188,7 +188,7 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     expect(inventory.EquipFromInventory(inventory.getEntity(inventorySlotAddress(0))!)).toBe(true);
     const worn = inventory.GetEquippedItem('body')!;
     // The other amulet lies on the ground, out of the inventory.
-    const amulet = inventory.extract(inventorySlotAddress(0), 1, inventory.getEntity(inventorySlotAddress(0))!)!;
+    const amulet = inventory.extract(inventorySlotAddress(1), 1, inventory.getEntity(inventorySlotAddress(1))!)!;
     expect(amulet).not.toBe(worn);
     expect(amulet.components.inventoryitem.owner).toBeNull();
     instance.PushEvent('makeplayerghost', { loading: true });

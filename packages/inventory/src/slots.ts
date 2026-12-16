@@ -1,5 +1,6 @@
 import { createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ItemEntity } from './entity';
+import { STACK_SIZE_MEDITEM, STACK_SIZES } from './stackSizes';
 import type { InventoryItemSpec, InventoryStack } from './types';
 
 export interface ItemSlot {
@@ -12,8 +13,8 @@ export interface ItemSlot {
   maxStack?(itemId: string, item?: ItemEntity): number;
 }
 
-const DEFAULT_MAX_STACK = 40;
 const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
+  ...STACK_SIZES,
   backpack: 1,
   krampus_sack: 1,
   // birds.lua gives live birds an inventoryitem but no stackable.
@@ -96,7 +97,7 @@ export function stackableMaxSize(
 
 /** The limit before an inst exists: its prefab gives it to stackable.maxsize, which holds from then on. */
 export function inventoryItemMaxStack(itemId: string): number {
-  return ITEM_MAX_STACKS[itemId] ?? DEFAULT_MAX_STACK;
+  return ITEM_MAX_STACKS[itemId] ?? STACK_SIZE_MEDITEM;
 }
 
 export class InventorySlot implements ItemSlot {

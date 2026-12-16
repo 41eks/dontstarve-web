@@ -465,7 +465,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     }
     if (o.stackable !== undefined) {
       const saved = object(o.stackable, `${path}.stackable`, ['stack']);
-      data.stackable = { stack: integer(saved.stack, `${path}.stackable.stack`, 2, spec.maxStack) };
+      // stackable.lua OnLoad keeps a stack above its maxsize, up to MAXUINT.
+      data.stackable = { stack: integer(saved.stack, `${path}.stackable.stack`, 2, 4294967295) };
     }
     if (has('finiteuses', spec.maxUses !== undefined)) {
       const step = spec.useStep ?? 1;

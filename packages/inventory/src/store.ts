@@ -156,6 +156,15 @@ export class InventoryStore {
     const limit = stackableMaxSize(itemId, slot.getEntity(), item) ?? this.requireItemSpec(itemId).maxStack;
     return Math.min(limit, slot.maxStack?.(itemId, item) ?? limit);
   }
+  /**
+   * stackable.lua OnLoad and a move of the whole inst keep a stack above its maxsize, also one saved before its limit was
+   * lowered. Equipment and cook pot slots keep their limit.
+   */
+  private loadLimit(slot: ItemSlot | undefined, itemId: string): number {
+    return !slot || slot instanceof InventorySlot || slot instanceof StorageSlot
+      ? Infinity
+      : this.stackLimit(slot, itemId);
+  }
   private readonly appearances = new Map<string, (skinId: string | undefined) => InventoryAppearance>();
   /** One stable resolver per prefab, so reconfiguring an item does not change its tile. */
   private defaultAppearance(itemId: string): (skinId: string | undefined) => InventoryAppearance {
@@ -575,7 +584,7 @@ export class InventoryStore {
       if (
         !Number.isSafeInteger(stack.count) ||
         stack.count <= 0 ||
-        stack.count > this.stackLimit(slot, stack.itemId) ||
+        stack.count > this.loadLimit(slot, stack.itemId) ||
         !slot.accepts(spec, stack.itemId) ||
         !this.validUses(stack, spec) ||
         !this.validRecord(stack)
@@ -761,7 +770,7 @@ export class InventoryStore {
       if (
         !Number.isSafeInteger(item.count) ||
         item.count < 1 ||
-        item.count > spec.maxStack ||
+        item.count > this.loadLimit(undefined, item.itemId) ||
         !this.validUses(item, spec) ||
         !this.validRecord(item)
       ) {
@@ -820,7 +829,7 @@ export class InventoryStore {
         if (
           !Number.isSafeInteger(item.count) ||
           item.count <= 0 ||
-          item.count > this.stackLimit(registration.slot, item.itemId) ||
+          item.count > this.loadLimit(registration.slot, item.itemId) ||
           !registration.slot.accepts(spec, item.itemId) ||
           !this.validUses(item, spec) ||
           !this.validRecord(item)
@@ -1462,12 +1471,6 @@ export class InventoryStore {
         return false;
       }
       const nextCount = (current?.count ?? 0) + change.delta;
-      if (
-        nextCount >
-        this.stackLimit(slot, change.itemId, change.entityId ? this.entities.get(change.entityId) : undefined)
-      ) {
-        return false;
-      }
       const sourceIndex = moved.findIndex(
         ({ source, state }) =>
           source !== key &&
@@ -1476,6 +1479,13 @@ export class InventoryStore {
           state.count === change.delta,
       );
       const source = sourceIndex < 0 ? undefined : moved.splice(sourceIndex, 1)[0].state;
+      const limit =
+        !current && source?.entityId !== undefined
+          ? this.loadLimit(slot, change.itemId)
+          : this.stackLimit(slot, change.itemId, change.entityId ? this.entities.get(change.entityId) : undefined);
+      if (nextCount > limit) {
+        return false;
+      }
       const entityId = current?.entityId ?? change.entityId ?? source?.entityId;
       const incoming = change.entityId ? this.entities.get(change.entityId)?.snapshot() : undefined;
       const variant = current ? current.variant : (change.variant ?? source?.variant ?? incoming?.variant);
