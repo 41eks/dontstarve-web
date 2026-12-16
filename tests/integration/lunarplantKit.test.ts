@@ -165,7 +165,7 @@ it('repairs a broken lunarplant tool with ACTIONS.REPAIR, spends one kit and rou
 
 it('replays the recorded OnRepaired: the doer hears the one event Lua pushed', async () => {
   const snapshot = JSON.parse(
-    await readFile(new URL('../../tools/lua-extractor/snapshots/lunarplant_kit.json', import.meta.url), 'utf8'),
+    await readFile(new URL('../../tools/profile/snapshots/lunarplant_kit.json', import.meta.url), 'utf8'),
   ) as {
     recordings: { entity: number; operations: { entity: number; target: string; name: string; args: unknown[] }[] }[];
   };

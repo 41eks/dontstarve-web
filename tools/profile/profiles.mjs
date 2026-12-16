@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 
 /** The snapshots shared by profile generation, scaffold commands and integration tests. */
 export function profileSnapshotFile(prefab) {
-  return new URL(`../lua-extractor/snapshots/${prefab}.json`, import.meta.url);
+  return new URL(`snapshots/${prefab}.json`, import.meta.url);
 }
 
 /** Loads each prefab profile from its config module, in filename order. */

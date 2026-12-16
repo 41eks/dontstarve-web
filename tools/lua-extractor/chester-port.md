@@ -34,14 +34,14 @@ brain callbacks and behaviour methods, read the snapshot's validated selectors:
 ```bash
 node --input-type=module <<'JS'
 import { readFileSync } from 'node:fs';
-const snapshot = JSON.parse(readFileSync('tools/lua-extractor/snapshots/chester.json', 'utf8'));
+const snapshot = JSON.parse(readFileSync('tools/profile/snapshots/chester.json', 'utf8'));
 for (const fn of snapshot.declarations.functions) {
   console.log(`pnpm extract:lua --prefab chester --scaffold '${fn.scaffold}'`);
 }
 JS
 ```
 
-[The snapshot](snapshots/chester.json) contains the exact per-function signatures, source positions, incoming references,
+[The snapshot](../profile/snapshots/chester.json) contains the exact per-function signatures, source positions, incoming references,
 argument and return descriptions, and ordered operations. The prefab-level list is `unexecuted`. The list based on
 SG and brain replay coverage is `declarations.unexecuted`. Each lists the source range, enclosing function and condition.
 Use the CLI commands above to view the lists and function bodies together.

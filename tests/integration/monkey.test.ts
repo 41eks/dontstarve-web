@@ -165,7 +165,7 @@ type Recording = {
   replay?: { operations: Operation[]; secondsPerTick: number };
 };
 const { recordings } = JSON.parse(
-  await readFile(new URL('../../tools/lua-extractor/snapshots/monkey.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../tools/profile/snapshots/monkey.json', import.meta.url), 'utf8'),
 ) as { recordings: Recording[] };
 it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
   'replays Lua monkey %s',

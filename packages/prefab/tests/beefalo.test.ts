@@ -208,9 +208,7 @@ describe('wild beefalo behavior', () => {
     type Operation = { kind: string; name: string; target: string; tick: number; args: unknown[] };
     const snapshot: {
       recordings: { scenario: { name: string; replay?: { random: number } }; replay?: { operations: Operation[] } }[];
-    } = JSON.parse(
-      await readFile(new URL('../../../tools/lua-extractor/snapshots/beefalo.json', import.meta.url), 'utf8'),
-    );
+    } = JSON.parse(await readFile(new URL('../../../tools/profile/snapshots/beefalo.json', import.meta.url), 'utf8'));
     const recording = snapshot.recordings.find(({ scenario }) => scenario.name === 'stategraph')!;
     const operations = recording.replay!.operations;
     const s = setup(() => recording.scenario.replay!.random);
