@@ -59,7 +59,7 @@ test("the prefab's fn has no world or position from its own entity, but a functi
       later.Transform:SetPosition(inst.Transform:GetWorldPosition())
     end)`);
   assert.match(output, /import type \{ PrefabWorldContext \} from '\.\/worldContext';/);
-  assert.match(output, /let fx = TODO<PrefabWorldContext>\(5\)\.spawnPrefab\?\.\("newfx", TODO<Vector3>\(5\)\);/);
+  assert.match(output, /let fx = world\.spawnPrefab\?\.\("newfx", TODO<Vector3>\(5\)\);/);
   assert.match(output, /let later = inst\.worldServices\?\.spawnPrefab\?\.\("newfx", inst\.getPosition\(\)\);/);
 });
 
@@ -87,8 +87,8 @@ test('the entity a shared function makes has the type of the prefab that calls i
   const output = shared('if inst.components.health ~= nil then inst.entity:SetParent(nil) end');
   assert.match(output, /let inst = CreateEntity\(\) as FirstthingInstance \| SecondthingInstance;/);
   // Omitted arguments are Lua's nil.
-  assert.match(output, /\nlet inst = common\("bank", -1, true, name, undefined\) as SecondthingInstance;\n/);
-  assert.match(output, /\nreturn common\("first", undefined, undefined, undefined, undefined\);\n/);
+  assert.match(output, /\nlet inst = common\(world, "bank", -1, true, name, undefined\) as SecondthingInstance;\n/);
+  assert.match(output, /\nreturn common\(world, "first", undefined, undefined, undefined, undefined\);\n/);
   assert.match(output, /inst\.components\.health !== undefined/);
   assert.match(output, /\ninst\.entityParent = undefined;\n/);
 });
@@ -96,7 +96,7 @@ test('the entity a shared function makes has the type of the prefab that calls i
 test('an argument that is not known is a hole, and so is a call that makes no entity', () => {
   assert.match(
     shared('', { call: 'common({}, 1 + 2)' }),
-    /common\(TODO<unknown>\(10\), TODO<unknown>\(10\), undefined,/,
+    /common\(world, TODO<unknown>\(10\), TODO<unknown>\(10\), undefined,/,
   );
   const other = shared('local count = Count(inst)', {
     call: 'Count()',
@@ -108,7 +108,7 @@ test('an argument that is not known is a hole, and so is a call that makes no en
 
 test('an entity that a callback of the same parameter name hides is still marked as used', () => {
   const output = shared('local tail = common("tail") inst:DoTaskInTime(0, function(tail) tail:Remove() end)');
-  assert.match(output, /let tail = common\("tail".*\) as \w+;\nvoid \[tail\];/);
+  assert.match(output, /let tail = common\(world, "tail".*\) as \w+;\nvoid \[tail\];/);
   const loop = shared('local tail = common("tail") for tail in pairs(Others()) do tail:Remove() end');
-  assert.match(loop, /let tail = common\("tail".*\) as \w+;\nvoid \[tail\];/);
+  assert.match(loop, /let tail = common\(world, "tail".*\) as \w+;\nvoid \[tail\];/);
 });

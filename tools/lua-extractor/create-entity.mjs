@@ -42,9 +42,10 @@ const entityBinding = (type, instance) => ({
 /**
  * The local functions of a file that make an entity and return it, as `common` in `local inst = common(false)`.
  * `functions` lists the module functions of the scaffold: `{ variable, fn, exportName, parameters }`, whose `parameters`
- * are the TS types of the Lua ones, undefined for a type parameter without a constraint.
+ * are the TS types of the Lua ones, undefined for a type parameter without a constraint. `worldUsers` collects those
+ * whose code reads `world`, TheWorld's services, which they take as a first parameter that the Lua does not have.
  */
-export function createEntityFunctions(chunk, functions) {
+export function createEntityFunctions(chunk, functions, worldUsers = new Set()) {
   const changed = new Set();
   walkLua(chunk, node => {
     if (node.type === 'AssignmentStatement') {
@@ -87,7 +88,36 @@ export function createEntityFunctions(chunk, functions) {
     (type === undefined ? byVariable.get(variableOf(node))?.exportName : undefined) ??
     context.hole(node.loc.start.line, type ?? 'unknown');
 
+  const hasWorldName = fn => {
+    let found = functions.some(({ exportName }) => exportName === 'world');
+    // A function inside may have the name: what it reads is its own.
+    const isWorld = node => node.type === 'Identifier' && node.name === 'world';
+    found ||= fn.parameters.some(isWorld);
+    const inner = [];
+    walkLua(fn, node => {
+      if (node !== fn && node.type === 'FunctionDeclaration') {
+        inner.push(node.range);
+      }
+    });
+    walkLua(fn, node => {
+      found ||=
+        isWorld(node) && node.isLocal === true && !inner.some(([a, b]) => a <= node.range[0] && node.range[1] <= b);
+    });
+    return found;
+  };
+
   return {
+    /** Whether the code of the function has been given its `world` parameter. */
+    takesWorld: fn => worldUsers.has(fn),
+    /** The `world` parameter of a function that makes an entity, which may be inside another; undefined for another, or where the Lua has the name. */
+    world(fn) {
+      const entry = functions.find(candidate => candidate.fn === fn);
+      if (!(entry ? makes(entry) : madeBy(fn)) || hasWorldName(fn)) {
+        return undefined;
+      }
+      worldUsers.add(fn);
+      return 'world';
+    },
     /**
      * `common(false)` as `{ code, item }` when the function it calls makes an entity, with the arguments that the Lua
      * omits as undefined. `names` are the TS names that hide a module function where the call is.
@@ -107,6 +137,9 @@ export function createEntityFunctions(chunk, functions) {
             ? 'undefined'
             : context.hole(line, type),
       );
+      if (worldUsers.has(entry.fn)) {
+        args.unshift(context.world() ?? context.hole(line, 'PrefabWorld'));
+      }
       return { ...made, code: `${entry.exportName}(${args.join(', ')})` };
     },
     /** `{ code, binding }` of `local target = common(false)`, as createdEntity. */

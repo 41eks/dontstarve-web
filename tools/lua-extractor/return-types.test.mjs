@@ -23,11 +23,11 @@ test('a prefab fn returns the type of its own prefab through the common fn it ca
   );
   assert.match(
     output,
-    /function commonfn<AnimTypeUnknown>\(anim: AnimTypeUnknown\): NewredInstance \| NewblueInstance \{/,
+    /function commonfn<AnimTypeUnknown>\(world: PrefabWorld, anim: AnimTypeUnknown\): NewredInstance \| NewblueInstance \{/,
   );
   assert.match(
     output,
-    /function red\(\): NewredInstance \{\nlet inst = commonfn\("a"\) as NewredInstance;[^]*?\nreturn inst;\n\}/,
+    /function red\(world: PrefabWorld\): NewredInstance \{\nlet inst = commonfn\(world, "a"\) as NewredInstance;[^]*?\nreturn inst;\n\}/,
   );
   assert.match(output, /function blue\(\): NewredInstance \| NewblueInstance \{/);
   assert.doesNotMatch(output, /: unknown \{/);

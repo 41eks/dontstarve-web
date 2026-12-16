@@ -570,12 +570,17 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
-([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'health', Health, undefined, TODO<GameTimeScheduler>(12));`,
+([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'lootdropper', LootDropper, TODO<LootSpawn>(12));`,
 with the imports of both.
 
-- An argument that the TS constructor takes and the Lua does not have, such as a scheduler or a spawn function, is a hole
+- An argument that the TS constructor takes and the Lua does not have, such as a spawn function, is a hole
   of its type, and the `// API map:` line above names the constructor's parameters. One that may be `undefined` is not a
-  hole, except a scheduler, as the component's tasks do not run without it.
+  hole.
+- A scheduler is `world.scheduler` in a function that makes an entity and returns it. Such a function takes
+  `world: PrefabWorld` before its Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in
+  the ports, and `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab`
+  in these functions uses `world` too. In any other function the scheduler is that of `inst.worldServices`, which needs
+  `inst.BindWorld(world)` before it when `fn` calls the function. A function with a Lua name `world` keeps the hole.
 - `local health = inst:AddComponent("health")` holds the component, so that calls and fields of `health` are code too.
 - A generic class gets the type arguments that the entity declares where TS would infer others: `WaterSource<ItemEntity>`.
 - The call stays a hole when the component has no TS class, when its constructor needs more than the entity has (`Tool` on

@@ -717,12 +717,30 @@ export function scaffoldFunctionBody(
       return write();
     });
 
-  const entityContext = { bindingOf: conditionBinding, read, hole, isMissing: name => missing.has(name), constantOf };
+  /** The parameter that gives the function that makes an entity its world, or undefined. */
+  const ownWorld = () => {
+    if (enclosing) {
+      const outer = tsNames().has('world') ? undefined : enclosing.ownWorld();
+      if (outer) {
+        return outer;
+      }
+    }
+    return entityFunctions?.world(node);
+  };
+  const entityContext = {
+    bindingOf: conditionBinding,
+    read,
+    hole,
+    isMissing: name => missing.has(name),
+    constantOf,
+    world: ownWorld,
+  };
   const tsNames = () => new Set([...taken, ...[...names.values()].map(binding => (binding.absent ?? binding).name)]);
   const spawns = createSpawnWriter(node, {
     bindingOf: conditionBinding,
     read,
     hole,
+    ownWorld,
     entities: () => [...names.values()].filter(binding => !binding.absent),
   });
 
@@ -836,6 +854,7 @@ export function scaffoldFunctionBody(
   const lifecycleCall = call => {
     const found = componentLifecycle(call, entityContext, file, declaredNames);
     found?.imports.forEach(([name, module]) => componentTypes.set(name, module));
+    needsWorld ||= !!found?.needsWorld;
     return found;
   };
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
@@ -1112,8 +1131,11 @@ export function scaffoldFunctionBody(
       callbackOf,
       functionNames: new Map([...functionNames, ...localFunctions]),
       entityFunctions,
-      enclosing: { omitted: drafts.omitted },
+      enclosing: { omitted: drafts.omitted, ownWorld },
     });
+    if (entityFunctions?.takesWorld(fn)) {
+      list.unshift('world: PrefabWorld');
+    }
     hasTodo ||= result.hasTodo;
     hasUnits ||= result.header.some(note => note.includes(UNIT_IMPORT));
     result.componentTypes.forEach((module, className) => componentTypes.set(className, module));
@@ -1293,8 +1315,8 @@ export function scaffoldFunctionBody(
   }
   if (needsWorld) {
     header.push(
-      '// The helpers of standardcomponents.ts that add a component read inst.worldServices: call inst.BindWorld(world)',
-      '// before them in the function that makes the entity.',
+      '// The helpers of standardcomponents.ts that add a component, and each addComponent below that has no `world`, read',
+      '// inst.worldServices: call inst.BindWorld(world) before them in the function that makes the entity.',
     );
   }
   if (statements.includes('.entityParent = ')) {

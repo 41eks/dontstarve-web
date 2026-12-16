@@ -271,10 +271,11 @@ export function componentAssignment(target, value, context, callbackName) {
  * `inst:AddComponent("health")` and `inst:RemoveComponent("health")` as calls of components.ts: `{ code, open, note,
  * imports, binding }`, with a hole for each constructor argument that the TS class needs and the Lua does not have.
  * `imports` are the `[name, module]` the code reads, and `binding` is the component for a local that holds the result.
+ * A scheduler is that of the `world` of the function that makes the entity, else of the entity's own world: `needsWorld`.
  * Undefined when the entity's type does not declare the component as its class, or the scaffold of `file` has a name of
  * its own (`taken`) that the call reads.
  */
-export function componentLifecycle(node, { bindingOf, read, hole }, file, taken) {
+export function componentLifecycle(node, { bindingOf, read, hole, world }, file, taken) {
   const method = node.type === 'CallExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
   if (!['AddComponent', 'RemoveComponent'].includes(method) || node.arguments.length !== 1) {
     return undefined;
@@ -321,10 +322,27 @@ export function componentLifecycle(node, { bindingOf, read, hole }, file, taken)
   }
   // A component's tasks run on the world's scheduler, which its class may leave optional.
   const last = parameters.findLastIndex(({ optional, types }) => !optional || types.includes('GameTimeScheduler'));
+  let needsWorld = false;
+  let open = false;
+  const schedulerOf = isOptional => {
+    if (entity.unbound) {
+      const own = world();
+      return own && `${own}.scheduler`;
+    }
+    needsWorld = true;
+    return `${read(entity)}.${isOptional ? 'worldServices?.scheduler' : 'worldServices!.scheduler!'}`;
+  };
   const args = parameters.slice(0, last + 1).map(({ optional, types, named, plain }, index) => {
     if ((optional || types.includes('undefined')) && !types.includes('GameTimeScheduler')) {
       return 'undefined';
     }
+    const scheduler = types.includes('GameTimeScheduler')
+      ? schedulerOf(optional || types.includes('undefined'))
+      : undefined;
+    if (scheduler) {
+      return scheduler;
+    }
+    open = true;
     const [wanted, ...others] = types.filter(type => type !== 'undefined');
     const isNamed = !others.length && named && !taken.has(wanted);
     if (isNamed) {
@@ -336,7 +354,8 @@ export function componentLifecycle(node, { bindingOf, read, hole }, file, taken)
   const names = parameters.map(({ name, optional }) => `, ${name}${optional ? '?' : ''}`);
   return {
     code: `${fn}(${[read(entity), JSON.stringify(component), classCode, ...args].join(', ')})`,
-    open: args.some(arg => arg !== 'undefined'),
+    open,
+    needsWorld,
     note: parameters.length ? `// API map: TS constructs ${className}(inst${names.join('')}).` : undefined,
     imports,
     binding: { component, holder: entity, optional: false },

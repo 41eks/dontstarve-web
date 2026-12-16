@@ -196,7 +196,10 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       .filter(([id], index, all) => id !== undefined && all.filter(([other]) => other === id).length === 1),
   );
   let texts;
+  const worldUsers = new Set();
+  let knownUsers;
   const render = returnTypes => {
+    knownUsers = worldUsers.size;
     written.clear();
     componentTypes.clear();
     header.clear();
@@ -227,6 +230,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
           parameter.type === 'Identifier' ? signatures[index].scope.get(parameter.name)?.type : [],
         ),
       })),
+      worldUsers,
     );
     texts = functions.map(({ fn, lua, nested, guard, statement }, index) => {
       const { exportName, parameterNames } = names[index];
@@ -262,23 +266,38 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       if (guard) {
         docs.push(`Defined only when \`${luaText(source, guard)}\`; otherwise nil.`);
       }
+      if (worldUsers.has(fn)) {
+        docs.push('`world` is TheWorld, a global in the Lua.');
+        list.unshift('world: PrefabWorld');
+      }
       const unused = parameterNames.length ? `void [${parameterNames.join(', ')}];\n` : '';
       return `/** ${docs.join(' ')} */\nexport function ${exportName}${typeParameters}(${list.join(', ')}): ${returns} {\n${unused}${result.statements}\n}`;
     });
     return found;
   };
   const returnTypes = settleReturns(returnNames, render);
+  // A call written before its function was found to take `world`.
+  while (worldUsers.size > knownUsers) {
+    render(returnTypes);
+  }
   const returnText = returnDeclarations(returnTypes, texts);
 
   const declared = constantDeclarations(source, constants, texts);
   const notes = chunk.body.filter(statement => !defined.has(statement) && !declared.ported.has(statement));
   const types = instanceTypes(written);
-  const imports = typeImports([types.text, returnText, ...texts].join('\n'), '../../componets/src/entityEvents', [
-    ...new Map([...types.imports, ...componentTypes]),
-  ]);
+  const worldType = worldUsers.size
+    ? `/** TheWorld as the functions that make an entity get it. Narrow it to what the prefab reads when porting it. */
+type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'scheduler'>>;`
+    : '';
+  const imports = typeImports(
+    [worldType, types.text, returnText, ...texts].join('\n'),
+    '../../componets/src/entityEvents',
+    [...new Map([...types.imports, ...componentTypes])],
+  );
   const sections = [
     [`// Scaffold from ${file}.`, ...header].join('\n'),
     imports,
+    worldType,
     types.text,
     returnText,
     ...(hasTodo ? [todoHelper(todo, file)] : []),

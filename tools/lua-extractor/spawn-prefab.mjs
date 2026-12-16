@@ -220,9 +220,10 @@ function functionFacts(fn) {
 
 /**
  * Writes the statements of the function `fn` that spawn a prefab. `bindingOf(node)` finds what is known of a node,
- * `read(binding)` writes it, `hole` is the one of scaffoldFunctionBody and `entities()` lists the known names.
+ * `read(binding)` writes it, `hole` is the one of scaffoldFunctionBody, `entities()` lists the known names and
+ * `ownWorld()` is the `world` parameter of a function that makes an entity.
  */
-export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
+export function createSpawnWriter(fn, { bindingOf, read, hole, ownWorld, entities }) {
   let facts;
   let spawnStart;
   const placed = new Map();
@@ -278,7 +279,8 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
   };
   /** The call that spawns `prefab` at the position `at`, as code: `{ code, open }`. */
   const spawnCall = (prefab, at, world, line) => {
-    const services = world ? `${read(world)}.worldServices?.` : `${hole(line, 'PrefabWorldContext')}.`;
+    const own = world ? undefined : ownWorld();
+    const services = world ? `${read(world)}.worldServices?.` : `${own ?? hole(line, 'PrefabWorldContext')}.`;
     const name = bindingOf(prefab);
     const id =
       prefab.type === 'StringLiteral'
@@ -289,7 +291,7 @@ export function createSpawnWriter(fn, { bindingOf, read, hole, entities }) {
     const spawner = isWorldFx(prefab) ? 'fx?.spawn' : 'spawnPrefab?.';
     return {
       code: `${services}${spawner}(${id ?? hole(line, 'string')}, ${at ?? hole(line, 'Vector3')})`,
-      open: !world || id === undefined || at === undefined,
+      open: !(world || own) || id === undefined || at === undefined,
     };
   };
   /** `setPosition(x, 0, z)` for three arguments, with a hole for each that is neither a read coordinate nor 0. */
