@@ -483,6 +483,10 @@ the nodes of a behaviour tree, stays in the Lua of its statement.
 - `pt:Get()` makes `pt` a `Vector3` where its three values are used: in `SetPosition`, `Teleport` and the methods that take
   a point, in `Vector3(...)` and in `local x, y, z = pt:Get()`. (`Get` of a stack or a modifier list gives one value.)
   `SetPosition(pt:Get())` is then `copyPosition(pt)`, as a draft also when the type of neither side is known.
+  A sum is one on a copy, `copyPosition(pos.clone().add(offset))`. State drafts leave out a vector with DST lengths: a
+  constant such as `OFFSET`, or one that a number scales.
+  In any other call of the default drafts, `pt:Get()` is `pt` for an entity method that takes a point, such as
+  `GetDistanceSqToPoint`, and `...pt.toArray()` otherwise.
 
 Positions of known entities are code as well: `let { x, y, z } = inst.getPosition();`, `fx!.setPosition(x, 0, z);` and
 `fx!.copyPosition(inst.getPosition());`. Coordinates are in world units, so arithmetic on them keeps its hole: the port

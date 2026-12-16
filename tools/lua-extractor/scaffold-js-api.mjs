@@ -171,6 +171,11 @@ export function draftSpawnAt(node, self, drafter) {
  * their name nodes here, so that `pos - pos0` drafts `pos.clone().sub(pos0)` rather than JS arithmetic on objects.
  */
 const VECTOR_NAMES = new WeakSet();
+/** Those of them that only their uses make vectors: no assignment here gives one a position that an entity owns. */
+const USED_AS_VECTOR = new WeakSet();
+/** Each `v:Get()` that is the last argument of a call → whether the call is an entity method that takes a point in TS. */
+const COORDINATE_ARGUMENTS = new WeakMap();
+const TAKES_POINT = new Set(['GetDistanceSqToPoint', 'GetAngleToPoint', 'ForceFacePoint', 'FacePoint']);
 
 /** vector3.lua methods that return a value, as three.js `Vector3` methods; the vector-valued ones copy first. */
 const VECTOR_METHODS = new Map([
@@ -224,8 +229,13 @@ export function isVector(node, names) {
   switch (node.type) {
     case 'Identifier':
       return names ? names.has(node.name) : VECTOR_NAMES.has(node);
+    case 'MemberExpression':
+      return VECTOR_NAMES.has(node);
     case 'CallExpression': {
       const { base } = node;
+      if (VECTOR_NAMES.has(node)) {
+        return true;
+      }
       if (isGlobal(base, 'Vector3') || isGlobal(base, 'Point')) {
         return true;
       }
@@ -267,10 +277,23 @@ function isNewVector(node) {
 
 /**
  * Marks the vector locals of a function (see VECTOR_NAMES): a name is one when every value assigned to it is a vector,
- * found again until no name is added, as `diff = pos - pos0` needs `pos` and `pos0` first.
+ * found again until no name is added, as `diff = pos - pos0` needs `pos` and `pos0` first. So is any name, field or call
+ * whose uses make it one, which `kindOf` (type-solver.mjs) says.
  */
-export function markVectorLocals(fn) {
+export function markVectorLocals(fn, kindOf = () => undefined) {
   markScopedNames(fn, { holds: isVector }, node => VECTOR_NAMES.add(node));
+  walkLua(fn, node => {
+    if (['Identifier', 'MemberExpression', 'CallExpression'].includes(node.type) && kindOf(node) === 'vector') {
+      if (!VECTOR_NAMES.has(node)) {
+        USED_AS_VECTOR.add(node);
+      }
+      VECTOR_NAMES.add(node);
+    }
+    const last = node.type === 'CallExpression' ? node.arguments.at(-1) : undefined;
+    if (last && coordinatesOf(last)) {
+      COORDINATE_ARGUMENTS.set(last, node.arguments.length === 1 && TAKES_POINT.has(methodName(node)));
+    }
+  });
 }
 
 /**
@@ -362,9 +385,15 @@ function draftVectorCall(node, self, drafter) {
   if (!isVector(base.base)) {
     return undefined;
   }
-  // Normalize changes the vector in place, which a draft of a position the entity owns must not; Get and
-  // GetNormalizedAndLength return several values.
-  const method = VECTOR_METHODS.get(base.identifier.name);
+  // Normalize changes the vector in place, which a draft of a position the entity owns must not. Get gives the last
+  // arguments of a call; anywhere else it and GetNormalizedAndLength return several values.
+  const name = base.identifier.name;
+  const method =
+    name === 'Normalize' && USED_AS_VECTOR.has(base.base)
+      ? { draft: v => `${v}.normalize()` }
+      : name === 'Get' && COORDINATE_ARGUMENTS.has(node)
+        ? { draft: v => (COORDINATE_ARGUMENTS.get(node) ? v : `...${v}.toArray()`) }
+        : VECTOR_METHODS.get(name);
   if (!method || args.length !== (method.args ?? 0)) {
     return null;
   }
@@ -388,7 +417,8 @@ function draftSetPosition(node, self, drafter) {
     base.base.type !== 'MemberExpression' ||
     base.base.indexer !== '.' ||
     base.base.identifier.name !== 'Transform' ||
-    !isEntityReceiver(base.base.base)
+    // Only an entity has a Transform, so a field with one is an entity.
+    !(isEntityReceiver(base.base.base) || base.base.base.type === 'MemberExpression')
   ) {
     return undefined;
   }
