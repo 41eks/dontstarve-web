@@ -551,12 +551,13 @@ function interfaceMembers([path, name]) {
 
 /**
  * `{ className, members }` of `Pick<Equippable, 'IsRestricted' | 'equipslot'>`, with `extends` when it is intersected with
- * the type that ActionComponents has for the component. Undefined for any other type.
+ * the type that ActionComponents has for the component or with members of its own, which are not picked. Undefined for any other type.
  */
 function pickedMembers(type) {
   if (ts.isIntersectionTypeNode(type)) {
     const [base, pick, ...others] = type.types;
-    const picked = ts.isIndexedAccessTypeNode(base) && !others.length ? pickedMembers(pick) : undefined;
+    const isPicked = ts.isIndexedAccessTypeNode(base) || ts.isTypeLiteralNode(base);
+    const picked = isPicked && !others.length ? pickedMembers(pick) : undefined;
     return picked && { ...picked, extends: true };
   }
   if (!ts.isTypeReferenceNode(type) || type.typeName.getText() !== 'Pick') {
@@ -565,7 +566,11 @@ function pickedMembers(type) {
   const [from, keys] = type.typeArguments;
   const name = ts.isImportTypeNode(from) ? from.qualifier?.getText() : from.typeName?.getText();
   const literals = ts.isUnionTypeNode(keys) ? [...keys.types] : [keys];
-  return { className: name, members: new Set(literals.map(key => key.literal?.text)) };
+  return {
+    className: name,
+    members: new Set(literals.map(key => key.literal?.text)),
+    typeArguments: from.typeArguments,
+  };
 }
 
 /** The components `inst.components` of a PrefabInstance or ItemEntity declares: name → `{ type, optional }`, with `picked` for a Pick. */
@@ -579,10 +584,10 @@ export function entityComponents(className) {
     }
     const entries = members.map(member => {
       const type = member.type && (ts.isImportTypeNode(member.type) ? member.type.qualifier : member.type.typeName);
-      const typeArguments = member.type?.typeArguments?.map(argument =>
+      const picked = member.type && pickedMembers(member.type);
+      const typeArguments = (picked ? picked.typeArguments : member.type?.typeArguments)?.map(argument =>
         typeArgument(argument, argument.getSourceFile().fileName),
       );
-      const picked = member.type && pickedMembers(member.type);
       return [
         member.name.getText(),
         { type: type?.getText(), optional: !!member.questionToken, typeArguments, picked },

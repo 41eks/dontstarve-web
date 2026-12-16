@@ -102,6 +102,33 @@ test('a field of a component is read in a condition, with the value of a signal 
   assert.doesNotMatch(output, /owner = inst\.components\.inventoryitem\.owner;/);
 });
 
+test('a component that any entity may have is called, but not with the children of one prefab', () => {
+  const output = emitPrefabScaffold(
+    `local function OnHit(inst, other)
+      if other.components.homeseeker ~= nil and other.components.homeseeker.home ~= nil then
+        other.components.childspawner:StopSpawning()
+        other.components.childspawner.childreninside = 0
+        other.components.childspawner:GoHome(inst)
+      end
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst:AddComponent("homeseeker")
+      inst:ListenForEvent("onhit", function(inst, data) OnHit(inst, inst) end)
+      return inst
+    end
+    return Prefab("newthing", fn)`,
+    'prefabs/newthing.lua',
+    { luaRoot: undefined },
+  );
+  assert.match(output, /\.components\.homeseeker!?\.home !== undefined/);
+  assert.match(output, /\n\s*other\.components\.childspawner!\.StopSpawning\(\);/);
+  assert.match(output, /\n\s*other\.components\.childspawner!\.childreninside = 0;/);
+  assert.doesNotMatch(output, /^[^/\n]*childspawner!?\.GoHome/m);
+  // TS infers the Home of the class, not the entity that PrefabInstance declares.
+  assert.match(output, /addComponent\(inst, "homeseeker", HomeSeeker<PrefabInstance>\);/);
+});
+
 test('a field that the type of an entity picks from the class is read and set, and one that it leaves out is a hole', () => {
   const output = emitPrefabScaffold(
     `local function Accept(inst, item)

@@ -146,6 +146,62 @@ export interface PrefabComponents extends ActionComponents {
     >;
   wateryprotection?: ActionComponents['wateryprotection'] &
     Pick<import('../../componets/src/wateryprotection').WateryProtection, 'addwetness' | 'protection_dist'>;
+  /** homeseeker.lua, follower.lua, childspawner.lua and spawner.lua. Their callbacks take the children of one prefab, so they are left out. */
+  homeseeker?: Pick<
+    import('../../componets/src/homeseeker').HomeSeeker<PrefabInstance>,
+    'home' | 'SetHome' | 'HasHome' | 'GetHomePos'
+  >;
+  follower?: Pick<
+    import('../../componets/src/follower').Follower<PrefabInstance>,
+    'leader' | 'GetLeader' | 'IsNearLeader' | 'SetLeader' | 'StopFollowing'
+  >;
+  childspawner?: { GoHome(child: never): boolean; TakeOwnership(child: never): void } & Pick<
+    import('../../componets/src/childspawner').ChildSpawner<
+      PrefabInstance,
+      import('../../componets/src/childspawner').ChildSpawnerChild<PrefabInstance>
+    >,
+    | 'childreninside'
+    | 'maxchildren'
+    | 'childname'
+    | 'rarechild'
+    | 'childrenoutside'
+    | 'numchildrenoutside'
+    | 'emergencychildname'
+    | 'emergencychildrenperplayer'
+    | 'emergencychildreninside'
+    | 'canemergencyspawn'
+    | 'spawnoffscreen'
+    | 'allowboats'
+    | 'spawning'
+    | 'regening'
+    | 'IsFull'
+    | 'CanSpawn'
+    | 'SetMaxChildren'
+    | 'SetSpawnPeriod'
+    | 'SetRegenPeriod'
+    | 'SetRareChild'
+    | 'SetMaxEmergencyChildren'
+    | 'SetEmergencyRadius'
+    | 'AddChildrenInside'
+    | 'StartSpawning'
+    | 'StopSpawning'
+    | 'StartRegen'
+    | 'StopRegen'
+    | 'SpawnChild'
+    | 'ReleaseAllChildren'
+  >;
+  spawner?: { GoHome(child: never): boolean; TakeOwnership(child: never): void } & Pick<
+    import('../../componets/src/spawner').Spawner<import('../../componets/src/spawner').SpawnerChild>,
+    | 'child'
+    | 'childname'
+    | 'Configure'
+    | 'SpawnWithDelay'
+    | 'IsSpawnPending'
+    | 'CancelSpawning'
+    | 'SetQueueSpawning'
+    | 'IsOccupied'
+    | 'ReleaseChild'
+  >;
   /** stackable.lua on an item inst, of which destroystructure removes one. */
   stackable?: import('../../inventory/src/entity').StackableComponent;
   /** What slipperyfeet's TheSim:FindEntities reads from each surface it finds, such as a frozen pond. */
