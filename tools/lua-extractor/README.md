@@ -147,6 +147,11 @@ fields need signals.
 
 ### Narrow JS drafts with state analysis
 
+Drafts keep Lua's nil and truth where the type of a value is known. 0 and `""` are true in Lua, so a number or string that is a
+condition drafts as `(this.count !== undefined)`, and `not self.count` as its opposite. A field that its TS class empties with
+null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`. A value of unknown type stays as it is in
+Lua: check whether it can be 0 or `""`.
+
 Use `--state-drafts` with any scaffold selector to include state hints and restrict the JS drafts. The default
 scaffold and `--state-hints` keep their existing draft behavior. The restricted mode has three layers.
 
@@ -597,6 +602,8 @@ its lists and methods are code there too. In a file with several classes it is t
 setter or method or calls it with its own `self`; it is `unknown` when that is none or more than one. Any other
 length is a draft. The port replaces `unknown` with the type of the elements. A TS list counts from 0, so `list[#list]` drafts as
 `list[list.length - 1]` and `list[#list + 1]` as `list[list.length]`; the port does the same to an index that a loop counts from 1.
+
+An assignment to a field with a property setter, `Class(fn, nil, { list = onlist })`, keeps its hole: Lua runs `onlist` after it.
 
 `self.inst` is the entity that a component is on ([owner-entity.mjs](owner-entity.mjs)): `declare inst: PrefabInstance;`, set
 by `constructor(inst: PrefabInstance)`, so what is code for an entity of a prefab is code for `this.inst` too, as in
