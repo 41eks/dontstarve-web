@@ -528,6 +528,19 @@ is `TODO<number>(n)` or, for a type with a name of its own, `TODO<Parameters<typ
 - The helpers that add a component read `inst.worldServices`, which an entity that `fn` makes does not have yet. A note at
   the top of the scaffold says to call `inst.BindWorld(world)` first.
 
+`inst:ListenForEvent(event, fn, source)` and `RemoveEventCallback` on a known entity are code too
+([listen-calls.mjs](listen-calls.mjs)): `inst.ListenForEvent("attacked", OnAttacked);`. `fn` is a function of the file, a
+member of a local table such as `fns.OnHit`, or the constant of an inline function. `inst.Remove` is `inst => inst.remove()`.
+Any other, such as `inst._onremove`, is `TODO<EntityEventListener>(n)`. A source is an entity, which types a parameter
+passed as one, as in `onequip(inst, owner: PrefabInstance)`.
+
+- `animover`, `animqueueover` and the `...dirty` events of net variables have no TS pusher of the same name. They keep the
+  whole hole, and the `// API map:` line says what to write ([event-ports.mjs](event-ports.mjs)).
+- A source that is `TheWorld` keeps the whole hole: its events go through `worldEvents`.
+- The `// API map:` line ends with "No TS code pushes it yet." when no source under `packages` or `src` does. The listener
+  compiles but waits for the port of the code that pushes the event.
+- An entity of more than one prefab type registers as `(inst as PrefabInstance)`, since TS cannot call the overload on a union.
+
 `child.entity:SetParent(parent.entity)` of a known child is `child.entityParent = parent;`, with `TODO<PrefabInstance>(n)`
 for an unknown parent and `undefined` for nil. `entityParent` ties only the lifetime and the save to the parent. The child
 does not move with it until the port attaches its display, as a note at the top of the scaffold says.

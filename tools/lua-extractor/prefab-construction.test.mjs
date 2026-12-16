@@ -278,7 +278,7 @@ test('a local or returned read the API map knows is code, and its type reaches t
   assert.match(code('local d = inst:GetDistanceSqToInst(inst)', ['fueled']), /TODO<\w+>\(2\)/);
 });
 
-test('an anonymous function in a body is a constant with its own statements, beside the hole of its statement', () => {
+test('an anonymous function in a body is a constant with its own statements, beside its statement', () => {
   const body = `inst.onitembuild = function(owner, data)
         --- keeps the comment
         if not (data ~= nil and data.discounted == false) then
@@ -314,9 +314,9 @@ test('an anonymous function in a body is a constant with its own statements, bes
     assert.match(closure, /!\(\s*data !== undefined &&\s*(?:\/\/ JS draft: .*\n\s*)?TODO<unknown>\(4\) === false\s*\)/);
     assert.match(closure, /\/\/ Lua 5: inst:AddTag\("used"\)[^]*?\n\s*inst\.addTag\("used"\);/);
     assert.match(output, /void \[onitembuild\];\n(?:\s*\/\/ JS draft: .*\n)?\s*TODO<void>\(2\);/);
-    // A listener and a task are typed by the entity that registers them, and their call is drafted with the constant.
+    // A listener and a task are typed by the entity that registers them, and the call is code with the constant.
     assert.match(output, /const (callback_L8C\d+) = \(inst: NewthingInstance\): void => \{/);
-    assert.match(output, /JS draft: inst\.ListenForEvent\("itemget", callback_L8C\d+\);\n\s*TODO<void>\(8\);/);
+    assert.match(output, /\n\s*\};\n\s*inst\.ListenForEvent\("itemget", callback_L8C\d+\);/);
     assert.match(output, /const callback_L9C\d+ = \(i: NewthingInstance\): boolean => \{/);
     // It closes over the names around it.
     assert.match(output, /return inst\.IsAsleep\(\);/);

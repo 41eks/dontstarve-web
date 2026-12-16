@@ -146,6 +146,7 @@ export function typeImports(text, eventModule = './entityEvents', instances = []
     ['CreateEntity', './prefabInstance'],
     ['PrefabWorldContext', './worldContext'],
     ['SoundEventPath', './sound'],
+    ['EntityEventListener', './prefabInstance'],
     ['ItemEntity', '@dontstarve-web/inventory'],
     ['EntityPersistData', './saveRecord'],
     ...instances,

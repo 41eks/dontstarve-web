@@ -1,5 +1,6 @@
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
+import { listenCall } from './listen-calls.mjs';
 import { publicCall } from './public-calls.mjs';
 import { mergeReturns, returnDeclarations, returnedBinding, returnedValue, unknownTypeName } from './return-types.mjs';
 import { positionLocals, SPAWNED, createSpawnWriter, parentAssignment } from './spawn-prefab.mjs';
@@ -26,7 +27,7 @@ import {
   valueCode,
   valueKind,
 } from './scaffold-types.mjs';
-import { componentOf, groupOf, kindOf, listenerOf, solveTypes, variableOf } from './type-solver.mjs';
+import { componentOf, groupOf, kindOf, listenerOf, memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
 import { profileCallback } from './event-types.mjs';
@@ -115,7 +116,15 @@ function inlineFunctions(statement) {
 function nameFunctions(statement, names) {
   const named = node =>
     names.has(node)
-      ? { type: 'Identifier', name: names.get(node), isLocal: true, inlined: true, loc: node.loc, range: node.range }
+      ? {
+          type: 'Identifier',
+          name: names.get(node),
+          isLocal: true,
+          inlined: true,
+          parameters: node.parameters.length,
+          loc: node.loc,
+          range: node.range,
+        }
       : node;
   const value = node =>
     node.type === 'CallExpression' ? { ...node, arguments: node.arguments.map(named) } : named(node);
@@ -469,6 +478,7 @@ export function scaffoldFunctionBody(
     file,
     taken: declaredNames = new Set(),
     callbackOf = () => undefined,
+    functionNames = new Map(),
     entityFunctions,
     returnOf = () => undefined,
     takesReturns = false,
@@ -714,6 +724,17 @@ export function scaffoldFunctionBody(
       prove(condition, false);
     }
   };
+  /** The functions that locals of this body hold: variable → `{ name, parameters }`. */
+  const localFunctions = new Map();
+  /** The TS name of the function an argument is, unless an event does not give it all of its parameters. */
+  const functionName = node => {
+    if (node.inlined) {
+      return node.parameters > 2 ? undefined : node.name;
+    }
+    const id = variableOf(node) ?? memberOf(node);
+    const found = id === undefined ? undefined : (localFunctions.get(id) ?? functionNames.get(id));
+    return found?.parameters <= 2 ? found.name : undefined;
+  };
   /** Whether a call written as code reads the world of an entity that has none yet. */
   let needsWorld = false;
   /** A call or field whose code and TS type are known (conditionBinding), or a boolean query (queryCall), as a binding. */
@@ -739,7 +760,9 @@ export function scaffoldFunctionBody(
     }
     if (statement.type === 'CallStatement') {
       const entityCode =
-        parentAssignment(statement.expression, entityContext) ?? entityCall(statement.expression, entityContext);
+        parentAssignment(statement.expression, entityContext) ??
+        entityCall(statement.expression, entityContext) ??
+        listenCall(statement.expression, entityContext, functionName);
       if (entityCode) {
         return entityCode;
       }
@@ -944,6 +967,7 @@ export function scaffoldFunctionBody(
       constants,
       taken: declaredNames,
       callbackOf,
+      functionNames: new Map([...functionNames, ...localFunctions]),
       entityFunctions,
       enclosing: { omitted: drafts.omitted },
     });
@@ -1069,6 +1093,14 @@ export function scaffoldFunctionBody(
     if (inline.length) {
       const constants = new Map(inline.map(({ fn, name }) => [fn, renderFunction(fn, name)]));
       comment += `\n${[...constants.values()].map(({ code }) => code).join('\n')}`;
+      if (statement.type === 'LocalStatement') {
+        statement.init.forEach((fn, index) => {
+          const variable = statement.variables[index] && variableOf(statement.variables[index]);
+          if (constants.has(fn) && variable !== undefined) {
+            localFunctions.set(variable, { name: constants.get(fn).name, parameters: fn.parameters.length });
+          }
+        });
+      }
       if (statement.type === 'LocalStatement' && statement.init.every(value => constants.has(value))) {
         return comment;
       }
@@ -1081,7 +1113,12 @@ export function scaffoldFunctionBody(
       const draft = drafts.renderDraftStatement(statement, silent, returnType, self) ?? '';
       drafts.declare?.(statement);
       const notes = known.open ? draft.split('\n').filter(text => text.startsWith('// ')) : [];
-      return [comment, ...notes, known.code].join('\n');
+      // A constant that the code uses needs no `void`.
+      const used =
+        statement === luaStatement
+          ? comment
+          : comment.replace(/^void \[(callback_\w+)\];\n?/gm, (text, name) => (known.code.includes(name) ? '' : text));
+      return [used.trimEnd(), ...notes, known.code].join('\n');
     }
     const draft = jsDraft ? drafts.renderDraftStatement(statement, hole, returnType, self) : undefined;
     if (draft !== undefined) {

@@ -13,7 +13,7 @@ import {
   unknownTypeName,
 } from './return-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
-import { solveTypes, variableOf } from './type-solver.mjs';
+import { memberOf, solveTypes, variableOf } from './type-solver.mjs';
 import { lineLabel, luaComment, parameterList, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
 import { prefabFunctionNames } from './stickhead-signatures.mjs';
 
@@ -152,6 +152,22 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     functions.map(({ fn }, index) => [fn, unknownTypeName(names[index].exportName, usedTypes)]),
   );
   const called = calledFunctions(chunk);
+  const variables = functions.map(({ fn, guard, statement }) =>
+    guard
+      ? undefined
+      : variableOf(
+          statement === fn ? fn.isLocal && fn.identifier : statement.isLocal !== false && statement.variables[0],
+        ),
+  );
+  const functionNames = new Map(
+    functions
+      .map(({ fn, statement, method }, index) => {
+        const { exportName: name } = names[index];
+        const id = variables[index] ?? memberOf(statement === fn ? fn.identifier : statement.variables?.[0]);
+        return [id, { name, parameters: fn.parameters.length + (method ? 1 : 0) }];
+      })
+      .filter(([id], index, all) => id !== undefined && all.filter(([other]) => other === id).length === 1),
+  );
   let texts;
   const render = returnTypes => {
     written.clear();
@@ -172,12 +188,8 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
     });
     const entityFunctions = createEntityFunctions(
       chunk,
-      functions.map(({ fn, guard, statement }, index) => ({
-        variable: guard
-          ? undefined
-          : variableOf(
-              statement === fn ? fn.isLocal && fn.identifier : statement.isLocal !== false && statement.variables[0],
-            ),
+      functions.map(({ fn }, index) => ({
+        variable: variables[index],
         fn,
         exportName: names[index].exportName,
         parameters: fn.parameters.flatMap(parameter =>
@@ -199,6 +211,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
         moved,
         scope,
         callbackOf,
+        functionNames,
         entityFunctions,
         jsDraft: true,
         entityType: ENTITY_TYPE,

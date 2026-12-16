@@ -301,6 +301,10 @@ export function solveTypes(chunk, root) {
       registration.sources.add(variableOf(own ? node.base.base : source));
       registration.events.add(stringValue(node.arguments[0]));
     }
+    // Only an entity pushes events, TheWorld too, which a port reaches in another way.
+    if (callback && args.length === 3 && !isWorld(node.arguments[2])) {
+      narrow(args[2], ENTITY);
+    }
     called[find(receiver)].push(method);
     const entity = ENTITY_METHODS.get(method);
     const owner = onlyOwner(method, root);
@@ -485,6 +489,17 @@ export function payloadOf(node) {
 /** Lexical identity before unification. Equal kinds do not imply equal callback or entity identities. */
 export function variableOf(node) {
   return node?.type === 'Identifier' ? solved.get(node)?.variable : undefined;
+}
+
+/** Whether an event source starts at a global, such as `TheWorld` or `TheWorld.net`, or at a local named for it. */
+export function isWorld(node) {
+  return node.type === 'Identifier' ? !node.isLocal || node.name === 'world' : !!node.base && isWorld(node.base);
+}
+
+/** What `variableOf` is to a local, to the function `fns.OnAttacked` of a local table. */
+export function memberOf(node) {
+  const variable = node?.type === 'MemberExpression' ? variableOf(node.base) : undefined;
+  return variable === undefined ? undefined : `${variable}.${node.identifier.name}`;
 }
 
 /** An identity shared by the nodes of a file that hold the same kind of value. */
