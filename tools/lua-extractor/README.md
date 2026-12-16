@@ -565,7 +565,8 @@ the port of that code.
 
 A receiver that is a choice of entities, `(inst.entity:GetParent() or inst).Transform:GetWorldPosition()`, is
 `(inst.entityParent ?? inst).getPosition()`. It is code when both sides are known. `Transform:GetRotation()` of a known
-entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.rotation` for another. `DEGREES` is the export of `packages/behaviours/src/simutil.ts`.
+entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.rotation` for another. `DEGREES` and
+`RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
 
 A call of a component's method and an assignment to one of its fields are code when every type the entity may have declares
 the component as its TS class ([component-calls.mjs](component-calls.mjs)): `inst.components.workable.SetWorkLeft(3);`,

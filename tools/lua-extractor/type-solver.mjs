@@ -14,6 +14,7 @@ import { childNodes, stringValue } from './lua-eval.mjs';
 import { eventPayload } from './event-types.mjs';
 import {
   childOfGetParent,
+  isAngleConstant,
   entityOfGetRotation,
   isChoice,
   isRandom,
@@ -195,7 +196,7 @@ export function solveTypes(chunk, root) {
   function evaluate(node, scope) {
     switch (node.type) {
       case 'Identifier':
-        return scope.get(node.name) ?? create();
+        return scope.get(node.name) ?? create(isAngleConstant(node) ? NUMBER : ANY);
       case 'NumericLiteral':
         return create(NUMBER);
       case 'StringLiteral':

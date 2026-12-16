@@ -35,6 +35,17 @@ const MATH_CONSTANTS = new Map([
   ['huge', 'Infinity'],
 ]);
 
+/** constants.lua's angle factors, which ANGLE_MODULE exports under the same names. */
+const ANGLE_CONSTANTS = new Set(['DEGREES', 'RADIANS']);
+export const ANGLE_MODULE = 'packages/behaviours/src/simutil.ts';
+export const isAngleConstant = node =>
+  node.type === 'Identifier' && ANGLE_CONSTANTS.has(node.name) && isGlobal(node, node.name);
+/** The angle factors that TS code reads, outside its comments. */
+export const angleConstantsIn = text => {
+  const code = text.replace(/^\s*\/\/.*$/gm, '');
+  return [...ANGLE_CONSTANTS].filter(name => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
+};
+
 /** A method call's name (`x:Name(...)`), or undefined for another call. */
 function methodName(call) {
   const { base } = call;

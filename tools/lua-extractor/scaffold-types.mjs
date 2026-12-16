@@ -144,6 +144,9 @@ export function inferBinding(node, name, body, { entityType } = {}) {
   return type ? { name, group, kind, type: nilable(type), optional, methods } : { name, group };
 }
 
+/** Whether a name is imported as a value: a public function, or an angle factor of simutil.ts. */
+export const isValueImport = (name, module) => PUBLIC_FUNCTIONS.has(name) || module.endsWith('/simutil');
+
 /** The imports for the types inferBinding writes, where the code of a scaffold uses them. */
 export function typeImports(text, eventModule = './entityEvents', instances = []) {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
@@ -163,12 +166,12 @@ export function typeImports(text, eventModule = './entityEvents', instances = []
     ([name]) => new RegExp(`\\b${name}\\b`).test(code) && !new RegExp(`import [^;]*\\b${name}\\b`).test(code),
   );
   const functions = Map.groupBy(
-    used.filter(([name]) => PUBLIC_FUNCTIONS.has(name)),
+    used.filter(([name, module]) => isValueImport(name, module)),
     ([, module]) => module,
   );
   return [
     ...used
-      .filter(([name]) => !PUBLIC_FUNCTIONS.has(name))
+      .filter(([name, module]) => !isValueImport(name, module))
       .map(([name, module]) => `import ${name === 'CreateEntity' ? '' : 'type '}{ ${name} } from '${module}';`),
     ...[...functions].map(
       ([module, names]) => `import { ${names.map(([name]) => name).join(', ')} } from '${module}';`,

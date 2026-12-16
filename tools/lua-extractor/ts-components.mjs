@@ -241,7 +241,11 @@ export function componentType(component) {
 /** The module `path` (`packages/componets/src/sanity.ts`) as the port of the Lua `file` imports it. */
 export function componentModule(path, file) {
   const folder = /^\w+\//.exec(file)?.[0];
-  const own = { 'components/': 'packages/componets/src/', 'prefabs/': 'packages/prefab/src/' }[folder];
+  const own = {
+    'components/': 'packages/componets/src/',
+    'prefabs/': 'packages/prefab/src/',
+    'behaviours/': 'packages/behaviours/src/',
+  }[folder];
   const module = path.replace(/\.ts$/, '');
   return own && module.startsWith(own) ? `./${module.slice(own.length)}` : module.replace(/^packages\//, '../../');
 }

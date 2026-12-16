@@ -1,3 +1,4 @@
+import { ANGLE_MODULE, angleConstantsIn, isAngleConstant } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
 import { entityCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
@@ -629,8 +630,15 @@ export function scaffoldFunctionBody(
       return { name: `${base.name}.${node.identifier.name}`, ...field };
     }
   };
-  /** The binding of an operand: a name in scope, or a call that reads a known entity. */
-  const valueBinding = node => (node.type === 'CallExpression' ? conditionBinding(node) : bindingOf(node));
+  let readsAngleConstant = false;
+  /** The binding of an operand: a name in scope, a call that reads a known entity, or `DEGREES`. */
+  const valueBinding = node => {
+    if (isAngleConstant(node)) {
+      readsAngleConstant = true;
+      return { name: node.name, kind: 'number', type: 'number' };
+    }
+    return node.type === 'CallExpression' ? conditionBinding(node) : bindingOf(node);
+  };
   /** A numbered hole, or the name in scope when `node` is one. */
   const hole = (line, type = 'void', node = undefined) => {
     const known = node && conditionBinding(node);
@@ -1234,6 +1242,9 @@ export function scaffoldFunctionBody(
       '// entityParent ties the lifetime and the save of a child to its parent. It does not move the child with it: attach',
       "// the child's display as packages/prefab/docs/lua-api-map.md says for entity:SetParent.",
     );
+  }
+  if (readsAngleConstant) {
+    angleConstantsIn(statements).forEach(name => componentTypes.set(name, componentModule(ANGLE_MODULE, file)));
   }
   return { header, statements: statements + fallthrough, hasTodo, componentTypes, returned };
 }
