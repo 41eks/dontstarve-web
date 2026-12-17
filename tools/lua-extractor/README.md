@@ -1896,6 +1896,22 @@ The schema supplies the `chester_eyebone.zip` bank/build and its three builds, t
 
 `--unexecuted` leaves `OnPutInInventory` (its callback is registered but not invoked) and four branch bodies: `SetBuild`'s shadow and snow build branches (their `SetBuild` calls are recorded, but the line hook lists them), `SpawnChester`'s place-and-spawn branch (`FindWalkableOffset` answers nil), and `RebindChester`'s found-Chester branch (no Chester entity exists).
 
+## Multiplayer portal (moonrock)
+
+```sh
+pnpm extract:lua --prefab multiplayer_portal_moonrock
+pnpm extract:lua --prefab multiplayer_portal_moonrock --declarations
+pnpm extract:lua --prefab multiplayer_portal_moonrock --replay
+pnpm extract:lua --prefab multiplayer_portal_moonrock --unexecuted
+pnpm extract:lua --prefab multiplayer_portal_moonrock --check
+```
+
+`prefabs/multiplayer_portal.lua` builds the moonrock portal through `MakePortal("multiplayer_portal_moonrock", ...)`, with `SGmultiplayerportal` and the `moonrock` master postinit. The construction portal and the stone portal in the same file are other Prefabs; this profile records only the moonrock portal, and the player-reroll flow is out of scope. Scenarios: client, MasterSim, MasterSim in a cave (the cave branch of `moonrock_common_postinit`), a proximity wake, and two MasterSim replays for `idle` / `funnyidle` and the spawn states. `GetPortalRez` and `WORLDSTATETAGS` are stubbed, and the `moontrader` component records only its setter calls.
+
+The schema supplies `portal_moonrock.zip` and `portal_stone.zip`, the `portal_moonrock_dst` bank and `portal_moonrock` build, looping `idle_loop`, the `portal_moonrock_dst` clip table (including the construction clips the other Prefab plays), the two portal tags plus `moonportal` / `moontrader`, `portal_dst.png`, deploy radius 2.5, light override 0.04, the hidden layers, the three stone symbol overrides, the recorded `MOONROCK_SOUNDS` paths, the scrapbook fields and `SGmultiplayerportal`. `clipsNotInBank` lists `bounce`, `final_reveal` and `place` from the construction states.
+
+`--unexecuted` leaves the construction portal's functions and states (not applicable to this Prefab), `idle`'s construction-phase check (both memory values nil), the `spawn_pst` `animover` handler (the replay enters the state and runs its timeline but the final event did not dispatch a handler), the `ms_newplayerspawned` / `ms_playerjoined` reroll listeners (out of scope), and the fx's client return.
+
 ## Monkey barrel
 
 ```sh
