@@ -27,7 +27,8 @@
     "@dontstarve-web/animation": "workspace:*",
     "@dontstarve-web/inventory": "workspace:*",
     "@dontstarve-web/prefab": "workspace:*",
-    "@dontstarve-web/signals": "workspace:*"
+    "@dontstarve-web/signals": "workspace:*",
+    "@dontstarve-web/widget": "workspace:*"
   },
   "peerDependencies": {
     "three": "^0.184.0"

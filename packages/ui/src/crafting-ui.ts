@@ -1,11 +1,28 @@
+import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
 import { AssetElement } from './assets';
 import { categories, type Recipe, type RecipeIngredient } from './categories';
-import { initializeCraftingControls } from './crafting-controls';
-import { createCraftingBackground } from './crafting-background';
+import { initializeCraftingControls, recipeIcon } from './crafting-controls';
+import {
+  CraftingMenuProfile,
+  CraftingMenuWidget,
+  type RecipeMeta,
+  type CraftingStation,
+  widgetStyles,
+} from '@dontstarve-web/widget';
 import { proportionalHudScale } from './hud-scale';
 import styles from './styles/crafting-ui.css?inline';
 import type { InventoryMaterialSummary } from '@dontstarve-web/inventory';
 import { createSignal } from '@dontstarve-web/signals';
+
+// recipes.lua PROTOTYPER_DEFS for the ported is_crafting_station prefabs.
+const celestial = { filter_text: '天体', icon_image: 'station_celestial.tex' };
+const PROTOTYPER_DEFS: Readonly<Record<string, Pick<CraftingStation, 'filter_text' | 'icon_image'>>> = {
+  moon_altar: celestial,
+  moon_altar_cosmic: celestial,
+  moon_altar_astral: celestial,
+  sculptingtable: { filter_text: '雕像', icon_image: 'station_sculpt.tex' },
+  shadow_forge: { filter_text: '暗影术', icon_image: 'station_shadow_forge.tex' },
+};
 
 export interface CraftRequestDetail {
   recipeId: string;
@@ -19,27 +36,44 @@ export const craftingUiReady: Promise<void> = new Promise(resolve => {
 });
 
 export class DstCraftingUiElement extends AssetElement {
-  private readonly activeCategoryIdState = createSignal('tool');
+  private owner?: PlayerInstance;
   private bufferedRecipeIds = new Set<string>();
   private collapsed = true;
   private materialSummary?: InventoryMaterialSummary;
   private readonly selectedRecipeState = createSignal<Recipe | undefined>(undefined);
   private readonly selectedSkinIds = new Map<string, string>();
-  private readonly recipes = [...new Set(categories.flatMap(category => category.recipes))];
-  private readonly recipeIndices = new Map(this.recipes.map((recipe, index) => [recipe, index]));
-  private isLockedArray = this.recipes.map(recipe => this.calculateRecipeLocked(recipe));
-  private readonly recipeLockStates = this.isLockedArray.map(locked => createSignal(locked));
-  private readonly recipeBufferedStates = this.recipes.map(() => createSignal(false));
-  private readonly recipeButtonEffects: Array<() => void> = [];
+  private readonly profile = new CraftingMenuProfile();
+  private widget?: CraftingMenuWidget<Recipe>;
   private readonly controlEffects: Array<() => void> = [];
   private collapseListeners?: AbortController;
   private disposeControls?: () => void;
-  private disposeBackground?: () => void;
   private refreshMaterials?: () => void;
 
   constructor() {
     super();
+    this.profile.Load();
     this.attachShadow({ mode: 'open' });
+  }
+
+  setOwner(owner: PlayerInstance | undefined): void {
+    this.owner = owner;
+    this.onTechTreeChange();
+  }
+
+  onTechTreeChange(): void {
+    this.widget?.Refresh(true);
+    this.refreshMaterials?.();
+  }
+
+  private getCurrentStation(): CraftingStation | undefined {
+    const station = this.owner?.components.builder?.current_prototyper;
+    if (station && 'prefab' in station && typeof station.prefab === 'string') {
+      const def = PROTOTYPER_DEFS[station.prefab];
+      if (def) {
+        return { ...def, icon_atlas: 'images/crafting_menu_icons.xml', hasTag: tag => station.hasTag(tag) };
+      }
+    }
+    return undefined;
   }
 
   setMaterialSummary(summary: InventoryMaterialSummary): void {
@@ -53,7 +87,7 @@ export class DstCraftingUiElement extends AssetElement {
       return;
     }
     this.materialSummary = next;
-    this.updateRecipeLocks();
+    this.widget?.Refresh();
     if (this.isConnected) {
       this.refreshMaterials?.();
     }
@@ -68,13 +102,8 @@ export class DstCraftingUiElement extends AssetElement {
       return;
     }
     this.bufferedRecipeIds = next;
-    this.updateRecipeLocks();
-    this.recipes.forEach((recipe, index) => {
-      const buffered = next.has(recipe.id);
-      if (buffered !== this.recipeBufferedStates[index].get()) {
-        this.recipeBufferedStates[index].set(buffered);
-      }
-    });
+    this.widget?.Refresh();
+    this.refreshMaterials?.();
   }
 
   disconnectedCallback(): void {
@@ -85,33 +114,12 @@ export class DstCraftingUiElement extends AssetElement {
     this.disposeEffects();
     const root = this.shadowRoot!;
     root.innerHTML = `
-      <style>${styles}</style>
+      <style>${styles}${widgetStyles}</style>
       <section class="craft-panel" aria-label="制作菜单">
-        <div class="craft-background" aria-hidden="true"></div>
-        <header class="craft-header">
-          <button class="craft-favorite" type="button" aria-label="收藏配方">
-            <img class="craft-favorite-bg craft-favorite-bg-inactive" src="${this.asset('crafting/filter/filter_button_inactive.tex.png')}" alt="" />
-            <img class="craft-favorite-bg craft-favorite-bg-active" src="${this.asset('crafting/filter/filter_button_active.tex.png')}" alt="" />
-            <img class="craft-favorite-icon" src="${this.asset('crafting/filter/filter_favorites.tex.png')}" alt="" />
-          </button>
-          <h1>工具</h1>
-          <button class="craft-view-toggle" type="button" aria-label="切换网格视图"><span></span><span></span><span></span><span></span></button>
-        </header>
-        <nav class="craft-categories" aria-label="制作分类"></nav>
-        <div class="craft-recipes-area">
-          <div class="craft-recipes" id="craft-recipes" role="listbox" aria-label="配方列表"></div>
-          <div class="craft-recipe-scrollbar">
-            <button class="craft-scroll-arrow craft-scroll-up" type="button" aria-label="向上滚动配方"></button>
-            <div class="craft-scroll-track" role="scrollbar" tabindex="0" aria-label="滚动配方列表" aria-controls="craft-recipes" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
-              <div class="craft-scroll-thumb"></div>
-            </div>
-            <button class="craft-scroll-arrow craft-scroll-down" type="button" aria-label="向下滚动配方"></button>
-          </div>
-        </div>
         <div class="craft-scroll-marker" aria-hidden="true"></div>
         <article class="craft-detail" aria-live="polite">
           <div class="craft-copy">
-            <div class="craft-detail-heading"><span class="craft-detail-favorite" aria-hidden="true"></span><h2></h2></div>
+            <div class="craft-detail-heading"><button class="craft-detail-favorite" type="button" aria-label="收藏配方"></button><h2></h2></div>
             <p></p>
           </div>
           <div class="craft-preview">
@@ -141,94 +149,105 @@ export class DstCraftingUiElement extends AssetElement {
     const listeners = new AbortController();
     this.collapseListeners = listeners;
     const panel = root.querySelector<HTMLElement>('.craft-panel')!;
-    const viewToggle = root.querySelector<HTMLButtonElement>('.craft-view-toggle')!;
     const quickToggle = root.querySelector<HTMLButtonElement>('.craft-quick-toggle')!;
     const setCollapsed = (collapsed: boolean) => {
       this.collapsed = collapsed;
       panel.classList.toggle('is-collapsed', collapsed);
-      root
-        .querySelectorAll<HTMLElement>('.craft-header, .craft-categories, .craft-recipes-area, .craft-detail')
-        .forEach(section => {
-          section.inert = collapsed;
-          section.setAttribute('aria-hidden', String(collapsed));
-        });
-      viewToggle.setAttribute('aria-expanded', String(!collapsed));
+      root.querySelectorAll<HTMLElement>('.craft-filter-panel, .craft-recipes-area, .craft-detail').forEach(section => {
+        section.inert = collapsed;
+        section.setAttribute('aria-hidden', String(collapsed));
+      });
+      if (collapsed) {
+        this.widget?.OnCraftingMenuClose();
+        // craftingmenu_hud.lua 212
+        this.profile.Save();
+      } else {
+        this.widget?.OnCraftingMenuOpen(true);
+      }
       quickToggle.setAttribute('aria-expanded', String(!collapsed));
       quickToggle.setAttribute('aria-label', collapsed ? '展开制作菜单' : '收起制作菜单');
     };
-    viewToggle.addEventListener('click', () => setCollapsed(true), { signal: listeners.signal });
     quickToggle.addEventListener('click', () => setCollapsed(!this.collapsed), { signal: listeners.signal });
-    setCollapsed(this.collapsed);
 
     const controls = initializeCraftingControls(root, {
-      activeCategoryIdState: this.activeCategoryIdState,
       selectedRecipeState: this.selectedRecipeState,
       selectedSkinIds: this.selectedSkinIds,
-      recipeButtonEffects: this.recipeButtonEffects,
       controlEffects: this.controlEffects,
+      selectRecipe: recipe => this.widget?.PopulateRecipeDetailPanel(recipe),
       availableCount: ingredient => this.availableCount(ingredient),
       isRecipeLocked: recipe => this.isRecipeLocked(recipe),
       isRecipeBuffered: recipe => this.isRecipeBuffered(recipe),
       emitCraftRequest: (recipeId, skinId) => this.emitCraftRequest(recipeId, skinId),
+      isFavorite: recipe => this.profile.IsFavorite(recipe.id),
+      toggleFavorite: recipe => {
+        if (this.profile.IsFavorite(recipe.id)) {
+          this.profile.RemoveFavorite(recipe.id);
+        } else {
+          this.profile.AddFavorite(recipe.id);
+        }
+        this.widget?.OnFavoriteChanged(recipe.id, this.profile.IsFavorite(recipe.id));
+      },
     });
     this.refreshMaterials = controls.refreshMaterials;
     this.disposeControls = controls.dispose;
-    const background = createCraftingBackground(root);
+    this.widget = new CraftingMenuWidget(panel, {
+      filters: categories,
+      getOwner: () => this.owner,
+      getCurrentStation: () => this.getCurrentStation(),
+      getRecipeMeta: recipe => this.GetRecipeMeta(recipe),
+      createRecipeIcon: recipeIcon,
+      getSelectedRecipe: () => this.selectedRecipeState.get(),
+      populateRecipeDetailPanel: recipe => this.selectedRecipeState.set(recipe),
+      doRecipeClick: recipe => this.emitCraftRequest(recipe.id, this.selectedSkinIds.get(recipe.id)),
+      onFilterChanged: controls.updateQuickbar,
+      profile: this.profile,
+      closeCrafting: () => setCollapsed(true),
+    });
+    setCollapsed(this.collapsed);
     // controls.lua left_root: SCALEMODE_PROPORTIONAL, anchored left-middle.
     const applyScale = () => {
       const scale = proportionalHudScale(window.innerWidth, window.innerHeight);
       panel.style.setProperty('--craft-hud-scale', String(scale));
-      background.setScale(scale);
+      this.widget?.setScale(scale);
     };
     window.addEventListener('resize', applyScale, { signal: listeners.signal });
     applyScale();
-    this.disposeBackground = background.dispose;
     resolveCraftingUiReady();
   }
 
-  /** The recipe's position in the recipes this panel was built with. */
-  private recipeIndex(recipe: Recipe): number {
-    const index = this.recipeIndices.get(recipe);
-    if (index === undefined) {
-      throw new Error(`Recipe ${recipe.id} is not in the crafting panel`);
+  /** CraftingMenuHUD metadata from the application's current inventory/buffer snapshot. */
+  private GetRecipeMeta(recipe: Recipe): RecipeMeta {
+    // craftingmenu_hud.lua 313-322. Builder.CanLearn owns character restrictions.
+    const builder = this.owner?.components.builder;
+    if (builder && !builder.CanLearn(recipe)) {
+      return { build_state: 'hide', can_build: false };
     }
-    return index;
+    if (this.bufferedRecipeIds.has(recipe.id)) {
+      return { build_state: 'buffered', can_build: true };
+    }
+    if (recipe.locked) {
+      return { build_state: 'hint', can_build: false };
+    }
+    const can_build = recipe.ingredients.every(ingredient => this.availableCount(ingredient) >= ingredient.required);
+    return { build_state: can_build ? 'has_ingredients' : 'no_ingredients', can_build };
   }
 
   private isRecipeLocked(recipe: Recipe): boolean {
-    return this.recipeLockStates[this.recipeIndex(recipe)].get();
-  }
-
-  private calculateRecipeLocked(recipe: Recipe): boolean {
-    return (
-      !this.bufferedRecipeIds.has(recipe.id) &&
-      (Boolean(recipe.locked) ||
-        recipe.ingredients.some(ingredient => this.availableCount(ingredient) < ingredient.required))
-    );
+    return !this.GetRecipeMeta(recipe).can_build;
   }
 
   private isRecipeBuffered(recipe: Recipe): boolean {
-    return this.recipeBufferedStates[this.recipeIndex(recipe)].get();
-  }
-
-  private updateRecipeLocks(): void {
-    const nextIsLockedArray = this.recipes.map(recipe => this.calculateRecipeLocked(recipe));
-    nextIsLockedArray.forEach((locked, index) => {
-      if (locked !== this.isLockedArray[index]) {
-        this.recipeLockStates[index].set(locked);
-      }
-    });
-    this.isLockedArray = nextIsLockedArray;
+    return this.bufferedRecipeIds.has(recipe.id);
   }
 
   private disposeEffects(): void {
-    this.disposeBackground?.();
-    this.disposeBackground = undefined;
+    this.profile.Save();
+    this.widget?.dispose();
+    this.widget = undefined;
     this.collapseListeners?.abort();
     this.collapseListeners = undefined;
     this.disposeControls?.();
     this.disposeControls = undefined;
-    this.recipeButtonEffects.splice(0).forEach(dispose => dispose());
     this.controlEffects.splice(0).forEach(dispose => dispose());
     this.refreshMaterials = undefined;
   }

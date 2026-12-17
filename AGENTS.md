@@ -34,7 +34,8 @@
 | 应用层 `src`，包括 `sceneEntities.ts`、`registerDisposal.ts`、`main.ts` | 构造世界，注入 scheduler、世界信号、库存和查询接口，连接输入／UI／存档，注册控制器与显式释放 | 增加 prefab 专用规则、备用控制器或资源加载流程；在动作接线处逐个枚举 manager 的目标列表作为目标发现机制 | [src](src/AGENTS.md) |
 | `packages/signals` | 信号、memo 与 effect 调度，`watchSignal` 生命周期桥，世界输入的绑定与门控 | 业务状态、组件规则或显示对象 | [signals](packages/signals/AGENTS.md) |
 | `packages/inventory` | 库存权威状态与领域类型、槽位与堆叠限制、纯 `craft()` 计算及原子应用 | UI 渲染；应用物品元数据（在 `src/inventoryItems.ts`） | [inventory](packages/inventory/AGENTS.md) |
-| `packages/ui` | DOM UI：物品栏、制作栏、容器面板等，镜像应用状态并发出 UI 事件 | 持有权威库存或游戏状态 | [ui](packages/ui/AGENTS.md) |
+| `packages/widget` | 按 Lua widgets 组装通用和组合 UI Widget，负责布局、美术、选择和交互 | 持有实体、库存或游戏状态，提交制作结算 | [widget](packages/widget/AGENTS.md) |
+| `packages/ui` | DOM UI：物品栏、制作栏、容器面板等，镜像应用状态、装配 Widget 并发出 UI 事件 | 持有权威库存或游戏状态 | [ui](packages/ui/AGENTS.md) |
 | `packages/map` | 地图视图：地皮整图、小地图图标与 DOM 呈现 | 世界地皮或实体的权威数据 | — |
 | `packages/sound` | 声音呈现调度 | Lua 事件到 FEV 的映射与播放入口（在 `packages/prefab/src/sound.ts`） | [prefab sound](packages/prefab/docs/sound.md) |
 
@@ -51,7 +52,7 @@
 - `--source-root` 或 `DST_LUA_ROOT` 指向上面的 Lua 目录，细节见 [lua-extractor](tools/lua-extractor/README.md)：
   - 整个 prefab 文件：`pnpm extract:lua --scaffold prefabs/<name>.lua`。已有 profile 的 prefab 还可以用 `--prefab <id> --scaffold <函数名>`，得到按录制推断的类型和未执行分支的标注。
   - 整个组件：`pnpm extract:lua --scaffold components/<name>.lua`。
-  - SG、brain、behaviour 或组件的单个函数：`pnpm extract:lua --scaffold '<文件>.lua#<Lua 名或 @行:列>'`。
+  - SG、brain、behaviour、widget 或组件的单个函数：`pnpm extract:lua --scaffold '<文件>.lua#<Lua 名或 @行:列>'`。
 - 生成移植用的 scaffold 时默认加 `--state-drafts`，得到最完整的状态提示：它包含 `--state-hints` 的全部 `// State:` 注释，并把 `// JS draft:` 收窄为按状态与单位分析、映射到项目接口的草稿，无法安全映射的保留原 Lua 和 TODO；与 `--state-hints` 同时传时结果相同。该参数适用于上面所有 scaffold 命令（包括 `--prefab <id> --scaffold`），草稿只是供核对的注释，填写前仍按 [lua-extractor](tools/lua-extractor/README.md#narrow-js-drafts-with-state-analysis) 的说明核对 import、可选字段、回调签名和借用向量的生命周期。
 - 实现 component、stategraph、brain 或 behaviour（包括 `behaviourtree.lua` 的节点和 `BrainCommon` 函数）时，无论是新增、补齐已有实现的分支，还是修复核对中发现的缺口，都必须先生成 scaffold 模板代码，再在模板上做最小实现：只填写任务用到的函数和分支，其余按下一条注释标明。SG、brain、behaviour 没有整文件 scaffold，逐个为要实现的函数或方法生成；SG 文件里的一个 `State{...}` 表用 `stategraphs/<文件>.lua#State:<状态名>` 整个生成，回调在表内原位生成：方法用 `<文件>.lua#Class:Method`（如 `behaviours/useshield.lua#UseShield:Visit`）；`Class(Base, function(self, ...))` 构造函数没有名字，用 `<文件>.lua#@<行>`；已有 profile 的 prefab 可从 `--declarations` 的 `declarations.functions` 读取每个函数的 `scaffold` 选择器。
 - 名字和结构以 scaffold 为准：保留它给出的 Lua 名字、参数、`if`／`return` 结构、语句顺序和 `// Lua <行>` 标注，`// Units:` 标出的 DST 长度用 `dstUnitsToWorld` 换算。因此 prefab 的 `local function` 是模块顶层的同名函数，组件构造函数的参数是 Lua 去掉 `self` 后的参数，标签、`AddComponent` 和回调注册都出现在 Lua 的位置。
