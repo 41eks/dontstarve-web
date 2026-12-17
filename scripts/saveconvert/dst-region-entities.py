@@ -383,6 +383,15 @@ def nitre_formations(value, context):
         context.write('nitreformations', forms)
 
 
+def cooldown_state(value, context):
+    """cooldown.lua OnSave: charged, or the time left to charge."""
+    state = table(value, context, 'cooldown', ('charged', 'time_to_charge'))
+    if ('charged' in state and state['charged'] is not True) \
+            or ('time_to_charge' in state and not in_range(state['time_to_charge'], 0, math.inf)):
+        context.fail('cooldown', state)
+    context.write('cooldown', dict(state))
+
+
 def acid_level(value, context):
     """acidlevel.lua OnSave: the current level out of 100."""
     state = table(value, context, 'acidlevel', ('current',), ('current',))
@@ -1173,6 +1182,8 @@ ENTITIES = {
         'worldsettingstimer': timers({name: spawn_timer for name in SPAWN_TIMERS}, into='worldsettingstimer'),
         'plants': pond_plants,
     }),
+    # resurrectionstone.lua OnSave: the touch stone id; cooldown.lua saves its charge.
+    'resurrectionstone': entity({'touchstoneid': integer(1, 63, 'touchstoneid'), 'cooldown': cooldown_state}),
     # multiplayer_portal.lua: the moonrock portal has no OnSave of its own.
     'multiplayer_portal_moonrock': stateless(),
     # monkeybarrel.lua has no own OnSave: the monkey child spawner and the two world settings timers save.

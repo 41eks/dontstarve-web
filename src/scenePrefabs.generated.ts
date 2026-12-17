@@ -91,6 +91,7 @@ import {
   registerHotsprings,
   registerWormholes,
   registerPortals,
+  registerResurrectionStones,
   registerNightmareGrowths,
   registerMoonFissures,
   registerMoonAltars,
@@ -222,6 +223,7 @@ export function registerScenePrefabs(
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPortals(target, services);
+  registerResurrectionStones(target, services);
   registerNightmareGrowths(target, services);
   registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
   registerBeefalos(target, services);

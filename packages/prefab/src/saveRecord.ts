@@ -142,6 +142,9 @@ export interface EntityPersistData {
   livingtree?: { stump?: true; burnt?: true };
   lunarhailbuildup?: import('../../componets/src/lunarhailbuildup').LunarHailBuildupSaveData;
   workable?: { workleft: number; maxwork?: number };
+  /** resurrectionstone.lua OnSave: the touch stone id and the cooldown's state. */
+  touchstoneid?: number;
+  cooldown?: import('../../componets/src/cooldown').CooldownSaveState;
   /** acidlevel.lua OnSave: the acid level out of its maximum. */
   acidlevel?: import('../../componets/src/acidlevel').AcidLevelSaveState;
   /** seastack.lua OnSave: the stack shape (1..5) and the powder-monkey tint. */

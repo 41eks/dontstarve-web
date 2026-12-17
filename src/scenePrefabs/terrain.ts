@@ -31,6 +31,7 @@ import { hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
 import { lavaPondRegistration } from '@dontstarve-web/prefab/lava_pond';
 import { wormholeRegistration } from '@dontstarve-web/prefab/wormhole';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
+import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
 import { nightmareGrowthRegistration, NightmareGrowthCrackInstance } from '@dontstarve-web/prefab/nightmaregrowth';
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
@@ -205,6 +206,18 @@ export function registerPortals(
     portalRez: worldState.portalRez,
     isCave,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
+  });
+}
+
+export function registerResurrectionStones(
+  target: ScenePrefabTarget,
+  { worldState, worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
+) {
+  registerPrefabFamily(target, resurrectionStoneRegistration, {
+    scheduler: worldState.scheduler,
+    tickingarea: worldState.tickingarea,
+    worldEvents,
+    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 

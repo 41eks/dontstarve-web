@@ -367711,6 +367711,42 @@
           }
         }
       ],
+      "resurrectionstone": [
+        {
+          "id": "dst_04E26ADB66396E8D_resurrectionstone_id_104552",
+          "transform": {
+            "position": [
+              36.0,
+              0.0,
+              -312.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "touchstoneid": 2,
+            "cooldown": {
+              "charged": true
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_resurrectionstone_id_104553",
+          "transform": {
+            "position": [
+              -252.0,
+              0.0,
+              264.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "touchstoneid": 1,
+            "cooldown": {
+              "charged": true
+            }
+          }
+        }
+      ],
       "monkeybarrel": [
         {
           "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107827",

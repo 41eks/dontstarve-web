@@ -566,6 +566,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "resurrectionstone",
     "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
@@ -1484,6 +1485,10 @@
     "pond_mos": {
       "source": 15,
       "imported": 15
+    },
+    "resurrectionstone": {
+      "source": 2,
+      "imported": 2
     },
     "multiplayer_portal_moonrock": {
       "source": 1,
@@ -83432,6 +83437,30 @@
         -183.34
       ],
       "sourceNode": "Squeltch:5:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_resurrectionstone_id_111206",
+      "prefab": "resurrectionstone",
+      "sourceIndex": 1,
+      "sourceId": 111206,
+      "sourcePosition": [
+        422,
+        0,
+        110
+      ],
+      "sourceNode": "Badlands:BG_34:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_resurrectionstone_id_111207",
+      "prefab": "resurrectionstone",
+      "sourceIndex": 2,
+      "sourceId": 111207,
+      "sourcePosition": [
+        -78,
+        0,
+        -194
+      ],
+      "sourceNode": "Make a pick:3:Plain"
     },
     {
       "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",

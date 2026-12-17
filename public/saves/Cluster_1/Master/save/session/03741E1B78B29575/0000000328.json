@@ -819943,6 +819943,42 @@
           }
         }
       ],
+      "resurrectionstone": [
+        {
+          "id": "dst_03741E1B78B29575_resurrectionstone_id_111754",
+          "transform": {
+            "position": [
+              1308.0,
+              0.0,
+              -276.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "touchstoneid": 1,
+            "cooldown": {
+              "charged": true
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_resurrectionstone_id_111755",
+          "transform": {
+            "position": [
+              -192.0,
+              0.0,
+              636.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "touchstoneid": 2,
+            "cooldown": {
+              "charged": true
+            }
+          }
+        }
+      ],
       "multiplayer_portal_moonrock": [
         {
           "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",

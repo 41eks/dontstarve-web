@@ -658,6 +658,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "resurrectionstone",
     "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
@@ -1483,6 +1484,10 @@
     "pond_mos": {
       "source": 0,
       "imported": 0
+    },
+    "resurrectionstone": {
+      "source": 2,
+      "imported": 2
     },
     "multiplayer_portal_moonrock": {
       "source": 0,
@@ -90101,6 +90106,30 @@
         130.52
       ],
       "sourceNode": "CaveJungle:2:WetWilds"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_resurrectionstone_id_104552",
+      "prefab": "resurrectionstone",
+      "sourceIndex": 1,
+      "sourceId": 104552,
+      "sourcePosition": [
+        -4,
+        0,
+        84
+      ],
+      "sourceNode": "MudPit:BG_3:FernGully"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_resurrectionstone_id_104553",
+      "prefab": "resurrectionstone",
+      "sourceIndex": 2,
+      "sourceId": 104553,
+      "sourcePosition": [
+        -100,
+        0,
+        -108
+      ],
+      "sourceNode": "MudWorld:3:LightPlantField"
     },
     {
       "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107827",

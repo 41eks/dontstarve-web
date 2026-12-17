@@ -101,6 +101,7 @@ const steps = [
     '{ scheduler: services.worldState.scheduler, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
   step('terrain', 'registerPortals'),
+  step('terrain', 'registerResurrectionStones'),
   step('terrain', 'registerNightmareGrowths'),
   family('herds', 'herdRegistration', '{ scheduler: services.worldState.scheduler }'),
   step('creatures', 'registerBeefalos'),

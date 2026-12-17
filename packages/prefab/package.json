@@ -72,6 +72,7 @@
     "./cave_fern": "./src/cave_fern.ts",
     "./chester_eyebone": "./src/chester_eyebone.ts",
     "./monkeybarrel": "./src/monkeybarrel.ts",
+    "./resurrectionstone": "./src/resurrectionstone.ts",
     "./carrot_planted": "./src/carrot_planted.ts",
     "./grass": "./src/grass.ts",
     "./lichen": "./src/lichen.ts",

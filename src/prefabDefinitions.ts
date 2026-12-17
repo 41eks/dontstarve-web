@@ -248,6 +248,7 @@ import {
 import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab/sapling';
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { monkeybarrelRegistration, MONKEYBARREL_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/monkeybarrel';
+import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
 import { POND_CAVE_CONFIG } from '../packages/prefab/src/generated/pond_cave.schema';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
@@ -935,6 +936,30 @@ const oasislake: PrefabComponentParser = (value, path) => {
   if (fishable !== undefined) {
     const { fish } = object(fishable, `${path}.fishable`, ['fish']);
     result.fishable = { fish: integer(fish, `${path}.fishable.fish`, 0, OASISLAKE_MAX_FISH - 1) };
+  }
+  return result;
+};
+/** resurrectionstone.lua OnSave: the touch stone id, and cooldown.lua's charged or remaining time. */
+const resurrectionStone: PrefabComponentParser = (value, path) => {
+  const { touchstoneid, cooldown } = object(value, path, ['touchstoneid', 'cooldown']);
+  const result: ReturnType<PrefabComponentParser> = {};
+  if (touchstoneid !== undefined) {
+    result.touchstoneid = integer(touchstoneid, `${path}.touchstoneid`, 1, 63);
+  }
+  if (cooldown !== undefined) {
+    const p = `${path}.cooldown`,
+      saved = object(cooldown, p, ['charged', 'time_to_charge']);
+    const state: NonNullable<typeof result.cooldown> = {};
+    if (saved.charged !== undefined) {
+      if (saved.charged !== true) {
+        fail(`${p}.charged`, 'expected true');
+      }
+      state.charged = true;
+    }
+    if (saved.time_to_charge !== undefined) {
+      state.time_to_charge = number(saved.time_to_charge, `${p}.time_to_charge`, 0);
+    }
+    result.cooldown = state;
   }
   return result;
 };
@@ -2777,6 +2802,9 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['pickable', 'witherable'], regrowTime: SAPLING_REGROW_TIME }),
   ),
   // monkeybarrel.lua has no own OnSave: the monkey child spawner and the world settings timers save.
+  resurrectionStones: describePrefabs(resurrectionStoneRegistration.families.resurrectionStones, resurrectionStone, [
+    'resurrection_stone.zip',
+  ]),
   monkeybarrels: describePrefabs(monkeybarrelRegistration.families.monkeybarrels, pondComponents({ maxChildren: 4 }), [
     { animation: MONKEYBARREL_ANIMATION_ARCHIVE, build: MONKEYBARREL_ANIMATION_ARCHIVE },
   ]),
