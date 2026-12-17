@@ -16,6 +16,8 @@ test('selects nested widget sources and crafting helpers without allowing traver
     parseSourceScaffold('craftingmenuprofile.lua#CraftingMenuProfile:Save').selector,
     'CraftingMenuProfile:Save',
   );
+  assert.equal(parseSourceScaffold('screens/playerhud.lua#PlayerHud:OnControl').file, 'screens/playerhud.lua');
+  assert.equal(parseSourceScaffold('input.lua#Input:ResolveVirtualControls').selector, 'Input:ResolveVirtualControls');
   assert.throws(() => parseSourceScaffold('widgets/../private.lua#load'), /Expected --scaffold/);
 });
 

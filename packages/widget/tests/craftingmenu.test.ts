@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { CraftingMenuPinBar } from '../src/craftingmenu_pinbar';
 import { CraftingMenuProfile } from '../src/craftingmenuprofile';
 import {
   CraftingMenuWidget,
-  recipeSlotAppearance,
+  slotAppearance,
   text_filter,
   type CraftingStation,
   type CraftingRecipe,
@@ -71,6 +72,18 @@ class ElementStub extends EventTarget {
     this.children = [];
     this.append(...nodes);
   }
+  static active?: ElementStub;
+  matches(selector: string) {
+    return selector === ':focus-within' && (ElementStub.active === this || ElementStub.active?.parentElement === this);
+  }
+  focus() {
+    ElementStub.active = this;
+  }
+  remove() {
+    if (this.parentElement) {
+      this.parentElement.children = this.parentElement.children.filter(el => el !== this);
+    }
+  }
   querySelector(selector: string): ElementStub | undefined {
     for (const child of this.children) {
       if (child.tag === selector || child.className.split(' ').includes(selector.slice(1))) {
@@ -121,21 +134,21 @@ it('persists ordered favourites and the Lua sort index, retaining dirty changes 
 });
 
 it('separates missing materials, locked hints and prototype overlays, including limited counts of zero', () => {
-  expect(recipeSlotAppearance({ build_state: 'no_ingredients', can_build: false, limitedamount: 0 })).toEqual({
+  expect(slotAppearance({ build_state: 'no_ingredients', can_build: false, limitedamount: 0 }, 'slot')).toEqual({
     bg: 'slot_bg_missing_mats.tex',
     fg: undefined,
     tint: 0.7,
     count: 0,
   });
-  expect(recipeSlotAppearance({ build_state: 'hint', can_build: false, limitedamount: 1 })).toMatchObject({
+  expect(slotAppearance({ build_state: 'hint', can_build: false, limitedamount: 1 }, 'slot')).toMatchObject({
     fg: 'slot_fg_lock.tex',
     count: undefined,
   });
-  expect(recipeSlotAppearance({ build_state: 'prototype', can_build: true })).toMatchObject({
+  expect(slotAppearance({ build_state: 'prototype', can_build: true }, 'slot')).toMatchObject({
     fg: 'slot_fg_prototype.tex',
     bg: 'slot_bg_prototype.tex',
   });
-  expect(recipeSlotAppearance({ build_state: 'buffered', can_build: true })).toMatchObject({
+  expect(slotAppearance({ build_state: 'buffered', can_build: true }, 'slot')).toMatchObject({
     fg: undefined,
     bg: 'slot_bg_buffered.tex',
   });
@@ -154,7 +167,6 @@ function menu() {
   }));
   let selected: CraftingRecipe | undefined;
   let station: CraftingStation | undefined;
-  let filtered: readonly CraftingRecipe[] = [];
   const click = vi.fn();
   const profile = new CraftingMenuProfile();
   const widget = new CraftingMenuWidget<CraftingRecipe>(root as unknown as HTMLElement, {
@@ -183,9 +195,7 @@ function menu() {
     },
     doRecipeClick: click,
     closeCrafting: vi.fn(),
-    onFilterChanged: result => {
-      filtered = result;
-    },
+    pinbar: { controller: false, SetCraftingState: vi.fn() },
   });
   widget.OnCraftingMenuOpen(true);
   return {
@@ -194,7 +204,7 @@ function menu() {
     click,
     profile,
     selected: () => selected?.id,
-    filtered: () => filtered.map(r => r.id),
+    filtered: () => widget.filteredRecipes.map(data => data.recipe.id),
     setStation: (next?: CraftingStation) => {
       station = next;
       widget.Refresh(true);
@@ -267,4 +277,157 @@ it('restores the pre-station selection, applies craftable sorting and searches t
   expect(filtered()).toEqual(['tool40']);
   widget.dispose();
   expect(cancelAnimationFrame).toHaveBeenCalled();
+});
+
+it('keeps sparse pin pages, skin IDs, favorites and the current page across a save and wraparound', () => {
+  const storage = { getItem: vi.fn(), setItem: vi.fn() };
+  vi.stubGlobal('localStorage', storage);
+  const profile = new CraftingMenuProfile();
+  expect([...profile.GetPinnedRecipes().values()].map(pin => pin.recipe_name)).toEqual([
+    'torch',
+    'campfire',
+    'axe',
+    'pickaxe',
+    'researchlab',
+  ]);
+  profile.NextPage();
+  expect([...profile.GetPinnedRecipes().values()].map(pin => pin.recipe_name)).toEqual([
+    'rope',
+    'boards',
+    'cutstone',
+    'transistor',
+    'papyrus',
+  ]);
+  profile.AddFavorite('torch');
+  profile.SetSortMode(4);
+  profile.NextPage();
+  expect(profile.GetPinnedRecipes().size).toBe(0);
+  profile.SetPinnedRecipe(1, 'axe');
+  profile.SetPinnedRecipe(9, 'torch', 'torch_skin');
+  profile.SetPinnedRecipe(1);
+  profile.Save();
+  const raw = storage.setItem.mock.calls[0][1];
+  expect(JSON.parse(raw).pinned_pages['3']).toEqual({ '9': { recipe_name: 'torch', skin_name: 'torch_skin' } });
+  storage.getItem.mockReturnValue(raw);
+  const loaded = new CraftingMenuProfile();
+  loaded.Load();
+  expect(loaded.GetCurrentPage()).toBe(3);
+  expect(loaded.GetPinnedRecipes().get(9)?.skin_name).toBe('torch_skin');
+  expect(loaded.IsFavorite('torch')).toBe(true);
+  expect(loaded.GetSortMode()).toBe(4);
+  loaded.NextPage();
+  expect(loaded.GetCurrentPage()).toBe(1);
+  loaded.PrevPage();
+  expect(loaded.GetCurrentPage()).toBe(3);
+});
+
+function pinMenu() {
+  const profile = new CraftingMenuProfile();
+  const torch = { id: 'torch', name: 'Torch', description: '', skins: [{ id: 'fire' }, { id: 'ice' }] };
+  let open = false;
+  let selected: readonly [string, string | undefined] = ['torch', 'fire'];
+  const craft = vi.fn(() => true);
+  const sound = vi.fn();
+  const bar = new CraftingMenuPinBar<typeof torch>({
+    profile,
+    is_left_aligned: true,
+    IsCraftingOpen: () => open,
+    OpenCrafting: () => {
+      open = true;
+      bar.OnCraftingMenuOpen();
+    },
+    CloseCrafting: () => {
+      open = false;
+      bar.OnCraftingMenuClose();
+      profile.Save();
+    },
+    GetRecipeState: name =>
+      name === 'torch' ? { recipe: torch, meta: { can_build: true, build_state: 'has_ingredients' } } : undefined,
+    GetCurrentRecipeName: () => selected,
+    PopulateRecipeDetailPanel: (recipe, skin) => {
+      selected = [recipe.id, skin];
+    },
+    DoRecipeClick: craft,
+    GetPrototyperIcon: () => 'station_none.tex',
+    createRecipeIcon: () => document.createElement('span'),
+    createIngredients: () => [document.createElement('span')],
+    PlaySound: sound,
+  });
+  bar.RefreshPinnedRecipes();
+  return { bar, profile, craft, torch, selected: () => selected, sound };
+}
+
+it('pins the selected skin in an empty slot, selects before crafting and unpins without compacting the row', () => {
+  const { bar, profile, craft, torch, selected } = pinMenu();
+  expect(bar.pin_slots).toHaveLength(9);
+  const first = bar.pin_slots[0];
+  const sixth = bar.FindFirstUnpinnedSlot()!;
+  expect(sixth.slot_num).toBe(6);
+  expect(sixth.element.hidden).toBe(true);
+  bar.open_menu_button.element.dispatchEvent(new Event('click'));
+  expect(sixth.element.hidden).toBe(false);
+  sixth.craft_button.dispatchEvent(new Event('click'));
+  expect(profile.GetPinnedRecipes().get(6)).toEqual({ recipe_name: 'torch', skin_name: 'fire' });
+  first.OnClick();
+  expect(selected()).toEqual(['torch', undefined]);
+  sixth.OnClick();
+  expect(selected()).toEqual(['torch', 'fire']);
+  expect(craft).not.toHaveBeenCalled();
+  sixth.OnClick();
+  expect(craft).toHaveBeenCalledWith(torch, 'fire');
+  sixth.OnGainFocus();
+  expect(sixth.unpin_button.hidden).toBe(false);
+  sixth.unpin_button.dispatchEvent(new Event('click'));
+  expect(profile.GetPinnedRecipes().has(6)).toBe(false);
+  bar.open_menu_button.element.dispatchEvent(new Event('click'));
+  expect(sixth.element.hidden).toBe(true);
+  expect(craft).toHaveBeenCalledOnce();
+  bar.dispose();
+});
+
+it('crafts directly when collapsed, cycles skins, and cancels a held press and its popup on page change', () => {
+  const storage = { setItem: vi.fn() };
+  vi.stubGlobal('localStorage', storage);
+  const { bar, profile, craft, torch } = pinMenu();
+  const first = bar.pin_slots[0];
+  first.OnGainFocus();
+  const popup = first.element.querySelector<HTMLElement>('.craft-pin-popup')!;
+  expect(popup.hidden).toBe(false);
+  first.ChangeSkin(-1);
+  expect(profile.GetPinnedRecipes().get(1)?.skin_name).toBe('ice');
+  first.ChangeSkin(1);
+  expect(profile.GetPinnedRecipes().get(1)?.skin_name).toBeUndefined();
+  bar.SelectPin(1);
+  expect(craft).toHaveBeenCalledWith(torch, undefined);
+  first.OnControl(true);
+  const tick = vi.mocked(requestAnimationFrame).mock.calls.at(-1)![0];
+  tick(10);
+  expect(craft).toHaveBeenCalledTimes(2);
+  bar.GoToPrevPage();
+  expect(cancelAnimationFrame).toHaveBeenCalled();
+  expect(popup.hidden).toBe(true);
+  expect(first.element.hidden).toBe(true);
+  expect(storage.setItem).toHaveBeenCalledOnce();
+  first.OnControl(false);
+  tick(20);
+  expect(craft).toHaveBeenCalledTimes(2);
+  bar.dispose();
+});
+
+it('navigates pins with the controller and hides empty slots again after placement', () => {
+  const { bar, craft, profile } = pinMenu();
+  bar.OnControl('OPEN_CRAFTING', true);
+  expect(bar.GetFocusSlot()?.slot_num).toBe(1);
+  bar.OnControl('MENU_MISC_1', true);
+  expect(profile.GetPinnedRecipes().has(1)).toBe(false);
+  bar.OnControl('MENU_MISC_1', true);
+  expect(profile.GetPinnedRecipes().get(1)?.skin_name).toBe('fire');
+  bar.OnControl('INV_ACTION_RIGHT', true);
+  expect(profile.GetPinnedRecipes().get(1)?.skin_name).toBe('ice');
+  craft.mockReturnValue(false);
+  bar.OnControl('ACCEPT', true);
+  bar.OnControl('ACCEPT', false);
+  expect(craft).toHaveBeenCalledOnce();
+  expect(bar.pin_slots[8].element.hidden).toBe(true);
+  bar.dispose();
 });

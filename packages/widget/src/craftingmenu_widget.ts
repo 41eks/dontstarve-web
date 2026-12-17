@@ -78,7 +78,7 @@ function craftableGroup(state: RecipeMeta['build_state']): number {
   return 2;
 }
 
-interface RecipeData<R extends CraftingRecipe> {
+export interface RecipeData<R extends CraftingRecipe> {
   readonly recipe: R;
   meta: RecipeMeta;
 }
@@ -92,7 +92,10 @@ interface CraftingMenuOptions<R extends CraftingRecipe> {
   readonly getSelectedRecipe: () => R | undefined;
   readonly populateRecipeDetailPanel: (recipe: R | undefined) => void;
   readonly doRecipeClick: (recipe: R) => void;
-  readonly onFilterChanged: (recipes: readonly R[]) => void;
+  readonly pinbar: {
+    readonly controller: boolean;
+    SetCraftingState(can_prototype: boolean, new_recipe_available: boolean): void;
+  };
   readonly profile: CraftingMenuProfile;
   readonly closeCrafting: () => void;
 }
@@ -108,31 +111,31 @@ interface FilterButton<R extends CraftingRecipe> {
 }
 
 /** Lua 1058-1093: choose independent slot background, foreground and icon colour from the HUD's metadata. */
-export function recipeSlotAppearance(meta: RecipeMeta) {
-  let bg = 'slot_bg.tex';
+export function slotAppearance(meta: RecipeMeta, slot: 'slot' | 'pinslot') {
+  let bg = `${slot}_bg.tex`;
   let fg: string | undefined;
   let tint = 1;
   let count = meta.limitedamount;
   if (meta.build_state === 'buffered') {
-    bg = 'slot_bg_buffered.tex';
+    bg = `${slot}_bg_buffered.tex`;
   } else if (meta.build_state === 'prototype' && meta.can_build) {
-    bg = 'slot_bg_prototype.tex';
-    fg = 'slot_fg_prototype.tex';
+    bg = `${slot}_bg_prototype.tex`;
+    fg = `${slot}_fg_prototype.tex`;
     count = undefined;
   } else if (meta.can_build) {
-    bg = 'slot_bg.tex';
+    bg = `${slot}_bg.tex`;
   } else if (meta.build_state === 'hint') {
-    bg = 'slot_bg_missing_mats.tex';
+    bg = `${slot}_bg_missing_mats.tex`;
     tint = 0.7;
-    fg = 'slot_fg_lock.tex';
+    fg = `${slot}_fg_lock.tex`;
     count = undefined;
   } else if (meta.build_state === 'no_ingredients' || meta.build_state === 'prototype') {
-    bg = 'slot_bg_missing_mats.tex';
+    bg = `${slot}_bg_missing_mats.tex`;
     tint = 0.7;
   } else {
-    bg = 'slot_bg_missing_mats.tex';
+    bg = `${slot}_bg_missing_mats.tex`;
     tint = 0.7;
-    fg = 'slot_fg_lock.tex';
+    fg = `${slot}_fg_lock.tex`;
     count = undefined;
   }
   return { bg, fg, tint, count };
@@ -197,6 +200,15 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
   private from_filter_name?: string;
   private pre_station_selection?: { filter?: string; data?: RecipeData<R> };
   private filtered_recipes: RecipeData<R>[] = [];
+
+  get filteredRecipes(): readonly RecipeData<R>[] {
+    return this.filtered_recipes;
+  }
+
+  // craftingmenu_hud.lua 222-224. The grid and pin slots read the same metadata.
+  GetRecipeState(recipe_name: string | undefined): RecipeData<R> | undefined {
+    return recipe_name === undefined ? undefined : this.valid_recipes.get(recipe_name);
+  }
   private last_search_text = '';
   private search_text = '';
   private searched_recipes = new Map<string, boolean>();
@@ -328,38 +340,44 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
         if (!x && !y) {
           return;
         }
-        let selector: string;
-        if (active.matches('.craft-recipe')) {
-          if (this.recipe_grid.MoveFocus(active, x, y)) {
-            event.preventDefault();
-            event.stopPropagation();
-            return;
-          }
-          selector = y > 0 ? '.craft-category' : x > 0 ? '.craft-quick-item' : '';
-        } else if (active.closest('.craft-header')) {
-          selector = y < 0 ? '.craft-categories button' : '.craft-header button, .craft-header input';
-        } else if (active.closest('.craft-categories')) {
-          selector = '.craft-categories button';
-          if (y > 0) {
-            selector += ', .craft-header button, .craft-header input';
-          } else if (y < 0) {
-            selector += ', .craft-recipe';
-          } else if (x > 0) {
-            selector += ', .craft-quick-item';
-          }
-        } else if (active.closest('.craft-quickbar') && x < 0) {
-          selector = '.craft-category, .craft-recipe';
-        } else {
+        if (!this.MoveFocus(active, x, y)) {
           return;
-        }
-        if (selector) {
-          GetClosestWidget(this.frame.querySelectorAll<HTMLElement>(selector), active, x, y)?.focus();
         }
         event.preventDefault();
         event.stopPropagation();
       },
       { signal: this.listeners.signal },
     );
+  }
+
+  // Lua 121-150. Keyboard and controller share the same directional focus hookups.
+  MoveFocus(active: HTMLButtonElement, x: number, y: number): boolean {
+    let selector: string;
+    if (active.matches('.craft-recipe')) {
+      if (this.recipe_grid.MoveFocus(active, x, y)) {
+        return true;
+      }
+      selector = y > 0 ? '.craft-category' : x > 0 ? '.craft-quick-item' : '';
+    } else if (active.closest('.craft-header')) {
+      selector = y < 0 ? '.craft-categories button' : '.craft-header button, .craft-header input';
+    } else if (active.closest('.craft-categories')) {
+      selector = '.craft-categories button';
+      if (y > 0) {
+        selector += ', .craft-header button, .craft-header input';
+      } else if (y < 0) {
+        selector += ', .craft-recipe';
+      } else if (x > 0) {
+        selector += ', .craft-quick-item';
+      }
+    } else if (active.closest('.craft-quickbar') && x < 0) {
+      selector = '.craft-category, .craft-recipe';
+    } else {
+      return false;
+    }
+    if (selector) {
+      GetClosestWidget(this.frame.querySelectorAll<HTMLElement>(selector), active, x, y)?.focus();
+    }
+    return true;
   }
 
   private IsRecipeValidForSearch(name: string): boolean {
@@ -483,7 +501,6 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
     } else if (this.sort_mode === 4) {
       this.filtered_recipes.sort((a, b) => a.recipe.name.localeCompare(b.recipe.name));
     }
-    this.options.onFilterChanged(this.filtered_recipes.map(data => data.recipe));
     // Lua 234-240
     if (this.is_open) {
       this.UpdateRecipeGrid(!!this.recipe_grid.viewport.querySelector('button:focus-visible'));
@@ -646,6 +663,9 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
       }
       this.last_recipe_state.set(data.recipe.id, new_state);
     }
+    // Lua 301-343
+    let can_prototype = false;
+    let new_recipe_available = false;
     for (const button of this.filter_buttons.values()) {
       let has_buffered = false;
       let has_prototypeable = false;
@@ -664,6 +684,7 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
             num_can_build++;
             if (data.meta.build_state === 'prototype') {
               has_prototypeable = true;
+              can_prototype = true;
             } else if (data.meta.build_state === 'buffered') {
               has_buffered = true;
             }
@@ -681,11 +702,13 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
             : 'filterslot_bg.tex',
       );
       button.prototype_icon.element.hidden = !has_prototypeable;
+      if (button.num_can_build === undefined || num_can_build > button.num_can_build) {
+        new_recipe_available = true;
+      }
       button.num_can_build = num_can_build;
       button.has_unlocked = has_unlocked;
     }
-    // Not ported (Lua 341-343): the pinbar open button has no crafting state animation yet.
-    // self.crafting_hud.pinbar.open_menu_button:SetCraftingState(can_prototype, new_recipe_available)
+    this.options.pinbar.SetCraftingState(can_prototype, new_recipe_available);
     this.UpdateEventButtonLayout();
     return rebuild_details_list;
   }
@@ -973,6 +996,10 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
           this.recipe_grid.OnWidgetFocus(w.element);
           cell.recipe_held = false;
           cell.last_recipe_click = undefined;
+          // Lua 954-956
+          if (this.options.pinbar.controller) {
+            this.PopulateRecipeDetailPanel(cell.data?.recipe);
+          }
         },
         { signal: this.listeners.signal },
       );
@@ -1059,8 +1086,9 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
       );
       // Not ported (Lua 983-985): no server RPC for a failed request.
       // SendRPCToServer(RPC.CannotBuild, error_msg)
-      // Not ported (Lua 998-1031): the HUD has no controller pinbar or menu controls.
-      // if control == CONTROL_MENU_MISC_1 then ... elseif control == CONTROL_MENU_MISC_2 then ...
+      // Lua 998-1018: the HUD routes CONTROL_MENU_MISC_1 to pinbar.PinSelectedRecipe.
+      // Not ported (Lua 1019-1031): controller favourite action in the details panel.
+      // elseif control == CONTROL_MENU_MISC_2 then ...
       return w.element;
     };
     const ScrollWidgetSetData = (widget: HTMLElement, data: RecipeData<R> | undefined, index: number) => {
@@ -1076,7 +1104,7 @@ export class CraftingMenuWidget<R extends CraftingRecipe> {
           w.item_img.replaceChildren(this.options.createRecipeIcon(data.recipe));
         }
         w.cell_root.Show();
-        const { bg, fg, tint, count } = recipeSlotAppearance(data.meta);
+        const { bg, fg, tint, count } = slotAppearance(data.meta, 'slot');
         w.bg.SetTexture(atlas, bg);
         if (fg !== undefined) {
           w.fg.SetTexture(atlas, fg);

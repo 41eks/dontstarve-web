@@ -1,10 +1,13 @@
 import type { PlayerInstance } from '@dontstarve-web/prefab/player_common';
+import { PlaySound } from '@dontstarve-web/prefab/sound';
 import { AssetElement } from './assets';
 import { categories, type Recipe, type RecipeIngredient } from './categories';
-import { initializeCraftingControls, recipeIcon } from './crafting-controls';
+import { initializeCraftingControls, recipeIcon, skinIcon } from './crafting-controls';
 import {
   CraftingMenuProfile,
+  CraftingMenuPinBar,
   CraftingMenuWidget,
+  type PinControl,
   type RecipeMeta,
   type CraftingStation,
   widgetStyles,
@@ -22,6 +25,15 @@ const PROTOTYPER_DEFS: Readonly<Record<string, Pick<CraftingStation, 'filter_tex
   moon_altar_astral: celestial,
   sculptingtable: { filter_text: '雕像', icon_image: 'station_sculpt.tex' },
   shadow_forge: { filter_text: '暗影术', icon_image: 'station_shadow_forge.tex' },
+};
+
+// recipes.lua PROTOTYPER_DEFS. Research machines also update the tab, without a station filter.
+const RESEARCH_ICONS: Readonly<Record<string, string>> = {
+  researchlab: 'station_science.tex',
+  researchlab2: 'station_science.tex',
+  researchlab3: 'station_arcane.tex',
+  researchlab4: 'station_arcane.tex',
+  bookstation: 'station_books.tex',
 };
 
 export interface CraftRequestDetail {
@@ -43,6 +55,7 @@ export class DstCraftingUiElement extends AssetElement {
   private readonly selectedRecipeState = createSignal<Recipe | undefined>(undefined);
   private readonly selectedSkinIds = new Map<string, string>();
   private readonly profile = new CraftingMenuProfile();
+  private pinbar?: CraftingMenuPinBar<Recipe>;
   private widget?: CraftingMenuWidget<Recipe>;
   private readonly controlEffects: Array<() => void> = [];
   private collapseListeners?: AbortController;
@@ -62,6 +75,7 @@ export class DstCraftingUiElement extends AssetElement {
 
   onTechTreeChange(): void {
     this.widget?.Refresh(true);
+    this.pinbar?.Refresh();
     this.refreshMaterials?.();
   }
 
@@ -88,6 +102,7 @@ export class DstCraftingUiElement extends AssetElement {
     }
     this.materialSummary = next;
     this.widget?.Refresh();
+    this.pinbar?.Refresh();
     if (this.isConnected) {
       this.refreshMaterials?.();
     }
@@ -103,6 +118,7 @@ export class DstCraftingUiElement extends AssetElement {
     }
     this.bufferedRecipeIds = next;
     this.widget?.Refresh();
+    this.pinbar?.Refresh();
     this.refreshMaterials?.();
   }
 
@@ -131,25 +147,12 @@ export class DstCraftingUiElement extends AssetElement {
           <div class="craft-materials"></div>
           <button class="craft-build" type="button">建造</button>
         </article>
-        <aside class="craft-quickbar" aria-label="快捷制作">
-          <button class="craft-quick-toggle" type="button" aria-label="展开制作菜单">
-            <img class="craft-quick-tab-background" src="${this.asset('crafting/crafting_tab.tex.png')}" alt="" />
-            <img class="craft-quick-tab-mark" src="${this.asset('crafting/station_none.tex.png')}" alt="" />
-          </button>
-          <div class="craft-quick-page" aria-label="配方页码">
-            <button class="craft-quick-page-arrow craft-quick-page-arrow-left" type="button" aria-label="上一页"></button>
-            <b>1</b>
-            <button class="craft-quick-page-arrow" type="button" aria-label="下一页"></button>
-          </div>
-          <div class="craft-quick-items"></div>
-        </aside>
       </section>
     `;
 
     const listeners = new AbortController();
     this.collapseListeners = listeners;
     const panel = root.querySelector<HTMLElement>('.craft-panel')!;
-    const quickToggle = root.querySelector<HTMLButtonElement>('.craft-quick-toggle')!;
     const setCollapsed = (collapsed: boolean) => {
       this.collapsed = collapsed;
       panel.classList.toggle('is-collapsed', collapsed);
@@ -159,21 +162,19 @@ export class DstCraftingUiElement extends AssetElement {
       });
       if (collapsed) {
         this.widget?.OnCraftingMenuClose();
+        pinbar.OnCraftingMenuClose();
         // craftingmenu_hud.lua 212
         this.profile.Save();
       } else {
         this.widget?.OnCraftingMenuOpen(true);
+        pinbar.OnCraftingMenuOpen();
       }
-      quickToggle.setAttribute('aria-expanded', String(!collapsed));
-      quickToggle.setAttribute('aria-label', collapsed ? '展开制作菜单' : '收起制作菜单');
     };
-    quickToggle.addEventListener('click', () => setCollapsed(!this.collapsed), { signal: listeners.signal });
 
     const controls = initializeCraftingControls(root, {
       selectedRecipeState: this.selectedRecipeState,
       selectedSkinIds: this.selectedSkinIds,
       controlEffects: this.controlEffects,
-      selectRecipe: recipe => this.widget?.PopulateRecipeDetailPanel(recipe),
       availableCount: ingredient => this.availableCount(ingredient),
       isRecipeLocked: recipe => this.isRecipeLocked(recipe),
       isRecipeBuffered: recipe => this.isRecipeBuffered(recipe),
@@ -190,6 +191,46 @@ export class DstCraftingUiElement extends AssetElement {
     });
     this.refreshMaterials = controls.refreshMaterials;
     this.disposeControls = controls.dispose;
+    const pinbar = new CraftingMenuPinBar<Recipe>({
+      profile: this.profile,
+      is_left_aligned: true,
+      IsCraftingOpen: () => !this.collapsed,
+      OpenCrafting: () => setCollapsed(false),
+      CloseCrafting: () => setCollapsed(true),
+      GetRecipeState: name => this.widget?.GetRecipeState(name),
+      // craftingmenu_hud.lua 230-238
+      GetCurrentRecipeName: () => {
+        const name = this.selectedRecipeState.get()?.id;
+        return [name, name ? this.selectedSkinIds.get(name) : undefined];
+      },
+      PopulateRecipeDetailPanel: (recipe, skin) => {
+        const same = this.selectedRecipeState.get() === recipe;
+        if (skin === undefined) {
+          this.selectedSkinIds.delete(recipe.id);
+        } else {
+          this.selectedSkinIds.set(recipe.id, skin);
+        }
+        this.widget?.PopulateRecipeDetailPanel(recipe);
+        if (same) {
+          controls.updateSkinSelection(recipe);
+        }
+      },
+      DoRecipeClick: (recipe, skin) => this.DoRecipeClick(recipe, skin),
+      GetPrototyperIcon: () => {
+        const current = this.owner?.components.builder?.current_prototyper;
+        if (current && 'prefab' in current && typeof current.prefab === 'string') {
+          return PROTOTYPER_DEFS[current.prefab]?.icon_image ?? RESEARCH_ICONS[current.prefab] ?? 'station_none.tex';
+        }
+        return 'station_none.tex';
+      },
+      createRecipeIcon: (recipe, skin_name) => {
+        const skin = recipe.skins.find(s => s.id === skin_name);
+        return skin ? skinIcon(recipe, skin) : recipeIcon(recipe);
+      },
+      createIngredients: controls.createIngredients,
+      PlaySound: (event, volume = 1) => PlaySound(`dontstarve/HUD/${event}`).setVolume(volume),
+    });
+    this.pinbar = pinbar;
     this.widget = new CraftingMenuWidget(panel, {
       filters: categories,
       getOwner: () => this.owner,
@@ -199,11 +240,22 @@ export class DstCraftingUiElement extends AssetElement {
       getSelectedRecipe: () => this.selectedRecipeState.get(),
       populateRecipeDetailPanel: recipe => this.selectedRecipeState.set(recipe),
       doRecipeClick: recipe => this.emitCraftRequest(recipe.id, this.selectedSkinIds.get(recipe.id)),
-      onFilterChanged: controls.updateQuickbar,
+      pinbar,
       profile: this.profile,
       closeCrafting: () => setCollapsed(true),
     });
+    panel.append(pinbar.element);
+    pinbar.Refresh();
     setCollapsed(this.collapsed);
+    window.addEventListener(
+      'blur',
+      () => {
+        for (const pin of pinbar.pin_slots) {
+          pin.OnLoseFocus();
+        }
+      },
+      { signal: listeners.signal },
+    );
     // controls.lua left_root: SCALEMODE_PROPORTIONAL, anchored left-middle.
     const applyScale = () => {
       const scale = proportionalHudScale(window.innerWidth, window.innerHeight);
@@ -242,6 +294,8 @@ export class DstCraftingUiElement extends AssetElement {
 
   private disposeEffects(): void {
     this.profile.Save();
+    this.pinbar?.dispose();
+    this.pinbar = undefined;
     this.widget?.dispose();
     this.widget = undefined;
     this.collapseListeners?.abort();
@@ -254,6 +308,56 @@ export class DstCraftingUiElement extends AssetElement {
 
   private availableCount(ingredient: RecipeIngredient): number {
     return this.materialSummary?.[ingredient.id] ?? ingredient.available;
+  }
+
+  cancelPinInput(): void {
+    this.pinbar?.RefreshControllers(false);
+    for (const pin of this.pinbar?.pin_slots ?? []) {
+      pin.OnLoseFocus();
+    }
+  }
+
+  OnPinControl(control: PinControl, down: boolean): void {
+    const pinbar = this.pinbar;
+    if (!pinbar) {
+      return;
+    }
+    pinbar.RefreshControllers(true);
+    const active = this.shadowRoot?.activeElement;
+    if (down && !this.collapsed && active instanceof HTMLButtonElement) {
+      if (control === 'MENU_MISC_1' && active.matches('.craft-recipe')) {
+        pinbar.PinSelectedRecipe();
+        return;
+      }
+      const x = Number(control === 'INVENTORY_RIGHT') - Number(control === 'INVENTORY_LEFT');
+      const y = Number(control === 'INVENTORY_UP') - Number(control === 'INVENTORY_DOWN');
+      if ((x || y) && this.widget?.MoveFocus(active, x, y)) {
+        return;
+      }
+      if (control === 'ACCEPT' && active.matches('.craft-recipe, .craft-category')) {
+        active.click();
+        return;
+      }
+    }
+    pinbar.OnControl(control, down);
+  }
+
+  SelectPin(slot: number): void {
+    this.pinbar?.SelectPin(slot);
+  }
+
+  // widgetutil.lua 54-108. The inventory publishes the paid buffer synchronously during a craft request.
+  private DoRecipeClick(recipe: Recipe, skin?: string): boolean {
+    if (this.owner?.hasTag('busy') || this.owner?.sg.hasStateTag('busy')) {
+      return true;
+    }
+    if (this.isRecipeLocked(recipe)) {
+      // Not ported (Lua 109-165): the local builder cannot recursively craft ingredients.
+      // if CanCraftIngredient(owner, ing, tech_level) then builder:MakeRecipeFromMenu(recipe, skin) end
+      return true;
+    }
+    this.emitCraftRequest(recipe.id, skin === recipe.id ? undefined : skin);
+    return !this.isRecipeBuffered(recipe);
   }
 
   private emitCraftRequest(recipeId: string, skinId?: string): void {

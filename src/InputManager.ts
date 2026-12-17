@@ -1,4 +1,5 @@
 import { createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
+import type { DstCraftingUiElement } from '@dontstarve-web/ui';
 import type { PlayerController } from '@dontstarve-web/stategraphs';
 
 const movementKeys = ['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
@@ -186,4 +187,107 @@ function isTextInput(target: EventTarget | null): boolean {
       target instanceof HTMLTextAreaElement ||
       (target instanceof HTMLElement && target.isContentEditable))
   );
+}
+
+// playerhud.lua 1601-1615 and input.lua 301-315, 339-372. Use the standard Gamepad mapping
+// for the classic control scheme. The web crafting modifier is Shift.
+type PinInput = Pick<DstCraftingUiElement, 'OnPinControl' | 'SelectPin' | 'cancelPinInput'>;
+type PinControl = Parameters<PinInput['OnPinControl']>[0];
+const pinButtons: readonly [number, PinControl][] = [
+  [6, 'OPEN_CRAFTING'],
+  [0, 'ACCEPT'],
+  [1, 'CANCEL'],
+  [2, 'MENU_MISC_1'],
+  [13, 'INV_ACTION_DOWN'],
+  [14, 'INV_ACTION_LEFT'],
+  [15, 'INV_ACTION_RIGHT'],
+];
+
+export function bindPinControls(
+  crafting: PinInput,
+  register: (update: () => void) => () => void,
+  enabled: () => boolean,
+): () => void {
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal };
+  window.addEventListener(
+    'keydown',
+    event => {
+      if (
+        !enabled() ||
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        !event.shiftKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.composedPath().some(isTextInput)
+      ) {
+        return;
+      }
+      const match = /^Digit([1-9])$/.exec(event.code);
+      if (match) {
+        event.preventDefault();
+        crafting.SelectPin(Number(match[1]));
+      }
+    },
+    options,
+  );
+  let stop: (() => void) | undefined;
+  const pressed = new Set<PinControl>();
+  const change = (control: PinControl, down: boolean) => {
+    if (pressed.has(control) !== down) {
+      if (down) {
+        pressed.add(control);
+      } else {
+        pressed.delete(control);
+      }
+      crafting.OnPinControl(control, down);
+    }
+  };
+  const getController = () => {
+    // The browser may deny access to the Gamepad API in an embedded document.
+    try {
+      return navigator.getGamepads?.().find(p => p?.mapping === 'standard' && p.connected);
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) {
+        throw error;
+      }
+      return undefined;
+    }
+  };
+  const poll = () => {
+    const pad = getController();
+    if (!pad || !enabled() || !document.hasFocus()) {
+      if (!pad || pressed.size) {
+        crafting.cancelPinInput();
+        pressed.clear();
+      }
+      if (!pad) {
+        stop?.();
+        stop = undefined;
+      }
+      return;
+    }
+    for (const [index, control] of pinButtons) {
+      change(control, !!pad.buttons[index]?.pressed);
+    }
+    change('INVENTORY_UP', pad.axes[3] < -0.5);
+    change('INVENTORY_DOWN', pad.axes[3] > 0.5);
+    change('INVENTORY_LEFT', pad.axes[2] < -0.5);
+    change('INVENTORY_RIGHT', pad.axes[2] > 0.5);
+  };
+  const start = () => {
+    stop ??= register(poll);
+  };
+  window.addEventListener('gamepadconnected', start, options);
+  if (getController()) {
+    start();
+  }
+  return () => {
+    listeners.abort();
+    stop?.();
+    crafting.cancelPinInput();
+  };
 }

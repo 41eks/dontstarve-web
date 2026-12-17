@@ -1,0 +1,189 @@
+/* craftingmenu_pinbar.lua 13-165. Positions are in the 0.73-scale slot_root coordinate space. */
+.craft-quickbar {
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+  user-select: none;
+  color: white;
+}
+
+.craft-quickbar button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.craft-quickbar [hidden] {
+  display: none;
+}
+
+.craft-quick-toggle {
+  width: 256px;
+  height: 256px;
+  scale: 0.4;
+}
+.craft-quick-toggle:hover,
+.craft-quick-toggle:focus-visible {
+  scale: 0.45;
+}
+.craft-pin-tab,
+.craft-pin-bg,
+.craft-pin-fg,
+.craft-pin-empty {
+  position: absolute;
+  inset: 0;
+}
+
+.craft-pin-glow {
+  width: 200px;
+  height: 200px;
+  filter: brightness(0.8);
+}
+
+.craft-pin-prototype {
+  width: 128px;
+  height: 128px;
+}
+
+.craft-quick-page {
+  width: 84px;
+  height: 46px;
+}
+.craft-quick-page:hover,
+.craft-quick-page:focus-within {
+  scale: 1.2;
+}
+
+.craft-pin-page-bg {
+  width: 128px;
+  height: 70px;
+}
+.craft-quick-page-arrow {
+  width: 64px;
+  height: 64px;
+}
+.craft-pin-page-number {
+  pointer-events: none;
+  font:
+    bold 32px/1 Georgia,
+    serif;
+  text-shadow: 0 2px 2px #21150b;
+}
+
+.craft-pin-slot,
+.craft-quick-item {
+  width: 128px;
+  height: 128px;
+}
+
+.craft-pin-slot:hover,
+.craft-pin-slot:focus-within {
+  z-index: 2;
+}
+.craft-pin-slot:hover .craft-quick-item,
+.craft-quick-item:focus-visible,
+.craft-quick-item[aria-pressed='true'] {
+  scale: 1.15;
+}
+.craft-quick-item:active {
+  margin-left: 5px;
+}
+
+.craft-pin-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 80px;
+  height: 80px;
+  pointer-events: none;
+}
+
+.craft-pin-item .craft-recipe-asset {
+  padding: 0;
+}
+.craft-pin-fg {
+  z-index: 2;
+}
+.craft-pin-count {
+  position: absolute;
+  top: 5px;
+  left: 25px;
+  font: 700 53.333px/1 var(--sans);
+  text-shadow: 1px 1px 3px #21150b;
+  pointer-events: none;
+}
+.craft-pin-unpin {
+  width: 56px;
+  height: 56px;
+  z-index: 3;
+}
+.craft-pin-unpin-bg {
+  width: 50px;
+  height: 128px;
+  z-index: -1;
+}
+.craft-pin-unpin-icon {
+  width: 56px;
+  height: 56px;
+}
+.craft-pin-unpin:hover .craft-pin-unpin-icon {
+  scale: 1.15;
+}
+
+.craft-pin-popup {
+  display: flex;
+  width: max-content;
+  height: 68px;
+  pointer-events: none;
+  z-index: -1;
+}
+.craft-popup-end {
+  width: 16px;
+  height: 68px;
+}
+.craft-popup-fill {
+  width: 56px;
+  height: 68px;
+}
+.craft-popup-ingredients {
+  display: flex;
+  gap: 7.5px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max-content;
+}
+.craft-popup-ingredients .craft-material-count {
+  scale: var(--quantity-scale);
+}
+
+.craft-pin-control,
+.craft-pin-openhint,
+.craft-pin-page-hint {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    1px 2px 3px black,
+    -1px -2px 3px black;
+  font: bold 22px/1 var(--sans);
+}
+.craft-pin-control {
+  left: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 53.333px;
+}
+.craft-pin-openhint {
+  left: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 32px;
+}
+.craft-quick-page[data-controls] .craft-quick-page-arrow {
+  opacity: 0;
+}

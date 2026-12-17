@@ -535,6 +535,11 @@ const sounds = {
     pitchOctaves: 0.0416666679084301,
   },
   'aqol/new_test/paper': { bank: 'aqol', streams: [9, 8, 10], loop: false, pitchOctaves: 0.02083333395421505 },
+  // craftingmenu_pinbar.lua / pinslot.lua, dontstarve.fev sounddefs 25, 28, 68 and 120.
+  'dontstarve/HUD/click_move': { bank: 'sfx', streams: [82], loop: false, volume: 0.5888436436653137 },
+  'dontstarve/HUD/click_negative': { bank: 'sfx', streams: [83], loop: false, volume: 0.5888436436653137 },
+  'dontstarve/HUD/recipe_ready': { bank: 'common', streams: [38], loop: false, volume: 0.2089296132326126 },
+  'dontstarve/HUD/research_available': { bank: 'common', streams: [39], loop: false, volume: 0.2951209247112274 },
   'dontstarve/HUD/collect_resource': { bank: 'sfx', streams: [441], loop: false, volume: 0.23442287743091583 },
   // atrium_fence.lua: dontstarve.fev sounddefs 2315 and 2436.
   'dontstarve/common/together/atrium/gate_spike': {

@@ -15,7 +15,7 @@ import { turfMap } from './building';
 import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
 import { SetAutopaused } from './autopause';
 import { registerFrontTask } from './animate';
-import { input } from './InputManager';
+import { bindPinControls, input } from './InputManager';
 import { view, actionEvents, screenProjection } from './view';
 import { followCamera } from './camera';
 import { backpackContainerId } from '@dontstarve-web/inventory';
@@ -164,9 +164,15 @@ const sceneResources = await lightingReady
   });
 const { buildingPlacement, worldFx, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
 gameUi.crafting.setOwner(playerInstance);
+const stopPinControls = bindPinControls(
+  gameUi.crafting,
+  registerFrontTask,
+  () => !input.isBlocked() && !playerGhostMode.value,
+);
 const stopCraftingTech = playerInstance.ListenForEvent('techtreechange', () => gameUi.crafting.onTechTreeChange());
 let stopVignette: (() => void) | undefined;
 disposalEvents.on('dispose', () => {
+  stopPinControls();
   stopCraftingTech();
   gameUi.crafting.setOwner(undefined);
   gameUi.minimap.dispose();

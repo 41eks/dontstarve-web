@@ -12,7 +12,6 @@ interface CraftingControlsOptions {
   isRecipeBuffered: (recipe: Recipe) => boolean;
   emitCraftRequest: (recipeId: string, skinId?: string) => void;
   isFavorite: (recipe: Recipe) => boolean;
-  selectRecipe: (recipe: Recipe) => void;
   toggleFavorite: (recipe: Recipe) => void;
 }
 
@@ -56,7 +55,7 @@ export function recipeIcon(recipe: Recipe): HTMLElement {
   return placeholder(recipe.color, recipe.name);
 }
 
-function skinIcon(recipe: Recipe, skin: RecipeSkin): HTMLElement {
+export function skinIcon(recipe: Recipe, skin: RecipeSkin): HTMLElement {
   const icon = atlasImage(
     'craft-recipe-asset',
     skin.inventoryAtlas ?? 'images/inventoryimages.xml',
@@ -84,17 +83,9 @@ export function initializeCraftingControls(
     emitCraftRequest,
     isFavorite,
     toggleFavorite,
-    selectRecipe,
   }: CraftingControlsOptions,
 ) {
   const listeners = new AbortController();
-  const quickbar = root.querySelector<HTMLElement>('.craft-quick-items')!;
-  root.querySelectorAll('.craft-quick-page-arrow').forEach(arrow => {
-    arrow.append(
-      atlasImage('craft-quick-page-arrow-normal', 'images/crafting_menu.xml', 'page_arrow.tex'),
-      atlasImage('craft-quick-page-arrow-highlight', 'images/crafting_menu.xml', 'page_arrow_hl.tex'),
-    );
-  });
   const title = root.querySelector<HTMLHeadingElement>('.craft-detail h2')!;
   const description = root.querySelector<HTMLParagraphElement>('.craft-copy p')!;
   const selectedIcon = root.querySelector<HTMLElement>('.craft-selected-icon')!;
@@ -177,26 +168,6 @@ export function initializeCraftingControls(
     updateSkinSelection(recipe);
   };
 
-  // The pin bar is a separate HUD widget. Keep its existing item preview until it is ported.
-  const updateQuickbar = (recipes: readonly Recipe[]) => {
-    const quickGroup = document.createElement('div');
-    quickGroup.className = 'craft-quick-category';
-    for (const recipe of recipes.slice(0, 10)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'craft-quick-item';
-      button.setAttribute('aria-label', recipe.name);
-      button.dataset.label = recipe.name;
-      button.append(
-        atlasImage('craft-quick-item-bg', 'images/crafting_menu.xml', 'pinslot_bg.tex'),
-        recipeIcon(recipe),
-      );
-      button.onclick = () => selectRecipe(recipe);
-      quickGroup.append(button);
-    }
-    quickbar.replaceChildren(quickGroup);
-  };
-
   controlEffects.push(
     createEffect(() => {
       const recipe = selectedRecipeState.get();
@@ -268,7 +239,8 @@ export function initializeCraftingControls(
 
   return {
     refreshMaterials,
-    updateQuickbar,
+    createIngredients: (recipe: Recipe) => recipe.ingredients.map(ingredient),
+    updateSkinSelection,
     dispose: () => {
       listeners.abort();
     },
