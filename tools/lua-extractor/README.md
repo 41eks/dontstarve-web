@@ -1927,6 +1927,21 @@ The schema supplies the `monkey_barrel.zip` bank/build, the eight-clip bank tabl
 
 `--unexecuted` leaves `ReturnChildren`'s loop and `ongohome` (no monkey child exists), `OnHaunt` (the haunt callback is not invoked by the recorder), `onsafetospawn`'s pending-task cancel, the zero-children and disabled-spawner branches (normal tuning), and `onruinsrespawn` (the sibling respawner Prefabs are out of scope).
 
+## Resurrection stone
+
+```sh
+pnpm extract:lua --prefab resurrectionstone
+pnpm extract:lua --prefab resurrectionstone --unexecuted
+pnpm extract:lua --prefab resurrectionstone --scaffold fn
+pnpm extract:lua --prefab resurrectionstone --check
+```
+
+`prefabs/resurrectionstone.lua` registers the touch stone. It has no SG or brain; the work is in the constructor, the cooldown, the hauntable and the client light FX child. The profile records the client (with the time-0 `OnInit`), a MasterSim that runs `OnInit`, `animover`, the hauntable re-add, the `activateresurrection` event, and the cooldown start/charged callbacks, plus a skinned MasterSim. `componentutil` is required and `STRINGS` is stubbed for its axis-alignment labels; `FindEntity` answers nil.
+
+The schema supplies `resurrection_stone.zip`'s bank/build, the non-looping `idle_activate` clip, the six-clip bank table, the two tags, `resurrection_stone.png`, sort order 0, the loot, `HAUNT_INSTANT_REZ` (9999), and the 20 s cooldown starting charged. `clipsNotInBank` lists the client light FX's `idle_pre` / `idle_pst` (the FX uses `resurrection_stone_fx.zip`), and `dynamicClips` the randomized light loop.
+
+`--unexecuted` leaves the ghost-vision light FX (needs a player), `OnHaunt`, `OnActivateResurrection` (the event carries an entity, which the construction recorder cannot pass), `OnCharged`'s occupied branch (`FindEntity` finds nothing), `OnLoad`, and the touchstone ID allocation loop / exhaustion branch (one recording per fresh sandbox).
+
 ## Reeds
 
 ```sh
