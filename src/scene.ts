@@ -184,6 +184,7 @@ export async function startScene(
     }
   };
 
+  const worldEvents = new EventEmitter<WorldEvents>();
   let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
   try {
     const prefabFire = FireFxHost.create(PREFAB_BASE_URL, worldState.componentUpdates);
@@ -201,7 +202,7 @@ export async function startScene(
     });
     const dynamicMusic = new DynamicMusic(scheduler, path => PlaySound(path));
     sharedPrefabDisposers.push(() => dynamicMusic.dispose());
-    const worldEvents = new EventEmitter<WorldEvents>();
+
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
     const groundCreep = createGroundCreep(turfMap, scheduler, () => [playerInstance]);
     groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
@@ -270,6 +271,7 @@ export async function startScene(
     }
     stopDugTurf = bindDugTurf(turfMap, groundItems);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
+    playerInstance.BindWorld({ ...playerInstance.worldServices, worldEvents });
     prefabs.track(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.
     const inStartupArea = GetTileAreaAtPoint(player.position);
@@ -341,6 +343,7 @@ export async function startScene(
       rotationY: 0,
     },
     inventory: inventory.exportSaved(),
+    playerAge: playerInstance.components.age?.OnSave(),
     playerStats: getPlayerStats(),
     playerGhost: playerGhostMode.value,
     playerWortox: playerInstance.wortox?.OnSave(),
@@ -462,6 +465,7 @@ export async function startScene(
   };
   return {
     ...scenePrefabs,
+    worldEvents,
     registry,
     prefabs,
     groundItems,

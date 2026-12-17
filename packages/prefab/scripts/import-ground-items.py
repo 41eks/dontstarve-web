@@ -14,7 +14,7 @@ gears charcoal pigskin silk stinger houndstooth nitre livinglog nightmarefuel
 petals petals_evil ash beefalowool boneshard butterflywings butter honey honeycomb
 thulecite thulecite_pieces guano tentaclespots spidergland slurtleslime
 slurtle_shellpieces walrus_tusk deerclops_eyeball bearger_fur dragon_scales
-glommerfuel acorn marblebean dreadstone wagpunk_bits moonrocknugget moonglass dock_kit papyrus featherpencil
+glommerfuel acorn marblebean dreadstone wagpunk_bits moonrocknugget moonrockidol moonglass dock_kit papyrus featherpencil
 foliage cutlichen beardhair cookingrecipecard scrapbook_page blueprint nightmare_timepiece onemanband bandage
 bandage_butterflywings tillweedsalve'''.split()
 
@@ -149,6 +149,13 @@ def main():
         point_filtering = re.search(r'UsePointFiltering\((true|false)\)', constructor)
         if point_filtering:
             items[item]['pointFiltering'] = point_filtering[1] == 'true'
+
+    # wortox_soul.lua 274-277
+    add('wortox_soul', 'wortox_soul_ball', 'wortox_soul_ball', 'idle_loop', 'wortox_soul', loop=True)
+
+    # moonrockidol.lua onmoonportalproximity / onproximitytimeout
+    items['moonrockidol']['inventoryImageVariants'] = {
+        icon: {'icon': icon, 'atlas': icons[icon]} for icon in ('moonrockidol.tex', 'moonrockidolon.tex')}
 
     # nightmare_timepiece.lua STATES: one inventory image per nightmare phase.
     items['nightmare_timepiece']['inventoryImageVariants'] = {
@@ -327,6 +334,10 @@ def main():
     # player_common.lua: SGwilson's bundle, bundling and bundle_pst play player_wrap_bundle's wrap clips; bundle.lua
     # MakeContainer("bundle_container", "ui_bundle_2x2") declares the bundling container's widget.
     assets.add('anim/player_wrap_bundle.zip')
+    # SGwilson dochannelaction and the living / ghost builds of the selectable survivor.
+    assets.add('anim/player_channel.zip')
+    for build in ('wilson', 'ghost_wilson_build'):
+        assets.update([f'anim/dynamic/{build}.zip', f'anim/dynamic/{build}.dyn'])
     assets.add('anim/ui_bundle_2x2.zip')
     assets.add('anim/mole_move_fx.zip')
     # lightcrab.lua Asset("ANIM", "anim/lightcrab.zip"): the lightcrab bank and build, mirrored for its extractor

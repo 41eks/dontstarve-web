@@ -4,6 +4,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 
 `skinId` 保存在 `SpriteJson.skinId` 中；`PrefabInstance.skinId` 的 getter / setter 读写同一份声明，修改时发布 sprite signal。prefab 用 `sprite.setSkinSource()` 声明源皮肤 ID 到 archive 的映射、共享资源所有者及符号／附加动画 bank 配置。`PrefabDisplay` 在收到声明后查询共享缓存，缺失的 build／animation 由 display 异步加载；完成后按当前 json 应用，过期请求只留下缓存。直接设置 `instance.skinId` 即可换皮，设为 `undefined` 恢复基础外观，保留实体、sprite 控制器、动画进度及完成回调。休眠不为换皮加载资源，唤醒后应用最新声明。
 
+- `c_spawn("multiplayer_portal_moonrock")` 在脚下创建天体传送门。用 `c_give("moonrockidol", 1)` 取得月岩雕像，或用 `c_spawn("moonrockidol")` 在脚下生成一尊。地表手持雕像点击传送门供奉，引导 3 秒后消耗雕像并掉落随身物品。中断引导或在洞穴供奉会保留雕像。选威尔逊、沃拓克斯或随机角色，确认默认外观后在原世界的传送门处重生，保留生存年龄和预制作建筑。选角通过本标签页的一次性快照载入，继续游戏后用 `c_save()` 导出包含新角色的存档。
+- 换成沃拓克斯时发放 6 个灵魂。可用 `c_give("wortox_soul", 2)` 取得 2 个灵魂，或用 `c_spawn("wortox_soul")` 在脚下释放 1 个。地面灵魂延迟 1 秒治疗附近的玩家，只有随身灵魂会存档。
 - `wortox`（`wortox.ts`）：`MakePlayerCharacter('wortox', assets, common_postinit, master_postinit)` 返回的玩家 prefab。`player_common.ts` 的 `MakePlayerCharacter` 对应 `player_common.lua` 的同名函数，负责所有角色共用的 fn；角色专有的 ANIM 资源、标签和 `master_postinit` 状态（wortox 的传送计数 `inst.wortox`）写在角色文件里。幽灵与复活在 `player_common_extensions.ts`
 - `pigKingPrefabs`（`pigking`）：猪王的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册
 - `nightmareRockPrefabs`（`nightmarerock`）对应 `sanityrock` / `insanityrock` 的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册：`NightmareRockInstance` 持有状态图、`AddRefreshTask`（文件级 `UPDATE_OFFSET` 错开各实体的刷新）、`updatephysics` 和寻路墙（升起且未隐藏时在周围 3×3 DST 单位登记 `Pathfinder` 墙，移除时撤销），刷新时跳过带 `notarget` 标签的玩家，inspectable 状态为 `ACTIVE` / `INACTIVE`；只保存身份与位置，状态在载入后按附近玩家的理智重新推导；地图图标 `obelisk.png`。

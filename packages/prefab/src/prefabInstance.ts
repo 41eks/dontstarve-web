@@ -561,7 +561,10 @@ export class PrefabInstance<
   /** inst.parent: the entity whose AddChild made this one its child; its Remove removes this one. */
   parent?: EventEntity;
   /** inst.children: AddChild's children. */
-  private children?: Set<EventEntity>;
+  private childSet?: Set<EventEntity>;
+  get children(): ReadonlySet<EventEntity> | undefined {
+    return this.childSet;
+  }
   private physicsState?: PhysicsState;
   /** inst.Physics: the collider the entity declares. */
   get physics(): PhysicsState {
@@ -1496,14 +1499,14 @@ export class PrefabInstance<
   AddChild(child: EventEntity): void {
     child.parent?.RemoveChild(child);
     child.parent = this;
-    (this.children ??= new Set()).add(child);
+    (this.childSet ??= new Set()).add(child);
     child.entityParent = this;
   }
 
   /** EntityScript:RemoveChild. */
   RemoveChild(child: EventEntity): void {
     child.parent = undefined;
-    this.children?.delete(child);
+    this.childSet?.delete(child);
     child.entityParent = undefined;
   }
 
@@ -1528,8 +1531,8 @@ export class PrefabInstance<
       remove();
     }
     this.removalHandlers.clear();
-    const children = this.children;
-    this.children = undefined;
+    const children = this.childSet;
+    this.childSet = undefined;
     for (const child of children ?? []) {
       child.parent = undefined;
       child.remove();
@@ -2117,7 +2120,14 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
   };
   private index(instance: Instance): () => void {
     this.grid.insert(instance);
-    const stopMoved = instance.transform.onMoved(() => this.grid.move(instance));
+    const stopMoved = instance.transform.onMoved(() => {
+      // inventoryitem.lua 347-350: the held item's world position is its holder's, including in a backpack.
+      if (this.grid.move(instance) && instance.children) {
+        for (const child of instance.children) {
+          child.transform.parentMoved();
+        }
+      }
+    });
     const stopTags = createRenderEffect(() => {
       instance.tags.get();
       untrack(this.changed);

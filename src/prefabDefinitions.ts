@@ -254,6 +254,7 @@ import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
 import { HOTSPRING_WORK, hotspringRegistration } from '@dontstarve-web/prefab/hotspring';
 import { lavaPondRegistration } from '@dontstarve-web/prefab/lava_pond';
+import { portalComponents } from './save/rerollData';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { nightmareGrowthRegistration } from '@dontstarve-web/prefab/nightmaregrowth';
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
@@ -2847,7 +2848,10 @@ const WORLD_PREFAB_DEFINITIONS = {
     ['staff_purple_base_ground.zip'],
     () => TELEBASE_SKINS,
   ),
-  portals: describePrefabs(portalRegistration.families.portals, empty, ['portal_moonrock.zip', 'portal_stone.zip']),
+  portals: describePrefabs(portalRegistration.families.portals, portalComponents, [
+    'portal_moonrock.zip',
+    'portal_stone.zip',
+  ]),
   reskinEffects: definePrefabs([], empty),
   rain: definePrefabs([], empty),
   snow: definePrefabs([], empty),

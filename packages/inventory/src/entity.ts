@@ -283,6 +283,8 @@ export interface ItemComponents {
   /** Its owner is the cage (occupiable) that holds it. */
   occupier?: import('../../componets/src/occupiable').Occupier<import('../../componets/src/occupiable').OccupiableInst>;
   fuel?: Fuel;
+  soul?: import('../../componets/src/soul').Soul;
+  moonrelic?: import('../../componets/src/moonrelic').MoonRelic;
   tradable?: import('../../componets/src/tradable').Tradable;
   temperature?: Temperature;
   heater?: Heater;
@@ -303,6 +305,16 @@ export interface ItemComponents {
 }
 
 export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
+  OnBuiltFn?: (inst: ItemEntity, builder: import('../../componets/src/inventoryitem').InventoryActor) => void;
+  // entityscript.lua 1693-1703
+  OnBuilt(builder: import('../../componets/src/inventoryitem').InventoryActor): void {
+    for (const component of Object.values(this.components)) {
+      if (component && 'OnBuilt' in component && typeof component.OnBuilt === 'function') {
+        component.OnBuilt(builder);
+      }
+    }
+    this.OnBuiltFn?.(this, builder);
+  }
   get id(): string {
     return this.entityId!;
   }

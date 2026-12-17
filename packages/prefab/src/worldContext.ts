@@ -9,6 +9,10 @@ import type { FarmTillerMap } from '../../componets/src/farmtiller';
 
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
+  ms_playerdespawnanddelete: import('./player_common').PlayerWithInventory;
+  ms_newplayerspawned: import('./player_common').PlayerWithInventory;
+  ms_playerjoined: import('./player_common').PlayerInstance;
+  ms_newplayercharacterspawned: { player: import('./player_common').PlayerInstance };
   starvedtrapsouls: { numsouls: number; trap: import('../../inventory/src/entity').ItemEntity };
   atriumpowered: boolean;
   calling_moon_relics: { caller: { RegisterDevice(device: import('./prefabInstance').PrefabInstance): void } };

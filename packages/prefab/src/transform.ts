@@ -49,6 +49,11 @@ export class Transform {
     this.markDirty();
   }
 
+  /** Parenting changes the world position of a carried item without writing its local Transform. */
+  parentMoved(): void {
+    this.#moved?.();
+  }
+
   #moved?: () => void;
   /**
    * Called synchronously after every position write, without a signal: the world's spatial query index keeps

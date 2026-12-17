@@ -1,0 +1,9 @@
+import { wilson, WILSON_STATS } from './wilson';
+import { wortox, WORTOX_STATS, WORTOX_STARTING_INVENTORY } from './wortox';
+
+// GetSelectableCharacterList: only survivor prefabs with a player factory and both builds.
+export const CHARACTERS = {
+  wilson: { create: wilson, stats: WILSON_STATS },
+  wortox: { create: wortox, stats: WORTOX_STATS, startingItems: WORTOX_STARTING_INVENTORY },
+} as const;
+export type CharacterId = keyof typeof CHARACTERS;

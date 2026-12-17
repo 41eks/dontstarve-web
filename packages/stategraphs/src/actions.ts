@@ -45,7 +45,7 @@ export const ACTIONS = {
   STORE: { priority: 0, strings: { GENERIC: '存放', IMPRISON: '关入鸟笼' } },
   TAKEITEM: { priority: 0, strings: { GENERIC: '拿取物品', BIRDCAGE: '打扫' } },
   FEED: { priority: 0, strings: { GENERIC: '喂食' } },
-  GIVE: { priority: 0, strings: { GENERIC: '给予', PLACE_ITEM: '放置{item}' } },
+  GIVE: { priority: 0, strings: { GENERIC: '给予', CELESTIAL: '供奉', PLACE_ITEM: '放置{item}' } },
   DROP: { priority: -1, encumbered_valid: true, strings: { GENERIC: '丢弃' } },
   REPAIR: { priority: 0, rmb: true, encumbered_valid: true, strings: { GENERIC: '修复' } },
   BATHBOMB: { priority: 0, strings: { GENERIC: '投入' } },
@@ -171,6 +171,9 @@ export function getActionString(action: ActionDescription): string {
 function strfn(act: ActionDescription): string | undefined {
   const target = act.target;
   switch (act.action) {
+    // Lua 2209-2216
+    case 'GIVE':
+      return target?.hasTag('moontrader') ? 'CELESTIAL' : undefined;
     case 'CASTSPELL':
       return act.invobject?.spelltype;
     case 'DEPLOY':

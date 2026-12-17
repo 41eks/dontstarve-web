@@ -48,6 +48,7 @@ export type WilsonStateName =
   | 'eat'
   | 'migrate'
   | 'doshortaction'
+  | 'dochannelaction'
   | 'dolongaction'
   | 'domediumaction'
   | 'bundle'
@@ -153,6 +154,10 @@ export type WilsonAnimationKey =
   | 'till_pst'
   | 'water_pre'
   | 'water'
+  | 'channel_pre'
+  | 'channel_loop'
+  | 'channel_dial_loop'
+  | 'channel_pst'
   | 'build_pre'
   | 'build_loop'
   | 'build_pst'
@@ -2472,6 +2477,60 @@ const states: WilsonState[] = [
       }
     },
   }),
+  // Lua 8666-8722
+  State({
+    name: 'dochannelaction',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 8671-8675
+      inst.context.entity.locomotor?.stop();
+      inst.context.playClips([clip('channel_pre'), { ...clip('channel_loop'), loop: true }]);
+      inst.statemem.action = inst.context.getBufferedAction();
+      inst.setTimeout(3);
+    },
+    timeline: [
+      TimeEvent(7 * FRAMES, inst => inst.removeStateTag('busy')),
+      TimeEvent(0.7, inst => {
+        // Lua 8684-8689
+        const entity = inst.context.entity;
+        if (inst.context.getBufferedAction()?.target?.hasTag('moonportal')) {
+          const line = GetString(entity, 'ANNOUNCE_DESPAWN');
+          if (line) {
+            entity.components.talker?.Say(line);
+          }
+        }
+      }),
+    ],
+    events: [
+      EventHandler('ontalk', inst => {
+        if (inst.context.currentAnimation !== 'channel_dial_loop' && !inst.context.entity.hasTag('mime')) {
+          inst.context.playClips([{ ...clip('channel_dial_loop'), loop: true }]);
+        }
+        return OnTalk_Override(inst);
+      }),
+      EventHandler('donetalking', inst => {
+        if (inst.context.currentAnimation !== 'channel_loop') {
+          inst.context.playClips([{ ...clip('channel_loop'), loop: true }]);
+        }
+        return OnDoneTalking_Override(inst);
+      }),
+    ],
+    ontimeout: inst => {
+      // Lua 8709-8714
+      if (!inst.context.performBufferedAction()) {
+        inst.context.playClips([clip('channel_pst')]);
+        inst.goToState('idle', true);
+      }
+    },
+    onexit: inst => {
+      // Lua 8716-8721
+      // Not ported (Lua 8717-8718): held input. inst.components.playercontroller.lastheldaction ~= inst.bufferedaction
+      if (inst.context.getBufferedAction() === inst.statemem.action) {
+        inst.context.clearBufferedAction();
+      }
+      CancelTalk_Override(inst);
+    },
+  }),
   State({
     name: 'dolongaction',
     tags: ['doing', 'busy', 'nodangle', 'keep_pocket_rummage'],
@@ -3150,7 +3209,19 @@ const actionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, Wils
   // SGwilson.lua RUMMAGE: the pocket rummage branches (invobject, mount) are not ported.
   ActionHandler('RUMMAGE', 'doshortaction'),
   ActionHandler('INCINERATE', 'doshortaction'),
-  ActionHandler('GIVE', (_inst, action) => (action.target?.hasTag('give_dolongaction') ? 'dolongaction' : 'give')),
+  // Lua 1199-1208
+  ActionHandler('GIVE', (_inst, action) => {
+    if (action.target && action.invobject) {
+      if (action.target.hasTag('moonportal') && action.invobject.hasTag('moonportalkey')) {
+        return 'dochannelaction';
+      }
+      // Not ported (Lua 1204): no Quagmire altar. action.invobject.prefab == "quagmire_portal_key"
+      if (action.target.hasTag('give_dolongaction')) {
+        return 'dolongaction';
+      }
+    }
+    return 'give';
+  }),
   ActionHandler('PICK', (_inst, action) => {
     // SGwilson.lua:1043-1077 — jostle/skill/riding branches remain unported.
     if (action.target?.hasTag('jostlepick')) {

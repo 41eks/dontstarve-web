@@ -1190,6 +1190,15 @@ export class InventoryStore {
     this.notify([]);
   }
 
+  /** builder.lua 99-107. Restore only the paid builds from a validated portal record. */
+  LoadBufferedBuilds(builds: InventoryState['bufferedBuilds']): void {
+    this.bufferedBuilds.clear();
+    for (const { recipeId, skinId } of builds) {
+      this.bufferedBuilds.set(recipeId, skinId);
+    }
+    this.notify([], []);
+  }
+
   buffered(): readonly string[] {
     return [...this.bufferedBuilds.keys()];
   }
@@ -1408,6 +1417,8 @@ export class InventoryStore {
       const { address, slot } = slots[firstProduct.slotIndex];
       const item = slot.getEntity();
       if (item) {
+        // builder.lua 791, 833
+        item.OnBuilt(this.actor);
         this.actor.PushEvent('gotnewitem', { item, slot: cloneAddress(address) });
       }
       const productSkinId = skinId ?? recipe.productSkinId;

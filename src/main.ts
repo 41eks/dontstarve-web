@@ -5,6 +5,7 @@ import {
   INVENTORY_RECIPES,
   equipmentSlotAddress,
   mountGameUi,
+  openCharacterSelection,
   SanityVignette,
   type GameUiEventMap,
   slotTransferController,
@@ -20,7 +21,13 @@ import { view, actionEvents, screenProjection } from './view';
 import { followCamera } from './camera';
 import { backpackContainerId } from '@dontstarve-web/inventory';
 import { player, playerBody, playerInstance, playerPhysics } from './player';
-import { OnHeavyLiftingDirty, playBuild } from '@dontstarve-web/prefab/player_common';
+import {
+  OnNewSpawn,
+  OnPlayerJoined,
+  hasPlayerInventory,
+  OnHeavyLiftingDirty,
+  playBuild,
+} from '@dontstarve-web/prefab/player_common';
 import { createEquipmentViews } from '@dontstarve-web/prefab/equipmentVisual';
 import { getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
 import { cursorUi, renderer, scene } from './universal';
@@ -34,7 +41,10 @@ import { createInventoryStore } from './inventory';
 import { locomotor, startScene, worldState } from './scene';
 import { WortoxPlayer } from '../packages/prefab/src/wortoxPlayer';
 import { createApplicationBindings } from './applicationBindings';
-import { initialSave } from './save/initialSave';
+import { PlayerSpawner } from '../packages/componets/src/playerspawner';
+import { storeReroll, finishReroll } from './save/reroll';
+import { withMigration } from './save/migration';
+import { initialSave, isReroll } from './save/initialSave';
 import { SAVE_CATALOG } from './save/catalog';
 import { serializeSave } from './save/serialize';
 import { downloadClusterSave } from './save/download';
@@ -178,7 +188,7 @@ disposalEvents.on('dispose', () => {
   gameUi.minimap.dispose();
   stopVignette?.();
 });
-let wortox: WortoxPlayer;
+let wortox: WortoxPlayer | undefined;
 try {
   // The scene has registered the item prefabs. Equip restored items as their slots commit.
   loadSavedInventory(inventory, initialSave, INVENTORY_RECIPES);
@@ -196,17 +206,19 @@ try {
   };
   document.body.append(sanityVignette.canvas);
   applicationBindings.bindScene(sceneResources);
-  wortox = await WortoxPlayer.create({
-    world: view,
-    body: playerBody,
-    physics: playerPhysics,
-    fx: worldFx,
-    isPassableAtPoint: position =>
-      IsPassableAtPoint(playerInstance.TheSim, (x, z) => turfMap.isPassableAtPoint({ x, z }), position.x, position.z),
-    saved: initialSave.players.local.wortox,
-    resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
-    snapCamera: () => followCamera.snap(),
-  });
+  if (playerInstance.wortox) {
+    wortox = WortoxPlayer.create({
+      world: view,
+      body: playerBody,
+      physics: playerPhysics,
+      fx: worldFx,
+      isPassableAtPoint: position =>
+        IsPassableAtPoint(playerInstance.TheSim, (x, z) => turfMap.isPassableAtPoint({ x, z }), position.x, position.z),
+      saved: initialSave.players.local.wortox,
+      resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
+      snapCamera: () => followCamera.snap(),
+    });
+  }
 } catch (error) {
   try {
     sceneResources.dispose();
@@ -225,7 +237,7 @@ const onMapActionRequest = (event: GameUiEventMap['game:map-action-request']) =>
 gameUi.minimap.addEventListener('game:map-action-request', onMapActionRequest);
 disposalEvents.on('dispose', () => {
   gameUi.minimap.removeEventListener('game:map-action-request', onMapActionRequest);
-  wortox.dispose();
+  wortox?.dispose();
 });
 
 // health.lua pushes "death" when health reaches 0; SGwilson.lua's death state drops everything and plays the clip.
@@ -307,6 +319,28 @@ disposalEvents.on('dispose', () => {
 
 let lastSavedSnapshotId = initialSave.snapshot.id;
 let pendingSave = Promise.resolve();
+let closeSelection: (() => void) | undefined;
+const playerSpawner = new PlayerSpawner(sceneResources.worldEvents, () => {
+  if (closeSelection) {
+    return;
+  }
+  input.setBlocked(true);
+  SetAutopaused(true);
+  closeSelection = openCharacterSelection(prefab => {
+    storeReroll(window.sessionStorage, initialSave, getSaveState(), lastSavedSnapshotId, prefab);
+    const url = new URL(window.location.href);
+    url.search = withMigration(url.search, undefined);
+    window.history.replaceState({ ...window.history.state, reroll: true }, '', url);
+    window.location.reload();
+  });
+});
+disposalEvents.on('dispose', () => {
+  playerSpawner.dispose();
+  if (closeSelection) {
+    closeSelection();
+    SetAutopaused(false);
+  }
+});
 function saveGame(): Promise<void> {
   const save = pendingSave.then(() =>
     gameUi.savingIndicator.whileSaving(async () => {
@@ -454,6 +488,22 @@ export const gameReady = gameUi.minimap
   .prepareTerrain()
   .then(() => sceneResources.start())
   .then(() => {
+    if (isReroll && hasPlayerInventory(playerInstance)) {
+      OnNewSpawn(playerInstance);
+      playerSpawner.SpawnAtLocation(
+        sceneResources.worldEvents,
+        playerInstance,
+        ...initialSave.players.local.transform.position,
+        false,
+      );
+    }
+    OnPlayerJoined(playerInstance);
+    if (isReroll) {
+      finishReroll(window.sessionStorage);
+      const state = { ...window.history.state };
+      delete state.reroll;
+      window.history.replaceState(state, '');
+    }
     renderer.domElement.dataset.loaded = 'true';
     input.setBlocked(false);
   })

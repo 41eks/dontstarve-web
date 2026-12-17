@@ -7,7 +7,8 @@ import { expect, it, vi } from 'vitest';
 import { inventorySlotAddress } from '../../packages/inventory/src';
 import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
-import { createPlayerPrefab, playerEnts } from '../fixtures/playerVisual';
+import { wilson } from '../../packages/prefab/src/wilson';
+import { createPlayerPrefab, playerEnts, registerPlayer } from '../fixtures/playerVisual';
 import { createEmptyEntity } from '../../packages/prefab/src/prefabInstance';
 import { SKELETON_PLAYER_ID, SkeletonInstance } from '../../packages/prefab/src/skeleton';
 import { inventoryUse } from '../fixtures/inventoryUseFixture';
@@ -28,7 +29,9 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
   );
   const scheduler = new GameTimeScheduler(),
     inventory = createPickupInventory();
-  const prefab = await createPlayerPrefab('/dst/data/anim', new World(), { stats: { health: 150 }, scheduler });
+  const prefab = wilson('/dst/data/anim', new World(), { stats: { health: 150 }, scheduler });
+  registerPlayer(prefab.model);
+  await prefab.display.artLoaded();
   const { model: player, instance, physics, display } = prefab;
   player.position.set(0, 0, 0);
   const animation = instance,

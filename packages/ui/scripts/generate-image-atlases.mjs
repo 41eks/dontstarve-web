@@ -2,7 +2,12 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
-import { atlasElementBounds, parseImageAtlasArchive } from '../../animation/src/imageAtlasParser.ts';
+import {
+  atlasElementBounds,
+  imageAtlasPage,
+  parseImageAtlasXml,
+  parseImageAtlasArchive,
+} from '../../animation/src/imageAtlasParser.ts';
 import { parseKtex } from '../../animation/src/parseKtex.ts';
 import { UI_IMAGE_ATLAS_PATHS } from '../src/image-atlas-paths.ts';
 
@@ -65,7 +70,14 @@ const atlases = {};
 const pages = {};
 const textureNames = new Map();
 for (const path of UI_IMAGE_ATLAS_PATHS) {
-  const atlas = parseImageAtlasArchive(archive, path);
+  let atlas;
+  if (path.startsWith('bigportraits/') || path.startsWith('images/names_gold_cn_')) {
+    const definition = parseImageAtlasXml(readFileSync(new URL(path, dataRoot), 'utf8'), path);
+    const texture = path.slice(0, path.lastIndexOf('/') + 1) + definition.texture;
+    atlas = { pages: [imageAtlasPage(definition, path, texture, readFileSync(new URL(texture, dataRoot)))] };
+  } else {
+    atlas = parseImageAtlasArchive(archive, path);
+  }
   const members = [];
   for (const page of atlas.pages) {
     const name = basename(page.texturePath, '.tex') + '.png';

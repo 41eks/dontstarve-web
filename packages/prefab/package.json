@@ -215,6 +215,7 @@
     "./playerProximity": "./src/playerProximity.ts",
     "./pigking": "./src/pigking.ts",
     "./player_common_extensions": "./src/player_common_extensions.ts",
+    "./characters": "./src/characters.ts",
     "./wortox": "./src/wortox.ts",
     "./magicprototyper": "./src/magicprototyper.ts",
     "./scienceprototyper": "./src/scienceprototyper.ts",

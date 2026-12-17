@@ -1,3 +1,5 @@
+import { wortoxSoulPrefab } from './wortox_soul';
+import { moonrockidolPrefab } from './moonrockidol';
 import { TRAP_ID, trapPrefab } from './trap';
 import { definePrefabIds } from './prefabRegistration';
 import { BIRD_IDS, birdPrefabs } from './birds';
@@ -87,6 +89,8 @@ export function itemPrefabs(
   return Object.assign(
     prefabs,
     {
+      wortox_soul: wortoxSoulPrefab(world),
+      moonrockidol: moonrockidolPrefab(world),
       [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
@@ -218,6 +222,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'marble',
       'marblebean',
       'moonrocknugget',
+      'moonrockidol',
+      'wortox_soul',
       FOSSIL_PIECE_CONFIG.prefab,
       'moonglass',
       'hammer',

@@ -198,10 +198,11 @@ export function registerWormholes(target: ScenePrefabTarget, { worldState }: Sce
 
 export function registerPortals(
   target: ScenePrefabTarget,
-  { worldState, isCave }: ScenePrefabInputs<'worldState' | 'isCave'>,
+  { worldState, isCave, worldEvents }: ScenePrefabInputs<'worldState' | 'isCave' | 'worldEvents'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, portalRegistration, {
+    worldEvents,
     scheduler: worldState.scheduler,
     portalRez: worldState.portalRez,
     isCave,

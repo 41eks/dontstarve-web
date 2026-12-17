@@ -1,4 +1,5 @@
 @import './craftingmenu_pinbar.css';
+@import './lobbyscreen.css';
 .widget-image {
   display: block;
   pointer-events: none;

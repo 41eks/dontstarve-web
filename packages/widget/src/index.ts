@@ -1,4 +1,6 @@
 export { CraftingMenuProfile } from './craftingmenuprofile';
+export { CharacterSelect, type CharacterInfo } from './characterselect';
+export { LobbyScreen } from './lobbyscreen';
 export { Widget } from './widget';
 export { Image } from './image';
 export { ImageButton } from './imagebutton';

@@ -1,10 +1,12 @@
-import { wortox } from '@dontstarve-web/prefab/wortox';
+import { CHARACTERS } from '@dontstarve-web/prefab/characters';
 import { initialSave } from './save/initialSave';
 import { world, worldState } from './physics';
 import { turfMap, worldTopology } from './building';
 import { FindVisualNodeAtPoint } from '@dontstarve-web/prefab/topology';
 
-const playerPrefab = wortox(`${import.meta.env.BASE_URL}dst/data/anim`, world, {
+const character = CHARACTERS[initialSave.players.local.prefab];
+const playerPrefab = character.create(`${import.meta.env.BASE_URL}dst/data/anim`, world, {
+  age: initialSave.players.local.age,
   stats: { ...initialSave.players.local.stats },
   scheduler: worldState.scheduler,
   componentUpdates: worldState.componentUpdates,

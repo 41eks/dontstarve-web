@@ -18,6 +18,7 @@ export {
   type InventoryReceiveSource,
 } from './slot/slot-receive-animation';
 
+export { openCharacterSelection } from './character-selection';
 export type { GameUiEventMap } from './events';
 export { CursorLabelUi, type CursorPointer } from './cursor-label';
 export { SanityVignette } from './sanity-vignette';

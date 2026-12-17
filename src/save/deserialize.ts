@@ -1,3 +1,4 @@
+import { readAge, readBufferedBuilds } from './rerollData';
 import { CARRAT_CONFIG } from '../../packages/prefab/src/generated/carrat.schema';
 import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import type { InventoryItemSpec, InventoryRecipeDefinition, InventorySkinSpec } from '@dontstarve-web/inventory';
@@ -707,6 +708,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     'transform',
     'stats',
     'ghost',
+    'age',
     'wortox',
     'inventory',
     'builder',
@@ -735,21 +737,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       : { activeitem: held(savedInventory.activeitem, 'players.local.inventory.activeitem') }),
   };
   const builder = object(player.builder ?? { bufferedBuilds: [] }, 'players.local.builder', ['bufferedBuilds']);
-  const bufferedIds = new Set<string>();
-  const bufferedBuilds = array(builder.bufferedBuilds, 'players.local.builder.bufferedBuilds', 1000).map((value, i) => {
-    const path = `players.local.builder.bufferedBuilds[${i}]`;
-    const o = object(value, path, ['recipeId', 'skinId']);
-    const recipeId = string(o.recipeId, `${path}.recipeId`);
-    if (!Object.hasOwn(catalog.recipes, recipeId) || !catalog.recipes[recipeId].buffered || bufferedIds.has(recipeId)) {
-      fail(`${path}.recipeId`, 'unknown, unbuffered or duplicate recipe');
-    }
-    bufferedIds.add(recipeId);
-    const skinId = o.skinId === undefined ? undefined : string(o.skinId, `${path}.skinId`);
-    if (skinId !== undefined && !catalog.recipeSkins[recipeId]?.includes(skinId)) {
-      fail(`${path}.skinId`, 'invalid recipe skin');
-    }
-    return { recipeId, ...(skinId === undefined ? {} : { skinId }) };
-  });
+  const bufferedBuilds = readBufferedBuilds(builder.bufferedBuilds, 'players.local.builder.bufferedBuilds', catalog);
   /** healingsalve.lua buff_OnSave: the seconds left on a salve buff's expiry task. */
   const salveBuffComponents = (value: unknown, path: string) => {
     const o = object(value, path, ['remaining']);
@@ -963,7 +951,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     },
     players: {
       local: {
-        prefab: choice(player.prefab, 'players.local.prefab', ['wilson']),
+        prefab: choice(player.prefab, 'players.local.prefab', ['wilson', 'wortox']),
+        ...(player.age === undefined ? {} : { age: readAge(player.age, 'players.local.age') }),
         shardId,
         transform: transform(player.transform, 'players.local.transform', false),
         ...(stats === undefined ? {} : { stats }),

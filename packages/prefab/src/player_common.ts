@@ -1,3 +1,5 @@
+import { Age, type AgeSave } from '../../componets/src/age';
+import { ColourTweener } from '../../componets/src/colourtweener';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent, removeComponent } from './components';
 import { SpriteResources, SpriteState, type PrefabDisplay } from '@dontstarve-web/display';
@@ -23,7 +25,12 @@ import { GroundItemAssets } from './groundItems';
 import { HatEquipmentAssets } from './hats';
 import type { PickaxeTool } from './pickaxe';
 import type { PitchforkTool } from './pitchfork';
-import { OnMakePlayerGhost, OnRespawnFromGhost, PlayerBuild } from './player_common_extensions';
+import {
+  GivePlayerStartingItems,
+  OnMakePlayerGhost,
+  OnRespawnFromGhost,
+  PlayerBuild,
+} from './player_common_extensions';
 import { HeavyLiftingActionFilter } from '../../stategraphs/src/actions';
 import type { ShovelTool } from './shovel';
 import type { SoundEventPath } from './sound';
@@ -79,19 +86,22 @@ export function createPlayerStats(
   saved: PlayerStatsSave = {},
   scheduler?: GameTimeScheduler,
 ): PlayerStats {
+  const { stats, load } = addPlayerStats(inst, scheduler);
+  load(saved);
+  return stats;
+}
+
+function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
   const health = addComponent(inst, 'health', Health, WILSON_HEALTH);
   health.nofadeout = true;
-  health.OnLoad({ health: saved.health ?? WILSON_HEALTH, penalty: saved.penalty ?? 0 });
   const hunger = addComponent(inst, 'hunger', Hunger, WILSON_HUNGER, scheduler);
   hunger.SetRate(75 / 480);
   hunger.SetKillRate(WILSON_HEALTH / 120);
-  hunger.OnLoad({ hunger: saved.hunger ?? 105 });
   const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY, {
     observer: inst,
     findSanityAuras: radius =>
       inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['sanityaura'], SANITYRECALC_CANT_TAGS),
   });
-  sanity.OnLoad({ current: saved.sanity ?? 35, sane: saved.sanitySane, mode: saved.sanityMode });
   const eater = addComponent(inst, 'eater', Eater);
   // player_common.lua master_postinit: debuffable, its buffs following the headbase symbol. The ondebuffadded /
   // ondebuffremoved elixir buff symbol is not ported: no elixir is.
@@ -102,14 +112,21 @@ export function createPlayerStats(
     debuffSpawner(inst, scheduler),
   );
   debuffable.SetFollowSymbol('headbase', 0, -200, 0);
-  debuffable.OnLoad(saved.debuffable);
   inst.onRemove(() => {
     eater.dispose();
     health.dispose();
     hunger.dispose();
     sanity.dispose();
   });
-  return { health, hunger, sanity };
+  return {
+    stats: { health, hunger, sanity },
+    load(saved: PlayerStatsSave = {}) {
+      health.OnLoad({ health: saved.health ?? health.maxhealth, penalty: saved.penalty ?? 0 });
+      hunger.OnLoad({ hunger: saved.hunger ?? 105 });
+      sanity.OnLoad({ current: saved.sanity ?? 35, sane: saved.sanitySane, mode: saved.sanityMode });
+      debuffable.OnLoad(saved.debuffable);
+    },
+  };
 }
 
 /**
@@ -252,6 +269,7 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_encumbered.zip',
   // player_common.lua: SGwilson's bundle states' wrap_pre, wrap_loop and wrap_pst.
   'player_wrap_bundle.zip',
+  'player_channel.zip',
   ...Object.values(EMOTES).map(definition => definition.archive),
 ];
 export type PlayerBody = CANNON.Body & { canJump: boolean };
@@ -279,10 +297,18 @@ interface ActiveEmote {
  * Its behaviour is the module functions below, each taking the inst first.
  */
 export class PlayerInstance extends PrefabInstance {
+  readonly userid = 'local';
+  starting_inventory?: readonly string[];
+  _despawning?: boolean;
+  SaveForReroll!: () => RerollData;
+  LoadForReroll!: (data: RerollData) => void;
   /** player_common.lua fn: inst.entity:AddSoundEmitter(). */
   declare SoundEmitter: SoundEmitter;
   declare readonly components: PrefabInstance['components'] & {
+    age?: Age;
+    colourtweener?: ColourTweener<PlayerInstance>;
     inventory?: InventoryStore;
+    areaaware?: AreaAware;
     sanity?: Sanity;
     /** The input's action picker: the ghost pushes and pops its action filter on it. */
     playeractionpicker?: Pick<
@@ -402,6 +428,50 @@ export function hasPlayerInventory(inst: PlayerInstance): inst is PlayerWithInve
   return inst.components.inventory !== undefined;
 }
 
+// Lua 843-853
+export function OnPlayerJoined(inst: PlayerInstance) {
+  inst.worldServices?.worldEvents?.emit('ms_playerjoined', inst);
+}
+
+// Lua 1480-1502. A reroll is not an initial spawn and receives no seasonal catch-up supplies.
+export function OnNewSpawn(inst: PlayerWithInventory, starting_item_skins?: Readonly<Record<string, string>>) {
+  GivePlayerStartingItems(inst, inst.starting_inventory, starting_item_skins);
+  delete inst.starting_inventory;
+  inst.worldServices?.worldEvents?.emit('ms_newplayerspawned', inst);
+}
+
+export interface RerollData {
+  age?: AgeSave;
+  builder?: { buffered_builds: ReturnType<InventoryStore['exportSaved']>['bufferedBuilds'] };
+  curses: Record<string, never>;
+}
+
+// Lua 1837-1863
+function SaveForReroll(inst: PlayerInstance): RerollData {
+  // Not ported (Lua 1840-1852): no curseditem. inst.components.inventory:ForEachItem(...)
+  const curses = {};
+  return {
+    age: inst.components.age?.OnSave(),
+    builder: inst.components.inventory
+      ? { buffered_builds: inst.components.inventory.exportSaved().bufferedBuilds }
+      : undefined,
+    // Not ported (Lua 1857-1859): no petleash, MapExplorer or seamlessplayerswapper.
+    // petleash = inst.components.petleash ~= nil and inst.components.petleash:OnSave() or nil
+    curses,
+  };
+}
+// Lua 1865-1889
+function LoadForReroll(inst: PlayerInstance, data: RerollData): void {
+  if (data.age) {
+    inst.components.age?.OnLoad(data.age);
+  }
+  if (data.builder) {
+    inst.components.inventory?.LoadBufferedBuilds(data.builder.buffered_builds);
+  }
+  // Not ported (Lua 1872-1888): no petleash, maps, seamless swapper or cursed items.
+  // if data.curses then for curse,num in pairs(data.curses) do ... end end
+}
+
 export function playerInst(model: THREE.Object3D): PlayerInstance {
   const instance = prefabInstance(model);
   if (!(instance instanceof PlayerInstance)) {
@@ -413,6 +483,7 @@ export function playerInst(model: THREE.Object3D): PlayerInstance {
 export interface PlayerPrefabOptions {
   /** The owner's authoritative sanity ratio; standalone previews default to full sanity. */
   sanityPercent?: ReadonlySignal<number>;
+  age?: AgeSave;
   stats?: PlayerStatsSave;
   scheduler?: GameTimeScheduler;
   componentUpdates?: ComponentUpdates;
@@ -714,8 +785,17 @@ export function MakePlayerCharacter(
     for (const tag of ['trader', 'debuffable', 'stageactor']) {
       inst.addTag(tag);
     }
-    inst.stats = createPlayerStats(inst, options.stats, options.scheduler);
+    const { stats, load } = addPlayerStats(inst, options.scheduler);
+    inst.stats = stats;
     inst.scheduler = options.scheduler;
+    // player_common.lua 2815, 2843
+    if (options.scheduler) {
+      addComponent(inst, 'age', Age, options.scheduler).OnLoad(options.age);
+      addComponent(inst, 'colourtweener', ColourTweener<PlayerInstance>, options.scheduler);
+    }
+    // Lua 2964-2965
+    inst.SaveForReroll = () => SaveForReroll(inst);
+    inst.LoadForReroll = data => LoadForReroll(inst, data);
     inst.ShowHUD = show => ShowHUD(inst, show);
     inst.resources = resources;
     const stopSanity = options.componentUpdates?.register(inst.stats.sanity);
@@ -797,6 +877,8 @@ export function MakePlayerCharacter(
     inst.ListenForEvent('newstate', OnNewState);
 
     master_postinit?.(inst);
+    // Player component OnLoad follows the character's master_postinit (including its stat maxima).
+    load(options.stats);
 
     display.onDispose(() => releasePlayerAssets(inst));
     display.update(0);

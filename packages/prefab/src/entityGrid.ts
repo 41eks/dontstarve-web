@@ -28,18 +28,19 @@ export class EntityGrid<Entity extends GridEntity> {
     this.bucket(key).add(entity);
   }
 
-  move(entity: Entity): void {
+  move(entity: Entity): boolean {
     const previous = this.keys.get(entity);
     if (previous === undefined) {
-      return;
+      return false;
     }
     const key = keyOf(cellOf(entity.position.x), cellOf(entity.position.z));
     if (key === previous) {
-      return;
+      return false;
     }
     this.leave(entity, previous);
     this.keys.set(entity, key);
     this.bucket(key).add(entity);
+    return true;
   }
 
   remove(entity: Entity): void {

@@ -85,6 +85,11 @@ export class Wortox {
   }
 }
 
+// tuning.lua WORTOX_HEALTH / WORTOX_HUNGER / WORTOX_SANITY
+// Lua 33-40, tuning.lua 3450 (default game mode).
+export const WORTOX_STARTING_INVENTORY = Array<string>(6).fill('wortox_soul');
+export const WORTOX_STATS = { health: 200, hunger: 175, sanity: 150 } as const;
+
 /** wortox.lua common_postinit: the soul eater's tags. */
 function common_postinit(inst: PlayerInstance): void {
   inst.addTag('playermonster');
@@ -96,6 +101,13 @@ function common_postinit(inst: PlayerInstance): void {
 
 /** wortox.lua master_postinit: ClearSoulhopCounter and inst.TryToPortalHop / FinishPortalHop, consuming from the inventory. */
 function master_postinit(inst: PlayerInstance): void {
+  // Lua 761
+  inst.starting_inventory = WORTOX_STARTING_INVENTORY;
+  // Lua 765-768
+  inst.stats.health.SetMaxHealth(WORTOX_STATS.health);
+  inst.stats.hunger.SetMax(WORTOX_STATS.hunger);
+  inst.stats.sanity.SetMax(WORTOX_STATS.sanity);
+  inst.stats.sanity.neg_aura_mult = 0.5;
   if (!inst.scheduler) {
     return;
   }

@@ -5,7 +5,13 @@ import { SKELETON_PLAYER_ID, SkeletonInstance } from './skeleton';
 import { MakeCharacterPhysics, MakeGhostPhysics, WORLD_SCALE } from './standardcomponents';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { isGhostValidAction } from '../../stategraphs/src/actions';
-import { AddSlipperyFeet, cancelEmote, RemoveSlipperyFeet, type PlayerInstance } from './player_common';
+import {
+  AddSlipperyFeet,
+  cancelEmote,
+  RemoveSlipperyFeet,
+  type PlayerInstance,
+  type PlayerWithInventory,
+} from './player_common';
 import { ItemEntity } from '@dontstarve-web/inventory';
 
 /** player_common_extensions.lua GhostActionFilter: pushed when dying, popped by CommonActualRez. */
@@ -262,5 +268,20 @@ declare module '../../componets/src/entityEvents' {
     makeplayerghost: { readonly skeleton?: boolean; readonly loading?: boolean } | undefined;
     /** hauntable / resurrectors: the ghost comes back to life from `source`. */
     respawnfromghost: { readonly source?: RezSource } | undefined;
+  }
+}
+
+// Lua 859-886. Both selectable survivors have inventory slots.
+export function GivePlayerStartingItems(
+  inst: PlayerWithInventory,
+  items?: readonly string[],
+  starting_item_skins?: Readonly<Record<string, string>>,
+) {
+  const inventory = inst.components.inventory;
+  if (items?.length && inventory.GetNumSlots() > 0) {
+    for (const v of items) {
+      const skinId = starting_item_skins?.[v];
+      inventory.GiveItem(inventory.entities.create({ itemId: v, count: 1, skinId }));
+    }
   }
 }

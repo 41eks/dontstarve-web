@@ -262,7 +262,7 @@ export function emitStickHeadScaffold(
  * and EntityScript's own entityscript.lua / entityreplica.lua.
  */
 const SOURCE_SCAFFOLD_FILE =
-  /^(?:(?:stategraphs|brains|behaviours|components|widgets)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica|physics|standardcomponents|componentutil|worldtiledefs|worldsettingsutil|crafting_sorting|craftingmenuprofile|recipes_filter|input|skinsutils|playerprofile|screens\/playerhud)\.lua$/;
+  /^(?:(?:stategraphs|brains|behaviours|components|widgets)\/(?:[\w-]+\/)*[\w-]+|stategraph|brain|behaviourtree|entityscript|entityreplica|physics|standardcomponents|componentutil|worldtiledefs|worldsettingsutil|crafting_sorting|craftingmenuprofile|recipes_filter|input|skinsutils|playerprofile|screens\/playerhud|screens\/redux\/lobbyscreen|actions|componentactions|characterutil)\.lua$/;
 
 /**
  * Splits `--scaffold <file>#<name or @line:column>`; undefined when the value names no source file selector. `sources`

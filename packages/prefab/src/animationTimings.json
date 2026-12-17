@@ -3055,6 +3055,114 @@
       "frames": 16
     }
   ],
+  "moonrock_idol.zip": [
+    {
+      "name": "idle",
+      "bank": 3177915793,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "idol_pre",
+      "bank": 3177915793,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "idol_loop",
+      "bank": 3177915793,
+      "frameRate": 30.0,
+      "frames": 64
+    },
+    {
+      "name": "nuthin",
+      "bank": 3177915793,
+      "frameRate": 30.0,
+      "frames": 1
+    }
+  ],
+  "wortox_soul_ball.zip": [
+    {
+      "name": "idle_pre",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "idle_loop",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 31
+    },
+    {
+      "name": "idle_pst",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 26
+    },
+    {
+      "name": "disappear",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "burst",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 38
+    },
+    {
+      "name": "idle_small_loop",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 31
+    },
+    {
+      "name": "idle_small_pst",
+      "bank": 413209615,
+      "frameRate": 30.0,
+      "frames": 26
+    }
+  ],
+  "player_channel.zip": [
+    {
+      "name": "channel_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "channel_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "channel_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "channel_dial_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "channel_dial_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "channel_dial_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 12
+    }
+  ],
   "pillar_monkey.zip": [
     {
       "name": "idle",

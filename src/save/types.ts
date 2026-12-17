@@ -8,7 +8,8 @@ import type { NightmareClockSaveData } from '../../packages/componets/src/nightm
 export type WorldTopologyNode = import('@dontstarve-web/prefab/topology').TopologyNode;
 
 export interface SavedPlayer {
-  prefab: 'wilson';
+  prefab: import('@dontstarve-web/prefab/characters').CharacterId;
+  age?: import('../../packages/componets/src/age').AgeSave;
   shardId: string;
   transform: SavedTransform;
   /** inventory.lua OnSave of the player. */

@@ -2005,6 +2005,32 @@
       "sinks": true,
       "tags": []
     },
+    "moonrockidol": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/moonrockidol.lua",
+      "name": "月岩雕像",
+      "icon": "moonrockidol.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "moonrock_idol.zip",
+      "buildArchives": [
+        "moonrock_idol.zip"
+      ],
+      "bank": "moonrock_idol",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "sinks": true,
+      "inventoryImageVariants": {
+        "moonrockidol.tex": {
+          "icon": "moonrockidol.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "moonrockidolon.tex": {
+          "icon": "moonrockidolon.tex",
+          "atlas": "images/inventoryimages.xml"
+        }
+      }
+    },
     "moonglass": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/moonglass.lua",
       "name": "月亮碎片",
@@ -2325,6 +2351,21 @@
         "verticalOffset": 0.05,
         "scale": 0.95
       }
+    },
+    "wortox_soul": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wortox_soul.lua",
+      "name": "灵魂",
+      "icon": "wortox_soul.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "wortox_soul_ball.zip",
+      "buildArchives": [
+        "wortox_soul_ball.zip"
+      ],
+      "bank": "wortox_soul_ball",
+      "animation": "idle_loop",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {}
     },
     "rocks": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/inv_rocks.lua",

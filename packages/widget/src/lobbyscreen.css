@@ -1,0 +1,142 @@
+.character-lobby {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 1080px;
+  height: 700px;
+  color: #ebd4a4;
+  font:
+    22px/1.32 'Kaiti SC',
+    'KaiTi',
+    serif;
+  text-align: center;
+  background: radial-gradient(ellipse at 60% 42%, #383631, #211e1c 68%, #131310);
+  box-shadow:
+    inset 0 0 60px #0009,
+    inset 0 0 0 2px #886d43,
+    inset 0 0 0 7px #161511,
+    inset 0 0 0 8px #605037;
+}
+.character-lobby [hidden],
+.choosing-outfit [data-widget='character_grid'] {
+  display: none;
+}
+.character-lobby h1 {
+  position: absolute;
+  top: 46px;
+  left: 55px;
+  width: 425px;
+  font-size: 36px;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #8b724a;
+}
+.character-cell {
+  display: grid;
+  place-items: center;
+}
+.character-cell .character-button {
+  width: 110px;
+  height: 110px;
+  left: 50%;
+  translate: -50% 0;
+  justify-self: start;
+}
+.character-button .widget-image.character-head {
+  inset: 18px;
+  z-index: 3;
+}
+.character-name {
+  width: 870px;
+  height: 411px;
+}
+.character-portrait {
+  width: 491px;
+  height: 654px;
+}
+.character-subtitle {
+  font-size: 25px;
+  white-space: nowrap;
+}
+.character-copy,
+.character-stat {
+  white-space: pre-line;
+  color: #ded8cc;
+  font-size: 20px;
+}
+.character-stat {
+  width: 70px;
+  height: 70px;
+  align-content: center;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #1a1814,
+    0 0 0 5px #917a52,
+    inset 0 0 12px #160e09;
+  text-shadow: 1px 1px #17140b;
+}
+.character-stat.health {
+  background: #8c3733;
+}
+.character-stat.hunger {
+  background: #586332;
+}
+.character-stat.sanity {
+  background: #896734;
+}
+.character-perks {
+  text-align: left;
+  width: 375px;
+}
+.character-loadout {
+  position: absolute;
+  top: 45%;
+  left: 55px;
+  width: 425px;
+  font-size: 27px;
+}
+.character-lobby > button {
+  position: absolute;
+  bottom: 36px;
+  height: 50px;
+  width: 200px;
+  background: #dbc396;
+  border: 3px double #67522e;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: bold;
+  color: #281e11;
+  cursor: pointer;
+}
+.character-lobby > button:hover,
+.character-lobby > button:focus-visible {
+  background: #ffebb9;
+}
+.character-lobby > button:disabled {
+  opacity: 0.6;
+}
+.character-back {
+  left: 55px;
+}
+.character-next {
+  right: 55px;
+}
+.character-lobby [role='alert'] {
+  position: absolute;
+  bottom: 34px;
+  left: 270px;
+  width: 540px;
+  color: #ffb292;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.character-slot,
+.character-slot-icon {
+  width: 68px;
+  height: 68px;
+}
+.character-copy:not(.character-perks) {
+  white-space: nowrap;
+}

@@ -8,13 +8,13 @@ import re
 CHARACTERS = ('GENERIC', 'WORTOX')
 CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_SMOLDERING',
                   # SGwilson.lua tent: GetString(inst, failreason).
-                  'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP',
+                  'ANNOUNCE_DESPAWN', 'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP',
                   'ANNOUNCE_HEALINGSALVE_ACIDBUFF_DONE', 'ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE')
 ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"')
 
 
 # GetActionFailString(inst, action, reason): the ported actions' failure lines and each character's fallback.
-ACTIONFAIL_ACTIONS = ('WRAPBUNDLE',)
+ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE')
 
 
 def wanted(path):
@@ -43,7 +43,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     po = (args.source / 'databundles/scripts_unpacked/scripts/languages/chinese_s.po').read_text(encoding='utf8')
-    strings = {}
+    # Preserve the project's existing nitre formation display name.
+    strings = {'NAMES': {'NITRE_FORMATION': '硝石矿'}}
     count = 0
     for context, msgid, msgstr in ENTRY.findall(po):
         path = wanted(context.split('.'))

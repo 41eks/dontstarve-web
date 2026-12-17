@@ -15,6 +15,8 @@ interface TaggedInst {
  * own with `declare module` beside its pusher. An event that is not listed carries unknown data.
  */
 export interface EntityEventData {
+  ms_moonportalproximity: { instant?: boolean };
+  ms_playerreroll: undefined;
   /** timer.lua OnTimerDone. */
   timerdone: { readonly name: string };
   /** finiteuses.lua / armor.lua / fueled.lua SetPercent. */

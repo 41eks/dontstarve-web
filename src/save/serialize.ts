@@ -10,6 +10,7 @@ export interface RuntimeSaveState {
   /** The player's inventory.lua OnSave and buffered builds: InventoryStore.exportSaved(). */
   inventory: ReturnType<InventoryStore['exportSaved']>;
   elapsedSeconds: number;
+  playerAge?: SavedPlayer['age'];
   playerStats?: SavedPlayer['stats'];
   playerGhost?: boolean;
   playerWortox?: SavedPlayer['wortox'];
@@ -24,7 +25,7 @@ export interface RuntimeSaveState {
 /** The player's part of the runtime state. */
 export type PlayerSaveState = Pick<
   RuntimeSaveState,
-  'playerTransform' | 'inventory' | 'playerStats' | 'playerGhost' | 'playerWortox' | 'playerBundler'
+  'playerTransform' | 'inventory' | 'playerStats' | 'playerAge' | 'playerGhost' | 'playerWortox' | 'playerBundler'
 >;
 
 /** The player's save record: the loaded record's identity with the current position, stats, inventory and builds. */
@@ -35,6 +36,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
   return {
     ...identity,
     transform: structuredClone(state.playerTransform),
+    ...(state.playerAge ? { age: { ...state.playerAge } } : {}),
     ...(state.playerStats === undefined ? {} : { stats: { ...state.playerStats } }),
     ...(state.playerGhost ? { ghost: true as const } : {}),
     ...(state.playerWortox === undefined ? {} : { wortox: { ...state.playerWortox } }),
@@ -52,6 +54,18 @@ export function serializeSave(
   parentId = template.snapshot.id,
   savedAt = new Date().toISOString(),
 ): string {
+  const validated = captureSave(template, state, catalog, savePlayer(template.players.local, state), parentId, savedAt);
+  return `${JSON.stringify(validated, null, 2)}\n`;
+}
+
+export function captureSave(
+  template: SaveDocument,
+  state: RuntimeSaveState,
+  catalog: SaveCatalog,
+  player: SavedPlayer,
+  parentId: string,
+  savedAt = new Date().toISOString(),
+): SaveDocument {
   const nextId = Number(parentId) + 1;
   if (!Number.isSafeInteger(nextId) || nextId > 9_999_999_999) {
     throw new Error('Snapshot 编号已用尽');
@@ -76,9 +90,8 @@ export function serializeSave(
         ...(state.tiles === undefined ? {} : { tiles: structuredClone(state.tiles) }),
       },
     },
-    players: { local: savePlayer(template.players.local, state) },
+    players: { local: player },
   };
   // Ensure every download can be read by the same startup deserializer.
-  const validated = deserializeSave(JSON.stringify(document), catalog);
-  return `${JSON.stringify(validated, null, 2)}\n`;
+  return deserializeSave(JSON.stringify(document), catalog);
 }

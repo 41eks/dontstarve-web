@@ -99,6 +99,10 @@ export interface ComponentActionEntity extends WorkInst {
       import('../../componets/src/fueled').Fueled,
       'CanAcceptFuelItem' | 'TakeFuelItem' | 'percent' | 'IsEmpty'
     >;
+    moontrader?: Pick<
+      import('../../componets/src/moontrader').MoonTrader<import('../../prefab/src/prefabInstance').PrefabInstance>,
+      'AcceptOffering'
+    >;
     trader?: import('../../componets/src/trader').Trader<import('../../componets/src/trader').TradeItem>;
     activatable?: import('../../componets/src/activatable').Activatable;
     occupiable?: Pick<
@@ -443,6 +447,12 @@ export const COMPONENT_ACTIONS: {
     shaver: (_inst, doer, target, actions) => {
       if (target.hasTag('bearded') && (!target.hasTag('spiderden') || doer.hasTag('spiderwhisperer'))) {
         actions.push('SHAVE');
+      }
+    },
+    // Lua 1510-1514. Mounted players cannot offer a relic.
+    moonrelic: (_inst, doer, target, actions) => {
+      if (target.hasTag('moontrader') && !doer.hasTag('riding')) {
+        actions.push('GIVE');
       }
     },
     tradable: (_inst, _doer, target, actions) => {

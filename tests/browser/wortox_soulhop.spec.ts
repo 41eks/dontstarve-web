@@ -28,6 +28,7 @@ test('map right clicks teleport across ocean for free, release autopause once an
       source.world.map.tiles.push({ col, row, tileId: land ? ground.GRASS.tileId : ground.OCEAN_COASTAL.tileId });
     }
   }
+  source.players.local.prefab = 'wortox';
   source.players.local.transform.position = [6, 0, 6];
   source.players.local.wortox = { freehops: 1, soulhopcost: 0 };
   source.players.local.inventory = { items: {}, equip: {} };
@@ -182,6 +183,7 @@ test('empty-inventory right clicks soul-hop, show Soul Echo, preserve counters o
       source.world.map.tiles.push({ col, row, tileId: 3 });
     }
   }
+  source.players.local.prefab = 'wortox';
   source.players.local.transform.position = [6, 0, 6];
   source.players.local.inventory = { items: {}, equip: {} };
   source.players.local.builder = { bufferedBuilds: [] };

@@ -1,3 +1,5 @@
+import { GetActionFailString } from '../../componets/src/stringutil';
+import { PlayerInstance, hasPlayerInventory } from '../../prefab/src/player_common';
 import { isBlinkCaster } from '../../componets/src/blinkstaff';
 import { BufferedAction } from './bufferedaction.ts';
 import { Vector3 } from 'three';
@@ -194,6 +196,21 @@ function callback_L1680C24(act: PlayerAction): boolean {
 function callback_L2277C19(act: PlayerAction): boolean {
   const item = act.invobject,
     trader = act.target?.components.trader;
+  // Lua 2317-2318, after the trader branch. Use the actual giver and held inst.
+  if (item && !trader && act.target?.components.moontrader) {
+    const giver = playerDoer(act);
+    if (!(giver instanceof PlayerInstance) || !hasPlayerInventory(giver)) {
+      return false;
+    }
+    const [success, reason] = act.target.components.moontrader.AcceptOffering(giver, item);
+    if (!success && reason) {
+      const line = GetActionFailString(giver, 'GIVE', reason);
+      if (line) {
+        giver.components.talker?.Say(line);
+      }
+    }
+    return success;
+  }
   if (!item || !trader) {
     return false;
   }

@@ -22,7 +22,7 @@ ARCHIVES = (
     'mushroom_tree_med.zip', 'mushroom_tree_tall.zip',
     'beefalo_basic.zip', 'beefalo_actions.zip', 'beefalo_actions_domestic.zip', 'beefalo_actions_quirky.zip',
     'lightning_goat_basic.zip', 'lightning_goat_actions.zip',
-    'portal_moonrock.zip', 'pillar_monkey.zip', 'star_hot.zip', 'star_cold.zip',
+    'portal_moonrock.zip', 'moonrock_idol.zip', 'wortox_soul_ball.zip', 'player_channel.zip', 'pillar_monkey.zip', 'star_hot.zip', 'star_cold.zip',
     'moonbase_fx.zip', 'moondial.zip', 'teleporter_worm.zip', 'blocker_sanity.zip', 'pig_king.zip', 'dragonfly_furnace.zip',
     'moon_altar_link_fx.zip', 'shock_fx.zip',
     'acidsmoke.zip', 'nitre_smoke_dense_fx.zip', 'researchlab3.zip', 'researchlab4.zip',

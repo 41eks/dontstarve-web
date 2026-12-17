@@ -153,6 +153,12 @@
 | 特殊持有或转换 | 可生成 | 需看容器限制与拾取回调 | `backpack`、`bernie_active` |
 | 皮肤注册项 | DebugSpawn 排除 is_skin 项 | 同样不能通过 DebugSpawn 生成 | 使用基础 prefab 的换肤流程 |
 
+## 月岩雕像与天体传送门
+
+`c_spawn("moonrockidol")` 和 `c_give("moonrockidol", 1)` 创建同一个物品 prefab。可对 `c_spawn("multiplayer_portal_moonrock")` 生成的地表传送门供奉。见 `tests/integration/moonPortal.test.ts` 的地面与手持物品存档往返、洞穴拒绝、引导中断和角色替换测试。
+
+换为沃拓克斯时的初始物品 `wortox_soul` 支持 `c_give("wortox_soul", 2)` 和 `c_spawn("wortox_soul")`，前者存档，后者在地面触发治疗并消失。
+
 ## 命令实现与判断依据
 
 两种命令共用 `DebugSpawn`，没有互斥的 prefab 分类白名单。`c_give` 在生成后进一步尝试交给玩家，因此“c_give 不能入栏”不代表完全没有生成实体。
