@@ -1,9 +1,7 @@
 import { addComponent } from './components';
-import type { FollowerFx } from '@dontstarve-web/display';
 import type { ItemEntity, ItemRuntimeComponent } from '@dontstarve-web/inventory';
 import type { EquipmentOwner } from '@dontstarve-web/signals';
 import type { ActionDescription } from '@dontstarve-web/stategraphs';
-import type * as THREE from 'three';
 import { Weapon } from '../../componets/src/weapon';
 import { AXE_USES, configureAxeEntity, axeVisual } from './axe';
 import { BUGNET_USES, configureBugNetEntity, bugnetVisual } from './bugnet';
@@ -68,15 +66,8 @@ const GOLDEN_USE_STEP = 1 / GOLDENTOOLFACTOR;
 /** The owner's presentation services used while an item is equipped. */
 export interface HandEquipmentContext {
   soundPosition?: import('../../animation/src/transformRoot').ReadonlyVector3;
-  /** The holder; torchfire's light fx is parented to it while burning. */
+  /** The holder: torchfire is its child, at its swap_object, and lights it while burning. */
   lightParent?: PrefabInstance;
-  /** The holder's FollowSymbol, for fx that follow swap_object; absent when there is no animated holder. */
-  followSymbol?(
-    symbol: string,
-    offsetX: number,
-    offsetY: number,
-    fx?: FollowerFx,
-  ): { node: THREE.Object3D; remove(): void };
   /** The holder's sprite: the held item declares its art in a slot of its own there. */
   sprite?: EquipmentSprite;
 }
@@ -314,7 +305,6 @@ class HeldEquipment implements ItemRuntimeComponent {
       ...(presentation
         ? {
             lightParent: presentation.lightParent,
-            followSymbol: presentation.followSymbol,
             soundPosition: presentation.soundPosition,
             sprite: presentation.sprite,
           }

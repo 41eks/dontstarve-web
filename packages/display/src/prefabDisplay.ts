@@ -19,7 +19,6 @@ import { registerPickPreparation } from '@dontstarve-web/animation/spriteRaycast
 import type { InstancedSprite } from '@dontstarve-web/animation/instancedArchiveSprites';
 import { AnimationFollower } from './animationFollower';
 import { FxAttachments, type FxRenderEntry } from './fxAttachments';
-import { FollowerFxSlot } from './followerFx';
 import { ArchiveEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
 import { DisplaySprite, listDisplayLight, type DisplayLight } from './displaySprites';
 import type { LightJson, LightState } from './lightState';
@@ -144,7 +143,6 @@ export class PrefabDisplay {
   readonly status: ReadonlySignal<PrefabStatus>;
   private readonly cleanups: (() => void)[] = [];
   private readonly disposalHandlers = new Set<() => void>();
-  private readonly symbolNodes = new Map<THREE.Object3D, FollowerFxSlot | undefined>();
   /** Archives the AnimState names that this display is loading. */
   private readonly loadingArt = new Set<string>();
   private dressedVersion = -1;
@@ -357,12 +355,7 @@ export class PrefabDisplay {
         if (this.fx?.hasComposites) {
           controller.setComposites?.(this.fx.compositeFrames());
         }
-        this.updateSymbolFollowers(this.json.value);
-        for (const fx of this.symbolNodes.values()) {
-          fx?.update(dt);
-        }
       },
-      createFollower: () => new THREE.Object3D(),
     });
     this.model.addEventListener('added', this.onAdded);
     const json = (this.json = watchSignal(state.sprite, stop => this.cleanups.push(stop)));
@@ -564,23 +557,6 @@ export class PrefabDisplay {
     return this.engine.getSymbolPosition?.(symbol, x, y, target, frames) ?? false;
   }
 
-  private updateSymbolFollowers(json: SpriteJson): void {
-    for (const [node, fx] of this.symbolNodes) {
-      if (!json.followers?.has(node)) {
-        fx?.dispose();
-        node.removeFromParent();
-        this.symbolNodes.delete(node);
-      }
-    }
-    for (const [node, { symbol, x, y, fx }] of json.followers ?? []) {
-      if (!this.symbolNodes.has(node)) {
-        this.symbolNodes.set(node, fx && new FollowerFxSlot(node, fx, this.model.name || 'a sprite'));
-        this.model.add(node);
-      }
-      node.visible = this.engine.getSymbolPosition?.(symbol, x, y, node.position) ?? false;
-    }
-  }
-
   /** Advance a display's animation; a billboard faces the camera when the world's camera rotation changes. */
   update(dt: number, camera?: CameraDepth): void {
     if (this.disposed || this.isRemoved || this.asleep) {
@@ -618,8 +594,7 @@ export class PrefabDisplay {
   ): void {
     const batched = this.engine.facesCameraInBatch;
     const readsTurn = createMemo(() => {
-      const json = this.json.get();
-      return json.facingRotation !== undefined || (json.followers?.size ?? 0) > 0;
+      return this.json.get().facingRotation !== undefined;
     });
     const following = createMemo(() => active.get() && (!batched?.get() || readsTurn.get()));
     this.cleanups.push(
@@ -657,6 +632,11 @@ export class PrefabDisplay {
         }
       }),
     );
+  }
+
+  /** Whether another display shows this one as its effect, and so updates it. */
+  get isAttachedAsFx(): boolean {
+    return this.attachedAsFx.value;
   }
 
   /** Set by the owner that shows this display as its effect, for as long as it does. */
@@ -953,7 +933,6 @@ export class PrefabDisplay {
     if (this.dressedVersion !== controller.art.value) {
       this.dress(json);
     }
-    this.updateSymbolFollowers(json);
   }
 
   /** The frame index of a json frame; a fraction resolves only once the drawn sprite knows its clip's length. */
@@ -1415,17 +1394,12 @@ export class PrefabDisplay {
     for (const archive of missing.builds) {
       load(`build:${archive}`, () => art.loadBuild(archive));
     }
-    for (const archive of missing.animations) {
-      load(`anim:${archive}`, () => art.loadAnimation(archive));
-    }
   }
 
-  /** Settles once this entity's sprite source, the art its AnimState names, its follower effects and its declared FX entities have loaded. */
+  /** Settles once this entity's sprite source, the art its AnimState names and its declared FX entities have loaded. */
   async artLoaded(): Promise<void> {
     await this.sourceLoading;
     await this.engine.pending;
-    this.updateSymbolFollowers(this.json.value);
-    await Promise.all([...this.symbolNodes.values()].map(fx => fx?.loaded));
     // The FX of a fresh declaration reach their displays in a later task.
     await new Promise(resolve => setTimeout(resolve, 0));
     await Promise.all([
@@ -1472,10 +1446,7 @@ export class PrefabDisplay {
           continue;
         }
         const { missing } = resolveAnimState(op.state.value, art);
-        requests.push(
-          ...[...missing.builds].map(archive => art.loadBuild(archive)),
-          ...[...missing.animations].map(archive => art.loadAnimation(archive)),
-        );
+        requests.push(...[...missing.builds].map(archive => art.loadBuild(archive)));
       }
       if (requests.length === 0) {
         this.applySprite(json);
@@ -1509,11 +1480,6 @@ export class PrefabDisplay {
     this.state.bind(undefined);
     this.engine.dispose();
     this.listed.dispose();
-    for (const [node, fx] of this.symbolNodes) {
-      fx?.dispose();
-      node.removeFromParent();
-    }
-    this.symbolNodes.clear();
     this.model.removeFromParent();
     for (const dispose of this.disposalHandlers) {
       dispose();

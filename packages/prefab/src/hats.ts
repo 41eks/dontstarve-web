@@ -1,5 +1,5 @@
 import { addComponent } from './components';
-import type { AnimStateArt } from '@dontstarve-web/animation/animState';
+import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animState';
 import type { HatArtDefinition, HatEquipMode } from '@dontstarve-web/animation/hatAssets';
 import { SpriteResources } from '@dontstarve-web/display';
 import type {
@@ -22,7 +22,7 @@ import {
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import catalog from './hats.json' with { type: 'json' };
-import type { PrefabInstance } from './prefabInstance';
+import { createArchiveEntity, type PrefabInstance } from './prefabInstance';
 import { AlterguardianHatEquipped } from './alterguardian_hat_equipped';
 import { spawnLightEntity, type PrefabLocalLight } from './localLight';
 import { TILE_SIZE } from './tile';
@@ -52,7 +52,8 @@ export interface HatDefinition extends HatArtDefinition {
     };
     readonly follow?: {
       readonly animation: string;
-      readonly symbols?: readonly string[];
+      /** PlayAnimation's loop, true unless it is false. */
+      readonly loop?: boolean;
       readonly extraBuilds?: readonly string[];
       /** The follow frame's SetLightOverride, SetSymbolLightOverride and SetSymbolBloom in hats.lua. */
       readonly lightOverride?: number;
@@ -449,6 +450,78 @@ class WornHat implements ItemRuntimeComponent {
   }
 }
 
+/**
+ * hats.lua's <hat>_CreateFxFollowFrame(i): the hat's own animation for frame i of the symbol it is worn on. The wearer's
+ * display draws it and, as colouraddersync does, gives it the wearer's added colour.
+ */
+function CreateFxFollowFrame(
+  i: number,
+  hat: {
+    readonly prefab: string;
+    readonly skinId?: string;
+    readonly definition: HatDefinition;
+    readonly follow: NonNullable<HatDefinition['equip']['follow']>;
+  },
+  { hats: { sprites }, lightParent: owner }: Pick<EquipmentPresentation, 'hats' | 'lightParent'>,
+): PrefabInstance {
+  const { prefab, skinId, definition, follow } = hat;
+  const anim = new AnimState();
+  const { instance: inst } = createArchiveEntity(
+    `${prefab}_fx`,
+    sprites.archive({
+      animationArchive: definition.archive,
+      buildArchives: [definition.archive, ...(follow.extraBuilds ?? [])],
+      bank: prefab,
+    }),
+    { name: `${follow.animation}${i}` },
+    `${prefab}_fx`,
+    inst => {
+      inst.addTag('FX');
+      if (follow.loop === false) {
+        inst.sprite.playOnce(`${follow.animation}${i}`);
+      }
+      inst.sprite.setAnimState(anim.json);
+      for (const symbol of follow.blooms ?? []) {
+        anim.SetSymbolBloom(symbol);
+      }
+      for (const [symbol, light] of Object.entries(follow.symbolLightOverrides ?? {})) {
+        anim.SetSymbolLightOverride(symbol, light);
+      }
+      // Not ported (Lua 6932): lunarplanthat's float_top is drawn opaque.
+      //   inst.AnimState:SetSymbolMultColour("float_top", 1, 1, 1, .6)
+      if (follow.lightOverride !== undefined) {
+        inst.sprite.setLightOverride(follow.lightOverride);
+      }
+      // <hat>_fx_skinhashdirty: AnimState:SetSkin(skinbuildhash, "hat_<name>")
+      if (skinId !== undefined) {
+        inst.sprite.setSkinSource({ art: sprites.archives, archives: definition.skinArchives });
+        inst.sprite.setSkinId(skinId);
+      }
+      // Not ported (Lua 6809): AddComponent("highlightchild"), as no highlight reaches what the wearer draws.
+      inst.persists = false;
+    },
+    owner.status,
+  );
+  return inst;
+}
+
+/** hats.lua SpawnFollowFxForOwner: framebegin 1 and frameend 3 of every ported hat, one frame of `follow_symbol` each. */
+function SpawnFollowFxForOwner(
+  owner: PrefabInstance,
+  follow_symbol: string,
+  createfn: (i: number) => PrefabInstance,
+): readonly PrefabInstance[] {
+  // math.random(fx.AnimState:GetCurrentAnimationNumFrames()) - 1, once for all: the clips have one length.
+  const frame = Math.random();
+  return [1, 2, 3].map(i => {
+    const fx = createfn(i);
+    owner.AddChild(fx);
+    fx.AddFollower().FollowSymbol(owner, follow_symbol, undefined, undefined, undefined, true, undefined, i - 1);
+    fx.sprite.setFrameAt(frame);
+    return fx;
+  });
+}
+
 /** hats.lua's simple/opentop/fullhelm equip branches and their owned follower FX; builds are named for the owner's display. */
 export function hatVisual(
   item: EquipmentVisualItem,
@@ -463,7 +536,7 @@ export function hatVisual(
     (item.skinId !== undefined ? definition.skinEquipModes[item.skinId] : undefined) ?? definition.equip.mode;
   const symbol = mode === 'fullhelm' ? 'headbase_hat' : 'swap_hat';
   const follow = definition.equip.follow;
-  const builds = [...(skin ? [skin] : []), definition.archive, ...(follow?.extraBuilds ?? [])];
+  const builds = [...(skin ? [skin] : []), definition.archive];
   let owner: EquipmentArtOwner | undefined;
   const stops: (() => void)[] = [];
   let activation: HatActivationController | undefined;
@@ -513,19 +586,11 @@ export function hatVisual(
           anim.HideSymbol(name);
         }
       }
-      // The hat's own animation follows the symbol, drawn from its bank by the owner's display.
       if (follow) {
-        stops.push(
-          anim.FollowSymbolAnimation(symbol, {
-            bank: definition.archive,
-            animation: follow.animation,
-            builds,
-            symbols: follow.symbols,
-            lightOverride: follow.lightOverride,
-            symbolLightOverrides: follow.symbolLightOverrides,
-            blooms: follow.blooms,
-          }),
+        const fx = SpawnFollowFxForOwner(context.lightParent, symbol, i =>
+          CreateFxFollowFrame(i, { ...item, definition, follow }, context),
         );
+        stops.push(() => fx.forEach(inst => inst.remove()));
       }
       if (definition.equip.activated) {
         const current = (activation = new HatActivationController(context.lightParent, {

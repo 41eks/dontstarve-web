@@ -126,13 +126,15 @@ it('keeps a symbol follower on a camera-facing archive sprite, whatever the came
     sprite: instance.sprite,
     art: { archive: { create: () => drawn, initial: drawn } },
   });
-  const follower = instance.sprite.followSymbol(SYMBOL, 20, -110);
+  const fx = new PrefabInstance('torchfire', new SpriteState({ name: '', none: true, vfx: { emitters: [] } }));
+  fx.AddFollower().FollowSymbol(instance, SYMBOL, 20, -110);
+  const node = () => display.model.getObjectByName('symbol-follower')!;
   const turned = (radians: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), radians);
   /** The follower's world point beside the same symbol point read from the drawn sprite itself. */
   const points = (camera: Quaternion) => {
     world.turn(camera);
     display.update(0);
-    const follows = follower.node.getWorldPosition(new Vector3());
+    const follows = node().getWorldPosition(new Vector3());
     const symbol = new Vector3();
     expect(drawn.getSymbolPosition(SYMBOL, 20, -110, symbol)).toBe(true);
     drawn.model.updateWorldMatrix(true, false);
@@ -141,7 +143,7 @@ it('keeps a symbol follower on a camera-facing archive sprite, whatever the came
   try {
     await display.artLoaded();
     const first = points(turned(Math.PI / 2));
-    expect(follower.node.visible).toBe(true);
+    expect(node().visible).toBe(true);
     expect(first.follows.distanceTo(first.symbol)).toBeCloseTo(0);
     instance.setRotation(45);
     const headed = points(turned(Math.PI / 2));
@@ -150,9 +152,8 @@ it('keeps a symbol follower on a camera-facing archive sprite, whatever the came
     const other = points(turned(-Math.PI / 4));
     expect(other.follows.distanceTo(first.follows)).toBeGreaterThan(0.01);
     expect(other.follows.distanceTo(other.symbol)).toBeCloseTo(0);
-    expect(follower.node.parent).toBe(display.model);
   } finally {
-    follower.remove();
+    fx.remove();
     display.dispose();
     instance.remove();
     assets.dispose();

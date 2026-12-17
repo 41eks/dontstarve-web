@@ -160,7 +160,7 @@ gl_FragColor.rgb *= max(light.rgb,
 
 `vfx_particle.ksh` 把纹理色乘粒子色和透明度，再乘光照贴图采样结果。`postprocess_bloom.ksh` 的合成则是原画面 RGB 加 Bloom 缓冲 RGB。Bloom 的完整提取、模糊和调度流程不由这一个合成 shader 说明。
 
-本项目中 [`torchfire.ts`](../packages/prefab/src/torchfire.ts) 的 `torchFireFx()` 只按纹理路径声明这两个发射器；火把装备时通过持有者的 `followSymbol('swap_object', 0, -110, fx)` 声明到 `swap_object` 跟随节点上。持有者的 `PrefabDisplay` 加载并缓存纹理，加载完成后才创建粒子，每帧推进，跟随节点移除或 display 释放时一并释放。
+本项目中 [`torchfire.ts`](../packages/prefab/src/torchfire.ts) 的 `TORCH_FIRE_VFX` 只按纹理路径声明这两个发射器；`spawnTorchfire()` 生成声明了 `vfx` 的 `torchfire` 实体，作为燃烧实体的子实体，用 `Follower.FollowSymbol` 跟随持有者的 `swap_object`（丢在地上时跟随火把自己的 `swap_torch`），偏移为 `(0, -110)`。被跟随实体的 `PrefabDisplay` 加载并缓存纹理，加载完成后才创建粒子，每帧推进，`torchfire` 移除、停止跟随或 display 释放时一并释放。
 
 因此，局部照明、火焰粒子和 Bloom 应作为三个环节处理；光源的半径不会直接控制粒子大小，粒子的加法混合也不能替代照亮地面和角色的光照贴图。
 

@@ -42,6 +42,7 @@ it('spawns and gives the sack, preserving equipment, skin and the last slot thro
   const anim = new AnimState();
   const actor = {
     AnimState: anim,
+    presentation: {},
     hasTag: () => true,
     getPosition: () => player.position,
     PushEvent: vi.fn(),

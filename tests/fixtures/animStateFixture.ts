@@ -34,10 +34,7 @@ export const element = (symbol: string, layer = symbol) =>
 /** Loads what the AnimState names, as its display would, then lets the display's load callbacks run. */
 export async function loadDeclaredArt(anim: DeclaredAnimState, art: AnimStateArt): Promise<void> {
   const { missing } = resolveAnimState(anim.json.value, art);
-  await Promise.all([
-    ...[...missing.builds].map(archive => art.loadBuild(archive)),
-    ...[...missing.animations].map(archive => art.loadAnimation(archive)),
-  ]);
+  await Promise.all([...missing.builds].map(archive => art.loadBuild(archive)));
   await new Promise(resolve => setTimeout(resolve, 0));
 }
 
@@ -48,7 +45,7 @@ export async function declaredSymbol(
   symbol: string,
 ): Promise<ResolvedSprite[] | undefined> {
   await loadDeclaredArt(anim, art);
-  return resolveAnimStateSymbol(resolveAnimState(anim.json.value, art).state, element(symbol), 0);
+  return resolveAnimStateSymbol(resolveAnimState(anim.json.value, art).state, element(symbol));
 }
 
 /** The archives the AnimState names for a symbol override, in source order. */

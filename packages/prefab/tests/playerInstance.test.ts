@@ -247,7 +247,8 @@ it('declares tagged book FX as child instances and expires them on game timers w
   for (const root of roots) {
     expect(combined.some(part => part.image === root.image)).toBe(true);
   }
-  expect(meshes(model)).toHaveLength(1); // FX parts join the one merged character billboard.
+  // The layered roots join the player's billboard; book_fx is its child, drawn on its own.
+  expect(meshes(model)).toHaveLength(2);
   instance.setActive(false);
   await settle();
   for (const entry of fx) {
@@ -282,4 +283,31 @@ it('declares tagged book FX as child instances and expires them on game timers w
     expect(child.status.value).toBe('removed');
   }
   expect(read).toHaveBeenCalledOnce();
+});
+
+it('leaves book_fx in the scene where the reader was once it is detached, until its clip ends', async () => {
+  const { instance, model, animation } = await createPlayer();
+  const scene = new THREE.Scene();
+  instance.mountFx = display => display.mount(scene);
+  instance.setPosition(4, 0, 2);
+  const fx = instance.bookFx.spawn('book_fx');
+  await settle();
+  const child = [...instance.sprite.fx.value.values()][0].display!;
+  const inst = prefabInstance(child.model)!;
+  expect(inst.entityParent).toBe(instance);
+  expect(child.model.parent).toBe(model);
+  fx.detach();
+  await settle();
+  expect(inst.entityParent).toBeUndefined();
+  expect(instance.sprite.fx.value.size).toBe(0);
+  expect(child.model.parent).toBe(scene);
+  expect(inst.position.toArray()).toEqual([4, 0, 2]);
+  // SetFinalOffset(3) stays.
+  expect(inst.sprite.sprite.value.depthOffset).toBe(true);
+  for (let frame = 0; frame < 91; frame++) {
+    advancePlayer(animation, 1 / 30);
+  }
+  expect(fx.isValid()).toBe(false);
+  expect(scene.children).toHaveLength(0);
+  instance.remove();
 });

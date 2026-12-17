@@ -222,7 +222,6 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     hiddenLayers: new Set(),
     hiddenSymbols: new Set(hiddenSymbols.map(smallHash)),
     symbolLightOverrides: new Map(),
-    symbolAnimations: new Map(),
     blooms: new Set(),
     attachments: [],
   });

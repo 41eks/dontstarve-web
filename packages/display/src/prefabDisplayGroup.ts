@@ -140,7 +140,9 @@ export class PrefabDisplayGroup {
 
   update(dt: number, camera?: CameraDepth): void {
     for (const display of this.awake.keys()) {
-      display.update(dt, camera);
+      if (!display.isAttachedAsFx) {
+        display.update(dt, camera);
+      }
       if (display.isRemoved) {
         display.dispose();
       }

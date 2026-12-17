@@ -1,5 +1,6 @@
 import { Thief } from '../../componets/src/thief';
 import { ItemEntity } from '@dontstarve-web/inventory';
+import { createInventoryEquipmentViews } from './equipmentVisual';
 import { Weapon } from '../../componets/src/weapon';
 import { Equippable } from '../../componets/src/equippable';
 import { Vector3 } from 'three';
@@ -74,6 +75,8 @@ SetSharedLootTable(
   CONFIG.chanceLoot.map(([id, chance]) => [id, chance]),
 );
 export class MonkeyInstance extends PrefabInstance {
+  /** The creature as an equipped inst's onequip sees it: a slot of its AnimState for the item's art. */
+  OpenEquipmentView?: import('@dontstarve-web/signals').EquipmentOwner['OpenEquipmentView'];
   get id() {
     return String(this.entityId);
   }
@@ -444,6 +447,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   MakeMediumBurnableCharacter(inst);
   MakeMediumFreezableCharacter(inst);
   addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'thief', Thief);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {

@@ -262,6 +262,7 @@ playerInstance.HUD = {
   },
 };
 playerInstance.SpawnPrefab = (prefab, position) => registry.SpawnPrefab(prefab, position);
+playerInstance.mountFx = display => registry.mountPrefabDisplay(display);
 // player_classified's fade and the camera follow the player inst.
 const screenFade = createScreenFade();
 playerInstance.ScreenFade = (isfadein, time) => screenFade.fade(isfadein, time);
@@ -284,6 +285,7 @@ disposalEvents.on('dispose', () => {
   stopGhostWatch.splice(0).forEach(stop => stop());
   playerInstance.deathHost = undefined;
   playerInstance.SpawnPrefab = undefined;
+  playerInstance.mountFx = undefined;
   playerInstance.ScreenFade = undefined;
   playerInstance.SnapCamera = undefined;
   screenFade.dispose();

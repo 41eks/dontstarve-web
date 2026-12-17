@@ -2,9 +2,6 @@ import * as THREE from 'three';
 import { parseKtex } from '@dontstarve-web/animation/parseKtex';
 import { VfxEffect, type VfxJson } from './vfx';
 
-/** An effect a prefab declares on a symbol follower: its VFXEffect, whose textures the display loads before drawing it. */
-export type FollowerFx = VfxJson;
-
 // Shared by every display in the page, like the engine's texture cache; each effect only borrows them.
 const textures = new Map<string, Promise<THREE.DataTexture>>();
 
@@ -32,18 +29,13 @@ function loadTexture(url: string): Promise<THREE.DataTexture> {
   return request;
 }
 
-/** Loads a follower's effect art, then creates the effect unless the follower was removed meanwhile. */
+/** The VFXEffect of an entity that follows a symbol: loads its textures, then creates the effect unless the follower was removed meanwhile. */
 export class FollowerFxSlot {
   private instance: VfxEffect | undefined;
   private removed = false;
   readonly loaded: Promise<void>;
 
-  constructor(
-    node: THREE.Object3D,
-    fx: FollowerFx,
-    label: string,
-    dataBaseUrl = `${import.meta.env.BASE_URL}dst/data`,
-  ) {
+  constructor(node: THREE.Object3D, fx: VfxJson, label: string, dataBaseUrl = `${import.meta.env.BASE_URL}dst/data`) {
     const base = dataBaseUrl.replace(/\/$/, '');
     this.loaded = Promise.all(fx.emitters.map(({ texture }) => loadTexture(`${base}/${texture}`))).then(
       loaded => {

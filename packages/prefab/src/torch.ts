@@ -9,8 +9,6 @@ import {
   type EquipmentOwner,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
-import type * as THREE from 'three';
-import type { FollowerFx } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Lighter } from '../../componets/src/lighter';
@@ -27,7 +25,7 @@ import { spawnLightEntity, type PrefabLocalLight } from './localLight';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { PlaySound } from './sound';
 import { TILE_SIZE } from './tile';
-import { TORCH_FIRE_OFFSET_Y, TORCH_FIRE_VFX } from './torchfire';
+import { spawnTorchfire } from './torchfire';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
 
 /** torch.lua fn(): the components the source adds and the callbacks it registers on them, on the item's own instance. */
@@ -99,15 +97,9 @@ function torchEntity(entity: ItemEntity): TorchEntity {
   return entity;
 }
 
-/** What onequip reaches on the owner: AttachLightTo(owner) and Follower:FollowSymbol(owner.GUID, "swap_object"). */
+/** The owner's entity: onequip's AttachLightTo(owner) and Follower:FollowSymbol(owner.GUID, "swap_object"). */
 export interface TorchHolder {
   lightParent?: PrefabInstance;
-  followSymbol?(
-    symbol: string,
-    offsetX: number,
-    offsetY: number,
-    fx?: FollowerFx,
-  ): { node: THREE.Object3D; remove(): void };
 }
 
 /** torch.lua's onattack. TryLuckRoll is the plain chance: this project has no luck stat. */
@@ -289,11 +281,10 @@ function onequip(inst: TorchEntity, owner: EquipmentOwner | undefined, holder: T
         light.instance.addTag('playerlight');
       }
       light.instance.light.set(TORCH_LIGHT);
-      // The holder's display loads the particle textures, draws the effect and advances it each frame.
-      const fire = holder.followSymbol?.('swap_object', 0, TORCH_FIRE_OFFSET_Y, TORCH_FIRE_VFX);
+      const fire = spawnTorchfire(parent, 'swap_object');
       inst.fires.push({
         remove() {
-          fire?.remove();
+          fire.remove();
           light.remove();
         },
       });
@@ -324,7 +315,7 @@ export function IgniteTossed(inst: TorchEntity): void {
   if (inst.fires) {
     return;
   }
-  const fire = inst.sprite.followSymbol('swap_torch', 0, TORCH_FIRE_OFFSET_Y, TORCH_FIRE_VFX);
+  const fire = spawnTorchfire(inst, 'swap_torch');
   inst.light.set(TORCH_LIGHT);
   inst.fires = [
     {

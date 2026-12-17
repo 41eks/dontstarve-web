@@ -16,7 +16,7 @@ import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration 
 import { addComponent, removeComponent } from './components';
 import { debuffSpawner } from './debuffs';
 import definitions from './definitions.json' with { type: 'json' };
-import { createEquipmentViews, type EquipmentPresentation } from './equipmentVisual';
+import { createInventoryEquipmentViews } from './equipmentVisual';
 import {
   PUNCHINGBAG_CONFIG,
   type basefn as BaseFn,
@@ -349,14 +349,7 @@ function MakePunchingBag(
       world.dropItem?.(item, position);
     });
     // The equipped items' art goes on the bag's AnimState, as on a player's.
-    const presentation: EquipmentPresentation = {
-      sprite: { sprite: inst.sprite, art: sprites.archives },
-      assets: sprites.archives,
-      hats: { sprites },
-      lightParent: inst,
-      soundPosition: inst.transform.position,
-    };
-    inst.OpenEquipmentView = createEquipmentViews(inst, presentation);
+    inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 
     // Lua 230-234
     const trader = addComponent(inst, 'trader', Trader<ItemEntity, PrefabInstance, PunchingBagInstance>);

@@ -1,6 +1,6 @@
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent, removeComponent } from './components';
-import { SpriteResources, SpriteState, type FollowerFx, type PrefabDisplay } from '@dontstarve-web/display';
+import { SpriteResources, SpriteState, type PrefabDisplay } from '@dontstarve-web/display';
 import { clockstate, createMemo, createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import {
   BufferedAction,
@@ -362,6 +362,8 @@ export class PlayerInstance extends PrefabInstance {
   deathcause = 'unknown';
   /** SpawnPrefab: the scene's registry, for what the player's states and death spawn. */
   SpawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
+  /** The scene takes the display of an FX entity that left the player, such as book_fx after its SetParent(nil). */
+  mountFx?: (display: PrefabDisplay) => void;
   /** inst.HUD, set by the front end while the player has one. */
   HUD?: {
     Show(): void;
@@ -552,16 +554,6 @@ export function cancelEmote(inst: PlayerInstance): void {
 }
 
 /** Follower:FollowSymbol(owner.GUID, symbol, offsetX, offsetY): a node tracking the symbol, in the player's space; `fx` is drawn there. */
-export function followSymbol(
-  inst: PlayerInstance,
-  symbol: string,
-  offsetX: number,
-  offsetY: number,
-  fx?: FollowerFx,
-): SymbolFollower {
-  return inst.sprite.followSymbol(symbol, offsetX, offsetY, fx);
-}
-
 /** One frame of the player's stategraph and its FX clock. */
 export function updatePlayer(inst: PlayerInstance, dt: number): void {
   if (inst.isRemoved) {
@@ -765,7 +757,6 @@ export function MakePlayerCharacter(
       lightParent: inst,
       sanityPercent: options.sanityPercent ?? (options.stats ? inst.stats.sanity.percent : undefined),
       soundPosition: inst.transform.position,
-      followSymbol: (symbol, x, y, fx) => followSymbol(inst, symbol, x, y, fx),
     };
     inst.fxScheduler = new GameTimeScheduler();
     inst.bookFx = new BookFxController(inst, inst.fxScheduler, resources);

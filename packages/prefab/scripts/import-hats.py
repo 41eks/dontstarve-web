@@ -19,9 +19,10 @@ FOLLOW = {
     'lunarplant': {'animation': 'idle', 'lightOverride': .1,
                    'symbolLightOverrides': {'glow01': .5, 'float_top': .5},
                    'blooms': ['glow01', 'float_top']},
-    'voidcloth': {'animation': 'idle', 'symbols': ['hat01']},
+    'voidcloth': {'animation': 'idle'},
     'wagpunk': {'animation': 'idle'},
-    'inspectacles': {'animation': 'off'},
+    'inspectacles': {'animation': 'off', 'loop': False,
+                     'symbolLightOverrides': {'led_on': .5}, 'blooms': ['led_on']},
     'rabbit': {'animation': 'idle', 'extraBuilds': ['rabbit_build.zip']},
 }
 ACTIVATED = {

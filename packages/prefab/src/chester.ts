@@ -98,7 +98,6 @@ interface ShadowBreath {
 
 class ShadowBreathFx extends PrefabInstance {
   declare pool: ShadowBreathPool;
-  anchor?: ReturnType<SpriteState['followSymbol']>;
 }
 
 const FROST_VFX: VfxJson = {
@@ -338,20 +337,21 @@ function EmitFrost(inst: ChesterInstance, frostbreath: FrostBreath): void {
   const facing = GetBreathAnimFacing(inst);
   if (inst.status.value === 'active') {
     for (const symbol of ['breath_left', 'breath_right']) {
-      const child = new PrefabInstance('frostbreath', new SpriteState({ name: '' }), undefined, inst.status);
+      const sortOffset = facing === 'down' || symbol === 'breath_right' ? 1 : -1;
+      const vfx = { emitters: FROST_VFX.emitters.map(emitter => ({ ...emitter, sortOffset })) };
+      const child = new PrefabInstance(
+        'frostbreath',
+        new SpriteState({ name: '', none: true, vfx }),
+        undefined,
+        inst.status,
+      );
       child.persists = false;
       child.addTag('FX');
       child.BindScheduler(inst.chesterWorld.scheduler);
       inst.AddChild(child);
-      const sortOffset = facing === 'down' || symbol === 'breath_right' ? 1 : -1;
-      const follower = inst.sprite.followSymbol(symbol, inst.random() * 20 - 10, inst.random() * 15 - 10, {
-        emitters: FROST_VFX.emitters.map(emitter => ({ ...emitter, sortOffset })),
-      });
+      child.AddFollower().FollowSymbol(inst, symbol, inst.random() * 20 - 10, inst.random() * 15 - 10, 0);
       frostbreath.emissions.add(child);
-      child.onRemove(() => {
-        follower.remove();
-        frostbreath.emissions.delete(child);
-      });
+      child.onRemove(() => frostbreath.emissions.delete(child));
       child.DoTaskInTime(2.5, () => child.remove());
     }
   }
@@ -419,6 +419,7 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
     inst.persists = false;
     inst.addTag('NOCLICK');
     inst.addTag('FX');
+    inst.AddFollower();
     inst.pool = pool;
     const { instance, display } = createArchiveEntity(
       'shadow_breath',
@@ -435,7 +436,6 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
     instance.onRemove(() => {
       playback.dispose();
       display.dispose();
-      instance.anchor?.remove();
     });
     host.chesterWorld.mountFx(display);
   }
@@ -448,13 +448,7 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
 }
 
 function ReleaseShadowBreath(fx: ShadowBreathFx): void {
-  const position = fx.anchor?.getWorldPosition();
-  fx.anchor?.remove();
-  fx.anchor = undefined;
-  if (position) {
-    fx.copyPosition(position);
-    fx.Show();
-  }
+  fx.Follower!.StopFollowing();
 }
 
 function EmitShadow(inst: ChesterInstance, isleft: boolean, taskname: 'task' | 'task2'): void {
@@ -465,15 +459,17 @@ function EmitShadow(inst: ChesterInstance, isleft: boolean, taskname: 'task' | '
   if (inst.status.value === 'active') {
     const facing = GetBreathAnimFacing(inst);
     const fx = CreateShadowBreath(state.pool, inst);
-    fx.Hide();
-    fx.anchor = inst.sprite.followSymbol(
-      isleft ? 'breath_left' : 'breath_right',
-      inst.random() * 20 - 10,
-      inst.random() * 15 - 10,
-    );
+    // SetFinalOffset, which Lua calls after FollowSymbol, whose declaration reads it.
     const afterFoot = isleft ? facing === 'down' : true;
     fx.sprite.setDepthOffset(afterFoot);
     fx.sprite.setBehindFoot(!afterFoot);
+    fx.Follower!.FollowSymbol(
+      inst,
+      isleft ? 'breath_left' : 'breath_right',
+      inst.random() * 20 - 10,
+      inst.random() * 15 - 10,
+      0,
+    );
     fx.DoTaskInTime(0, ReleaseShadowBreath);
   }
   state[taskname] = inst.components.health.IsDead()

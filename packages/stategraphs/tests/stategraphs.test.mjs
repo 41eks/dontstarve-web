@@ -766,7 +766,7 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
   const { graph, entity, played, sounds } = actor();
   const spawned = [],
     equipped = [];
-  entity.bookFx.spawn = prefab => {
+  entity.SpawnPrefab = prefab => {
     spawned.push(prefab);
   };
   entity.components.inventory = {

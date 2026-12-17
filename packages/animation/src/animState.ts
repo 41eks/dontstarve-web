@@ -4,7 +4,6 @@ import {
   findImage,
   smallHash,
   type AnimElement,
-  type Matrix2D,
   type ParsedAnim,
   type ParsedBuild,
   type ResolvedSprite,
@@ -38,20 +37,6 @@ export interface AnimationAttachment {
 export interface SymbolOverrideJson {
   readonly sources: readonly { readonly archive: string; readonly symbol: number }[];
 }
-/** A symbol drawn as clip `${animation}${anchor frame + 1}` of `bank`, from `builds`, at the anchor's transform. */
-export interface SymbolAnimationJson {
-  readonly bank: string;
-  readonly animation: string;
-  readonly builds: readonly string[];
-  readonly symbols?: readonly number[];
-  /** The follower's own AnimState:SetLightOverride, the minimum light of all its parts. */
-  readonly lightOverride?: number;
-  /** The follower's SetSymbolLightOverride, which replaces lightOverride for the listed symbols' parts. */
-  readonly symbolLightOverrides?: ReadonlyMap<number, number>;
-  /** The follower's SetSymbolBloom, approximated like the owner's blooms by a halo behind each listed part. */
-  readonly blooms?: ReadonlySet<number>;
-}
-
 /** Immutable appearance snapshot: plain declarations, apart from the time attachments of equipped pieces. */
 export interface AnimStateJson {
   readonly overrides: ReadonlyMap<number, SymbolOverrideJson>;
@@ -64,30 +49,18 @@ export interface AnimStateJson {
   readonly shownSymbols?: ReadonlySet<number>;
   /** AnimState:SetSymbolLightOverride: the minimum light of each listed symbol's parts. */
   readonly symbolLightOverrides: ReadonlyMap<number, number>;
-  readonly symbolAnimations: ReadonlyMap<number, SymbolAnimationJson>;
   /** SetBloomEffectHandle, approximated by a halo drawn behind each listed symbol. */
   readonly blooms: ReadonlySet<number>;
   readonly attachments: readonly AnimationAttachment[];
 }
 
-interface ResolvedSymbolAnimation {
-  readonly animations: ParsedAnim;
-  readonly builds: readonly SymbolBuild[];
-  readonly animation: string;
-  readonly symbols?: ReadonlySet<number>;
-  readonly lightOverride?: number;
-  readonly symbolLightOverrides?: ReadonlyMap<number, number>;
-  readonly blooms?: ReadonlySet<number>;
-}
-
 /** An AnimStateJson with its named art resolved; an undefined entry is still loading and draws nothing. */
-export interface ResolvedAnimState extends Omit<AnimStateJson, 'overrides' | 'overrideBuilds' | 'symbolAnimations'> {
+export interface ResolvedAnimState extends Omit<AnimStateJson, 'overrides' | 'overrideBuilds'> {
   readonly overrides: ReadonlyMap<
     number,
     readonly { readonly build: SymbolBuild; readonly symbol: number }[] | undefined
   >;
   readonly overrideBuilds?: readonly SymbolBuild[];
-  readonly symbolAnimations: ReadonlyMap<number, ResolvedSymbolAnimation | undefined>;
 }
 
 /** Resolves a snapshot against loaded art and lists the archives that are not loaded yet. */
@@ -96,9 +69,9 @@ export function resolveAnimState(
   art: AnimStateArt | undefined,
 ): {
   state: ResolvedAnimState;
-  missing: { builds: Set<string>; animations: Set<string> };
+  missing: { builds: Set<string> };
 } {
-  const missing = { builds: new Set<string>(), animations: new Set<string>() };
+  const missing = { builds: new Set<string>() };
   const build = (archive: string) => {
     if (!art) {
       throw new Error(`AnimState names ${archive}, but its entity has no art source`);
@@ -120,49 +93,24 @@ export function resolveAnimState(
       resolved.every(source => source.build) ? (resolved as { build: SymbolBuild; symbol: number }[]) : undefined,
     );
   }
-  const symbolAnimations = new Map<number, ResolvedSymbolAnimation | undefined>();
-  for (const [hash, declared] of state.symbolAnimations) {
-    const builds = declared.builds.map(build);
-    const animations = art?.peekAnimation(declared.bank);
-    if (!animations) {
-      missing.animations.add(declared.bank);
-    }
-    symbolAnimations.set(
-      hash,
-      animations && builds.every(Boolean)
-        ? {
-            animations,
-            builds: builds as SymbolBuild[],
-            animation: declared.animation,
-            ...(declared.symbols ? { symbols: new Set(declared.symbols) } : {}),
-            ...(declared.lightOverride !== undefined ? { lightOverride: declared.lightOverride } : {}),
-            ...(declared.symbolLightOverrides ? { symbolLightOverrides: declared.symbolLightOverrides } : {}),
-            ...(declared.blooms ? { blooms: declared.blooms } : {}),
-          }
-        : undefined,
-    );
-  }
-  return { state: { ...state, overrides, overrideBuilds, symbolAnimations }, missing };
+  return { state: { ...state, overrides, overrideBuilds }, missing };
 }
 
 /** AnimStateJson or ResolvedAnimState: the shape mergeAnimStates keeps, whatever its overrides resolve to. */
-interface MergeableAnimState<Override, Build, SymbolAnimation>
-  extends Omit<AnimStateJson, 'overrides' | 'overrideBuilds' | 'symbolAnimations'> {
+interface MergeableAnimState<Override, Build> extends Omit<AnimStateJson, 'overrides' | 'overrideBuilds'> {
   readonly overrides: ReadonlyMap<number, Override>;
   readonly overrideBuilds?: readonly Build[];
-  readonly symbolAnimations: ReadonlyMap<number, SymbolAnimation>;
 }
 
 /** Declarations drawn over one another, in order: a later one's overrides and shown or hidden layers and symbols win; the rest add up. */
-export function mergeAnimStates<Override, Build, SymbolAnimation>(
-  states: readonly MergeableAnimState<Override, Build, SymbolAnimation>[],
-): MergeableAnimState<Override, Build, SymbolAnimation> {
+export function mergeAnimStates<Override, Build>(
+  states: readonly MergeableAnimState<Override, Build>[],
+): MergeableAnimState<Override, Build> {
   if (states.length === 1) {
     return states[0];
   }
   const overrides = new Map<number, Override>();
   const overrideBuilds: Build[] = [];
-  const symbolAnimations = new Map<number, SymbolAnimation>();
   const symbolLightOverrides = new Map<number, number>();
   const hiddenLayers = new Set<number>(),
     hiddenSymbols = new Set<number>(),
@@ -173,9 +121,6 @@ export function mergeAnimStates<Override, Build, SymbolAnimation>(
       overrides.set(hash, override);
     }
     overrideBuilds.push(...(state.overrideBuilds ?? []));
-    for (const [hash, animation] of state.symbolAnimations) {
-      symbolAnimations.set(hash, animation);
-    }
     for (const [hash, light] of state.symbolLightOverrides) {
       symbolLightOverrides.set(hash, light);
     }
@@ -202,7 +147,6 @@ export function mergeAnimStates<Override, Build, SymbolAnimation>(
     hiddenLayers,
     hiddenSymbols,
     symbolLightOverrides,
-    symbolAnimations,
     blooms,
     attachments,
   };
@@ -220,12 +164,6 @@ export function animStateVisible(
   );
 }
 
-function compose(parent: Matrix2D, child: Matrix2D): Matrix2D {
-  const [a, b, c, d, tx, ty] = parent;
-  const [e, f, g, h, ux, uy] = child;
-  return [a * e + c * f, b * e + d * f, a * g + c * h, b * g + d * h, a * ux + c * uy + tx, b * ux + d * uy + ty];
-}
-
 function resolveImage(
   builds: readonly SymbolBuild[],
   element: AnimElement,
@@ -237,29 +175,7 @@ function resolveImage(
 }
 
 /** The declared art of a symbol, or undefined when the AnimState leaves it to the sprite's own builds. */
-export function resolveAnimStateSymbol(
-  state: ResolvedAnimState,
-  element: AnimElement,
-  elapsed: number,
-): ResolvedSprite[] | undefined {
-  if (state.symbolAnimations.has(element.imageHash)) {
-    const follow = state.symbolAnimations.get(element.imageHash);
-    const animation = follow?.animations.animations.find(
-      ({ name }) => name === `${follow.animation}${element.imageIndex + 1}`,
-    );
-    if (!follow || !animation) {
-      return [];
-    }
-    const frame = animation.frames[Math.floor(elapsed * animation.frameRate) % animation.frames.length];
-    return [...frame.elements]
-      .filter(part => !follow.symbols || follow.symbols.has(part.imageHash))
-      .sort((a, b) => b.z - a.z)
-      .flatMap(part => {
-        const sprite = resolveImage(follow.builds, { ...part, matrix: compose(element.matrix, part.matrix) });
-        const light = follow.symbolLightOverrides?.get(part.imageHash) ?? follow.lightOverride;
-        return !sprite ? [] : light === undefined ? [sprite] : [{ ...sprite, lightOverride: light }];
-      });
-  }
+export function resolveAnimStateSymbol(state: ResolvedAnimState, element: AnimElement): ResolvedSprite[] | undefined {
   if (!state.overrides.has(element.imageHash)) {
     for (let index = (state.overrideBuilds?.length ?? 0) - 1; index >= 0; index--) {
       const sprite = resolveImage([state.overrideBuilds![index]], element);
@@ -315,7 +231,6 @@ export class AnimState {
     shownLayers: new Set(),
     shownSymbols: new Set(),
     symbolLightOverrides: new Map(),
-    symbolAnimations: new Map(),
     blooms: new Set(),
     attachments: [],
   });
@@ -429,37 +344,6 @@ export class AnimState {
   }
   IsVisible(element: AnimElement): boolean {
     return animStateVisible(this.state.value, element);
-  }
-  /** Follower:FollowSymbol of an equipped piece's own animation, drawn in the symbol's place until the returned stop. */
-  FollowSymbolAnimation(
-    symbol: string,
-    follow: {
-      bank: string;
-      animation: string;
-      builds: SymbolSource;
-      symbols?: readonly string[];
-      lightOverride?: number;
-      symbolLightOverrides?: Readonly<Record<string, number>>;
-      blooms?: readonly string[];
-    },
-  ): () => void {
-    const hash = smallHash(symbol);
-    const lights = follow.symbolLightOverrides && Object.entries(follow.symbolLightOverrides);
-    const declared: SymbolAnimationJson = {
-      bank: this.archive(follow.bank),
-      animation: follow.animation,
-      builds: this.archives(follow.builds),
-      ...(follow.symbols ? { symbols: follow.symbols.map(smallHash) } : {}),
-      ...(follow.lightOverride !== undefined ? { lightOverride: follow.lightOverride } : {}),
-      ...(lights ? { symbolLightOverrides: new Map(lights.map(([name, light]) => [smallHash(name), light])) } : {}),
-      ...(follow.blooms ? { blooms: new Set(follow.blooms.map(smallHash)) } : {}),
-    };
-    this.update(({ symbolAnimations }) => ({ symbolAnimations: new Map(symbolAnimations).set(hash, declared) }));
-    return () => {
-      if (this.state.value.symbolAnimations.get(hash) === declared) {
-        this.update(({ symbolAnimations }) => ({ symbolAnimations: deleted(symbolAnimations, hash) }));
-      }
-    };
   }
   /** An attachment added twice is held once, in its first place; the returned stop removes it. */
   AddAttachment(attachment: AnimationAttachment): () => void {

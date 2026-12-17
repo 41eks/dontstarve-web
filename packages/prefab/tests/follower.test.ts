@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { PrefabDisplay, SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { SharedArchiveFrames } from '../../animation/src/archiveSprite';
-import { PrefabInstance } from '../src/prefabInstance';
+import { createEmptyEntity, PrefabInstance } from '../src/prefabInstance';
 
 /** A target whose drawn frame has `symbols`, and an unparented plain-clip effect recording how it is drawn. */
 function setup() {
@@ -80,5 +80,32 @@ it('stays where the symbol was after StopFollowing, and lets go of a removed tar
   expect(flame.isRemoved).toBe(false);
   follower.StopFollowing();
   expect(flame.position.toArray()).toEqual([11, 2, 0]);
+  display.dispose();
+});
+
+it('draws an entity of the scene at the symbol, then leaves it in the scene where the symbol was', async () => {
+  const { target, display, symbols } = setup();
+  const scene = new THREE.Scene();
+  scene.add(target.transform.model);
+  const { instance: breath, display: drawn } = createEmptyEntity('shadow_breath');
+  drawn.mount(scene);
+  breath.setPosition(-5, 0, 3);
+  const follower = breath.AddFollower();
+  follower.FollowSymbol(target, 'fire_marker');
+  await Promise.resolve();
+  display.update(0.1);
+  const point = () => {
+    scene.updateMatrixWorld(true);
+    return drawn.model.getWorldPosition(new THREE.Vector3()).toArray();
+  };
+  expect(point()).toEqual([11, 2, 0]);
+  expect(drawn.isAttachedAsFx).toBe(true);
+  symbols.set('fire_marker', new THREE.Vector3(3, 3, 0));
+  follower.StopFollowing();
+  await Promise.resolve();
+  expect(drawn.model.parent).toBe(scene);
+  expect(point()).toEqual([13, 3, 0]);
+  expect(drawn.isAttachedAsFx).toBe(false);
+  drawn.dispose();
   display.dispose();
 });

@@ -1042,10 +1042,7 @@
         "mode": "fullhelm",
         "symbol": "swap_hat",
         "follow": {
-          "animation": "idle",
-          "symbols": [
-            "hat01"
-          ]
+          "animation": "idle"
         }
       },
       "skinArchives": {},
@@ -1135,7 +1132,14 @@
         "mode": "normal",
         "symbol": "swap_hat",
         "follow": {
-          "animation": "off"
+          "animation": "off",
+          "loop": false,
+          "symbolLightOverrides": {
+            "led_on": 0.5
+          },
+          "blooms": [
+            "led_on"
+          ]
         }
       },
       "skinArchives": {},

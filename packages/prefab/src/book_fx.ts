@@ -1,6 +1,5 @@
-import type * as THREE from 'three';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
-import type { SpriteResources } from '@dontstarve-web/display';
+import type { PrefabDisplay, SpriteResources } from '@dontstarve-web/display';
 import type { WilsonFx } from '@dontstarve-web/stategraphs';
 import { createSignal } from '@dontstarve-web/signals';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
@@ -8,7 +7,7 @@ import { createArchiveEntity, type EntityTask, type PrefabInstance } from './pre
 import { PlaySound } from './sound';
 import { animationTiming } from './animationTimings';
 
-/** book_fx.lua MakeBookFX and books.lua MakeFX, plus brokentool.lua's non-networked visual. */
+/** book_fx.lua MakeBookFX and books.lua MakeFX. */
 const FX_PREFABS = {
   book_fx: {
     archive: 'book_fx_wicker.zip',
@@ -18,11 +17,13 @@ const FX_PREFABS = {
     opacity: 0.4,
   },
   fx_roots_under_book: { archive: 'fx_books.zip', bank: 'fx_books', anim: 'roots' },
-  brokentool: { archive: 'broken_tool.zip', bank: 'broketool', anim: 'used', ground: true },
 } as const;
 export type BookFxPrefab = keyof typeof FX_PREFABS;
 const BOOK_FX_FAIL_SOUND = 'wickerbottom_rework/book_spells/fail';
 const ACTIVE = createSignal(true);
+
+/** The reader, and how the scene takes the display of an FX that left it. */
+type BookReader = PrefabInstance & { readonly mountFx?: (display: PrefabDisplay) => void };
 
 class FxInst implements WilsonFx {
   readonly instance: PrefabInstance;
@@ -31,7 +32,8 @@ class FxInst implements WilsonFx {
   private readonly symbol?: string;
   /** The clip's animover, which removes the FX, as a game-time task. */
   private task?: EntityTask;
-  private detached?: { position: THREE.Vector3; mirrored: boolean };
+  private detached = false;
+  private readonly display: PrefabDisplay;
   private readonly key: string;
 
   constructor(owner: BookFxController, prefab: BookFxPrefab, symbol?: string) {
@@ -54,7 +56,6 @@ class FxInst implements WilsonFx {
         instance.addTag('FX');
         instance.persists = false;
         instance.sprite.playOnce(definition.anim);
-        instance.sprite.setFacing(owner.instance.sprite.sprite.value.facing ?? 8);
         if ('opacity' in definition) {
           instance.sprite.setOpacity(definition.opacity);
         }
@@ -62,15 +63,13 @@ class FxInst implements WilsonFx {
       owner.instance.status,
     );
     this.instance = instance;
+    this.display = display;
     instance.BindScheduler(owner.scheduler);
     instance.onRemove(() => {
       owner.instance.sprite.detachFx(this.key);
       owner.forget(this);
     });
-    if ('ground' in definition) {
-      this.detached = owner.groundPoint();
-    }
-    this.declare(display);
+    this.declare();
     this.removeAfter(definition.anim);
   }
 
@@ -81,20 +80,25 @@ class FxInst implements WilsonFx {
     this.task = this.instance.DoTaskInTime(clip.frames / clip.frameRate, inst => inst.remove());
   }
 
-  private declare(display: import('@dontstarve-web/display').PrefabDisplay): void {
-    const { symbol } = this;
+  private declare(): void {
+    const { symbol, instance, display } = this;
+    const owner = this.owner.instance;
+    owner.AddChild(instance);
     if (symbol !== undefined) {
       // SGwilson.lua book2: Follower:FollowSymbol(inst.GUID, "swap_book_fx_over" / "swap_book_fx_under", 0, 0, 0, true)
-      this.instance.AddFollower().FollowSymbol(this.owner.instance, symbol, 0, 0, 0, true);
+      instance.AddFollower().FollowSymbol(owner, symbol, 0, 0, 0, true);
       return;
     }
-    this.owner.instance.sprite.attachFx(this.key, {
-      sprite: this.instance.sprite,
-      display,
-      active: ACTIVE,
-      sortLayer: 2,
-      composite: { detached: this.detached },
-    });
+    this.face();
+    // AnimState:SetFinalOffset(3)
+    instance.sprite.setDepthOffset(true);
+    owner.sprite.attachFx(this.key, { sprite: instance.sprite, display, active: ACTIVE, sortLayer: 2 });
+  }
+
+  /** Transform:SetFourFaced: the art has one view for every facing, mirrored with the reader's, who holds still. */
+  private face(): void {
+    const { facing = 8, mirrored } = this.owner.instance.sprite.sprite.value;
+    this.instance.sprite.setFacing(facing, mirrored);
   }
 
   private play(name: string): void {
@@ -112,12 +116,15 @@ class FxInst implements WilsonFx {
     if (!this.isValid() || this.detached || this.symbol !== undefined) {
       return;
     }
-    this.detached = this.owner.groundPoint();
-    const fx = this.owner.instance.sprite.fx.value.get(this.key);
-    if (!fx) {
-      throw new Error(`${this.owner.instance.prefab} no longer declares the book fx ${this.key}`);
-    }
-    this.owner.instance.sprite.attachFx(this.key, { ...fx, composite: { detached: this.detached } });
+    this.detached = true;
+    const { instance, display } = this;
+    const owner = this.owner.instance;
+    // entity:SetParent(nil), SetPosition of its world position, which is the reader's, and SetRotation of the reader's.
+    owner.RemoveChild(instance);
+    owner.sprite.detachFx(this.key);
+    instance.copyPosition(owner.position);
+    this.face();
+    owner.mountFx?.(display);
   }
   pushEvent(name: 'fail_fx'): void {
     const definition = FX_PREFABS[this.prefab];
@@ -129,16 +136,16 @@ class FxInst implements WilsonFx {
   }
 }
 
-/** Logical FX entities. Their timers own removal; the owner's display merges their declared frames. */
+/** The FX entities the reading states spawn, on the player's FX clock: their timers own removal. */
 export class BookFxController {
-  readonly instance: PrefabInstance;
+  readonly instance: BookReader;
   readonly scheduler: GameTimeScheduler;
   readonly resources: SpriteResources;
   private readonly fx = new Set<FxInst>();
   private disposed = false;
   nextId = 0;
 
-  constructor(instance: PrefabInstance, scheduler: GameTimeScheduler, resources: SpriteResources) {
+  constructor(instance: BookReader, scheduler: GameTimeScheduler, resources: SpriteResources) {
     this.instance = instance;
     this.scheduler = scheduler;
     this.resources = resources;
@@ -153,9 +160,6 @@ export class BookFxController {
     return fx;
   }
 
-  groundPoint(): { position: THREE.Vector3; mirrored: boolean } {
-    return { position: this.instance.position.clone(), mirrored: this.instance.sprite.sprite.value.mirrored === true };
-  }
   forget(fx: FxInst): void {
     this.fx.delete(fx);
   }

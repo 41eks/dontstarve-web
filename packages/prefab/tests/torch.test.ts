@@ -373,8 +373,8 @@ describe('torch prefab burning lifecycle', () => {
       expect(PlaySound).not.toHaveBeenCalled();
       expect(declaredLight(model)).toBeDefined();
       // IgniteTossed: torchfire follows the inst's own swap_torch.
-      expect([...entity.sprite.sprite.value.followers!.values()].map(({ symbol, y }) => [symbol, y])).toEqual([
-        ['swap_torch', TORCH_FIRE_OFFSET_Y],
+      expect([...entity.sprite.peekFx().values()].map(({ follow }) => follow!.symbol.value)).toMatchObject([
+        { symbol: 'swap_torch', y: TORCH_FIRE_OFFSET_Y },
       ]);
       // A lit ground torch keeps consuming on its world's game time.
       world.advance(0.5);
@@ -383,7 +383,7 @@ describe('torch prefab burning lifecycle', () => {
       entity.components.burnable!.Extinguish();
       expect(burning(entity)).toBe(false);
       expect(declaredLight(model)).toBeUndefined();
-      expect(entity.sprite.sprite.value.followers!.size).toBe(0);
+      expect(entity.sprite.peekFx().size).toBe(0);
       expect(handEquipmentExistenceState.value).toBe(held);
       expect(PlaySound).toHaveBeenLastCalledWith('dontstarve/common/fireOut', model.position);
       // OnExtinguish hops the item: its inventoryphysics flies the launch, keeping its foot on the ground.
@@ -441,7 +441,6 @@ describe('torch prefab burning lifecycle', () => {
   it('burns out on the ground through the fires branch: fire out, unsaved, NOCLICK, then removed by depletion', () => {
     const { entity, world } = fixture();
     entity.components.burnable!.Ignite();
-    entity.sprite.bind({ createFollower: () => new THREE.Object3D() } as never);
     const position = new THREE.Vector3(1, 0, 2);
     vi.spyOn(entity, 'position', 'get').mockReturnValue(position);
     IgniteTossed(entity);

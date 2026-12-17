@@ -275,6 +275,7 @@ it('round-trips c_spawn and c_give oars through c_save across ground and equipme
       RemoveChild() {},
       OpenEquipmentView: () => ({
         AnimState: anim,
+        presentation: {},
         PushEvent: events,
         Retain: () => () => {},
         close: () => {},

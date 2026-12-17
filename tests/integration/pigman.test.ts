@@ -1,6 +1,8 @@
 import { loadSavedInventory } from '../../src/save/inventoryState';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { testItem } from '../fixtures/testInventory';
+import { INVENTORY_ITEM_SPECS } from '../../src/inventoryItems';
+import { smallHash } from '../../packages/animation/src/animationAssets';
 import { performPickupAction } from '../../packages/stategraphs/src/pickup';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
 import { AnimPlayback } from '../../packages/componets/src/animPlayback';
@@ -385,3 +387,26 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     world.dispose();
   }
 }, 20_000);
+
+it("draws a worn hat's follow frames on the pig until it is taken off", async () => {
+  const world = setup();
+  try {
+    const pig = getPigman(world.prefabs.spawn(ID, spawnPosition));
+    const display = prefabDisplay(pig.transform.model)!;
+    const hat = testItem({ itemId: 'wagpunkhat', count: 1 });
+    hat.configure(INVENTORY_ITEM_SPECS.wagpunkhat);
+    expect(pig.components.inventory.Equip(hat)).toBe(true);
+    pig.sprite.showLayer('hat');
+    await display.artLoaded();
+    display.update(0);
+    const fx = [...pig.sprite.fx.value.values()].filter(({ follow }) => follow?.layered);
+    expect(fx.map(({ follow }) => follow!.symbol.value.symbol)).toEqual(['swap_hat', 'swap_hat', 'swap_hat']);
+    const worn = () => display.resolveFrame().some(part => part.element.imageHash === smallHash('hat01'));
+    expect(worn()).toBe(true);
+    pig.components.inventory.Unequip('head');
+    await settle();
+    expect(worn()).toBe(false);
+  } finally {
+    world.dispose();
+  }
+});

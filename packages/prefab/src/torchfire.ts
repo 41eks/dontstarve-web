@@ -1,4 +1,5 @@
-import type { VfxJson } from '@dontstarve-web/display';
+import { SpriteState, type VfxJson } from '@dontstarve-web/display';
+import { PrefabInstance } from './prefabInstance';
 
 /** torchfire.lua master_postinit: fx_offset is the FollowSymbol y offset, in animation pixels (y grows down). */
 export const TORCH_FIRE_OFFSET_Y = -110;
@@ -9,7 +10,7 @@ const FIRE_MAX_SCALE = 3;
 
 /**
  * torchfire.lua common_postinit: the VFXEffect's smoke and fire emitters, their envelopes, EmitterManager rates and
- * emit_fn. The entity follows the holder's swap_object symbol; the holder's display draws it.
+ * emit_fn.
  */
 export const TORCH_FIRE_VFX: VfxJson = {
   emitters: [
@@ -68,3 +69,22 @@ export const TORCH_FIRE_VFX: VfxJson = {
     },
   ],
 };
+
+/**
+ * SpawnPrefab("torchfire") on what burns, as torch.lua's onequip and IgniteTossed place it: its child, at `symbol`. The torch
+ * declares the light that torchfire_common.lua's CreateLight and AttachLightTo give the burning entity.
+ */
+export function spawnTorchfire(target: PrefabInstance, symbol: string): PrefabInstance {
+  const inst = new PrefabInstance(
+    'torchfire',
+    new SpriteState({ name: '', none: true, vfx: TORCH_FIRE_VFX }),
+    undefined,
+    target.status,
+  );
+  inst.addTag('FX');
+  // Not ported (Lua torchfire_common.lua 80-81): the "dontstarve/wilson/torch_LP" loop.
+  inst.persists = false;
+  target.AddChild(inst);
+  inst.AddFollower().FollowSymbol(target, symbol, 0, TORCH_FIRE_OFFSET_Y, 0);
+  return inst;
+}

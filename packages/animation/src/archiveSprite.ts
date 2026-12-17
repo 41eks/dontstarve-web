@@ -125,7 +125,6 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
     state.hiddenLayers.size === 0 &&
     state.hiddenSymbols.size === 0 &&
     state.symbolLightOverrides.size === 0 &&
-    state.symbolAnimations.size === 0 &&
     state.blooms.size === 0 &&
     state.attachments.length === 0
   );
@@ -539,7 +538,6 @@ function constructArchiveSprite(
   let drawnInstancedListener: ((drawn: boolean) => void) | undefined;
   // Per-entity dressing. While any of it applies, frames are resolved for this sprite alone, outside shared frames and instances.
   let animState: ResolvedAnimState | undefined;
-  let animStateElapsed = 0;
   let composites: readonly CompositeSpriteFrame[] = [];
   let runtimeOverrides: ReadonlyMap<number, SymbolOverride> = new Map();
   let runtimeHiddenLayers: ReadonlySet<number> = new Set();
@@ -578,9 +576,6 @@ function constructArchiveSprite(
     get animState() {
       return animState;
     },
-    get animStateElapsed() {
-      return animStateElapsed;
-    },
     get composites() {
       return composites;
     },
@@ -593,10 +588,6 @@ function constructArchiveSprite(
     resolveArt: element => {
       const override = resolveOverrideArt(element, runtimeOverrides, buildOverrides);
       return override === undefined ? resolveAppearanceElement(ownAppearance(), element) : (override ?? undefined);
-    },
-    toVisual: (position, target) => {
-      visual.updateWorldMatrix(true, false);
-      return visual.worldToLocal(target.copy(position));
     },
   };
   // Keep only source data in the deferred resolver, without retaining this entity's controller or private materials.
@@ -631,15 +622,11 @@ function constructArchiveSprite(
       return;
     }
     const attachments = animState?.attachments ?? [];
-    const following = (animState?.symbolAnimations.size ?? 0) > 0;
     for (const attachment of attachments) {
       attachment.update(dt);
     }
-    if (following) {
-      animStateElapsed += dt;
-    }
-    // Animated symbols and attachments redraw the frame even while the clip itself holds still.
-    if (following || attachments.some(attachment => attachment.isAnimating)) {
+    // Attachments redraw the frame even while the clip itself holds still.
+    if (attachments.some(attachment => attachment.isAnimating)) {
       previousFrame = -1;
       refresh = true;
     }

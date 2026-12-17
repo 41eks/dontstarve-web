@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import type { ResolvedSprite } from '../src/animationAssets';
 import type { AnimElement } from '../src/animationArchive';
@@ -19,13 +18,11 @@ const [BODY, SOCKET, FIRE] = [1, 2, 3];
 function drawn(composites: readonly CompositeSpriteFrame[], { imageIndex = 0, hidden = false, mirrored = false } = {}) {
   // File order is front to back: the body is drawn over the socket.
   return resolveDressedFrame([{ elements: [element(BODY, 0), element(SOCKET, 1, imageIndex)] }], {
-    animStateElapsed: 0,
     composites,
     mirrored,
     materials: new SpriteMaterialDresser(),
     visible: ({ imageHash }) => !hidden || imageHash !== SOCKET,
     resolveArt: element => ({ element, materials: [] }) as unknown as ResolvedSprite,
-    toVisual: (_, target: THREE.Vector3) => target,
   });
 }
 const order = (parts: readonly ResolvedSprite[]) => parts.map(({ element }) => element.imageHash);
@@ -41,6 +38,9 @@ it("draws a layered follower right after its symbol's own art, in the symbol's t
     0, -2, -2, 0, 10, 30,
   ]);
   expect(order(drawn([fire], { hidden: true }))).toEqual([BODY]);
+  // Its own SetLightOverride lights its parts, apart from those with a symbol light override.
+  const lit = { ...fire, lightOverride: 0.1, sprites: [part(FIRE), { ...part(FIRE), lightOverride: 0.5 }] };
+  expect(drawn([lit]).map(({ lightOverride }) => lightOverride)).toEqual([undefined, 0.1, 0.5, undefined]);
 });
 
 it('draws a layered follower only on the symbol frames it follows', () => {

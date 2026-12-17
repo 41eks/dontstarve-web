@@ -32,7 +32,8 @@ it('plays a plain-clip follower queue as a display does: after the one-shot, and
   const { source, drawn } = markedFrames({ pre: 2, loop: 3, pst: 2 });
   const sprite = new SpriteState({ name: 'pre', none: true, plainClips: source });
   const fx = new FxAttachments(new THREE.Group());
-  fx.apply(new Map([['fire', { sprite, active: createSignal(true), sortLayer: 2, composite: {} }]]));
+  const follow = { layered: true, symbol: createSignal({ symbol: 'fire', x: 0, y: 0, ownFacing: false }) };
+  fx.apply(new Map([['fire', { sprite, active: createSignal(true), sortLayer: 2, follow }]]));
   // AnimState:PlayAnimation(pre) + PushAnimation(loop, true): the loop follows the one-shot's last frame.
   let finished = 0;
   sprite.playOnce('pre', () => finished++);

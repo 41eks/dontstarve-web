@@ -18,7 +18,7 @@ import {
 import type { AnimStateArt, AnimStateJson, SymbolBuild } from '@dontstarve-web/animation/animState';
 import type { SpriteMaterialOptions } from '@dontstarve-web/animation/animationAssets';
 import type { FxJson } from './fxAttachments';
-import type { FollowerFx } from './followerFx';
+import type { VfxJson } from './vfx';
 import type {
   LayerAnimationController,
   LoadedBuildOverride,
@@ -178,19 +178,19 @@ export interface SpriteDeclaration {
   readonly clip: ClipJson;
   readonly source?: SpriteSourceJson;
   readonly tint?: SpriteTint;
-  /** `fx` is drawn at the follower's node by the display, which loads its art. */
-  readonly followers?: ReadonlyMap<
-    THREE.Object3D,
-    { readonly symbol: string; readonly x: number; readonly y: number; readonly fx?: FollowerFx }
-  >;
   /** Turned to the camera by the display: the source's default orientation, unlike OnGround art. Declared at creation. */
   readonly billboard?: boolean;
   /**
    * The entity only plays and queues clips of this archive, from their start: no frame, skin, appearance, tint,
-   * facing, followers or effects of its own, which SpriteState refuses. The display chooses how to draw it from that promise.
+   * facing or effects of its own, which SpriteState refuses. The display chooses how to draw it from that promise.
    * Declared at creation.
    */
   readonly plainClips?: ArchiveSpriteSource;
+  /**
+   * The entity has a VFXEffect and no AnimState: it has no display of its own, and what its Follower follows loads its
+   * textures and draws its particles there. Declared at creation.
+   */
+  readonly vfx?: VfxJson;
   /**
    * MakeSnowCoveredPristine: the entity carries the SnowCovered tag, and the display shows or hides its `snow` layer by
    * the world's issnowcovered as TheSim:HandleAllSnowSymbols does. Declared at creation.
@@ -271,7 +271,6 @@ export interface SpriteProbe {
   readonly currentAnimationLength: number;
   readonly loaded: boolean;
   update(dt: number): void;
-  createFollower?(): THREE.Object3D;
 }
 
 /**
@@ -355,6 +354,8 @@ export interface SpriteClipDeclaration {
   readonly billboard?: boolean;
   /** The entity promises to only play clips of this archive: see SpriteDeclaration.plainClips. */
   readonly plainClips?: ArchiveSpriteSource;
+  /** The entity's VFXEffect: see SpriteDeclaration.vfx. */
+  readonly vfx?: VfxJson;
 }
 
 /** What a plain-clip entity may write: its clip and queue, its scale, Show / Hide, and `frame` only to clear it. */
@@ -380,6 +381,7 @@ function initialJson(clip: SpriteClipDeclaration): SpriteDeclaration {
     appearance: new Map(),
     ...(clip.billboard ? { billboard: true } : {}),
     ...(clip.plainClips ? { plainClips: clip.plainClips } : {}),
+    ...(clip.vfx ? { vfx: clip.vfx } : {}),
   };
 }
 
@@ -520,7 +522,7 @@ export class SpriteState
     }
   }
   /**
-   * A display starts once the entity's fn, OnLoad and onSpawned have run: until it binds, followers get their nodes and
+   * A display starts once the entity's fn, OnLoad and onSpawned have run: until it binds,
    * what they play waits for it, which settles or draws it as its art is loaded or not.
    */
   bindPendingDisplay(): void {
@@ -535,7 +537,6 @@ export class SpriteState
       currentAnimationLength: 0,
       loaded: false,
       update() {},
-      createFollower: () => new THREE.Object3D(),
     };
   }
   private displayPending = false;
@@ -683,27 +684,6 @@ export class SpriteState
       return;
     }
     this.write({ tint: { ...tint, add: [add[0], add[1], add[2]] } });
-  }
-  followSymbol(
-    symbol: string,
-    x: number,
-    y: number,
-    fx?: FollowerFx,
-  ): { readonly node: THREE.Object3D; getWorldPosition(): THREE.Vector3 | undefined; remove(): void } {
-    const node = this.probe?.createFollower?.();
-    if (!node) {
-      throw new Error('The sprite has no display for a symbol follower');
-    }
-    this.write({ followers: new Map(this.state.followers).set(node, { symbol, x, y, ...(fx ? { fx } : {}) }) });
-    return {
-      node,
-      getWorldPosition: () => (node.parent && node.visible ? node.getWorldPosition(new THREE.Vector3()) : undefined),
-      remove: () => {
-        const followers = new Map(this.state.followers);
-        followers.delete(node);
-        this.write({ followers });
-      },
-    };
   }
   setFacing(facing: number, mirrored?: boolean): void {
     if (facing !== this.state.facing || mirrored !== this.state.mirrored || this.state.facingRotation !== undefined) {

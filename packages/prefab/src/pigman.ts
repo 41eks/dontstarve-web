@@ -1,6 +1,7 @@
 import { Embarker } from '../../componets/src/embarker';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { ItemEntity } from '@dontstarve-web/inventory';
+import { createInventoryEquipmentViews } from './equipmentVisual';
 import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -70,6 +71,8 @@ import { WereBeast } from './components/werebeast';
 import type { EaterFood } from '../../componets/src/eater';
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 export class PigmanInstance extends PrefabInstance {
+  /** The creature as an equipped inst's onequip sees it: a slot of its AnimState for the item's art. */
+  OpenEquipmentView?: import('@dontstarve-web/signals').EquipmentOwner['OpenEquipmentView'];
   get id() {
     return String(this.entityId);
   }
@@ -549,6 +552,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   );
   addComponent(inst, 'follower', Follower<PrefabInstance>);
   addComponent(inst, 'inventory', Inventory, 15, world.dropItem, world.spawnItem);
+  inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
   addComponent(inst, 'knownlocations', KnownLocations);
   const trader = addComponent(inst, 'trader', Trader);

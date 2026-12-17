@@ -10,7 +10,6 @@ import {
   type ResolvedSprite,
 } from './animationAssets';
 import { animStateVisible, resolveAnimStateSymbol, type ResolvedAnimState } from './animState';
-import type { ReadonlyVector3 } from './transformRoot';
 
 /**
  * Per-entity appearance drawn over an animation frame: AnimState declarations, OverrideSymbol / AddOverrideBuild,
@@ -32,21 +31,22 @@ export interface BuildOverride {
 }
 
 /**
- * A child frame merged into the owner's: with `symbol`, a layered follower (Follower:FollowSymbol's `layered`) drawn right
- * after that symbol's own art in the symbol's full transform; otherwise in front of the owner, or at a detached world point.
+ * A layered follower's frame merged into its owner's (Follower:FollowSymbol's `layered`): drawn right after the symbol's own
+ * art, in the symbol's full transform.
  */
 export interface CompositeSpriteFrame {
   readonly sprites: readonly ResolvedSprite[];
-  readonly symbol?: number;
+  readonly symbol: number;
   /** FollowSymbol's frameBegin and frameEnd: it is drawn only on the symbol's frames from the first up to, not including, the second. */
   readonly symbolFrames?: SymbolFrames;
-  readonly detached?: { readonly position: ReadonlyVector3; readonly mirrored: boolean };
   /** The follower keeps its own orientation (FollowSymbol's `ownFacing`, or SetNoFaced): the owner's facing does not mirror it. */
   readonly ownFacing?: boolean;
   /** Follower:FollowSymbol's x/y offset, in the followed symbol's space. */
   readonly offset?: readonly [number, number];
   /** The follower's AnimState:SetScale(x, y): its own art scaled about its origin. */
   readonly scale?: readonly [number, number];
+  /** The follower's AnimState:SetLightOverride: the minimum light of the parts without a symbol light override. */
+  readonly lightOverride?: number;
 }
 
 /** A range of a symbol's frames: begin <= frame < end. */
@@ -72,14 +72,14 @@ export function sameComposites(a: readonly CompositeSpriteFrame[], b: readonly C
       (frame, i) =>
         frame.sprites === b[i].sprites &&
         frame.symbol === b[i].symbol &&
-        frame.detached === b[i].detached &&
         frame.symbolFrames?.[0] === b[i].symbolFrames?.[0] &&
         frame.symbolFrames?.[1] === b[i].symbolFrames?.[1] &&
         frame.ownFacing === b[i].ownFacing &&
         frame.offset?.[0] === b[i].offset?.[0] &&
         frame.offset?.[1] === b[i].offset?.[1] &&
         frame.scale?.[0] === b[i].scale?.[0] &&
-        frame.scale?.[1] === b[i].scale?.[1],
+        frame.scale?.[1] === b[i].scale?.[1] &&
+        frame.lightOverride === b[i].lightOverride,
     )
   );
 }
@@ -103,6 +103,12 @@ export function resolveOverrideArt(
   }
   return undefined;
 }
+
+/** What each bloom halo material blurs. */
+const haloSources = new WeakMap<
+  THREE.MeshBasicMaterial,
+  { readonly base: THREE.MeshBasicMaterial; readonly image: BuildImage }
+>();
 
 /**
  * Private material copies of one sprite for AnimState:SetMultColour, alpha and SetAddColour-like tint, and the bloom
@@ -172,6 +178,11 @@ export class SpriteMaterialDresser {
   }
 
   dress(source: THREE.MeshBasicMaterial, halo?: BuildImage): THREE.MeshBasicMaterial {
+    // A layered follower's halo in its owner's frame: cloning it would lose its blur, so it is made again for this sprite.
+    const bloomed = !halo && !this.undressed ? haloSources.get(source) : undefined;
+    if (bloomed) {
+      return this.bloom(this.dress(bloomed.base), bloomed.image);
+    }
     let material = this.privateMaterials.get(source);
     if (!material && this.undressed) {
       material = source;
@@ -210,6 +221,7 @@ export class SpriteMaterialDresser {
     let material = halos.get(image);
     if (!material) {
       halos.set(image, (material = createBloomMaterial(base, image)));
+      haloSources.set(material, { base, image });
     }
     return material;
   }
@@ -231,8 +243,6 @@ export class SpriteMaterialDresser {
 /** What one sprite draws over its frame elements. */
 export interface FrameDressing {
   readonly animState?: ResolvedAnimState;
-  /** Seconds the AnimState's symbol animations have played. */
-  readonly animStateElapsed: number;
   readonly composites: readonly CompositeSpriteFrame[];
   /** The drawn frame is mirrored by the sprite's facing. */
   readonly mirrored: boolean;
@@ -241,18 +251,16 @@ export interface FrameDressing {
   visible(element: AnimElement): boolean;
   /** The sprite's own art for a symbol that no follower or AnimState declaration replaces. */
   resolveArt(element: AnimElement): ResolvedSprite | undefined;
-  /** A detached follower's world point in the sprite visual's frame. */
-  toVisual(position: ReadonlyVector3, target: THREE.Vector3): THREE.Vector3;
 }
 
-const compositePoint = new THREE.Vector3();
 const MIRROR: Matrix2D = [-1, 0, 0, 1, 0, 0];
 
-/** A composite's parts under `matrix`, at the follower's own scale. */
+/** A follower's parts under `matrix`, at its own scale and in its own light. */
 function placed(fx: CompositeSpriteFrame, matrix: Matrix2D): ResolvedSprite[] {
   return fx.sprites.map(sprite => ({
     ...sprite,
     element: { ...sprite.element, matrix: composeSpriteMatrix(scaled(matrix, fx.scale), sprite.element.matrix) },
+    lightOverride: sprite.lightOverride ?? fx.lightOverride,
   }));
 }
 
@@ -266,11 +274,9 @@ export function resolveDressedFrame(
   // Each halo part, with the unpadded image its blur is bounded to.
   const halos = new Map<ResolvedSprite, BuildImage>();
   for (const fx of composites) {
-    if (fx.symbol !== undefined) {
-      const entries = followers.get(fx.symbol) ?? [];
-      entries.push(fx);
-      followers.set(fx.symbol, entries);
-    }
+    const entries = followers.get(fx.symbol) ?? [];
+    entries.push(fx);
+    followers.set(fx.symbol, entries);
   }
   const sprites = frames.flatMap(frame =>
     [...frame.elements]
@@ -285,33 +291,18 @@ export function resolveDressedFrame(
             const matrix = followMatrix(element.matrix, fx.offset);
             return placed(fx, fx.ownFacing && dressing.mirrored ? composeSpriteMatrix(matrix, MIRROR) : matrix);
           });
-        const declared = animState && resolveAnimStateSymbol(animState, element, dressing.animStateElapsed);
+        const declared = animState && resolveAnimStateSymbol(animState, element);
         const own = declared ?? dressing.resolveArt(element);
         const parts = own === undefined ? [] : Array.isArray(own) ? own : [own];
         const light = animState?.symbolLightOverrides.get(element.imageHash);
         const lit = light === undefined ? parts : parts.map(part => ({ ...part, lightOverride: light }));
-        if (animState?.blooms.has(element.imageHash)) {
-          return [...lit.flatMap(part => [bloomHalo(part, halos), part]), ...followed];
-        }
-        // A followed animation's own SetSymbolBloom names its parts' symbols, not the owner's.
-        const followerBlooms = animState?.symbolAnimations.get(element.imageHash)?.blooms;
-        const bloomed = followerBlooms
-          ? lit.flatMap(part => (followerBlooms.has(part.element.imageHash) ? [bloomHalo(part, halos), part] : [part]))
+        const bloomed = animState?.blooms.has(element.imageHash)
+          ? lit.flatMap(part => [bloomHalo(part, halos), part])
           : lit;
         return followed.length > 0 ? [...bloomed, ...followed] : bloomed;
       }),
   );
-  const front = composites.flatMap(fx => {
-    if (fx.symbol !== undefined) {
-      return [];
-    }
-    if (!fx.detached) {
-      return placed(fx, [1, 0, 0, 1, 0, 0]);
-    }
-    const point = dressing.toVisual(fx.detached.position, compositePoint);
-    return placed(fx, [fx.detached.mirrored === dressing.mirrored ? 1 : -1, 0, 0, 1, point.x, point.y]);
-  });
-  return [...sprites, ...front].map(sprite => ({
+  return sprites.map(sprite => ({
     ...sprite,
     materials: sprite.materials.map(material => dressing.materials.dress(material, halos.get(sprite))),
   }));

@@ -9,6 +9,7 @@ import {
   createArchiveEntity,
   createEmptyEntity,
   createPrefabEntity,
+  PrefabInstance,
   prefabInstance,
 } from '../../prefab/src/prefabInstance';
 import { registerActionEntity, findActionEntity } from '../../prefab/src/actionEntity';
@@ -491,11 +492,12 @@ it('leaves a billboard the batches turn off the camera, turning it only for pick
     prepareSpritePick(display.model);
     expect(controller.faceCamera).toHaveBeenCalledOnce();
     // A symbol follower reads the turned symbol every frame, so the display follows the camera while it has one.
-    const follower = instance.sprite.followSymbol('swap_hat', 0, 0);
+    const fx = new PrefabInstance('torchfire', new SpriteState({ name: '', none: true, vfx: { emitters: [] } }));
+    fx.AddFollower().FollowSymbol(instance, 'swap_hat');
     await tick();
     camera.turn(turned(-1));
     expect(model.quaternion.equals(turned(-1))).toBe(true);
-    follower.remove();
+    fx.remove();
     await tick();
     camera.turn(turned(-1.1));
     expect(model.quaternion.equals(turned(-1))).toBe(true);

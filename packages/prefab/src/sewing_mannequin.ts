@@ -15,7 +15,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
 import { addComponent, removeComponent } from './components';
 import definitions from './definitions.json' with { type: 'json' };
-import { createEquipmentViews, type EquipmentPresentation } from './equipmentVisual';
+import { createInventoryEquipmentViews } from './equipmentVisual';
 import {
   SEWING_MANNEQUIN_CONFIG,
   type CanSwap as CanSwapFn,
@@ -270,14 +270,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
       world.dropItem?.(item, position);
     });
     // The equipped items' art goes on the mannequin's AnimState, as on a player's.
-    const presentation: EquipmentPresentation = {
-      sprite: { sprite: inst.sprite, art: sprites.archives },
-      assets: sprites.archives,
-      hats: { sprites },
-      lightParent: inst,
-      soundPosition: inst.transform.position,
-    };
-    inst.OpenEquipmentView = createEquipmentViews(inst, presentation);
+    inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
 
     const trader = addComponent(inst, 'trader', Trader<ItemEntity, SewingMannequinDoer, SewingMannequinInstance>);
     trader.SetAbleToAcceptTest(should_accept_item);

@@ -194,6 +194,8 @@ const FX_PREFABS = {
     scale: 1.5,
     hideLayers: ['front'],
   },
+  // brokentool.lua PlayBrokenAnim. Its MakeInventoryPhysics is not ported: the art stays where the tool broke.
+  brokentool: { archive: 'broken_tool.zip', bank: 'broketool', anim: 'used' },
   // fx.lua bundle_unwrap (bundle.lua OnUnwrapped): bank and build `bundle`, clip `unwrap`.
   bundle_unwrap: { archive: 'bundle.zip', bank: 'bundle', anim: 'unwrap' },
   // fx.lua crater_steam_fx1..4 / slow_steam_fx1..5 (hotspring.lua push_special_idle): bank = build, anim steam<N>, FinalOffset1.

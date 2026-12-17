@@ -4,8 +4,7 @@ import * as THREE from 'three';
 import { createEmptyEntity } from '../src/prefabInstance';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AnimState, resolveAnimState } from '../../animation/src/animState';
-import { resolveDressedFrame, SpriteMaterialDresser } from '../../animation/src/spriteDressing';
+import { AnimState } from '../../animation/src/animState';
 import { ItemEntity } from '../../inventory/src';
 import { GroundItemAssets, GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createEquipmentViews } from '../src/equipmentVisual';
@@ -14,7 +13,7 @@ import { HatEquipmentAssets, hatVisual } from '../src/hats';
 import { backpackVisual } from '../src/backpack';
 import { playerInst, createPlayer } from '../../../tests/fixtures/playerVisual';
 import { declaredAnimState, declaredSymbol, element, overrideArchives } from '../../../tests/fixtures/animStateFixture';
-import { SpriteState } from '@dontstarve-web/display';
+import { prefabDisplay, SpriteState } from '@dontstarve-web/display';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
 vi.mock('../src/sound', () => ({
@@ -162,71 +161,40 @@ it('lets the hat prefab change source visibility groups and clear its own overri
   }
 });
 
-it("draws a follow hat's own animation from its bank once the owner's display has loaded it", async () => {
-  const assets = new GroundItemAssets();
-  const context = {
-    assets,
-    hats: new HatEquipmentAssets('/dst/data/anim'),
-    lightParent: createEmptyEntity('wilson').instance,
-  };
-  const anim = new AnimState();
-  const hat = hatVisual({ id: 'wagpunkhat', prefab: 'wagpunkhat' }, context);
-  try {
-    hat.onequip({ AnimState: anim, PushEvent() {} });
-    expect(anim.json.value.symbolAnimations.get(element('swap_hat').imageHash)).toMatchObject({
-      bank: 'hat_wagpunk.zip',
-      animation: 'idle',
-    });
-    expect((await declaredSymbol(anim, assets, 'swap_hat'))!.length).toBeGreaterThan(0);
-    hat.onunequip();
-    expect(anim.json.value.symbolAnimations.size).toBe(0);
-  } finally {
-    hat.onunequip();
-    assets.dispose();
-    context.hats.dispose();
-  }
-});
-
-it("draws a follow helm's glow over its skinned body, as lunarplanthat_CreateFxFollowFrame plays the whole idle", async () => {
-  const assets = new GroundItemAssets();
-  const context = {
-    assets,
-    hats: new HatEquipmentAssets('/dst/data/anim'),
-    lightParent: createEmptyEntity('wilson').instance,
-  };
-  const anim = new AnimState();
-  const hat = hatVisual({ id: 'lunarplanthat', prefab: 'lunarplanthat', skinId: 'lunarplanthat_brave' }, context);
-  try {
-    hat.onequip({ AnimState: anim, PushEvent() {} });
-    // headbase_hat frame 0 faces the camera: idle1 fills the visor of hat01, where the brave skin paints the back straps.
-    const sprites = (await declaredSymbol(anim, assets, 'headbase_hat'))!;
-    const parts = sprites.map(part => part.element.imageHash);
-    const body = parts.indexOf(element('hat01').imageHash);
-    expect(body).toBeGreaterThanOrEqual(0);
-    expect(parts.lastIndexOf(element('glow01').imageHash)).toBeGreaterThan(body);
-    // Its SetLightOverride(.1) and SetSymbolLightOverride("glow01", .5), with a bloom halo behind each glow part.
-    expect(sprites[body].lightOverride).toBe(0.1);
-    const glows = sprites.filter(part => part.element.imageHash === element('glow01').imageHash);
-    expect(glows.map(part => part.lightOverride)).toEqual(glows.map(() => 0.5));
-    const materials = new SpriteMaterialDresser();
-    const drawn = resolveDressedFrame([{ elements: [element('headbase_hat')] }], {
-      animState: resolveAnimState(anim.json.value, assets).state,
-      animStateElapsed: 0,
-      composites: [],
-      mirrored: false,
-      materials,
-      visible: () => true,
-      resolveArt: () => undefined,
-      toVisual: (_, target) => target,
-    });
-    expect(drawn.filter(part => part.element.imageHash === element('glow01').imageHash)).toHaveLength(glows.length * 2);
-    expect(drawn.filter(part => part.element.imageHash === element('hat01').imageHash)).toHaveLength(1);
-    materials.dispose();
-  } finally {
-    hat.onunequip();
-    assets.dispose();
-    context.hats.dispose();
-  }
+it("draws a follow helm over its symbol, one entity for each of the symbol's frames, until it is taken off", async () => {
+  const player = await createPlayer('/dst/data/anim');
+  const inst = playerInst(player);
+  const equipper = createPlayerEquipper(inst);
+  const display = prefabDisplay(player)!;
+  equipper.equip('lunarplanthat', 'lunarplanthat_brave', 'head');
+  await display.artLoaded();
+  advancePlayer(inst, 0);
+  const fx = [...inst.sprite.fx.value.values()];
+  expect(fx.map(({ follow }) => [follow!.layered, follow!.symbol.value.symbol, follow!.symbol.value.frames])).toEqual([
+    [true, 'headbase_hat', [0, 1]],
+    [true, 'headbase_hat', [1, 2]],
+    [true, 'headbase_hat', [2, 3]],
+  ]);
+  // idle1 faces the camera: it fills the visor of hat01, where the brave skin paints the back straps.
+  const sprites = fx[0].display!.resolveFrame();
+  const parts = sprites.map(part => part.element.imageHash);
+  const [hat01, glow01] = [element('hat01').imageHash, element('glow01').imageHash];
+  const body = parts.indexOf(hat01);
+  expect(body).toBeGreaterThanOrEqual(0);
+  expect(sprites[body].materials[0].name).toContain('lunarplanthat_brave');
+  expect(parts.lastIndexOf(glow01)).toBeGreaterThan(body);
+  // SetSymbolLightOverride("glow01", .5), with a bloom halo behind each glow part.
+  const glows = sprites.filter(part => part.element.imageHash === glow01);
+  expect(glows.length % 2).toBe(0);
+  expect(glows.map(part => part.lightOverride)).toEqual(glows.map(() => 0.5));
+  // The wearer's frame has one of the three, in the helm's SetLightOverride(.1).
+  const worn = display.resolveFrame().filter(part => part.element.imageHash === hat01);
+  expect(worn.map(part => part.lightOverride)).toEqual([0.1]);
+  equipper.equip(null, undefined, 'head');
+  await Promise.resolve();
+  expect(inst.sprite.fx.value.size).toBe(0);
+  expect(display.resolveFrame().some(part => part.element.imageHash === hat01)).toBe(false);
+  inst.remove();
 });
 
 it('lets a skin replaced before its load finishes only fill the cache: the player draws the current declaration', async () => {

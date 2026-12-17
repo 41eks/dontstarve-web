@@ -1339,7 +1339,8 @@ const states: WilsonState[] = [
       inst.context.entity.AnimState.Hide('ARM_carry');
       inst.context.entity.AnimState.Show('ARM_normal');
       if (!tool?.nobrokentoolfx) {
-        inst.context.entity.bookFx?.spawn('brokentool');
+        const { entity } = inst.context;
+        entity.SpawnPrefab?.('brokentool', entity.position.clone());
       }
       inst.statemem.toolname = tool?.prefab;
       inst.setTimeout(10 * FRAMES);

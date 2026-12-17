@@ -1,8 +1,6 @@
 import { AnimState, type AnimStateArt } from '@dontstarve-web/animation/animState';
 import type { SpriteState } from '@dontstarve-web/display';
-import type { FollowerFx } from '@dontstarve-web/display';
 import type { EquipmentOwner, EquipmentOwnerView } from '@dontstarve-web/signals';
-import type * as THREE from 'three';
 
 /**
  * The owner as an equipped inst's onequip/onunequip see it (equippable:Equip opens the view): owner.AnimState is the
@@ -13,12 +11,12 @@ export interface EquipmentVisualOwner extends EquipmentOwnerView {
   readonly presentation: EquipmentPresentation;
 }
 
-/** A view opened without a presentation (no drawn holder) has no AnimState. */
+/** Only the view of an owner that draws its equipment: a holder without OpenEquipmentView has no presentation. */
 export function wornOwner(owner: EquipmentOwner): EquipmentVisualOwner | undefined {
   return isWorn(owner) ? owner : undefined;
 }
 const isWorn = (owner: EquipmentOwner): owner is EquipmentVisualOwner =>
-  'AnimState' in owner && Boolean(owner.AnimState);
+  'presentation' in owner && Boolean(owner.presentation);
 
 /** The holder's sprite, on which each equipped item declares its own AnimState slot, and the art its display loads them from. */
 export interface EquipmentSprite {
@@ -128,22 +126,15 @@ export function handEquipmentVisual(
   };
 }
 
-/** What the owner draws its equipment with: its sprite and art, the light parent and the symbols fx follow. */
+/** What the owner draws its equipment with: its sprite and art, and the holder lights and fx are parented to. */
 export interface EquipmentPresentation {
   readonly sprite: EquipmentSprite;
   /** The owner's art source: its display loads the builds equipment names. */
   readonly assets: AnimStateArt;
-  /** The holder: lights the equipment spawns are parented to it (AttachLightTo(owner)). */
+  /** The holder: the lights and fx the equipment spawns are parented to it, and the fx follow its symbols. */
   readonly lightParent: import('./prefabInstance').PrefabInstance;
   readonly hats: Pick<import('./hats').HatEquipmentAssets, 'sprites'>;
   readonly sanityPercent?: import('@dontstarve-web/signals').ReadonlySignal<number>;
-  /** owner's FollowSymbol, for fx that follow swap_object. */
-  followSymbol?(
-    symbol: string,
-    offsetX: number,
-    offsetY: number,
-    fx?: FollowerFx,
-  ): { node: THREE.Object3D; remove(): void };
   /** Where the owner's equipment sounds play. */
   readonly soundPosition?: import('../../animation/src/transformRoot').ReadonlyVector3;
 }
@@ -204,4 +195,18 @@ export function createEquipmentViews(
     };
     return view;
   };
+}
+
+/** OpenEquipmentView of a creature or building whose own inventory equips: its display loads the art from `sprites`. */
+export function createInventoryEquipmentViews(
+  inst: import('./prefabInstance').PrefabInstance,
+  sprites: import('@dontstarve-web/display').SpriteResources,
+): (inst: object) => EquipmentVisualOwner {
+  return createEquipmentViews(inst, {
+    sprite: { sprite: inst.sprite, art: sprites.archives },
+    assets: sprites.archives,
+    hats: { sprites },
+    lightParent: inst,
+    soundPosition: inst.transform.position,
+  });
 }
