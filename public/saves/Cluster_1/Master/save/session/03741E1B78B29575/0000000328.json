@@ -819943,6 +819943,20 @@
           }
         }
       ],
+      "multiplayer_portal_moonrock": [
+        {
+          "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",
+          "transform": {
+            "position": [
+              -234.0,
+              0.0,
+              390.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
       "hotspring": [
         {
           "id": "dst_03741E1B78B29575_hotspring_id_108412",

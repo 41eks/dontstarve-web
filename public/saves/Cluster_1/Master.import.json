@@ -566,6 +566,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
     "hotspring",
@@ -1483,6 +1484,10 @@
     "pond_mos": {
       "source": 15,
       "imported": 15
+    },
+    "multiplayer_portal_moonrock": {
+      "source": 1,
+      "imported": 1
     },
     "monkeybarrel": {
       "source": 0,
@@ -83427,6 +83432,17 @@
         -183.34
       ],
       "sourceNode": "Squeltch:5:Marsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",
+      "prefab": "multiplayer_portal_moonrock",
+      "sourceIndex": 1,
+      "sourcePosition": [
+        -92,
+        0,
+        -112
+      ],
+      "sourceNode": "START"
     },
     {
       "id": "dst_03741E1B78B29575_hotspring_id_113613",

@@ -195,11 +195,15 @@ export function registerWormholes(target: ScenePrefabTarget, { worldState }: Sce
   });
 }
 
-export function registerPortals(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
+export function registerPortals(
+  target: ScenePrefabTarget,
+  { worldState, isCave }: ScenePrefabInputs<'worldState' | 'isCave'>,
+) {
   const { prefabs } = target;
   registerPrefabFamily(target, portalRegistration, {
     scheduler: worldState.scheduler,
     portalRez: worldState.portalRez,
+    isCave,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
 }

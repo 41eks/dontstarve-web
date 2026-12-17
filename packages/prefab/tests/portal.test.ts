@@ -31,7 +31,7 @@ const SHAKE = 'dontstarve/common/together/spawn_vines/spawnportal_shake';
 const OPEN = 'dontstarve/common/together/spawn_vines/spawnportal_open';
 const turn = () => new Promise(resolve => setTimeout(resolve, 0));
 
-function setup() {
+function setup(options: { isCave?: boolean } = {}) {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
     portalRez = createSignal(true),
@@ -40,7 +40,14 @@ function setup() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(portalPrefabs({ scheduler, portalRez, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
+  prefabs.register(
+    portalPrefabs({
+      scheduler,
+      portalRez,
+      isCave: options.isCave,
+      spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    }),
+  );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.portals);
@@ -275,3 +282,89 @@ it(
   },
   CLUSTER_SAVE_ZIP_TIMEOUT,
 );
+
+it('uses the cave branch: no fx child, cave symbols and no moonportal tag', () => {
+  const s = setup({ isCave: true });
+  try {
+    const portal = s.prefabs.spawnAs(PortalInstance, PORTAL_ID, new THREE.Vector3(3, 0, 6), {
+      id: 'cave-portal',
+      components: {},
+    });
+    expect(tags(portal)).not.toContain('moonportal');
+    expect(tags(portal)).toContain('moontrader');
+    const fx = [...s.prefabs.instances(PORTAL_FX_ID)];
+    expect(fx).toHaveLength(0);
+    expect(portal.fx).toBeUndefined();
+    const appearance = [...portal.sprite.sprite.value.appearance.keys()];
+    expect(appearance).toEqual(expect.arrayContaining(['archive-symbol:FX_ray1', 'archive-symbol:light']));
+  } finally {
+    s.dispose();
+  }
+});
+
+it('matches the recorded Lua idle / funnyidle state sequence', async () => {
+  const snapshot = JSON.parse(
+    await readFile(
+      new URL('../../../tools/profile/snapshots/multiplayer_portal_moonrock.json', import.meta.url),
+      'utf8',
+    ),
+  ) as {
+    recordings: {
+      scenario: {
+        name: string;
+        replay: { random?: number; steps: { advance?: number; animationDone?: string; event?: string }[] };
+      };
+      replay: { operations: { kind: string; name: string }[] };
+    }[];
+  };
+  const recording = snapshot.recordings.find(entry => entry.scenario.name === 'replay-idle')!;
+  const luaStates = recording.replay.operations
+    .filter(op => op.kind === 'transition')
+    .map(op => op.name.replace('sg.', ''));
+  const s = setup();
+  const random = vi.spyOn(Math, 'random').mockReturnValue(recording.scenario.replay.random ?? 0.5);
+  try {
+    const portal = s.prefabs.spawnAs(PortalInstance, PORTAL_ID, new THREE.Vector3(), {
+      id: 'replay',
+      components: {},
+    });
+    const seen = [portal.sg.stateName];
+    for (const step of recording.scenario.replay.steps) {
+      if (step.advance) {
+        s.scheduler.advance(step.advance * FRAMES);
+      }
+      if (step.animationDone) {
+        portal.PushEvent(step.animationDone);
+      }
+      if (step.event) {
+        portal.PushEvent(step.event);
+      }
+      if (seen.at(-1) !== portal.sg.stateName) {
+        seen.push(portal.sg.stateName);
+      }
+    }
+    expect(seen).toEqual(luaStates);
+  } finally {
+    random.mockRestore();
+    s.dispose();
+  }
+});
+
+it('restores the imported moonrock portal record', async () => {
+  const cluster = new URL('../../../public/saves/Cluster_1/', import.meta.url);
+  const json = await readFile(new URL('Master.json', cluster), 'utf8');
+  const { session } = JSON.parse(json) as { session: { playerFile: string } };
+  const { player } = JSON.parse(await readFile(new URL(session.playerFile, cluster), 'utf8')) as { player: unknown };
+  const entities = deserializeSave(json, SAVE_CATALOG, player).world.entities;
+  expect(entities.multiplayer_portal_moonrock).toHaveLength(1);
+  const s = setup();
+  try {
+    await s.registry.restoreAll({ multiplayer_portal_moonrock: entities.multiplayer_portal_moonrock! });
+    const portal = s.find(PORTAL_ID);
+    expect(portal.position.toArray()).toEqual([-234, 0, 390]);
+    expect(portal.sprite.sprite.value.clip).toMatchObject({ name: 'idle_loop' });
+    expect(portal.sounds.jacob).toBe(JACOB);
+  } finally {
+    s.dispose();
+  }
+});
