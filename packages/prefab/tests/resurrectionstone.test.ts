@@ -15,7 +15,6 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(playerPosition = new THREE.Vector3()) {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal(
@@ -111,7 +110,7 @@ it('starts a resurrection on haunt and repairs it after the timeout', () => {
   try {
     const inst = spawn({ id: 'stone', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
-    const haunter = { CanUseTouchStone: () => true, hasTag: () => false };
+    const haunter = { PushEvent: vi.fn(), CanUseTouchStone: () => true, hasTag: () => false };
     inst.components.hauntable!.DoHaunt(haunter);
     // The pushed idle_broken settles at once without a logical playback clock.
     expect(['resurrect', 'idle_broken']).toContain(inst.sprite.currentAnimation);
