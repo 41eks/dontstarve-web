@@ -658,6 +658,7 @@
     "pond",
     "pond_cave",
     "pond_mos",
+    "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
     "hotspring",
@@ -1483,6 +1484,10 @@
       "imported": 50
     },
     "pond_mos": {
+      "source": 0,
+      "imported": 0
+    },
+    "multiplayer_portal_moonrock": {
       "source": 0,
       "imported": 0
     },

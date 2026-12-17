@@ -690,7 +690,7 @@ local function create_entity()
             "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
-            "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
+            "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "AnimateWhilePaused", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
             "AddOverrideBuild", "ClearOverrideBuild", "ClearSymbolBloom", "SetMultColour", "UsePointFiltering", "SetInheritsSortKey", "SetClientsideBuildOverride", "SetSymbolMultColour", "SetBloomEffectHandle", "ClearBloomEffectHandle",
         },
         MiniMapEntity = { "SetIcon", "SetCanUseCache", "SetDrawOverFogOfWar", "SetEnabled", "SetPriority" },

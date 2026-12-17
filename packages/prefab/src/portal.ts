@@ -16,28 +16,24 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { RezSource } from './player_common_extensions';
 import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
-import { TILE_SIZE } from './tile';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { MULTIPLAYER_PORTAL_MOONROCK_CONFIG as CONFIG } from './generated/multiplayer_portal_moonrock.schema';
 
 export const PORTAL_ID = 'multiplayer_portal_moonrock' as const;
 export const PORTAL_FX_ID = 'multiplayer_portal_moonrock_fx' as const;
 
 /** assets_moonrock / assets_fx: the portal_moonrock bank and build, with symbols from portal_stone. */
 const ASSETS = {
-  animationArchive: 'portal_moonrock.zip',
-  buildArchives: ['portal_moonrock.zip', 'portal_stone.zip'],
-  bank: 'portal_moonrock_dst',
+  animationArchive: CONFIG.archive,
+  buildArchives: [CONFIG.archive, CONFIG.stoneArchive],
+  bank: CONFIG.bank,
 };
 
 /** The portal_moonrock_dst clips SGmultiplayerportal plays, from the source anim.bin. */
 const PORTAL_ANIMATION_LENGTHS = animationLengths('portal_moonrock.zip');
 
 /** multiplayer_portal.lua MOONROCK_SOUNDS; the keys it leaves nil are absent. */
-const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> = {
-  jacob: 'dontstarve/common/together/spawn_vines/spawnportal_jacob',
-  spawning_loop: 'dontstarve/common/together/spawn_vines/spawnportal_spawning',
-  shake: 'dontstarve/common/together/spawn_vines/spawnportal_shake',
-  open: 'dontstarve/common/together/spawn_vines/spawnportal_open',
-};
+const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> = CONFIG.sounds;
 
 export interface PortalWorld {
   scheduler: GameTimeScheduler;
@@ -45,6 +41,8 @@ export interface PortalWorld {
   portalRez?: ReadonlySignal<boolean>;
   /** SpawnPrefab for the moonrock fx child. */
   spawnPrefab(prefab: typeof PORTAL_FX_ID, position: ReadonlyVector3): PrefabInstance;
+  /** TheWorld:HasTag("cave"): the portal's cave art branch and no fx child. */
+  isCave?: boolean;
 }
 
 /**
@@ -53,7 +51,7 @@ export interface PortalWorld {
  * task, ms_newplayercharacterspawned and the construction portal are not ported.
  */
 export class PortalInstance extends PrefabInstance implements MultiplayerPortalStateInst, RezSource {
-  readonly fx: PrefabInstance;
+  fx?: PrefabInstance;
   declare sg: ReturnType<typeof createMultiplayerPortalStateGraph>;
   declare SoundEmitter: SoundEmitter;
   /** inst.sounds = MOONROCK_SOUNDS (moonrock_master_postinit). */
@@ -62,26 +60,38 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
   readonly animstate: AnimPlayback;
 
   constructor(world: PortalWorld, position: ReadonlyVector3) {
-    super(PORTAL_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
+    super(PORTAL_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
     this.setPosition(position.x, 0, position.z);
     this.AddSoundEmitter();
-    this.addTag('multiplayer_portal');
-    this.addTag('antlion_sinkhole_blocker');
-    this.deploySmartRadius = 2.5 * (TILE_SIZE / 4);
+    for (const tag of CONFIG.tags) {
+      this.addTag(tag);
+    }
+    this.deploySmartRadius = dstUnitsToWorld(CONFIG.deployRadius);
 
-    // moonrock_common_postinit, outside a cave.
-    for (const symbol of ['light', 'portalbg', 'spiralfx1']) {
-      this.sprite.setSymbolOverride(symbol, 'portal_stone.zip', symbol);
+    // moonrock_common_postinit.
+    if (world.isCave) {
+      for (const { symbol, build, source } of CONFIG.cave.symbols) {
+        this.sprite.setSymbolOverride(symbol, `${build}.zip`, source);
+      }
+      for (const layer of CONFIG.cave.hiddenLayers) {
+        this.sprite.hideLayer(layer);
+      }
+    } else {
+      for (const { symbol, build, source } of CONFIG.symbols) {
+        this.sprite.setSymbolOverride(symbol, `${build}.zip`, source);
+      }
+      this.sprite.setLightOverride(CONFIG.lightOverride);
+      for (const layer of CONFIG.hiddenLayers) {
+        this.sprite.hideLayer(layer);
+      }
+      this.addTag(CONFIG.moonportalTag);
     }
-    this.sprite.setLightOverride(0.04);
-    for (const layer of ['eye', 'eyefx', 'FX_rays']) {
-      this.sprite.hideLayer(layer);
+    this.addTag(CONFIG.moontraderTag);
+    if (!world.isCave) {
+      // inst.fx = SpawnPrefab("multiplayer_portal_moonrock_fx"); fx.entity:SetParent(inst.entity).
+      this.fx = world.spawnPrefab(CONFIG.fxPrefab, position);
+      this.fx.entityParent = this;
     }
-    this.addTag('moonportal');
-    this.addTag('moontrader');
-    // inst.fx = SpawnPrefab("multiplayer_portal_moonrock_fx"); fx.entity:SetParent(inst.entity).
-    this.fx = world.spawnPrefab(PORTAL_FX_ID, position);
-    this.fx.entityParent = this;
 
     this.animstate = new AnimPlayback(world.scheduler, PORTAL_ANIMATION_LENGTHS, event => {
       if (!this.isRemoved) {
@@ -127,7 +137,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
   /** SGmultiplayerportal's PlayAnimation: inst.AnimState and inst.fx.AnimState. */
   playAnimation(name: string): void {
     this.AnimState.PlayAnimation(name);
-    this.fx.AnimState.PlayAnimation(name);
+    this.fx?.AnimState.PlayAnimation(name);
   }
 }
 

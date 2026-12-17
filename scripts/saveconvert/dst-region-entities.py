@@ -1173,6 +1173,8 @@ ENTITIES = {
         'worldsettingstimer': timers({name: spawn_timer for name in SPAWN_TIMERS}, into='worldsettingstimer'),
         'plants': pond_plants,
     }),
+    # multiplayer_portal.lua: the moonrock portal has no OnSave of its own.
+    'multiplayer_portal_moonrock': stateless(),
     # monkeybarrel.lua has no own OnSave: the monkey child spawner and the two world settings timers save.
     'monkeybarrel': entity({
         'childspawner': childspawner(
