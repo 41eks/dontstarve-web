@@ -38,6 +38,19 @@ export class SoundEmitter {
     }
   }
 
+  /** The engine updates the emitter's attenuation as its entity moves, even while the listener stands still. */
+  UpdatePosition(): void {
+    if (!this.position) {
+      return;
+    }
+    for (const handle of this.named.values()) {
+      handle.updatePosition?.();
+    }
+    for (const handle of this.unnamed) {
+      handle.updatePosition?.();
+    }
+  }
+
   KillSound(name: string): void {
     this.named.get(name)?.stop();
     this.named.delete(name);
@@ -92,6 +105,9 @@ export class SoundEmitter {
       this.KillSound(name);
     }
     const handle = PlaySound(path, typeof this.position === 'function' ? this.position() : this.position);
+    if (typeof this.position === 'function') {
+      handle.setPositionSource?.(this.position);
+    }
     if (volume != null || this.volumeMultiplier !== 1) {
       handle.setVolume((volume ?? 1) * this.volumeMultiplier);
     }

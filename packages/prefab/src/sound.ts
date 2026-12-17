@@ -4386,6 +4386,9 @@ export interface SoundHandle {
   /** SoundEmitter:SetVolume, multiplied with overall volume and distance attenuation. */
   setVolume(volume: number): void;
   setParameter?(name: string, value: number): void;
+  /** SoundEmitter reads the current world position even when the entity changes its parent. */
+  setPositionSource?(position: () => ReadonlyVector3): void;
+  updatePosition?(): void;
   /** The event's loop flag: nothing ends a looping sound but stop(). */
   readonly looping?: boolean;
 }
@@ -4411,11 +4414,13 @@ let context: AudioContext | undefined;
 const buffers = new Map<string, AudioBuffer>();
 const requests = new Map<string, Promise<AudioBuffer>>();
 const playing = new Set<SoundHandle>();
-const soundGains = new Map<SoundHandle, { position?: ReadonlyVector3; gain: GainNode; volume: number }>();
+type SoundGain = { position?: ReadonlyVector3 | (() => ReadonlyVector3); gain: GainNode; volume: number };
+const soundGains = new Map<SoundHandle, SoundGain>();
 const listener = new Vector3();
 
-function updateGain({ position, gain, volume }: { position?: ReadonlyVector3; gain: GainNode; volume: number }): void {
-  gain.gain.value = SOUND_VOLUME * volume * (position ? inverseSquareAttenuation(position, listener) : 1);
+function updateGain({ position, gain, volume }: SoundGain): void {
+  const point = typeof position === 'function' ? position() : position;
+  gain.gain.value = SOUND_VOLUME * volume * (point ? inverseSquareAttenuation(point, listener) : 1);
 }
 
 /**
@@ -4592,7 +4597,7 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const spawnTimers = new Set<ReturnType<typeof setTimeout>>();
   const layerSources = filenames.map(() => new Set<AudioBufferSourceNode>());
   const waiting = new Set<number>();
-  const sound = gain ? { position, gain, volume: eventVolume } : undefined;
+  const sound: SoundGain | undefined = gain ? { position, gain, volume: eventVolume } : undefined;
   const handle: SoundHandle = {
     looping: sounds[path].loop || spawning,
     isPlaying: () => !stopped && audio !== undefined,
@@ -4605,6 +4610,17 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
       }
       sound.volume = volume * eventVolume;
       updateGain(sound);
+    },
+    setPositionSource(position) {
+      if (sound) {
+        sound.position = position;
+        updateGain(sound);
+      }
+    },
+    updatePosition() {
+      if (sound) {
+        updateGain(sound);
+      }
     },
     setParameter(name, value) {
       if (!Number.isFinite(value)) {

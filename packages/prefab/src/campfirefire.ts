@@ -6,7 +6,7 @@ import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../
 import { spawnLightEntity } from './localLight';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { PrefabInstance, type PrefabComponents } from './prefabInstance';
-import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
+import type { SoundEventPath } from './sound';
 import { TILE_SIZE } from './tile';
 
 export const CAMPFIREFIRE_ID = 'campfirefire';
@@ -70,7 +70,6 @@ export class CampfireFire implements BurnFX, FireFXInst {
   }
   private readonly owner: PrefabInstance;
   private readonly key: string;
-  private readonly sounds = new Map<string, SoundHandle>();
   private readonly cleanups: (() => void)[] = [];
   private onAnimOver?: () => void;
 
@@ -91,6 +90,9 @@ export class CampfireFire implements BurnFX, FireFXInst {
       undefined,
       owner.status,
     );
+    // Lua campfirefire.lua:47 / nightlight_flame.lua:26: inst.entity:AddSoundEmitter()
+    // A plain child at its owner's origin has no Follower; both paths read the position intended by SpawnFX.
+    instance.AddSoundEmitter({ position: () => (instance.Follower ? instance.getPosition() : owner.getPosition()) });
     for (const tag of kind.tags) {
       instance.addTag(tag);
     }
@@ -133,10 +135,6 @@ export class CampfireFire implements BurnFX, FireFXInst {
   private OnRemoveEntity(): void {
     this.onAnimOver = undefined;
     this.cleanups.splice(0).forEach(stop => stop());
-    for (const sound of this.sounds.values()) {
-      sound.stop();
-    }
-    this.sounds.clear();
     this.owner.sprite.detachFx(this.key);
   }
 
@@ -156,22 +154,16 @@ export class CampfireFire implements BurnFX, FireFXInst {
   }
 
   PlaySound(path: SoundEventPath, name?: string): void {
-    const sound = PlaySound(path, this.owner.position);
-    if (name === undefined) {
-      return;
-    }
-    this.sounds.get(name)?.stop();
-    this.sounds.set(name, sound);
+    this.instance.SoundEmitter!.PlaySound(path, name);
   }
   KillSound(name: string): void {
-    this.sounds.get(name)?.stop();
-    this.sounds.delete(name);
+    this.instance.SoundEmitter!.KillSound(name);
   }
   PlayingSound(name: string): boolean {
-    return this.sounds.get(name)?.isPlaying() ?? false;
+    return this.instance.SoundEmitter!.PlayingSound(name);
   }
   SetSoundParameter(name: string, parameter: string, value: number): void {
-    this.sounds.get(name)?.setParameter?.(parameter, value);
+    this.instance.SoundEmitter!.SetParameter(name, parameter, value);
   }
   IsAsleep(): boolean {
     return this.instance.status.value === 'asleep';

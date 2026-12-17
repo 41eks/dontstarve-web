@@ -1,5 +1,5 @@
 import { prefabManager } from '../fixtures/prefabManagerFixture';
-import { PrefabDisplayGroup } from '../../packages/display/src';
+import { PrefabDisplay, PrefabDisplayGroup } from '../../packages/display/src';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -560,6 +560,38 @@ describe('SoundEmitter', () => {
     emitter.PlaySound(LOOP, 'quiet');
     expect(s.gains.at(-1)!.gain.value).toBeCloseTo(half);
     inst.remove();
+  });
+
+  it('keeps an already playing sound at a follower when its parent and symbol change', async () => {
+    const { s, inst, emitter } = await emitterSetup();
+    UpdateSoundListener(new THREE.Vector3());
+    emitter.PlaySound(LOOP, 'loop');
+    const gain = s.gains.at(-1)!;
+    expect(gain.gain.value).toBeGreaterThan(0);
+    const target = new PrefabInstance('target', new SpriteState({ name: '', none: true }));
+    const display = new PrefabDisplay({
+      root: target.transform.model,
+      name: target.prefab,
+      art: { empty: true },
+      sprite: target.sprite,
+    });
+    let offset = SOUND_MAX_DISTANCE + 1;
+    display.getSymbolPosition = (_symbol, _x, _y, point) => {
+      point.set(offset, 0, 0);
+      return true;
+    };
+    inst.sprite.clearAnimation();
+    inst.Hide();
+    target.AddChild(inst);
+    inst.AddFollower().FollowSymbol(target, 'light');
+    await Promise.resolve();
+    expect(gain.gain.value).toBe(0);
+    offset = 0;
+    display.update(0);
+    expect(gain.gain.value).toBeGreaterThan(0);
+    inst.remove();
+    display.dispose();
+    target.remove();
   });
 
   it('an emitter at the listener ignores distance, as the player does while the published listener lags behind it', async () => {

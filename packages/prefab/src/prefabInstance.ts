@@ -642,11 +642,14 @@ export class PrefabInstance<
    * inst.entity:AddSoundEmitter(): sounds keep following the transform while the display sleeps. The player passes
    * `atListener`: the listener is at the player in the source, while here it is published once per 60 frames.
    */
-  AddSoundEmitter({ atListener = false }: { atListener?: boolean } = {}): SoundEmitter {
+  AddSoundEmitter({
+    atListener = false,
+    position = () => this.getPosition(),
+  }: { atListener?: boolean; position?: () => ReadonlyVector3 } = {}): SoundEmitter {
     if (this.SoundEmitter) {
       return this.SoundEmitter;
     }
-    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : () => this.getPosition()));
+    const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : position));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
   }
@@ -938,11 +941,12 @@ export class PrefabInstance<
    */
   setPosition(x: number, y: number, z: number): void {
     this.transform.setPosition(x, y, z);
+    this.SoundEmitter?.UpdatePosition();
   }
 
   /** Transform:SetPosition(pt:Get()). */
   copyPosition(point: Vector3Like): void {
-    this.transform.copyPosition(point);
+    this.setPosition(point.x, point.y, point.z);
   }
 
   /** Transform:SetScale, marked as `setPosition()` is. */
@@ -964,7 +968,7 @@ export class PrefabInstance<
   }
   /** EntityScript:GetPosition, which is Transform:GetWorldPosition; a held item overrides it with its holder's. */
   getPosition(): Vector3 {
-    return this.transform.model.position;
+    return this.Follower?.getPosition() ?? this.transform.model.position;
   }
 
   /** EntityScript:GetDistanceSqToInst: both entities must be valid, as the source asserts. */
