@@ -5,7 +5,19 @@ import ts from 'typescript';
 import { LuaFactory } from 'wasmoon';
 
 import { unexecutedRegions } from './lua-source.mjs';
-import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
+import { emitSourceScaffold, emitStickHeadScaffold, parseSourceScaffold } from './stickhead-scaffold.mjs';
+
+test('selects nested widget sources and crafting helpers without allowing traversal', () => {
+  const file = 'widgets/redux/craftingmenu_widget.lua';
+  const selector = 'CraftingMenuWidget:MakeFrame';
+  assert.deepEqual(parseSourceScaffold(file + '#' + selector), { file, selector });
+  assert.equal(parseSourceScaffold('crafting_sorting.lua#DefaultSort:Refresh').file, 'crafting_sorting.lua');
+  assert.equal(
+    parseSourceScaffold('craftingmenuprofile.lua#CraftingMenuProfile:Save').selector,
+    'CraftingMenuProfile:Save',
+  );
+  assert.throws(() => parseSourceScaffold('widgets/../private.lua#load'), /Expected --scaffold/);
+});
 
 test('scaffolds branch conditions, multiline statements and early returns in source order', () => {
   const source = [

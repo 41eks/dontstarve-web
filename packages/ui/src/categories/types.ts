@@ -18,6 +18,10 @@ export interface RecipeSkin {
 
 export interface Recipe {
   id: string;
+  product?: string;
+  station_tag?: string;
+  force_hint?: boolean;
+  builderTag?: string;
   name: string;
   description: string;
   color: string;
@@ -34,5 +38,6 @@ export interface CategoryConfig {
   name: string;
   icon: string;
   iconAtlas?: string;
+  image_size?: number;
   recipes: readonly Recipe[];
 }

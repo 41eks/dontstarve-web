@@ -163,8 +163,12 @@ const sceneResources = await lightingReady
     throw error;
   });
 const { buildingPlacement, worldFx, registry, prefabs, getSaveState, disposalEvents } = sceneResources;
+gameUi.crafting.setOwner(playerInstance);
+const stopCraftingTech = playerInstance.ListenForEvent('techtreechange', () => gameUi.crafting.onTechTreeChange());
 let stopVignette: (() => void) | undefined;
 disposalEvents.on('dispose', () => {
+  stopCraftingTech();
+  gameUi.crafting.setOwner(undefined);
   gameUi.minimap.dispose();
   stopVignette?.();
 });
@@ -395,6 +399,10 @@ window.addEventListener('game:slot-select', () => {
   }
 });
 gameUi.crafting.addEventListener('game:craft-request', event => {
+  // widgetutil.lua 60-62. Held clicks must not interrupt the build in progress.
+  if (playerInstance.hasTag('busy') || playerInstance.sg.hasStateTag('busy')) {
+    return;
+  }
   actionEvents.emit('action:interrupt', { reason: 'craft' });
   const { recipeId, skinId } = event.detail;
   const recipe = INVENTORY_RECIPES[recipeId];

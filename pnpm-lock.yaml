@@ -276,6 +276,9 @@ importers:
       '@dontstarve-web/stategraphs':
         specifier: workspace:*
         version: link:../stategraphs
+      '@dontstarve-web/widget':
+        specifier: workspace:*
+        version: link:../widget
       three:
         specifier: ^0.184.0
         version: 0.184.0
@@ -283,6 +286,16 @@ importers:
       '@types/three':
         specifier: ^0.184.1
         version: 0.184.1
+      typescript:
+        specifier: ~6.0.2
+        version: 6.0.3
+
+  packages/widget:
+    dependencies:
+      '@dontstarve-web/animation':
+        specifier: workspace:*
+        version: link:../animation
+    devDependencies:
       typescript:
         specifier: ~6.0.2
         version: 6.0.3
