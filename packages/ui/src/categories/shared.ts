@@ -231,10 +231,6 @@ export function createRecipe(id: string): Recipe {
   const atlas = hat?.atlas ?? stringValue(source.config.atlas) ?? display?.atlas;
   return {
     id,
-    product,
-    station_tag: stringValue(source.config.station_tag),
-    builderTag: stringValue(source.config.builder_tag),
-    force_hint: source.config.force_hint === true,
     name: recipeNames[id] ?? humanize(id),
     description: recipeDescriptions[id] ?? '',
     color: colorFor(id),

@@ -11,7 +11,7 @@ test('uses atlas arrows and scrolls with clicks, wheel, keyboard and a scaled th
   const track = crafting.locator('.craft-scroll-track');
   const thumb = crafting.locator('.craft-scroll-thumb');
   const scrollbar = crafting.locator('.craft-recipe-scrollbar');
-  await expect(scrollbar.locator('[data-loaded="true"]')).toHaveCount(6);
+  await expect(scrollbar.locator('[data-loaded="true"]')).toHaveCount(4);
   await expect(up.locator('.craft-scroll-arrow-normal')).toHaveAttribute('data-element', 'scrollbar_arrow_up.tex');
   await expect(up.locator('.craft-scroll-arrow-highlight')).toHaveAttribute(
     'data-element',
@@ -108,7 +108,7 @@ test('keeps the recipe viewport, scrollbar and details inside the painted frame 
     expect(bounds.horizontalOverflow).toBe(0);
     expect(bounds.nativeScrollbar).toBe('none');
     expect((bounds.panel.top + bounds.panel.bottom) / 2).toBeCloseTo(size.height / 2, 3);
-    await crafting.locator('.craft-quick-toggle').click();
+    await crafting.locator('.craft-view-toggle').click();
     const collapsed = (await panel.boundingBox())!;
     expect(collapsed.y).toBeCloseTo(bounds.panel.top, 3);
     expect(collapsed.height).toBeCloseTo(bounds.panel.bottom - bounds.panel.top, 3);

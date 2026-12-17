@@ -12,34 +12,25 @@ const BROWN = 'rgb(97 73 46)';
  * MakeFrame's images in their draw order, centred at (x, y) with +y up from the frame centre and sized by ScaleToSize
  * (a negative size mirrors the image). The two horizontal_bar dividers sit at the recipe grid's top and bottom.
  */
-export function MakeFramePieces(width: number, height: number, filters_height: number, grid_h: number) {
-  return [
-    // Lua 563-583
-    { name: 'backing.tex', x: 0, y: 0, width: width + 10, height: height + 18, alpha: 0.5 },
-    { name: 'side.tex', x: -width / 2 - 8, y: 1, width: -26, height: -(height - 20) },
-    { name: 'side.tex', x: width / 2 + 8, y: 1, width: 26, height: height - 20 },
-    { name: 'top.tex', x: 0, y: height / 2 + 10, width: 534, height: 38 },
-    { name: 'bottom.tex', x: 0, y: -height / 2 - 8, width: 534, height: 38 },
-    // Lua 599-605
-    { name: 'horizontal_bar.tex', x: 0, y: height / 2 - filters_height, width: 502, height: 15 },
-    { name: 'horizontal_bar.tex', x: 0, y: height / 2 - filters_height - grid_h - 2, width: 502, height: 15 },
-  ];
-}
+const PIECES: readonly { name: string; x: number; y: number; width: number; height: number; alpha?: number }[] = [
+  { name: 'backing.tex', x: 0, y: 0, width: 510, height: 618, alpha: 0.5 },
+  { name: 'side.tex', x: -258, y: 1, width: -26, height: -580 },
+  { name: 'side.tex', x: 258, y: 1, width: 26, height: 580 },
+  { name: 'top.tex', x: 0, y: 310, width: 534, height: 38 },
+  { name: 'bottom.tex', x: 0, y: -308, width: 534, height: 38 },
+  { name: 'horizontal_bar.tex', x: 0, y: 153, width: 502, height: 15 },
+  { name: 'horizontal_bar.tex', x: 0, y: -80, width: 502, height: 15 },
+];
+/** MakeFilterPanel's divider under the top row: 460 × 4 at y = 252. */
+const FILTER_LINE = { x: 0, y: 252, width: 460, height: 4 };
+/** The painted extent of PIECES, in UI units about the frame centre. */
+const BOUNDS = { left: -271, right: 271, top: 329, bottom: -327 } as const;
 
 /** Paint MakeFrame's images into one CSS background around the 500 × 600 content box. */
-export function createCraftingBackground(
-  background: HTMLElement,
-  width: number,
-  height: number,
-  filters_height: number,
-  grid_h: number,
-): { setScale(scale: number): void; dispose(): void } {
-  const PIECES = MakeFramePieces(width, height, filters_height, grid_h);
-  const BOUNDS = { left: -width / 2 - 21, right: width / 2 + 21, top: height / 2 + 29, bottom: -height / 2 - 27 };
-  // Lua MakeFilterPanel 879-882: divider below the top row.
-  const FILTER_LINE = { x: 0, y: height / 2 - 48, width: width - 40, height: 4 };
-  background.style.left = `${BOUNDS.left + width / 2}px`;
-  background.style.top = `${height / 2 - BOUNDS.top}px`;
+export function createCraftingBackground(root: ShadowRoot): { setScale(scale: number): void; dispose(): void } {
+  const background = root.querySelector<HTMLElement>('.craft-background')!;
+  background.style.left = `${BOUNDS.left + CRAFTING_FRAME.width / 2}px`;
+  background.style.top = `${CRAFTING_FRAME.height / 2 - BOUNDS.top}px`;
   background.style.width = `${BOUNDS.right - BOUNDS.left}px`;
   background.style.height = `${BOUNDS.top - BOUNDS.bottom}px`;
   let disposed = false;
@@ -48,32 +39,15 @@ export function createCraftingBackground(
   let imageUrl: string | undefined;
 
   const names = [...new Set(PIECES.map(({ name }) => name))];
-  const assets = Promise.all([
-    Promise.all(names.map(name => getAtlasImage(atlasPath, name))),
-    getAtlasImage('images/ui.xml', 'line_horizontal_white.tex'),
-  ]).then(async ([list, line]) => {
+  const assets = Promise.all(names.map(name => getAtlasImage(atlasPath, name))).then(async list => {
     const image = new Image();
     image.src = list[0].imageUrl;
-    const source = new Image();
-    source.src = line.imageUrl;
-    await Promise.all([image.decode(), source.decode()]);
-    const divider = document.createElement('canvas');
-    divider.width = line.width;
-    divider.height = line.height;
-    const mask = divider.getContext('2d')!;
-    mask.drawImage(source, line.x, line.y, line.width, line.height, 0, 0, line.width, line.height);
-    mask.globalCompositeOperation = 'source-in';
-    mask.fillStyle = BROWN;
-    mask.fillRect(0, 0, line.width, line.height);
-    return {
-      image,
-      divider,
-      regions: new Map<string, AtlasImageRegion>(names.map((name, index) => [name, list[index]])),
-    };
+    await image.decode();
+    return { image, regions: new Map<string, AtlasImageRegion>(names.map((name, index) => [name, list[index]])) };
   });
 
   const render = async (pixelRatio: number, requestVersion: number) => {
-    const { image, divider, regions } = await assets;
+    const { image, regions } = await assets;
     if (disposed || requestVersion !== version) {
       return;
     }
@@ -98,8 +72,8 @@ export function createCraftingBackground(
       context.drawImage(image, region.x, region.y, region.width, region.height, -w / 2, -h / 2, w, h);
       context.restore();
     }
-    context.drawImage(
-      divider,
+    context.fillStyle = BROWN;
+    context.fillRect(
       FILTER_LINE.x - FILTER_LINE.width / 2,
       FILTER_LINE.y - FILTER_LINE.height / 2,
       FILTER_LINE.width,

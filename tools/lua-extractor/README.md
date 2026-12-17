@@ -847,7 +847,6 @@ pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#idle.onenter'
 pnpm extract:lua --scaffold 'stategraphs/SGstagehand.lua#@158'
 pnpm extract:lua --scaffold 'brains/stagehandbrain.lua#StagehandBrain:OnStart'
 pnpm extract:lua --scaffold 'behaviours/wander.lua#Wander:Visit'
-pnpm extract:lua --scaffold 'widgets/redux/craftingmenu_widget.lua#CraftingMenuWidget:MakeFrame' --state-drafts
 pnpm extract:lua --scaffold 'components/locomotor.lua#LocoMotor:OnUpdate'
 pnpm extract:lua --scaffold 'components/crittertraits.lua#CritterTraits:DecayTraits'
 pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'

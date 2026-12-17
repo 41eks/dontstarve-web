@@ -1,11 +1,7 @@
 import { createAtlasImage } from '@dontstarve-web/animation/atlasImage';
 
 /** Keep the recipe viewport and its separate, atlas-backed scrollbar in sync. */
-export function createScrollbar(
-  root: HTMLElement,
-  rowHeight: number,
-  visibleRows: number,
-): { refresh(): void; dispose(): void } {
+export function createCraftingScrollbar(root: ShadowRoot): { refresh(): void; dispose(): void } {
   const viewport = root.querySelector<HTMLElement>('.craft-recipes')!;
   const scrollbar = root.querySelector<HTMLElement>('.craft-recipe-scrollbar')!;
   const up = scrollbar.querySelector<HTMLButtonElement>('.craft-scroll-up')!;
@@ -32,9 +28,6 @@ export function createScrollbar(
     );
   }
 
-  track.append(createAtlasImage('craft-scroll-bar-image', 'images/crafting_menu.xml', 'scrollbar_bar.tex'));
-  thumb.append(createAtlasImage('craft-scroll-handle-image', 'images/crafting_menu.xml', 'scrollbar_handle.tex'));
-
   const refresh = () => {
     if (frame) {
       cancelAnimationFrame(frame);
@@ -44,8 +37,10 @@ export function createScrollbar(
       return;
     }
     const maximum = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-    // Lua 1129-1131: a 0.3-scale handle with a fixed size independent of the item count.
-    const height = 17;
+    const height = Math.min(
+      track.clientHeight,
+      Math.max(24, (track.clientHeight * viewport.clientHeight) / Math.max(1, viewport.scrollHeight)),
+    );
     const travel = track.clientHeight - height;
     thumb.style.height = `${height}px`;
     thumb.style.top = `${maximum ? (viewport.scrollTop / maximum) * travel : 0}px`;
@@ -61,22 +56,25 @@ export function createScrollbar(
       frame = requestAnimationFrame(refresh);
     }
   };
-  const page = rowHeight * visibleRows;
+  const rowStep = () => {
+    const row = viewport.querySelector<HTMLElement>('.craft-recipe-category:not([hidden]) .craft-recipe-row');
+    return (row ? parseFloat(getComputedStyle(row).height) : 62) + parseFloat(getComputedStyle(viewport).rowGap);
+  };
   const scrollBy = (amount: number) => {
     viewport.scrollTop += amount;
     refresh();
   };
-  up.addEventListener('click', () => scrollBy(-rowHeight), options);
-  down.addEventListener('click', () => scrollBy(rowHeight), options);
+  up.addEventListener('click', () => scrollBy(-rowStep()), options);
+  down.addEventListener('click', () => scrollBy(rowStep()), options);
   viewport.addEventListener('scroll', schedule, options);
   track.addEventListener(
     'keydown',
     event => {
       const amounts: Record<string, number> = {
-        ArrowUp: -rowHeight,
-        ArrowDown: rowHeight,
-        PageUp: -page,
-        PageDown: page,
+        ArrowUp: -rowStep(),
+        ArrowDown: rowStep(),
+        PageUp: -viewport.clientHeight,
+        PageDown: viewport.clientHeight,
         Home: -viewport.scrollHeight,
         End: viewport.scrollHeight,
       };
@@ -97,7 +95,7 @@ export function createScrollbar(
       }
       event.preventDefault();
       const bounds = thumb.getBoundingClientRect();
-      scrollBy(event.clientY < bounds.top ? -page : page);
+      scrollBy(event.clientY < bounds.top ? -viewport.clientHeight : viewport.clientHeight);
     },
     options,
   );
@@ -151,6 +149,8 @@ export function createScrollbar(
   const resize = new ResizeObserver(schedule);
   resize.observe(viewport);
   resize.observe(track);
+  const mutation = new MutationObserver(schedule);
+  mutation.observe(viewport, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   schedule();
   return {
     refresh: schedule,
@@ -159,6 +159,7 @@ export function createScrollbar(
       endDrag();
       listeners.abort();
       resize.disconnect();
+      mutation.disconnect();
       if (frame) {
         cancelAnimationFrame(frame);
       }

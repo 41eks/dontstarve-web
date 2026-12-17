@@ -32,7 +32,7 @@
    * MakeFilterPanel's 147 units (top row, divider and two filter rows), the recipe grid's 3.5 rows of 66 (231),
    * its bottom divider, then the details.
    */
-  grid-template-rows: var(--craft-filter-height, 147px) var(--craft-grid-height, 231px) 10px 1fr;
+  grid-template-rows: 44px 103px 231px 10px 212px;
   color: var(--ink);
   text-align: left;
   pointer-events: auto;
@@ -44,8 +44,44 @@
   isolation: isolate;
 }
 
-/* CraftingMenuWidget owns the filter panel and recipe grid styles. */
+.craft-background {
+  /* Placed and sized around the content box by crafting-background.ts. */
+  position: absolute;
+  z-index: -1;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.craft-header {
+  /* MakeFilterPanel's top row: 38-unit buttons whose outer centres are 215 units either side of the middle. */
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  gap: 12px;
+  align-items: center;
+  padding: 0 16px;
+  background: transparent;
+}
+
+.craft-header h1 {
+  height: 40px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid #9f835d;
+  border-radius: 8px 8px 14px 8px;
+  background: #eee8d8;
+  color: #4b4a43;
+  font: 700 18px/1 var(--sans);
+  letter-spacing: 0.18em;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 10%);
+}
+
+.craft-favorite,
+.craft-view-toggle,
 .craft-quick-toggle,
+.craft-category,
+.craft-recipe,
 .craft-quick-item,
 .craft-arrow,
 .craft-build {
@@ -54,18 +90,28 @@
   cursor: pointer;
 }
 
-.craft-quick-category {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-  gap: inherit;
+.craft-view-toggle {
+  width: 38px;
+  height: 38px;
+  color: #26231c;
+  border: 4px solid #38271b;
+  border-radius: 3px;
+  background: #d9b858;
+  box-shadow:
+    inset 0 0 0 2px #f0d780,
+    2px 2px 0 #0d1113;
 }
 
-.craft-quick-category[hidden] {
-  display: none;
+.craft-favorite {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: transparent;
 }
 
-.craft-quick-item-bg {
+.craft-favorite-bg,
+.craft-favorite-icon {
   position: absolute;
   inset: 0;
   display: block;
@@ -76,8 +122,279 @@
   user-select: none;
 }
 
+.craft-favorite-bg-active {
+  opacity: 0;
+}
+
+.craft-favorite-icon {
+  z-index: 1;
+}
+
+.craft-favorite:hover .craft-favorite-bg-inactive,
+.craft-favorite:focus-visible .craft-favorite-bg-inactive {
+  opacity: 0;
+}
+
+.craft-favorite:hover .craft-favorite-bg-active,
+.craft-favorite:focus-visible .craft-favorite-bg-active {
+  opacity: 1;
+}
+
+.craft-favorite:active .craft-favorite-icon {
+  transform: translateY(1px);
+}
+
+.craft-view-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, 7px);
+  place-content: center;
+  gap: 3px;
+}
+
+.craft-view-toggle span {
+  width: 7px;
+  height: 7px;
+  background: #2c312e;
+}
+
+.craft-categories {
+  /* The filter grid: 11 buttons of 38 on a 43-unit pitch, rows centred 75 and 118 units below the top. */
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 38px);
+  align-content: start;
+  gap: 5px;
+  padding: 12px 16px 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.craft-category {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  transition: transform 100ms ease;
+}
+
+.craft-category-frame,
+.craft-category-icon {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.craft-category-frame-active {
+  opacity: 0;
+}
+
+.craft-category-icon {
+  z-index: 1;
+}
+
+.craft-category:hover .craft-category-frame-inactive,
+.craft-category[aria-pressed='true'] .craft-category-frame-inactive {
+  opacity: 0;
+}
+
+.craft-category:hover .craft-category-frame-active,
+.craft-category[aria-pressed='true'] .craft-category-frame-active {
+  opacity: 1;
+}
+
+.craft-category:hover,
+.craft-category[aria-pressed='true'] {
+  z-index: 2;
+  transform: translateY(-2px) scale(1.06);
+}
+
+.craft-recipes-area {
+  /* The ScrollingGrid is 7 × 66 = 462 wide, centred 2 units left; its scrollbar is 7 units past the grid's edge. */
+  display: grid;
+  grid-template-columns: 462px 24px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 0 17px;
+  overflow: hidden;
+}
+
+.craft-recipes {
+  --craft-recipe-columns: 7;
+  --craft-recipe-column-gap: 6px;
+  /* 60-unit cells on a 66-unit pitch both ways, so the 231-unit viewport shows 3.5 rows. */
+  --craft-recipe-row-height: 60px;
+  display: grid;
+  grid-template-columns: repeat(var(--craft-recipe-columns), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-content: start;
+  column-gap: var(--craft-recipe-column-gap);
+  row-gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: transparent;
+}
+
+.craft-recipes::-webkit-scrollbar {
+  display: none;
+}
+
+.craft-recipe-scrollbar {
+  /* scrollbar_height_offset = -50: 181 units, centred on the grid; its centre is 486 units from the frame's left. */
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr) 24px;
+  gap: 4px;
+  align-self: center;
+  justify-self: start;
+  width: 24px;
+  height: 181px;
+  min-height: 0;
+  margin-left: -5px;
+}
+
+.craft-recipe-scrollbar[hidden] {
+  visibility: hidden;
+}
+
+.craft-scroll-arrow {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.craft-scroll-arrow [data-atlas] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.craft-scroll-arrow-highlight {
+  opacity: 0;
+}
+
+.craft-scroll-arrow:not(:disabled):hover .craft-scroll-arrow-normal,
+.craft-scroll-arrow:focus-visible .craft-scroll-arrow-normal {
+  opacity: 0;
+}
+
+.craft-scroll-arrow:not(:disabled):hover .craft-scroll-arrow-highlight,
+.craft-scroll-arrow:focus-visible .craft-scroll-arrow-highlight {
+  opacity: 1;
+}
+
+.craft-scroll-arrow:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.craft-scroll-track {
+  position: relative;
+  min-height: 0;
+  touch-action: none;
+}
+
+.craft-scroll-track::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  width: 4px;
+  background: #403729;
+}
+
+.craft-scroll-thumb {
+  position: absolute;
+  left: 6px;
+  width: 12px;
+  border: 1px solid #241c13;
+  background: #98764a;
+  cursor: grab;
+  touch-action: none;
+}
+
+.craft-scroll-thumb:active {
+  cursor: grabbing;
+}
+
+.craft-scroll-track:focus-visible {
+  outline: 2px solid #f5d36d;
+}
+
+.craft-recipe {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.craft-recipe-category {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: inherit;
+}
+
+.craft-recipe-row {
+  /* Reserve the actual row height while offscreen content is skipped. */
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(var(--craft-recipe-columns), minmax(0, 1fr));
+  column-gap: inherit;
+  height: var(--craft-recipe-row-height);
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--craft-recipe-row-height);
+}
+
+.craft-quick-category {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  gap: inherit;
+}
+
+.craft-recipe-category[hidden],
+.craft-quick-category[hidden] {
+  display: none;
+}
+
+.craft-recipe-bg,
+.craft-quick-item-bg,
+.craft-recipe-frame,
+.craft-lock {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.craft-recipe-bg,
 .craft-quick-item-bg {
   z-index: 0;
+}
+
+.craft-recipe-frame {
+  z-index: 2;
 }
 
 .craft-recipe-asset {
@@ -121,6 +438,10 @@
   height: 8%;
   background: rgb(20 20 20 / 24%);
   transform: rotate(-35deg);
+}
+
+.craft-lock {
+  z-index: 3;
 }
 
 .craft-scroll-marker {
@@ -174,10 +495,6 @@
   display: block;
   width: 29px;
   height: 29px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
 }
 
 .craft-detail-favorite [data-atlas] {
@@ -191,11 +508,11 @@
   opacity: 0;
 }
 
-.craft-detail-favorite[aria-pressed='true'] .craft-detail-favorite-unchecked {
+.craft-detail-favorite:hover .craft-detail-favorite-unchecked {
   opacity: 0;
 }
 
-.craft-detail-favorite[aria-pressed='true'] .craft-detail-favorite-checked {
+.craft-detail-favorite:hover .craft-detail-favorite-checked {
   opacity: 1;
 }
 
