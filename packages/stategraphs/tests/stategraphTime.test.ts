@@ -116,3 +116,29 @@ it('stays in its state when told to enter one the graph does not have', () => {
   warn.mockRestore();
   scheduler.dispose();
 });
+
+it('sleeps to the next tick when a timeline event is microseconds past the current one', () => {
+  const scheduler = new GameTimeScheduler(),
+    log: string[] = [];
+  const graph = new StateGraphInstance<{}, 'idle'>(
+    {},
+    [State({ name: 'idle', timeline: [TimeEvent(3 * FRAMES + 2.3e-6, () => log.push('timeline'))] })],
+    [],
+    scheduler,
+  );
+  // Waiting for the current tick again would never end; fail instead of hanging the run.
+  const update = graph.Update.bind(graph);
+  let updates = 0;
+  graph.Update = () => {
+    if (++updates > 20) {
+      throw new Error('The graph updates without time advancing');
+    }
+    return update();
+  };
+  graph.goToState('idle');
+  scheduler.advance(3 * FRAMES);
+  expect(log).toEqual([]);
+  scheduler.advance(FRAMES);
+  expect(log).toEqual(['timeline']);
+  scheduler.dispose();
+});

@@ -213,7 +213,8 @@ export class StateGraphWrangler implements TickUpdate {
         sleep_ticks = 1;
       }
       // Lua 64. A whole number of ticks wakes on that tick: the engine's tick time is a float, a little over 1 / 30.
-      const target_tick = Math.floor(this.GetTick() + sleep_ticks - TICK_EPSILON) + 1;
+      // The slack never reaches back to the current tick, which would run again without time advancing.
+      const target_tick = this.GetTick() + Math.max(1, Math.floor(sleep_ticks - TICK_EPSILON) + 1);
       // Lua 65
       let waiters = this.tickwaiters.get(target_tick);
       // Lua 67-69
