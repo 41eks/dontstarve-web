@@ -12,7 +12,17 @@ import {
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RockInstance';
-const tuning = ['ROCKS_MINE', 'ROCKS_MINE_MED', 'ROCKS_MINE_LOW'];
+const tuning = [
+  'ROCKS_MINE',
+  'ROCKS_MINE_MED',
+  'ROCKS_MINE_LOW',
+  'PETRIFIED_TREE_OLD',
+  'PETRIFIED_TREE_TALL',
+  'PETRIFIED_TREE_SMALL',
+  'PETRIFIED_TREE_NORMAL',
+  'MINE_SPOOKED_MULT_HIGH',
+  'MINE_SPOOKED_MULT_LOW',
+];
 
 /**
  * prefabs/rocks.lua rock1_fn through baserock_fn. No SG or brain. The MasterSim works the rock down
@@ -93,11 +103,7 @@ function config(snapshot) {
     hauntable: { cooldown: hauntCooldown },
     tint: { base: 0.5, span: 0.5 },
     workClips,
-    tuning: {
-      mine: master.tuning.ROCKS_MINE,
-      mineMed: master.tuning.ROCKS_MINE_MED,
-      mineLow: master.tuning.ROCKS_MINE_LOW,
-    },
+    tuning: master.tuning,
   };
 }
 

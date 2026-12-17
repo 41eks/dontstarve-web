@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import {
+  MakeHauntableWork,
   MakeObstaclePhysics,
   MakeSnowCovered,
   MakeSnowCoveredPristine,
@@ -22,6 +23,7 @@ import type { SpawnGroundItem } from './groundPrefab';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound } from './sound';
 import { MOONROCKSEED_ID } from './moonrockseed';
+import { ROCK1_CONFIG as CONFIG } from './generated/rock1.schema';
 
 export const ROCK_PREFABS = [
   'rock1',
@@ -35,9 +37,9 @@ export const ROCK_PREFABS = [
 export type RockPrefabId = (typeof ROCK_PREFABS)[number];
 
 /** tuning.lua ROCKS_MINE, ROCKS_MINE_MED and ROCKS_MINE_LOW. */
-const ROCKS_MINE = 6,
-  ROCKS_MINE_MED = 4,
-  ROCKS_MINE_LOW = 2;
+const ROCKS_MINE = CONFIG.tuning.ROCKS_MINE,
+  ROCKS_MINE_MED = CONFIG.tuning.ROCKS_MINE_MED,
+  ROCKS_MINE_LOW = CONFIG.tuning.ROCKS_MINE_LOW;
 
 /** baserock_fn's bank, build, anim, minimap icon and tag per Prefab, with each fn's work and loot table. */
 interface RockDefinition {
@@ -57,15 +59,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'full',
     minimapicon: 'rock.png',
     workleft: ROCKS_MINE,
-    loot: [
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 1],
-      ['nitre', 1],
-      ['flint', 1],
-      ['nitre', 0.25],
-      ['flint', 0.6],
-    ],
+    loot: CONFIG.lootTables.rock1,
   },
   rock2: {
     bank: 'rock2',
@@ -73,15 +67,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'full',
     minimapicon: 'rock_gold.png',
     workleft: ROCKS_MINE,
-    loot: [
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 1],
-      ['goldnugget', 1],
-      ['flint', 1],
-      ['goldnugget', 0.25],
-      ['flint', 0.6],
-    ],
+    loot: CONFIG.lootTables.rock2,
   },
   rock_flintless: {
     bank: 'rock_flintless',
@@ -89,13 +75,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'full',
     minimapicon: 'rock_flintless.png',
     workleft: ROCKS_MINE,
-    loot: [
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 0.6],
-    ],
+    loot: CONFIG.lootTables.rock_flintless,
   },
   rock_flintless_med: {
     bank: 'rock_flintless',
@@ -103,12 +83,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'med',
     minimapicon: 'rock_flintless.png',
     workleft: ROCKS_MINE_MED,
-    loot: [
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 0.4],
-    ],
+    loot: CONFIG.lootTables.rock_flintless_med,
   },
   rock_flintless_low: {
     bank: 'rock_flintless',
@@ -116,11 +91,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'low',
     minimapicon: 'rock_flintless.png',
     workleft: ROCKS_MINE_LOW,
-    loot: [
-      ['rocks', 1],
-      ['rocks', 1],
-      ['rocks', 0.2],
-    ],
+    loot: CONFIG.lootTables.rock_flintless_low,
   },
   rock_moon_shell: {
     bank: 'moonrock_shell',
@@ -129,14 +100,7 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     minimapicon: 'rock_moon.png',
     tag: 'meteor_protection',
     workleft: ROCKS_MINE,
-    loot: [
-      ['rocks', 1],
-      ['flint', 1],
-      ['moonrocknugget', 1],
-      ['moonrocknugget', 1],
-      ['moonrocknugget', 1],
-      ['moonrocknugget', 0.3],
-    ],
+    loot: CONFIG.lootTables.rock_moon_shell,
   },
   rock_moon: {
     bank: 'rock5',
@@ -144,19 +108,13 @@ const ROCKS: Readonly<Record<RockPrefabId, RockDefinition>> = {
     anim: 'full',
     minimapicon: 'rock_moon.png',
     workleft: ROCKS_MINE,
-    loot: [
-      ['rocks', 1],
-      ['flint', 1],
-      ['moonrocknugget', 1],
-      ['moonrocknugget', 1],
-      ['moonrocknugget', 0.6],
-      ['moonrocknugget', 0.3],
-    ],
+    loot: CONFIG.lootTables.rock_moon,
   },
 };
 
-for (const prefab of ROCK_PREFABS) {
-  SetSharedLootTable(prefab, ROCKS[prefab].loot);
+// Every shared table the file declares, including the petrified tree sizes and the moon glass.
+for (const [name, entries] of Object.entries(CONFIG.lootTables)) {
+  SetSharedLootTable(name, entries);
 }
 
 export function isRockPrefab(value: string): value is RockPrefabId {
@@ -175,23 +133,36 @@ export interface RockWorld {
   scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab when the rock is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
+  /** SpawnPrefab for the shell's moonrock seed and the petrified trees' collapse FX. */
+  spawnPrefab?: (prefab: string, position: THREE.Vector3) => PrefabInstance | undefined;
 }
 
-export interface RockShellWorld extends RockWorld {
-  /** SpawnPrefab("moonrockseed") where the shell breaks. */
-  spawnPrefab(prefab: typeof MOONROCKSEED_ID, position: THREE.Vector3): PrefabInstance;
-}
+export type RockShellWorld = RockWorld;
 
 /** rocks.lua baserock_fn: MakeObstaclePhysics is the definition's `physics`, the minimap icon its `minimapIcon`. */
 export class RockInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { lootdropper: LootDropper; hauntable: Hauntable };
   /** inst.doNotRemoveOnWorkDone: OnWork drops the loot and leaves the entity to its workfinished listener. */
   doNotRemoveOnWorkDone = false;
+  /** inst.showCloudFXwhenRemoved: the petrified trees spawn collapse_small. */
+  showCloudFXwhenRemoved = false;
+  scrapbook_anim?: string;
+  scrapbook_bank?: string;
+  scrapbook_build?: string;
+  scrapbook_proxy?: string;
+  scrapbook_deps?: readonly string[];
+  readonly rockWorld: RockWorld;
 
-  constructor(prefab: string, world: RockWorld, anim: string, tag?: string, multcolour = 0.5) {
-    super(prefab, new SpriteState({ name: anim, billboard: true }));
+  constructor(prefab: string, world: RockWorld, anim: string | readonly string[], tag?: string, multcolour = 0.5) {
+    const [initial, ...queued] = typeof anim === 'string' ? [anim] : anim;
+    super(prefab, new SpriteState({ name: initial!, billboard: true }));
+    this.rockWorld = world;
     this.BindScheduler(world.scheduler);
-    this.sprite.playOnce(anim); // PlayAnimation(anim), never looping.
+    this.sprite.playOnce(initial!); // PlayAnimation(anim), never looping.
+    this.scrapbook_anim = initial;
+    for (const next of queued) {
+      this.sprite.pushAnimation(next, false);
+    }
     MakeSnowCoveredPristine(this);
     this.addTag('boulder');
     if (tag) {
@@ -212,8 +183,8 @@ export class RockInstance extends PrefabInstance {
       const colour = multcolour + Math.random() * (1 - multcolour);
       this.sprite.setColour([colour, colour, colour]);
     }
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
-    hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work code is commented out in source.
+    // MakeHauntableWork: the work attempt is commented out in source, so a haunt only fails.
+    MakeHauntableWork(this);
     // Constructor-only dependencies: inspectable's tag is its source constructor's, and nameoverride configures
     // behavior these classes do not have yet.
     this.addTag('inspectable');
@@ -229,6 +200,9 @@ function OnWork(inst: RockInstance, _worker: unknown, workleft: number): void {
     // rock_break_fx.lua has no art: its local proxy only plays this sound.
     PlaySound('dontstarve/wilson/rock_break', inst.position);
     inst.components.lootdropper.DropLoot(inst.position);
+    if (inst.showCloudFXwhenRemoved) {
+      // Not ported: SpawnPrefab("collapse_small") at the rock; the collapse prefab is not registered in the project.
+    }
     if (!inst.doNotRemoveOnWorkDone) {
       inst.remove();
     }
@@ -260,7 +234,7 @@ export class RockMoonShellInstance extends RockInstance {
   }
 
   spawnSeed(): void {
-    this.world.spawnPrefab(MOONROCKSEED_ID, this.position.clone());
+    this.world.spawnPrefab?.(MOONROCKSEED_ID, this.position.clone());
   }
 }
 
@@ -284,7 +258,7 @@ const rockAssets = (prefab: RockPrefabId) => {
   };
 };
 
-/** The rock entries in the Prefab table rocks.lua returns, besides the moon glass rock below. */
+/** The rock entries in the Prefab table rocks.lua returns, besides the moon glass rock and petrified trees below. */
 export function rockPrefabs(
   world: RockShellWorld,
 ): Readonly<Record<RockPrefabId, PrefabEntityDefinition<RockInstance>>> {
@@ -299,6 +273,7 @@ export function rockPrefabs(
         const inst = new RockInstance(prefab, world, anim, tag);
         inst.components.lootdropper.SetChanceLootTable(prefab);
         inst.components.workable!.SetWorkLeft(workleft);
+        inst.components.inspectable!.nameoverride = 'ROCK';
         return inst;
       },
       assets: rockAssets(prefab),
@@ -319,15 +294,146 @@ export const rockRegistration = {
   families: { rocks: definePrefabIds(ROCK_PREFABS, true) },
 };
 
+export const PETRIFIED_TREE_PREFABS = [
+  'rock_petrified_tree',
+  'rock_petrified_tree_short',
+  'rock_petrified_tree_med',
+  'rock_petrified_tree_tall',
+  'rock_petrified_tree_old',
+] as const;
+export type PetrifiedTreeId = (typeof PETRIFIED_TREE_PREFABS)[number];
+export type PetrifiedTreeSize = 1 | 2 | 3 | 4;
+
+/** rocks.lua setPetrifiedTreeSize: bank/build, loot table, work and capsule per saved size. */
+const PETRIFIED_SIZES: Readonly<
+  Record<PetrifiedTreeSize, { build: string; loot: keyof typeof CONFIG.lootTables; work: number; capsule: number }>
+> = {
+  1: {
+    build: 'petrified_tree_short',
+    loot: 'rock_petrified_tree_short',
+    work: CONFIG.tuning.PETRIFIED_TREE_SMALL,
+    capsule: 0.25,
+  },
+  2: {
+    build: 'petrified_tree',
+    loot: 'rock_petrified_tree',
+    work: CONFIG.tuning.PETRIFIED_TREE_NORMAL,
+    capsule: 0.65,
+  },
+  3: {
+    build: 'petrified_tree_tall',
+    loot: 'rock_petrified_tree_tall',
+    work: CONFIG.tuning.PETRIFIED_TREE_TALL,
+    capsule: 1,
+  },
+  4: {
+    build: 'petrified_tree_old',
+    loot: 'rock_petrified_tree_old',
+    work: CONFIG.tuning.PETRIFIED_TREE_OLD,
+    capsule: 0.25,
+  },
+};
+
+/** rocks.lua setPetrifiedTreeSize: the saved size selects art, loot, work and collider. */
+function setPetrifiedTreeSize(inst: PetrifiedTreeInstance): void {
+  const size = PETRIFIED_SIZES[inst.treeSize];
+  inst.AnimState.SetBuild(`${size.build}.zip`);
+  inst.AnimState.SetBank(size.build);
+  inst.components.lootdropper.SetChanceLootTable(size.loot);
+  inst.components.workable!.SetWorkLeft(size.work);
+  inst.physics.SetCapsule(size.capsule, 2);
+}
+
+/** rocks.lua rock_petrified_tree_common: the petrified tree saves its size and resets the work on load. */
+export class PetrifiedTreeInstance extends RockInstance {
+  treeSize!: PetrifiedTreeSize;
+
+  constructor(world: RockWorld, size?: PetrifiedTreeSize) {
+    super('rock_petrified_tree', world, ['petrify_in', 'full'], 'shelter');
+    this.showCloudFXwhenRemoved = true;
+    if (size === undefined) {
+      this.scrapbook_anim = 'full';
+      this.scrapbook_bank = 'petrified_tree_tall';
+      this.scrapbook_build = 'petrified_tree_tall';
+      const rand = Math.random();
+      size = rand > 0.9 ? 4 : rand > 0.6 ? 1 : rand < 0.3 ? 2 : 3;
+    } else {
+      this.scrapbook_proxy = 'rock_petrified_tree';
+    }
+    this.treeSize = size;
+    setPetrifiedTreeSize(this);
+    this.components.inspectable!.nameoverride = 'PETRIFIED_TREE';
+    this.OnSave = (_inst, data) => {
+      data.treeSize = this.treeSize;
+    };
+    // The source notes that this resets workleft too.
+    this.OnLoad = (_inst, data) => {
+      const size = data?.treeSize;
+      if (size === 1 || size === 2 || size === 3 || size === 4) {
+        this.treeSize = size;
+        setPetrifiedTreeSize(this);
+      }
+    };
+  }
+}
+
+/** The petrified tree entries in the Prefab table rocks.lua returns. */
+export function petrifiedTreePrefabs(
+  world: RockWorld,
+): Readonly<Record<PetrifiedTreeId, PrefabEntityDefinition<PetrifiedTreeInstance>>> {
+  const fixedSize: Readonly<Record<PetrifiedTreeId, PetrifiedTreeSize | undefined>> = {
+    rock_petrified_tree: undefined,
+    rock_petrified_tree_short: 1,
+    rock_petrified_tree_med: 2,
+    rock_petrified_tree_tall: 3,
+    rock_petrified_tree_old: 4,
+  };
+  const prefabs = {} as Record<PetrifiedTreeId, PrefabEntityDefinition<PetrifiedTreeInstance>>;
+  for (const prefab of PETRIFIED_TREE_PREFABS) {
+    prefabs[prefab] = {
+      fn: () => new PetrifiedTreeInstance(world, fixedSize[prefab]),
+      assets: {
+        animationArchive: 'petrified_tree.zip',
+        buildArchives: [
+          'petrified_tree.zip',
+          'petrified_tree_tall.zip',
+          'petrified_tree_short.zip',
+          'petrified_tree_old.zip',
+          'snow.zip',
+        ],
+        bank: 'petrified_tree',
+        hiddenLayers: ['snow'],
+      },
+      assetOptions: { instancedAnimations: 'all', colour: [1, 1, 1] },
+      physics: { make: MakeObstaclePhysics, radius: 1 },
+      minimapIcon: 'petrified_tree.png',
+      onSpawned: inst => {
+        inst.CanMouseThrough = CanMouseThroughWithoutActions;
+      },
+    };
+  }
+  return prefabs;
+}
+
+export const petrifiedTreeRegistration = {
+  create: petrifiedTreePrefabs,
+  families: { petrifiedTrees: definePrefabIds(PETRIFIED_TREE_PREFABS, true) },
+};
+
+/** The archives a save scan warms for a petrified tree; the saved size selects the drawn build. */
+export function petrifiedTreeArchives(records: readonly { readonly components?: { readonly treeSize?: number } }[]) {
+  const sizes = new Set(
+    records
+      .flatMap(record => record.components?.treeSize ?? [])
+      .filter((size): size is PetrifiedTreeSize => size === 1 || size === 2 || size === 3 || size === 4),
+  );
+  return [...sizes].map(size => ({ animation: 'petrified_tree.zip', build: `${PETRIFIED_SIZES[size].build}.zip` }));
+}
+
 export const MOONGLASS_ROCK_ID = 'moonglass_rock' as const;
 /** rocks.lua set_moonglass_type: math.random(4) picks the bank and build, and OnSave keeps the pick. */
 const MOONGLASS_ROCK_TYPES = [1, 2, 3, 4] as const;
 export type MoonglassRockType = (typeof MOONGLASS_ROCK_TYPES)[number];
-SetSharedLootTable('rock_moon_glass', [
-  ['moonglass', 1],
-  ['moonglass', 1],
-  ['moonglass', 0.25],
-]);
 
 const moonglassRockBank = (type: MoonglassRockType): string =>
   type === 1 ? 'moonglass_rock' : `moonglass_rock${type}`;

@@ -251,3 +251,26 @@ it(
   },
   CLUSTER_SAVE_ZIP_TIMEOUT,
 );
+
+it("restores a petrified tree by its saved size and mines it with that size's work", async () => {
+  const s = setup();
+  try {
+    await s.manager.spawn('rock_petrified_tree', new THREE.Vector3(3, 0, 4), {
+      id: 'petrified',
+      transform: { position: [3, 0, 4], rotationY: 0 },
+      components: { treeSize: 4, lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 } },
+    });
+    const [target] = workTargets('MINE', s.scene);
+    expect(target.entity.components.workable!.GetWorkLeft()).toBe(1);
+    expect(target.entity.components.lootdropper!.chanceloottable).toBe('rock_petrified_tree_old');
+    const record = s.manager.exportRecords().find(entry => entry.prefabId === 'rock_petrified_tree')!;
+    expect(record.record.components).toMatchObject({
+      treeSize: 4,
+      lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 },
+    });
+    performToolWork('MINE', target.entity, testPlayer());
+    expect(s.drops.length).toBeGreaterThan(0);
+  } finally {
+    s.dispose();
+  }
+});

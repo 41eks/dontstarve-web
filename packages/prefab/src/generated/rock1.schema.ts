@@ -220,8 +220,14 @@ export const ROCK1_CONFIG = {
   },
   workClips: ['full', 'med', 'low'],
   tuning: {
-    mine: 6,
-    mineMed: 4,
-    mineLow: 2,
+    MINE_SPOOKED_MULT_HIGH: 0.315,
+    MINE_SPOOKED_MULT_LOW: 0.1,
+    PETRIFIED_TREE_NORMAL: 3,
+    PETRIFIED_TREE_OLD: 1,
+    PETRIFIED_TREE_SMALL: 2,
+    PETRIFIED_TREE_TALL: 4,
+    ROCKS_MINE: 6,
+    ROCKS_MINE_LOW: 2,
+    ROCKS_MINE_MED: 4,
   },
 } as const;

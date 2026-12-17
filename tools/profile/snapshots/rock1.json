@@ -1477,7 +1477,13 @@
         "tuning": [
           "ROCKS_MINE",
           "ROCKS_MINE_MED",
-          "ROCKS_MINE_LOW"
+          "ROCKS_MINE_LOW",
+          "PETRIFIED_TREE_OLD",
+          "PETRIFIED_TREE_TALL",
+          "PETRIFIED_TREE_SMALL",
+          "PETRIFIED_TREE_NORMAL",
+          "MINE_SPOOKED_MULT_HIGH",
+          "MINE_SPOOKED_MULT_LOW"
         ],
         "spawnStubs": [
           "rock_break_fx"
@@ -2633,6 +2639,12 @@
         "spooked_spider_rock_fx"
       ],
       "tuning": {
+        "MINE_SPOOKED_MULT_HIGH": 0.315,
+        "MINE_SPOOKED_MULT_LOW": 0.1,
+        "PETRIFIED_TREE_NORMAL": 3,
+        "PETRIFIED_TREE_OLD": 1,
+        "PETRIFIED_TREE_SMALL": 2,
+        "PETRIFIED_TREE_TALL": 4,
         "ROCKS_MINE": 6,
         "ROCKS_MINE_LOW": 2,
         "ROCKS_MINE_MED": 4
@@ -2646,7 +2658,13 @@
         "tuning": [
           "ROCKS_MINE",
           "ROCKS_MINE_MED",
-          "ROCKS_MINE_LOW"
+          "ROCKS_MINE_LOW",
+          "PETRIFIED_TREE_OLD",
+          "PETRIFIED_TREE_TALL",
+          "PETRIFIED_TREE_SMALL",
+          "PETRIFIED_TREE_NORMAL",
+          "MINE_SPOOKED_MULT_HIGH",
+          "MINE_SPOOKED_MULT_LOW"
         ]
       },
       "assets": [
@@ -3681,6 +3699,12 @@
         "spooked_spider_rock_fx"
       ],
       "tuning": {
+        "MINE_SPOOKED_MULT_HIGH": 0.315,
+        "MINE_SPOOKED_MULT_LOW": 0.1,
+        "PETRIFIED_TREE_NORMAL": 3,
+        "PETRIFIED_TREE_OLD": 1,
+        "PETRIFIED_TREE_SMALL": 2,
+        "PETRIFIED_TREE_TALL": 4,
         "ROCKS_MINE": 6,
         "ROCKS_MINE_LOW": 2,
         "ROCKS_MINE_MED": 4

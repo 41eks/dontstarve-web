@@ -3,7 +3,7 @@ import { RopeBridgeManager } from '../../packages/componets/src/ropebridgemanage
 import * as THREE from 'three';
 import { WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
 import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
-import { moonglassRockRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
+import { moonglassRockRegistration, petrifiedTreeRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
 import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder';
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
 import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
@@ -111,6 +111,11 @@ export function registerRocks(
   const spawnGroundItem: SpawnGroundItem = (definition, position, options) =>
     groundItems.spawnGroundItem(definition, position, options);
   registerPrefabFamily(target, rockRegistration, {
+    scheduler: worldState.scheduler,
+    spawnGroundItem,
+    spawnPrefab: (id, position) => prefabs.spawn(id, position),
+  });
+  registerPrefabFamily(target, petrifiedTreeRegistration, {
     scheduler: worldState.scheduler,
     spawnGroundItem,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),

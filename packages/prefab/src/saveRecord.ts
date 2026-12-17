@@ -144,6 +144,8 @@ export interface EntityPersistData {
   livingtree?: { stump?: true; burnt?: true };
   lunarhailbuildup?: import('../../componets/src/lunarhailbuildup').LunarHailBuildupSaveData;
   workable?: { workleft: number; maxwork?: number };
+  /** rocks.lua rock_petrified_tree OnSave: the size 1..4. */
+  treeSize?: number;
   /** resurrectionstone.lua OnSave: the touch stone id and the cooldown's state. */
   touchstoneid?: number;
   cooldown?: import('../../componets/src/cooldown').CooldownSaveState;
