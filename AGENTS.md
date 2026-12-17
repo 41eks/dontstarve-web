@@ -46,9 +46,7 @@
 
 ## Porting from a Lua scaffold
 
-- 任务涉及的未实现功能，以及已实现但在接口、参数、行为、副作用、回调或执行时序上与 Lua 存在差异的功能，都必须先用 `tools/lua-extractor` 加 `--state-drafts` 生成对应 scaffold 和 draft，再按 Lua 源码逐行对齐实现、逐个填写其中的 `TODO`，不对照 Lua 手写骨架。
-- 已有实现的差异须在所属 package 内修正，并同步迁移受影响的调用方。不得为迁就现有 TS 接口或行为创造兼容性写法，包括兼容签名、参数重载、兼容适配层、特判或替代逻辑。
-- `--source-root` 或 `DST_LUA_ROOT` 指向上面的 Lua 目录，细节见 [lua-extractor](tools/lua-extractor/README.md)：
+- 移植或扩展 Lua 实现时，先用 `tools/lua-extractor` 生成 scaffold，再逐个填写其中的 `TODO`，不对照 Lua 手写骨架。`--source-root` 或 `DST_LUA_ROOT` 指向上面的 Lua 目录，细节见 [lua-extractor](tools/lua-extractor/README.md)：
   - 整个 prefab 文件：`pnpm extract:lua --scaffold prefabs/<name>.lua`。已有 profile 的 prefab 还可以用 `--prefab <id> --scaffold <函数名>`，得到按录制推断的类型和未执行分支的标注。
   - 整个组件：`pnpm extract:lua --scaffold components/<name>.lua`。
   - SG、brain、behaviour 或组件的单个函数：`pnpm extract:lua --scaffold '<文件>.lua#<Lua 名或 @行:列>'`。
