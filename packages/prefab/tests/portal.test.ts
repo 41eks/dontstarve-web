@@ -361,6 +361,9 @@ it('restores the imported moonrock portal record', async () => {
   try {
     await s.registry.restoreAll({ multiplayer_portal_moonrock: entities.multiplayer_portal_moonrock! });
     const portal = s.find(PORTAL_ID);
+    if (!(portal instanceof PortalInstance)) {
+      throw new Error('Expected a restored moonrock PortalInstance');
+    }
     expect(portal.position.toArray()).toEqual([-234, 0, 390]);
     expect(portal.sprite.sprite.value.clip).toMatchObject({ name: 'idle_loop' });
     expect(portal.sounds.jacob).toBe(JACOB);
