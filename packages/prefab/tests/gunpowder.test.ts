@@ -177,7 +177,7 @@ it('works at most 20 inventory items, pushes explosion to survivors and throws a
         removed = true;
         return true;
       },
-      components: { stackable: { count: 1 } },
+      components: { stackable: { stacksize: 1 } },
     };
     const targets: ExplosiveTarget[] = Array.from({ length: EXPLOSIVE_MAX_WORKABLE_INVENTORYITEMS + 1 }, (_, i) => {
       const target: ExplosiveTarget = {
@@ -187,7 +187,7 @@ it('works at most 20 inventory items, pushes explosion to survivors and throws a
         removeTag() {},
         getPosition: () => new THREE.Vector3(),
         PushEvent: (name, data) => events.push([i, name, data]),
-        components: { inventoryitem: {}, stackable: { count: 1 } },
+        components: { inventoryitem: {}, stackable: { stacksize: 1 } },
       };
       const workable = new Workable({
         ...target,

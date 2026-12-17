@@ -49,7 +49,6 @@ it('equips through equippable onequip/onunequip after restore/transfer and relea
     resolveAnimStateSymbol(
       resolveAnimState(declaredAnimState(sprite).json.value, animation.equipmentAssets).state,
       element(name),
-      0,
     );
   // Equipping declares a slot on the player's sprite, so an unchanged appearance means nothing was equipped again.
   const appearance = () => sprite.sprite.value.appearance;
