@@ -222,6 +222,7 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     hiddenLayers: new Set(),
     hiddenSymbols: new Set(hiddenSymbols.map(smallHash)),
     symbolLightOverrides: new Map(),
+    symbolMultColours: new Map(),
     blooms: new Set(),
     attachments: [],
   });
@@ -235,6 +236,14 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     // The dressed sprite draws its own frame, outside the batch its plain siblings share.
     expect(mesh(first.model).visible).toBe(true);
     expect(mesh(second.model).visible).toBe(false);
+    first.setAnimState({
+      ...state([]),
+      symbolMultColours: new Map([[smallHash('crow_beak'), [0.5, 1, 1, 0.5]]]),
+    });
+    const beak = first.getResolvedFrame().filter(part => part.element.imageHash === smallHash('crow_beak'));
+    expect(beak.length).toBeGreaterThan(0);
+    expect(beak.every(part => part.multColour?.[3] === 0.5)).toBe(true);
+    expect(mesh(second.model).geometry.getAttribute('color')).toBeUndefined();
     first.setAnimState(state(['crow_beak']));
     expect(first.getResolvedFrame().some(part => part.element.imageHash === smallHash('crow_beak'))).toBe(false);
     // A paused sprite still shows the frame it is set to.

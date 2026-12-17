@@ -109,6 +109,11 @@ export function raycastSprite(
     const texture = material.map,
       uv = texture?.channel === 1 ? hit.uv1 : hit.uv;
     let alpha = material.opacity;
+    const colour = this.geometry.getAttribute('color');
+    if (material.vertexColors && colour?.itemSize === 4 && hit.face) {
+      // The four vertices of a symbol have the same multiplier.
+      alpha *= colour.getW(hit.face.a);
+    }
     // DST animation atlases have an alpha mask (compressed pages only that) or are RGBA unsigned-byte DataTextures.
     // Preserve geometric picking for other maps.
     if (

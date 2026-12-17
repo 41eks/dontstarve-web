@@ -58,6 +58,7 @@ export interface HatDefinition extends HatArtDefinition {
       /** The follow frame's SetLightOverride, SetSymbolLightOverride and SetSymbolBloom in hats.lua. */
       readonly lightOverride?: number;
       readonly symbolLightOverrides?: Readonly<Record<string, number>>;
+      readonly symbolMultColours?: Readonly<Record<string, readonly number[]>>;
       readonly blooms?: readonly string[];
     };
   };
@@ -487,8 +488,13 @@ function CreateFxFollowFrame(
       for (const [symbol, light] of Object.entries(follow.symbolLightOverrides ?? {})) {
         anim.SetSymbolLightOverride(symbol, light);
       }
-      // Not ported (Lua 6932): lunarplanthat's float_top is drawn opaque.
-      //   inst.AnimState:SetSymbolMultColour("float_top", 1, 1, 1, .6)
+      // Lua 6932: inst.AnimState:SetSymbolMultColour("float_top", 1, 1, 1, .6)
+      for (const [symbol, colour] of Object.entries(follow.symbolMultColours ?? {})) {
+        if (colour.length !== 4) {
+          throw new Error(`${prefab}: ${symbol} needs four colour channels`);
+        }
+        anim.SetSymbolMultColour(symbol, colour[0], colour[1], colour[2], colour[3]);
+      }
       if (follow.lightOverride !== undefined) {
         inst.sprite.setLightOverride(follow.lightOverride);
       }

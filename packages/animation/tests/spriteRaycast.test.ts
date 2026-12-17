@@ -188,6 +188,10 @@ it('samples linear atlas alpha, opacity and texture transforms without changing 
     expect(pick()).toEqual([]);
     cutout.map!.offset.x = 0.25;
     expect(pick()[0].uv!.toArray()).toEqual([0.5, 0.375]);
+    renderer.show([{ ...frame([cutout]), multColour: [1, 1, 1, 0] }]);
+    expect(pick()).toEqual([]);
+    renderer.show([frame([cutout])]);
+    expect(pick()[0].uv!.toArray()).toEqual([0.5, 0.375]);
   } finally {
     dispose(visual, renderer, [cutout]);
   }

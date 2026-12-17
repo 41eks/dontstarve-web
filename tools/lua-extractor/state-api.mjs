@@ -172,7 +172,6 @@ for (const [method, field, tsOwner] of [
   ['SetBloomEffectHandle', 'bloom'],
   ['ClearBloomEffectHandle', 'bloom'],
   ['ClearSymbolBloom', 'symbolBloom'],
-  ['SetSymbolMultColour', 'symbolColour'],
   ['SetRayTestOnBB', 'rayTest'],
   ['OverrideMultColour', 'multColour'],
   ['SetTime', 'time'],
@@ -184,6 +183,7 @@ for (const [method, field, tsOwner] of [
 }
 for (const [method, field, arity] of [
   ['SetSymbolLightOverride', 'symbolLightOverrides', 2],
+  ['SetSymbolMultColour', 'symbolColour', 5],
   ['SetSymbolBloom', 'symbolBloom', 1],
   ['SetOceanBlendParams', 'oceanBlend', 1],
   ['SetFloatParams', 'floatParams', 3],

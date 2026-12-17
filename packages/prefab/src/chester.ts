@@ -314,8 +314,12 @@ const SetBuild: Lua.SetBuild = inst => {
   }
   if (state === 'SHADOW') {
     inst.AnimState.AddOverrideBuild('tophat_fx.zip');
+    // Lua 128: inst.AnimState:SetSymbolMultColour("fx_float", 1, 1, 1, .5)
+    inst.AnimState.SetSymbolMultColour('fx_float', 1, 1, 1, 0.5);
   } else {
     inst.AnimState.ClearOverrideBuild('tophat_fx.zip');
+    // Lua 131: inst.AnimState:SetSymbolMultColour("fx_float", 1, 1, 1, 1)
+    inst.AnimState.SetSymbolMultColour('fx_float', 1, 1, 1, 1);
   }
 };
 

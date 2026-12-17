@@ -49,6 +49,8 @@ export interface AnimStateJson {
   readonly shownSymbols?: ReadonlySet<number>;
   /** AnimState:SetSymbolLightOverride: the minimum light of each listed symbol's parts. */
   readonly symbolLightOverrides: ReadonlyMap<number, number>;
+  /** AnimState:SetSymbolMultColour: independent RGBA multipliers on individual symbols. */
+  readonly symbolMultColours: ReadonlyMap<number, NonNullable<ResolvedSprite['multColour']>>;
   /** SetBloomEffectHandle, approximated by a halo drawn behind each listed symbol. */
   readonly blooms: ReadonlySet<number>;
   readonly attachments: readonly AnimationAttachment[];
@@ -112,6 +114,7 @@ export function mergeAnimStates<Override, Build>(
   const overrides = new Map<number, Override>();
   const overrideBuilds: Build[] = [];
   const symbolLightOverrides = new Map<number, number>();
+  const symbolMultColours = new Map<number, NonNullable<ResolvedSprite['multColour']>>();
   const hiddenLayers = new Set<number>(),
     hiddenSymbols = new Set<number>(),
     blooms = new Set<number>();
@@ -123,6 +126,9 @@ export function mergeAnimStates<Override, Build>(
     overrideBuilds.push(...(state.overrideBuilds ?? []));
     for (const [hash, light] of state.symbolLightOverrides) {
       symbolLightOverrides.set(hash, light);
+    }
+    for (const [hash, colour] of state.symbolMultColours) {
+      symbolMultColours.set(hash, colour);
     }
     for (const layer of state.hiddenLayers) {
       hiddenLayers.add(layer);
@@ -147,6 +153,7 @@ export function mergeAnimStates<Override, Build>(
     hiddenLayers,
     hiddenSymbols,
     symbolLightOverrides,
+    symbolMultColours,
     blooms,
     attachments,
   };
@@ -231,6 +238,7 @@ export class AnimState {
     shownLayers: new Set(),
     shownSymbols: new Set(),
     symbolLightOverrides: new Map(),
+    symbolMultColours: new Map(),
     blooms: new Set(),
     attachments: [],
   });
@@ -338,6 +346,21 @@ export class AnimState {
         clamped > 0 ? new Map(symbolLightOverrides).set(hash, clamped) : deleted(symbolLightOverrides, hash),
     }));
   }
+  /** AnimState:SetSymbolMultColour(symbol, r, g, b, a); white restores the symbol's original colour. */
+  SetSymbolMultColour(symbol: string, r: number, g: number, b: number, a: number): void {
+    const hash = smallHash(symbol);
+    const colour = [r, g, b, a] as const;
+    const current = this.state.value.symbolMultColours.get(hash);
+    if ((current ?? [1, 1, 1, 1]).every((channel, i) => channel === colour[i])) {
+      return;
+    }
+    this.update(({ symbolMultColours }) => ({
+      symbolMultColours: colour.every(channel => channel === 1)
+        ? deleted(symbolMultColours, hash)
+        : new Map(symbolMultColours).set(hash, colour),
+    }));
+  }
+
   /** SetBloomEffectHandle on the symbol's art. */
   SetSymbolBloom(symbol: string): void {
     this.update(({ blooms }) => ({ blooms: withAdded(blooms, smallHash(symbol)) }));

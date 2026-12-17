@@ -92,6 +92,9 @@ describe('Enlightened Crown source activation', () => {
       expect(state?.kind === 'anim-state' && state.state.value.symbolLightOverrides.get(smallHash('flame_swap'))).toBe(
         0.5,
       );
+      expect(state?.kind === 'anim-state' && state.state.value.symbolMultColours.get(smallHash('flame_swap'))).toEqual([
+        1, 1, 1, 0.2,
+      ]);
     }
     expect(swapHatHidden).toHaveBeenLastCalledWith(true);
     const initial = [frame(0), frame(1)];

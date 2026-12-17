@@ -59,10 +59,11 @@ export class AlterguardianHatEquipped {
       owner.status,
     );
     this.instance = instance;
-    // SetSymbolMultColour("flame_swap", ...) is not ported: flame_swap only has art once SetFlameLevel overrides it.
-    anim.SetSymbolLightOverride('flame_swap', 0.5);
     // SetBloomEffectHandle: approximated by a local halo of p4_piece, drawn just behind it.
     anim.SetSymbolBloom('p4_piece');
+    // Lua 71: inst.AnimState:SetSymbolMultColour("flame_swap", 1, 1, 1, 0.2)
+    anim.SetSymbolMultColour('flame_swap', 1, 1, 1, 0.2);
+    anim.SetSymbolLightOverride('flame_swap', 0.5);
   }
 
   /** OnActivated: it follows the owner's hair on one side of the owner, with activate_pre into the activate_loop. */

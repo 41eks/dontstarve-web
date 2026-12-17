@@ -125,6 +125,7 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
     state.hiddenLayers.size === 0 &&
     state.hiddenSymbols.size === 0 &&
     state.symbolLightOverrides.size === 0 &&
+    state.symbolMultColours.size === 0 &&
     state.blooms.size === 0 &&
     state.attachments.length === 0
   );

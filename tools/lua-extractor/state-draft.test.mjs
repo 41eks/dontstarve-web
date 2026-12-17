@@ -486,6 +486,7 @@ test('engine handles separate declarations from adapters and move the transform 
     inst.Transform:SetSixFaced()
     inst.AnimState:SetLayer(LAYER_BACKGROUND)
     inst.AnimState:SetSymbolLightOverride("glow", 1)
+    inst.AnimState:SetSymbolMultColour("glow", 1, 1, 1, .6)
     local frames = inst.AnimState:GetCurrentAnimationNumFrames()
     inst.entity:AddPhysics()
     inst.Physics:SetCollisionMask(COLLISION.WORLD, COLLISION.CHARACTERS)
@@ -500,6 +501,7 @@ test('engine handles separate declarations from adapters and move the transform 
   const notes = drafts(output);
   assert.match(output, /\ninst.minimap.SetIcon\("plant.png"\)/);
   assert.match(output, /\ninst.AnimState.SetSymbolLightOverride\("glow", 1\)/);
+  assert.match(output, /\ninst.AnimState.SetSymbolMultColour\("glow", 1, 1, 1, 0.6\)/);
   assert.match(notes, /inst.physics.SetCollisionMask\(COLLISION.WORLD, COLLISION.CHARACTERS\)/);
   assert.match(output, /\ninst.physics.SetCapsule\(1, 2\);/);
   assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);

@@ -18,6 +18,7 @@ FULL_HELM = {'lunarplant', 'voidcloth', 'pumpkin'}
 FOLLOW = {
     'lunarplant': {'animation': 'idle', 'lightOverride': .1,
                    'symbolLightOverrides': {'glow01': .5, 'float_top': .5},
+                   'symbolMultColours': {'float_top': [1, 1, 1, .6]},
                    'blooms': ['glow01', 'float_top']},
     'voidcloth': {'animation': 'idle'},
     'wagpunk': {'animation': 'idle'},

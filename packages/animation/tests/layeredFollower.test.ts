@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import type { ResolvedSprite } from '../src/animationAssets';
+import { smallHash, type ResolvedSprite } from '../src/animationAssets';
+import { AnimState, mergeAnimStates, resolveAnimState } from '../src/animState';
 import type { AnimElement } from '../src/animationArchive';
 import { resolveDressedFrame, SpriteMaterialDresser, type CompositeSpriteFrame } from '../src/spriteDressing';
 
@@ -46,4 +47,26 @@ it("draws a layered follower right after its symbol's own art, in the symbol's t
 it('draws a layered follower only on the symbol frames it follows', () => {
   const fire = { sprites: [part(FIRE)], symbol: SOCKET, symbolFrames: [1, 3] as const };
   expect([0, 1, 2, 3].map(imageIndex => drawn([fire], { imageIndex }).length)).toEqual([2, 3, 3, 2]);
+});
+
+it("preserves each layered follower's symbol colour independently of the owner's colour and resets a white multiplier", () => {
+  const socketHash = smallHash('socket');
+  const state = new AnimState();
+  const slot = new AnimState();
+  state.SetSymbolMultColour('socket', 1, 0.5, 1, 0.6);
+  slot.SetSymbolMultColour('socket', 0.5, 1, 1, 0.4);
+  const parts = () =>
+    resolveDressedFrame([{ elements: [element(BODY, 0), element(socketHash, 1)] }], {
+      animState: resolveAnimState(mergeAnimStates([state.json.value, slot.json.value]), undefined).state,
+      composites: [{ sprites: [{ ...part(FIRE), multColour: [1, 1, 1, 0.2] }], symbol: socketHash }],
+      mirrored: false,
+      materials: new SpriteMaterialDresser(),
+      visible: () => true,
+      resolveArt: element => ({ element, materials: [] }) as unknown as ResolvedSprite,
+    });
+  expect(parts().map(({ multColour }) => multColour)).toEqual([[0.5, 1, 1, 0.4], [1, 1, 1, 0.2], undefined]);
+  slot.SetSymbolMultColour('socket', 1, 1, 1, 1);
+  expect(parts().map(({ multColour }) => multColour)).toEqual([[1, 0.5, 1, 0.6], [1, 1, 1, 0.2], undefined]);
+  state.SetSymbolMultColour('socket', 1, 1, 1, 1);
+  expect(parts().map(({ multColour }) => multColour)).toEqual([undefined, [1, 1, 1, 0.2], undefined]);
 });

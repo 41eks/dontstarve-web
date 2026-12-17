@@ -1,3 +1,4 @@
+import { smallHash } from '../../packages/animation/src/animationAssets';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -330,6 +331,7 @@ it('reparents the shadow swirl on close and preserves the legacy storage item in
     const chester = context.chester(),
       proxy = chester.components.container_proxy;
     expect(chester.components.container).toBeUndefined();
+    expect(chester.AnimState.json.value.symbolMultColours.get(smallHash('fx_float'))).toEqual([1, 1, 1, 0.5]);
     expect(proxy.GetMaster()?.GetItemInSlot(12)?.entityId).toBe('gem:shadow');
     const player = { getPosition: () => POS, isValid: () => true };
     expect(performRummageAction(chester, player)).toBe(true);

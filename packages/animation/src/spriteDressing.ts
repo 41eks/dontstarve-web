@@ -295,10 +295,18 @@ export function resolveDressedFrame(
         const own = declared ?? dressing.resolveArt(element);
         const parts = own === undefined ? [] : Array.isArray(own) ? own : [own];
         const light = animState?.symbolLightOverrides.get(element.imageHash);
-        const lit = light === undefined ? parts : parts.map(part => ({ ...part, lightOverride: light }));
+        const colour = animState?.symbolMultColours.get(element.imageHash);
+        const dressed =
+          light === undefined && colour === undefined
+            ? parts
+            : parts.map(part => ({
+                ...part,
+                ...(light === undefined ? {} : { lightOverride: light }),
+                ...(colour === undefined ? {} : { multColour: colour }),
+              }));
         const bloomed = animState?.blooms.has(element.imageHash)
-          ? lit.flatMap(part => [bloomHalo(part, halos), part])
-          : lit;
+          ? dressed.flatMap(part => [bloomHalo(part, halos), part])
+          : dressed;
         return followed.length > 0 ? [...bloomed, ...followed] : bloomed;
       }),
   );

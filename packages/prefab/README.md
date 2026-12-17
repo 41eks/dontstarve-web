@@ -195,8 +195,9 @@ inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮�
 卸下帽子。普通帽、露顶帽、全头盔分别切换头发与脸部；Walter 帽使用 Wilson 的
 `swap_hat_large`，矿工帽使用不发光的 `swap_hat_off`。月亮头盔、虚空兜帽、
 W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合入玩家
-同一帧的 `BufferGeometry`，保持原始层序及连续材质组。上述帽子的发光与粒子部件
-被排除，头盔主体和活动机械部件保留。
+同一帧的 `BufferGeometry`，保持原始层序及连续材质组。亮茄头盔保留 `glow01` 和 `float_top` 的光照覆盖与光晕，
+其中 `float_top` 按 Lua 的 `SetSymbolMultColour` 声明 0.6 的不透明度。检查镜的 `led_on` 也保留光照覆盖与光晕，
+其余尚未移植的发光和粒子特效仍待补齐。
 
 启迪之冠激活时按 `hats.lua` 的 `alterguardian_activate` 生成两个
 `alterguardian_hat_equipped` FX 实体（`alterguardian_hat_equipped.ts`，`FX`、`DECOR`、
@@ -206,8 +207,8 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 有皮肤时 `SetSkin` 覆盖 `p4_piece` / `fx_glow`。用源冠冕贴图的局部模糊加色光晕近似原版
 `SetBloomEffectHandle`；模糊限制在图集元素边界内。原版只给 `flame_swap` 设光照覆盖，
 `fx_glow` 与光晕在夜间由冠冕自身光源照亮。理智下降时 `OnDeactivated` 播放 `activate_pst`，
-动画结束移除实体及其跟随声明；卸下帽子立即移除。种子火焰（`SetFlameLevel`）及其
-`SetSymbolMultColour` 尚未移植。独立的光源子节点使用原版半径 4（本场景 12）、强度 0.8、衰减 0.5 和空容器
+动画结束移除实体及其跟随声明；卸下帽子立即移除。种子火焰（`SetFlameLevel`）及其雪量回调仍待移植；
+`flame_swap` 的符号颜色已声明为原版的 RGBA (1, 1, 1, 0.2)。独立的光源子节点使用原版半径 4（本场景 12）、强度 0.8、衰减 0.5 和空容器
 的黄绿色光。创建玩家时通过 `options.sanityPercent` 注入拥有者的只读理智比例 signal，
 激活 memo 直接读取该 signal，高于 0.85 激活；降到阈值时立即关灯，
 第 8 帧恢复静态帽子。应用传入 `playerStats.sanity.percent`，

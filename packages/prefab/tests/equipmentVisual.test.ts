@@ -188,6 +188,17 @@ it("draws a follow helm over its symbol, one entity for each of the symbol's fra
   expect(glows.length % 2).toBe(0);
   expect(glows.map(part => part.lightOverride)).toEqual(glows.map(() => 0.5));
   // The wearer's frame has one of the three, in the helm's SetLightOverride(.1).
+  // The symbol colour is kept through the layered composition, including each symbol's bloom halo.
+  const floatTop = element('float_top').imageHash;
+  const followerTops = fx
+    .flatMap(entry => entry.display!.resolveFrame())
+    .filter(part => part.element.imageHash === floatTop);
+  expect(followerTops.length).toBeGreaterThan(0);
+  expect(followerTops.every(part => part.multColour?.[3] === 0.6)).toBe(true);
+  const wornTops = display.resolveFrame().filter(part => part.element.imageHash === floatTop);
+  expect(wornTops.length).toBeGreaterThan(0);
+  expect(wornTops.every(part => part.multColour?.[3] === 0.6)).toBe(true);
+  expect(glows.every(part => part.multColour === undefined)).toBe(true);
   const worn = display.resolveFrame().filter(part => part.element.imageHash === hat01);
   expect(worn.map(part => part.lightOverride)).toEqual([0.1]);
   equipper.equip(null, undefined, 'head');

@@ -86,6 +86,7 @@
 | `HideSymbol`、`ShowSymbol` | `sprite.setSymbolHidden(symbol, hidden)` | `monkeypillar.ts` | |
 | `Hide(layer)`、`Show(layer)` | `sprite.hideLayer`、`sprite.showLayer` | `display/src/spriteState.ts` | |
 | `SetMultColour(r, g, b, a)` | `inst.AnimState.SetMultColour(r, g, b, a)` 或 `sprite.setMultColour([r, g, b, a])`；`sprite.setColour` 只写 rgb | `monkey.ts`、`shadowcreature.ts`、`walls.ts` | alpha 写入 sprite 的不透明度。会用到非 1 的 alpha 时，`assetOptions` 要写 `opacity: 1`，否则绘制时抛错；从未设过别的 alpha 时传 1 不声明不透明度，共享批次不受影响 |
+| `SetSymbolMultColour(symbol, r, g, b, a)` | `inst.AnimState.SetSymbolMultColour(symbol, r, g, b, a)` | `hats.ts`、`chester.ts`、`alterguardian_hat_equipped.ts` | 符号的 RGBA 进入 AnimState 声明；对应部件的四个顶点保存乘色，使用同一 BufferGeometry 和私有启用顶点颜色的材质，layered 跟随者及其光晕保留自己的乘色。全 1 恢复该符号的原始颜色，未声明其他外观时恢复共享帧。 |
 | `SetAddColour` | `inst.AnimState.SetAddColour` 写 sprite json 的 `tint.add` | `freezable.ts`、`componets/src/placer.ts` | 只有加色时实例化的 clip 留在共享批次，由批次的逐实例 `spriteTint` 加上；其他绘制路径用私有材质 |
 | `AnimState:SetScale(x, y[, z])` | `inst.AnimState.SetScale` 写 sprite json 的 `animScale`（`SpriteState.setAnimScale`） | `pond.ts`（nitre_formation）、`componets/src/hull.ts`（`SetBoatLip`） | 只缩放美术：archive sprite 的 visual 在朝向翻转之后乘上它，负值镜像；不改 transform、子实体和物理，与 `Transform:SetScale` 不同。共享批次从 visual 取缩放，实例化的 clip 留在批次里；resident 跨休眠保留。z 被忽略；plain-clip 的 FX 不接受 |
 | 该 prefab 每个实例都相同的 `SetSymbolLightOverride` | `assets.symbolLightOverrides`（地面物品用 `groundItemPrefab` 的同名字段） | `walls.ts` | 写进共享帧，实例仍走共享批次；随实例变化的才用 `inst.AnimState.SetSymbolLightOverride` + `setAnimState`（不合批） |

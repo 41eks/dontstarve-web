@@ -117,6 +117,38 @@ describe('SpriteFrameRenderer', () => {
     renderer.dispose();
   });
 
+  it('uses RGBA vertex colours for symbol multipliers without altering shared atlas materials or splitting their draw', () => {
+    const visual = new THREE.Group();
+    const renderer = new SpriteFrameRenderer(visual);
+    const mesh = visual.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>;
+    const source = new THREE.MeshBasicMaterial({ transparent: true });
+    renderer.show([sprite(source), { ...sprite(source), multColour: [0.25, 0.5, 0.75, 0.6] }]);
+
+    const colour = mesh.geometry.getAttribute('color');
+    expect(colour.itemSize).toBe(4);
+    expect(Array.from(colour.array).slice(0, 16)).toEqual(Array(16).fill(1));
+    expect([colour.getX(4), colour.getY(4), colour.getZ(4)]).toEqual([0.25, 0.5, 0.75]);
+    expect(colour.getW(4)).toBeCloseTo(0.6);
+    expect(mesh.material).toHaveLength(1);
+    const [copy] = mesh.material;
+    expect(copy.vertexColors).toBe(true);
+    expect(source.vertexColors).toBe(false);
+    expect(source.opacity).toBe(1);
+    expect(mesh.geometry.groups).toEqual([{ start: 0, count: 12, materialIndex: 0 }]);
+
+    renderer.show([{ ...sprite(source), multColour: [1, 0, 0, 0] }]);
+    expect(mesh.material[0]).toBe(copy);
+    expect(colour.getW(0)).toBe(0);
+    renderer.show([sprite(source)]);
+    expect(colour.getW(0)).toBe(1);
+    const shared = { geometry: new THREE.BufferGeometry(), materials: [source], visible: true };
+    renderer.showShared(shared);
+    expect(mesh.material).toEqual([source]);
+    renderer.dispose();
+    shared.geometry.dispose();
+    source.dispose();
+  });
+
   it('renders mirrored and ordinary billboard parts in the same face pass', () => {
     const [material] = createMaterials({
       build: { name: 'test', atlasNames: ['test'], symbols: new Map() },

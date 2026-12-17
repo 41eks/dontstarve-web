@@ -106,7 +106,7 @@ Static source references and unfinished coverage are listed below.
 
 | Source | Coverage or dependency |
 | --- | --- |
-| `chester.lua:104–130,288–374` | Build and override-build transitions are present. Shadow breath uses the source pool, bank, spawn intervals and one-time symbol anchors. Per-symbol `SetSymbolMultColour` and the up-facing sort on moving clips are open. |
+| `chester.lua:104–130,288–374` | Build and override-build transitions are present. Shadow breath uses the source pool, bank, spawn intervals and one-time symbol anchors. Per-symbol `SetSymbolMultColour` restores the floated top hat’s 0.5 alpha in shadow form. The up-facing sort on moving clips is open. |
 | `chester.lua:157–285`, `frostbreath.lua:18–103` | Local frost emissions use the original symbols, count/delay, texture and envelopes. Dedicated network events, the original randomized particle rotation, and the camera-dependent sort for the up-facing moving clip remain open. |
 | `chester.lua:448–488`, `chester_eyebone.lua` | The follower accepts a leader and calls available morph methods. Linking an inventory eyebone to its owner and restoring its linked Chester are outside the implemented eyebone surface. `MorphNormalChester` and `DebugMorph` are dev-only entry points in the source checked here. |
 | `SGchester.lua:74–76,696–706,730–731` | The source platform hop, sink/washed ashore, and abyss branches are declared in the snapshot. The creature locomotor's embark probe and drownable component have yet to be integrated. |

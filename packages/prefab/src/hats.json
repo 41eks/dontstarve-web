@@ -1021,6 +1021,14 @@
             "glow01": 0.5,
             "float_top": 0.5
           },
+          "symbolMultColours": {
+            "float_top": [
+              1,
+              1,
+              1,
+              0.6
+            ]
+          },
           "blooms": [
             "glow01",
             "float_top"

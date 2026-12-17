@@ -35,6 +35,8 @@ export interface ResolvedSprite {
   materials: THREE.MeshBasicMaterial[];
   /** AnimState:SetSymbolLightOverride of the part's symbol, baked into the merged frame as a vertex attribute. */
   lightOverride?: number;
+  /** AnimState:SetSymbolMultColour of this part, before the entity-wide multiplier. */
+  multColour?: readonly [number, number, number, number];
 }
 
 export async function loadAnim(file: string, assetBaseUrl: string): Promise<ParsedAnim> {
@@ -391,6 +393,8 @@ const tightSphere = new THREE.Sphere();
 /** Depth-buffer steps towards the camera: past float rounding between coplanar billboards, far below any real gap. */
 export const DEPTH_OFFSET_UNITS = -4;
 
+const WHITE_SYMBOL_COLOUR = [1, 1, 1, 1] as const;
+
 export class SpriteFrameRenderer {
   private readonly visual: THREE.Group;
   private readonly geometry = new THREE.BufferGeometry();
@@ -400,13 +404,15 @@ export class SpriteFrameRenderer {
   private positions = new Float32Array();
   private uvs = new Float32Array();
   private lightOverrides = new Float32Array();
+  private colourAttribute?: THREE.BufferAttribute;
+  private vertexColours = false;
   private quadCapacity = 0;
   private instanced = false;
   private frameVisible = false;
-  /** The source materials of the shown frame, which the mesh draws directly unless a depth offset is set. */
+  /** The source materials of the shown frame, before any per-renderer copies. */
   private shown: THREE.MeshBasicMaterial[] = this.materials;
   /**
-   * Private copies drawn with a depth offset or this entity's ocean shading, keyed by their source; shared source
+   * Private copies drawn with a depth offset, ocean shading or symbol vertex colours, keyed by their source; shared source
    * materials stay unchanged.
    */
   private offsetCopies?: Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>;
@@ -469,14 +475,15 @@ export class SpriteFrameRenderer {
     }
   }
 
-  /** The copies follow which of the depth offset and the ocean shading apply: any compiles a fresh set. */
+  /** A change to the depth offset, ocean shading or vertex colour mode needs a fresh set of copies. */
   private rebuildCopies(): void {
     this.disposeOffsetCopies();
-    this.offsetCopies = this.depthOffset || hasOceanShading(this.oceanShading) ? new Map() : undefined;
+    this.offsetCopies =
+      this.depthOffset || hasOceanShading(this.oceanShading) || this.vertexColours ? new Map() : undefined;
     this.draw(this.shown);
   }
 
-  /** Copy the sources' current state (opacity, tint) into the depth-offset copies after their owner changed them. */
+  /** Copy the sources' current state (opacity, tint) into the private copies after their owner changed them. */
   syncDepthOffset(): void {
     for (const [source, copy] of this.offsetCopies ?? []) {
       this.copyOffset(source, copy);
@@ -519,6 +526,7 @@ export class SpriteFrameRenderer {
       };
       copy.customProgramCacheKey = () => `${source.customProgramCacheKey()}|dst-ocean-shading`;
     }
+    copy.vertexColors = source.vertexColors || this.vertexColours;
     copy.polygonOffset = this.depthOffset;
     copy.polygonOffsetFactor = 0;
     copy.polygonOffsetUnits = this.depthOffset ? DEPTH_OFFSET_UNITS : 0;
@@ -534,9 +542,17 @@ export class SpriteFrameRenderer {
     this.oceanUniforms.clear();
   }
 
+  private setVertexColours(enabled: boolean): void {
+    if (enabled !== this.vertexColours) {
+      this.vertexColours = enabled;
+      this.rebuildCopies();
+    }
+  }
+
   /** Draw a frame owned by a FrameGeometryCache instead of this renderer's own buffers. */
   showShared(frame: SharedFrame): void {
     this.mesh.geometry = frame.geometry;
+    this.setVertexColours(frame.geometry.getAttribute('color')?.itemSize === 4);
     this.draw(frame.materials);
     this.frameVisible = frame.visible;
     this.mesh.visible = frame.visible && !this.instanced;
@@ -576,6 +592,17 @@ export class SpriteFrameRenderer {
     }
 
     this.ensureCapacity(sprites.length);
+    // Allocate only for sprites that actually use symbol colours. Keep the buffer for later frames of this sprite,
+    // including ones where the coloured symbol is absent. Shared frames continue using their original materials.
+    if (this.colourAttribute || sprites.some(sprite => sprite.multColour !== undefined)) {
+      if (this.colourAttribute?.count !== this.quadCapacity * 4) {
+        this.colourAttribute = new THREE.BufferAttribute(new Float32Array(this.quadCapacity * 16), 4).setUsage(
+          THREE.DynamicDrawUsage,
+        );
+        this.geometry.setAttribute('color', this.colourAttribute);
+      }
+    }
+    this.setVertexColours(this.colourAttribute !== undefined);
     this.frameVisible = true;
     this.mesh.visible = !this.instanced;
     setSpriteRenderGroupDrawn(this.visual, this.mesh.visible);
@@ -588,7 +615,7 @@ export class SpriteFrameRenderer {
     let groupCount = 0;
 
     for (let spriteIndex = 0; spriteIndex < sprites.length; spriteIndex++) {
-      const { element, image, materials, lightOverride = 0 } = sprites[spriteIndex];
+      const { element, image, materials, lightOverride = 0, multColour } = sprites[spriteIndex];
       const material = materials[image.sampler ?? 0];
       if (!material) {
         throw new Error(`Sprite part ${spriteIndex} references a missing atlas material`);
@@ -636,6 +663,12 @@ export class SpriteFrameRenderer {
       this.uvs[uvOffset + 6] = u0;
       this.uvs[uvOffset + 7] = v1;
       this.lightOverrides.fill(lightOverride, spriteIndex * 4, spriteIndex * 4 + 4);
+      if (this.colourAttribute) {
+        const [r, g, b, a] = multColour ?? WHITE_SYMBOL_COLOUR;
+        for (let vertex = spriteIndex * 4; vertex < spriteIndex * 4 + 4; vertex++) {
+          this.colourAttribute.setXYZW(vertex, r, g, b, a);
+        }
+      }
     }
 
     if (groupCount > 0) {
@@ -646,6 +679,9 @@ export class SpriteFrameRenderer {
     this.geometry.getAttribute('position').needsUpdate = true;
     this.geometry.getAttribute('uv').needsUpdate = true;
     this.geometry.getAttribute('spriteLightOverride').needsUpdate = true;
+    if (this.colourAttribute) {
+      this.colourAttribute.needsUpdate = true;
+    }
     markSpatialGeometryBounds(this.geometry);
     // The own frame's materials were rebuilt in place above.
     if (this.offsetCopies) {
