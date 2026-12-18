@@ -660,6 +660,7 @@
     "pond_cave",
     "pond_mos",
     "resurrectionstone",
+    "daywalker_pillar",
     "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
@@ -1493,6 +1494,10 @@
     "resurrectionstone": {
       "source": 2,
       "imported": 2
+    },
+    "daywalker_pillar": {
+      "source": 3,
+      "imported": 3
     },
     "multiplayer_portal_moonrock": {
       "source": 0,
@@ -90135,6 +90140,42 @@
         -108
       ],
       "sourceNode": "MudWorld:3:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107355",
+      "prefab": "daywalker_pillar",
+      "sourceIndex": 1,
+      "sourceId": 107355,
+      "sourcePosition": [
+        -267.553,
+        0,
+        -148.204
+      ],
+      "sourceNode": "MudLights:5:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107358",
+      "prefab": "daywalker_pillar",
+      "sourceIndex": 2,
+      "sourceId": 107358,
+      "sourcePosition": [
+        -260.204,
+        0,
+        -155.553
+      ],
+      "sourceNode": "MudLights:5:LightPlantField"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107361",
+      "prefab": "daywalker_pillar",
+      "sourceIndex": 3,
+      "sourceId": 107361,
+      "sourcePosition": [
+        -270.243,
+        0,
+        -158.243
+      ],
+      "sourceNode": "MudLights:5:LightPlantField"
     },
     {
       "id": "dst_04E26ADB66396E8D_monkeybarrel_id_107827",

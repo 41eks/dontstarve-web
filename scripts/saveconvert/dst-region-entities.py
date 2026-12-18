@@ -1187,6 +1187,11 @@ ENTITIES = {
     }),
     # resurrectionstone.lua OnSave: the touch stone id; cooldown.lua saves its charge.
     'resurrectionstone': entity({'touchstoneid': integer(1, 63, 'touchstoneid'), 'cooldown': cooldown_state}),
+    # daywalker_pillar.lua: workable.savestate, and the entitytracker links the unported Daywalker would resolve.
+    'daywalker_pillar': entity({
+        'workable': work_left(10, maxwork=-1, require_maxwork=True, keep='workable'),
+        'entitytracker': entity_tracker(('prisoner', 'freed'), keep=True),
+    }),
     # multiplayer_portal.lua: the moonrock portal has no OnSave of its own.
     'multiplayer_portal_moonrock': stateless(),
     # monkeybarrel.lua has no own OnSave: the monkey child spawner and the two world settings timers save.

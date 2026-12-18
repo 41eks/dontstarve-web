@@ -92,6 +92,7 @@ import {
   registerWormholes,
   registerPortals,
   registerResurrectionStones,
+  registerDaywalkerPillars,
   registerNightmareGrowths,
   registerMoonFissures,
   registerMoonAltars,
@@ -224,6 +225,7 @@ export function registerScenePrefabs(
   });
   registerPortals(target, services);
   registerResurrectionStones(target, services);
+  registerDaywalkerPillars(target, services);
   registerNightmareGrowths(target, services);
   registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
   registerBeefalos(target, services);

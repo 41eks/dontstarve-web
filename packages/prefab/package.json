@@ -73,6 +73,7 @@
     "./chester_eyebone": "./src/chester_eyebone.ts",
     "./monkeybarrel": "./src/monkeybarrel.ts",
     "./resurrectionstone": "./src/resurrectionstone.ts",
+    "./daywalker_pillar": "./src/daywalker_pillar.ts",
     "./carrot_planted": "./src/carrot_planted.ts",
     "./grass": "./src/grass.ts",
     "./lichen": "./src/lichen.ts",

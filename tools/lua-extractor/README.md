@@ -1974,6 +1974,23 @@ The schema supplies `resurrection_stone.zip`'s bank/build, the non-looping `idle
 
 `--unexecuted` leaves the ghost-vision light FX (needs a player), `OnHaunt`, `OnActivateResurrection` (the event carries an entity, which the construction recorder cannot pass), `OnCharged`'s occupied branch (`FindEntity` finds nothing), `OnLoad`, and the touchstone ID allocation loop / exhaustion branch (one recording per fresh sandbox).
 
+## Daywalker pillar
+
+```sh
+pnpm extract:lua --prefab daywalker_pillar
+pnpm extract:lua --prefab daywalker_pillar --unexecuted
+pnpm extract:lua --prefab daywalker_pillar --scaffold fn
+pnpm extract:lua --prefab daywalker_pillar --check
+```
+
+`prefabs/daywalker_pillar.lua` registers the pillar, its base FX and its hole. No SG or brain. The scenarios run the deferred `ClearNearbyColliders`, the work callback at the three build levels, the finish callback, and `OnLoadPostPass` without a prisoner (which removes the pillar). The chain and prisoner systems need a Daywalker, which the project has not ported, so they are not recorded. `componentutil` is required with a `STRINGS` stub, and `FindEntity` answers nil.
+
+The schema supplies the `daywalker_pillar.zip` bank/build, the looping `idle` clip and its 20-clip bank table (including the chain and debris clips), the three tags, `daywalker_pillar.png` at priority 4, the three symbol light overrides, the MINE workable (10 works, savestate), the `daywalker_pillar` shared loot table, `scrapbook_specialinfo` and the clear-colliders delay preset. `clipsNotInBank` lists the hole's `ground_1` and `fadeout` (the hole uses `daywalker_hole.zip`), and `dynamicClips` the randomized chain links.
+
+Recorder additions, appended to existing lines: `net_entity`, `AnimState:HideSymbol` and `workable:SetShouldRecoilFn`; the load scenario declares `entitytracker:GetEntity` through `componentMethods`.
+
+`--unexecuted` leaves most of the chain and prisoner code (no Daywalker), the pillar's light branches (`inst.Light` is never added), `OnDestroyed`'s light fade, `OnCollided`, the base and hole constructors' client returns, and the base FX `animover` handlers.
+
 ## Reeds
 
 ```sh
