@@ -102,7 +102,7 @@ local component_methods = {
     locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, placer = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn", "SetOnMutateFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
-    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
+    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy", "SetShouldRecoilFn" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
     propagator = { "SetOnFlashPoint" },
@@ -687,7 +687,7 @@ local function create_entity()
         Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
-            "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
+            "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide", "HideSymbol",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "AnimateWhilePaused", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",

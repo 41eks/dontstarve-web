@@ -113,6 +113,8 @@ ASSETS = {
     'monkeybarrel': ['monkey_barrel.zip'],
     # resurrectionstone.lua: the stone bank/build and the client light FX archive.
     'resurrectionstone': ['resurrection_stone.zip', 'resurrection_stone_fx.zip'],
+    # daywalker_pillar.lua: the pillar bank/build and the hole archive.
+    'daywalker_pillar': ['daywalker_pillar.zip', 'daywalker_hole.zip'],
     # rocks.lua rock_petrified_tree: the four size banks/builds.
     'rock_petrified_tree': ['petrified_tree.zip', 'petrified_tree_tall.zip', 'petrified_tree_short.zip',
                             'petrified_tree_old.zip'],
@@ -129,7 +131,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'pigman', 'resurrectionstone', 'rock_petrified_tree'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
