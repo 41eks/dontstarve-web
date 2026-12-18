@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ts from 'typescript';
 
+import { schemaFields } from './event-types.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
 
@@ -185,4 +187,57 @@ test('a lifted listener reads the captured source through its first parameter wi
     const other = emit(source.replace('return inst', change + ' return inst'));
     assert.doesNotMatch(other, /actor\.hasTag|actor\.remove/);
   }
+});
+
+test('listener fields follow nested objects, shared slot aliases and optional imported data', () => {
+  const output = emitPrefabScaffold(
+    `local function broken(inst, data)
+    if data.tool.prefab == "axe" and not data.tool.nobrokentoolfx then return end
+  end
+  inst:ListenForEvent("toolbroke", broken)
+  local function slot(inst, data)
+    if data.eslot == "HANDS" or data.eslot == "INVALID" then return end
+  end
+  inst:ListenForEvent("equip", slot)
+  inst:ListenForEvent("unequip", slot)
+  local function area(inst, data)
+    if data.type then return end
+    if data and data.type then return end
+  end
+  inst:ListenForEvent("changearea", area)`,
+    'prefabs/example.lua',
+  );
+  assert.match(output, /data.tool.prefab === "axe" &&\s*!\(\s*data.tool.nobrokentoolfx/);
+  assert.match(output, /data.eslot === "HANDS" \|\|\s*\(data.eslot as unknown\) === "INVALID"/);
+  assert.match(output, /TODO<boolean>\(11\)/);
+  assert.match(output, /data &&\s*data.type !== undefined/);
+});
+
+test('record unions keep only shared fields and require a writable optional flag in every alternative', () => {
+  const source = ts.createSourceFile(
+    'schema.ts',
+    `interface Data {
+    choice: { flag?: true; left: number; name: string; valid: boolean }
+          | { readonly flag?: true; right: number; name?: string; valid: number };
+    optional: (true | undefined);
+    off?: false;
+    on?: (true | undefined);
+    mixed?: boolean | 1;
+    child?: Child;
+  }
+  interface Child { next?: Child; value: number }`,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const fields = schemaFields(source.statements[0].members);
+  const choice = fields.get('choice').fields;
+  assert.deepEqual([...choice.keys()], ['flag', 'name']);
+  assert.equal(choice.get('name').optional, true);
+  assert.equal(choice.get('flag').saveFlag, false);
+  assert.equal(fields.get('optional').optional, true);
+  assert.equal(fields.get('optional').saveFlag, false);
+  assert.equal(fields.get('off').saveFlag, false);
+  assert.equal(fields.get('on').saveFlag, true);
+  assert.equal(fields.has('mixed'), false);
+  assert.deepEqual([...fields.get('child').fields.keys()], ['value']);
 });

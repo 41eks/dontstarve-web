@@ -555,10 +555,19 @@ export function createJsDrafter(api) {
     const [left, right] = [operand(expression.left, expression.right), operand(expression.right, expression.left)];
     // TS finds no overlap between two type parameters, or between a constrained name and a literal of another type.
     const literalKinds = { StringLiteral: 'string', NumericLiteral: 'number', BooleanLiteral: 'boolean' };
-    const apart = (node, other) =>
-      other.type !== 'NilLiteral' && hole.kind(node) !== (literalKinds[other.type] ?? hole.constant?.(other)?.kind);
+    const apart = (node, other) => {
+      if (other.type === 'NilLiteral') {
+        return false;
+      }
+      const allowed = !ordered && hole.literals?.(node);
+      if (allowed && literalKinds[other.type]) {
+        return !allowed.includes(other.type === 'StringLiteral' ? stringValue(other) : other.value);
+      }
+      return hole.kind(node) !== (literalKinds[other.type] ?? hole.constant?.(other)?.kind);
+    };
     const kind = hole.kind(expression.left);
-    const alike = (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);
+    const restricted = !ordered && hole.literals?.(expression.left) && hole.literals?.(expression.right);
+    const alike = !restricted && (kind === 'number' || kind === 'string') && kind === hole.kind(expression.right);
     const cast =
       !alike &&
       ((left.named && right.named) ||

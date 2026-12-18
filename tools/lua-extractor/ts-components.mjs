@@ -326,17 +326,58 @@ export function exportedParameters(path, name) {
   });
 }
 
-/** The type alias or interface `name` that a module declares or imports: `{ path, node }`. */
-function typeDeclaration(path, name) {
-  const source = sourceOf(path);
-  const node = source.statements.find(
+function localDeclaration(source, name) {
+  return source.statements.find(
     s => (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) && s.name.text === name,
   );
+}
+
+/** The type alias or interface `name` that a module declares or imports: `{ path, node }`. */
+export function typeDeclaration(path, name, seen = new Set()) {
+  if (seen.has(path)) {
+    return undefined;
+  }
+  seen.add(path);
+  const source = sourceOf(path);
+  const node = localDeclaration(source, name);
   if (node) {
     return { path, node };
   }
   const target = importedFrom(source, path, name);
-  return target && typeDeclaration(target, name);
+  return target && typeDeclaration(target, name, seen);
+}
+
+/** Resolve project data types only. Generic arguments would need substitution before reading the members. */
+export function referencedType(type) {
+  if (type.typeArguments) {
+    return undefined;
+  }
+  const source = type.getSourceFile();
+  const path = source?.fileName;
+  if (ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName)) {
+    const name = type.typeName.text;
+    const local = source && localDeclaration(source, name);
+    if (local || !path?.startsWith('packages/')) {
+      return local;
+    }
+    const target = importedFrom(source, path, name);
+    return target && typeDeclaration(target, name)?.node;
+  }
+  if (
+    path?.startsWith('packages/') &&
+    ts.isImportTypeNode(type) &&
+    !type.isTypeOf &&
+    type.qualifier &&
+    ts.isIdentifier(type.qualifier)
+  ) {
+    const specifier = type.argument.literal?.text;
+    if (specifier?.startsWith('.')) {
+      const target = join(path, '..', specifier + '.ts');
+      if (target.startsWith('packages/') && existsSync(join(root, target))) {
+        return typeDeclaration(target, type.qualifier.text)?.node;
+      }
+    }
+  }
 }
 
 /**

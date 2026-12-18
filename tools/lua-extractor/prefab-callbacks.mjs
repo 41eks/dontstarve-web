@@ -2,14 +2,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 
 import { PREFAB_PERSIST_SLOTS } from './lua-api-types.mjs';
-import { scalarFields } from './event-types.mjs';
+import { schemaFields } from './event-types.mjs';
 import { constructPrefabs } from './prefab-construction.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { entityFlow } from './entity-flow.mjs';
 import { walkLua } from './lua-source.mjs';
 import { queryCall } from './scaffold-types.mjs';
 import { declareSpawnedFields } from './spawn-prefab.mjs';
-import { declaredFields, entityField } from './ts-components.mjs';
+import { declaredFields, entityField, typeDeclaration } from './ts-components.mjs';
 import { variableOf } from './type-solver.mjs';
 
 const slots = new Set(PREFAB_PERSIST_SLOTS);
@@ -21,11 +21,8 @@ function parseModule(path) {
 let fields;
 function persistFields() {
   if (!fields) {
-    const source = parseModule(new URL('saveRecord.ts', moduleRoot));
-    const data = source.statements.find(
-      node => ts.isInterfaceDeclaration(node) && node.name.text === 'EntityPersistData',
-    );
-    fields = scalarFields(data.members);
+    const data = typeDeclaration('packages/prefab/src/saveRecord.ts', 'EntityPersistData');
+    fields = schemaFields(data.node.members);
   }
   return fields;
 }
@@ -333,22 +330,20 @@ export function bindPrefabCallback(scope, parameters, callback) {
 }
 
 /** Optional booleans saved as true or nil must disappear from the record when false. */
-export function saveFlag(target, value, bindingOf, read) {
-  if (
-    target.type !== 'MemberExpression' ||
-    value.type !== 'LogicalExpression' ||
-    value.operator !== 'or' ||
-    value.right.type !== 'NilLiteral'
-  ) {
+export function saveFlag(field, value, bindingOf, read) {
+  if (field?.slot !== 'OnSave' || !field.saveFlag) {
     return undefined;
   }
-  const data = bindingOf(target.base);
-  const field = target.identifier.name;
-  const property = data?.fields?.get(field);
-  if (data?.slot !== 'OnSave' || property?.kind !== 'boolean' || !property.optional) {
+  const key = field.name;
+  if (value.type === 'NilLiteral') {
+    return `delete ${key};`;
+  }
+  if (value.type === 'BooleanLiteral' && value.value) {
+    return `${key} = true;`;
+  }
+  if (value.type !== 'LogicalExpression' || value.operator !== 'or' || value.right.type !== 'NilLiteral') {
     return undefined;
   }
   const query = queryCall(value.left, bindingOf, read);
-  const key = data.name + '.' + field;
   return query && `if (${query}) { ${key} = true; } else { delete ${key}; }`;
 }

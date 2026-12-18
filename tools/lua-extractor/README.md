@@ -766,9 +766,12 @@ form checks its generated signature, including overrides such as `EntityEventDat
 module augmentations in the component, prefab and stategraph packages. Both forms can write `if (!data)` and
 `if (data.name === 'forcenightmare')` directly. The surrounding Lua comments stay in place.
 
-Only inline object payloads, possibly unioned with `undefined`, qualify. An optional payload needs a guard before
-its fields can be read. Listeners registered for several known events use a union and only their shared scalar
-fields. Boolean conditions preserve `false`, and number and string conditions test for absence so that Lua's
+The extractor reads inline records, named interfaces and type aliases, including relative imports such as
+`import('./areaaware').AreaData`. It follows nested fields and recognizes primitive literals and unions of
+one primitive kind, such as the equipment slots. Each optional record needs a guard before reading its fields.
+For example, `data and data.type` on `changearea` becomes `data && data.type !== undefined`.
+Listeners registered for several events and unions of records expose only fields of matching kinds shared by
+all alternatives at each level. Boolean conditions preserve `false`, and number and string conditions test for absence so that Lua's
 `0` and `""` remain truthy. A dynamic name, reassignment or other uses of a source-only
 callback leave its payload to ordinary inference. Unknown fields keep their holes.
 
@@ -801,9 +804,12 @@ type. Whole-file output imports the class for use in a separate scaffold file. O
 callback into the module that defines the class. A profile uses its recorded signature and can register the
 same contract with `persistRegistrations('MonkeyInstance')`.
 
-Scalar save fields can appear directly in conditions. For an optional boolean, `data.flag = inst:HasTag("tag") or nil`
-writes true when the tag is present and deletes the field otherwise. Unresolved queries and undeclared fields
-keep their TODOs.
+Save fields use the same schema rules as event data. For example, `data.workable and data.workable.workleft > 0`
+can read the nested value after testing its parent. In `OnSave`, a writable `flag?: boolean` or `flag?: true` accepts
+`data.flag = true` and `data.flag = nil`. The latter deletes the property. For example,
+`data.is_ghost = inst:HasTag("playerghost") or nil` writes true when the tag is present and deletes the field
+otherwise. A required property whose type includes `undefined` does not permit deletion. Unresolved queries,
+undeclared fields, generic types and mixed primitive unions keep their TODOs.
 
 ### Expressions in scaffold bodies
 

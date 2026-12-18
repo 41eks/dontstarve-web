@@ -619,6 +619,14 @@ export function scaffoldFunctionBody(
   const prove = (condition, truth) => {
     const absent = provenBy(condition, truth, bindingOf, false);
     provenBy(condition, truth, bindingOf).forEach(binding => proven.add(binding));
+    // Resolve the guarded record paths in order, so each parent is known before its children.
+    const member = side => (side.type === 'MemberExpression' ? side : undefined);
+    for (const side of provenBy(condition, truth, member)) {
+      const binding = conditionBinding(side);
+      if (binding?.kind === 'record') {
+        proven.add(binding);
+      }
+    }
     const componentBinding = side => (componentAccess(side) ? conditionBinding(side) : undefined);
     provenBy(condition, truth, componentBinding, false).forEach(({ name }) => missing.add(name));
     // Lua uses a name it knows to be nil only after assigning it, in a hole TS cannot see: the name needs a hole too.
@@ -650,7 +658,8 @@ export function scaffoldFunctionBody(
     const found = constantOf(node);
     return found?.kind === 'number' || found?.kind === 'string' ? found : undefined;
   };
-  // Only expose scalar and item fields of events and saves in conditions, after narrowing an optional payload.
+  // A guard narrows a record only through the same parent binding, even if a local shadows the name.
+  const records = new WeakMap();
   const conditionBinding = node => {
     if (node.type === 'CallExpression') {
       return entityRead(node, conditionBinding, read);
@@ -708,7 +717,18 @@ export function scaffoldFunctionBody(
     }
     const field = base?.fields?.get(node.identifier.name) ?? slotField(base, node.identifier.name);
     if (field && (!base.optional || proven.has(base))) {
-      return { name: `${base.name}.${node.identifier.name}`, ...field };
+      const name = `${base.name}.${node.identifier.name}`;
+      if (field.kind === 'record') {
+        if (!records.has(base)) {
+          records.set(base, new Map());
+        }
+        const children = records.get(base);
+        if (!children.has(name)) {
+          children.set(name, { name, ...field, slot: base.slot });
+        }
+        return children.get(name);
+      }
+      return field.saveFlag ? { name, ...field, slot: base.slot } : { name, ...field };
     }
     const member = componentField(node, entityContext);
     return member?.nullable ? undefined : member;
@@ -757,6 +777,7 @@ export function scaffoldFunctionBody(
   hole.nullable = nullableField;
   hole.constant = scalarConstant;
   hole.kind = node => conditionBinding(node)?.kind;
+  hole.literals = node => conditionBinding(node)?.literals;
   /** The type of the hole for `x.components.sanity`, when no known type of `x` declares it: `Sanity | undefined`. */
   hole.component = node => {
     const access = componentAccess(node);
@@ -777,7 +798,7 @@ export function scaffoldFunctionBody(
       return undefined;
     }
     // Lua's "" and 0 are true, so a string or number is tested for nil.
-    return ['entity', 'event', 'persist', 'boolean'].includes(binding?.kind)
+    return ['entity', 'event', 'persist', 'record', 'boolean'].includes(binding?.kind)
       ? binding.name
       : binding?.kind || binding?.component || binding?.type
         ? `${binding.name} !== undefined`
@@ -1084,14 +1105,14 @@ export function scaffoldFunctionBody(
     }
     const [target] = statement.variables;
     const [value] = statement.init;
-    const saved = saveFlag(target, value, bindingOf, read);
-    if (saved) {
-      return { code: saved };
-    }
     const field =
       statement.type === 'AssignmentStatement' && target.type === 'MemberExpression'
         ? conditionBinding(target)
         : undefined;
+    const saved = saveFlag(field, value, bindingOf, read);
+    if (saved) {
+      return { code: saved };
+    }
     if (field?.isFunction) {
       const assigned = value.type === 'NilLiteral' ? 'undefined' : functionName(value, field.parameters);
       const note = field.isSlot || assigned === 'undefined' ? undefined : unreadField(target.identifier.name, luaRoot);

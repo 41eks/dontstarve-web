@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import ts from 'typescript';
 
 import { eventDataType } from './lua-api-types.mjs';
 import { walkLua } from './lua-source.mjs';
+import { referencedType } from './ts-components.mjs';
 
 const primitives = new Map([
   [ts.SyntaxKind.BooleanKeyword, 'boolean'],
@@ -12,27 +14,100 @@ const primitives = new Map([
 
 const NO_DATA = new Set([ts.SyntaxKind.UndefinedKeyword, ts.SyntaxKind.UnknownKeyword, ts.SyntaxKind.AnyKeyword]);
 
-// Only a literal object (possibly absent) has both known Lua truthiness and known fields.
-// Never assume an arbitrary EventData<E> is an object: an unregistered event resolves to unknown.
-function objectShape(type) {
-  const parts = ts.isUnionTypeNode(type) ? type.types : [type];
-  const objects = parts.filter(part => part.kind !== ts.SyntaxKind.UndefinedKeyword);
-  if (objects.length !== 1 || !ts.isTypeLiteralNode(objects[0])) {
+/** A union, including a shared event listener, can read only members common to all alternatives. */
+function commonShape(parts) {
+  if (!parts.length || parts.some(part => !part)) {
     return undefined;
   }
-  return { optional: parts.length > 1, fields: scalarFields(objects[0].members) };
+  const values = parts.filter(part => part.kind !== 'undefined');
+  if (!values.length) {
+    return { kind: 'undefined' };
+  }
+  const [first] = values;
+  if (values.some(value => value.kind !== first.kind)) {
+    return undefined;
+  }
+  const shape = { ...first, optional: parts.length !== values.length || values.some(value => value.optional) };
+  if (values.length > 1 && first.kind === 'record') {
+    shape.fields = new Map();
+    for (const name of first.fields.keys()) {
+      const field = commonShape(values.map(value => value.fields.get(name)));
+      if (field) {
+        shape.fields.set(name, field);
+      }
+    }
+  }
+  if (first.literals) {
+    shape.literals = values.every(value => value.literals) ? values.flatMap(value => value.literals) : undefined;
+  }
+  if (first.kind === 'boolean') {
+    shape.saveFlag = values.every(value => value.saveFlag);
+  }
+  return shape;
 }
 
-/** Scalar fields and items declared directly on a TS data object. */
-export function scalarFields(members) {
+function schemaShape(type, seen = new Set()) {
+  if (ts.isParenthesizedTypeNode(type)) {
+    return schemaShape(type.type, seen);
+  }
+  if (ts.isUnionTypeNode(type)) {
+    return commonShape(type.types.map(part => schemaShape(part, seen)));
+  }
+  if (type.kind === ts.SyntaxKind.UndefinedKeyword) {
+    return { kind: 'undefined' };
+  }
+  if (primitives.has(type.kind)) {
+    return { kind: primitives.get(type.kind) };
+  }
+  if (ts.isLiteralTypeNode(type)) {
+    const value = type.literal;
+    if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) {
+      return { kind: 'boolean', literals: [value.kind === ts.SyntaxKind.TrueKeyword] };
+    }
+    if (ts.isStringLiteral(value)) {
+      return { kind: 'string', literals: [value.text] };
+    }
+    if (ts.isNumericLiteral(value)) {
+      return { kind: 'number', literals: [Number(value.text)] };
+    }
+    if (ts.isPrefixUnaryExpression(value) && ts.isNumericLiteral(value.operand)) {
+      return { kind: 'number', literals: [-Number(value.operand.text)] };
+    }
+  }
+  if (ts.isTypeLiteralNode(type)) {
+    return { kind: 'record', fields: schemaFields(type.members, seen) };
+  }
+  // Only ItemEntity is known to support the scaffold's entity operations.
+  if (type.typeName?.text === 'ItemEntity') {
+    return { kind: 'entity', type: 'ItemEntity' };
+  }
+  const node = referencedType(type);
+  if (!node || node.typeParameters || seen.has(node)) {
+    return undefined;
+  }
+  const next = new Set(seen).add(node);
+  return ts.isInterfaceDeclaration(node)
+    ? { kind: 'record', fields: schemaFields(node.members, next) }
+    : schemaShape(node.type, next);
+}
+
+/** Reading an optional value and deleting an optional property require different evidence. */
+export function schemaFields(members, seen = new Set()) {
   const fields = new Map();
   for (const member of members) {
-    // An item inst is the one entity type whose members a scaffold may read whatever pushes the event.
-    const kind = member.type?.typeName?.text === 'ItemEntity' ? 'entity' : primitives.get(member.type?.kind);
-    if (kind && ts.isPropertySignature(member) && ts.isIdentifier(member.name)) {
-      const type = kind === 'entity' ? { type: 'ItemEntity' } : {};
-      fields.set(member.name.text, { kind, ...type, optional: !!member.questionToken });
+    if (!ts.isPropertySignature(member) || !member.type || !ts.isIdentifier(member.name)) {
+      continue;
     }
+    const shape = schemaShape(member.type, seen);
+    if (!shape || shape.kind === 'undefined') {
+      continue;
+    }
+    const optional = !!member.questionToken;
+    if (shape.kind === 'boolean') {
+      const readonly = member.modifiers?.some(m => m.kind === ts.SyntaxKind.ReadonlyKeyword);
+      shape.saveFlag = optional && !readonly && (!shape.literals || shape.literals.includes(true));
+    }
+    fields.set(member.name.text, { ...shape, optional: optional || !!shape.optional });
   }
   return fields;
 }
@@ -58,16 +133,18 @@ function eventShapes() {
       if (!/interface\s+EntityEventData\b/.test(text)) {
         continue;
       }
-      const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+      const source = ts.createSourceFile(join('packages', pkg, 'src', file), text, ts.ScriptTarget.Latest, true);
       function visit(node) {
         if (ts.isInterfaceDeclaration(node) && node.name.text === 'EntityEventData') {
           for (const member of node.members) {
-            if (ts.isPropertySignature(member) && member.type && !member.questionToken) {
-              shapes.set(member.name.text, objectShape(member.type));
-            }
             if (ts.isPropertySignature(member) && member.type) {
+              const shape = schemaShape(member.type);
+              if (shape?.kind === 'record') {
+                shapes.set(member.name.text, { ...shape, optional: !!member.questionToken || !!shape.optional });
+              }
               const parts = ts.isUnionTypeNode(member.type) ? member.type.types : [member.type];
-              const isOptional = parts.some(({ kind }) => NO_DATA.has(kind));
+              const isOptional =
+                shape?.optional || shape?.kind === 'undefined' || parts.some(({ kind }) => NO_DATA.has(kind));
               required.set(member.name.text, !member.questionToken && !isOptional);
             }
           }
@@ -101,23 +178,14 @@ export function isTypedEvent(event) {
 
 /** A shared listener can only use fields present with the same kind on every event. */
 export function eventPayload(events) {
-  const types = [...events].map(event => eventShapes().get(event));
-  if (!types.length || types.some(type => !type)) {
-    return undefined;
-  }
-  const fields = new Map();
-  for (const [name, { kind, type }] of types[0].fields) {
-    const members = types.map(type => type.fields.get(name));
-    if (members.every(member => member?.kind === kind)) {
-      fields.set(name, { kind, ...(type ? { type } : {}), optional: members.some(member => member.optional) });
+  const shape = commonShape([...events].map(event => eventShapes().get(event)));
+  return (
+    shape && {
+      ...shape,
+      kind: 'event',
+      type: [...events].map(eventDataType).join(' | '),
     }
-  }
-  return {
-    kind: 'event',
-    type: [...events].map(eventDataType).join(' | '),
-    optional: types.some(type => type.optional),
-    fields,
-  };
+  );
 }
 
 /** Profile overrides win. Inspect the same signature the function scaffold imports as LuaSignature. */
