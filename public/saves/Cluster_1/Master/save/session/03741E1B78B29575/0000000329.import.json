@@ -555,6 +555,7 @@
     "rock_flintless_low",
     "rock_moon",
     "moonglass_rock",
+    "rock_petrified_tree",
     "grotto_pool_big",
     "grotto_pool_small",
     "grotto_moonglass_1",
@@ -681,6 +682,7 @@
     "moon_tree_blossom",
     "moonglass",
     "moonglassaxe",
+    "moonrockidol",
     "moonrocknugget",
     "nightmarefuel",
     "nightsword",
@@ -1442,6 +1444,10 @@
       "source": 10,
       "imported": 10
     },
+    "rock_petrified_tree": {
+      "source": 487,
+      "imported": 487
+    },
     "grotto_pool_big": {
       "source": 0,
       "imported": 0
@@ -1945,6 +1951,10 @@
     "moonglassaxe": {
       "source": 3,
       "imported": 3
+    },
+    "moonrockidol": {
+      "source": 5,
+      "imported": 5
     },
     "moonrocknugget": {
       "source": 14,
@@ -82071,6 +82081,5850 @@
       "sourceNode": "MoonIsland_Forest:1:MoonIsland_Forest"
     },
     {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100372",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 1,
+      "sourceId": 100372,
+      "sourcePosition": [
+        -308.84,
+        0,
+        112.44
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100373",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 2,
+      "sourceId": 100373,
+      "sourcePosition": [
+        -339.87,
+        0,
+        140.59
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100374",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 3,
+      "sourceId": 100374,
+      "sourcePosition": [
+        -331.39,
+        0,
+        143.92
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100375",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 4,
+      "sourceId": 100375,
+      "sourcePosition": [
+        -343.67,
+        0,
+        444.7
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100376",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 5,
+      "sourceId": 100376,
+      "sourcePosition": [
+        -319.01,
+        0,
+        115.35
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100377",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 6,
+      "sourceId": 100377,
+      "sourcePosition": [
+        -316.713,
+        0,
+        149.32
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100378",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 7,
+      "sourceId": 100378,
+      "sourcePosition": [
+        -332.27,
+        0,
+        131.99
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100379",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 8,
+      "sourceId": 100379,
+      "sourcePosition": [
+        -341,
+        0,
+        131.38
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100380",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 9,
+      "sourceId": 100380,
+      "sourcePosition": [
+        -439.05,
+        0,
+        504.78
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100381",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 10,
+      "sourceId": 100381,
+      "sourcePosition": [
+        -440.4,
+        0,
+        499.57
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100382",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 11,
+      "sourceId": 100382,
+      "sourcePosition": [
+        -431.44,
+        0,
+        359.37
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100383",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 12,
+      "sourceId": 100383,
+      "sourcePosition": [
+        -448.84,
+        0,
+        492.7
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100384",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 13,
+      "sourceId": 100384,
+      "sourcePosition": [
+        -444.88,
+        0,
+        488.46
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100385",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 14,
+      "sourceId": 100385,
+      "sourcePosition": [
+        -444.593,
+        0,
+        427.883
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100386",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 15,
+      "sourceId": 100386,
+      "sourcePosition": [
+        -404.32,
+        0,
+        496.24
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100387",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 16,
+      "sourceId": 100387,
+      "sourcePosition": [
+        -400.99,
+        0,
+        496.34
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100389",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 17,
+      "sourceId": 100389,
+      "sourcePosition": [
+        -404.1,
+        0,
+        487.33
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100390",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 18,
+      "sourceId": 100390,
+      "sourcePosition": [
+        -415.09,
+        0,
+        495.84
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100391",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 19,
+      "sourceId": 100391,
+      "sourcePosition": [
+        -411.24,
+        0,
+        496.78
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100392",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 20,
+      "sourceId": 100392,
+      "sourcePosition": [
+        -412.25,
+        0,
+        500.63
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100393",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 21,
+      "sourceId": 100393,
+      "sourcePosition": [
+        -411.66,
+        0,
+        503.57
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100394",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 22,
+      "sourceId": 100394,
+      "sourcePosition": [
+        -340.87,
+        0,
+        128.44
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100395",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 23,
+      "sourceId": 100395,
+      "sourcePosition": [
+        -419.5,
+        0,
+        507.95
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100396",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 24,
+      "sourceId": 100396,
+      "sourcePosition": [
+        -424.9,
+        0,
+        508.14
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100397",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 25,
+      "sourceId": 100397,
+      "sourcePosition": [
+        -424.01,
+        0,
+        511.34
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100398",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 26,
+      "sourceId": 100398,
+      "sourcePosition": [
+        -424.05,
+        0,
+        504.75
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100399",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 27,
+      "sourceId": 100399,
+      "sourcePosition": [
+        -327.57,
+        0,
+        139.6
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100400",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 28,
+      "sourceId": 100400,
+      "sourcePosition": [
+        -423.28,
+        0,
+        499.98
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100401",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 29,
+      "sourceId": 100401,
+      "sourcePosition": [
+        -453.134,
+        0,
+        422.607
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100402",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 30,
+      "sourceId": 100402,
+      "sourcePosition": [
+        -419.39,
+        0,
+        499.34
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100403",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 31,
+      "sourceId": 100403,
+      "sourcePosition": [
+        -431.56,
+        0,
+        523.64
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100404",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 32,
+      "sourceId": 100404,
+      "sourcePosition": [
+        -360.55,
+        0,
+        380.65
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100405",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 33,
+      "sourceId": 100405,
+      "sourcePosition": [
+        -389.081,
+        0,
+        446.046
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100406",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 34,
+      "sourceId": 100406,
+      "sourcePosition": [
+        -390.388,
+        0,
+        434.946
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100407",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 35,
+      "sourceId": 100407,
+      "sourcePosition": [
+        -363.49,
+        0,
+        427.38
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100408",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 36,
+      "sourceId": 100408,
+      "sourcePosition": [
+        -380.8,
+        0,
+        448.47
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100409",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 37,
+      "sourceId": 100409,
+      "sourcePosition": [
+        -384.696,
+        0,
+        449.537
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100410",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 38,
+      "sourceId": 100410,
+      "sourcePosition": [
+        -376.94,
+        0,
+        415.53
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100411",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 39,
+      "sourceId": 100411,
+      "sourcePosition": [
+        -387.26,
+        0,
+        435.86
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100412",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 40,
+      "sourceId": 100412,
+      "sourcePosition": [
+        -392.82,
+        0,
+        360.79
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100413",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 41,
+      "sourceId": 100413,
+      "sourcePosition": [
+        -435.44,
+        0,
+        356.87
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100414",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 42,
+      "sourceId": 100414,
+      "sourcePosition": [
+        -344.7,
+        0,
+        440.29
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100415",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 43,
+      "sourceId": 100415,
+      "sourcePosition": [
+        -419.91,
+        0,
+        496.56
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100416",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 44,
+      "sourceId": 100416,
+      "sourcePosition": [
+        -435.71,
+        0,
+        524.95
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100417",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 45,
+      "sourceId": 100417,
+      "sourcePosition": [
+        -460.52,
+        0,
+        519.96
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100418",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 46,
+      "sourceId": 100418,
+      "sourcePosition": [
+        -446.521,
+        0,
+        424.901
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100419",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 47,
+      "sourceId": 100419,
+      "sourcePosition": [
+        -467.27,
+        0,
+        516.27
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100420",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 48,
+      "sourceId": 100420,
+      "sourcePosition": [
+        -428.84,
+        0,
+        472.55
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100421",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 49,
+      "sourceId": 100421,
+      "sourcePosition": [
+        -444.078,
+        0,
+        423.027
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100422",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 50,
+      "sourceId": 100422,
+      "sourcePosition": [
+        -460.24,
+        0,
+        515.88
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100423",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 51,
+      "sourceId": 100423,
+      "sourcePosition": [
+        -431.46,
+        0,
+        467.15
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100424",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 52,
+      "sourceId": 100424,
+      "sourcePosition": [
+        -451.5,
+        0,
+        508.2
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100425",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 53,
+      "sourceId": 100425,
+      "sourcePosition": [
+        -23.43,
+        0,
+        -171.92
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100427",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 54,
+      "sourceId": 100427,
+      "sourcePosition": [
+        -335.24,
+        0,
+        132.72
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100428",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 55,
+      "sourceId": 100428,
+      "sourcePosition": [
+        -416.96,
+        0,
+        520.45
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100430",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 56,
+      "sourceId": 100430,
+      "sourcePosition": [
+        -420.91,
+        0,
+        523.78
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100431",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 57,
+      "sourceId": 100431,
+      "sourcePosition": [
+        -336.93,
+        0,
+        124.26
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100432",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 58,
+      "sourceId": 100432,
+      "sourcePosition": [
+        -420.25,
+        0,
+        519.13
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100433",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 59,
+      "sourceId": 100433,
+      "sourcePosition": [
+        -455.52,
+        0,
+        512.74
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100434",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 60,
+      "sourceId": 100434,
+      "sourcePosition": [
+        -431.44,
+        0,
+        471.06
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100435",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 61,
+      "sourceId": 100435,
+      "sourcePosition": [
+        -428.25,
+        0,
+        475.35
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100436",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 62,
+      "sourceId": 100436,
+      "sourcePosition": [
+        -463.87,
+        0,
+        515.41
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100437",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 63,
+      "sourceId": 100437,
+      "sourcePosition": [
+        -472.5,
+        0,
+        520.11
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100438",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 64,
+      "sourceId": 100438,
+      "sourcePosition": [
+        -447.33,
+        0,
+        487.81
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100439",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 65,
+      "sourceId": 100439,
+      "sourcePosition": [
+        -54.643,
+        0,
+        356.24
+      ],
+      "sourceNode": "Forest hunters:BG_87:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100440",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 66,
+      "sourceId": 100440,
+      "sourcePosition": [
+        -403.1,
+        0,
+        504.55
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100441",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 67,
+      "sourceId": 100441,
+      "sourcePosition": [
+        -456.845,
+        0,
+        500.963
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100442",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 68,
+      "sourceId": 100442,
+      "sourcePosition": [
+        -404.79,
+        0,
+        512.73
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100443",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 69,
+      "sourceId": 100443,
+      "sourcePosition": [
+        -408.41,
+        0,
+        511.75
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100444",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 70,
+      "sourceId": 100444,
+      "sourcePosition": [
+        -431.73,
+        0,
+        515.28
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100445",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 71,
+      "sourceId": 100445,
+      "sourcePosition": [
+        -415.54,
+        0,
+        511.27
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100446",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 72,
+      "sourceId": 100446,
+      "sourcePosition": [
+        -435.02,
+        0,
+        515.13
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100447",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 73,
+      "sourceId": 100447,
+      "sourcePosition": [
+        -451.34,
+        0,
+        503.35
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100448",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 74,
+      "sourceId": 100448,
+      "sourcePosition": [
+        -416.8,
+        0,
+        515.21
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100449",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 75,
+      "sourceId": 100449,
+      "sourcePosition": [
+        -427,
+        0,
+        443.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100450",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 76,
+      "sourceId": 100450,
+      "sourcePosition": [
+        -384.26,
+        0,
+        -528.5
+      ],
+      "sourceNode": "Dig that rock:BG_0:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100451",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 77,
+      "sourceId": 100451,
+      "sourcePosition": [
+        -387.98,
+        0,
+        -528.09
+      ],
+      "sourceNode": "Dig that rock:BG_0:BGNoise"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100452",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 78,
+      "sourceId": 100452,
+      "sourcePosition": [
+        -224.12,
+        0,
+        -371.12
+      ],
+      "sourceNode": "Dig that rock:4:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100453",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 79,
+      "sourceId": 100453,
+      "sourcePosition": [
+        -427.72,
+        0,
+        504.97
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100454",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 80,
+      "sourceId": 100454,
+      "sourcePosition": [
+        -352.33,
+        0,
+        435.84
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100455",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 81,
+      "sourceId": 100455,
+      "sourcePosition": [
+        -428.55,
+        0,
+        395.3
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100456",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 82,
+      "sourceId": 100456,
+      "sourcePosition": [
+        -435.4,
+        0,
+        388.18
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100457",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 83,
+      "sourceId": 100457,
+      "sourcePosition": [
+        -419.5,
+        0,
+        396.2
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100458",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 84,
+      "sourceId": 100458,
+      "sourcePosition": [
+        -380.11,
+        0,
+        375.75
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100459",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 85,
+      "sourceId": 100459,
+      "sourcePosition": [
+        -419.07,
+        0,
+        399.34
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100460",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 86,
+      "sourceId": 100460,
+      "sourcePosition": [
+        -376.48,
+        0,
+        367.23
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100461",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 87,
+      "sourceId": 100461,
+      "sourcePosition": [
+        -352.15,
+        0,
+        432.7
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100462",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 88,
+      "sourceId": 100462,
+      "sourcePosition": [
+        -420.85,
+        0,
+        371.11
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100463",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 89,
+      "sourceId": 100463,
+      "sourcePosition": [
+        -407.5,
+        0,
+        347.45
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100464",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 90,
+      "sourceId": 100464,
+      "sourcePosition": [
+        -428.61,
+        0,
+        367.49
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100465",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 91,
+      "sourceId": 100465,
+      "sourcePosition": [
+        -411,
+        0,
+        419.06
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100466",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 92,
+      "sourceId": 100466,
+      "sourcePosition": [
+        -427,
+        0,
+        441.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100467",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 93,
+      "sourceId": 100467,
+      "sourcePosition": [
+        -40.15,
+        0,
+        -160.97
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100468",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 94,
+      "sourceId": 100468,
+      "sourcePosition": [
+        -355.32,
+        0,
+        431.96
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100469",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 95,
+      "sourceId": 100469,
+      "sourcePosition": [
+        -399.91,
+        0,
+        416.88
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100470",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 96,
+      "sourceId": 100470,
+      "sourcePosition": [
+        -403.59,
+        0,
+        420.44
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100472",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 97,
+      "sourceId": 100472,
+      "sourcePosition": [
+        -404.63,
+        0,
+        415.51
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100473",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 98,
+      "sourceId": 100473,
+      "sourcePosition": [
+        -421,
+        0,
+        443.5
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100474",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 99,
+      "sourceId": 100474,
+      "sourcePosition": [
+        -421,
+        0,
+        445.5
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100475",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 100,
+      "sourceId": 100475,
+      "sourcePosition": [
+        -425,
+        0,
+        445.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100477",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 101,
+      "sourceId": 100477,
+      "sourcePosition": [
+        -425,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100478",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 102,
+      "sourceId": 100478,
+      "sourcePosition": [
+        -427,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100479",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 103,
+      "sourceId": 100479,
+      "sourcePosition": [
+        -427,
+        0,
+        453.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100480",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 104,
+      "sourceId": 100480,
+      "sourcePosition": [
+        -465.101,
+        0,
+        441.522
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100481",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 105,
+      "sourceId": 100481,
+      "sourcePosition": [
+        -429,
+        0,
+        455
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100482",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 106,
+      "sourceId": 100482,
+      "sourcePosition": [
+        -463.973,
+        0,
+        436.064
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100483",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 107,
+      "sourceId": 100483,
+      "sourcePosition": [
+        -431,
+        0,
+        455
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100484",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 108,
+      "sourceId": 100484,
+      "sourcePosition": [
+        -460.139,
+        0,
+        435.263
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100485",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 109,
+      "sourceId": 100485,
+      "sourcePosition": [
+        -429,
+        0,
+        451.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100486",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 110,
+      "sourceId": 100486,
+      "sourcePosition": [
+        -453.623,
+        0,
+        436.158
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100487",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 111,
+      "sourceId": 100487,
+      "sourcePosition": [
+        -449.739,
+        0,
+        436.772
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100488",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 112,
+      "sourceId": 100488,
+      "sourcePosition": [
+        -429,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100489",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 113,
+      "sourceId": 100489,
+      "sourcePosition": [
+        -451.087,
+        0,
+        433.064
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100490",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 114,
+      "sourceId": 100490,
+      "sourcePosition": [
+        -431,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100491",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 115,
+      "sourceId": 100491,
+      "sourcePosition": [
+        -445.881,
+        0,
+        438.173
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100492",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 116,
+      "sourceId": 100492,
+      "sourcePosition": [
+        -433,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100493",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 117,
+      "sourceId": 100493,
+      "sourcePosition": [
+        -433,
+        0,
+        447.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100494",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 118,
+      "sourceId": 100494,
+      "sourcePosition": [
+        -439.63,
+        0,
+        439.32
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100495",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 119,
+      "sourceId": 100495,
+      "sourcePosition": [
+        -436.495,
+        0,
+        437.443
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100496",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 120,
+      "sourceId": 100496,
+      "sourcePosition": [
+        -431,
+        0,
+        447.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100497",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 121,
+      "sourceId": 100497,
+      "sourcePosition": [
+        -430.716,
+        0,
+        433.903
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100498",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 122,
+      "sourceId": 100498,
+      "sourcePosition": [
+        -453.809,
+        0,
+        398.304
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100499",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 123,
+      "sourceId": 100499,
+      "sourcePosition": [
+        -429,
+        0,
+        445.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100500",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 124,
+      "sourceId": 100500,
+      "sourcePosition": [
+        -425,
+        0,
+        439.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100501",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 125,
+      "sourceId": 100501,
+      "sourcePosition": [
+        -450.035,
+        0,
+        397.235
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100502",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 126,
+      "sourceId": 100502,
+      "sourcePosition": [
+        -425,
+        0,
+        443.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100506",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 127,
+      "sourceId": 100506,
+      "sourcePosition": [
+        -479.578,
+        0,
+        411.345
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100507",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 128,
+      "sourceId": 100507,
+      "sourcePosition": [
+        -463.955,
+        0,
+        403.988
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100508",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 129,
+      "sourceId": 100508,
+      "sourcePosition": [
+        -461.009,
+        0,
+        402.197
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100509",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 130,
+      "sourceId": 100509,
+      "sourcePosition": [
+        -459.247,
+        0,
+        411.606
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100510",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 131,
+      "sourceId": 100510,
+      "sourcePosition": [
+        -461.567,
+        0,
+        396.353
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100511",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 132,
+      "sourceId": 100511,
+      "sourcePosition": [
+        -446.924,
+        0,
+        447.75
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100512",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 133,
+      "sourceId": 100512,
+      "sourcePosition": [
+        -467.038,
+        0,
+        396.938
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100513",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 134,
+      "sourceId": 100513,
+      "sourcePosition": [
+        -423,
+        0,
+        449.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100514",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 135,
+      "sourceId": 100514,
+      "sourcePosition": [
+        -443.106,
+        0,
+        448.942
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100515",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 136,
+      "sourceId": 100515,
+      "sourcePosition": [
+        -472.923,
+        0,
+        396.3
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100516",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 137,
+      "sourceId": 100516,
+      "sourcePosition": [
+        -445.126,
+        0,
+        452.416
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100517",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 138,
+      "sourceId": 100517,
+      "sourcePosition": [
+        -458.773,
+        0,
+        382.676
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100518",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 139,
+      "sourceId": 100518,
+      "sourcePosition": [
+        -463.085,
+        0,
+        385.207
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100519",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 140,
+      "sourceId": 100519,
+      "sourcePosition": [
+        -434.229,
+        0,
+        420.921
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100520",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 141,
+      "sourceId": 100520,
+      "sourcePosition": [
+        -440.921,
+        0,
+        426.296
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100521",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 142,
+      "sourceId": 100521,
+      "sourcePosition": [
+        -458.029,
+        0,
+        423.629
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100522",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 143,
+      "sourceId": 100522,
+      "sourcePosition": [
+        -463.227,
+        0,
+        425.083
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100523",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 144,
+      "sourceId": 100523,
+      "sourcePosition": [
+        -425,
+        0,
+        441.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100524",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 145,
+      "sourceId": 100524,
+      "sourcePosition": [
+        -465.168,
+        0,
+        421.644
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100525",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 146,
+      "sourceId": 100525,
+      "sourcePosition": [
+        -423,
+        0,
+        441.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100526",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 147,
+      "sourceId": 100526,
+      "sourcePosition": [
+        -423,
+        0,
+        443.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100528",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 148,
+      "sourceId": 100528,
+      "sourcePosition": [
+        -468.418,
+        0,
+        413.251
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100529",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 149,
+      "sourceId": 100529,
+      "sourcePosition": [
+        -471.85,
+        0,
+        413.415
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100530",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 150,
+      "sourceId": 100530,
+      "sourcePosition": [
+        -414.484,
+        0,
+        442.02
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100531",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 151,
+      "sourceId": 100531,
+      "sourcePosition": [
+        -472.766,
+        0,
+        418.389
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100532",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 152,
+      "sourceId": 100532,
+      "sourcePosition": [
+        -427,
+        0,
+        451.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100533",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 153,
+      "sourceId": 100533,
+      "sourcePosition": [
+        -417.808,
+        0,
+        440.967
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100534",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 154,
+      "sourceId": 100534,
+      "sourcePosition": [
+        -475.465,
+        0,
+        423.189
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100536",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 155,
+      "sourceId": 100536,
+      "sourcePosition": [
+        -480.529,
+        0,
+        426.407
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100537",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 156,
+      "sourceId": 100537,
+      "sourcePosition": [
+        -469.626,
+        0,
+        408.61
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100538",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 157,
+      "sourceId": 100538,
+      "sourcePosition": [
+        -431,
+        0,
+        445.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100539",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 158,
+      "sourceId": 100539,
+      "sourcePosition": [
+        -427,
+        0,
+        445.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100540",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 159,
+      "sourceId": 100540,
+      "sourcePosition": [
+        -469.836,
+        0,
+        391.372
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100541",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 160,
+      "sourceId": 100541,
+      "sourcePosition": [
+        -452.457,
+        0,
+        452.014
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100542",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 161,
+      "sourceId": 100542,
+      "sourcePosition": [
+        -459.1,
+        0,
+        387.08
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100543",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 162,
+      "sourceId": 100543,
+      "sourcePosition": [
+        -453.16,
+        0,
+        445.422
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100544",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 163,
+      "sourceId": 100544,
+      "sourcePosition": [
+        -460.079,
+        0,
+        446.487
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100545",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 164,
+      "sourceId": 100545,
+      "sourcePosition": [
+        -448.473,
+        0,
+        382.503
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100546",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 165,
+      "sourceId": 100546,
+      "sourcePosition": [
+        -452.477,
+        0,
+        382.393
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100547",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 166,
+      "sourceId": 100547,
+      "sourcePosition": [
+        -473.808,
+        0,
+        432.035
+      ],
+      "sourceNode": "For a nice walk:BG_71:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100548",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 167,
+      "sourceId": 100548,
+      "sourcePosition": [
+        -466.918,
+        0,
+        432.023
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100549",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 168,
+      "sourceId": 100549,
+      "sourcePosition": [
+        -447.05,
+        0,
+        391.39
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100550",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 169,
+      "sourceId": 100550,
+      "sourcePosition": [
+        -454.69,
+        0,
+        392.007
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100551",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 170,
+      "sourceId": 100551,
+      "sourcePosition": [
+        -360.03,
+        0,
+        391.07
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100552",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 171,
+      "sourceId": 100552,
+      "sourcePosition": [
+        -400.48,
+        0,
+        352.52
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100553",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 172,
+      "sourceId": 100553,
+      "sourcePosition": [
+        -42.56,
+        0,
+        -162.971
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100554",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 173,
+      "sourceId": 100554,
+      "sourcePosition": [
+        -352.65,
+        0,
+        427.8
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100555",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 174,
+      "sourceId": 100555,
+      "sourcePosition": [
+        -420.19,
+        0,
+        367.86
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100556",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 175,
+      "sourceId": 100556,
+      "sourcePosition": [
+        -404.65,
+        0,
+        411.45
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100557",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 176,
+      "sourceId": 100557,
+      "sourcePosition": [
+        -379.12,
+        0,
+        347.55
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100558",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 177,
+      "sourceId": 100558,
+      "sourcePosition": [
+        -366.458,
+        0,
+        379.135
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100559",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 178,
+      "sourceId": 100559,
+      "sourcePosition": [
+        -412.54,
+        0,
+        376.09
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100560",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 179,
+      "sourceId": 100560,
+      "sourcePosition": [
+        -375.45,
+        0,
+        360.71
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100561",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 180,
+      "sourceId": 100561,
+      "sourcePosition": [
+        -407.44,
+        0,
+        409
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100562",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 181,
+      "sourceId": 100562,
+      "sourcePosition": [
+        -362.266,
+        0,
+        376.72
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100563",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 182,
+      "sourceId": 100563,
+      "sourcePosition": [
+        -371.86,
+        0,
+        392.64
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100564",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 183,
+      "sourceId": 100564,
+      "sourcePosition": [
+        -392.46,
+        0,
+        364.47
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100565",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 184,
+      "sourceId": 100565,
+      "sourcePosition": [
+        -336.09,
+        0,
+        428.01
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100566",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 185,
+      "sourceId": 100566,
+      "sourcePosition": [
+        -347.64,
+        0,
+        431.19
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100567",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 186,
+      "sourceId": 100567,
+      "sourcePosition": [
+        -335.37,
+        0,
+        420.26
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100568",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 187,
+      "sourceId": 100568,
+      "sourcePosition": [
+        -343.86,
+        0,
+        428.32
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100569",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 188,
+      "sourceId": 100569,
+      "sourcePosition": [
+        -335.93,
+        0,
+        424.1
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100570",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 189,
+      "sourceId": 100570,
+      "sourcePosition": [
+        -348.92,
+        0,
+        428.69
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100571",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 190,
+      "sourceId": 100571,
+      "sourcePosition": [
+        -340.11,
+        0,
+        428.91
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100572",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 191,
+      "sourceId": 100572,
+      "sourcePosition": [
+        -340.98,
+        0,
+        424.8
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100573",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 192,
+      "sourceId": 100573,
+      "sourcePosition": [
+        -332.54,
+        0,
+        424.62
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100574",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 193,
+      "sourceId": 100574,
+      "sourcePosition": [
+        -331.46,
+        0,
+        427.69
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100575",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 194,
+      "sourceId": 100575,
+      "sourcePosition": [
+        -344.46,
+        0,
+        424.39
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100576",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 195,
+      "sourceId": 100576,
+      "sourcePosition": [
+        -332.04,
+        0,
+        431.05
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100577",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 196,
+      "sourceId": 100577,
+      "sourcePosition": [
+        -343.44,
+        0,
+        420.44
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100578",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 197,
+      "sourceId": 100578,
+      "sourcePosition": [
+        -331.69,
+        0,
+        436.7
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100579",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 198,
+      "sourceId": 100579,
+      "sourcePosition": [
+        -339.46,
+        0,
+        407.4
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100580",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 199,
+      "sourceId": 100580,
+      "sourcePosition": [
+        -336,
+        0,
+        439.36
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100581",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 200,
+      "sourceId": 100581,
+      "sourcePosition": [
+        -348.54,
+        0,
+        423.57
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100582",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 201,
+      "sourceId": 100582,
+      "sourcePosition": [
+        -344.42,
+        0,
+        411.54
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100583",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 202,
+      "sourceId": 100583,
+      "sourcePosition": [
+        -359.08,
+        0,
+        440.5
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100584",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 203,
+      "sourceId": 100584,
+      "sourcePosition": [
+        -347.38,
+        0,
+        412.1
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100585",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 204,
+      "sourceId": 100585,
+      "sourcePosition": [
+        -372.41,
+        0,
+        423.54
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100586",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 205,
+      "sourceId": 100586,
+      "sourcePosition": [
+        -368.18,
+        0,
+        419.84
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100587",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 206,
+      "sourceId": 100587,
+      "sourcePosition": [
+        -372.97,
+        0,
+        459.91
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100588",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 207,
+      "sourceId": 100588,
+      "sourcePosition": [
+        -355.1,
+        0,
+        404.69
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100589",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 208,
+      "sourceId": 100589,
+      "sourcePosition": [
+        -371.25,
+        0,
+        419.05
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100590",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 209,
+      "sourceId": 100590,
+      "sourcePosition": [
+        -352.09,
+        0,
+        404.36
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100592",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 210,
+      "sourceId": 100592,
+      "sourcePosition": [
+        -336.51,
+        0,
+        360.04
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100593",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 211,
+      "sourceId": 100593,
+      "sourcePosition": [
+        -376.16,
+        0,
+        332.68
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100594",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 212,
+      "sourceId": 100594,
+      "sourcePosition": [
+        -350.68,
+        0,
+        335.727
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100595",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 213,
+      "sourceId": 100595,
+      "sourcePosition": [
+        -370.278,
+        0,
+        363.026
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100596",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 214,
+      "sourceId": 100596,
+      "sourcePosition": [
+        -364.76,
+        0,
+        367.333
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100597",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 215,
+      "sourceId": 100597,
+      "sourcePosition": [
+        -364.84,
+        0,
+        371.3
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100598",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 216,
+      "sourceId": 100598,
+      "sourcePosition": [
+        -359.54,
+        0,
+        371.68
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100599",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 217,
+      "sourceId": 100599,
+      "sourcePosition": [
+        -356.97,
+        0,
+        372.45
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100600",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 218,
+      "sourceId": 100600,
+      "sourcePosition": [
+        -356.14,
+        0,
+        367.7
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100601",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 219,
+      "sourceId": 100601,
+      "sourcePosition": [
+        -355.74,
+        0,
+        364.01
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100602",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 220,
+      "sourceId": 100602,
+      "sourcePosition": [
+        -355.09,
+        0,
+        359.11
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100603",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 221,
+      "sourceId": 100603,
+      "sourcePosition": [
+        -379.91,
+        0,
+        343.12
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100604",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 222,
+      "sourceId": 100604,
+      "sourcePosition": [
+        -379.07,
+        0,
+        335.03
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100605",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 223,
+      "sourceId": 100605,
+      "sourcePosition": [
+        -351.97,
+        0,
+        347.72
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100606",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 224,
+      "sourceId": 100606,
+      "sourcePosition": [
+        -347.9,
+        0,
+        347.59
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100607",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 225,
+      "sourceId": 100607,
+      "sourcePosition": [
+        -343.36,
+        0,
+        380.78
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100608",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 226,
+      "sourceId": 100608,
+      "sourcePosition": [
+        -343.1,
+        0,
+        340.01
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100609",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 227,
+      "sourceId": 100609,
+      "sourcePosition": [
+        -344.05,
+        0,
+        383.53
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100610",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 228,
+      "sourceId": 100610,
+      "sourcePosition": [
+        -379.41,
+        0,
+        331.39
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100611",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 229,
+      "sourceId": 100611,
+      "sourcePosition": [
+        -375.57,
+        0,
+        327.75
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100612",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 230,
+      "sourceId": 100612,
+      "sourcePosition": [
+        -372.05,
+        0,
+        328.97
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100613",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 231,
+      "sourceId": 100613,
+      "sourcePosition": [
+        -335.84,
+        0,
+        383.31
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100614",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 232,
+      "sourceId": 100614,
+      "sourcePosition": [
+        -351.29,
+        0,
+        367.14
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100615",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 233,
+      "sourceId": 100615,
+      "sourcePosition": [
+        -372.2,
+        0,
+        335.04
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100616",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 234,
+      "sourceId": 100616,
+      "sourcePosition": [
+        -335.24,
+        0,
+        388.33
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100617",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 235,
+      "sourceId": 100617,
+      "sourcePosition": [
+        -332.76,
+        0,
+        388.13
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100618",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 236,
+      "sourceId": 100618,
+      "sourcePosition": [
+        -332.78,
+        0,
+        391.58
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100619",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 237,
+      "sourceId": 100619,
+      "sourcePosition": [
+        -330.999,
+        0,
+        373.632
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100620",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 238,
+      "sourceId": 100620,
+      "sourcePosition": [
+        -327.96,
+        0,
+        388.01
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100621",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 239,
+      "sourceId": 100621,
+      "sourcePosition": [
+        -336.35,
+        0,
+        371.55
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100622",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 240,
+      "sourceId": 100622,
+      "sourcePosition": [
+        -364.04,
+        0,
+        340.28
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100623",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 241,
+      "sourceId": 100623,
+      "sourcePosition": [
+        -363.08,
+        0,
+        336.06
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100624",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 242,
+      "sourceId": 100624,
+      "sourcePosition": [
+        -335.35,
+        0,
+        368.8
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100625",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 243,
+      "sourceId": 100625,
+      "sourcePosition": [
+        -340.95,
+        0,
+        372.82
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100626",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 244,
+      "sourceId": 100626,
+      "sourcePosition": [
+        -340.49,
+        0,
+        368.87
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100627",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 245,
+      "sourceId": 100627,
+      "sourcePosition": [
+        -432.98,
+        0,
+        519.27
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100628",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 246,
+      "sourceId": 100628,
+      "sourcePosition": [
+        -408.93,
+        0,
+        507.56
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100629",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 247,
+      "sourceId": 100629,
+      "sourcePosition": [
+        -412.23,
+        0,
+        508.75
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100630",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 248,
+      "sourceId": 100630,
+      "sourcePosition": [
+        -367.95,
+        0,
+        340.82
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100631",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 249,
+      "sourceId": 100631,
+      "sourcePosition": [
+        -360.77,
+        0,
+        367.61
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100632",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 250,
+      "sourceId": 100632,
+      "sourcePosition": [
+        -347.84,
+        0,
+        388.08
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100633",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 251,
+      "sourceId": 100633,
+      "sourcePosition": [
+        -379.09,
+        0,
+        339.76
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100634",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 252,
+      "sourceId": 100634,
+      "sourcePosition": [
+        -371.64,
+        0,
+        340.6
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100635",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 253,
+      "sourceId": 100635,
+      "sourcePosition": [
+        -59.54,
+        0,
+        356.57
+      ],
+      "sourceNode": "Forest hunters:BG_87:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100636",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 254,
+      "sourceId": 100636,
+      "sourcePosition": [
+        -352.89,
+        0,
+        343.66
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100637",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 255,
+      "sourceId": 100637,
+      "sourcePosition": [
+        -411.9,
+        0,
+        515.18
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100638",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 256,
+      "sourceId": 100638,
+      "sourcePosition": [
+        -415.07,
+        0,
+        409.75
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100639",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 257,
+      "sourceId": 100639,
+      "sourcePosition": [
+        -419.32,
+        0,
+        387.45
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100640",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 258,
+      "sourceId": 100640,
+      "sourcePosition": [
+        -407.13,
+        0,
+        415.43
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100641",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 259,
+      "sourceId": 100641,
+      "sourcePosition": [
+        -351.26,
+        0,
+        359.3
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100388",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 260,
+      "sourceId": 100388,
+      "sourcePosition": [
+        -399.02,
+        0,
+        492.91
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100642",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 261,
+      "sourceId": 100642,
+      "sourcePosition": [
+        -335.65,
+        0,
+        379.89
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100643",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 262,
+      "sourceId": 100643,
+      "sourcePosition": [
+        -368.55,
+        0,
+        331.59
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100644",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 263,
+      "sourceId": 100644,
+      "sourcePosition": [
+        -399.17,
+        0,
+        412.48
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100645",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 264,
+      "sourceId": 100645,
+      "sourcePosition": [
+        -379.68,
+        0,
+        440.05
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100646",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 265,
+      "sourceId": 100646,
+      "sourcePosition": [
+        -355.97,
+        0,
+        392.39
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100647",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 266,
+      "sourceId": 100647,
+      "sourcePosition": [
+        -351.76,
+        0,
+        412.45
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100648",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 267,
+      "sourceId": 100648,
+      "sourcePosition": [
+        -423.58,
+        0,
+        372.93
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100649",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 268,
+      "sourceId": 100649,
+      "sourcePosition": [
+        -208.88,
+        0,
+        -363.94
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100650",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 269,
+      "sourceId": 100650,
+      "sourcePosition": [
+        -307.36,
+        0,
+        107.58
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100651",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 270,
+      "sourceId": 100651,
+      "sourcePosition": [
+        -409.5,
+        0,
+        344.87
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100652",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 271,
+      "sourceId": 100652,
+      "sourcePosition": [
+        -415.44,
+        0,
+        407.37
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100653",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 272,
+      "sourceId": 100653,
+      "sourcePosition": [
+        -400.22,
+        0,
+        419.44
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100654",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 273,
+      "sourceId": 100654,
+      "sourcePosition": [
+        -412.99,
+        0,
+        372.14
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100655",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 274,
+      "sourceId": 100655,
+      "sourcePosition": [
+        -375.72,
+        0,
+        335.23
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100656",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 275,
+      "sourceId": 100656,
+      "sourcePosition": [
+        -332.47,
+        0,
+        360.31
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100657",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 276,
+      "sourceId": 100657,
+      "sourcePosition": [
+        -340.62,
+        0,
+        383.81
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100658",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 277,
+      "sourceId": 100658,
+      "sourcePosition": [
+        -363.54,
+        0,
+        331.14
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100659",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 278,
+      "sourceId": 100659,
+      "sourcePosition": [
+        -212.07,
+        0,
+        -359.67
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100660",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 279,
+      "sourceId": 100660,
+      "sourcePosition": [
+        299.24,
+        0,
+        356.76
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100661",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 280,
+      "sourceId": 100661,
+      "sourcePosition": [
+        299.78,
+        0,
+        359.09
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100662",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 281,
+      "sourceId": 100662,
+      "sourcePosition": [
+        296.94,
+        0,
+        364.8
+      ],
+      "sourceNode": "The hunters:8:WalrusHut_Grassy"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100663",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 282,
+      "sourceId": 100663,
+      "sourcePosition": [
+        -371.37,
+        0,
+        416.06
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100664",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 283,
+      "sourceId": 100664,
+      "sourcePosition": [
+        -371.99,
+        0,
+        451.45
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100665",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 284,
+      "sourceId": 100665,
+      "sourcePosition": [
+        -372.87,
+        0,
+        412.52
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100666",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 285,
+      "sourceId": 100666,
+      "sourcePosition": [
+        -400.36,
+        0,
+        348.35
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100667",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 286,
+      "sourceId": 100667,
+      "sourcePosition": [
+        -393.175,
+        0,
+        436.869
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100668",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 287,
+      "sourceId": 100668,
+      "sourcePosition": [
+        -368.59,
+        0,
+        411.87
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100669",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 288,
+      "sourceId": 100669,
+      "sourcePosition": [
+        -403.82,
+        0,
+        355.4
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100670",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 289,
+      "sourceId": 100670,
+      "sourcePosition": [
+        -47.791,
+        0,
+        -167.623
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100671",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 290,
+      "sourceId": 100671,
+      "sourcePosition": [
+        -35.56,
+        0,
+        -163.05
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100672",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 291,
+      "sourceId": 100672,
+      "sourcePosition": [
+        -364.02,
+        0,
+        416.98
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100673",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 292,
+      "sourceId": 100673,
+      "sourcePosition": [
+        -388.86,
+        0,
+        431.25
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100674",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 293,
+      "sourceId": 100674,
+      "sourcePosition": [
+        -360.14,
+        0,
+        419.5
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100675",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 294,
+      "sourceId": 100675,
+      "sourcePosition": [
+        -375.76,
+        0,
+        420.36
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100676",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 295,
+      "sourceId": 100676,
+      "sourcePosition": [
+        -388.71,
+        0,
+        428.44
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100677",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 296,
+      "sourceId": 100677,
+      "sourcePosition": [
+        -359.81,
+        0,
+        415.57
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100678",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 297,
+      "sourceId": 100678,
+      "sourcePosition": [
+        -364.22,
+        0,
+        459.81
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100679",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 298,
+      "sourceId": 100679,
+      "sourcePosition": [
+        -367.61,
+        0,
+        427.74
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100426",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 299,
+      "sourceId": 100426,
+      "sourcePosition": [
+        -448.94,
+        0,
+        511.73
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100680",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 300,
+      "sourceId": 100680,
+      "sourcePosition": [
+        -367.31,
+        0,
+        460.24
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100681",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 301,
+      "sourceId": 100681,
+      "sourcePosition": [
+        -331.15,
+        0,
+        419.09
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100682",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 302,
+      "sourceId": 100682,
+      "sourcePosition": [
+        -332.11,
+        0,
+        416.6
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100429",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 303,
+      "sourceId": 100429,
+      "sourcePosition": [
+        -423.57,
+        0,
+        527.85
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100683",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 304,
+      "sourceId": 100683,
+      "sourcePosition": [
+        -332.92,
+        0,
+        412.74
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100684",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 305,
+      "sourceId": 100684,
+      "sourcePosition": [
+        -335.6,
+        0,
+        412.37
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100685",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 306,
+      "sourceId": 100685,
+      "sourcePosition": [
+        -336.01,
+        0,
+        407.72
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100686",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 307,
+      "sourceId": 100686,
+      "sourcePosition": [
+        -333,
+        0,
+        407.48
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100687",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 308,
+      "sourceId": 100687,
+      "sourcePosition": [
+        -331.17,
+        0,
+        404.62
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100688",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 309,
+      "sourceId": 100688,
+      "sourcePosition": [
+        -328.59,
+        0,
+        408.54
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100689",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 310,
+      "sourceId": 100689,
+      "sourcePosition": [
+        -327.88,
+        0,
+        411.18
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100690",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 311,
+      "sourceId": 100690,
+      "sourcePosition": [
+        -347.7,
+        0,
+        404.45
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100691",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 312,
+      "sourceId": 100691,
+      "sourcePosition": [
+        -347.54,
+        0,
+        400.45
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100692",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 313,
+      "sourceId": 100692,
+      "sourcePosition": [
+        -352.55,
+        0,
+        399.58
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100693",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 314,
+      "sourceId": 100693,
+      "sourcePosition": [
+        -356.32,
+        0,
+        400.31
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100694",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 315,
+      "sourceId": 100694,
+      "sourcePosition": [
+        -32.58,
+        0,
+        -168.19
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100695",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 316,
+      "sourceId": 100695,
+      "sourcePosition": [
+        -408.24,
+        0,
+        427.57
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100696",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 317,
+      "sourceId": 100696,
+      "sourcePosition": [
+        -355.2,
+        0,
+        396.68
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100697",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 318,
+      "sourceId": 100697,
+      "sourcePosition": [
+        -408.88,
+        0,
+        424.31
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100698",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 319,
+      "sourceId": 100698,
+      "sourcePosition": [
+        -359.08,
+        0,
+        396.68
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100699",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 320,
+      "sourceId": 100699,
+      "sourcePosition": [
+        -360.32,
+        0,
+        400.72
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100700",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 321,
+      "sourceId": 100700,
+      "sourcePosition": [
+        -355.67,
+        0,
+        443.79
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100701",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 322,
+      "sourceId": 100701,
+      "sourcePosition": [
+        -403.8,
+        0,
+        428.2
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100702",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 323,
+      "sourceId": 100702,
+      "sourcePosition": [
+        -402.125,
+        0,
+        430.977
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100703",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 324,
+      "sourceId": 100703,
+      "sourcePosition": [
+        -363.3,
+        0,
+        407.99
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100704",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 325,
+      "sourceId": 100704,
+      "sourcePosition": [
+        -400.14,
+        0,
+        423.12
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100705",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 326,
+      "sourceId": 100705,
+      "sourcePosition": [
+        -367.17,
+        0,
+        455.86
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100706",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 327,
+      "sourceId": 100706,
+      "sourcePosition": [
+        -363.33,
+        0,
+        431.94
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100707",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 328,
+      "sourceId": 100707,
+      "sourcePosition": [
+        -360.34,
+        0,
+        411.96
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100708",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 329,
+      "sourceId": 100708,
+      "sourcePosition": [
+        -343.5,
+        0,
+        416.33
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100709",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 330,
+      "sourceId": 100709,
+      "sourcePosition": [
+        -368.28,
+        0,
+        403.28
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100710",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 331,
+      "sourceId": 100710,
+      "sourcePosition": [
+        -371.5,
+        0,
+        447.39
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100711",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 332,
+      "sourceId": 100711,
+      "sourcePosition": [
+        -411.98,
+        0,
+        363.36
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100712",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 333,
+      "sourceId": 100712,
+      "sourcePosition": [
+        -451.674,
+        0,
+        415.869
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100713",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 334,
+      "sourceId": 100713,
+      "sourcePosition": [
+        -372.99,
+        0,
+        395.53
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100714",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 335,
+      "sourceId": 100714,
+      "sourcePosition": [
+        -388.72,
+        0,
+        359.3
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100715",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 336,
+      "sourceId": 100715,
+      "sourcePosition": [
+        -328.11,
+        0,
+        424.53
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100716",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 337,
+      "sourceId": 100716,
+      "sourcePosition": [
+        -348.52,
+        0,
+        384.34
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100717",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 338,
+      "sourceId": 100717,
+      "sourcePosition": [
+        -359.47,
+        0,
+        388.19
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100718",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 339,
+      "sourceId": 100718,
+      "sourcePosition": [
+        -363.26,
+        0,
+        399.01
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100719",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 340,
+      "sourceId": 100719,
+      "sourcePosition": [
+        -440.75,
+        0,
+        379.7
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100720",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 341,
+      "sourceId": 100720,
+      "sourcePosition": [
+        -464.2,
+        0,
+        520.6
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100721",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 342,
+      "sourceId": 100721,
+      "sourcePosition": [
+        -363.04,
+        0,
+        436.7
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100722",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 343,
+      "sourceId": 100722,
+      "sourcePosition": [
+        -348.44,
+        0,
+        420.89
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100723",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 344,
+      "sourceId": 100723,
+      "sourcePosition": [
+        -359.72,
+        0,
+        436.91
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100724",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 345,
+      "sourceId": 100724,
+      "sourcePosition": [
+        -340.63,
+        0,
+        135.61
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100725",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 346,
+      "sourceId": 100725,
+      "sourcePosition": [
+        -351.65,
+        0,
+        371.1
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100726",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 347,
+      "sourceId": 100726,
+      "sourcePosition": [
+        -207.62,
+        0,
+        -360.45
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100727",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 348,
+      "sourceId": 100727,
+      "sourcePosition": [
+        -412.58,
+        0,
+        367.36
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100728",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 349,
+      "sourceId": 100728,
+      "sourcePosition": [
+        -392.11,
+        0,
+        356.97
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100729",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 350,
+      "sourceId": 100729,
+      "sourcePosition": [
+        -443.3,
+        0,
+        376.89
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100730",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 351,
+      "sourceId": 100730,
+      "sourcePosition": [
+        -400.42,
+        0,
+        367.59
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100731",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 352,
+      "sourceId": 100731,
+      "sourcePosition": [
+        -396.39,
+        0,
+        372.49
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100732",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 353,
+      "sourceId": 100732,
+      "sourcePosition": [
+        -376.45,
+        0,
+        356.34
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100733",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 354,
+      "sourceId": 100733,
+      "sourcePosition": [
+        -372.23,
+        0,
+        359.25
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100734",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 355,
+      "sourceId": 100734,
+      "sourcePosition": [
+        -461.303,
+        0,
+        504.208
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100735",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 356,
+      "sourceId": 100735,
+      "sourcePosition": [
+        -448.656,
+        0,
+        415.343
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100736",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 357,
+      "sourceId": 100736,
+      "sourcePosition": [
+        -443.32,
+        0,
+        503.74
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100737",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 358,
+      "sourceId": 100737,
+      "sourcePosition": [
+        -423.46,
+        0,
+        364.14
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100738",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 359,
+      "sourceId": 100738,
+      "sourcePosition": [
+        -428.78,
+        0,
+        363.27
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100739",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 360,
+      "sourceId": 100739,
+      "sourcePosition": [
+        -427.83,
+        0,
+        359.97
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100740",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 361,
+      "sourceId": 100740,
+      "sourcePosition": [
+        -439.45,
+        0,
+        359.51
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100741",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 362,
+      "sourceId": 100741,
+      "sourcePosition": [
+        -408.24,
+        0,
+        392.13
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100742",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 363,
+      "sourceId": 100742,
+      "sourcePosition": [
+        -351.21,
+        0,
+        384.88
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100743",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 364,
+      "sourceId": 100743,
+      "sourcePosition": [
+        -419.12,
+        0,
+        343.3
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100744",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 365,
+      "sourceId": 100744,
+      "sourcePosition": [
+        -419.55,
+        0,
+        347.86
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100745",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 366,
+      "sourceId": 100745,
+      "sourcePosition": [
+        -352.7,
+        0,
+        388.02
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100746",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 367,
+      "sourceId": 100746,
+      "sourcePosition": [
+        -356.86,
+        0,
+        387.52
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100747",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 368,
+      "sourceId": 100747,
+      "sourcePosition": [
+        -404.91,
+        0,
+        395.33
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100748",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 369,
+      "sourceId": 100748,
+      "sourcePosition": [
+        -449.842,
+        0,
+        411.523
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100749",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 370,
+      "sourceId": 100749,
+      "sourcePosition": [
+        -423.08,
+        0,
+        367.33
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100750",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 371,
+      "sourceId": 100750,
+      "sourcePosition": [
+        -391.47,
+        0,
+        368.59
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100751",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 372,
+      "sourceId": 100751,
+      "sourcePosition": [
+        -416.71,
+        0,
+        367.22
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100752",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 373,
+      "sourceId": 100752,
+      "sourcePosition": [
+        -415.25,
+        0,
+        363.44
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100753",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 374,
+      "sourceId": 100753,
+      "sourcePosition": [
+        -376.66,
+        0,
+        363.83
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100754",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 375,
+      "sourceId": 100754,
+      "sourcePosition": [
+        -443.8,
+        0,
+        387.45
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100755",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 376,
+      "sourceId": 100755,
+      "sourcePosition": [
+        -383.74,
+        0,
+        383.1
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100756",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 377,
+      "sourceId": 100756,
+      "sourcePosition": [
+        -439.2,
+        0,
+        363.96
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100757",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 378,
+      "sourceId": 100757,
+      "sourcePosition": [
+        -407.25,
+        0,
+        396.71
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100758",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 379,
+      "sourceId": 100758,
+      "sourcePosition": [
+        -416.26,
+        0,
+        347.45
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100759",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 380,
+      "sourceId": 100759,
+      "sourcePosition": [
+        -408.96,
+        0,
+        399.37
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100760",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 381,
+      "sourceId": 100760,
+      "sourcePosition": [
+        -387.47,
+        0,
+        384.81
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100761",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 382,
+      "sourceId": 100761,
+      "sourcePosition": [
+        -372.982,
+        0,
+        380.397
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100762",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 383,
+      "sourceId": 100762,
+      "sourcePosition": [
+        -395.22,
+        0,
+        415.17
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100763",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 384,
+      "sourceId": 100763,
+      "sourcePosition": [
+        -399.52,
+        0,
+        360.66
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100764",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 385,
+      "sourceId": 100764,
+      "sourcePosition": [
+        -224.59,
+        0,
+        -360.68
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100765",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 386,
+      "sourceId": 100765,
+      "sourcePosition": [
+        -219.52,
+        0,
+        -364.52
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100766",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 387,
+      "sourceId": 100766,
+      "sourcePosition": [
+        -215.62,
+        0,
+        -372.46
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100767",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 388,
+      "sourceId": 100767,
+      "sourcePosition": [
+        -227.73,
+        0,
+        -355.07
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100768",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 389,
+      "sourceId": 100768,
+      "sourcePosition": [
+        -224.86,
+        0,
+        -356.21
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100769",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 390,
+      "sourceId": 100769,
+      "sourcePosition": [
+        -467.12,
+        0,
+        520.95
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100770",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 391,
+      "sourceId": 100770,
+      "sourcePosition": [
+        -395.35,
+        0,
+        364.31
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100772",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 392,
+      "sourceId": 100772,
+      "sourcePosition": [
+        -444.2,
+        0,
+        523.55
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100773",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 393,
+      "sourceId": 100773,
+      "sourcePosition": [
+        -424.11,
+        0,
+        472.28
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100774",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 394,
+      "sourceId": 100774,
+      "sourcePosition": [
+        -340.11,
+        0,
+        392.3
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100775",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 395,
+      "sourceId": 100775,
+      "sourcePosition": [
+        -31.934,
+        0,
+        -176.164
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100776",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 396,
+      "sourceId": 100776,
+      "sourcePosition": [
+        -32.638,
+        0,
+        -179.406
+      ],
+      "sourceNode": "Make a pick:0:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100777",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 397,
+      "sourceId": 100777,
+      "sourcePosition": [
+        -440.4,
+        0,
+        371.59
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100778",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 398,
+      "sourceId": 100778,
+      "sourcePosition": [
+        -388.52,
+        0,
+        387.08
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100779",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 399,
+      "sourceId": 100779,
+      "sourcePosition": [
+        -444.322,
+        0,
+        412.851
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100780",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 400,
+      "sourceId": 100780,
+      "sourcePosition": [
+        -439.05,
+        0,
+        375.67
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100781",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 401,
+      "sourceId": 100781,
+      "sourcePosition": [
+        -412.54,
+        0,
+        347.36
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100782",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 402,
+      "sourceId": 100782,
+      "sourcePosition": [
+        -440.417,
+        0,
+        411.984
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100783",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 403,
+      "sourceId": 100783,
+      "sourcePosition": [
+        -431.64,
+        0,
+        400.58
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100784",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 404,
+      "sourceId": 100784,
+      "sourcePosition": [
+        -411.07,
+        0,
+        411.93
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100785",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 405,
+      "sourceId": 100785,
+      "sourcePosition": [
+        -439.812,
+        0,
+        415.191
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100786",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 406,
+      "sourceId": 100786,
+      "sourcePosition": [
+        -404.18,
+        0,
+        347.24
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100787",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 407,
+      "sourceId": 100787,
+      "sourcePosition": [
+        -412,
+        0,
+        415.43
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100788",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 408,
+      "sourceId": 100788,
+      "sourcePosition": [
+        -423.57,
+        0,
+        408.06
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100789",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 409,
+      "sourceId": 100789,
+      "sourcePosition": [
+        -436.27,
+        0,
+        367.54
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100790",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 410,
+      "sourceId": 100790,
+      "sourcePosition": [
+        -403.75,
+        0,
+        343.31
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100791",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 411,
+      "sourceId": 100791,
+      "sourcePosition": [
+        -421.82,
+        0,
+        409.25
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100792",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 412,
+      "sourceId": 100792,
+      "sourcePosition": [
+        -352.103,
+        0,
+        339.465
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100793",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 413,
+      "sourceId": 100793,
+      "sourcePosition": [
+        -375.1,
+        0,
+        452.35
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100794",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 414,
+      "sourceId": 100794,
+      "sourcePosition": [
+        -371.94,
+        0,
+        408.24
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100795",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 415,
+      "sourceId": 100795,
+      "sourcePosition": [
+        -404.92,
+        0,
+        407.92
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100796",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 416,
+      "sourceId": 100796,
+      "sourcePosition": [
+        -440.2,
+        0,
+        508.53
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100797",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 417,
+      "sourceId": 100797,
+      "sourcePosition": [
+        -412.06,
+        0,
+        491.76
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100798",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 418,
+      "sourceId": 100798,
+      "sourcePosition": [
+        -352.25,
+        0,
+        439.54
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100799",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 419,
+      "sourceId": 100799,
+      "sourcePosition": [
+        -400.02,
+        0,
+        407.58
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100800",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 420,
+      "sourceId": 100800,
+      "sourcePosition": [
+        -331.71,
+        0,
+        379.59
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100801",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 421,
+      "sourceId": 100801,
+      "sourcePosition": [
+        -371.01,
+        0,
+        403.89
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100802",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 422,
+      "sourceId": 100802,
+      "sourcePosition": [
+        -356.91,
+        0,
+        423.39
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100803",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 423,
+      "sourceId": 100803,
+      "sourcePosition": [
+        -347.03,
+        0,
+        391.18
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100804",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 424,
+      "sourceId": 100804,
+      "sourcePosition": [
+        -367.22,
+        0,
+        407.68
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100805",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 425,
+      "sourceId": 100805,
+      "sourcePosition": [
+        -379.4,
+        0,
+        415.15
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100806",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 426,
+      "sourceId": 100806,
+      "sourcePosition": [
+        -363.75,
+        0,
+        412.76
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100807",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 427,
+      "sourceId": 100807,
+      "sourcePosition": [
+        -438.63,
+        0,
+        418.631
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100808",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 428,
+      "sourceId": 100808,
+      "sourcePosition": [
+        -356.77,
+        0,
+        428.42
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100809",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 429,
+      "sourceId": 100809,
+      "sourcePosition": [
+        -420.18,
+        0,
+        384.23
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100810",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 430,
+      "sourceId": 100810,
+      "sourcePosition": [
+        -374.493,
+        0,
+        370.053
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100811",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 431,
+      "sourceId": 100811,
+      "sourcePosition": [
+        -375.826,
+        0,
+        448.975
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100812",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 432,
+      "sourceId": 100812,
+      "sourcePosition": [
+        -364.36,
+        0,
+        391.32
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100813",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 433,
+      "sourceId": 100813,
+      "sourcePosition": [
+        -376,
+        0,
+        411.53
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100814",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 434,
+      "sourceId": 100814,
+      "sourcePosition": [
+        -415.51,
+        0,
+        384.01
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100815",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 435,
+      "sourceId": 100815,
+      "sourcePosition": [
+        -389.081,
+        0,
+        439.421
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100816",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 436,
+      "sourceId": 100816,
+      "sourcePosition": [
+        -416.35,
+        0,
+        372.85
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100471",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 437,
+      "sourceId": 100471,
+      "sourcePosition": [
+        -412.86,
+        0,
+        392.07
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100817",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 438,
+      "sourceId": 100817,
+      "sourcePosition": [
+        -367.27,
+        0,
+        415.51
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100818",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 439,
+      "sourceId": 100818,
+      "sourcePosition": [
+        -419.32,
+        0,
+        360.66
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100819",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 440,
+      "sourceId": 100819,
+      "sourcePosition": [
+        -327.62,
+        0,
+        432.5
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100820",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 441,
+      "sourceId": 100820,
+      "sourcePosition": [
+        -419.59,
+        0,
+        504.42
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100821",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 442,
+      "sourceId": 100821,
+      "sourcePosition": [
+        -423.39,
+        0,
+        360.09
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100822",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 443,
+      "sourceId": 100822,
+      "sourcePosition": [
+        -343.17,
+        0,
+        436.89
+      ],
+      "sourceNode": "For a nice walk:BG_67:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100823",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 444,
+      "sourceId": 100823,
+      "sourcePosition": [
+        -448.29,
+        0,
+        496.89
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100824",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 445,
+      "sourceId": 100824,
+      "sourcePosition": [
+        -423.88,
+        0,
+        519.1
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100825",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 446,
+      "sourceId": 100825,
+      "sourcePosition": [
+        -397.976,
+        0,
+        426.759
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100826",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 447,
+      "sourceId": 100826,
+      "sourcePosition": [
+        -394.289,
+        0,
+        419.659
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100827",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 448,
+      "sourceId": 100827,
+      "sourcePosition": [
+        -332,
+        0,
+        363.94
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100476",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 449,
+      "sourceId": 100476,
+      "sourcePosition": [
+        -425,
+        0,
+        447.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100828",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 450,
+      "sourceId": 100828,
+      "sourcePosition": [
+        -152.46,
+        0,
+        191.14
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100829",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 451,
+      "sourceId": 100829,
+      "sourcePosition": [
+        -164.12,
+        0,
+        187.95
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100830",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 452,
+      "sourceId": 100830,
+      "sourcePosition": [
+        -171.82,
+        0,
+        184.48
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100831",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 453,
+      "sourceId": 100831,
+      "sourcePosition": [
+        -156.12,
+        0,
+        183.08
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100832",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 454,
+      "sourceId": 100832,
+      "sourcePosition": [
+        -151.56,
+        0,
+        180.01
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100833",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 455,
+      "sourceId": 100833,
+      "sourcePosition": [
+        -148.18,
+        0,
+        184.29
+      ],
+      "sourceNode": "Beeeees!:BG_56:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100834",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 456,
+      "sourceId": 100834,
+      "sourcePosition": [
+        -343.55,
+        0,
+        392.29
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100835",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 457,
+      "sourceId": 100835,
+      "sourcePosition": [
+        -384.97,
+        0,
+        443.86
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100836",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 458,
+      "sourceId": 100836,
+      "sourcePosition": [
+        -396.26,
+        0,
+        411.32
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100837",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 459,
+      "sourceId": 100837,
+      "sourcePosition": [
+        -383.4,
+        0,
+        343.87
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100838",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 460,
+      "sourceId": 100838,
+      "sourcePosition": [
+        -440.85,
+        0,
+        515.73
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100839",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 461,
+      "sourceId": 100839,
+      "sourcePosition": [
+        -424.3,
+        0,
+        492.8
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100840",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 462,
+      "sourceId": 100840,
+      "sourcePosition": [
+        -408.37,
+        0,
+        516.29
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100843",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 463,
+      "sourceId": 100843,
+      "sourcePosition": [
+        -404.61,
+        0,
+        520.03
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100846",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 464,
+      "sourceId": 100846,
+      "sourcePosition": [
+        -216.33,
+        0,
+        -367.87
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100847",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 465,
+      "sourceId": 100847,
+      "sourcePosition": [
+        -211.88,
+        0,
+        -368.59
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100850",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 466,
+      "sourceId": 100850,
+      "sourcePosition": [
+        -211.13,
+        0,
+        -356.69
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100854",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 467,
+      "sourceId": 100854,
+      "sourcePosition": [
+        -224.62,
+        0,
+        -364.45
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100855",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 468,
+      "sourceId": 100855,
+      "sourcePosition": [
+        -227.73,
+        0,
+        -364.46
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100858",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 469,
+      "sourceId": 100858,
+      "sourcePosition": [
+        -312.49,
+        0,
+        104.45
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100503",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 470,
+      "sourceId": 100503,
+      "sourcePosition": [
+        -429,
+        0,
+        443.5
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100504",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 471,
+      "sourceId": 100504,
+      "sourcePosition": [
+        -448.716,
+        0,
+        401.477
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100505",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 472,
+      "sourceId": 100505,
+      "sourcePosition": [
+        -451.707,
+        0,
+        403.532
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100527",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 473,
+      "sourceId": 100527,
+      "sourcePosition": [
+        -464.857,
+        0,
+        413.734
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100535",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 474,
+      "sourceId": 100535,
+      "sourcePosition": [
+        -415.127,
+        0,
+        438.072
+      ],
+      "sourceNode": "For a nice walk:8:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100591",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 475,
+      "sourceId": 100591,
+      "sourcePosition": [
+        -375.84,
+        0,
+        339.85
+      ],
+      "sourceNode": "For a nice walk:6:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100771",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 476,
+      "sourceId": 100771,
+      "sourcePosition": [
+        -380.531,
+        0,
+        386.664
+      ],
+      "sourceNode": "For a nice walk:7:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100841",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 477,
+      "sourceId": 100841,
+      "sourcePosition": [
+        -332.83,
+        0,
+        123.75
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100842",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 478,
+      "sourceId": 100842,
+      "sourcePosition": [
+        -444.33,
+        0,
+        515.74
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100844",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 479,
+      "sourceId": 100844,
+      "sourcePosition": [
+        -443.1,
+        0,
+        511.52
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100845",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 480,
+      "sourceId": 100845,
+      "sourcePosition": [
+        -434.931,
+        0,
+        423.857
+      ],
+      "sourceNode": "For a nice walk:9:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100848",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 481,
+      "sourceId": 100848,
+      "sourcePosition": [
+        -336.99,
+        0,
+        119.13
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100849",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 482,
+      "sourceId": 100849,
+      "sourcePosition": [
+        -211.56,
+        0,
+        -363.46
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100851",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 483,
+      "sourceId": 100851,
+      "sourcePosition": [
+        -215.14,
+        0,
+        -356.84
+      ],
+      "sourceNode": "Dig that rock:5:CritterDen"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100852",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 484,
+      "sourceId": 100852,
+      "sourcePosition": [
+        -224.16,
+        0,
+        -379.92
+      ],
+      "sourceNode": "Dig that rock:4:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100853",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 485,
+      "sourceId": 100853,
+      "sourcePosition": [
+        -427.23,
+        0,
+        520.12
+      ],
+      "sourceNode": "For a nice walk:BG_70:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100856",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 486,
+      "sourceId": 100856,
+      "sourcePosition": [
+        -338.517,
+        0,
+        115.645
+      ],
+      "sourceNode": "For a nice walk:BG_64:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_petrified_tree_id_100857",
+      "prefab": "rock_petrified_tree",
+      "sourceIndex": 487,
+      "sourceId": 100857,
+      "sourcePosition": [
+        -303.41,
+        0,
+        111.02
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
       "id": "dst_03741E1B78B29575_pond_id_100114",
       "prefab": "pond",
       "sourceIndex": 1,
@@ -106978,6 +112832,61 @@
       "sourceNode": "MoonIsland_Forest:0:MoonIsland_Forest"
     },
     {
+      "id": "dst_03741E1B78B29575_moonrockidol_index_000001",
+      "prefab": "moonrockidol",
+      "sourceIndex": 1,
+      "sourcePosition": [
+        -91.752,
+        0,
+        -114.242
+      ],
+      "sourceNode": "START"
+    },
+    {
+      "id": "dst_03741E1B78B29575_moonrockidol_index_000002",
+      "prefab": "moonrockidol",
+      "sourceIndex": 2,
+      "sourcePosition": [
+        -89.61,
+        0,
+        -116.081
+      ],
+      "sourceNode": "START"
+    },
+    {
+      "id": "dst_03741E1B78B29575_moonrockidol_index_000003",
+      "prefab": "moonrockidol",
+      "sourceIndex": 3,
+      "sourcePosition": [
+        -92.882,
+        0,
+        -117.658
+      ],
+      "sourceNode": "START"
+    },
+    {
+      "id": "dst_03741E1B78B29575_moonrockidol_index_000004",
+      "prefab": "moonrockidol",
+      "sourceIndex": 4,
+      "sourcePosition": [
+        -92.882,
+        0,
+        -117.658
+      ],
+      "sourceNode": "START"
+    },
+    {
+      "id": "dst_03741E1B78B29575_moonrockidol_index_000005",
+      "prefab": "moonrockidol",
+      "sourceIndex": 5,
+      "sourcePosition": [
+        -96.187,
+        0,
+        -117.658
+      ],
+      "sourceNode": "START"
+    },
+    {
       "id": "dst_03741E1B78B29575_moonrocknugget_id_116654",
       "prefab": "moonrocknugget",
       "sourceIndex": 1,
@@ -125315,6 +131224,11 @@
       "sourceComponents": [
         "inventoryitemmoisture"
       ]
+    },
+    "moonrockidol": {
+      "entities": 5,
+      "quantity": 5,
+      "sourceComponents": []
     },
     "moonrocknugget": {
       "entities": 14,

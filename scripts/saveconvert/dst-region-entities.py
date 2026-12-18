@@ -1150,6 +1150,9 @@ ENTITIES = {
     'rock_moon': rock(),
     # rocks.lua on_save_moonglass: data.rock_type (1..4); workable.savestate defaults false.
     'moonglass_rock': entity({'rock_type': integer(1, 4, 'rock_type'), 'workable': workable}),
+    # rocks.lua rock_petrified_tree onsave: treeSize; MakeSnowCovered's lunar hail.
+    'rock_petrified_tree': entity({'treeSize': integer(1, 4, 'treeSize'),
+                                   'lunarhailbuildup': lunar_hail_buildup(4, keep=True)}),
     'grotto_pool_big': entity({'children_ids': ignored, 'children_indexes': ignored}, onload=(pool_children(big=True),)),
     'grotto_pool_small': entity({'wf_id': ignored}, onload=(pool_children(big=False),)),
     'grotto_moonglass_1': grotto_glass(),

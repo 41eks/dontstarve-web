@@ -112,6 +112,8 @@ import { vaultPillarRegistration } from '@dontstarve-web/prefab/vault_pillar';
 import { monkeyPillarRegistration, MONKEY_PILLAR_IDS } from '@dontstarve-web/prefab/monkeypillar';
 import {
   rockRegistration,
+  petrifiedTreeRegistration,
+  petrifiedTreeArchives,
   moonglassRockRegistration,
   ROCK_PREFABS,
   moonglassRockArchives,
@@ -327,6 +329,7 @@ export interface ArchiveSaveRecord {
     readonly amorphous?: { readonly form: string };
     readonly ChesterState?: import('@dontstarve-web/prefab/chester').ChesterState;
     readonly rock_type?: import('@dontstarve-web/prefab/rocks').MoonglassRockType;
+    readonly treeSize?: number;
   };
 }
 
@@ -937,6 +940,25 @@ const oasislake: PrefabComponentParser = (value, path) => {
   if (fishable !== undefined) {
     const { fish } = object(fishable, `${path}.fishable`, ['fish']);
     result.fishable = { fish: integer(fish, `${path}.fishable.fish`, 0, OASISLAKE_MAX_FISH - 1) };
+  }
+  return result;
+};
+/** rocks.lua rock_petrified_tree OnSave: the saved size, and MakeSnowCovered's lunar hail buildup. */
+const petrifiedTree: PrefabComponentParser = (value, path) => {
+  const { treeSize, lunarhailbuildup } = object(value, path, ['treeSize', 'lunarhailbuildup']);
+  const result: ReturnType<PrefabComponentParser> = {};
+  if (treeSize !== undefined) {
+    result.treeSize = integer(treeSize, `${path}.treeSize`, 1, 4);
+  }
+  if (lunarhailbuildup !== undefined) {
+    const p = `${path}.lunarhailbuildup`,
+      hail = object(lunarhailbuildup, p, ['workleft', 'buildupcurrent']);
+    result.lunarhailbuildup = {
+      ...(hail.workleft === undefined ? {} : { workleft: number(hail.workleft, `${p}.workleft`, 0, 4) }),
+      ...(hail.buildupcurrent === undefined
+        ? {}
+        : { buildupcurrent: number(hail.buildupcurrent, `${p}.buildupcurrent`, 0, 1) }),
+    };
   }
   return result;
 };
@@ -2416,6 +2438,12 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   stalagmites: describePrefabs(stalagmiteRegistration.families.stalagmites, empty, id => [`${stalagmiteBank(id)}.zip`]),
   rocks: describePrefabs(rockRegistration.families.rocks, empty, mapPrefabs(ROCK_PREFABS, rockArchives)),
+  // rock_petrified_tree saves its size and lunar hail; the size selects the drawn build.
+  petrifiedTrees: describePrefabs(
+    petrifiedTreeRegistration.families.petrifiedTrees,
+    petrifiedTree,
+    (_prefab, records) => petrifiedTreeArchives(records),
+  ),
   caveinBoulders: describePrefabs(caveinBoulderRegistration.families.caveinBoulders, caveinBoulder, [
     { animation: 'cavein_boulder.zip', build: 'swap_cavein_boulder.zip' },
   ]),

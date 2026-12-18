@@ -3,7 +3,7 @@ import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import type { HandEquipment, ReadonlySignal, TileStateQuery } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
-import { rockPrefabs } from '../../packages/prefab/src/rocks';
+import { petrifiedTreePrefabs, rockPrefabs } from '../../packages/prefab/src/rocks';
 import { caveinBoulderPrefabs } from '../../packages/prefab/src/cavein_boulder';
 import { moonrockseedPrefabs } from '../../packages/prefab/src/moonrockseed';
 import type { SpawnGroundItem } from '../../packages/prefab/src/groundPrefab';
@@ -26,6 +26,13 @@ export function rockWorld(
   });
   prefabs.register(
     rockPrefabs({
+      scheduler,
+      spawnGroundItem,
+      spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    }),
+  );
+  prefabs.register(
+    petrifiedTreePrefabs({
       scheduler,
       spawnGroundItem,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),

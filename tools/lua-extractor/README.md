@@ -1927,6 +1927,21 @@ The schema supplies the `monkey_barrel.zip` bank/build, the eight-clip bank tabl
 
 `--unexecuted` leaves `ReturnChildren`'s loop and `ongohome` (no monkey child exists), `OnHaunt` (the haunt callback is not invoked by the recorder), `onsafetospawn`'s pending-task cancel, the zero-children and disabled-spawner branches (normal tuning), and `onruinsrespawn` (the sibling respawner Prefabs are out of scope).
 
+## Rocks (`rock1`)
+
+```sh
+pnpm extract:lua --prefab rock1
+pnpm extract:lua --prefab rock1 --unexecuted
+pnpm extract:lua --prefab rock1 --scaffold baserock_fn
+pnpm extract:lua --prefab rock1 --check
+```
+
+`prefabs/rocks.lua` returns thirteen rocks that share `baserock_fn`; this profile records `rock1` as the representative. It has no SG or brain. The MasterSim works the rock down through the med and low poses and then mines it out, so `OnWork`'s pose branches, loot drop and removal run; a second seed exposes the random tint. Every `SetSharedLootTable` call runs at file load, so the single snapshot carries all the rock loot tables.
+
+The schema supplies `rock.zip`'s bank/build, the `full` / `med` / `low` clips, the `boulder` tag, `rock.png`, the MINE work count, the shared loot tables, the haunt cooldown, the tint preset (0.5 + 0.5) and the three tuning work counts. The other twelve Prefabs are not recorded: their unique branches (`radiant` shell break, moon glass saved type, petrified tree sizes) are ported from their Lua source.
+
+`--unexecuted` leaves the client-side pristine return and the functions of the other twelve Prefabs (not applicable to `rock1`), plus `OnWork`'s spooked-worker branch (no worker has the `spooked` component yet).
+
 ## Resurrection stone
 
 ```sh
