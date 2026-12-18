@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 import { rockWorld } from '../../../tests/fixtures/rockWorldFixture';
-import type { RockMoonShellInstance } from '../src/rocks';
+import { PetrifiedTreeInstance, type RockMoonShellInstance } from '../src/rocks';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { prefabInstance } from '../src/prefabInstance';
@@ -252,17 +252,18 @@ it(
   CLUSTER_SAVE_ZIP_TIMEOUT,
 );
 
-it("restores a petrified tree by its saved size and mines it with that size's work", async () => {
+it("restores a petrified tree by its saved size and mines it with that size's work", () => {
   const s = setup();
   try {
-    await s.manager.spawn('rock_petrified_tree', new THREE.Vector3(3, 0, 4), {
+    s.manager.prefabs.restore('rock_petrified_tree', {
       id: 'petrified',
       transform: { position: [3, 0, 4], rotationY: 0 },
       components: { treeSize: 4, lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 } },
     });
     const [target] = workTargets('MINE', s.scene);
     expect(target.entity.components.workable!.GetWorkLeft()).toBe(1);
-    expect(target.entity.components.lootdropper!.chanceloottable).toBe('rock_petrified_tree_old');
+    assert.instanceOf(target.entity, PetrifiedTreeInstance);
+    expect(target.entity.components.lootdropper.chanceloottable).toBe('rock_petrified_tree_old');
     const record = s.manager.exportRecords().find(entry => entry.prefabId === 'rock_petrified_tree')!;
     expect(record.record.components).toMatchObject({
       treeSize: 4,
