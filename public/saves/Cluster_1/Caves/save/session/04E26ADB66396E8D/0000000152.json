@@ -367659,6 +367659,83 @@
           }
         }
       ],
+      "daywalker_pillar": [
+        {
+          "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107733",
+          "transform": {
+            "position": [
+              -754.659,
+              0.0,
+              384.612
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": -1,
+              "workleft": 10
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "prisoner",
+                  "GUID": 101822
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107736",
+          "transform": {
+            "position": [
+              -732.612,
+              0.0,
+              406.659
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": -1,
+              "workleft": 10
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "prisoner",
+                  "GUID": 101822
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_daywalker_pillar_id_107739",
+          "transform": {
+            "position": [
+              -762.729,
+              0.0,
+              414.729
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "workable": {
+              "maxwork": -1,
+              "workleft": 10
+            },
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "prisoner",
+                  "GUID": 101822
+                }
+              ]
+            }
+          }
+        }
+      ],
       "monkeybarrel": [
         {
           "id": "dst_04E26ADB66396E8D_monkeybarrel_id_101174",
