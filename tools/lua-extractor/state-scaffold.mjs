@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { isPortedSound } from './entity-calls.mjs';
 import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
 import { entityFunction } from './public-calls.mjs';
@@ -11,12 +12,11 @@ import { UNIT_IMPORT } from './unit-hints.mjs';
 
 /**
  * `State:<name>` or `State:@<line>`: the stategraph.lua `State{ ... }` table of an SG file, as one TS `State({ ... })`
- * in the form the ports in packages/stategraphs/src use. Its callbacks take the graph as `sg` (StateGraphInstance):
- * the drafts write the Lua callback's entity parameter as `sg.context` and its `.sg` as `sg`.
+ * in the form the ports in packages/stategraphs/src use. Callbacks receive the entity, as in stategraph.lua.
  */
 export const STATE_SELECTOR = /^State:(?:@(\d+)|([\w-]+))$/;
 
-/** The Lua callback fields of a State table, by the TS parameters StateDefinition gives them after `sg`. */
+/** The Lua callback fields of a State table, by the TS parameters StateDefinition gives them after `inst`. */
 const CALLBACK_FIELDS = new Map([
   ['onenter', 'data'],
   ['onexit', 'nextState'],
@@ -83,24 +83,24 @@ export function isReference(node) {
   );
 }
 
-/** The Lua entity of a callback: the one that the graph `sg` drives. */
-const CONTEXT = Object.freeze({
-  name: 'sg.context',
+/** The Lua entity of a callback: the one that the graph drives. */
+const ENTITY = Object.freeze({
+  name: 'inst',
   kind: 'entity',
   type: 'PrefabInstance',
   optional: false,
-  graph: 'sg',
+  graph: 'inst.sg',
 });
 
 /**
  * The stategraph entries a scaffold writes as TS: TimeEvent / FrameEvent, EventHandler and the callbacks they hold,
- * with each callback over `sg` and its body scaffolded in place. `used` collects the stategraph.ts names the output
- * imports; holes are typed over the scaffold's `Context` and `StateName`. A scaffold of the whole file gives `shared`,
+ * with each callback over `inst` and its body scaffolded in place. `used` collects the stategraph.ts names the output
+ * imports; holes are typed over the scaffold's `Inst` and `StateName`. A scaffold of the whole file gives `shared`,
  * what scaffoldFunctionBody knows of the file's functions, and `handlers`, how it writes a call of a CommonHandlers builder.
  */
 export function graphEntries(
   source,
-  { file, todo, regions = [], stateHints, luaRoot, types = '', contextType = CONTEXT.type, shared = {}, handlers },
+  { file, todo, regions = [], stateHints, luaRoot, types = '', instType = ENTITY.type, shared = {}, handlers },
 ) {
   const used = new Set();
   const componentTypes = new Map();
@@ -113,17 +113,16 @@ export function graphEntries(
   /** An entry's Lua source; an entry spanning lines keeps its first one, as its callback's statements follow. */
   const head = node => luaComment(source, node).split('\n')[0];
 
-  /** A Lua callback as a TS arrow: `sg` first, then the Lua parameters after the entity under their Lua names. */
+  /** A Lua callback as a TS arrow: `inst` first, then the Lua parameters after the entity under their Lua names. */
   const callback = (fn, extra = [], returnType = 'void') => {
     const [entity, ...rest] = luaParameterNames(fn);
     const names = [
-      'sg',
-      ...rest.slice(0, extra.length).map((luaName, index) => (luaName === 'sg' ? extra[index] : luaName)),
+      'inst',
+      ...rest.slice(0, extra.length).map((luaName, index) => (luaName === 'inst' ? extra[index] : luaName)),
     ];
     const scope = {
       self: null,
-      names: new Map(entity ? [[entity, 'sg.context']] : []),
-      members: new Map(entity ? [[`${entity}.sg`, 'sg']] : []),
+      names: new Map(entity ? [[entity, 'inst']] : []),
     };
     const body = scaffoldFunctionBody(source, fn, {
       todo,
@@ -133,7 +132,7 @@ export function graphEntries(
       jsDraft: true,
       self: scope,
       scope: new Map([
-        ...(entity ? [[entity, { ...CONTEXT, type: contextType }]] : []),
+        ...(entity ? [[entity, { ...ENTITY, type: instType }]] : []),
         ...rest
           .slice(0, extra.length)
           .map((luaName, index) => [
@@ -158,33 +157,47 @@ export function graphEntries(
     const extraNote = dropped.length
       ? [`// Lua ${fn.loc.start.line}: StateDefinition passes no ${dropped.join(', ')}.`]
       : [];
-    const parameters = names.length === 1 ? 'sg' : `(${names.join(', ')})`;
-    const unused = `void [${names.join(', ')}];`;
+    const parameters = names.length === 1 ? 'inst' : `(${names.join(', ')})`;
+    // Lua comments and an inner callback's own inst do not count as uses of this callback's arguments.
+    const unread = new Set(names);
+    const code = ts.createSourceFile('callback.ts', body.statements, ts.ScriptTarget.Latest);
+    function visit(node) {
+      if (ts.isFunctionLike(node)) {
+        return;
+      }
+      if (ts.isPropertyAccessExpression(node)) {
+        visit(node.expression);
+        return;
+      }
+      if (ts.isIdentifier(node)) {
+        unread.delete(node.text);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(code);
+    const unused = unread.size ? `void [${[...unread].join(', ')}];` : '';
     return `${parameters} => {\n${[...notes, ...extraNote, unused, body.statements].filter(Boolean).join('\n')}\n}`;
   };
 
-  /**
-   * A callback the Lua passes by reference, as an arrow over `sg` that calls it with the entity: the Lua function
-   * takes `inst`, the TS callback the graph. The call stays a TODO until that function is ported (its own selector).
-   */
+  /** A referenced callback stays a TODO until its function is ported. */
   const referenced = (fn, extra = [], returnType = 'void') => {
     const known = shared.functionNames?.get(variableOf(fn) ?? memberOf(fn));
-    if (known?.types?.[0] === contextType && known.parameters <= extra.length + 1 && !known.takesWorld) {
+    if (known?.types?.[0] === instType && known.parameters <= extra.length + 1 && !known.takesWorld) {
       const taken = extra.slice(0, known.parameters - 1);
       if (known.types.slice(1).every(type => type === 'unknown')) {
-        const call = `${known.name}(${['sg.context', ...taken].join(', ')})`;
+        const call = `${known.name}(${['inst', ...taken].join(', ')})`;
         const result = returnType === 'void' ? call : `${call} as ${returnType}`;
-        return `${taken.length ? `(${['sg', ...taken].join(', ')})` : 'sg'} => ${result}`;
+        return `${taken.length ? `(${['inst', ...taken].join(', ')})` : 'inst'} => ${result}`;
       }
     }
     const module = extra.length ? undefined : entityFunction(fn, file);
     if (module) {
       componentTypes.set(fn.name, module);
-      return `sg => ${fn.name}(sg.context)`;
+      return `inst => ${fn.name}(inst)`;
     }
-    const names = ['sg', ...extra];
-    const parameters = names.length === 1 ? 'sg' : `(${names.join(', ')})`;
-    const call = `${draftExpression(fn, null)}(${['sg.context', ...extra].join(', ')})`;
+    const names = ['inst', ...extra];
+    const parameters = names.length === 1 ? 'inst' : `(${names.join(', ')})`;
+    const call = `${draftExpression(fn, null)}(${['inst', ...extra].join(', ')})`;
     return `${parameters} => {
 void [${names.join(', ')}];
 // Lua ${fn.loc.start.line}: ${luaComment(source, fn)
@@ -206,7 +219,7 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? 
       !stateHints?.strict && args.every(arg => arg !== undefined)
         ? `// JS draft: CommonHandlers.${name}(${args.join(', ')})\n`
         : '';
-    return `// CommonHandlers.${name}: scaffold it with 'stategraphs/commonstates.lua#CommonHandlers.${name}'.\n${draft}${hole(entry.loc.start.line, `${type}<Context, StateName>`)}`;
+    return `// CommonHandlers.${name}: scaffold it with 'stategraphs/commonstates.lua#CommonHandlers.${name}'.\n${draft}${hole(entry.loc.start.line, `${type}<Inst, StateName>`)}`;
   };
 
   /** A timeline entry's TS, without its trailing comma. */
@@ -237,18 +250,18 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? 
           if (seconds.includes('FRAMES')) {
             used.add('FRAMES');
           }
-          return `${comment}\nTimeEvent${types}(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))`;
+          return `${comment}\nTimeEvent${types}(${seconds}, inst => inst.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))`;
         }
         const draft =
           !stateHints?.strict && seconds !== undefined && sound !== undefined
-            ? `// JS draft: TimeEvent(${seconds}, sg => sg.context.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))\n`
+            ? `// JS draft: TimeEvent(${seconds}, inst => inst.SoundEmitter!.PlaySound(${JSON.stringify(sound)}))\n`
             : '';
         used.add('TimelineEvent');
-        return `${comment}\n${draft}${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')}`;
+        return `${comment}\n${draft}${hole(entry.loc.start.line, 'TimelineEvent<Inst, StateName>')}`;
       }
     }
     used.add('TimelineEvent');
-    return `${comment}\n${hole(entry.loc.start.line, 'TimelineEvent<Context, StateName>')}`;
+    return `${comment}\n${hole(entry.loc.start.line, 'TimelineEvent<Inst, StateName>')}`;
   };
 
   /** An events entry's TS, without its trailing comma. */
@@ -268,7 +281,7 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? 
       }
     }
     used.add('StateEvent');
-    return `${comment}\n${hole(entry.loc.start.line, 'StateEvent<Context, StateName>')}`;
+    return `${comment}\n${hole(entry.loc.start.line, 'StateEvent<Inst, StateName>')}`;
   };
 
   /** Whether an entry is one timelineEntry / eventEntry writes as a call rather than one hole. */
@@ -287,15 +300,15 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? 
     const imports = [...valueImports, ...graphTypes.map(type => `type ${type}`)].join(', ');
     const union = stateNames?.size ? [...stateNames].map(state => JSON.stringify(state)).join(' | ') : 'string';
     // The placeholders only matter where a hole is typed over them.
-    const typed = /<Context\b/.test(text);
+    const typed = /<Inst\b/.test(text);
     return `${[...header].join('\n')}
 import { ${imports} } from './stategraph';
 ${typeImports(`${text}\n${typed ? 'PrefabInstance' : ''}`, '../../componets/src/entityEvents', [...PREFAB_MODULES, ...componentTypes])}
 ${
   typed
     ? `
-/** The entity the graph drives (\`sg.context\`): replace with the class of its prefab. */
-type Context = PrefabInstance;
+/** The entity the graph drives (\`inst\`): replace with the class of its prefab. */
+type Inst = PrefabInstance;
 /** ${stateNames ? 'This state and the states it goes to' : 'The graph’s states'}: replace with the graph's state name union. */
 type StateName = ${union};
 `
@@ -324,7 +337,7 @@ type StateName = ${union};
 /**
  * A function scaffold for an SG file (emitSourceScaffold), where a builder such as commonstates.lua's
  * `CommonHandlers.OnNoSleepAnimOver` returns `EventHandler(...)` or `TimeEvent(...)`: that return is written as the TS
- * call with its callback over `sg` scaffolded in place, instead of one hole.
+ * call with its callback over `inst` scaffolded in place, instead of one hole.
  */
 export function emitGraphFunctionScaffold(
   source,
@@ -345,7 +358,7 @@ export function emitGraphFunctionScaffold(
         stateHints: hints,
         luaRoot,
         // Nothing around a returned entry says what its callback gets.
-        types: '<Context, StateName>',
+        types: '<Inst, StateName>',
         regions: unexecuted.filter(region => region.file === file),
       });
       return {
@@ -415,10 +428,10 @@ export function emitStateScaffold(source, file, selector, unexecuted = [], { sta
   const exportName =
     name !== undefined && /^[A-Za-z_]\w*$/.test(name) ? `${name}_state` : `state_L${call.loc.start.line}`;
   return `// Scaffold from ${file}:${call.loc.start.line} (State ${label}).
-// The callbacks take the graph as \`sg\`: the Lua entity parameter is \`sg.context\` and its \`.sg\` is \`sg\`.
-${entries.preamble(`State<Context, StateName>\n${fields.join('\n')}`, { stateNames })}
+// Callbacks receive the entity and access its state graph through inst.sg.
+${entries.preamble(`State<Inst, StateName>\n${fields.join('\n')}`, { stateNames })}
 ${entries.hasTodo ? todoHelper(todo, file) : ''}
-export const ${exportName} = State<Context, StateName>({
+export const ${exportName} = State<Inst, StateName>({
 ${fields.join('\n')}
 });
 `;
@@ -466,7 +479,7 @@ export function stateFields(source, { table, name }, entries) {
   const list = (key, value, entry, type) => {
     if (value.type !== 'TableConstructorExpression' || !value.fields.every(item => item.type === 'TableValue')) {
       used.add(type);
-      return field(key, value, `readonly ${type}<Context, StateName>[]`);
+      return field(key, value, `readonly ${type}<Inst, StateName>[]`);
     }
     return `${key}: [\n${value.fields.map(item => `${entry(item.value)},`).join('\n')}\n],`;
   };
@@ -506,7 +519,7 @@ export function stateFields(source, { table, name }, entries) {
         return `${head(item)}\n${key}: ${referenced(value, extra)},`;
       }
       used.add('StateDefinition');
-      return field(key, value, `NonNullable<StateDefinition<Context, StateName>['${key}']>`);
+      return field(key, value, `NonNullable<StateDefinition<Inst, StateName>['${key}']>`);
     }
     if (key === TIMELINE_FIELD) {
       return list(key, value, timelineEntry, 'TimelineEvent');

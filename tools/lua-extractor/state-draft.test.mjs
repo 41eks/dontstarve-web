@@ -324,10 +324,7 @@ test('single selectors, profile functions and State callbacks use state drafts o
   ]) {
     assert.match(text, /State: engine-retained read Entity.tags/);
     // A known entity's query is code; without its type it stays a draft beside the hole.
-    assert.match(
-      text,
-      /^\s*(?:\/\/ JS draft: const flag: boolean|let flag) = (inst|sg.context).hasTag\(["']hot["']\);/m,
-    );
+    assert.match(text, /^\s*(?:\/\/ JS draft: const flag: boolean|let flag) = inst.hasTag\(["']hot["']\);/m);
     assert.doesNotMatch(drafts(text), /Unknown/);
   }
 });
@@ -435,7 +432,7 @@ test('sg uses the shared method names and the callback receiver', () => {
   const state = 'local idle = State{name="idle", onenter=function(inst) inst.sg:GoToState("walk") end}';
   assert.match(
     emitStateScaffold(state, 'stategraphs/SGexample.lua', 'State:idle', [], options),
-    /\nsg\.goToState\("walk"\);/,
+    /\ninst\.sg\.goToState\("walk"\);/,
   );
 });
 

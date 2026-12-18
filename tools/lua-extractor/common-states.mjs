@@ -34,7 +34,7 @@ function portedBuilders() {
               type: parameter.type ?? parameter.initializer,
               optional: !!parameter.questionToken || !!parameter.initializer,
             })),
-            typeArguments: ['Context', 'StateName', 'DefaultStateGraphSpec'].slice(0, fn.typeParameters.length),
+            typeArguments: ['Inst', 'StateName', 'DefaultStateGraphSpec'].slice(0, fn.typeParameters.length),
           });
         }
       }

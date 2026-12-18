@@ -22,15 +22,15 @@ test('writes the buffered action and the clip of a known entity as code', () => 
     'local action = inst:GetBufferedAction()',
   );
   includes(output, [
-    'sg.context.ClearBufferedAction();',
-    'sg.context.PerformBufferedAction();',
-    '!(\nsg.context.PerformBufferedAction()\n)',
-    'sg.context.Hide();',
-    'sg.context.AnimState.AnimDone()',
-    'sg.context.Show();',
-    'sg.context.AnimState.IsCurrentAnimation("idle")',
-    'sg.context.persists = false;',
-    'let action = (sg.context.bufferedaction ?? sg.context.components.locomotor?.bufferedaction);',
+    'inst.ClearBufferedAction();',
+    'inst.PerformBufferedAction();',
+    '!(\ninst.PerformBufferedAction()\n)',
+    'inst.Hide();',
+    'inst.AnimState.AnimDone()',
+    'inst.Show();',
+    'inst.AnimState.IsCurrentAnimation("idle")',
+    'inst.persists = false;',
+    'let action = (inst.bufferedaction ?? inst.components.locomotor?.bufferedaction);',
   ]);
   assert.doesNotMatch(output, /TODO/);
   assert.equal(output.match(/AnimDone\(\) is false until/g).length, 1);
@@ -45,9 +45,9 @@ test('pushes an event with the data its type asks for', () => {
     'inst:PushEvent(data.event)',
   );
   includes(output, [
-    'sg.context.PushEvent("ms_closepopups");',
-    'sg.context.PushEvent("no_such_event", sg.context);',
-    'sg.context.PushEvent("timerdone", TODO<EventData<"timerdone">>(6));',
+    'inst.PushEvent("ms_closepopups");',
+    'inst.PushEvent("no_such_event", inst);',
+    'inst.PushEvent("timerdone", TODO<EventData<"timerdone">>(6));',
     'TODO<void>(7);',
   ]);
   assert.match(output, /import type \{ EventData \} from/);
@@ -62,9 +62,9 @@ test('converts the speed of a motor and keeps the hole of one with a name in it'
     'inst.Physics:ClearMotorVelOverride()',
   );
   includes(output, [
-    'sg.context.physics.SetMotorVel(0, 0, 0);',
-    'sg.context.physics.SetMotorVel(dstUnitsToWorld(-4), 0, 0);',
-    'sg.context.physics.SetMotorVel(0, dstUnitsToWorld((Math.random() * 10) - 20), 0);',
+    'inst.physics.SetMotorVel(0, 0, 0);',
+    'inst.physics.SetMotorVel(dstUnitsToWorld(-4), 0, 0);',
+    'inst.physics.SetMotorVel(0, dstUnitsToWorld((Math.random() * 10) - 20), 0);',
     'TODO<void>(7);',
     'TODO<void>(8);',
   ]);

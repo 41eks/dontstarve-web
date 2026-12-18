@@ -862,7 +862,7 @@ pnpm extract:lua --scaffold 'entityscript.lua#EntityScript:AddComponent'
 ### A whole State table
 
 In an SG file, `State:<name>` (or `State:@<line>` for a table whose name is not a literal, or one of several with the
-same name) scaffolds a `State{ ... }` table as one `State<Context, StateName>({ ... })` in the form of the ports under
+same name) scaffolds a `State{ ... }` table as one `State<Inst, StateName>({ ... })` in the form of the ports under
 `packages/stategraphs/src`, importing from `./stategraph`. `state-scaffold.mjs` writes it:
 
 ```sh
@@ -871,11 +871,10 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
 ```
 
 - Fields keep their Lua order. `name` and literal `tags` are written out; `onenter`, `onexit`, `onupdate` and
-  `ontimeout` become arrows over `sg` followed by the Lua parameters StateDefinition passes (`data`, `nextState`,
+  `ontimeout` become arrows over `inst` followed by the Lua parameters StateDefinition passes (`data`, `nextState`,
   `dt`), with bodies scaffolded as in the function scaffold.
-- Callbacks take the graph, not the entity: the Lua entity parameter is `sg.context` and its `.sg` is `sg`. The entity
-  is known, a `PrefabInstance`, so its calls are code as in a prefab scaffold
-  (`sg.context.components.combat!.StartAttack();`).
+- Callbacks receive the entity as `inst`. They call its components directly (`inst.components.combat!.StartAttack();`)
+  and access the active state graph through `inst.sg`.
 - The graph's own calls are code too (`graph-calls.mjs`): `GoToState`, `AddStateTag`, `RemoveStateTag`, `SetTimeout`
   and `PushEvent`, the queries `HasStateTag`, `HasAnyStateTag`, `HasState` and `InNewState`, and a write to a field of
   `statemem` or `mem`. An argument or value the scaffold cannot write is a hole in the code. `goToState` takes a literal
@@ -886,20 +885,19 @@ pnpm extract:lua --prefab bee --scaffold 'stategraphs/SGbee.lua#State:premoving'
   `AnimDone` and `IsCurrentAnimation` of the scaffold's own entity, `Show` and `Hide`, a write to `persists`, and
   `PushEvent` with a literal name. Data that `EntityEventData` types is a `TODO<EventData<"name">>`. `SetMotorVel` is
   code when its speeds are calculations of numbers, constants and `math.random`, converted with `dstUnitsToWorld`.
-  `SetMotorVelOverride` and `ClearMotorVelOverride` have no TS form, which an `// API map:` note says. The graph of
-  `SGwilson.ts` has a context of its own, whose methods are `performBufferedAction` and `clearBufferedAction`.
-- `timeline` entries: `TimeEvent` and `FrameEvent` (`n * FRAMES`) with an inline function become `TimeEvent(time, sg
+  `SetMotorVelOverride` and `ClearMotorVelOverride` have no TS form, which an `// API map:` note says.
+- `timeline` entries: `TimeEvent` and `FrameEvent` (`n * FRAMES`) with an inline function become `TimeEvent(time, inst
   => { … })`; a time made of anything but numbers and `FRAMES` is a `TODO<number>`. `events` entries:
-  `EventHandler("name", function …)` becomes `EventHandler('name', (sg, data) => { … })`.
+  `EventHandler("name", function …)` becomes `EventHandler('name', (inst, data) => { … })`.
 - A callback passed by name (`TimeEvent(2*FRAMES, PlayFootstep)`, `onenter = onenterfrozen`) keeps the time or event
-  name and becomes an arrow over `sg` whose TODO drafts the call with the entity (`PlayFootstep(sg.context)`): the Lua
+  name and becomes an arrow over `inst` whose TODO drafts the call with the entity (`PlayFootstep(inst)`): the Lua
   function takes `inst`. Scaffold that function with its own selector.
 - In a State scaffold, a `CommonHandlers.X(...)` entry is a typed TODO with the call drafted and the selector of its builder
   (`stategraphs/commonstates.lua#CommonHandlers.X`, below). `SoundTimeEvent` and `SoundFrameEvent` become a `TimeEvent`
   that plays the sound, when `SoundEventPath` has it. Any other entry is one typed TODO under its Lua source.
 - A key the Lua table sets twice keeps its last value, as Lua does; the earlier one stays as a note. Fields with no
   `StateDefinition` counterpart (`server_states`) stay as notes.
-- `Context` (`PrefabInstance`) and `StateName` (this state, the states it goes to by name and those its `onexit`
+- `Inst` (`PrefabInstance`) and `StateName` (this state, the states it goes to by name and those its `onexit`
   compares) are placeholders for the graph's own types.
 - States a `CommonStates.Add*` builder adds have no table in the SG file: scaffold the commonstates.lua function.
 
@@ -914,8 +912,8 @@ A `stategraphs/` file without `#<selector>` prints one TS module for the whole g
 
 - The tables of states, events, action handlers and timelines become typed constants, in Lua order. Their entries are
   those of the State scaffold above. `ActionHandler(ACTIONS.CHOP, …)` takes a state name, a function or a condition as Lua does.
-- The file's functions are module functions. One that only gets the graph's entity takes `inst: Context`, so that its
-  `inst.sg` is the graph, and a callback passed by name calls it: `sg => go_to_idle(sg.context)`. One that gets
+- The file's functions are module functions. One that only gets the graph's entity takes `inst: Inst`, so that its
+  `inst.sg` is the graph, and a callback passed by name calls it: `inst => go_to_idle(inst)`. One that gets
   another entity as well keeps `PrefabInstance`. Engine functions with a port are called too (`PlayFootstep`).
 - `CommonStates.AddX(states, …)` and `CommonHandlers.X(…)` are calls of the builders in
   `packages/stategraphs/src/commonstates.ts`. `common-states.mjs` reads their parameters there: a Lua argument or table
@@ -923,7 +921,7 @@ A `stategraphs/` file without `#<selector>` prints one TS module for the whole g
   port is a hole that names its selector.
 - `return StateGraph("pig", …)` becomes `PigStateGraph(inst, scheduler)`, which builds the `StateGraphInstance`, listens
   for the events and enters the default state.
-- `StateName` lists every state that the file names and those that its builders add. `Context` is a placeholder for the
+- `StateName` lists every state that the file names and those that its builders add. `Inst` is a placeholder for the
   class of the prefab. Requires, constants and loops are listed at the top as Lua to port by hand.
 
 Every SG file (261) scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParameters`, with and without
@@ -941,14 +939,14 @@ pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnNoSle
 pnpm extract:lua --scaffold 'stategraphs/commonstates.lua#CommonHandlers.OnFreeze'
 ```
 
-`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler<Context, StateName>('animover', sg => { … })`,
-whose body has `sg.goToState("sleep")` and drafts `sg.mem.sleeping` and `nextstate(sg.context)`: the builder's
+`CommonHandlers.OnNoSleepAnimOver(nextstate)` gives `return EventHandler<Inst, StateName>('animover', inst => { … })`,
+whose body has `inst.sg.goToState("sleep")` and drafts `inst.sg.mem.sleeping` and `nextstate(inst)`: the builder's
 parameters stay closures.
-`CommonHandlers.OnFreeze()` returns `EventHandler("freeze", onfreeze)`, so its arrow drafts `onfreeze(sg.context,
+`CommonHandlers.OnFreeze()` returns `EventHandler("freeze", onfreeze)`, so its arrow drafts `onfreeze(inst,
 data)`. A time that is not numbers and `FRAMES` (`OnNoSleepTimeEvent`'s `t`) is a `TODO<number>`. A builder that
 returns anything else (`CommonHandlers.OnNoSleepFrameEvent` returns another builder's call) keeps the usual return
 hole. The TS builders live in the `CommonHandlers` object of `packages/stategraphs/src/commonstates.ts`, generic over
-the graph's context, state names and spec; the scaffold's `Context` and `StateName` stand in for them.
+the graph's entity, state names and spec; the scaffold's `Inst` and `StateName` stand in for them.
 
 Every State table of every SG file (3610) and every function of every SG file (17607, 46 of them such builders)
 scaffolds and type-checks under `strict`, `noUnusedLocals` and `noUnusedParameters` beside

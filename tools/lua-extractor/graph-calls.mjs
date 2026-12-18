@@ -1,6 +1,6 @@
 /**
- * What a stategraph callback does with its own graph, as code: `inst.sg:GoToState("idle")` is `sg.goToState("idle")` and
- * `inst.sg.statemem.target = target` is `sg.statemem.target = target`. The callback's entity has `graph: 'sg'` in its
+ * What a stategraph callback does with its own graph, as code: `inst.sg:GoToState("idle")` is `inst.sg.goToState("idle")` and
+ * `inst.sg.statemem.target = target` is `inst.sg.statemem.target = target`. The callback's entity has `graph: 'inst.sg'` in its
  * binding (state-scaffold.mjs); another entity's `sg` is the optional one of PrefabInstance (entity-calls.mjs).
  */
 import { knownArgument } from './entity-calls.mjs';

@@ -948,8 +948,8 @@ export function scaffoldFunctionBody(
       const arg = args[index] ?? { type: 'NilLiteral', loc: call.loc };
       const binding = bindingOf(arg);
       const known =
-        type === 'Context'
-          ? binding?.type === 'Context' && !binding.optional
+        type === 'Inst'
+          ? binding?.type === 'Inst' && !binding.optional
             ? binding.name
             : undefined
           : knownArgument(arg, type === 'unknown' ? undefined : type, entityContext);

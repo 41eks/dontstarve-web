@@ -23,16 +23,17 @@ test('writes the tables of a graph and builds it', () => {
     'return StateGraph("my pig", states, events, "idle", actionhandlers)',
   );
   includes(output, [
-    'export const actionhandlers: StateActionHandler<Context, StateName>[] = [',
-    'ActionHandler<Context, StateName>("EAT", "eat")',
-    'ActionHandler<Context, StateName>("CHOP", sg => {',
+    'export const actionhandlers: StateActionHandler<Inst, StateName>[] = [',
+    'ActionHandler<Inst, StateName>("EAT", "eat")',
+    'ActionHandler<Inst, StateName>("CHOP", inst => {',
     'nil.\nreturn undefined;',
-    'export const events: StateEvent<Context, StateName>[] = [',
-    'EventHandler<Context, StateName>("wake", sg => {',
-    'State<Context, StateName>({',
+    'export const events: StateEvent<Inst, StateName>[] = [',
+    'EventHandler<Inst, StateName>("wake", inst => {',
+    'State<Inst, StateName>({',
     'export type StateName = "idle" | "eat" | "chop";',
-    'export function MyPigStateGraph(inst: Context, scheduler?: GameTimeScheduler)',
-    'new StateGraphInstance<Context, StateName>(inst, states, actionhandlers, scheduler);',
+    'export function MyPigStateGraph(inst: Inst, scheduler: GameTimeScheduler)',
+    'new StateGraphInstance<Inst, StateName>(inst, states, actionhandlers, scheduler);',
+    'sg.listenForEvent(event.name, event.fn);',
     'sg.goToState("idle");',
   ]);
   assert.doesNotMatch(output, /\bTODO<\w/);
@@ -51,13 +52,13 @@ test('calls the functions of the file that a graph names as callbacks', () => {
     'return StateGraph("a", states, {}, "idle")',
   );
   includes(output, [
-    'export function go_to_idle(inst: Context): void',
+    'export function go_to_idle(inst: Inst): void',
     'inst.sg.goToState("idle");',
-    'EventHandler<Context, StateName>("animover", sg => go_to_idle(sg.context))',
-    'sg => PlayFootstep(sg.context)',
+    'EventHandler<Inst, StateName>("animover", inst => go_to_idle(inst))',
+    'inst => PlayFootstep(inst)',
   ]);
   // Another entity is passed to it as well, which need not have this graph.
-  assert.doesNotMatch(output, /function shared\(inst: Context\)/);
+  assert.doesNotMatch(output, /function shared\(inst: Inst\)/);
   assert.doesNotMatch(output, /for \(const event of/);
 });
 
@@ -72,12 +73,12 @@ test('calls the ported CommonStates and CommonHandlers builders and names the ot
     'return StateGraph("a", states, events, "pickup")',
   );
   includes(output, [
-    'CommonHandlers.OnSleep<Context, StateName, DefaultStateGraphSpec>()',
+    'CommonHandlers.OnSleep<Inst, StateName, DefaultStateGraphSpec>()',
     // Its name, max_hitreacts, needs the Lua source.
     'CommonHandlers.OnAttacked of commonstates.ts takes no argument 2.',
     "'stategraphs/commonstates.lua#CommonHandlers.OnHop'",
-    'CommonStates.AddFrozenStates<Context, StateName, DefaultStateGraphSpec>(states);',
-    'CommonStates.AddSimpleActionState<Context, StateName>(states, "pickup", "pig_pickup",',
+    'CommonStates.AddFrozenStates<Inst, StateName, DefaultStateGraphSpec>(states);',
+    'CommonStates.AddSimpleActionState<Inst, StateName>(states, "pickup", "pig_pickup",',
     'walktimeline: [',
     'CommonStates.AddHopStates has no TS port',
     "import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';",

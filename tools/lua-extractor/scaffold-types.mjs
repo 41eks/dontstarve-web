@@ -267,11 +267,11 @@ export function queryCall(node, bindingOf, read) {
 /** Whether a binding has all of PrefabInstance's members, not only those that a constraint lists. */
 export const isInstance = binding =>
   binding?.kind === 'entity' &&
-  (!!binding.members || /^(?:PrefabInstance|ItemEntity|EventEntity|Context)\b/.test(binding.type));
+  (!!binding.members || /^(?:PrefabInstance|ItemEntity|EventEntity|Inst)\b/.test(binding.type));
 
 /** Whether a binding is a PrefabInstance itself, not only an entity with some of its members. */
 export const isPrefabInstance = binding =>
-  isInstance(binding) && (!!binding.members || /^(?:PrefabInstance|Context)\b/.test(binding.type));
+  isInstance(binding) && (!!binding.members || /^(?:PrefabInstance|Inst)\b/.test(binding.type));
 
 /**
  * What PrefabInstance.entityParent gives: an entity whose type declares no component. It is another entity than the
@@ -335,7 +335,7 @@ export function declaresComponent(binding, component) {
         );
       })
     : // A graph's entity is a PrefabInstance (graph-file.mjs).
-      entityComponents(className === 'Context' ? 'PrefabInstance' : className).has(component);
+      entityComponents(className === 'Inst' ? 'PrefabInstance' : className).has(component);
 }
 
 /** Whether every type an entity binding may have is an ItemEntity. */

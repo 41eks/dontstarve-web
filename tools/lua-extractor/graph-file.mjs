@@ -1,6 +1,6 @@
 /**
  * `--scaffold stategraphs/SGpig.lua`: a whole SG file as one TS module. Its functions are those of emitPrefabScaffold,
- * which take the graph's entity as `Context`. Its tables of states, events and action handlers, the CommonStates calls that
+ * which take the graph's entity as `Inst`. Its tables of states, events and action handlers, the CommonStates calls that
  * add to them and the returned `StateGraph(...)` are code as in the ports of packages/stategraphs/src.
  */
 import ts from 'typescript';
@@ -172,7 +172,7 @@ function markEntities(chunk, callbacks) {
     if (!known?.instance) {
       callbacks.set(fn, {
         slot: known?.slot,
-        instance: { type: shared.has(fn) ? 'PrefabInstance' : 'Context', members: undefined },
+        instance: { type: shared.has(fn) ? 'PrefabInstance' : 'Inst', members: undefined },
         graph: !shared.has(fn),
       });
     }
@@ -296,7 +296,7 @@ function graphModule(file, luaRoot) {
       }
       if (ts.isFunctionTypeNode(type)) {
         const known = node && functionNames.get(variableOf(node) ?? memberOf(node));
-        const fits = known?.types.length === 1 && known.types[0] === 'Context' && !known.takesWorld;
+        const fits = known?.types.length === 1 && known.types[0] === 'Inst' && !known.takesWorld;
         return fits ? known.name : entries.hole(line, 'never');
       }
       if (!node) {
@@ -354,8 +354,8 @@ function graphModule(file, luaRoot) {
       todo,
       stateHints: shared.stateHints,
       luaRoot,
-      types: '<Context, StateName>',
-      contextType: 'Context',
+      types: '<Inst, StateName>',
+      instType: 'Inst',
       shared,
       handlers(entry, name) {
         const full = `CommonHandlers.${name}`;
@@ -399,7 +399,7 @@ function graphModule(file, luaRoot) {
         `(// Lua [\\d-]+: return (nil|"\\w+"))\\n(?://.*\\n)*return ${todo}<StateName \\| undefined>\\(\\d+\\);`,
         'g',
       );
-      return `${head(node)}\nActionHandler<Context, StateName>(${written.join(', ')})`
+      return `${head(node)}\nActionHandler<Inst, StateName>(${written.join(', ')})`
         .replace(fallthrough, '$1: nil.\nreturn undefined;')
         .replace(named, (_, comment, value) => `${comment}\nreturn ${value === 'nil' ? 'undefined' : value};`);
     };
@@ -411,7 +411,7 @@ function graphModule(file, luaRoot) {
           if (table?.type === 'TableConstructorExpression') {
             const name = stringValue(table.fields.find(({ key }) => key?.name === 'name')?.value);
             used.add('State');
-            return `// Lua ${luaRange(node)}: State ${name === undefined ? '' : JSON.stringify(name)}\nState<Context, StateName>({\n${stateFields(source, { table, name }, entries).join('\n')}\n})`;
+            return `// Lua ${luaRange(node)}: State ${name === undefined ? '' : JSON.stringify(name)}\nState<Inst, StateName>({\n${stateFields(source, { table, name }, entries).join('\n')}\n})`;
           }
         } else if (role === 'actionhandlers' && node.type === 'CallExpression') {
           return actionEntry(node);
@@ -423,7 +423,7 @@ function graphModule(file, luaRoot) {
       }
       const { type } = ROLES[role];
       used.add(type);
-      return `${luaComment(source, node)}\n${hole(node.loc.start.line, `${type}<Context, StateName>`)}`;
+      return `${luaComment(source, node)}\n${hole(node.loc.start.line, `${type}<Inst, StateName>`)}`;
     };
     const list = (table, role) =>
       table.fields.length ? `[\n${table.fields.map(({ value }) => `${entryOf(value, role)},`).join('\n')}\n]` : '[]';
@@ -443,7 +443,7 @@ function graphModule(file, luaRoot) {
           used.add(type);
           tables.set(variableOf(target), { name, role });
           texts.push(
-            `/** Lua ${luaRange(statement)}: \`local ${name}\`. */\nexport const ${name}: ${type}<Context, StateName>[] = ${list(value, role)};`,
+            `/** Lua ${luaRange(statement)}: \`local ${name}\`. */\nexport const ${name}: ${type}<Inst, StateName>[] = ${list(value, role)};`,
           );
           ported.add(statement);
         }
@@ -490,7 +490,7 @@ function graphModule(file, luaRoot) {
           return list(node, role);
         }
         used.add(ROLES[role].type);
-        return hole(node.loc.start.line, `${ROLES[role].type}<Context, StateName>[]`);
+        return hole(node.loc.start.line, `${ROLES[role].type}<Inst, StateName>[]`);
       };
       const words = (stringValue(title) ?? /SG([\w-]+)\.lua$/.exec(file)?.[1] ?? 'New')
         .split(/[^A-Za-z0-9]+/)
@@ -504,12 +504,12 @@ function graphModule(file, luaRoot) {
       const listening =
         eventsText === '[]'
           ? ''
-          : `for (const event of ${eventsText}) {\nsg.listenForEvent(event.name, data => event.fn(sg, data));\n}\n`;
+          : `for (const event of ${eventsText}) {\nsg.listenForEvent(event.name, event.fn);\n}\n`;
       values.add('GameTimeScheduler');
       used.add('StateGraphInstance');
       texts.push(`/** Lua ${luaRange(last)}: \`return StateGraph(...)\`, whose default state inst:SetStateGraph enters. */
-export function ${name}(inst: Context, scheduler?: GameTimeScheduler): StateGraphInstance<Context, StateName> {
-const sg = new StateGraphInstance<Context, StateName>(inst, ${part(statesPart, 'states')}, ${part(actionsPart, 'actionhandlers')}, scheduler);
+export function ${name}(inst: Inst, scheduler: GameTimeScheduler): StateGraphInstance<Inst, StateName> {
+const sg = new StateGraphInstance<Inst, StateName>(inst, ${part(statesPart, 'states')}, ${part(actionsPart, 'actionhandlers')}, scheduler);
 ${listening}sg.goToState(${start === undefined ? hole(last.loc.start.line, 'StateName') : JSON.stringify(start)});
 return sg;
 }`);
@@ -534,7 +534,7 @@ return sg;
       finish(functions) {
         const code = [...functions, ...texts].join('\n').replace(/^\s*\/\/.*$/gm, '');
         const uses = name => new RegExp(`\\b${name}\\b`).test(code);
-        const needsTypes = uses('Context') || uses('StateName');
+        const needsTypes = uses('Inst') || uses('StateName');
         const types = [
           'StateActionHandler',
           'StateDefinition',
@@ -543,7 +543,7 @@ return sg;
           'DefaultStateGraphSpec',
         ].filter(uses);
         const classes = ['ActionHandler', 'EventHandler', 'State', 'StateGraphInstance', 'TimeEvent'].filter(name =>
-          new RegExp(`(?<!type )\\b${name}(?:<Context, StateName>)?\\(`).test(code),
+          new RegExp(`(?<!type )\\b${name}(?:<Inst, StateName>)?\\(`).test(code),
         );
         const graph = needsTypes && !classes.includes('StateGraphInstance') ? ['type StateGraphInstance'] : [];
         const common = [...values].filter(name => name.startsWith('Common')).sort();
@@ -572,9 +572,9 @@ return sg;
         ? "readonly components: { locomotor: NonNullable<PrefabInstance['components']['locomotor']> };\n"
         : '';
       return `/** The entity the graph drives: replace with the class of its prefab, which declares the graph as its \`sg\`. */
-export type Context = ${parts.join(' & ')};
+export type Inst = ${parts.join(' & ')};
 interface GraphHost {
-readonly sg: StateGraphInstance<Context, StateName>${memory};
+readonly sg: StateGraphInstance<Inst, StateName>${memory};
 ${locomotor}}
 /** The states that the file names, with those that its CommonStates builders add. */
 export type StateName = ${names.length ? names.map(name => JSON.stringify(name)).join(' | ') : 'string'};`;
