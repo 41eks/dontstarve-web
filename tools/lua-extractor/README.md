@@ -1946,6 +1946,19 @@ The schema supplies `rock.zip`'s bank/build, the `full` / `med` / `low` clips, t
 
 `--unexecuted` leaves the client-side pristine return and the functions of the other twelve Prefabs (not applicable to `rock1`), plus `OnWork`'s spooked-worker branch (no worker has the `spooked` component yet).
 
+### Petrified trees (`rock_petrified_tree`)
+
+```sh
+pnpm extract:lua --prefab rock_petrified_tree
+pnpm extract:lua --prefab rock_petrified_tree --unexecuted
+pnpm extract:lua --prefab rock_petrified_tree --scaffold rock_petrified_tree_common
+pnpm extract:lua --prefab rock_petrified_tree --check
+```
+
+`rock_petrified_tree` is the saved form of the five petrified tree Prefabs (`SetPrefabName("rock_petrified_tree")`). No SG or brain. The profile records the client, a MasterSim, a scenario calling `OnLoad` with each saved size 4 / 3 / 1 / 2, a mined-out tree and a save. The schema supplies the four size banks/builds, the `petrify_in` → `full` initial queue, the bank clip table, the `boulder` / `shelter` tags, `petrified_tree.png`, MINE work, every shared loot table, each size's build / loot table / work count / capsule, the scrapbook fields, the lunar hail work amount (4) and the tree tuning. `import-rocks.py` mirrors the four size archives under the `rock_petrified_tree` row.
+
+`--unexecuted` leaves the fixed-size wrapper Prefabs' `if size then` branch (the profile targets the random saved form), the work-pose else branch (already covered by `rock1`), and the other rock Prefabs' constructors.
+
 ## Resurrection stone
 
 ```sh

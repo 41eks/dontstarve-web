@@ -113,6 +113,9 @@ ASSETS = {
     'monkeybarrel': ['monkey_barrel.zip'],
     # resurrectionstone.lua: the stone bank/build and the client light FX archive.
     'resurrectionstone': ['resurrection_stone.zip', 'resurrection_stone_fx.zip'],
+    # rocks.lua rock_petrified_tree: the four size banks/builds.
+    'rock_petrified_tree': ['petrified_tree.zip', 'petrified_tree_tall.zip', 'petrified_tree_short.zip',
+                            'petrified_tree_old.zip'],
 }
 # skinprefabs.lua: mast_malbatross's and telebase's PREFAB_SKINS, each a dynamic build with its .dyn atlas package.
 SKINS = ['mast_malbatross_tesla', 'mast_malbatross_wagstaff', 'telebase_crystal', 'telebase_hallowpylon', 'telebase_mystical']
@@ -126,12 +129,12 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'glommer', 'wormlight_plant',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'pigman', 'resurrectionstone'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'pigman', 'resurrectionstone', 'rock_petrified_tree'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}
     for prefab, archives in selected.items():
-        lua_name = 'fossil_mound' if prefab == 'fossil_stalker' else prefab
+        lua_name = 'fossil_mound' if prefab == 'fossil_stalker' else 'rocks' if prefab == 'rock_petrified_tree' else prefab
         lua = (args.source / f'databundles/scripts_unpacked/scripts/prefabs/{lua_name}.lua').read_text()
         for archive in archives:
             relative = Path('anim') / archive
