@@ -5,6 +5,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { DAYWALKER_PILLAR_ID, daywalkerPillarPrefabs, DaywalkerPillarInstance } from '../src/daywalker_pillar';
+import type { SpawnGroundItem } from '../src/groundPrefab';
+import { entityOf } from '../../../tests/fixtures/entityFixture';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -21,7 +23,7 @@ function setup() {
     tickingarea: () => createMemo(() => awake.get()),
     scheduler,
   });
-  const spawnGroundItem = vi.fn(() => undefined);
+  const spawnGroundItem = vi.fn<SpawnGroundItem>();
   prefabs.register(
     daywalkerPillarPrefabs({
       scheduler,
@@ -74,6 +76,7 @@ it('imports the three cave pillars, whose unresolved prisoner removes them in th
 
 it('works down its three levels, drops marble and falls when finished', () => {
   const s = setup();
+  const sinkhole = entityOf(new THREE.Group(), 'daywalker_sinkhole');
   try {
     const inst = s.prefabs.spawn(DAYWALKER_PILLAR_ID, new THREE.Vector3()) as DaywalkerPillarInstance;
     s.scheduler.advance(1);
@@ -92,11 +95,11 @@ it('works down its three levels, drops marble and falls when finished', () => {
     expect(s.spawnGroundItem.mock.calls.length).toBeGreaterThanOrEqual(1);
     expect(s.spawnGroundItem.mock.calls.every(([definition]) => definition.itemId === 'marble')).toBe(true);
     // The Daywalker in sinkhole form is not clamped by OnWorked, so the finish callback runs.
-    const sinkhole = { prefab: 'daywalker_sinkhole' };
     expect(inst.components.workable.WorkedBy(sinkhole, 1)).toBe(true);
     expect(inst.sprite.currentAnimation).toBe('pillar_fall');
     expect(inst.persists).toBe(false);
   } finally {
+    sinkhole.remove();
     s.dispose();
   }
 });
