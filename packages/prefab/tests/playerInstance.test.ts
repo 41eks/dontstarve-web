@@ -16,7 +16,7 @@ import { pickupDoer } from '../../../tests/fixtures/playerDoer';
 import { backpackSlotAddress, equipmentSlotAddress, inventorySlotAddress, ItemEntity } from '@dontstarve-web/inventory';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { INVENTORY_RECIPES } from '../../ui/src/categories/shared';
-import { playBuild } from '../src/player_common';
+import { MakePlayerCharacter, playBuild } from '../src/player_common';
 import { PlaySound } from '../src/sound';
 
 vi.mock('../src/sound', () => ({
@@ -55,6 +55,39 @@ async function createPlayer() {
   players.push(prefab);
   return { ...prefab, world, animation: prefab.instance };
 }
+
+it('runs the character callbacks around component restore and saves the ghost tag before the character fields', async () => {
+  const calls: string[] = [];
+  const create = MakePlayerCharacter('wilson', undefined, [], undefined, inst => {
+    inst.OnPreLoad = owner => {
+      calls.push('preload');
+      expect(owner.stats.health.currenthealth).toBe(150);
+      expect(owner.OnNewSpawn).toBeDefined();
+    };
+    inst.OnLoad = owner => {
+      calls.push('load');
+      expect(owner.stats.health.currenthealth).toBe(42);
+      expect(owner.OnNewSpawn).toBeUndefined();
+      expect(owner.hasTag('playerghost')).toBe(true);
+    };
+    inst.OnSave = (owner, data) => {
+      calls.push('save');
+      expect(data.health).toMatchObject({ health: owner.stats.health.currenthealth });
+      expect(data.is_ghost).toBe(true);
+      data.color = 'red';
+    };
+  });
+  const { instance, display } = create('/dst/data/anim', new CANNON.World());
+  try {
+    await display.artLoaded();
+    instance.SetPersistData({ health: { health: 42, maxhealth: 150 }, is_ghost: true });
+    expect(instance.GetPersistData()).toMatchObject({ is_ghost: true, color: 'red' });
+    expect(calls).toEqual(['preload', 'load', 'save']);
+  } finally {
+    instance.remove();
+    display.dispose();
+  }
+});
 
 it('plays the Wortox voice in SGwilson talk and stops it at the state timeout', async () => {
   const { instance } = await createPlayer();

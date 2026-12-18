@@ -5,7 +5,7 @@ import type { WorldContext } from './worldContext';
 import type { WorldFx } from './world_fx';
 import { CHARACTER_COLLISION_MASK, WORLD_SCALE } from './standardcomponents';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
-import type { Wortox, WortoxSave } from './wortox';
+import type { Wortox } from './wortox';
 import { IsGroundTargetBlocked } from './mapEntities';
 import { prefabInstance } from './prefabInstance';
 import { bindSoulHop, playerInst } from './player_common';
@@ -19,7 +19,6 @@ export interface WortoxPlayerOptions {
   isPassableAtPoint(position: THREE.Vector3): boolean;
   resetMinimapOffset?(): void;
   snapCamera?(): void;
-  saved?: WortoxSave;
 }
 
 /** What wortox.lua adds to the player inst for its soul hop actions. */
@@ -70,7 +69,6 @@ export class WortoxPlayer {
       throw new Error('Expected wortox master_postinit to have run');
     }
     this.state = instance.wortox;
-    this.state.OnLoad(options.saved);
     bindSoulHop(instance, {
       tryToPortalHop: () => this.state.TryToPortalHop(instance.components.inventory?.EquipHasTag('heavy')),
       facePoint: position => this.facePoint(position),

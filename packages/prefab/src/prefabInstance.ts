@@ -1653,6 +1653,15 @@ export function createArchiveEntity<Instance extends PrefabInstance<SpriteState,
 ): { instance: Instance; display: PrefabDisplay } {
   const instance = entityInstance(prefab, clip, ownerStatus);
   initialize?.(instance);
+  return { instance, display: createArchiveDisplay(instance, archive, name) };
+}
+
+/** Present an initialized prefab without resetting the sprite declarations made by its factory. */
+export function createArchiveDisplay(
+  instance: PrefabInstance<SpriteState, object>,
+  archive: ArchiveSpriteSource,
+  name?: string,
+): PrefabDisplay {
   const display = new PrefabDisplay({
     root: instance.transform.model,
     name,
@@ -1661,7 +1670,7 @@ export function createArchiveEntity<Instance extends PrefabInstance<SpriteState,
     light: instance.light,
   });
   bindInstance(display.model, instance);
-  return { instance, display };
+  return display;
 }
 
 /** Transform-only prefab with the same entity-owned root and display lifecycle; a billboard display turns its visual to the camera. */

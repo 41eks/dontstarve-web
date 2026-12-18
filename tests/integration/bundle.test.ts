@@ -473,7 +473,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
     if (!hasPlayerInventory(instance)) {
       throw new Error('Expected the test player to hold the inventory');
     }
-    const bundler = bindPlayerBundler(instance, context.world.prefabs, undefined, stop => stops.push(stop));
+    const bundler = bindPlayerBundler(instance, context.world.prefabs, stop => stops.push(stop));
     const talker = addComponent(instance, 'talker', Talker, scheduler);
     const say = vi.spyOn(talker, 'Say');
     expect((await context.command('c_give("bundlewrap", 2)')).ok).toBe(true);
@@ -606,7 +606,8 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
         ?.remove();
     }
     removeComponent(instance, 'bundler');
-    const reloaded = bindPlayerBundler(instance, context.world.prefabs, loaded, stop => stops.push(stop));
+    const reloaded = bindPlayerBundler(instance, context.world.prefabs, stop => stops.push(stop));
+    instance.SetPersistData({ bundler: loaded });
     expect(reloaded.bundlinginst?.components.container.GetItemInSlot(2)?.prefab).toBe('twigs');
     expect(reloaded.bundlinginst?.components.container.IsOpen()).toBe(false);
     // The held session is returned when bundling next starts, as bundler:StartBundling's StopBundling does.

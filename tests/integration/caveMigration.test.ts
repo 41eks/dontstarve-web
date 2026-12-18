@@ -201,7 +201,7 @@ it("carries the player's inventory, builds and stats to the destination shard", 
       playerTransform: { position: [10, 0, 20], rotationY: 0 },
       inventory: { inventory: master.players.local.inventory, bufferedBuilds: [{ recipeId: 'campfire' }] },
       playerStats: { health: 42, hunger: 75.5, sanity: 120, penalty: 0.25 },
-      playerGhost: false,
+      playerData: {},
     },
   );
   expect(leaving.ghost).toBeUndefined();

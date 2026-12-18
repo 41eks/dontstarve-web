@@ -2,7 +2,7 @@ import type { InventoryStore } from '@dontstarve-web/inventory';
 import { deserializeSave, type SaveCatalog } from './deserialize';
 import type { SaveDocument, SavedPlayer } from './types';
 import type { TurfTileSave } from '@dontstarve-web/prefab/turfMap';
-import type { EntitySaveRecord, SavedTransform } from '@dontstarve-web/prefab/saveRecord';
+import type { EntityPersistData, EntitySaveRecord, SavedTransform } from '@dontstarve-web/prefab/saveRecord';
 
 export interface RuntimeSaveState {
   entities: Record<string, EntitySaveRecord[]>;
@@ -10,11 +10,9 @@ export interface RuntimeSaveState {
   /** The player's inventory.lua OnSave and buffered builds: InventoryStore.exportSaved(). */
   inventory: ReturnType<InventoryStore['exportSaved']>;
   elapsedSeconds: number;
-  playerAge?: SavedPlayer['age'];
+  /** The player is stored in a separate session file, outside the world's persistent entities. */
+  playerData?: EntityPersistData;
   playerStats?: SavedPlayer['stats'];
-  playerGhost?: boolean;
-  playerWortox?: SavedPlayer['wortox'];
-  playerBundler?: SavedPlayer['bundler'];
   tiles?: TurfTileSave[];
   worldtemperature?: SaveDocument['world']['systems']['worldtemperature'];
   weather?: SaveDocument['world']['systems']['weather'];
@@ -23,24 +21,52 @@ export interface RuntimeSaveState {
 }
 
 /** The player's part of the runtime state. */
-export type PlayerSaveState = Pick<
-  RuntimeSaveState,
-  'playerTransform' | 'inventory' | 'playerStats' | 'playerAge' | 'playerGhost' | 'playerWortox' | 'playerBundler'
->;
+export type PlayerSaveState = Pick<RuntimeSaveState, 'playerTransform' | 'inventory' | 'playerStats' | 'playerData'>;
+
+/** Restore the session's flat stats as component records after master_postinit sets the character's maximum health. */
+export function playerPersistData(player: SavedPlayer, maxhealth: number): EntityPersistData {
+  const { age, stats, bundler, ghost, wortox } = player;
+  const data: EntityPersistData = { ...wortox };
+  if (age) {
+    data.age = age;
+  }
+  if (stats) {
+    data.health = { health: stats.health, maxhealth, penalty: stats.penalty ?? 0 };
+    data.hunger = { hunger: stats.hunger };
+    data.sanity = { current: stats.sanity, sane: stats.sanitySane ?? true, mode: stats.sanityMode ?? 0 };
+    if (stats.debuffable) {
+      data.debuffable = stats.debuffable;
+    }
+  }
+  if (bundler) {
+    data.bundler = bundler;
+  }
+  if (ghost) {
+    data.is_ghost = true;
+  }
+  return data;
+}
 
 /** The player's save record: the loaded record's identity with the current position, stats, inventory and builds. */
 export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlayer {
   // is_ghost follows the current state: a player loaded as a ghost and since revived saves alive.
   const identity = structuredClone(base);
   delete identity.ghost;
+  const data = state.playerData;
+  if (data) {
+    delete identity.wortox;
+    delete identity.bundler;
+  }
   return {
     ...identity,
     transform: structuredClone(state.playerTransform),
-    ...(state.playerAge ? { age: { ...state.playerAge } } : {}),
+    ...(data?.age ? { age: { ...data.age } } : {}),
     ...(state.playerStats === undefined ? {} : { stats: { ...state.playerStats } }),
-    ...(state.playerGhost ? { ghost: true as const } : {}),
-    ...(state.playerWortox === undefined ? {} : { wortox: { ...state.playerWortox } }),
-    ...(state.playerBundler === undefined ? {} : { bundler: structuredClone(state.playerBundler) }),
+    ...(data?.is_ghost ? { ghost: true as const } : {}),
+    ...(data?.freehops !== undefined && data.soulhopcost !== undefined
+      ? { wortox: { freehops: data.freehops, soulhopcost: data.soulhopcost } }
+      : {}),
+    ...(data?.bundler === undefined ? {} : { bundler: structuredClone(data.bundler) }),
     inventory: structuredClone(state.inventory.inventory),
     builder: { bufferedBuilds: state.inventory.bufferedBuilds.map(build => ({ ...build })) },
   };

@@ -2,6 +2,7 @@ import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentTimer } from '../../componets/src/timer';
 import type { InventoryStore } from '@dontstarve-web/inventory';
+import type { EntityPersistData } from './saveRecord';
 import { MakePlayerCharacter, type PlayerInstance } from './player_common';
 
 export interface WortoxSave {
@@ -60,18 +61,15 @@ export class Wortox {
     }
   }
 
-  OnSave(): WortoxSave {
-    return { freehops: this.counter.value, soulhopcost: this.cost.value };
-  }
-  /** Lua saves the counters, not finishportalhoptask; loading does not re-arm that transient task. */
-  OnLoad(data?: WortoxSave): void {
-    if (!data || this.disposed) {
+  /** Restoring the counters cancels the transient finishportalhoptask. */
+  restoreCounters(freehops: number, soulhopcost: number): void {
+    if (this.disposed) {
       return;
     }
     this.finishTimer.stop();
     batch(() => {
-      this.counter.set(data.freehops);
-      this.cost.set(data.soulhopcost);
+      this.counter.set(freehops);
+      this.cost.set(soulhopcost);
     });
   }
 
@@ -99,8 +97,43 @@ function common_postinit(inst: PlayerInstance): void {
   inst.addTag('souleater');
 }
 
-/** wortox.lua master_postinit: ClearSoulhopCounter and inst.TryToPortalHop / FinishPortalHop, consuming from the inventory. */
+/** Lua 723-726: `local function OnSave`. */
+function OnSave(inst: PlayerInstance, data: EntityPersistData): void {
+  // Lua 724-725
+  data.freehops = inst.wortox!.freeHops.value;
+  data.soulhopcost = inst.wortox!.soulHopCost.value;
+}
+
+/** Lua 728-736: `local function OnLoad`. */
+function OnLoad(inst: PlayerInstance, data: EntityPersistData): void {
+  // Lua 729-731
+  if (data === undefined) {
+    return;
+  }
+  // Lua 733-734
+  inst.wortox!.restoreCounters(data.freehops ?? 0, data.soulhopcost ?? 0);
+  // Not ported (Lua 735-735): local UI reads the signals directly.
+  //   inst:DoTaskInTime(0, SetNetvar)
+}
+
+/** wortox.lua master_postinit: the character supplies its callbacks before player_common captures them. */
 function master_postinit(inst: PlayerInstance): void {
+  // Lua 750-752. Only a player with a game clock can hop.
+  if (inst.scheduler) {
+    const wortox = new Wortox(inst.scheduler, {
+      ConsumeByName: (prefab, amount) => inst.components.inventory?.ConsumeByName(prefab, amount),
+    });
+    inst.wortox = wortox;
+    inst.onRemove(() => wortox.dispose());
+    inst.OnSave = OnSave;
+    inst.OnLoad = OnLoad;
+  }
+  // Lua 753-755. SGwilson reaches the hop operations through the character's counters.
+  // Not ported (Lua 756-759): soul cooldown upgrades and overload checks.
+  //   inst.GetSoulEchoCooldownTime = GetSoulEchoCooldownTime
+  //   inst.DoCheckSoulsAdded = DoCheckSoulsAdded
+  //   inst.GetSouls = GetSouls
+  //   inst.CheckForOverload = CheckForOverload
   // Lua 761
   inst.starting_inventory = WORTOX_STARTING_INVENTORY;
   // Lua 765-768
@@ -108,14 +141,6 @@ function master_postinit(inst: PlayerInstance): void {
   inst.stats.hunger.SetMax(WORTOX_STATS.hunger);
   inst.stats.sanity.SetMax(WORTOX_STATS.sanity);
   inst.stats.sanity.neg_aura_mult = 0.5;
-  if (!inst.scheduler) {
-    return;
-  }
-  const wortox = new Wortox(inst.scheduler, {
-    ConsumeByName: (prefab, amount) => inst.components.inventory?.ConsumeByName(prefab, amount),
-  });
-  inst.wortox = wortox;
-  inst.onRemove(() => wortox.dispose());
 }
 
 /** wortox.lua: MakePlayerCharacter("wortox", prefabs, assets, common_postinit, master_postinit), with its ported ANIM assets. */

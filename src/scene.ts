@@ -24,7 +24,7 @@ import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
 import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
-import { getPlayerStats, playerGhostMode, playerStats } from './playerStats';
+import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
 import { bindPlayerLocomotor, GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
@@ -333,19 +333,19 @@ export async function startScene(
   middleTasks.push(updateBeforePhysics);
   backTasks.push(clockUpdater.update);
   backTasks.push(updateEntities);
-  const getPlayerSaveState = (): PlayerSaveState => ({
-    // Physics may place the foot a fraction below the ground while settling.
-    playerTransform: {
-      position: [player.position.x, Math.max(0, player.position.y), player.position.z],
-      rotationY: 0,
-    },
-    inventory: inventory.exportSaved(),
-    playerAge: playerInstance.components.age?.OnSave(),
-    playerStats: getPlayerStats(),
-    playerGhost: playerGhostMode.value,
-    playerWortox: playerInstance.wortox?.OnSave(),
-    playerBundler: playerInstance.components.bundler?.OnSave(),
-  });
+  const getPlayerSaveState = (): PlayerSaveState => {
+    const playerData = playerInstance.GetPersistData();
+    return {
+      // Physics may place the foot a fraction below the ground while settling.
+      playerTransform: {
+        position: [player.position.x, Math.max(0, player.position.y), player.position.z],
+        rotationY: 0,
+      },
+      inventory: inventory.exportSaved(),
+      playerData,
+      playerStats: getPlayerStats(playerData),
+    };
+  };
   const getSaveState = (): RuntimeSaveState => {
     clockUpdater.flush();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);

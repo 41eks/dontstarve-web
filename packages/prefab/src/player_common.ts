@@ -43,7 +43,7 @@ import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { registerActionEntity } from './actionEntity';
-import { createArchiveEntity, PrefabInstance, prefabInstance, type EntityTask } from './prefabInstance';
+import { createArchiveDisplay, PrefabInstance, prefabInstance, type EntityTask } from './prefabInstance';
 import { Debuffable } from '../../componets/src/debuffable';
 import { debuffSpawner } from './debuffs';
 import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
@@ -311,6 +311,10 @@ export class PlayerInstance extends PrefabInstance {
   isplayer!: boolean;
   ghostenabled!: boolean;
   skeleton_prefab!: string;
+  /** Lua 2944-2947. The character callbacks captured after master_postinit. */
+  _OnSave?: typeof OnSave;
+  _OnPreLoad?: typeof OnPreLoad;
+  _OnLoad?: typeof OnLoad;
   OnNewSpawn?: typeof OnNewSpawn;
   _OnNewSpawn?: typeof OnNewSpawn;
   starting_inventory?: readonly string[];
@@ -319,38 +323,38 @@ export class PlayerInstance extends PrefabInstance {
   LoadForReroll!: (data: RerollData) => void;
   /** player_common.lua fn: inst.entity:AddSoundEmitter(). */
   declare SoundEmitter: SoundEmitter;
-  declare readonly components: PrefabInstance['components'] & {
-    age?: Age;
-    colourtweener?: ColourTweener<PlayerInstance>;
-    inventory?: InventoryStore;
-    areaaware?: AreaAware;
-    sanity?: Sanity;
-    /** The input's action picker: the ghost pushes and pops its action filter on it. */
-    playeractionpicker?: Pick<
-      import('../../stategraphs/src/playeractionpicker').PlayerActionPicker,
-      'PushActionFilter' | 'PopActionFilter'
-    >;
-    /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
-    sleepingbaguser?: SleepingBagUser;
-    slipperyfeet?: SlipperyFeet;
-    /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
-    embarker?: Embarker;
-    /** player_common.lua AddComponent("combat"), bound by the scene with its weapon lookup. */
-    combat?: import('../../componets/src/combat').Combat;
-    /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
-    reader?: import('../../componets/src/reader').Reader<PlayerInstance, import('./books').BookWorld>;
-    /** player_common.lua master_postinit AddComponent("bundler"), bound by the scene with the shared manager. */
-    bundler?: import('../../componets/src/bundler').Bundler<
-      import('@dontstarve-web/inventory').ItemEntity,
-      import('./bundle').BundleContainerInstance,
-      import('./bundle').BundleInstance
-    >;
-    /**
-     * player_common.lua AddComponent("locomotor"), constructed before the stategraph: its `locomotor` tag and its
-     * configuration. The player's walking is the scene's `locomotor` below, so nothing updates this component.
-     */
-    locomotor?: LocoMotor;
-  };
+  declare readonly components: PrefabInstance['components'] &
+    PlayerStats & {
+      age?: Age;
+      colourtweener?: ColourTweener<PlayerInstance>;
+      inventory?: InventoryStore;
+      areaaware?: AreaAware;
+      /** The input's action picker: the ghost pushes and pops its action filter on it. */
+      playeractionpicker?: Pick<
+        import('../../stategraphs/src/playeractionpicker').PlayerActionPicker,
+        'PushActionFilter' | 'PopActionFilter'
+      >;
+      /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
+      sleepingbaguser?: SleepingBagUser;
+      slipperyfeet?: SlipperyFeet;
+      /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
+      embarker?: Embarker;
+      /** player_common.lua AddComponent("combat"), bound by the scene with its weapon lookup. */
+      combat?: import('../../componets/src/combat').Combat;
+      /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
+      reader?: import('../../componets/src/reader').Reader<PlayerInstance, import('./books').BookWorld>;
+      /** player_common.lua master_postinit AddComponent("bundler"), bound by the scene with the shared manager. */
+      bundler?: import('../../componets/src/bundler').Bundler<
+        import('@dontstarve-web/inventory').ItemEntity,
+        import('./bundle').BundleContainerInstance,
+        import('./bundle').BundleInstance
+      >;
+      /**
+       * player_common.lua AddComponent("locomotor"), constructed before the stategraph: its `locomotor` tag and its
+       * configuration. The player's walking is the scene's `locomotor` below, so nothing updates this component.
+       */
+      locomotor?: LocoMotor;
+    };
   /** TheWorld.Map, as ACTIONS.DEPLOY reaches it through the doer while the scene binds one. */
   Map?: import('../../componets/src/deployable').DeployMap;
   /** equippable:Equip(owner): each equipped inst draws on its own slot of the player's sprite. */
@@ -368,7 +372,10 @@ export class PlayerInstance extends PrefabInstance {
   }
   /** inst:SetStateGraph("SGwilson"). */
   declare sg: WilsonStateGraph;
-  stats!: PlayerStats;
+  /** The components installed at Lua 2768-2785, also used by the HUD and stategraph. */
+  get stats(): PlayerStats {
+    return this.components;
+  }
   controllerEnabled = true;
   /** The scene's locomotor, which walks the player; bound by the scene. */
   locomotor?: Locomotor;
@@ -397,7 +404,7 @@ export class PlayerInstance extends PrefabInstance {
   wortox?: import('./wortox').Wortox;
   /** The game-time scheduler inst:DoTaskInTime runs on. */
   scheduler?: GameTimeScheduler;
-  /** player_classified isghostmode (SetGhostMode): playervision's ghost colour cube, and the ghost's save flag. */
+  /** player_classified isghostmode (SetGhostMode) drives playervision and the HUD. */
   readonly ghostMode = createSignal(false);
   /** player_common.lua OnPlayerDeath: inst.deathcause, for the skeleton's description. */
   deathcause = 'unknown';
@@ -448,62 +455,117 @@ export function OnPlayerJoined(inst: PlayerInstance) {
   inst.worldServices?.worldEvents?.emit('ms_playerjoined', inst);
 }
 
+/** Lua 1213-1253: `local function OnSave`. */
+function OnSave(inst: PlayerInstance, data: EntityPersistData): void {
+  // Lua 1214: data.is_ghost = inst:HasTag("playerghost") or nil
+  if (inst.hasTag('playerghost')) {
+    data.is_ghost = true;
+  } else {
+    delete data.is_ghost;
+  }
+  // Not ported (Lua 1217-1217): shard migration is stored separately.
+  //   data.migration = inst.migration
+  // Not ported (Lua 1221-1248): sleeping items, event skins, wormlight, death coordinates and console progress.
+  //   if inst._sleepinghandsitem ~= nil then
+  //       data.sleepinghandsitem = inst._sleepinghandsitem:GetSaveRecord()
+  //   end
+  //   if inst._sleepingactiveitem ~= nil then
+  //       data.sleepingactiveitem = inst._sleepingactiveitem:GetSaveRecord()
+  //   end
+  //   if inst.yotb_skins_sets then
+  //       data.yotb_skins_sets = inst.yotb_skins_sets:value()
+  //   end
+  //   if inst.wormlight ~= nil then
+  //       data.wormlight = inst.wormlight:GetSaveRecord()
+  //   end
+  //   if inst.last_death_position ~= nil then
+  //       data.death_posx = inst.last_death_position.x
+  //       data.death_posy = inst.last_death_position.y
+  //       data.death_posz = inst.last_death_position.z
+  //       data.death_shardid = inst.last_death_shardid
+  //   end
+  //   if IsConsole() then
+  //       TheGameService:NotifyProgress("flush",inst.components.age:GetDisplayAgeInDays(), inst.userid)
+  //       TheGameService:NotifyProgress("dayssaved",inst.components.age:GetDisplayAgeInDays(), inst.userid)
+  //   end
+  // Lua 1250-1252
+  if (inst._OnSave !== undefined) {
+    inst._OnSave(inst, data);
+  }
+}
+
+/** Lua 1255-1263: `local function OnPreLoad`. */
+function OnPreLoad(inst: PlayerInstance, data: EntityPersistData): void {
+  // Not ported (Lua 1257-1258): the shard loader handles migration before creating the player.
+  //   inst.migration = data ~= nil and data.migration or nil
+  //   inst.migrationpets = inst.migration ~= nil and {} or nil
+  // Lua 1260-1262
+  if (inst._OnPreLoad !== undefined) {
+    inst._OnPreLoad(inst, data);
+  }
+}
+
 /** Lua 1265-1355: `local function OnLoad`. */
 function OnLoad(inst: PlayerInstance, data: EntityPersistData): void {
   // Lua 1267-1269
   delete inst.OnNewSpawn;
   delete inst._OnNewSpawn;
   delete inst.starting_inventory;
-  // Lua 1270-1271
-  if (data.is_ghost) {
-    // Not ported (Lua 1272-1275): death position across shards.
-    //   if data.death_posx ~= nil and data.death_posy ~= nil and data.death_posz ~= nil then
-    //       inst.last_death_position = Vector3(data.death_posx, data.death_posy, data.death_posz)
-    //       inst.last_death_shardid = data.death_shardid
+  // Lua 1270
+  if (data !== undefined) {
+    // Lua 1271
+    if (data.is_ghost) {
+      // Not ported (Lua 1272-1275): death position across shards.
+      //   if data.death_posx ~= nil and data.death_posy ~= nil and data.death_posz ~= nil then
+      //       inst.last_death_position = Vector3(data.death_posx, data.death_posy, data.death_posz)
+      //       inst.last_death_shardid = data.death_shardid
+      //   end
+      // Lua 1277
+      OnMakePlayerGhost(inst, { loading: true });
+    }
+    // Not ported (Lua 1281-1316): sleeping item records, wormlight and special events.
+    //   if data.sleepinghandsitem ~= nil then
+    //       local item = SpawnSaveRecord(data.sleepinghandsitem)
+    //       if item ~= nil then
+    //           inst.components.inventory.silentfull = true
+    //           inst.components.inventory:Equip(item)
+    //           inst.components.inventory.silentfull = false
+    //       end
     //   end
-    // Lua 1277
-    OnMakePlayerGhost(inst, { loading: true });
+    //   if data.sleepingactiveitem ~= nil then
+    //       local item = SpawnSaveRecord(data.sleepingactiveitem)
+    //       if item ~= nil then
+    //           inst.components.inventory.silentfull = true
+    //           inst.components.inventory:GiveItem(item)
+    //           inst.components.inventory.silentfull = false
+    //       end
+    //   end
+    //   if data.wormlight ~= nil and inst.wormlight == nil then
+    //       local wormlight = SpawnSaveRecord(data.wormlight)
+    //       if wormlight ~= nil and wormlight.components.spell ~= nil then
+    //           wormlight.components.spell:SetTarget(inst)
+    //           if wormlight:IsValid() then
+    //               if wormlight.components.spell.target == nil then
+    //                   wormlight:Remove()
+    //               else
+    //                   wormlight.components.spell:ResumeSpell()
+    //               end
+    //           end
+    //       end
+    //   end
+    //   if data.yotb_skins_sets and IsSpecialEventActive(SPECIAL_EVENTS.YOTB) then
+    //       inst.yotb_skins_sets:set(data.yotb_skins_sets)
+    //   end
   }
-  // Not ported (Lua 1281-1354): sleeping item records, wormlight, special events, console, character-specific saves and drowning.
-  //       if data.sleepinghandsitem ~= nil then
-  //           local item = SpawnSaveRecord(data.sleepinghandsitem)
-  //           if item ~= nil then
-  //               inst.components.inventory.silentfull = true
-  //               inst.components.inventory:Equip(item)
-  //               inst.components.inventory.silentfull = false
-  //           end
-  //       end
-  //       if data.sleepingactiveitem ~= nil then
-  //           local item = SpawnSaveRecord(data.sleepingactiveitem)
-  //           if item ~= nil then
-  //               inst.components.inventory.silentfull = true
-  //               inst.components.inventory:GiveItem(item)
-  //               inst.components.inventory.silentfull = false
-  //           end
-  //       end
-  //       if data.wormlight ~= nil and inst.wormlight == nil then
-  //           local wormlight = SpawnSaveRecord(data.wormlight)
-  //           if wormlight ~= nil and wormlight.components.spell ~= nil then
-  //               wormlight.components.spell:SetTarget(inst)
-  //               if wormlight:IsValid() then
-  //                   if wormlight.components.spell.target == nil then
-  //                       wormlight:Remove()
-  //                   else
-  //                       wormlight.components.spell:ResumeSpell()
-  //                   end
-  //               end
-  //           end
-  //       end
-  //       if data.yotb_skins_sets and IsSpecialEventActive(SPECIAL_EVENTS.YOTB) then
-  //           inst.yotb_skins_sets:set(data.yotb_skins_sets)
-  //       end
-  //   end
+  // Not ported (Lua 1319-1321): console progress.
   //   if IsConsole() then
   //       TheGameService:NotifyProgress("dayssaved",inst.components.age:GetDisplayAgeInDays(), inst.userid)
   //   end
-  //   if inst._OnLoad ~= nil then
-  //       inst:_OnLoad(data)
-  //   end
+  // Lua 1323-1325
+  if (inst._OnLoad !== undefined) {
+    inst._OnLoad(inst, data);
+  }
+  // Not ported (Lua 1327-1354): post-load drowning and floater checks.
   //   inst:DoTaskInTime(0, function()
   //       local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
   //       local playerfloater = item and item.components.playerfloater
@@ -511,7 +573,7 @@ function OnLoad(inst: PlayerInstance, data: EntityPersistData): void {
   //           local my_x, my_y, my_z = inst.Transform:GetWorldPosition()
   //           if not TheWorld.Map:IsPassableAtPoint(my_x, my_y, my_z) then
   //               if playerfloater then
-  //                   playerfloater = nil
+  //                   playerfloater = nil --clear this so it doens't get reset below
   //                   inst.sg:GoToState("float")
   //               else
   //                   for k, v in pairs(Ents) do
@@ -599,8 +661,6 @@ export function playerInst(model: THREE.Object3D): PlayerInstance {
 export interface PlayerPrefabOptions {
   /** The owner's authoritative sanity ratio; standalone previews default to full sanity. */
   sanityPercent?: ReadonlySignal<number>;
-  age?: AgeSave;
-  stats?: PlayerStatsSave;
   scheduler?: GameTimeScheduler;
   componentUpdates?: ComponentUpdates;
   /** TheWorld.Map's topology lookup for the player's areaaware. */
@@ -981,8 +1041,18 @@ export function MakePlayerCharacter(
   }
   const animationArchives = [...assets];
   // Lua 2983: return Prefab(name, fn, assets, prefabs)
-  return (assetBaseUrl, world, options = {}) =>
-    fn(name, animationArchives, common_postinit, master_postinit, starting_inventory, assetBaseUrl, world, options);
+  return (assetBaseUrl, world, options = {}) => {
+    const inst = fn(
+      name,
+      animationArchives,
+      common_postinit,
+      master_postinit,
+      starting_inventory,
+      assetBaseUrl,
+      options,
+    );
+    return bindPlayerPrefab(inst, animationArchives, world);
+  };
 }
 
 /** Lua 2278-2314: `local function SetInstanceFunctions`. */
@@ -1034,9 +1104,8 @@ function fn(
   master_postinit: PlayerPostInit | undefined,
   starting_inventory: readonly string[] | undefined,
   assetBaseUrl: string,
-  world: CANNON.World,
   options: PlayerPrefabOptions,
-): PlayerPrefab {
+): PlayerInstance {
   // Lua 2412
   const inst = new PlayerInstance(name, new SpriteState({ name: '', none: true, billboard: true }));
   inst.scheduler = options.scheduler;
@@ -1050,47 +1119,30 @@ function fn(
   inst.resources = resources;
   inst.equipmentAssets = new GroundItemAssets();
   inst.hatAssets = new HatEquipmentAssets(assetBaseUrl);
-  const { display } = createArchiveEntity(
-    name,
-    resources.archive(
-      {
-        animationArchive: animationArchives[0],
-        extraAnimationArchives: animationArchives.slice(1),
-        buildArchives: [PlayerBuild(inst)],
-        bank: 'wilson',
-      },
-      // SGwilson's SetMultColour tints only this player.
-      { colour: [1, 1, 1] },
-    ),
-    { name: '', none: true, billboard: true, instance: inst },
-    name,
-    () => {
-      inst.sprite.setAnimState(inst.AnimState.json, inst.equipmentAssets);
-      inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
-      // Lua 2418. The local player is the sound listener.
-      inst.AddSoundEmitter({ atListener: true });
-      // Not ported (Lua 2419-2419): dynamic shadows.
-      //   inst.entity:AddDynamicShadow()
-      // Lua 2420-2421. MiniMapEntity and Light are part of PrefabInstance.
-      // Not ported (Lua 2422-2423): LightWatcher and networking.
-      //   inst.entity:AddLightWatcher()
-      //   inst.entity:AddNetwork()
-      // Lua 2425-2427
-      inst.sprite.setFacingRotation(0, 4);
-      inst.AnimState.SetBank('wilson');
-      // Not ported (Lua 2430-2432): debug spawns of restricted characters.
-      //   if IsRestrictedCharacter(name) then inst.AnimState:SetBuild("wilson")
-      // Lua 2434-2436. The selected character has its dynamic build at spawn.
-      inst.AnimState.SetBuild(PlayerBuild(inst));
-      inst.AnimState.PlayAnimation('idle');
-      // Lua 2438
-      SetupBaseSymbolVisibility(inst);
-      // Not ported (Lua 2439-2439): extra effect symbol builds are not in the player archives.
-      //   ex_fns.SetupOverrideSymbols(inst)
-      // Lua 2440
-      SetupOverrideBuilds(inst);
-    },
-  );
+  inst.sprite.setAnimState(inst.AnimState.json, inst.equipmentAssets);
+  inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
+  // Lua 2418. The local player is the sound listener.
+  inst.AddSoundEmitter({ atListener: true });
+  // Not ported (Lua 2419-2419): dynamic shadows.
+  //   inst.entity:AddDynamicShadow()
+  // Lua 2420-2421. MiniMapEntity and Light are part of PrefabInstance.
+  // Not ported (Lua 2422-2423): LightWatcher and networking.
+  //   inst.entity:AddLightWatcher()
+  //   inst.entity:AddNetwork()
+  // Lua 2425-2427
+  inst.sprite.setFacingRotation(0, 4);
+  inst.AnimState.SetBank('wilson');
+  // Not ported (Lua 2430-2432): debug spawns of restricted characters.
+  //   if IsRestrictedCharacter(name) then inst.AnimState:SetBuild("wilson")
+  // Lua 2434-2436. The selected character has its dynamic build at spawn.
+  inst.AnimState.SetBuild(PlayerBuild(inst));
+  inst.AnimState.PlayAnimation('idle');
+  // Lua 2438
+  SetupBaseSymbolVisibility(inst);
+  // Not ported (Lua 2439-2439): extra effect symbol builds are not in the player archives.
+  //   ex_fns.SetupOverrideSymbols(inst)
+  // Lua 2440
+  SetupOverrideBuilds(inst);
   // Not ported (Lua 2442-2442): dynamic shadows.
   //   inst.DynamicShadow:SetSize(1.3, .6)
 
@@ -1389,7 +1441,7 @@ function fn(
   //   inst:AddComponent("wintertreegiftable")
   //   end
   // Lua 2768-2808
-  inst.stats = addPlayerStats(inst, options.scheduler);
+  addPlayerStats(inst, options.scheduler);
   if (options.componentUpdates) {
     inst.onRemove(options.componentUpdates.register(inst.stats.sanity));
   }
@@ -1486,7 +1538,7 @@ function fn(
     assets: inst.equipmentAssets,
     hats: inst.hatAssets,
     lightParent: inst,
-    sanityPercent: options.sanityPercent ?? (options.stats ? inst.stats.sanity.percent : undefined),
+    sanityPercent: options.sanityPercent ?? inst.components.sanity.percent,
     soundPosition: inst.transform.position,
   };
   inst.fxScheduler = new GameTimeScheduler();
@@ -1538,19 +1590,19 @@ function fn(
   if (master_postinit !== undefined) {
     master_postinit(inst);
   }
-  // Not ported (Lua 2941-2946): sleepingbaguser controls sleep. Player saves are handled separately.
+  // Not ported (Lua 2941-2942): sleepingbaguser controls sleep.
   //   inst.OnSleepIn = OnSleepIn
   //   inst.OnWakeUp = OnWakeUp
-  //   inst._OnSave = inst.OnSave
-  //   inst._OnPreLoad = inst.OnPreLoad
-  //   inst._OnLoad = inst.OnLoad
-  // Lua 2947
+  // Lua 2944-2947
+  inst._OnSave = inst.OnSave;
+  inst._OnPreLoad = inst.OnPreLoad;
+  inst._OnLoad = inst.OnLoad;
   inst._OnNewSpawn = inst.OnNewSpawn;
-  // Not ported (Lua 2948-2950): saving and despawning are handled separately.
+  // Not ported (Lua 2948-2948): despawning.
   //   inst._OnDespawn = inst.OnDespawn
-  //   inst.OnSave = OnSave
-  //   inst.OnPreLoad = OnPreLoad
-  // Lua 2951-2952
+  // Lua 2949-2952
+  inst.OnSave = OnSave;
+  inst.OnPreLoad = OnPreLoad;
   inst.OnLoad = OnLoad;
   inst.OnNewSpawn = OnNewSpawn;
   // Not ported (Lua 2953-2961): despawn, transformations and world enlightenment.
@@ -1573,13 +1625,32 @@ function fn(
   //   inst:PushEvent("newskillpointupdated")
   //   TheWorld:PushEvent("ms_playerspawn", inst)
 
+  // Lua 2980
+  return inst;
+}
+
+/** Bind the local player's scene services once fn has finished declaring its components and sprite. */
+function bindPlayerPrefab(
+  inst: PlayerInstance,
+  animationArchives: readonly string[],
+  world: CANNON.World,
+): PlayerPrefab {
   // The local player is also the active player (Lua 1042).
   RegisterActivePlayerEventListeners(inst);
   // inventory_replica.lua: equipping and unequipping can change the action filter.
   inst.ListenForEvent('equip', OnHeavyLiftingDirty);
   inst.ListenForEvent('unequip', OnHeavyLiftingDirty);
-  inst.components.age?.OnLoad(options.age);
-  loadPlayerStats(inst, inst.stats, options.stats);
+  const archive = inst.resources.archive(
+    {
+      animationArchive: animationArchives[0],
+      extraAnimationArchives: animationArchives.slice(1),
+      buildArchives: [PlayerBuild(inst)],
+      bank: 'wilson',
+    },
+    // SGwilson's SetMultColour tints only this player.
+    { colour: [1, 1, 1] },
+  );
+  const display = createArchiveDisplay(inst, archive, inst.prefab);
   display.onDispose(() => releasePlayerAssets(inst));
   display.update(0);
 
@@ -1592,6 +1663,5 @@ function fn(
   body.addEventListener('collide', onCollide);
   inst.onRemove(() => body.removeEventListener('collide', onCollide));
 
-  // Lua 2980. The application also needs the display and bound physics.
   return { physics: inst.physics, body, instance: inst, display, model: display.model };
 }

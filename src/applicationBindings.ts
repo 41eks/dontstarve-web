@@ -14,7 +14,6 @@ import { bindInventoryContextMenu } from './inventoryContextMenu';
 import { inventoryReceiveEffect } from './inventoryReceive';
 import { bindPlayerComponents, bindPlayerInteraction } from './playerInteraction';
 import { bindPlayerBundler } from './playerBundler';
-import type { BundlerSave } from '../packages/componets/src/bundler';
 import { hasPlayerInventory } from '@dontstarve-web/prefab/player_common';
 import type { startScene } from './scene';
 
@@ -30,8 +29,6 @@ interface ApplicationBindingsOptions {
   isActionInterrupting: () => boolean;
   updateCursor: () => void;
   turfMap: typeof turfMap;
-  /** bundler.lua OnSave of the loaded player, restored once the scene's prefabs are registered. */
-  savedBundler?: BundlerSave;
 }
 
 type SceneResources = Pick<
@@ -110,7 +107,7 @@ export function createApplicationBindings(options: ApplicationBindingsOptions) {
       };
       const talker = bindPlayerComponents(playerEntity, view.scene, scene, retain);
       if (hasPlayerInventory(playerEntity)) {
-        bindPlayerBundler(playerEntity, scene.prefabs, options.savedBundler, retain);
+        bindPlayerBundler(playerEntity, scene.prefabs, retain);
       }
       const text = createFollowText({
         camera: view.camera,

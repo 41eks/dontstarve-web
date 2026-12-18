@@ -61,14 +61,14 @@ it('turns the player lunacy on the lunar island and back to insanity on the main
   const componentUpdates = new ComponentUpdates();
   const player = playerInst(
     await createPlayer('/dst/data/anim', {
-      stats: { sanity: 100 },
       componentUpdates,
       areaaware: {
         FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(map, topology, point),
       },
     }),
   );
-  const sanity = player.components.sanity!;
+  const sanity = player.components.sanity;
+  sanity.SetCurrent(100);
   const changes: unknown[] = [];
   player.ListenForEvent('changearea', (_inst, area) => changes.push(area?.tags));
 

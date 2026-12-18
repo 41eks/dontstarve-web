@@ -80,7 +80,7 @@ test('map right clicks teleport across ocean for free, release autopause once an
         open: p.map.isOpen,
         mask: p.playerBody.collisionFilterMask,
         invincible: p.stats.health.invincible,
-        wortox: (window as any).__prefabInstance(p.player).wortox.OnSave(),
+        wortox: (window as any).__prefabInstance(p.player).GetPersistData(),
         consumptions: p.consumptions,
         snaps: p.snaps,
       };

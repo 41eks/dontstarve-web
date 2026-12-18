@@ -62,8 +62,13 @@ it('renders the original ground seed pose and commits quick eating once at frame
   expect(mesh.geometry.drawRange.count).toBeGreaterThan(0);
   sprite.dispose();
   assets.dispose();
-  const player = await createPlayer('/dst/data/anim', { stats: { health: 150, hunger: 105, sanity: 35 } });
+  const player = await createPlayer('/dst/data/anim');
   const animation = playerInst(player);
+  animation.SetPersistData({
+    health: { health: 150, maxhealth: animation.stats.health.maxhealth },
+    hunger: { hunger: 105 },
+    sanity: { current: 35, sane: true, mode: 0 },
+  });
   const { farm, world } = farmSetup(player);
   const instance = playerInst(player),
     store = createPickupInventory();

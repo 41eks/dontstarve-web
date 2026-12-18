@@ -15,12 +15,6 @@ import type { ActionWorldContext } from '../../stategraphs/src/actionContext';
 import { Locomotor } from '../src/locomotor';
 import { GetPointSpecialActions } from '../src/wortoxPlayer';
 import { createEquipmentExistenceState } from '../../signals/src';
-import { deserializeSave } from '../../../src/save/deserialize';
-import { serializeSave } from '../../../src/save/serialize';
-import { savedInventoryOf } from '../../../src/save/inventoryState';
-import { SAVE_CATALOG } from '../../../src/save/catalog';
-import { importedSave } from '../../../tests/fixtures/importedSave';
-
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -31,13 +25,15 @@ it('allows empty-inventory hops and settles one soul after two hops or five game
     inventory = { ConsumeByName: vi.fn() };
   const wortox = new Wortox(scheduler, inventory);
   expect(wortox.TryToPortalHop()).toBe(true);
-  expect(wortox.OnSave()).toEqual({ freehops: 1, soulhopcost: 0 });
+  expect(wortox.freeHops.value).toBe(1);
+  expect(wortox.soulHopCost.value).toBe(0);
   expect(wortox.echoTimer.value).toEqual({ status: 'scheduled', endTime: 5 });
   scheduler.advanceTo(4.99);
   expect(inventory.ConsumeByName).not.toHaveBeenCalled();
   expect(wortox.TryToPortalHop()).toBe(true);
   expect(inventory.ConsumeByName).toHaveBeenCalledExactlyOnceWith('wortox_soul', 1);
-  expect(wortox.OnSave()).toEqual({ freehops: 0, soulhopcost: 0 });
+  expect(wortox.freeHops.value).toBe(0);
+  expect(wortox.soulHopCost.value).toBe(0);
   expect(wortox.echoTimer.value.status).toBe('stopped');
   wortox.TryToPortalHop();
   scheduler.advanceTo(9.99);
@@ -49,38 +45,6 @@ it('allows empty-inventory hops and settles one soul after two hops or five game
   expect(wortox.echoTimer.value.status).toBe('stopped');
   expect(inventory.ConsumeByName).toHaveBeenCalledTimes(2);
   expect(wortox.TryToPortalHop()).toBe(false);
-});
-
-it('saves and restores Lua counters without persisting the transient finish task', async () => {
-  const scheduler = new GameTimeScheduler(),
-    inventory = { ConsumeByName: vi.fn() };
-  const original = new Wortox(scheduler, inventory),
-    restored = new Wortox(scheduler, inventory);
-  original.TryToPortalHop();
-  const template = importedSave('Caves');
-  const document = deserializeSave(
-    serializeSave(
-      template,
-      {
-        entities: template.world.entities,
-        playerTransform: template.players.local.transform,
-        inventory: savedInventoryOf(template),
-        elapsedSeconds: template.world.elapsedSeconds,
-        playerWortox: original.OnSave(),
-      },
-      SAVE_CATALOG,
-    ),
-    SAVE_CATALOG,
-  );
-  expect(document.players.local.wortox).toEqual({ freehops: 1, soulhopcost: 0 });
-  restored.OnLoad(document.players.local.wortox);
-  expect(restored.echoTimer.value.status).toBe('stopped');
-  expect(restored.TryToPortalHop()).toBe(true);
-  expect(restored.OnSave()).toEqual({ freehops: 0, soulhopcost: 0 });
-  document.players.local.wortox!.freehops = 8;
-  expect(() => deserializeSave(JSON.stringify(document), SAVE_CATALOG)).toThrow('freehops');
-  original.dispose();
-  restored.dispose();
 });
 
 it('commits BLINK after the pre-animation, teleports after 11 frames and restores collision and invincibility', () => {

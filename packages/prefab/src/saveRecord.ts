@@ -53,6 +53,15 @@ export interface PlayerInventorySave extends SlotItemsSave {
 export interface EntityPersistData {
   /** player_common.lua OnLoad, supplied by the separate player save. */
   is_ghost?: true;
+  /** wortox.lua OnSave, written by the character after player_common.lua. */
+  freehops?: number;
+  soulhopcost?: number;
+  /** Player component records from EntityScript:GetPersistData. */
+  age?: import('../../componets/src/age').AgeSave;
+  hunger?: { hunger: number };
+  sanity?: import('../../componets/src/sanity').SanitySaveData;
+  debuffable?: import('../../componets/src/debuffable').DebuffableSave<HeldEntityRecord>;
+  bundler?: import('../../componets/src/bundler').BundlerSave;
   /** multiplayer_portal.lua 391-397. Pending character replacements by user id. */
   players?: Record<string, import('./player_common').RerollData>;
   /** carrat.lua common_onsave (includes Year of the Carrat fields). */

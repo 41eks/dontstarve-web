@@ -4,7 +4,7 @@ import { BundleContainerInstance, BundleInstance, bundleContainerId } from '@don
 import { addComponent, removeComponent } from '@dontstarve-web/prefab/components';
 import type { PlayerWithInventory } from '@dontstarve-web/prefab/player_common';
 import type { PrefabEntityManager, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
-import { Bundler, type BundlerSave, type BundlerWorld } from '../packages/componets/src/bundler';
+import { Bundler, type BundlerWorld } from '../packages/componets/src/bundler';
 
 export type PlayerBundler = Bundler<ItemEntity, BundleContainerInstance, BundleInstance>;
 
@@ -15,7 +15,6 @@ export type PlayerBundler = Bundler<ItemEntity, BundleContainerInstance, BundleI
 export function bindPlayerBundler(
   player: PlayerWithInventory,
   prefabs: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawnAs'>,
-  saved: BundlerSave | undefined,
   retain: (dispose: () => void) => void,
 ): PlayerBundler {
   const inventory = player.components.inventory;
@@ -49,9 +48,6 @@ export function bindPlayerBundler(
     },
   };
   const bundler = addComponent(player, 'bundler', Bundler<ItemEntity, BundleContainerInstance, BundleInstance>, world);
-  if (saved !== undefined) {
-    bundler.OnLoad(saved);
-  }
   retain(() => removeComponent(player, 'bundler'));
   return bundler;
 }

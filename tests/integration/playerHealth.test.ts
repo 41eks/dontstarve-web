@@ -16,7 +16,7 @@ import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionp
 import { PointerRaycaster } from '../../packages/stategraphs/src/pointerRaycaster';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
 import { createPickupInventory } from '../fixtures/pickupFixture';
-import { serializeSave } from '../../src/save/serialize';
+import { playerPersistData, serializeSave } from '../../src/save/serialize';
 import { deserializeSave } from '../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
@@ -29,7 +29,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
   );
   const scheduler = new GameTimeScheduler(),
     inventory = createPickupInventory();
-  const prefab = wilson('/dst/data/anim', new World(), { stats: { health: 150 }, scheduler });
+  const prefab = wilson('/dst/data/anim', new World(), { scheduler });
   registerPlayer(prefab.model);
   await prefab.display.artLoaded();
   const { model: player, instance, physics, display } = prefab;
@@ -87,6 +87,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     expect(death.mock.calls[0][1].cause).toBe('red_cap');
     frames(100);
     expect(ghost.value).toBe(true);
+    expect(instance.GetPersistData().is_ghost).toBe(true);
     expect(spawned.mock.calls.map(([prefab]) => prefab)).toEqual(['skeleton_player', 'die_fx']);
     expect(skeleton.description).toEqual({ char: instance.prefab, playername: player.name, cause: 'red_cap' });
     expect(physics.json.value?.mass).toBe(1);
@@ -112,6 +113,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     expect(instance.controllerEnabled).toBe(false);
     scheduler.advance(3);
     expect(ghost.value).toBe(false);
+    expect(instance.GetPersistData()).not.toHaveProperty('is_ghost');
     expect(player.position.x).toBe(12);
     expect(portal.PushEvent).toHaveBeenCalledWith('rez_player');
     expect(physics.json.value?.mass).toBe(75);
@@ -141,7 +143,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
             hunger: stats.hunger.current,
             sanity: stats.sanity.current,
           },
-          playerGhost: ghost.value,
+          playerData: instance.GetPersistData(),
         },
         SAVE_CATALOG,
       ),
@@ -173,11 +175,7 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
   );
   const scheduler = new GameTimeScheduler(),
     inventory = createPickupInventory();
-  const {
-    model: player,
-    instance,
-    display,
-  } = await createPlayerPrefab('/dst/data/anim', new World(), { stats: { health: 50 }, scheduler });
+  const { model: player, instance, display } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
   player.position.set(0, 0, 0);
   instance.components.inventory = inventory;
   const hud = { Show: vi.fn(), Hide: vi.fn() };
@@ -197,7 +195,7 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     const amulet = inventory.extract(inventorySlotAddress(1), 1, inventory.getEntity(inventorySlotAddress(1))!)!;
     expect(amulet).not.toBe(worn);
     expect(amulet.components.inventoryitem.owner).toBeNull();
-    instance.OnLoad?.(instance, { is_ghost: true });
+    instance.SetPersistData({ health: { health: 50, maxhealth: instance.stats.health.maxhealth }, is_ghost: true });
     expect(instance.OnNewSpawn).toBeUndefined();
     expect(instance.starting_inventory).toBeUndefined();
     expect(instance.ghostMode.value).toBe(true);
@@ -240,6 +238,64 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     inventory.dispose();
     instance.remove();
     display.dispose();
+    scheduler.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('round-trips a Wortox ghost and its soul counters through the player callbacks without restarting the hop timer', async () => {
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
+  );
+  const scheduler = new GameTimeScheduler();
+  const create = () => createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+  const original = await create();
+  const restored = await create();
+  try {
+    scheduler.advance(2);
+    original.instance.wortox!.TryToPortalHop();
+    original.instance.PushEvent('makeplayerghost', { loading: true });
+    const data = original.instance.GetPersistData();
+    expect(data).toMatchObject({ is_ghost: true, freehops: 1, soulhopcost: 0, age: { ispaused: true } });
+    const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
+    template.players.local.prefab = 'wortox';
+    const document = deserializeSave(
+      serializeSave(
+        template,
+        {
+          entities: {},
+          playerTransform: template.players.local.transform,
+          inventory: { inventory: template.players.local.inventory, bufferedBuilds: [] },
+          elapsedSeconds: 0,
+          playerData: data,
+        },
+        SAVE_CATALOG,
+      ),
+      SAVE_CATALOG,
+    );
+    const saved = document.players.local;
+    expect(saved.ghost).toBe(true);
+    expect(saved.wortox).toEqual({ freehops: 1, soulhopcost: 0 });
+    const inst = restored.instance;
+    const spawn = vi.fn();
+    inst.SpawnPrefab = spawn;
+    inst.SetPersistData(playerPersistData(saved, inst.stats.health.maxhealth));
+    expect(inst.hasTag('playerghost')).toBe(true);
+    expect(inst.components.age!.OnSave()).toEqual({ age: 2, ispaused: true });
+    expect(spawn).not.toHaveBeenCalled();
+    expect(inst.wortox!.echoTimer.value.status).toBe('stopped');
+    expect(inst.wortox!.freeHops.value).toBe(1);
+    inst.wortox!.TryToPortalHop();
+    expect(inst.GetPersistData()).toMatchObject({ is_ghost: true, freehops: 0, soulhopcost: 0 });
+    saved.wortox!.freehops = 8;
+    expect(() => deserializeSave(JSON.stringify(document), SAVE_CATALOG)).toThrow('freehops');
+  } finally {
+    for (const { instance, display } of [original, restored]) {
+      instance.remove();
+      display.dispose();
+    }
     scheduler.dispose();
     vi.unstubAllGlobals();
   }

@@ -6,8 +6,6 @@ import { FindVisualNodeAtPoint } from '@dontstarve-web/prefab/topology';
 
 const character = CHARACTERS[initialSave.players.local.prefab];
 const playerPrefab = character.create(`${import.meta.env.BASE_URL}dst/data/anim`, world, {
-  age: initialSave.players.local.age,
-  stats: { ...initialSave.players.local.stats },
   scheduler: worldState.scheduler,
   componentUpdates: worldState.componentUpdates,
   areaaware: {

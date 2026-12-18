@@ -45,7 +45,7 @@ import { storeReroll, finishReroll } from './save/reroll';
 import { withMigration } from './save/migration';
 import { initialSave, isReroll } from './save/initialSave';
 import { SAVE_CATALOG } from './save/catalog';
-import { serializeSave } from './save/serialize';
+import { playerPersistData, serializeSave } from './save/serialize';
 import { downloadClusterSave } from './save/download';
 import { inventoryReceiveEffect } from './inventoryReceive';
 import { createInventorySlotItem } from './inventorySlotItem';
@@ -160,7 +160,6 @@ const applicationBindings = createApplicationBindings({
   isActionInterrupting: () => input.isActionInterrupting.get(),
   updateCursor: () => cursorUi.update(),
   turfMap,
-  savedBundler: initialSave.players.local.bundler,
 });
 const sceneResources = await lightingReady
   .then(lighting => {
@@ -213,7 +212,6 @@ try {
       fx: worldFx,
       isPassableAtPoint: position =>
         IsPassableAtPoint(playerInstance.TheSim, (x, z) => turfMap.isPassableAtPoint({ x, z }), position.x, position.z),
-      saved: initialSave.players.local.wortox,
       resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
       snapCamera: () => followCamera.snap(),
     });
@@ -290,7 +288,7 @@ playerInstance.ScreenFade = (isfadein, time) => screenFade.fade(isfadein, time);
 playerInstance.SnapCamera = () => followCamera.snap();
 // The inventory and resurrection services must be bound before player_common.OnLoad.
 if (!isReroll) {
-  playerInstance.OnLoad?.(playerInstance, { is_ghost: initialSave.players.local.ghost });
+  playerInstance.SetPersistData(playerPersistData(initialSave.players.local, playerStats.health.maxhealth));
 }
 const stopGhostWatch: (() => void)[] = [];
 // A ghost has no inventory: the bar follows the ghost-mode signal, hidden while true and shown again once false.

@@ -11,9 +11,10 @@ import type { PrefabDisplay } from '../../packages/display/src';
 import { DstLocalLighting } from '@dontstarve-web/display';
 
 export async function checkCrown() {
-  const player = wortox('/dst/data/anim', new CANNON.World(), { stats: { sanity: 200 } }).model;
+  const player = wortox('/dst/data/anim', new CANNON.World()).model;
   registerPlayer(player);
   const sanity = playerInst(player).stats.sanity;
+  sanity.SetCurrent(200);
   await prefabDisplay(player).artLoaded();
   playerInst(player).setPosition(0, 0, 0);
   const animation = playerInst(player);
