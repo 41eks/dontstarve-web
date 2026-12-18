@@ -2291,6 +2291,62 @@
       "frames": 66
     }
   ],
+  "bookstation.zip": [
+    {
+      "name": "ta",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "idle",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "place",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 27
+    },
+    {
+      "name": "craft",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 42
+    },
+    {
+      "name": "proximity_loop",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 45
+    },
+    {
+      "name": "open",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "closed",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 14
+    },
+    {
+      "name": "hit",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "burnt",
+      "bank": 584766475,
+      "frameRate": 30.0,
+      "frames": 1
+    }
+  ],
   "broken_tool.zip": [
     {
       "name": "used",

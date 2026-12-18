@@ -8,7 +8,13 @@ import type { DamageTypeBonus } from './damagetypebonus';
 import { SourceModifierList } from './sourcemodifierlist';
 import { hasSoundEvent } from '../../prefab/src/sound';
 import { peekWorldContent, WorldContentKey } from '../../signals/src';
-import { GetArmorImpactSound, GetCreatureImpactSound, GetObjectImpactSound, GetWallImpactSound } from './componentutil';
+import {
+  IsEntityDead,
+  GetArmorImpactSound,
+  GetCreatureImpactSound,
+  GetObjectImpactSound,
+  GetWallImpactSound,
+} from './componentutil';
 
 // Not ported (Lua 1-2): SourceModifierList is the project's ./sourcemodifierlist; SpDamageUtil (special damage) is not
 // ported, so no spdamage is collected, applied or merged below.
@@ -1816,15 +1822,6 @@ export class Combat {
 /** IsValid for an inst that may not define it: one not yet removed. */
 export function isValidInst(inst: { isValid?(): boolean; readonly isRemoved?: boolean }): boolean {
   return inst.isValid?.() ?? !inst.isRemoved;
-}
-
-/** standardcomponents.lua IsEntityDead: dead health, or (require_health) none at all. */
-function IsEntityDead(inst: CombatInst, require_health?: boolean): boolean {
-  const health = inst.components.health;
-  if (health === undefined) {
-    return require_health === true;
-  }
-  return health.IsDead();
 }
 
 /** TUNING.SPRING_COMBAT_MOD. */

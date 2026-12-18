@@ -2730,6 +2730,14 @@ const sounds = {
     volume: 0.2426610141992569,
     layers: [{ bank: 'wickerbottom_rework', streams: [11] }],
   },
+  // bookstation.lua onactivate → wickerbottom_rework.fev bookstation/craft → sounddef 25, file_index 20–22.
+  'wickerbottom_rework/bookstation/craft': {
+    bank: 'wickerbottom_rework',
+    streams: [21, 22, 23],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.4466835856437683,
+  },
   // bookstation.lua onbuilt → wickerbottom_rework.fev bookstation/place → sounddef 24 (bookstation_place_DST_v2, file_index 23).
   'wickerbottom_rework/bookstation/place': {
     bank: 'wickerbottom_rework',

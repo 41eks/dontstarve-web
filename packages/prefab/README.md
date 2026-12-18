@@ -105,7 +105,8 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 书架 `bookstation` 按 `bookstation.lua` 组装（`MakeObstaclePhysics(inst, .4)`，小地图图标 `bookstation.png`）：
 `ItemGet`／`ItemLose` 跟随容器槽位，有书时以 `inst.DoPeriodicTask(30, RestoreBooks)` 保存在 `inst.RestoreTask`，
 `UpdateBookAesthetics` 按书量对 `inst.AnimState` 的 `empty`／`mid`／`full` 层执行 Show／Hide。`c_spawn("bookstation")`，
-无 `c_give`；制作动画（`onactivate`）与礼物未移植。
+无 `c_give`。制作和收到 `ms_giftopened` 事件都会触发 `onactivate`，播放制作动画与音效。
+连续触发时，最后一次制作动画结束 2 帧后按玩家是否仍在附近恢复动画。礼物领取系统尚未移植。
 
 四种科技建筑 `researchlab` / `researchlab2` / `researchlab3` / `researchlab4` 由
 `researchLabPrefabs` 声明、在应用层的 `PrefabEntityManager` 注册，placer 为 `RESEARCH_LAB_PLACERS`；

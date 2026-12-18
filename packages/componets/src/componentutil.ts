@@ -6,6 +6,35 @@ import { addComponent } from '../../prefab/src/components';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { RoseInspectable } from './pandoraschestSignatures';
 
+interface HealthEntity {
+  readonly components: { readonly health?: { IsDead(): boolean } };
+}
+
+/** componentutil.lua 7-13. */
+export function IsEntityDead(inst: HealthEntity, require_health?: boolean): boolean {
+  // Lua 8: local health = inst.replica.health
+  const health = inst.components.health;
+  // Lua 9-10: if health == nil then return require_health == true end
+  if (health === undefined) {
+    return require_health === true;
+  }
+  // Lua 12: return health:IsDead()
+  return health.IsDead();
+}
+
+/** componentutil.lua 15-20. */
+export function IsEntityDeadOrGhost(
+  inst: HealthEntity & { hasTag(tag: string): boolean },
+  require_health?: boolean,
+): boolean {
+  // Lua 16-17: if inst:HasTag("playerghost") then return true end
+  if (inst.hasTag('playerghost')) {
+    return true;
+  }
+  // Lua 19: return IsEntityDead(inst, require_health)
+  return IsEntityDead(inst, require_health);
+}
+
 // componentutil.lua's file locals for PushAwayItemsOnBoatPlace.
 const ITEM_LAUNCHSPEED = 2;
 const ITEM_LAUNCHMULT = 1;

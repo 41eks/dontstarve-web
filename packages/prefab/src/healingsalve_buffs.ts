@@ -1,3 +1,4 @@
+import { IsEntityDead } from '../../componets/src/componentutil';
 import { Debuff } from '../../componets/src/debuff';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SourceModifierList } from '../../componets/src/sourcemodifierlist';
@@ -37,11 +38,6 @@ export class HealingSalveBuffInstance extends PrefabInstance {
     debuff: Debuff<HealingSalveBuffInstance, SalveBuffTarget>;
   };
   task?: EntityTask;
-}
-
-/** componentutil.lua IsEntityDead. */
-function IsEntityDead(inst: SalveBuffTarget): boolean {
-  return inst.components.health?.IsDead() ?? false;
 }
 
 function buff_Expire(inst: HealingSalveBuffInstance): void {

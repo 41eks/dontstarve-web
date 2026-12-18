@@ -1,3 +1,4 @@
+import { IsEntityDeadOrGhost } from '../../componets/src/componentutil';
 import { Debuffable, type DebuffSpawner } from '../../componets/src/debuffable';
 import { addComponent } from './components';
 import type { PrefabInstance } from './prefabInstance';
@@ -43,14 +44,6 @@ export function debuffSpawner(
       return ent;
     },
   };
-}
-
-/** componentutil.lua IsEntityDeadOrGhost. */
-function IsEntityDeadOrGhost(inst: PrefabInstance): boolean {
-  if (inst.hasTag('playerghost')) {
-    return true;
-  }
-  return (inst.components.health as { IsDead(): boolean } | undefined)?.IsDead() ?? false;
 }
 
 /** EntityScript:DebuffsEnabled. */

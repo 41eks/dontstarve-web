@@ -527,20 +527,8 @@ export const PUBLIC_FUNCTION_TABLE = [
     'componentutil.lua',
     'packages/componets/src/componentutil.ts',
     [
-      [
-        'IsEntityDead',
-        {
-          port: 'ported',
-          ts: 'module-private copies in combat.ts and healingsalve_buffs.ts; a new caller moves one to componentutil.ts, exports it and marks it same',
-        },
-      ],
-      [
-        'IsEntityDeadOrGhost',
-        {
-          port: 'ported',
-          ts: 'a module-private copy in debuffs.ts; a new caller moves it to componentutil.ts, exports it and marks it same',
-        },
-      ],
+      ['IsEntityDead', SAME],
+      ['IsEntityDeadOrGhost', SAME],
       ['IsEntityElectricImmune', SAME],
       ['GetStackSize', MISSING],
       ['HandleDugGround', MISSING],

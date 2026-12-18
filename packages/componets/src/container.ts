@@ -62,6 +62,8 @@ export interface ContainerSaveData<TRecord> {
 }
 
 export interface ContainerItem<TRecord> {
+  hasTag(tag: string): boolean;
+  readonly components: { readonly stackable?: { StackSize(): number } };
   readonly isRemoved: boolean;
   snapshot(): TRecord;
   /** EntityScript:GetSaveRecord, as container.lua OnSave writes each item. */
@@ -89,6 +91,9 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
   /** containers.lua params[prefab].type: a doer keeps one open container of each type. */
   type?: string;
   canbeopened = true;
+  // Lua 32-33. The setters (Lua 7-13) only update the network replica.
+  skipopensnd = false;
+  skipclosesnd = false;
   openlimit?: number;
   onopenfn?(inst: object, doer?: object): void;
   onclosefn?(inst: object, doer?: object): void;
@@ -279,6 +284,34 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     return () => stops.forEach(stop => stop());
   }
 
+  /** Lua 851-864. */
+  HasItemWithTag(tag: string, amount: number): [has: boolean, count: number] {
+    // Lua 852: local num_found = 0
+    let num_found = 0;
+    // Lua 853: pairs(self.slots)
+    for (const slot of this.slots) {
+      const v = slot.getEntity();
+      if (
+        // Lua 854: v and v:HasTag(tag)
+        v &&
+        v.hasTag(tag)
+      ) {
+        if (
+          // Lua 855: v.components.stackable ~= nil
+          v.components.stackable !== undefined
+        ) {
+          // Lua 856: num_found = num_found + v.components.stackable:StackSize()
+          num_found = num_found + v.components.stackable.StackSize();
+        } else {
+          // Lua 858: num_found = num_found + 1
+          num_found = num_found + 1;
+        }
+      }
+    }
+    // Lua 863: return num_found >= amount, num_found
+    return [num_found >= amount, num_found];
+  }
+
   ForEachItem(fn: (item: TItem) => void): void {
     this.GetAllItems().forEach(fn);
   }
@@ -368,7 +401,7 @@ export class Container<TRecord, TItem extends ContainerItem<TRecord>, TSlot exte
     this.dropItem(itemtodrop, slot, this.inst.getPosition());
     return this.GetItemSlot(itemtodrop) === undefined;
   }
-  DropEverything(position: { x: number; y: number; z: number }): void {
+  DropEverything(position: { x: number; y: number; z: number } = this.inst.getPosition()): void {
     this.slots.forEach((slot, index) => {
       const item = slot.getEntity();
       if (item) {
