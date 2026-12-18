@@ -251,6 +251,7 @@ import { saplingRegistration, SAPLING_REGROW_TIME } from '@dontstarve-web/prefab
 import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { monkeybarrelRegistration, MONKEYBARREL_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/monkeybarrel';
 import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
+import { daywalkerPillarRegistration } from '@dontstarve-web/prefab/daywalker_pillar';
 import { POND_CAVE_CONFIG } from '../packages/prefab/src/generated/pond_cave.schema';
 import { marshPlantRegistration } from '@dontstarve-web/prefab/marsh_plant';
 import { tumbleweedRegistration } from '@dontstarve-web/prefab/tumbleweed';
@@ -1741,6 +1742,35 @@ function itemRecord(extra: readonly (keyof EntityPersistData)[] = []): PrefabCom
   return (value, path, context) => context.item(value, path, context.prefab, extra);
 }
 
+/** daywalker_pillar.lua: the savestate workable, and the prisoner links the unported Daywalker would resolve. */
+const daywalkerPillar: PrefabComponentParser = (value, path) => {
+  const { workable, entitytracker } = object(value, path, ['workable', 'entitytracker']);
+  const result: ReturnType<PrefabComponentParser> = {};
+  if (workable !== undefined) {
+    const p = `${path}.workable`,
+      saved = object(workable, p, ['maxwork', 'workleft']);
+    if (saved.maxwork !== undefined && saved.maxwork !== -1) {
+      fail(`${p}.maxwork`, 'expected -1');
+    }
+    result.workable = {
+      workleft: integer(saved.workleft, `${p}.workleft`, 0, 10),
+      ...(saved.maxwork === undefined ? {} : { maxwork: saved.maxwork }),
+    };
+  }
+  if (entitytracker !== undefined) {
+    // The Daywalker is not ported: validate the saved links and drop them.
+    const p = `${path}.entitytracker`,
+      saved = object(entitytracker, p, ['entities']);
+    for (const [index, entry] of array(saved.entities, `${p}.entities`, 8).entries()) {
+      const link = object(entry, `${p}.entities[${index}]`, ['name', 'GUID']);
+      string(link.name, `${p}.entities[${index}].name`);
+      if (typeof link.GUID !== 'number' && typeof link.GUID !== 'string') {
+        fail(`${p}.entities[${index}].GUID`, 'expected a GUID');
+      }
+    }
+  }
+  return result;
+};
 /** chester_eyebone.lua OnSave: the eyebone state and the remaining Chester respawn. */
 const eyebone: PrefabComponentParser = (value, path, context) => {
   const components = context.item(value, path, context.prefab, ['EyeboneState', 'respawntimeremaining']);
@@ -2831,6 +2861,9 @@ const WORLD_PREFAB_DEFINITIONS = {
     componentParser({ keys: ['pickable', 'witherable'], regrowTime: SAPLING_REGROW_TIME }),
   ),
   // monkeybarrel.lua has no own OnSave: the monkey child spawner and the world settings timers save.
+  daywalkerPillars: describePrefabs(daywalkerPillarRegistration.families.daywalkerPillars, daywalkerPillar, [
+    'daywalker_pillar.zip',
+  ]),
   resurrectionStones: describePrefabs(resurrectionStoneRegistration.families.resurrectionStones, resurrectionStone, [
     'resurrection_stone.zip',
   ]),

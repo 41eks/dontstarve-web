@@ -568,6 +568,7 @@
     "pond_cave",
     "pond_mos",
     "resurrectionstone",
+    "daywalker_pillar",
     "multiplayer_portal_moonrock",
     "monkeybarrel",
     "nightmaregrowth",
@@ -1494,6 +1495,10 @@
     "resurrectionstone": {
       "source": 2,
       "imported": 2
+    },
+    "daywalker_pillar": {
+      "source": 0,
+      "imported": 0
     },
     "multiplayer_portal_moonrock": {
       "source": 1,

@@ -24,6 +24,7 @@ import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { PlaySound } from './sound';
 import { MOONROCKSEED_ID } from './moonrockseed';
 import { ROCK1_CONFIG as CONFIG } from './generated/rock1.schema';
+import { ROCK_PETRIFIED_TREE_CONFIG as PETRIFIED } from './generated/rock_petrified_tree.schema';
 
 export const ROCK_PREFABS = [
   'rock1',
@@ -305,43 +306,22 @@ export type PetrifiedTreeId = (typeof PETRIFIED_TREE_PREFABS)[number];
 export type PetrifiedTreeSize = 1 | 2 | 3 | 4;
 
 /** rocks.lua setPetrifiedTreeSize: bank/build, loot table, work and capsule per saved size. */
-const PETRIFIED_SIZES: Readonly<
-  Record<PetrifiedTreeSize, { build: string; loot: keyof typeof CONFIG.lootTables; work: number; capsule: number }>
-> = {
-  1: {
-    build: 'petrified_tree_short',
-    loot: 'rock_petrified_tree_short',
-    work: CONFIG.tuning.PETRIFIED_TREE_SMALL,
-    capsule: 0.25,
-  },
-  2: {
-    build: 'petrified_tree',
-    loot: 'rock_petrified_tree',
-    work: CONFIG.tuning.PETRIFIED_TREE_NORMAL,
-    capsule: 0.65,
-  },
-  3: {
-    build: 'petrified_tree_tall',
-    loot: 'rock_petrified_tree_tall',
-    work: CONFIG.tuning.PETRIFIED_TREE_TALL,
-    capsule: 1,
-  },
-  4: {
-    build: 'petrified_tree_old',
-    loot: 'rock_petrified_tree_old',
-    work: CONFIG.tuning.PETRIFIED_TREE_OLD,
-    capsule: 0.25,
-  },
-};
+function petrifiedSize(size: PetrifiedTreeSize) {
+  const entry = PETRIFIED.sizes[String(size) as keyof typeof PETRIFIED.sizes];
+  if (entry === undefined) {
+    throw new Error(`Unsupported petrified tree size ${size}`);
+  }
+  return entry;
+}
 
 /** rocks.lua setPetrifiedTreeSize: the saved size selects art, loot, work and collider. */
 function setPetrifiedTreeSize(inst: PetrifiedTreeInstance): void {
-  const size = PETRIFIED_SIZES[inst.treeSize];
+  const size = petrifiedSize(inst.treeSize);
   inst.AnimState.SetBuild(`${size.build}.zip`);
-  inst.AnimState.SetBank(size.build);
+  inst.AnimState.SetBank(size.bank);
   inst.components.lootdropper.SetChanceLootTable(size.loot);
   inst.components.workable!.SetWorkLeft(size.work);
-  inst.physics.SetCapsule(size.capsule, 2);
+  inst.physics.SetCapsule(size.capsule, size.height);
 }
 
 /** rocks.lua rock_petrified_tree_common: the petrified tree saves its size and resets the work on load. */
@@ -349,12 +329,17 @@ export class PetrifiedTreeInstance extends RockInstance {
   treeSize!: PetrifiedTreeSize;
 
   constructor(world: RockWorld, size?: PetrifiedTreeSize) {
-    super('rock_petrified_tree', world, ['petrify_in', 'full'], 'shelter');
+    super(
+      'rock_petrified_tree',
+      world,
+      PETRIFIED.initialClips.map(entry => entry.name),
+      'shelter',
+    );
     this.showCloudFXwhenRemoved = true;
     if (size === undefined) {
-      this.scrapbook_anim = 'full';
-      this.scrapbook_bank = 'petrified_tree_tall';
-      this.scrapbook_build = 'petrified_tree_tall';
+      this.scrapbook_anim = PETRIFIED.scrapbook.anim;
+      this.scrapbook_bank = PETRIFIED.scrapbook.bank;
+      this.scrapbook_build = PETRIFIED.scrapbook.build;
       const rand = Math.random();
       size = rand > 0.9 ? 4 : rand > 0.6 ? 1 : rand < 0.3 ? 2 : 3;
     } else {
@@ -427,7 +412,7 @@ export function petrifiedTreeArchives(records: readonly { readonly components?: 
       .flatMap(record => record.components?.treeSize ?? [])
       .filter((size): size is PetrifiedTreeSize => size === 1 || size === 2 || size === 3 || size === 4),
   );
-  return [...sizes].map(size => ({ animation: 'petrified_tree.zip', build: `${PETRIFIED_SIZES[size].build}.zip` }));
+  return [...sizes].map(size => ({ animation: 'petrified_tree.zip', build: `${petrifiedSize(size).build}.zip` }));
 }
 
 export const MOONGLASS_ROCK_ID = 'moonglass_rock' as const;

@@ -40,6 +40,8 @@ export interface EntityEventData {
     readonly original_damage?: number;
     readonly stimuli?: string;
     readonly weapon?: TaggedInst;
+    /** combat.lua: the damage redirect target the hit was redirected to, read as a truthy flag. */
+    readonly redirected?: TaggedInst;
     /** combat.noimpactsound: the stategraph skips its own impact sound too. */
     readonly noimpactsound?: boolean;
   };

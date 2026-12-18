@@ -16,7 +16,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             MINE = { kind = "symbol", name = "ACTIONS.MINE" }, NET = { kind = "symbol", name = "ACTIONS.NET" }, -- bee.lua.
         },
         TheInventory = { HasSupportForOfflineSkins = function() return scenario.offlineSkins == true end },
-        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return scenario.gameMode or "survival" end, GetPVPEnabled = function() return scenario.pvp == true end }, FindEntity = function() return nil end, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
+        TheNet = { IsOnlineMode = function() return scenario.online == true end, IsDedicated = function() return scenario.dedicated == true end, GetServerGameMode = function() return scenario.gameMode or "survival" end, GetPVPEnabled = function() return scenario.pvp == true end }, FindEntity = function() return nil end, net_tinybyte = function() return recorder.netVariable(0) end, net_bool = function() return recorder.netVariable(false) end, net_event = function() return recorder.netVariable() end, net_entity = function() return recorder.netVariable() end, ErodeAway = recorder.globalCall("ErodeAway"), FindWalkableOffset = recorder.globalCall("FindWalkableOffset"),
         ShakeAllCameras = recorder.shakeAllCameras, TheSim = { FindEntities = recorder.findEntities(scenario.findEntities), CountEntities = function() return 0 end, FindFirstEntityWithTag = function() return nil end },
         TheWorld = setmetatable({ ismastersim = scenario.master, components = scenario.worldComponents, state = scenario.state or { isfullmoon = scenario.fullMoon } }, { __index = { PushEvent = recorder.worldEvent, net = "TheWorld.net", Map = recorder.map, Pathfinder = { AddWall = recorder.wall("AddWall"), RemoveWall = recorder.wall("RemoveWall") }, HasTag = function(_, tag) return tag == "cave" and scenario.cave == true end, cancrossbarriers_flying = true, CanFlyingCrossBarriers = function(world) return world.has_ocean or world.cancrossbarriers_flying end } }), -- forest.lua:745 / cave.lua:540 cancrossbarriers_flying, world.lua:395 CanFlyingCrossBarriers.
         CreateEntity = recorder.createEntity, PlayFootstep = recorder.globalCall("PlayFootstep"),
@@ -186,7 +186,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 for _, name in ipairs(scenario.constants) do
                     constants[name] = assert(env[name], name)
                 end
-            end
+            end local pending_unequip
             if scenario.equip then
                 if scenario.equip.skin then
                     env.CreatePrefabSkin = function(name, info)
@@ -209,7 +209,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 owner.entity:AddAnimState()
                 owner.entity:AddSoundEmitter()
                 recorder.runItemCallback(entity, "SetOnEquip", owner) for _, event in ipairs(scenario.equip.ownerEvents or {}) do recorder.sendEvent(entity, event[1], owner, event[2]) end -- ownerEvents: [name, data] the owner pushes while it holds the item.
-                recorder.runItemCallback(entity, "SetOnUnequip", owner)
+                if scenario.equip.deferUnequip then pending_unequip = owner else recorder.runItemCallback(entity, "SetOnUnequip", owner) end -- deferUnequip: the steps below run while it is still equipped.
             end
             if scenario.floating then
                 -- Run the real floater constructor and methods, with inert network values.
@@ -271,8 +271,8 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     recorder.runNextTask(entity)
                 elseif step.doerTask then
                     recorder.runDoerTask()
-                elseif step.spawnedTask then
-                    recorder.runSpawnedTask(step.spawnedTask)
+                elseif step.spawnedTask then recorder.runSpawnedTask(step.spawnedTask)
+                elseif step.spawnedPeriodic then recorder.runSpawnedPeriodicTask(step.spawnedPeriodic)
                 elseif step.taskAt then
                     -- `taskAt`: the one-shot task started with that delay.
                     if type(step.taskAt) == "table" then
@@ -323,7 +323,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     error("unknown step")
                 end
                 math.random = step_random
-            end
+            end if pending_unequip then recorder.runItemCallback(entity, "SetOnUnequip", pending_unequip) end
             for _, attack in ipairs(scenario.attacks or {}) do
                 local target = attack.valid ~= nil and {
                     IsValid = function() return attack.valid end,

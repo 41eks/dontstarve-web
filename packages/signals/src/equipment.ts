@@ -26,6 +26,8 @@ export type BodyEquipment = Equipment<'BODY'>;
 export interface EquipmentSanity {
   IsInsanityMode(): boolean;
   GetPercent(): number;
+  /** sanity.lua DoDelta: the ruins hat's forcefield drains sanity for the damage it absorbs. */
+  DoDelta?(amount: number, overtime?: boolean): unknown;
 }
 
 /** The equipping actor's event sink (inventoryitem.owner:PushEvent); released on unequip. */

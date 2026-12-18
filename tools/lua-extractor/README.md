@@ -1946,6 +1946,19 @@ The schema supplies `rock.zip`'s bank/build, the `full` / `med` / `low` clips, t
 
 `--unexecuted` leaves the client-side pristine return and the functions of the other twelve Prefabs (not applicable to `rock1`), plus `OnWork`'s spooked-worker branch (no worker has the `spooked` component yet).
 
+### Petrified trees (`rock_petrified_tree`)
+
+```sh
+pnpm extract:lua --prefab rock_petrified_tree
+pnpm extract:lua --prefab rock_petrified_tree --unexecuted
+pnpm extract:lua --prefab rock_petrified_tree --scaffold rock_petrified_tree_common
+pnpm extract:lua --prefab rock_petrified_tree --check
+```
+
+`rock_petrified_tree` is the saved form of the five petrified tree Prefabs (`SetPrefabName("rock_petrified_tree")`). No SG or brain. The profile records the client, a MasterSim, a scenario calling `OnLoad` with each saved size 4 / 3 / 1 / 2, a mined-out tree and a save. The schema supplies the four size banks/builds, the `petrify_in` → `full` initial queue, the bank clip table, the `boulder` / `shelter` tags, `petrified_tree.png`, MINE work, every shared loot table, each size's build / loot table / work count / capsule, the scrapbook fields, the lunar hail work amount (4) and the tree tuning. `import-rocks.py` mirrors the four size archives under the `rock_petrified_tree` row.
+
+`--unexecuted` leaves the fixed-size wrapper Prefabs' `if size then` branch (the profile targets the random saved form), the work-pose else branch (already covered by `rock1`), and the other rock Prefabs' constructors.
+
 ## Resurrection stone
 
 ```sh
@@ -1960,6 +1973,23 @@ pnpm extract:lua --prefab resurrectionstone --check
 The schema supplies `resurrection_stone.zip`'s bank/build, the non-looping `idle_activate` clip, the six-clip bank table, the two tags, `resurrection_stone.png`, sort order 0, the loot, `HAUNT_INSTANT_REZ` (9999), and the 20 s cooldown starting charged. `clipsNotInBank` lists the client light FX's `idle_pre` / `idle_pst` (the FX uses `resurrection_stone_fx.zip`), and `dynamicClips` the randomized light loop.
 
 `--unexecuted` leaves the ghost-vision light FX (needs a player), `OnHaunt`, `OnActivateResurrection` (the event carries an entity, which the construction recorder cannot pass), `OnCharged`'s occupied branch (`FindEntity` finds nothing), `OnLoad`, and the touchstone ID allocation loop / exhaustion branch (one recording per fresh sandbox).
+
+## Daywalker pillar
+
+```sh
+pnpm extract:lua --prefab daywalker_pillar
+pnpm extract:lua --prefab daywalker_pillar --unexecuted
+pnpm extract:lua --prefab daywalker_pillar --scaffold fn
+pnpm extract:lua --prefab daywalker_pillar --check
+```
+
+`prefabs/daywalker_pillar.lua` registers the pillar, its base FX and its hole. No SG or brain. The scenarios run the deferred `ClearNearbyColliders`, the work callback at the three build levels, the finish callback, and `OnLoadPostPass` without a prisoner (which removes the pillar). The chain and prisoner systems need a Daywalker, which the project has not ported, so they are not recorded. `componentutil` is required with a `STRINGS` stub, and `FindEntity` answers nil.
+
+The schema supplies the `daywalker_pillar.zip` bank/build, the looping `idle` clip and its 20-clip bank table (including the chain and debris clips), the three tags, `daywalker_pillar.png` at priority 4, the three symbol light overrides, the MINE workable (10 works, savestate), the `daywalker_pillar` shared loot table, `scrapbook_specialinfo` and the clear-colliders delay preset. `clipsNotInBank` lists the hole's `ground_1` and `fadeout` (the hole uses `daywalker_hole.zip`), and `dynamicClips` the randomized chain links.
+
+Recorder additions, appended to existing lines: `net_entity`, `AnimState:HideSymbol` and `workable:SetShouldRecoilFn`; the load scenario declares `entitytracker:GetEntity` through `componentMethods`.
+
+`--unexecuted` leaves most of the chain and prisoner code (no Daywalker), the pillar's light branches (`inst.Light` is never added), `OnDestroyed`'s light fade, `OnCollided`, the base and hole constructors' client returns, and the base FX `animover` handlers.
 
 ## Reeds
 

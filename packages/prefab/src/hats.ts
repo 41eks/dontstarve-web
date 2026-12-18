@@ -33,6 +33,7 @@ import {
   dreadstone_onequip,
   dreadstone_onunequip,
 } from './dreadstonehat';
+import { RUINSHAT_ID, configureRuinsHatEntity, ruins_onequip, ruins_onunequip } from './ruinshat';
 
 export type { HatEquipMode };
 
@@ -409,6 +410,9 @@ export function configureHatEntity(entity: ItemEntity): void {
   if (entity.prefab === DREADSTONEHAT_ID) {
     configureDreadstoneHatEntity(entity);
   }
+  if (entity.prefab === RUINSHAT_ID) {
+    configureRuinsHatEntity(entity);
+  }
   if (entity.getComponent('hat')) {
     return;
   }
@@ -438,6 +442,9 @@ class WornHat implements ItemRuntimeComponent {
     if (this.inst.prefab === DREADSTONEHAT_ID) {
       dreadstone_onequip(this.inst, owner);
     }
+    if (this.inst.prefab === RUINSHAT_ID) {
+      ruins_onequip(this.inst, owner);
+    }
   }
   onunequip(): void {
     if (this.inst.prefab === DREADSTONEHAT_ID) {
@@ -445,6 +452,9 @@ class WornHat implements ItemRuntimeComponent {
     }
     this.visual?.onunequip();
     this.visual = undefined;
+    if (this.inst.prefab === RUINSHAT_ID) {
+      ruins_onunequip(this.inst);
+    }
   }
   dispose(): void {
     this.onunequip();

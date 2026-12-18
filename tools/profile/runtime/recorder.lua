@@ -102,7 +102,7 @@ local component_methods = {
     locomotor = { "SetTriggersCreep", "EnableGroundSpeedMultiplier", "SetAllowPlatformHopping" }, occupier = {}, placer = {}, halloweenmoonmutable = { "SetPrefabMutated", "SetConversionOverrideFn", "SetOnMutateFn" },
     lunarhailbuildup = { "SetTotalWorkAmount", "SetMoonGlassAmount" },
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
-    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy" },
+    workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy", "SetShouldRecoilFn" },
     ghostgestalter = {},
     burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
     propagator = { "SetOnFlashPoint" },
@@ -687,7 +687,7 @@ local function create_entity()
         Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
             "SetBank", "SetBuild", "PlayAnimation", "PushAnimation", "SetLightOverride",
-            "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide",
+            "ClearOverrideSymbol", "OverrideSymbol", "SetFinalOffset", "Hide", "HideSymbol",
             -- prefabskin.lua init_fns: basic_init_fn SetSkin, and the item skin symbols of a child.
             "SetSkin", "OverrideItemSkinSymbol", "Show", "SetRayTestOnBB",
             "SetBankAndPlayAnimation", "SetFrame", "SetTime", "Pause", "AnimateWhilePaused", "SetOceanBlendParams", "SetLayer", "SetSortOrder", "SetFloatParams", "SetOrientation", "ClearAllOverrideSymbols", "SetAddColour", "SetScale", "SetSymbolLightOverride",
@@ -1230,6 +1230,13 @@ api.traceCalls = function(inst, traced, skip, classes)
         operations[#operations + 1] = op
         stack[#stack + 1] = { func = info.func, depth = frame_depth(), op = op }
     end
+end
+
+-- The spawned child's periodic task, such as forcefieldfx's light update. Declared here, after every recorded line.
+function api.runSpawnedPeriodicTask(name)
+    local child = assert(spawned[name], "no spawned " .. name)
+    local periodic = assert(periodic_callbacks[proxies[child].entity], "no periodic task on " .. name)
+    periodic.callback(child, table.unpack(periodic.args, 1, periodic.args.n))
 end
 
 return api
