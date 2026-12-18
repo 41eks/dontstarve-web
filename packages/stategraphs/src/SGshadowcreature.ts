@@ -7,6 +7,7 @@ import type { PhysicsState } from '../../componets/src/physicsState';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import {
+  type StateGraphOwner,
   ActionHandler,
   EventHandler,
   FRAMES,
@@ -40,7 +41,7 @@ export type ShadowCreatureSounds = Readonly<
 >;
 
 /** The shadow creature as its stategraph reads and drives it. */
-export interface ShadowCreatureStateInst {
+export interface ShadowCreatureStateInst extends StateGraphOwner {
   readonly components: {
     readonly health: { IsDead(): boolean };
     readonly combat: Pick<Combat, 'target' | 'StartAttack' | 'DoAttack' | 'DropTarget' | 'HasTarget'>;
@@ -104,48 +105,44 @@ export type ShadowCreatureStateGraph = StateGraphInstance<
 >;
 type SG = ShadowCreatureStateGraph;
 type StateDef = StateDefinition<ShadowCreatureStateInst, ShadowCreatureStateName, ShadowCreatureSpec>;
-const Event = <E extends string>(name: E, fn: (sg: SG, data: EventData<E>) => void) =>
+const Event = <E extends string>(name: E, fn: (inst: SG['inst'], data: EventData<E>) => void) =>
   EventHandler<ShadowCreatureStateInst, ShadowCreatureStateName, E, ShadowCreatureSpec>(name, fn);
 
 /** Lua 43-49. */
-function FinishExtendedSound(sg: SG, soundid: number): void {
-  const inst = sg.context;
+function FinishExtendedSound(inst: SG['inst'], soundid: number): void {
   inst.SoundEmitter.KillSound(`sound_${soundid}`);
-  sg.mem.soundcache?.delete(soundid);
-  if (sg.statemem.readytoremove && sg.mem.soundcache?.size === 0) {
+  inst.sg.mem.soundcache?.delete(soundid);
+  if (inst.sg.statemem.readytoremove && inst.sg.mem.soundcache?.size === 0) {
     inst.remove();
   }
 }
 
 /** Lua 51-61. */
-function PlayExtendedSound(sg: SG, soundname: keyof ShadowCreatureSounds): void {
-  const inst = sg.context;
-  if (sg.mem.soundcache === undefined) {
-    sg.mem.soundcache = new Map();
-    sg.mem.soundid = 0;
+function PlayExtendedSound(inst: SG['inst'], soundname: keyof ShadowCreatureSounds): void {
+  if (inst.sg.mem.soundcache === undefined) {
+    inst.sg.mem.soundcache = new Map();
+    inst.sg.mem.soundid = 0;
   } else {
-    sg.mem.soundid = (sg.mem.soundid ?? 0) + 1;
+    inst.sg.mem.soundid = (inst.sg.mem.soundid ?? 0) + 1;
   }
-  const soundid = sg.mem.soundid!;
-  sg.mem.soundcache.set(soundid, true);
+  const soundid = inst.sg.mem.soundid!;
+  inst.sg.mem.soundcache.set(soundid, true);
   inst.SoundEmitter.PlaySound(inst.sounds[soundname], `sound_${soundid}`);
-  inst.DoTaskInTime(5, () => FinishExtendedSound(sg, soundid));
+  inst.DoTaskInTime(5, () => FinishExtendedSound(inst, soundid));
 }
 
 /** Lua 63-70. */
-function OnAnimOverRemoveAfterSounds(sg: SG): void {
-  const inst = sg.context;
-  if (sg.mem.soundcache === undefined || sg.mem.soundcache.size === 0) {
+function OnAnimOverRemoveAfterSounds(inst: SG['inst']): void {
+  if (inst.sg.mem.soundcache === undefined || inst.sg.mem.soundcache.size === 0) {
     inst.remove();
   } else {
     inst.Hide();
-    sg.statemem.readytoremove = true;
+    inst.sg.statemem.readytoremove = true;
   }
 }
 
 /** Lua 72-80. */
-function TryDropTarget(sg: SG): boolean {
-  const inst = sg.context;
+function TryDropTarget(inst: SG['inst']): boolean {
   if (inst.ShouldKeepTarget) {
     // nightmarecreatures don't drop target
     const target = inst.components.combat.target;
@@ -158,19 +155,18 @@ function TryDropTarget(sg: SG): boolean {
 }
 
 /** Lua 82-87. */
-function TryDespawn(sg: SG): boolean {
-  const inst = sg.context;
-  if (sg.mem.forcedespawn || (inst.wantstodespawn && !inst.components.combat.HasTarget())) {
-    sg.goToState('disappear');
+function TryDespawn(inst: SG['inst']): boolean {
+  if (inst.sg.mem.forcedespawn || (inst.wantstodespawn && !inst.components.combat.HasTarget())) {
+    inst.sg.goToState('disappear');
     return true;
   }
   return false;
 }
 
 /** commonstates.lua idleonanimover / walkonanimover: only once the queue is done. */
-const onAnimDone = (state: ShadowCreatureStateName) => (sg: SG) => {
-  if (sg.context.AnimState.AnimDone()) {
-    sg.goToState(state);
+const onAnimDone = (state: ShadowCreatureStateName) => (inst: SG['inst']) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState(state);
   }
 };
 
@@ -178,62 +174,59 @@ const states: StateDef[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => {
-      const inst = sg.context;
-      const dropped = TryDropTarget(sg);
-      if (TryDespawn(sg)) {
+    onenter: inst => {
+      const dropped = TryDropTarget(inst);
+      if (TryDespawn(inst)) {
         return;
       } else if (dropped) {
-        sg.goToState('taunt');
+        inst.sg.goToState('taunt');
         return;
       }
       inst.components.locomotor.StopMoving();
       if (!inst.AnimState.IsCurrentAnimation('idle_loop')) {
         inst.AnimState.PlayAnimation('idle_loop', true);
       }
-      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
-    ontimeout: sg => sg.goToState('idle'),
+    ontimeout: inst => inst.sg.goToState('idle'),
   },
   State<ShadowCreatureStateInst, ShadowCreatureStateName, ShadowCreatureSpec, 'attack'>({
     name: 'attack',
     tags: ['attack', 'busy'],
-    onenter: (sg, target) => {
-      const inst = sg.context;
-      sg.statemem.target = target;
+    onenter: (inst, target) => {
+      inst.sg.statemem.target = target;
       inst.physics.Stop();
       inst.components.combat.StartAttack();
       inst.AnimState.PlayAnimation('atk_pre');
       inst.AnimState.PushAnimation('atk', false);
-      PlayExtendedSound(sg, 'attack_grunt');
+      PlayExtendedSound(inst, 'attack_grunt');
     },
     timeline: [
-      TimeEvent(14 * FRAMES, sg => PlayExtendedSound(sg, 'attack')),
-      TimeEvent(16 * FRAMES, sg => {
-        const inst = sg.context;
+      TimeEvent(14 * FRAMES, inst => PlayExtendedSound(inst, 'attack')),
+      TimeEvent(16 * FRAMES, inst => {
         // The stategraph event handler is delayed, so it won't be accurate for detecting attacks due to damage
         // reflection
         const stop = inst.ListenForEvent('attacked', () => {
-          sg.statemem.attackreflected = true;
+          inst.sg.statemem.attackreflected = true;
         });
-        inst.components.combat.DoAttack(sg.statemem.target);
+        inst.components.combat.DoAttack(inst.sg.statemem.target);
         stop();
       }),
-      TimeEvent(17 * FRAMES, sg => {
-        if (sg.statemem.attackreflected && !sg.context.components.health.IsDead()) {
-          sg.goToState('hit');
+      TimeEvent(17 * FRAMES, inst => {
+        if (inst.sg.statemem.attackreflected && !inst.components.health.IsDead()) {
+          inst.sg.goToState('hit');
         }
       }),
     ],
     events: [
-      Event('animqueueover', sg => {
-        if (sg.context.random() < 0.333) {
-          TryDropTarget(sg);
+      Event('animqueueover', inst => {
+        if (inst.random() < 0.333) {
+          TryDropTarget(inst);
           // V2C: try to keep legacy behaviour; it used SetTarget(nil) here, which would always result in a retarget
-          sg.context.forceretarget = true;
-          sg.goToState('taunt');
+          inst.forceretarget = true;
+          inst.sg.goToState('taunt');
         } else {
-          sg.goToState('idle');
+          inst.sg.goToState('idle');
         }
       }),
     ],
@@ -241,13 +234,12 @@ const states: StateDef[] = [
   {
     name: 'hit',
     tags: ['busy', 'hit'],
-    onenter: sg => {
-      sg.context.physics.Stop();
-      sg.context.AnimState.PlayAnimation('disappear');
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('disappear');
     },
     events: [
-      Event('animover', sg => {
-        const inst = sg.context;
+      Event('animover', inst => {
         const { x: x0, z: z0 } = inst.getPosition();
         for (let k = 1; k <= 4; k++) {
           // # of attempts
@@ -260,37 +252,36 @@ const states: StateDef[] = [
             break;
           }
         }
-        sg.goToState('appear');
+        inst.sg.goToState('appear');
       }),
     ],
   },
   {
     name: 'taunt',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.physics.Stop();
-      sg.context.AnimState.PlayAnimation('taunt');
-      PlayExtendedSound(sg, 'taunt');
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('taunt');
+      PlayExtendedSound(inst, 'taunt');
     },
-    events: [Event('animover', sg => sg.goToState('idle'))],
+    events: [Event('animover', inst => inst.sg.goToState('idle'))],
   },
   {
     name: 'appear',
     tags: ['busy'],
-    onenter: sg => {
-      TryDropTarget(sg);
-      sg.context.AnimState.PlayAnimation('appear');
-      sg.context.physics.Stop();
-      PlayExtendedSound(sg, 'appear');
+    onenter: inst => {
+      TryDropTarget(inst);
+      inst.AnimState.PlayAnimation('appear');
+      inst.physics.Stop();
+      PlayExtendedSound(inst, 'appear');
     },
-    events: [Event('animover', sg => sg.goToState('idle'))],
+    events: [Event('animover', inst => inst.sg.goToState('idle'))],
   },
   {
     name: 'death',
     tags: ['busy'],
-    onenter: sg => {
-      const inst = sg.context;
-      PlayExtendedSound(sg, 'death');
+    onenter: inst => {
+      PlayExtendedSound(inst, 'death');
       inst.AnimState.PlayAnimation('disappear');
       inst.physics.Stop();
       RemovePhysicsColliders(inst);
@@ -299,67 +290,65 @@ const states: StateDef[] = [
       inst.persists = false;
     },
     events: [Event('animover', OnAnimOverRemoveAfterSounds)],
-    onexit: sg => sg.context.removeTag('NOCLICK'),
+    onexit: inst => inst.removeTag('NOCLICK'),
   },
   {
     name: 'disappear',
     tags: ['busy', 'noattack'],
-    onenter: sg => {
-      const inst = sg.context;
-      PlayExtendedSound(sg, 'death');
+    onenter: inst => {
+      PlayExtendedSound(inst, 'death');
       inst.AnimState.PlayAnimation('disappear');
       inst.physics.Stop();
       inst.addTag('NOCLICK');
       inst.persists = false;
     },
     events: [Event('animover', OnAnimOverRemoveAfterSounds)],
-    onexit: sg => sg.context.removeTag('NOCLICK'),
+    onexit: inst => inst.removeTag('NOCLICK'),
   },
   {
     name: 'action',
-    onenter: sg => {
-      sg.context.physics.Stop();
-      sg.context.PerformBufferedAction();
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.PerformBufferedAction();
     },
-    events: [Event('animover', sg => sg.goToState('idle'))],
+    events: [Event('animover', inst => inst.sg.goToState('idle'))],
   },
   // CommonStates.AddWalkStates(states, { walktimeline = ... })
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      sg.context.components.locomotor.WalkForward();
-      sg.context.AnimState.PlayAnimation('walk_pre');
+    onenter: inst => {
+      inst.components.locomotor.WalkForward();
+      inst.AnimState.PlayAnimation('walk_pre');
     },
     events: [Event('animover', onAnimDone('walk'))],
   },
   {
     name: 'walk',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.components.locomotor.WalkForward();
       inst.AnimState.PlayAnimation('walk_loop', true);
-      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
     timeline: [
-      TimeEvent(0, sg => {
-        const dropped = TryDropTarget(sg);
-        if (TryDespawn(sg)) {
+      TimeEvent(0, inst => {
+        const dropped = TryDropTarget(inst);
+        if (TryDespawn(inst)) {
           return;
         } else if (dropped) {
-          sg.goToState('taunt');
+          inst.sg.goToState('taunt');
         }
       }),
     ],
-    ontimeout: sg => sg.goToState('walk'),
+    ontimeout: inst => inst.sg.goToState('walk'),
   },
   {
     name: 'walk_stop',
     tags: ['canrotate'],
-    onenter: sg => {
-      sg.context.components.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('walk_pst');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('walk_pst');
     },
     events: [Event('animqueueover', onAnimDone('idle'))],
   },
@@ -376,34 +365,34 @@ export function ShadowCreatureStateGraph(
     [ActionHandler<ShadowCreatureStateInst, ShadowCreatureStateName, ShadowCreatureSpec>('GOHOME', 'action')],
     scheduler,
   );
-  sg.listenForEvent('attacked', () => {
-    if (!(sg.hasAnyStateTag('attack', 'hit', 'noattack') || inst.components.health.IsDead())) {
-      sg.goToState('hit');
+  sg.listenForEvent('attacked', inst => {
+    if (!(inst.sg.hasAnyStateTag('attack', 'hit', 'noattack') || inst.components.health.IsDead())) {
+      inst.sg.goToState('hit');
     }
   });
-  sg.listenForEvent('death', () => sg.goToState('death'));
-  sg.listenForEvent('doattack', data => {
-    if (!(sg.hasStateTag('busy') || inst.components.health.IsDead())) {
-      sg.goToState('attack', data.target);
+  sg.listenForEvent('death', inst => inst.sg.goToState('death'));
+  sg.listenForEvent('doattack', (inst, data) => {
+    if (!(inst.sg.hasStateTag('busy') || inst.components.health.IsDead())) {
+      inst.sg.goToState('attack', data.target);
     }
   });
-  sg.listenForEvent('dispelsanityshadowcreature', () => {
-    if (sg.stateName !== 'disappear') {
+  sg.listenForEvent('dispelsanityshadowcreature', inst => {
+    if (inst.sg.stateName !== 'disappear') {
       inst.wantstodespawn = true; // Setting flags in case of metatable watchers.
-      sg.mem.forcedespawn = true; // Setting flags in case of metatable watchers.
-      sg.goToState('disappear');
+      inst.sg.mem.forcedespawn = true; // Setting flags in case of metatable watchers.
+      inst.sg.goToState('disappear');
     }
   });
   // CommonHandlers.OnLocomote(false, true): no state is tagged running, and can_run is false, so only the walk
   // states are entered.
-  sg.listenForEvent('locomote', () => {
-    const is_moving = sg.hasStateTag('moving');
-    const is_idling = sg.hasStateTag('idle');
+  sg.listenForEvent('locomote', inst => {
+    const is_moving = inst.sg.hasStateTag('moving');
+    const is_idling = inst.sg.hasStateTag('idle');
     const should_move = inst.components.locomotor.WantsToMoveForward();
     if (is_moving && !should_move) {
-      sg.goToState('walk_stop');
+      inst.sg.goToState('walk_stop');
     } else if (is_idling && should_move) {
-      sg.goToState('walk_start');
+      inst.sg.goToState('walk_start');
     }
   });
   sg.goToState('appear');

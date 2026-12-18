@@ -1,3 +1,4 @@
+import { WilsonStateGraph } from '../../stategraphs/src/SGwilson';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { removeComponent } from './components';
@@ -145,7 +146,7 @@ export function makeGhost(inst: PlayerInstance, loading = false): void {
   cancelEmote(inst);
   inst.AnimState.SetBank('ghost');
   inst.AnimState.SetBuild(GhostBuild(inst));
-  inst.sg.becomeGhost(loading);
+  inst.SetStateGraph(inst => new WilsonStateGraph(inst, 'appear', loading));
 }
 
 /** DoActualRez: the living bank and skin, SetStateGraph("SGwilson") and the source's rebirth state. */
@@ -155,7 +156,7 @@ export function makeAlive(inst: PlayerInstance, state: 'portal_rez' | 'amulet_re
   }
   inst.AnimState.SetBank('wilson');
   inst.AnimState.SetBuild(PlayerBuild(inst));
-  inst.sg.becomeAlive(state);
+  inst.SetStateGraph(inst => new WilsonStateGraph(inst, state));
 }
 
 /** player_common_extensions.lua SpawnDeathProduct: skeleton_player at the death point, described with the character, name and cause. */

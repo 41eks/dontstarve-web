@@ -132,14 +132,13 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     const inst = entity('pigman'),
       scheduler = new GameTimeScheduler();
     const handled: string[] = [];
-    const sg = new StateGraphInstance<null, 'idle' | 'hit'>(
-      null,
+    const sg = new StateGraphInstance<typeof inst, 'idle' | 'hit'>(
+      inst,
       [{ name: 'idle', events: [{ name: 'attacked', fn: () => handled.push('attacked') }] }, { name: 'hit' }],
       [],
       scheduler,
     );
     sg.goToState('idle');
-    inst.sg = sg;
     // GoToState's "newstate" reaches its own followers, and the inst echoing it does not loop back into the stategraph.
     const follow = vi.fn(() => inst.PushEvent('newstate', { statename: sg.stateName }));
     sg.onNewState(follow);
@@ -291,13 +290,12 @@ describe('EntityScript queries on PrefabInstance', () => {
     inst.setRotation(30);
     expect(inst.GetAngleToPoint(inst.getPosition())).toBeCloseTo(30);
 
-    const sg = new StateGraphInstance<null, 'idle' | 'attack'>(
-      null,
+    const sg = new StateGraphInstance<typeof inst, 'idle' | 'attack'>(
+      inst,
       [{ name: 'idle' }, { name: 'attack', tags: ['busy'] }],
       [],
       new GameTimeScheduler(),
     );
-    inst.sg = sg;
     sg.goToState('attack');
     inst.FacePoint(0, 0, -2);
     expect(inst.rotation).toBeCloseTo(30);
@@ -388,7 +386,7 @@ describe('EntityScript queries on PrefabInstance', () => {
     const inst = entity('pigman'),
       scheduler = new GameTimeScheduler();
     const graph = () => {
-      const sg = new StateGraphInstance<null, 'idle'>(null, [{ name: 'idle' }], [], scheduler);
+      const sg = new StateGraphInstance<typeof inst, 'idle'>(inst, [{ name: 'idle' }], [], scheduler);
       sg.goToState('idle');
       return Object.assign(sg, {
         stopSpy: vi.spyOn(sg, 'Stop'),
@@ -424,14 +422,14 @@ describe('EntityScript queries on PrefabInstance', () => {
     const inst = entity('mole');
     const fired = vi.fn();
     inst.SetStateGraph(() => {
-      const sg = new StateGraphInstance<null, 'sleeping' | 'idle'>(
-        null,
+      const sg = new StateGraphInstance<typeof inst, 'sleeping' | 'idle'>(
+        inst,
         [
           { name: 'sleeping' },
           {
             name: 'idle',
             timeline: [{ time: 1, fn: () => fired() }],
-            onenter: sg => sg.setTimeout(2),
+            onenter: inst => inst.sg.setTimeout(2),
             ontimeout: () => fired('timeout'),
           },
         ],

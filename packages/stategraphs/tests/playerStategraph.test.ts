@@ -69,7 +69,11 @@ it('loads the Wortox build with shared player animations and renders every facin
   startMovement(animation, 'idle');
   const livingTexture = mesh.material[0].map;
   expect((livingTexture as THREE.DataTexture).image.width).toBeGreaterThan(0);
+  const living = animation.sg;
   makeGhost(animation, true);
+  const ghost = animation.sg;
+  expect(ghost.inst).toBe(animation);
+  expect(living.isValid()).toBe(false);
   advancePlayer(animation, 1 / 30);
   expect(animation.sg.isGhost).toBe(true);
   await prefabDisplay(player)!.artLoaded();
@@ -79,6 +83,8 @@ it('loads the Wortox build with shared player animations and renders every facin
   expect(mesh.material[0].map).not.toBe(livingTexture);
   expect((mesh.material[0].map as THREE.DataTexture).image.width).toBeGreaterThan(0);
   makeAlive(animation);
+  expect(animation.sg.inst).toBe(animation);
+  expect(ghost.isValid()).toBe(false);
   for (let frame = 0; frame < 120; frame++) {
     advancePlayer(animation, 1 / 30);
   }
@@ -94,7 +100,7 @@ it('keeps the source mining timeline when Wortox changes facing and emits one ac
   await animationEquipper.equip('pickaxe');
   const hit = vi.fn(),
     events: string[] = [];
-  animation.sg.listenForEvent('performaction', data => {
+  animation.sg.listenForEvent('performaction', (_inst, data) => {
     events.push((data as { action: { action: string } }).action.action);
   });
   expect(animation.sg.pushBufferedAction(new BufferedAction('MINE', hit))).toBe(true);

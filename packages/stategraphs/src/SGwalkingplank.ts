@@ -1,4 +1,4 @@
-import { State, StateGraphInstance } from './stategraph.ts';
+import { type StateGraphOwner, State, StateGraphInstance } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
@@ -6,7 +6,7 @@ import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type WalkingPlankStateName = 'retracted';
 /** What SGwalkingplank.lua reads from and writes to its inst. */
-export interface WalkingPlankStateInst {
+export interface WalkingPlankStateInst extends StateGraphOwner {
   readonly AnimState: InstanceAnimState;
   addTag(tag: string): void;
   removeTag(tag: string): void;
@@ -22,11 +22,11 @@ type Graph = StateGraphInstance<WalkingPlankStateInst, WalkingPlankStateName>;
 const states: StateDefinition<WalkingPlankStateInst, WalkingPlankStateName>[] = [
   State<WalkingPlankStateInst, WalkingPlankStateName>({
     name: 'retracted',
-    onenter: sg => {
+    onenter: inst => {
       // PlayAnimation("plank_idle") without a loop: the engine's default plays it once.
-      sg.context.AnimState.PlayAnimation(BOAT_CONFIG.plank.clips.plank_idle.name, false);
-      sg.context.removeTag('plank_extended');
-      sg.context.addTag('interactable');
+      inst.AnimState.PlayAnimation(BOAT_CONFIG.plank.clips.plank_idle.name, false);
+      inst.removeTag('plank_extended');
+      inst.addTag('interactable');
     },
   }),
 ];

@@ -208,13 +208,13 @@ it('restores child ownership and returns home only at the source stategraph fram
     child.getPosition().copy(home.getPosition());
     home._lightflier_returning_home = child;
     await restored.step(1); // Finish initial flight state / evaluate the GOHOME branch.
-    expect(child.stategraph.stateName).toBe('go_home');
+    expect(child.sg.stateName).toBe('go_home');
     restored.scheduler.advance(19 / 30);
     expect(child.isRemoved).toBe(false);
     home.components.burnable.Ignite();
     restored.scheduler.advance(1 / 30 + 0.001);
     expect(child.isRemoved).toBe(false);
-    expect(child.stategraph.stateName).toBe('idle');
+    expect(child.sg.stateName).toBe('idle');
     home.components.burnable.Extinguish();
     for (let i = 0; i < 12 && !child.isRemoved; i++) {
       await restored.step(0.25);
@@ -317,16 +317,16 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
     const swapFrozen = () => fly.sprite.sprite.value.appearance.get('archive-symbol:swap_frozen');
     fly.components.freezable!.AddColdness(1, 1);
     s.scheduler.advance(1 / 30);
-    expect(fly.stategraph.stateName).toBe('frozen');
+    expect(fly.sg.stateName).toBe('frozen');
     // commonstates' frozen states: swap_frozen from frozen.zip while frozen or thawing, cleared on unfreeze.
     expect(swapFrozen()).toMatchObject({ archive: 'frozen.zip', sourceSymbol: 'frozen' });
     s.scheduler.advance(1);
     expect(fly.components.freezable!.IsThawing()).toBe(true);
-    expect(fly.stategraph.stateName).toBe('thaw');
+    expect(fly.sg.stateName).toBe('thaw');
     expect(swapFrozen()).toMatchObject({ archive: 'frozen.zip' });
     s.scheduler.advance(10);
     expect(fly.components.freezable!.IsFrozen()).toBe(false);
-    expect(fly.stategraph.stateName).toBe('hit');
+    expect(fly.sg.stateName).toBe('hit');
     expect(swapFrozen()).toMatchObject({ archive: undefined });
     s.awake.set(false);
     await task();
@@ -428,7 +428,7 @@ it('spawns a lightflier as its own entity, whose brain stops while it is held an
     inventory.DropItem(fly, new THREE.Vector3(5, 0, 0));
     expect(fly.brain).toBeDefined();
     expect(fly.brain).not.toBe(brain);
-    expect(fly.stategraph.stateName).toBe('idle');
+    expect(fly.sg.stateName).toBe('idle');
     restored.restoreEntities(items.exportEntities());
     const [copy] = restored.entities.values();
     if (!(copy instanceof LightFlier)) {

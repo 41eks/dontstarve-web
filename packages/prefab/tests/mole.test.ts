@@ -219,7 +219,8 @@ it('revalidates stolen bait at frame 12 and cancels a stolen target that moved i
   mole.PushBufferedAction(StealMoleBaitAction(mole, bait));
   f.scheduler.advanceTo(f.lengths.get('enter')! + f.lengths.get('idle')!);
   await settle();
-  expect(mole.stategraph.stateName).toBe('steal');
+  expect(mole.sg.inst).toBe(mole);
+  expect(mole.sg.stateName).toBe('steal');
   f.scheduler.advance(11 / 30);
   await settle();
   expect(mole.components.inventory!.IsFull()).toBe(false);
@@ -242,7 +243,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   const hill = f.spawnHill(new THREE.Vector3(15, 0, 0));
   hill.components.spawner.TakeOwnership(mole);
   SetAbovePhysics(mole);
-  mole.stategraph.goToState('idle');
+  mole.sg.goToState('idle');
   // The attacker is a player inst whose combat swings the hammer in its hand.
   const attacker = testPlayer();
   attacker.BindScheduler(f.scheduler);
@@ -253,7 +254,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   expect(combat.CanTarget(mole)).toBe(true);
   combat.DoAttack(mole);
   f.scheduler.advance(1 / 30);
-  expect(mole.stategraph.stateName).toBe('stunned');
+  expect(mole.sg.stateName).toBe('stunned');
   expect(mole.components.health.currenthealth).toBe(13);
   expect(mole.components.inventoryitem.canbepickedup).toBe(true);
   expect(f.drops[0].entity).toBe(bait);
@@ -274,7 +275,7 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   expect(mole.brain).toBeUndefined();
   mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
-  expect(mole.stategraph.stateName).toBe('stunned');
+  expect(mole.sg.stateName).toBe('stunned');
   await f.advance(10);
   expect(mole.components.inventoryitem.canbepickedup).toBe(false);
   f.dispose();
@@ -330,7 +331,7 @@ it('saves an occupied molehill with its stored items and releases the same child
   loaded.components.workable.WorkedBy(testPlayer(), 1);
   expect(loaded.isValid()).toBe(false);
   expect(loaded.status.value).toBe('removed');
-  expect(loaded.components.spawner.child!.stategraph.stateName).toBe('stunned');
+  expect(loaded.components.spawner.child!.sg.stateName).toBe('stunned');
   expect(restored.drops.some(d => d.entity?.id === baitId)).toBe(true);
   expect(loaded.components.spawner.timer.value.status).toBe('stopped');
   restored.dispose();
@@ -406,7 +407,7 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
     mole = f.mole();
   mole.brain!.Stop();
   SetAbovePhysics(mole);
-  mole.stategraph.goToState('idle');
+  mole.sg.goToState('idle');
   const played = vi.spyOn(mole.SoundEmitter!, 'PlaySound'),
     stopped = vi.spyOn(mole.SoundEmitter!, 'KillSound');
   f.scheduler.advance(1 / 30);
@@ -418,7 +419,7 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   expect(stopped).toHaveBeenCalledWith('stunned');
   played.mockClear();
   f.scheduler.advance(f.lengths.get('sleep_pre')!);
-  expect(mole.stategraph.stateName).toBe('sleeping');
+  expect(mole.sg.stateName).toBe('sleeping');
   f.scheduler.advance(28 / 30);
   expect(played.mock.calls.map(call => call[0])).toEqual(['dontstarve_DLC001/creatures/mole/sleep']);
   const owner = createEmptyEntity('wilson').instance;
@@ -429,7 +430,7 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   expect(played).not.toHaveBeenCalled();
   mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
-  expect(mole.stategraph.stateName).toBe('stunned');
+  expect(mole.sg.stateName).toBe('stunned');
   f.dispose();
 });
 
@@ -438,7 +439,7 @@ it('passes the world watcher to sleeper and keeps both cycle consumers independe
     mole = f.mole();
   mole.brain!.Stop();
   SetAbovePhysics(mole);
-  mole.stategraph.goToState('idle');
+  mole.sg.goToState('idle');
   const sleeper = mole.components.sleeper!;
   expect(f.watch).toHaveBeenCalledTimes(2);
   try {
@@ -537,7 +538,7 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
     expect(mole.brain).toBeDefined();
     expect(mole.brain).not.toBe(brain);
     // mole.lua ondrop: dropped from an inventory, it lands stunned.
-    expect(mole.stategraph.stateName).toBe('stunned');
+    expect(mole.sg.stateName).toBe('stunned');
     restored.restoreEntities(items.exportEntities());
     const [copy] = restored.entities.values();
     expect(copy).toBeInstanceOf(Mole);

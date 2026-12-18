@@ -61,7 +61,7 @@ async function setup() {
   // The stategraph's animover follows the drawn clips; a clip with nothing drawn completes at once.
   await prefabDisplay(instance.transform.model)!.artLoaded();
   // The tests read the king's trader and stategraph by their source names.
-  const king = { trader: instance.components.trader, sg: instance.pigking };
+  const king = { trader: instance.components.trader, sg: instance.sg };
   // WatchWorldState("isnight") reads the world's day phase.
   const setNight = (night: boolean) => world.cycle.set(night ? 'night' : 'day');
   const run = (seconds: number) => {

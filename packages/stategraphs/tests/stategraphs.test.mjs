@@ -14,18 +14,18 @@ test('scheduler-backed state timers stay discrete, prioritize timeout and cancel
   const scheduler = new GameTimeScheduler(),
     events = [];
   const graph = new StateGraphInstance(
-    {},
+    createEntity(),
     [
       {
         name: 'active',
-        onenter: sg => sg.setTimeout(0.4),
+        onenter: inst => inst.sg.setTimeout(0.4),
         timeline: [
-          TimeEvent(0.2, sg => events.push(['timeline', sg.timeInState])),
+          TimeEvent(0.2, inst => events.push(['timeline', inst.sg.timeInState])),
           TimeEvent(0.4, () => events.push(['obsolete'])),
         ],
-        ontimeout: sg => {
-          events.push(['timeout', sg.timeInState]);
-          sg.goToState('stopped');
+        ontimeout: inst => {
+          events.push(['timeout', inst.sg.timeInState]);
+          inst.sg.goToState('stopped');
         },
       },
       { name: 'stopped' },
@@ -466,10 +466,11 @@ test('turf DEPLOY commits at frame 6 and times out at frame 10 without restartin
 
 test('action handlers receive the incoming action, evaluate conditions, and support constant or rejected destinations', () => {
   const received = [];
-  const context = { enabled: true };
+  const owner = createEntity();
+  owner.enabled = true;
   const scheduler = new GameTimeScheduler();
   const graph = new StateGraphInstance(
-    context,
+    owner,
     [
       { name: 'idle', tags: ['idle'] },
       { name: 'work', tags: ['working'] },
@@ -479,10 +480,11 @@ test('action handlers receive the incoming action, evaluate conditions, and supp
       ActionHandler(
         'DYNAMIC',
         (inst, action) => {
+          assert.equal(inst, owner);
           received.push(action);
           return action.target?.hasTag('workable') ? 'work' : null;
         },
-        inst => inst.context.enabled,
+        inst => inst.enabled,
       ),
     ],
     scheduler,
@@ -495,10 +497,10 @@ test('action handlers receive the incoming action, evaluate conditions, and supp
   assert.deepEqual(received, [action]);
   scheduler.advance(0.3);
   graph.statemem.retained = 7;
-  context.enabled = false;
+  owner.enabled = false;
   assert.equal(graph.startAction(action), false);
   assert.equal(received.length, 1); // A failed condition never calls the destination function.
-  context.enabled = true;
+  owner.enabled = true;
   assert.equal(graph.startAction(new BufferedAction('DYNAMIC', () => {})), false);
   assert.equal(graph.startAction(new BufferedAction('UNKNOWN', () => {})), false);
   assert.equal(graph.stateName, 'work');
@@ -910,7 +912,7 @@ test('death drops everything, plays the clip and holds the dead state against ev
 
 test('a ghost idles, runs, howls on appear and hit, refuses actions and never jumps', () => {
   const log = [];
-  const graph = new WilsonStateGraph(
+  const living = new WilsonStateGraph(
     createEntity({
       playAnimation: clip => {
         log.push(`anim:${clip.name}`);
@@ -920,8 +922,9 @@ test('a ghost idles, runs, howls on appear and hit, refuses actions and never ju
       onStateChanged: name => log.push(`state:${name}`),
     }),
   );
-  graph.pushEvent('death');
-  graph.becomeGhost();
+  living.pushEvent('death');
+  living.dispose();
+  const graph = new WilsonStateGraph(living.inst, 'appear');
   assert.equal(graph.isGhost, true);
   assert.equal(graph.hasStateTag('dead'), false, 'SGwilsonghost has no dead state');
   assert.deepEqual(log.slice(log.indexOf('anim:appear')), [
@@ -953,7 +956,6 @@ test('a ghost idles, runs, howls on appear and hit, refuses actions and never ju
   graph.update(40 * FRAMES);
   assert.equal(graph.stateName, 'walk', 'idle resumes the requested movement');
 
-  const loaded = new WilsonStateGraph(createEntity({ playAnimation: () => 1 }));
-  loaded.becomeGhost(true);
+  const loaded = new WilsonStateGraph(createEntity({ playAnimation: () => 1 }), 'appear', true);
   assert.equal(loaded.stateName, 'idle', 'a saved ghost skips appear');
 });

@@ -21,7 +21,7 @@ import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LightningGoatBrain } from '../../brains/src/lightninggoatbrain';
 import type { FaceEntityInst } from '../../behaviours/src/faceentity';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
-import { LightningGoatStateGraph, type LightningGoatSound } from '../../stategraphs/src/SGlightninggoat';
+import { LightningGoatStateGraph } from '../../stategraphs/src/SGlightninggoat';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
@@ -115,7 +115,6 @@ export const LIGHTNING_GOAT_ART = {
 export class LightningGoatInstance extends PrefabInstance implements FaceEntityInst {
   declare readonly components: LightningGoatComponents;
   declare brain: LightningGoatBrain | undefined;
-  declare sg: LightningGoatStateGraph['sg'] | undefined;
   /** inst.charged / inst.chargeleft. */
   charged = false;
   chargeleft: number | undefined;
@@ -127,7 +126,7 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   /** The engine's AnimState queue: the stategraph's animover/animqueueover come from game time, not from drawing. */
   readonly animstate: AnimPlayback;
   /** SetStateGraph("SGlightninggoat"). */
-  stategraph!: LightningGoatStateGraph;
+  declare sg: LightningGoatStateGraph;
 
   constructor(scheduler: GameTimeScheduler) {
     super(LIGHTNINGGOAT_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
@@ -170,7 +169,7 @@ function discharge(inst: LightningGoatInstance): void {
   inst.removeTag('electricdamageimmune');
   inst.components.electricattacks?.RemoveSource(inst);
   inst.components.lootdropper.SetChanceLootTable('lightninggoat');
-  inst.stategraph.goToState('discharge');
+  inst.sg.goToState('discharge');
   // AnimState:ClearBloomEffectHandle: bloom is not rendered.
   inst.charged = false;
   inst.light.set(null);
@@ -204,7 +203,7 @@ function setcharged(inst: LightningGoatInstance, world: LightningGoatWorld, inst
   inst.sprite.setBuildArchive(LIGHTNING_GOAT_SHOCKED_BUILD);
   inst.sprite.showLayer('fx');
   if (!instant) {
-    inst.stategraph.goToState('shocked');
+    inst.sg.goToState('shocked');
   }
   // AnimState:SetBloomEffectHandle: bloom is not rendered.
   inst.charged = true;
@@ -272,7 +271,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
     random = world.random ?? Math.random;
   const inst = new LightningGoatInstance(scheduler);
   inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent });
-  const soundEmitter = inst.AddSoundEmitter();
+  inst.AddSoundEmitter();
   inst.setRotation(0);
   // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
   for (const tag of ['lightninggoat', 'animal', 'lightningrod']) {
@@ -310,38 +309,13 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   locomotor.walkspeed = LIGHTNING_GOAT_WALK_SPEED;
   locomotor.runspeed = LIGHTNING_GOAT_RUN_SPEED;
 
-  const playSound = (sound: LightningGoatSound) =>
-    soundEmitter.PlaySound(`dontstarve_DLC001/creatures/lightninggoat/${sound}`);
-  inst.stategraph = new LightningGoatStateGraph(
-    {
-      locomotor,
-      sleeper: inst.components.sleeper,
-      charged: () => inst.charged,
-      playSound,
-      doPeriodicTask: (period, task) => {
-        const handle = inst.DoPeriodicTask(period, task);
-        return () => handle.Cancel();
-      },
-      clearChargedLook: () => {
-        inst.sprite.hideLayer('fx');
-        inst.sprite.setBuildArchive(LIGHTNING_GOAT_BUILD);
-      },
-      performBufferedAction: () => {
-        inst.PerformBufferedAction();
-      },
-      AnimState: inst.AnimState,
-      random,
-    },
-    scheduler,
-  );
-  inst.SetStateGraph(() => inst.stategraph.sg);
-  inst.world = CreateBrainWorld(inst, world);
   inst.randomSource = random;
+  inst.SetStateGraph(inst => new LightningGoatStateGraph(inst, scheduler));
+  inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(goat => new LightningGoatBrain(goat, WORLD_SCALE));
 
   inst.onRemove(() => {
     inst.brain?.Stop();
-    inst.stategraph.dispose();
     inst.animstate.dispose();
     inst.light.set(null);
   });

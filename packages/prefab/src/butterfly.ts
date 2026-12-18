@@ -16,11 +16,7 @@ import {
 } from './groundItems';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import { Deployable } from '../../componets/src/deployable';
-import {
-  ButterflyStateGraph,
-  type ButterflyStateInst,
-  type ButterflyStateName,
-} from '../../stategraphs/src/SGbutterfly';
+import { ButterflyStateGraph, type ButterflyStateName } from '../../stategraphs/src/SGbutterfly';
 import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { KnownLocations } from '../../componets/src/knownlocations';
 import { Pollinator } from '../../componets/src/pollinator';
@@ -153,7 +149,7 @@ export interface ButterflyAnimation {
 }
 
 /** butterfly.lua and moonbutterfly.lua share the butterfly bank; its clip lengths come from the source anim.bin. */
-const BUTTERFLY_ANIMATION_LENGTHS = animationLengths('butterfly_basic.zip');
+export const BUTTERFLY_ANIMATION_LENGTHS = animationLengths('butterfly_basic.zip');
 
 const BASE_TAGS = [
   'butterfly',
@@ -221,7 +217,7 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   world!: BrainWorld;
   locomotor!: LocoMotor;
   /** SetStateGraph("SGbutterfly"). */
-  stategraph!: ButterflyStateGraph;
+  declare sg: ButterflyStateGraph;
   /** Held in an inventory: the creature neither thinks nor moves. */
   inInventory = false;
   get removed(): boolean {
@@ -253,7 +249,7 @@ export class ButterflyEntity extends ItemEntity implements BrainInst, LocoMotorI
   }
 
   get state(): ButterflyState {
-    return this.removed ? 'removed' : this.stategraph.stateName;
+    return this.removed ? 'removed' : this.sg.stateName;
   }
 }
 
@@ -284,8 +280,7 @@ export function MakeButterflyCreature(
   if (definition.pollinates) {
     addComponent(inst, 'pollinator', Pollinator<BrainEntity>);
   }
-  inst.stategraph = new ButterflyStateGraph(stateContext(inst), services.scheduler);
-  inst.SetStateGraph(() => inst.stategraph.sg);
+  inst.SetStateGraph(inst => new ButterflyStateGraph(inst, services.scheduler));
   inst.SetBrain(definition.createBrain);
   inst.ListenForEvent('ondropped', OnDropped);
   inst.ListenForEvent('onputininventory', OnPutInInventory);
@@ -296,61 +291,12 @@ export function MakeButterflyCreature(
   OnDropped(inst);
 }
 
-/** SGbutterfly's inst: the entity's AnimState, Physics, lootdropper and buffered action. */
-function stateContext(inst: ButterflyEntity): ButterflyStateInst {
-  const playAnimation = (name: string, loop = false) => {
-    if (loop) {
-      inst.animation.start(name);
-    } else {
-      inst.animation.playOnce(name, () => {
-        inst.animationOver = true;
-      });
-    }
-  };
-  return {
-    locomotor: inst.locomotor,
-    get bufferedaction() {
-      return inst.bufferedaction;
-    },
-    playAnimation,
-    // PushAnimation is only used after the previous animation completed, so it plays immediately.
-    pushAnimation: playAnimation,
-    isCurrentAnimation: name => inst.animation.currentAnimation === name,
-    getCurrentAnimationLength: () => {
-      const length = BUTTERFLY_ANIMATION_LENGTHS.get(inst.animation.currentAnimation);
-      if (length === undefined) {
-        throw new Error(`butterfly_basic.zip has no animation ${inst.animation.currentAnimation}`);
-      }
-      return length;
-    },
-    stopPhysics: () => inst.physics.Stop(),
-    // Flying creatures have no physics body in this world.
-    removePhysicsColliders: () => {},
-    landFlyingCreature: () => {
-      inst.removeTag('flying');
-      inst.PushEvent('on_landed');
-    },
-    raiseFlyingCreature: () => {
-      inst.addTag('flying');
-      inst.PushEvent('on_no_longer_landed');
-    },
-    performBufferedAction: () => inst.PerformBufferedAction(),
-    dropLoot: () => {
-      const items = inst.definition.generateLoot(() => inst.random());
-      const { x, y, z } = inst.getPosition();
-      inst.dropLootItems?.(items, new THREE.Vector3(x, y, z));
-    },
-    remove: () => inst.remove(),
-    random: () => inst.random(),
-  };
-}
-
 /** butterfly.lua OnDropped: inst.sg:GoToState("idle"). */
 function OnDropped(inst: ButterflyEntity): void {
   inst.inInventory = false;
   inst.bufferedaction = undefined;
   inst.locomotor.Stop();
-  inst.stategraph.goToState('idle');
+  inst.sg.goToState('idle');
 }
 
 function OnPutInInventory(inst: ButterflyEntity): void {

@@ -2,10 +2,63 @@ import { expect, it, vi } from 'vitest';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from '../src/stategraph';
 
+function graphOwner() {
+  return { addTag: vi.fn(), removeTag: vi.fn(), PushEvent: vi.fn() };
+}
+
+it('binds inst.sg before the first state and passes the same entity through every callback', () => {
+  const scheduler = new GameTimeScheduler();
+  const owner = { ...graphOwner(), entered: false };
+  const calls: string[] = [];
+  const record = (inst: typeof owner, name: string) => {
+    expect(inst).toBe(owner);
+    calls.push(name);
+  };
+  const graph = new StateGraphInstance<typeof owner, 'init' | 'idle'>(
+    owner,
+    [
+      {
+        name: 'init',
+        onenter(inst, data) {
+          record(inst, 'enter');
+          expect(inst.sg).toBe(graph);
+          expect(data).toBe(42);
+          inst.entered = true;
+          inst.sg.goToState('idle');
+        },
+        onexit(inst, next) {
+          record(inst, 'exit');
+          expect(next).toBe('idle');
+        },
+      },
+      {
+        name: 'idle',
+        onenter: inst => inst.sg.setTimeout(FRAMES),
+        ontimeout: inst => record(inst, 'timeout'),
+        timeline: [TimeEvent(FRAMES, inst => record(inst, 'frame'))],
+        onupdate: (inst, dt) => {
+          record(inst, 'update');
+          expect(dt).toBeCloseTo(FRAMES);
+        },
+        events: [EventHandler('hit', inst => record(inst, 'state event'))],
+      },
+    ],
+    [],
+    scheduler,
+  );
+  graph.listenForEvent('hit', inst => record(inst, 'graph event'));
+  graph.goToState('init', 42);
+  graph.pushEvent('hit');
+  scheduler.advance(FRAMES);
+  expect(owner.entered).toBe(true);
+  expect(calls).toEqual(['enter', 'exit', 'timeout', 'frame', 'update', 'state event', 'graph event']);
+  scheduler.dispose();
+});
+
 it('measures GetTimeInState from the state entry, at the moment of the call', () => {
   const scheduler = new GameTimeScheduler();
   scheduler.advance(100);
-  const graph = new StateGraphInstance({}, [{ name: 'idle' }, { name: 'hit' }], [], scheduler);
+  const graph = new StateGraphInstance(graphOwner(), [{ name: 'idle' }, { name: 'hit' }], [], scheduler);
   graph.goToState('idle');
   scheduler.advance(2);
   expect(graph.GetTimeInState()).toBeCloseTo(2);
@@ -19,11 +72,11 @@ it('updates on ticks: the tick tasks first, then timeout before timeline, then t
   const scheduler = new GameTimeScheduler(),
     log: string[] = [];
   const graph = new StateGraphInstance<{}, 'active' | 'done'>(
-    {},
+    graphOwner(),
     [
       State({
         name: 'active',
-        onenter: inst => inst.setTimeout(2 * FRAMES),
+        onenter: inst => inst.sg.setTimeout(2 * FRAMES),
         ontimeout: () => log.push('timeout'),
         timeline: [TimeEvent(2 * FRAMES, () => log.push('timeline'))],
         events: [EventHandler('hit', () => log.push('hit'))],
@@ -50,7 +103,7 @@ it('offers an event to the state it was pushed in, then to the graph unless the 
   const scheduler = new GameTimeScheduler(),
     log: string[] = [];
   const graph = new StateGraphInstance<{}, 'idle' | 'talk' | 'shell'>(
-    {},
+    graphOwner(),
     [
       State({ name: 'idle', events: [EventHandler('ontalk', () => log.push('idle'))] }),
       { name: 'talk' },
@@ -86,7 +139,7 @@ it('offers an event to the state it was pushed in, then to the graph unless the 
 it('keeps events while hibernating and drops them while stopped', () => {
   const scheduler = new GameTimeScheduler(),
     hit = vi.fn();
-  const graph = new StateGraphInstance({}, [{ name: 'idle' }], [], scheduler);
+  const graph = new StateGraphInstance(graphOwner(), [{ name: 'idle' }], [], scheduler);
   graph.listenForEvent('hit', hit);
   graph.goToState('idle');
   graph.Hibernate();
@@ -108,7 +161,7 @@ it('keeps events while hibernating and drops them while stopped', () => {
 it('stays in its state when told to enter one the graph does not have', () => {
   const scheduler = new GameTimeScheduler(),
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const graph = new StateGraphInstance<{}, 'idle' | 'gone'>({}, [{ name: 'idle' }], [], scheduler);
+  const graph = new StateGraphInstance<{}, 'idle' | 'gone'>(graphOwner(), [{ name: 'idle' }], [], scheduler);
   graph.goToState('idle');
   graph.goToState('gone');
   expect(graph.stateName).toBe('idle');
@@ -121,7 +174,7 @@ it('sleeps to the next tick when a timeline event is microseconds past the curre
   const scheduler = new GameTimeScheduler(),
     log: string[] = [];
   const graph = new StateGraphInstance<{}, 'idle'>(
-    {},
+    graphOwner(),
     [State({ name: 'idle', timeline: [TimeEvent(3 * FRAMES + 2.3e-6, () => log.push('timeline'))] })],
     [],
     scheduler,

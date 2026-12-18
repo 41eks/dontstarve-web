@@ -548,7 +548,7 @@ function handler<Inst, Name extends string, Spec extends StateGraphSpec, E exten
   name: E,
   fn: (inst: Inst, data: EventData<E>) => void,
 ) {
-  return EventHandler<Inst, Name, E, Spec>(name, (sg, data) => fn(sg.context, data));
+  return EventHandler<Inst, Name, E, Spec>(name, fn);
 }
 
 /** CommonHandlers.OnSleep, OnFreeze, OnElectrocute, OnAttacked() and OnDeath, in that order. */
@@ -610,8 +610,7 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
     State<Inst, Name, Spec>({
       name: 'sleep' as Name,
       tags: ['busy', 'sleeping'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('sleep_pre');
         // Lua 1208-1210.
@@ -625,15 +624,14 @@ function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec
     State<Inst, Name, Spec>({
       name: 'sleeping' as Name,
       tags: ['busy', 'sleeping'],
-      onenter: sg => onentersleeping(sg.context),
+      onenter: onentersleeping,
       timeline: timelines?.sleeptimeline,
       events: [on('animover', sleeponanimover), on('onwakeup', onwakeup)],
     }),
     State<Inst, Name, Spec>({
       name: 'wake' as Name,
       tags: ['busy', 'waking'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('sleep_pst');
         if (inst.components.sleeper !== undefined && inst.components.sleeper.IsAsleep()) {
@@ -743,21 +741,21 @@ function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends 
     State<Inst, Name, Spec>({
       name: 'walk_start' as Name,
       tags: ['moving', 'canrotate'],
-      onenter: sg => walk_start_onenter(sg.context),
+      onenter: walk_start_onenter,
       timeline: timelines.starttimeline,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', walkonanimover)],
     }),
     State<Inst, Name, Spec>({
       name: 'walk' as Name,
       tags: ['moving', 'canrotate'],
-      onenter: sg => walk_onenter(sg.context),
+      onenter: walk_onenter,
       timeline: timelines.walktimeline,
-      ontimeout: sg => walkontimeout(sg.context),
+      ontimeout: walkontimeout,
     }),
     State<Inst, Name, Spec>({
       name: 'walk_stop' as Name,
       tags: ['canrotate'],
-      onenter: sg => walk_stop_onenter(sg.context),
+      onenter: walk_stop_onenter,
       timeline: timelines.endtimeline,
       events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
     }),
@@ -819,7 +817,7 @@ function AddRunStates<Inst extends RunHost, Name extends string, Spec extends St
     State<Inst, Name, Spec>({
       name: 'run_start' as Name,
       tags: ['moving', 'running', 'canrotate'],
-      onenter: sg => run_start_onenter(sg.context),
+      onenter: run_start_onenter,
       timeline: timelines?.starttimeline,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', runonanimover)],
     }),
@@ -827,15 +825,15 @@ function AddRunStates<Inst extends RunHost, Name extends string, Spec extends St
     State<Inst, Name, Spec>({
       name: 'run' as Name,
       tags: ['moving', 'running', 'canrotate'],
-      onenter: sg => run_onenter(sg.context),
+      onenter: run_onenter,
       timeline: timelines?.runtimeline,
-      ontimeout: sg => runontimeout(sg.context),
+      ontimeout: runontimeout,
     }),
     // Lua 632-658.
     State<Inst, Name, Spec>({
       name: 'run_stop' as Name,
       tags: ['idle'],
-      onenter: sg => run_stop_onenter(sg.context),
+      onenter: run_stop_onenter,
       timeline: timelines?.endtimeline,
       events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
     }),
@@ -925,22 +923,22 @@ function AddSleepExStates<Inst extends SleepExHost, Name extends string, Spec ex
     State<Inst, Name, Spec>({
       name: 'sleep' as Name,
       tags: ['busy', 'sleeping', 'nowake'],
-      onenter: sg => sleep_onenter(sg.context),
+      onenter: sleep_onenter,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepexonanimover)],
-      onexit: sg => exitSleep(sg.context),
+      onexit: exitSleep,
     }),
     State<Inst, Name, Spec>({
       name: 'sleeping' as Name,
       tags: ['busy', 'sleeping'],
-      onenter: sg => sleeping_onenter(sg.context),
+      onenter: sleeping_onenter,
       timeline: timelines.sleeptimeline,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepingexonanimover)],
-      onexit: sg => exitSleep(sg.context),
+      onexit: exitSleep,
     }),
     State<Inst, Name, Spec>({
       name: 'wake' as Name,
       tags: ['busy', 'waking', 'nosleep'],
-      onenter: sg => wake_onenter(sg.context),
+      onenter: wake_onenter,
       events: [handler<Inst, Name, Spec, 'animover'>('animover', wakeexonanimover)],
     }),
   );
@@ -955,16 +953,16 @@ function AddFrozenStates<Inst extends CommonStatesInst, Name extends string, Spe
     State<Inst, Name, Spec>({
       name: 'frozen' as Name,
       tags: ['busy', 'frozen'],
-      onenter: sg => onenterfrozen(sg.context),
+      onenter: onenterfrozen,
       events: [on('unfreeze', onunfreeze), on('onthaw', onthaw)],
-      onexit: sg => onexitfrozen(sg.context),
+      onexit: onexitfrozen,
     }),
     State<Inst, Name, Spec>({
       name: 'thaw' as Name,
       tags: ['busy', 'thawing'],
-      onenter: sg => onenterthaw(sg.context),
+      onenter: onenterthaw,
       events: [on('unfreeze', onunfreeze)],
-      onexit: sg => onexitthaw(sg.context),
+      onexit: onexitthaw,
     }),
   );
 }
@@ -984,8 +982,7 @@ function AddCombatStates<Inst extends CommonStatesInst, Name extends string, Spe
     State<Inst, Name, Spec>({
       name: 'hit' as Name,
       tags: ['hit', 'busy'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('hit');
         if (inst.SoundEmitter !== undefined && inst.sounds?.hit !== undefined) {
@@ -999,13 +996,12 @@ function AddCombatStates<Inst extends CommonStatesInst, Name extends string, Spe
     State<Inst, Name, Spec>({
       name: 'attack' as Name,
       tags: ['attack', 'busy'],
-      onenter: (sg, target) => {
-        const inst = sg.context;
+      onenter: (inst, target) => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('atk');
         inst.components.combat?.StartAttack();
         // Cached to force the target to be the same one later in the timeline.
-        (sg.statemem as { target?: unknown }).target = target;
+        (inst.sg.statemem as { target?: unknown }).target = target;
       },
       timeline: timelines?.attacktimeline,
       events: [on('animover', idleonanimover)],
@@ -1013,8 +1009,7 @@ function AddCombatStates<Inst extends CommonStatesInst, Name extends string, Spe
     State<Inst, Name, Spec>({
       name: 'death' as Name,
       tags: ['busy'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('death');
         RemovePhysicsColliders(inst);
@@ -1036,8 +1031,7 @@ function AddHitState<Inst extends CommonStatesInst, Name extends string, Spec ex
     State<Inst, Name, Spec>({
       name: 'hit' as Name,
       tags: ['hit', 'busy'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
 
         const hitanim = anim === undefined ? 'hit' : anim;
@@ -1068,8 +1062,7 @@ function AddDeathState<Inst extends CommonStatesInst, Name extends string, Spec 
     State<Inst, Name, Spec>({
       name: 'death' as Name,
       tags: ['busy'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation(anim ?? 'death');
         RemovePhysicsColliders(inst);
@@ -1092,8 +1085,7 @@ function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string
     State<Inst, Name, Spec>({
       name: 'electrocute' as Name,
       tags: ['electrocute', 'hit', 'busy', 'noelectrocute', 'nosleep'],
-      onenter: (sg, raw) => {
-        const inst = sg.context;
+      onenter: (inst, raw) => {
         const data = asData(raw);
         ClearStatusAilments(inst);
         inst.components.sleeper?.WakeUp();
@@ -1118,14 +1110,12 @@ function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string
         inst.PushEvent('startelectrocute');
       },
       timeline: timelines?.loop,
-      ontimeout: sg => {
-        const inst = sg.context;
+      ontimeout: inst => {
         inst.components.sleeper?.WakeUp();
         inst.sg.statemem.not_interrupted = true;
         inst.sg.goToState('electrocute_pst');
       },
-      onexit: sg => {
-        const inst = sg.context;
+      onexit: inst => {
         if (inst.sg.mem.burn_on_electrocute) {
           const data = asData(inst.sg.statemem.data);
           if (!(data && data.noburn) && inst.components.burnable && !inst.components.burnable.IsBurning()) {
@@ -1142,8 +1132,7 @@ function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string
     State<Inst, Name, Spec>({
       name: 'electrocute_pst' as Name,
       tags: ['electrocute', 'hit', 'busy', 'noelectrocute'],
-      onenter: sg => {
-        const inst = sg.context;
+      onenter: inst => {
         inst.components.locomotor?.StopMoving();
         inst.AnimState.PlayAnimation('shock_pst');
       },
@@ -1161,10 +1150,9 @@ function AddInitState<Inst extends object, Name extends string, Spec extends Sta
   states.push(
     State<Inst, Name, Spec>({
       name: 'init' as Name,
-      // The graph enters init as it is made, before SetStateGraph sets inst.sg.
-      onenter: sg => {
-        const graph: CommonStatesSG = sg;
-        graph.goToState('is_corpse' in sg.context && sg.context.is_corpse ? 'corpse_idle' : default_state);
+      onenter: inst => {
+        const graph: CommonStatesSG = inst.sg;
+        graph.goToState('is_corpse' in inst && inst.is_corpse ? 'corpse_idle' : default_state);
       },
     }),
   );
@@ -1191,8 +1179,7 @@ function AddIdle<I extends IdleHost, N extends string>(
   states.push({
     name: 'idle' as N,
     tags: ['idle', 'canrotate'],
-    onenter(sg, pushanim) {
-      const inst = sg.context;
+    onenter(inst, pushanim) {
       inst.components.locomotor.StopMoving();
       if (pushanim) {
         if (typeof pushanim === 'string') {
@@ -1203,16 +1190,16 @@ function AddIdle<I extends IdleHost, N extends string>(
         if (!inst.AnimState.IsCurrentAnimation(clip)) {
           inst.AnimState.PlayAnimation(clip, true);
         }
-        sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+        inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       }
     },
-    ontimeout: sg => (sg as CommonStatesSG).goToState(next()),
+    ontimeout: inst => (inst.sg as CommonStatesSG).goToState(next()),
     events: [
       {
         name: 'animover',
-        fn: sg => {
-          if (sg.context.AnimState.AnimDone()) {
-            (sg as CommonStatesSG).goToState(next());
+        fn: inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState(next());
           }
         },
       },
@@ -1233,17 +1220,17 @@ function AddSimpleActionState<I extends IdleHost & { PerformBufferedAction(): un
   states.push({
     name,
     tags,
-    onenter({ context: inst }) {
+    onenter(inst) {
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(anim, false);
     },
-    timeline: [TimeEvent<I, N>(time, sg => performbufferedaction(sg.context))],
+    timeline: [TimeEvent<I, N>(time, inst => performbufferedaction(inst))],
     events: [
       {
         name: 'animover',
-        fn: sg => {
-          if (sg.context.AnimState.AnimDone()) {
-            (sg as CommonStatesSG).goToState('idle');
+        fn: inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState('idle');
           }
         },
       },

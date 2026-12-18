@@ -34,7 +34,7 @@ import { animationLengths } from './animationTimings';
 import { Workable } from '../../componets/src/workable';
 import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LightFlierBrain, SetFormationActive, type LightFlierBrainInst } from '../../brains/src/lightflierbrain';
-import { LightFlierStateGraph, type LightFlierStateInst } from '../../stategraphs/src/SGlightflier';
+import { LightFlierStateGraph } from '../../stategraphs/src/SGlightflier';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, dropStackIndividually, type ItemPrefabDefinition } from './groundItems';
@@ -263,7 +263,7 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
   declare brain: LightFlierBrain | undefined;
   locomotor!: LocoMotor;
   /** SetStateGraph("SGlightflier"). */
-  stategraph!: LightFlierStateGraph;
+  declare sg: LightFlierStateGraph;
   animstate!: AnimPlayback;
   world!: BrainWorld;
   bornAt = 0;
@@ -317,7 +317,7 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
 function inWorld(inst: LightFlier): boolean {
   return !inst.isRemoved && !inst.components.inventoryitem.owner;
 }
-function isDead(inst: LightFlier): boolean {
+export function isDead(inst: LightFlier): boolean {
   return inst.components.health.IsDead();
 }
 
@@ -375,7 +375,7 @@ function OnLeaveFormation(inst: LightFlier): void {
 
 /** AlertFormation */
 function OnAttacked(inst: LightFlier): void {
-  WakeUp(inst);
+  inst.components.sleeper?.WakeUp();
   const follower = inst.components.formationfollower;
   const members = follower.formationleader?.members ?? [inst];
   for (const fly of members) {
@@ -395,15 +395,9 @@ function OnWakeUp(inst: LightFlier): void {
   }
   EnableBuzz(inst, true);
 }
-function IsSleeping(inst: LightFlier): boolean {
-  return inst.components.sleeper?.IsAsleep() ?? false;
-}
-function WakeUp(inst: LightFlier): void {
-  inst.components.sleeper?.WakeUp();
-}
 
 /** EnableBuzz: the fly_LP loop in the emitter's "loop" slot. */
-function EnableBuzz(inst: LightFlier, enabled: boolean): void {
+export function EnableBuzz(inst: LightFlier, enabled: boolean): void {
   const sound = inst.SoundEmitter!;
   if (!enabled || !inWorld(inst) || inst.IsAsleep() || isDead(inst)) {
     sound.KillSound('loop');
@@ -420,43 +414,6 @@ export function BindLightFlierPhysics(inst: LightFlier, world?: import('cannon-e
   if (world) {
     inst.bindPhysics(world, () => inst.getPosition());
   }
-}
-
-/** SGlightflier's inst: the entity's AnimState, Physics, sleeper, buffered action and lootdropper. */
-function stateContext(inst: LightFlier): LightFlierStateInst {
-  return {
-    get locomotor() {
-      return inst.locomotor;
-    },
-    AnimState: inst.AnimState,
-    stopPhysics: () => inst.physics.Stop(),
-    performBufferedAction: () => inst.PerformBufferedAction() === true,
-    clearBufferedAction: () => inst.ClearBufferedAction(),
-    validHomeAction: () => {
-      const target = inst.bufferedaction?.target;
-      return target instanceof PrefabInstance && target.isValid() && !target.hasTag('fire') && !target.hasTag('burnt');
-    },
-    isDead: () => isDead(inst),
-    isSleeping: () => IsSleeping(inst),
-    wakeUp: () => WakeUp(inst),
-    enableBuzz: enabled => EnableBuzz(inst, enabled),
-    land: landed => {
-      if (landed) {
-        inst.removeTag('flying');
-      } else {
-        inst.addTag('flying');
-      }
-    },
-    get SoundEmitter() {
-      return inst.SoundEmitter!;
-    },
-    overrideFrozen: frozen =>
-      inst.sprite.setSymbolOverride('swap_frozen', frozen ? 'frozen.zip' : undefined, frozen ? 'frozen' : undefined),
-    get freezable() {
-      return inst.components.freezable;
-    },
-    dropDeathLoot: () => DropDeathLoot(inst),
-  };
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim; caves have no day. */
@@ -500,8 +457,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   if (!inst.worldServices?.scheduler) {
     inst.BindWorld({ scheduler, getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
   }
-  inst.stategraph = new LightFlierStateGraph(stateContext(inst), scheduler);
-  inst.SetStateGraph(() => inst.stategraph.sg);
+  inst.SetStateGraph(inst => new LightFlierStateGraph(inst, scheduler));
   inst.SetBrain(fly => new LightFlierBrain(fly, WORLD_SCALE));
   inst.targetSearchEnabled = true;
   inst.erosion = new ErodeAway(
@@ -528,7 +484,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
   hauntable.panicable = true;
   hauntable.SetOnHauntFn(() => {
-    WakeUp(inst);
+    inst.components.sleeper?.WakeUp();
     hauntable.Panic(3);
     inst.brain?.ForceUpdate();
     return true;
@@ -660,7 +616,7 @@ function FindTarget(inst: LightFlier): void {
 }
 
 /** SGlightflier's death: the lightbulb drops and the body erodes away. */
-function DropDeathLoot(inst: LightFlier): void {
+export function DropDeathLoot(inst: LightFlier): void {
   inst.persists = false;
   inst.addTag('dead');
   inst.components.workable?.SetWorkable(false);
@@ -691,7 +647,7 @@ function OnDropped(inst: LightFlier): void {
   inst.components.workable?.SetWorkLeft(1);
   inst.components.knownlocations.RememberLocation('home', inst.getPosition());
   inst.components.formationfollower.StartUpdating();
-  inst.stategraph?.goToState('idle');
+  inst.sg?.goToState('idle');
   StartLookingForTarget(inst);
   inst.components.sleeper?.StartTesting();
   EnableBuzz(inst, true);
@@ -710,7 +666,7 @@ export function UpdateLightFlier(inst: LightFlier, dt: number): void {
   if (!isDead(inst)) {
     inst.brain?.tick(inst.getTime());
     const follower = inst.components.formationfollower;
-    if (follower.updating && follower.targetpos && !inst.stategraph.hasStateTag('busy')) {
+    if (follower.updating && follower.targetpos && !inst.sg.hasStateTag('busy')) {
       const target = follower.targetpos,
         p = inst.getPosition();
       inst.locomotor.walkspeed = Math.min(p.distanceTo(target) * 8, 10.5 * WORLD_SCALE);
@@ -726,7 +682,7 @@ export function UpdateLightFlier(inst: LightFlier, dt: number): void {
   inst.erosion?.update();
   // Physics:SetMotorVel: the binding drives a body along the heading; without one the flier moves itself.
   const speed = inst.physics.GetMotorSpeed();
-  if (!body && !inst.stategraph.hasStateTag('busy') && speed > 0) {
+  if (!body && !inst.sg.hasStateTag('busy') && speed > 0) {
     const angle = (inst.rotation * Math.PI) / 180;
     inst.transform.offsetPosition(Math.cos(angle) * speed * step, 0, -Math.sin(angle) * speed * step);
   }

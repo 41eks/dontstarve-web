@@ -1,173 +1,152 @@
-import type { BufferedAction } from './bufferedaction.ts';
+import { type ButterflyEntity, BUTTERFLY_ANIMATION_LENGTHS } from '../../prefab/src/butterfly';
 import { ActionHandler, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
-import type { LocoMotor } from '../../componets/src/locomotor';
 
 export type ButterflyStateName = 'moving' | 'death' | 'idle' | 'land' | 'land_idle' | 'pollinate' | 'takeoff';
 
-/**
- * The butterfly entity as SGbutterfly.lua uses it: AnimState, Physics, locomotor, lootdropper and the
- * buffered action. Frozen and electrocute states (commonstates.lua) need combat systems that are not ported.
- */
-export interface ButterflyStateInst {
-  readonly locomotor: LocoMotor;
-  readonly bufferedaction: BufferedAction | undefined;
-  /** AnimState:PlayAnimation; non-looping animations push `animover` to the stategraph when they finish. */
-  playAnimation(name: string, loop?: boolean): void;
-  /** AnimState:PushAnimation, used after an animation has already completed. */
-  pushAnimation(name: string, loop?: boolean): void;
-  isCurrentAnimation(name: string): boolean;
-  getCurrentAnimationLength(): number;
-  /** Physics:Stop() */
-  stopPhysics(): void;
-  removePhysicsColliders(): void;
-  /** ocean_util.lua LandFlyingCreature / RaiseFlyingCreature */
-  landFlyingCreature(): void;
-  raiseFlyingCreature(): void;
-  performBufferedAction(): boolean | undefined;
-  dropLoot(): void;
-  remove(): void;
-  random(): number;
+// Frozen and electrocute states (commonstates.lua) need combat systems that are not ported.
+function PlayAnimation(inst: ButterflyEntity, name: string, loop = false): void {
+  if (loop) {
+    inst.animation.start(name);
+  } else {
+    inst.animation.playOnce(name, () => {
+      inst.animationOver = true;
+    });
+  }
 }
 
-type SGInstance = StateGraphInstance<ButterflyStateInst, ButterflyStateName>;
+function LandFlyingCreature(inst: ButterflyEntity): void {
+  inst.removeTag('flying');
+  inst.PushEvent('on_landed');
+}
 
-const states: StateDefinition<ButterflyStateInst, ButterflyStateName>[] = [
-  State<ButterflyStateInst, ButterflyStateName>({
+function RaiseFlyingCreature(inst: ButterflyEntity): void {
+  inst.addTag('flying');
+  inst.PushEvent('on_no_longer_landed');
+}
+
+const states: StateDefinition<ButterflyEntity, ButterflyStateName>[] = [
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'moving',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.WalkForward();
-      sg.context.playAnimation('flight_cycle', true);
+    onenter: inst => {
+      inst.locomotor.WalkForward();
+      PlayAnimation(inst, 'flight_cycle', true);
     },
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'death',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.playAnimation('death');
-      sg.context.stopPhysics();
-      sg.context.removePhysicsColliders();
-      sg.context.dropLoot();
+    onenter: inst => {
+      PlayAnimation(inst, 'death');
+      inst.physics.Stop();
+      // Not ported (Lua 57): no collider on a flying creature. RemovePhysicsColliders(inst)
+      const items = inst.definition.generateLoot(() => inst.random());
+      inst.dropLootItems?.(items, inst.getPosition().clone());
     },
-    timeline: [TimeEvent(10 * FRAMES, sg => sg.context.landFlyingCreature())],
+    timeline: [TimeEvent(10 * FRAMES, LandFlyingCreature)],
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'idle',
     tags: ['idle'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      if (!sg.context.isCurrentAnimation('idle_flight_loop')) {
-        sg.context.playAnimation('idle_flight_loop', true);
+    onenter: inst => {
+      inst.physics.Stop();
+      if (inst.animation.currentAnimation !== 'idle_flight_loop') {
+        PlayAnimation(inst, 'idle_flight_loop', true);
       }
-      sg.setTimeout(sg.context.getCurrentAnimationLength());
+      const length = BUTTERFLY_ANIMATION_LENGTHS.get(inst.animation.currentAnimation);
+      if (length === undefined) {
+        throw new Error(`butterfly_basic.zip has no animation ${inst.animation.currentAnimation}`);
+      }
+      inst.sg.setTimeout(length);
     },
-    ontimeout: sg => {
-      if (sg.statemem.wantstomove) {
-        sg.goToState('moving');
+    ontimeout: inst => {
+      if (inst.sg.statemem.wantstomove) {
+        inst.sg.goToState('moving');
       } else {
-        sg.goToState('idle');
+        inst.sg.goToState('idle');
       }
     },
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'land',
     tags: ['busy', 'landing'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.playAnimation('land');
-      sg.context.landFlyingCreature();
+    onenter: inst => {
+      inst.physics.Stop();
+      PlayAnimation(inst, 'land');
+      LandFlyingCreature(inst);
     },
     events: [
-      EventHandler('animover', sg => {
-        const action = sg.context.bufferedaction?.action;
+      EventHandler('animover', inst => {
+        const action = inst.bufferedaction?.action;
         if (action === 'POLLINATE') {
-          sg.goToState('pollinate');
+          inst.sg.goToState('pollinate');
         } else if (action === 'GOHOME') {
-          sg.context.remove();
+          inst.remove();
         } else {
-          sg.goToState('land_idle');
+          inst.sg.goToState('land_idle');
         }
       }),
     ],
-    onexit: sg => sg.context.raiseFlyingCreature(),
+    onexit: RaiseFlyingCreature,
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'land_idle',
     tags: ['busy', 'landed'],
-    onenter: sg => {
-      sg.context.pushAnimation('idle', true);
-      sg.context.landFlyingCreature();
+    onenter: inst => {
+      PlayAnimation(inst, 'idle', true);
+      LandFlyingCreature(inst);
     },
-    onexit: sg => sg.context.raiseFlyingCreature(),
+    onexit: RaiseFlyingCreature,
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'pollinate',
     tags: ['busy', 'landed'],
-    onenter: sg => {
-      sg.context.pushAnimation('idle', true);
-      sg.context.performBufferedAction();
+    onenter: inst => {
+      PlayAnimation(inst, 'idle', true);
+      inst.PerformBufferedAction();
       // GetRandomWithVariance(3, 1)
-      sg.setTimeout(3 + (sg.context.random() * 2 - 1));
-      sg.context.landFlyingCreature();
+      inst.sg.setTimeout(3 + (inst.random() * 2 - 1));
+      LandFlyingCreature(inst);
     },
-    ontimeout: sg => sg.goToState('takeoff'),
-    onexit: sg => sg.context.raiseFlyingCreature(),
+    ontimeout: inst => inst.sg.goToState('takeoff'),
+    onexit: RaiseFlyingCreature,
   }),
-  State<ButterflyStateInst, ButterflyStateName>({
+  State<ButterflyEntity, ButterflyStateName>({
     name: 'takeoff',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.playAnimation('take_off');
+    onenter: inst => {
+      inst.physics.Stop();
+      PlayAnimation(inst, 'take_off');
     },
-    events: [EventHandler('animover', sg => sg.goToState('idle'))],
+    events: [EventHandler('animover', inst => inst.sg.goToState('idle'))],
   }),
 ];
 
-const actionHandlers: StateActionHandler<ButterflyStateInst, ButterflyStateName>[] = [
+const actionHandlers: StateActionHandler<ButterflyEntity, ButterflyStateName>[] = [
   ActionHandler('GOHOME', 'land'),
-  ActionHandler('POLLINATE', sg => (sg.hasStateTag('landed') ? 'pollinate' : 'land')),
+  ActionHandler('POLLINATE', inst => (inst.sg.hasStateTag('landed') ? 'pollinate' : 'land')),
 ];
 
 /** stategraphs/SGbutterfly.lua, initial state `takeoff`. */
-export class ButterflyStateGraph {
-  readonly sg: SGInstance;
-
-  constructor(inst: ButterflyStateInst, scheduler: GameTimeScheduler, initialState: ButterflyStateName = 'takeoff') {
-    this.sg = new StateGraphInstance(inst, states, actionHandlers, scheduler);
-    this.sg.listenForEvent('locomote', () => {
-      if (!this.sg.hasStateTag('busy')) {
-        const isMoving = this.sg.hasStateTag('moving');
+export class ButterflyStateGraph extends StateGraphInstance<ButterflyEntity, ButterflyStateName> {
+  constructor(inst: ButterflyEntity, scheduler: GameTimeScheduler, initialState: ButterflyStateName = 'takeoff') {
+    super(inst, states, actionHandlers, scheduler);
+    this.listenForEvent('locomote', inst => {
+      if (!inst.sg.hasStateTag('busy')) {
+        const isMoving = inst.sg.hasStateTag('moving');
         const wantsToMove = inst.locomotor.WantsToMoveForward();
         if (isMoving !== wantsToMove) {
           if (wantsToMove) {
-            this.sg.statemem.wantstomove = true;
+            inst.sg.statemem.wantstomove = true;
           } else {
-            this.sg.goToState('idle');
+            inst.sg.goToState('idle');
           }
         }
       }
     });
-    this.sg.listenForEvent('death', () => this.sg.goToState('death'));
-    this.sg.goToState(initialState);
-  }
-
-  get stateName(): ButterflyStateName {
-    return this.sg.stateName;
-  }
-  hasStateTag(tag: string): boolean {
-    return this.sg.hasStateTag(tag);
-  }
-  goToState(name: ButterflyStateName): void {
-    this.sg.goToState(name);
-  }
-  pushEvent(name: string, data?: unknown): void {
-    this.sg.pushEvent(name, data);
-  }
-  /** StateGraphInstance:StartAction */
-  startAction(action: BufferedAction): boolean {
-    return this.sg.startAction(action);
+    this.listenForEvent('death', inst => inst.sg.goToState('death'));
+    this.goToState(initialState);
   }
 }

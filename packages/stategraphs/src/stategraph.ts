@@ -11,7 +11,7 @@ const EPSILON = 1e-6;
 const TICK_EPSILON = 1e-4;
 
 /**
- * What a graph declares besides its context and state names: the fields its states keep in statemem, the data
+ * What a graph declares besides its entity and state names: the fields its states keep in statemem, the data
  * GoToState(name, data) hands each state that takes some, and the buffered actions its ActionHandlers read.
  */
 export interface StateGraphSpec {
@@ -43,15 +43,20 @@ type StateDataArgs<Spec extends StateGraphSpec, N extends string> = N extends ke
     : [data: Spec['data'][N]]
   : [data?: unknown];
 
-export interface TimelineEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
+/** During every stategraph callback the owner has this graph bound as inst.sg. */
+export type StateGraphInst<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> = {
+  sg: StateGraphInstance<Inst, Name, Spec>;
+} & Inst;
+
+export interface TimelineEvent<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   time: number;
-  fn: (inst: StateGraphInstance<Context, Name, Spec>) => void;
+  fn: (inst: StateGraphInst<Inst, Name, Spec>) => void;
 }
 
-export interface StateEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
+export interface StateEvent<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   name: string;
   /** Method-typed, as each handler reads the data its event's pusher sends. */
-  fn: { call(inst: StateGraphInstance<Context, Name, Spec>, data: unknown): unknown }['call'];
+  fn: { call(inst: StateGraphInst<Inst, Name, Spec>, data: unknown): unknown }['call'];
 }
 
 /**
@@ -59,35 +64,35 @@ export interface StateEvent<Context, Name extends string, Spec extends StateGrap
  * its states in one list, while GoToState checks the data each state is entered with.
  */
 export interface StateDefinition<
-  Context,
+  Inst,
   Name extends string,
   Spec extends StateGraphSpec = DefaultStateGraphSpec,
   N extends Name = Name,
 > {
   name: N;
   tags?: readonly string[];
-  onenter?: { call(inst: StateGraphInstance<Context, Name, Spec>, data: StateData<Spec, N>): void }['call'];
-  onupdate?: (inst: StateGraphInstance<Context, Name, Spec>, dt: number) => void;
-  timeline?: readonly TimelineEvent<Context, Name, Spec>[];
-  ontimeout?: (inst: StateGraphInstance<Context, Name, Spec>) => void;
-  events?: readonly StateEvent<Context, Name, Spec>[];
-  onexit?: (inst: StateGraphInstance<Context, Name, Spec>, nextState: Name) => void;
+  onenter?: { call(inst: StateGraphInst<Inst, Name, Spec>, data: StateData<Spec, N>): void }['call'];
+  onupdate?: (inst: StateGraphInst<Inst, Name, Spec>, dt: number) => void;
+  timeline?: readonly TimelineEvent<Inst, Name, Spec>[];
+  ontimeout?: (inst: StateGraphInst<Inst, Name, Spec>) => void;
+  events?: readonly StateEvent<Inst, Name, Spec>[];
+  onexit?: (inst: StateGraphInst<Inst, Name, Spec>, nextState: Name) => void;
 }
 
 /** State({ name, ... }): with `N` inferred from the name, its onenter reads the data the graph declares for it. */
 export function State<
-  Context,
+  Inst,
   Name extends string,
   Spec extends StateGraphSpec = DefaultStateGraphSpec,
   N extends Name = Name,
->(definition: StateDefinition<Context, Name, Spec, N>): StateDefinition<Context, Name, Spec, N> {
+>(definition: StateDefinition<Inst, Name, Spec, N>): StateDefinition<Inst, Name, Spec, N> {
   return definition;
 }
 
-export function TimeEvent<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+export function TimeEvent<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
   time: number,
-  fn: TimelineEvent<Context, Name, Spec>['fn'],
-): TimelineEvent<Context, Name, Spec> {
+  fn: TimelineEvent<Inst, Name, Spec>['fn'],
+): TimelineEvent<Inst, Name, Spec> {
   if (!Number.isFinite(time) || time < 0) {
     throw new Error('Invalid timeline time');
   }
@@ -114,7 +119,7 @@ export class StateGraphWrangler implements TickUpdate {
   private readonly tickwaiters = new Map<number, Set<WrangledGraph>>();
   private readonly hibernaters = new Set<WrangledGraph>();
   private haveEvents = new Set<WrangledGraph>();
-  private readonly scheduler: GameTimeScheduler;
+  protected readonly scheduler: GameTimeScheduler;
   /** update.lua last_tick_seen */
   private last_tick_seen = -1;
 
@@ -326,78 +331,73 @@ const SGTagsToEntTags: ReadonlySet<string> = new Set([
 ]);
 
 /** StateGraphInstance.inst, the entity SetStateGraph makes the graph for. */
-interface StateGraphOwner {
+export interface StateGraphOwner {
   addTag(tag: string): void;
   removeTag(tag: string): void;
-  PushEvent(event: 'newstate', data: { readonly statename: string }): void;
+  PushEvent(event: string, data?: unknown): void;
 }
 
 /** An EventHandler's fn as the stategraph keeps it; method-typed, as each reads its own event's data. */
-type StoredEventListener = { call(data: unknown): void }['call'];
+type StoredEventListener<Inst> = { call(inst: Inst, data: unknown): void }['call'];
 
 /**
  * EventHandler(name, fn): `data` is what the event's pusher sends (EntityEventData). A state's handler that returns true
  * keeps the event from the stategraph's own handler.
  */
 export function EventHandler<
-  Context,
+  Inst,
   Name extends string,
   E extends string = string,
   Spec extends StateGraphSpec = DefaultStateGraphSpec,
->(
-  name: E,
-  fn: (inst: StateGraphInstance<Context, Name, Spec>, data: EventData<E>) => unknown,
-): StateEvent<Context, Name, Spec> {
+>(name: E, fn: (inst: StateGraphInst<Inst, Name, Spec>, data: EventData<E>) => unknown): StateEvent<Inst, Name, Spec> {
   return { name, fn };
 }
 
 /** ActionHandler(action, deststate, condition), over the buffered actions the graph declares it is pushed. */
-export interface StateActionHandler<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
+export interface StateActionHandler<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec> {
   action: string;
-  deststate: (inst: StateGraphInstance<Context, Name, Spec>, action: Spec['action']) => Name | null | undefined;
-  condition?: (inst: StateGraphInstance<Context, Name, Spec>) => boolean;
+  deststate: (inst: StateGraphInst<Inst, Name, Spec>, action: Spec['action']) => Name | null | undefined;
+  condition?: (inst: StateGraphInst<Inst, Name, Spec>) => boolean;
 }
 
 /** scripts/stategraph.lua: string destinations are constant destination functions. */
-export function ActionHandler<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+export function ActionHandler<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
   action: string,
-  state: Name | StateActionHandler<Context, Name, Spec>['deststate'],
-  condition?: StateActionHandler<Context, Name, Spec>['condition'],
-): StateActionHandler<Context, Name, Spec> {
+  state: Name | StateActionHandler<Inst, Name, Spec>['deststate'],
+  condition?: StateActionHandler<Inst, Name, Spec>['condition'],
+): StateActionHandler<Inst, Name, Spec> {
   return { action, deststate: typeof state === 'string' ? () => state : state, condition };
 }
 
 /** A state as the graph keeps it: GoToState has already checked the data its onenter is handed. */
-type StoredState<Context, Name extends string, Spec extends StateGraphSpec> = Omit<
-  StateDefinition<Context, Name, Spec>,
+type StoredState<Inst, Name extends string, Spec extends StateGraphSpec> = Omit<
+  StateDefinition<Inst, Name, Spec>,
   'onenter'
 > & {
-  onenter?: { call(inst: StateGraphInstance<Context, Name, Spec>, data: unknown): void }['call'];
+  onenter?: { call(inst: StateGraphInst<Inst, Name, Spec>, data: unknown): void }['call'];
 };
 
 /** stategraph.lua StateGraphInstance, with the StateGraph's own states, events and actionhandlers. */
-export class StateGraphInstance<Context, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>
+export class StateGraphInstance<Inst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>
   implements WrangledGraph
 {
   /** sg.states */
-  private readonly states = new Map<Name, StoredState<Context, Name, Spec>>();
+  private readonly states = new Map<Name, StoredState<Inst, Name, Spec>>();
   /** sg.actionhandlers */
-  private readonly actionHandlers = new Map<string, StateActionHandler<Context, Name, Spec>>();
+  private readonly actionHandlers = new Map<string, StateActionHandler<Inst, Name, Spec>>();
   /** sg.events */
-  private readonly listeners = new Map<string, Set<StoredEventListener>>();
-  /** The inst's "newstate" listeners, for what follows a graph without an inst to listen to. */
+  private readonly listeners = new Map<string, Set<StoredEventListener<StateGraphInst<Inst, Name, Spec>>>>();
+  /** Observers of this graph receive the new state after the entity emits "newstate". */
   private readonly newStateListeners = new Set<(data: { name: Name }) => void>();
   // Lua 334-344
-  private currentstate!: StoredState<Context, Name, Spec>;
+  private currentstate!: StoredState<Inst, Name, Spec>;
   /** sg.timeinstate: seconds of updates the current state has had. */
   timeInState = 0;
   private lastupdatetime = 0;
   private timelineindex: number | undefined;
-  private laststate?: StoredState<Context, Name, Spec>;
+  private laststate?: StoredState<Inst, Name, Spec>;
   private bufferedevents: { readonly name: string; readonly data: unknown; readonly state: Name }[] = [];
-  /** What the graph's states read as `inst`. */
-  readonly context: Context;
-  private inst?: StateGraphOwner;
+  readonly inst: StateGraphInst<Inst, Name, Spec> & StateGraphOwner;
   private tags = new Set<string>();
   /** stategraph.lua statemem: reset on every GoToState, holding the fields the graph's states declare. */
   statemem: Partial<Spec['mem']> = {};
@@ -409,18 +409,17 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
 
   /** The world's SGManager. */
   readonly SGManager: StateGraphWrangler;
-  private readonly scheduler: GameTimeScheduler;
+  protected readonly scheduler: GameTimeScheduler;
   private readonly cancelScheduled = new Set<() => void>();
   private disposed = false;
   private revision = 0;
 
   constructor(
-    context: Context,
-    states: readonly StateDefinition<Context, Name, Spec>[],
-    actionHandlers: readonly StateActionHandler<Context, Name, Spec>[],
+    inst: Inst & StateGraphOwner,
+    states: readonly StateDefinition<Inst, Name, Spec>[],
+    actionHandlers: readonly StateActionHandler<Inst, Name, Spec>[],
     scheduler: GameTimeScheduler,
   ) {
-    this.context = context;
     this.scheduler = scheduler;
     for (const state of states) {
       if (this.states.has(state.name)) {
@@ -438,7 +437,9 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       }
       this.actionHandlers.set(handler.action, handler);
     }
-    // entityscript.lua SetStateGraph: SGManager:AddInstance(self.sg)
+    // Lua 340 and entityscript.lua 1155-1157. Bind before the default state can call inst.sg.
+    this.inst = inst as StateGraphInst<Inst, Name, Spec> & StateGraphOwner;
+    this.inst.sg = this;
     this.SGManager = SGManagerOf(scheduler);
     this.SGManager.AddInstance(this);
   }
@@ -446,16 +447,8 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   private GetTime(): number {
     return this.scheduler.now;
   }
-  /** StateGraphInstance(sg, inst): the entity takes the tags of the state the graph is already in. */
-  BindInst(inst: StateGraphOwner): void {
-    this.inst = inst;
-    this.syncEntityTags();
-  }
   /** Lua 558-566 */
   private syncEntityTags(): void {
-    if (!this.inst) {
-      return;
-    }
     for (const k of SGTagsToEntTags) {
       if (this.tags.has(k)) {
         this.inst.addTag(k);
@@ -515,10 +508,10 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   getActionState(action: Spec['action']): Name | null {
     // Lua 432-437
     const handler = this.actionHandlers.get(action.action);
-    if (!handler || (handler.condition && !handler.condition(this))) {
+    if (!handler || (handler.condition && !handler.condition(this.inst))) {
       return null;
     }
-    const state = handler.deststate(this, action);
+    const state = handler.deststate(this.inst, action);
     return state != null && this.states.has(state) ? state : null;
   }
 
@@ -550,7 +543,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     if (!this.stateHandleEvent(eventname, data, state)) {
       // Lua 466-468
       for (const fn of [...(this.listeners.get(eventname) ?? [])]) {
-        fn(data);
+        fn(this.inst, data);
       }
     }
   }
@@ -561,7 +554,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       // Lua 266-268
       const handler = this.currentstate.events?.findLast(event => event.name === eventname);
       if (handler) {
-        return handler.fn(this, data) === true;
+        return handler.fn(this.inst, data) === true;
       }
     }
     // Lua 271
@@ -629,7 +622,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       return;
     }
     // Lua 538-540
-    this.currentstate?.onexit?.(this, statename);
+    this.currentstate?.onexit?.(this.inst, statename);
     // Lua 550
     this.statemem = {};
     // Not ported (Lua 551, 596): lasttags, which only client prediction reads.
@@ -647,9 +640,9 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     // Lua 584-588
     this.timelineindex = state.timeline?.length ? 0 : undefined;
     // Lua 590-592
-    this.currentstate.onenter?.(this, params);
+    this.currentstate.onenter?.(this.inst, params);
     // Lua 594
-    this.inst?.PushEvent('newstate', { statename });
+    this.inst.PushEvent('newstate', { statename });
     for (const listener of [...this.newStateListeners]) {
       listener({ name: statename });
     }
@@ -666,7 +659,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     this.tags.add(tag);
     // Lua 604-606
     if (SGTagsToEntTags.has(tag)) {
-      this.inst?.addTag(tag);
+      this.inst.addTag(tag);
     }
   }
 
@@ -676,7 +669,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     this.tags.delete(tag);
     // Lua 611-613
     if (SGTagsToEntTags.has(tag)) {
-      this.inst?.removeTag(tag);
+      this.inst.removeTag(tag);
     }
   }
 
@@ -715,7 +708,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       if (this.timeout < 0.0001) {
         this.timeout = undefined;
         if (this.currentstate.ontimeout) {
-          this.currentstate.ontimeout(this);
+          this.currentstate.ontimeout(this.inst);
           if (startstate !== this.currentstate) {
             return;
           }
@@ -736,7 +729,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       }
       // Lua 676-678
       const old_time = this.timeInState;
-      this.currentstate.timeline[idx].fn(this);
+      this.currentstate.timeline[idx].fn(this.inst);
       // Lua 681-684. Lua hands Update the extra time, which Update ignores.
       if (startstate !== this.currentstate || old_time > this.timeInState) {
         this.Update();
@@ -744,7 +737,7 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
       }
     }
     // Lua 687-689
-    this.currentstate.onupdate?.(this, dt);
+    this.currentstate.onupdate?.(this.inst, dt);
   }
 
   /** StateGraphInstance:Start, from ReturnToScene. */
@@ -771,13 +764,19 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
     this.SGManager.RemoveInstance(this);
   }
 
+  /** World-driven graphs follow tile sleep. An explicitly driven graph has its own update clock. */
+  protected readonly hibernateWithEntity: boolean = true;
   /** SGManager:Hibernate(inst.sg), from OnEntitySleep. */
   Hibernate(): void {
-    this.SGManager.Hibernate(this);
+    if (this.hibernateWithEntity) {
+      this.SGManager.Hibernate(this);
+    }
   }
   /** SGManager:Wake(inst.sg), from OnEntityWake. */
   Wake(): void {
-    this.SGManager.Wake(this);
+    if (this.hibernateWithEntity) {
+      this.SGManager.Wake(this);
+    }
   }
 
   /** The seconds until the graph next has something to do, 0 for every tick, undefined for nothing. */
@@ -804,7 +803,10 @@ export class StateGraphInstance<Context, Name extends string, Spec extends State
   // Not ported (Lua 749-757): ServerStateMatches and FastForward, client prediction.
 
   /** An EventHandler in the StateGraph's own events. */
-  listenForEvent<E extends string>(name: E, fn: (data: EventData<E>) => void): () => void {
+  listenForEvent<E extends string>(
+    name: E,
+    fn: (inst: StateGraphInst<Inst, Name, Spec>, data: EventData<E>) => void,
+  ): () => void {
     if (name === 'newstate') {
       throw new Error('newstate is not a stategraph event; use onNewState');
     }

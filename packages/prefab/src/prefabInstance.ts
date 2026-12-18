@@ -219,13 +219,10 @@ export interface PrefabComponents extends ActionComponents {
  */
 type EntityStateGraph = Pick<
   StateGraphInstance<unknown, string>,
-  'stateName' | 'hasStateTag' | 'pushEvent' | 'handleEvent' | 'listenForEvent' | 'isListeningForEvent'
+  'stateName' | 'hasStateTag' | 'pushEvent' | 'handleEvent' | 'isListeningForEvent'
 > &
   Partial<
-    Pick<
-      StateGraphInstance<unknown, string>,
-      'BindInst' | 'Start' | 'Stop' | 'Hibernate' | 'Wake' | 'dispose' | 'startAction'
-    >
+    Pick<StateGraphInstance<unknown, string>, 'Start' | 'Stop' | 'Hibernate' | 'Wake' | 'dispose' | 'startAction'>
   > & {
     /** inst.sg:GoToState(name, data) from outside the graph, which does not know the graph's declared state data. */
     goToState(name: string, data?: unknown): void;
@@ -723,8 +720,6 @@ export class PrefabInstance<
   SetStateGraph<SG extends EntityStateGraph>(create: (inst: this) => SG): SG {
     this.ClearStateGraph();
     const sg = create(this);
-    this.sg = sg;
-    sg.BindInst?.(this);
     if (this.inlimbo) {
       sg.Stop?.();
     }
@@ -764,9 +759,7 @@ export class PrefabInstance<
     this.bufferedaction = bufferedaction;
     if (!this.sg) {
       this.PushEvent('startaction', { action: bufferedaction });
-    }
-    // A stategraph without StartAction (the player's controller takes its actions itself) takes none.
-    else if (!this.sg.startAction?.(bufferedaction)) {
+    } else if (!this.sg.startAction?.(bufferedaction)) {
       this.PushEvent('performaction', { action: bufferedaction });
       this.ClearBufferedAction();
     }

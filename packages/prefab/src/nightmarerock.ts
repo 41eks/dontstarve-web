@@ -69,7 +69,7 @@ export class NightmareRockInstance extends PrefabInstance implements NightmareRo
   _ispathfinding = false;
   /** inst._pftable: the walls OnIsPathFindingDirty registered. */
   _pftable?: ReadonlyVector3[];
-  declare sg: NightmareRockStateGraph['sg'];
+  declare sg: NightmareRockStateGraph;
   /** inst.AnimState's playback: clips end after their source length in game time, whether or not their art is drawn. */
   animstate!: AnimPlayback;
   /** TheWorld and AllPlayers, as this rock's callbacks reach them. */
@@ -230,7 +230,7 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   OnIsPathFindingDirty(inst);
   inst.onRemove(() => onremove(inst));
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
-  inst.SetStateGraph(inst => new NightmareRockStateGraph(inst, world.scheduler).sg);
+  inst.SetStateGraph(inst => new NightmareRockStateGraph(inst, world.scheduler));
   AddRefreshTask(inst);
   inst.OnActiveStateChanged = OnActiveStateChanged;
   inst.OnConcealStateChanged = OnConcealStateChanged;

@@ -1,4 +1,4 @@
-import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
+import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -14,7 +14,7 @@ interface PlatformEntity {
 }
 
 /** What SGboat.lua reads from and writes to its inst. */
-export interface BoatStateInst {
+export interface BoatStateInst extends StateGraphOwner {
   readonly AnimState: InstanceAnimState;
   readonly components: {
     readonly health: { IsDead(): boolean };
@@ -37,12 +37,12 @@ type Definition = StateDefinition<BoatStateInst, BoatStateName>;
 
 /** The damage sound at `frame` with `intensity`. */
 const damageAt = (frame: number, intensity: number) =>
-  TimeEvent<BoatStateInst, BoatStateName>(frame * FRAMES, sg =>
-    sg.context.SoundEmitter.PlaySoundWithParams(sg.context.sounds.damage, { intensity }),
+  TimeEvent<BoatStateInst, BoatStateName>(frame * FRAMES, inst =>
+    inst.SoundEmitter.PlaySoundWithParams(inst.sounds.damage, { intensity }),
   );
-const creak = (sg: Graph) => {
-  if (sg.context.sounds.creak) {
-    sg.context.SoundEmitter.PlaySoundWithParams(sg.context.sounds.creak);
+const creak = (inst: Graph['inst']) => {
+  if (inst.sounds.creak) {
+    inst.SoundEmitter.PlaySoundWithParams(inst.sounds.creak);
   }
 };
 
@@ -54,51 +54,51 @@ const states: Definition[] = [
   // Entered from the boat kit's ondeploy.
   State<BoatStateInst, BoatStateName>({
     name: 'place',
-    onenter: sg => {
-      sg.context.SoundEmitter.PlaySound(sg.context.sounds.place);
-      sg.context.SoundEmitter.PlaySound('turnoftides/common/together/water/splash/large', null, 0.3);
-      sg.context.AnimState.PlayAnimation(clips.place.name);
+    onenter: inst => {
+      inst.SoundEmitter.PlaySound(inst.sounds.place);
+      inst.SoundEmitter.PlaySound('turnoftides/common/together/water/splash/large', null, 0.3);
+      inst.AnimState.PlayAnimation(clips.place.name);
     },
     events: [
-      EventHandler('animover', sg => {
-        if (sg.context.components.health.IsDead()) {
+      EventHandler('animover', inst => {
+        if (inst.components.health.IsDead()) {
           // NOTES(JBK): Boats can take damage during the building phase and we want to keep this to not have bullets
           // shatter on an indestructible boat.
-          sg.goToState('ready_to_snap');
+          inst.sg.goToState('ready_to_snap');
         } else {
-          sg.goToState('idle');
+          inst.sg.goToState('idle');
         }
       }),
     ],
   }),
   State<BoatStateInst, BoatStateName>({
     name: 'idle',
-    onenter: sg => sg.context.AnimState.PlayAnimation(clips.idle_full.name, true),
-    events: [EventHandler('death', sg => sg.goToState('ready_to_snap'))],
+    onenter: inst => inst.AnimState.PlayAnimation(clips.idle_full.name, true),
+    events: [EventHandler('death', inst => inst.sg.goToState('ready_to_snap'))],
   }),
   State<BoatStateInst, BoatStateName>({
     name: 'ready_to_snap',
-    onenter: sg => {
+    onenter: inst => {
       // Keep this in sync with InstantlyBreakBoat.
-      for (const ent of sg.context.components.walkableplatform.GetEntitiesOnPlatform()) {
+      for (const ent of inst.components.walkableplatform.GetEntitiesOnPlatform()) {
         ent.PushEvent('abandon_ship');
       }
-      sg.setTimeout(0.75);
+      inst.sg.setTimeout(0.75);
     },
-    ontimeout: sg => sg.goToState('snapping'),
+    ontimeout: inst => inst.sg.goToState('snapping'),
   }),
   State<BoatStateInst, BoatStateName>({
     name: 'snapping',
-    onenter: sg => {
-      sg.context.SpawnCrackle();
-      sg.context.AnimState.PlayAnimation(clips.crack.name);
-      sg.setTimeout(1);
+    onenter: inst => {
+      inst.SpawnCrackle();
+      inst.AnimState.PlayAnimation(clips.crack.name);
+      inst.sg.setTimeout(1);
       // Keep this in sync with InstantlyBreakBoat.
-      for (const player of sg.context.components.walkableplatform.GetPlayersOnPlatform()) {
+      for (const player of inst.components.walkableplatform.GetPlayersOnPlatform()) {
         player.PushEvent('onpresink');
       }
     },
-    events: [EventHandler('animover', sg => sg.goToState('popping'))],
+    events: [EventHandler('animover', inst => inst.sg.goToState('popping'))],
     timeline: [
       // The fountain_small_LP of a leaky boat is not played: hullhealth's leaks are not ported.
       TimeEvent(0 * FRAMES, creak),
@@ -118,11 +118,11 @@ const states: Definition[] = [
   State<BoatStateInst, BoatStateName>({
     name: 'popping',
     tags: ['popping'],
-    onenter: sg => {
+    onenter: inst => {
       // Keep this in sync with InstantlyBreakBoat.
-      sg.context.sinkloot();
-      sg.context.postsinkfn?.();
-      sg.context.remove();
+      inst.sinkloot();
+      inst.postsinkfn?.();
+      inst.remove();
     },
   }),
 ];

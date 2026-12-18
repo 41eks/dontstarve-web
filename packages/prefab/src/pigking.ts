@@ -15,7 +15,7 @@ import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths, isTimedArchive } from './animationTimings';
 import { Trader, type TradeItem } from '../../componets/src/trader';
-import { PigKingStateGraph, type PigKingStateInst } from '../../stategraphs/src/SGpigking';
+import { PigKingStateGraph } from '../../stategraphs/src/SGpigking';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
@@ -57,9 +57,7 @@ const ANIMATION_LENGTHS = animationLengths(PIG_KING_ARCHIVE);
 export class PigKingInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { trader: Trader<TradeItem> };
   declare SoundEmitter: SoundEmitter;
-  readonly pigking: PigKingStateGraph;
-  /** inst.sg.mem, which SGpigking reads across its states. */
-  readonly mem: PigKingStateInst['mem'] = { sleeping: false };
+  declare sg: PigKingStateGraph;
   /** inst.happy, set by SGpigking's cointoss for five seconds. */
   happy = false;
   private readonly world: PigKingWorld;
@@ -85,14 +83,13 @@ export class PigKingInstance extends PrefabInstance {
     trader.SetAbleToAcceptTest((_inst, item) => (item.components?.tradable ? { ok: true } : { ok: false }));
     trader.SetAcceptTest((_inst, item) => (item.components?.tradable?.goldvalue ?? 0) > 0);
     trader.SetOnAccept((_inst, giver, item) => OnGetItemFromPlayer(this, giver, item));
-    trader.SetOnRefuse(() => this.pigking.goToState('unimpressed'));
+    trader.SetOnRefuse(() => this.sg.goToState('unimpressed'));
     addComponent(this, 'inspectable', Inspectable);
 
-    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.pigking.pushEvent(event));
+    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.AddSoundEmitter();
-    this.pigking = new PigKingStateGraph(this, world.scheduler);
-    this.SetStateGraph(() => this.pigking.sg);
+    this.SetStateGraph(inst => new PigKingStateGraph(inst, world.scheduler));
 
     // WatchWorldState("isnight", OnIsNight) and OnIsNight(inst, TheWorld.state.isnight).
     const cleanups: (() => void)[] = [];
@@ -105,7 +102,6 @@ export class PigKingInstance extends PrefabInstance {
     this.onRemove(() => {
       cleanups.splice(0).forEach(stop => stop());
       this.animstate.dispose();
-      this.pigking.dispose();
       trader.Disable();
       trader.dispose();
     });
@@ -136,18 +132,18 @@ function OnGetItemFromPlayer(inst: PigKingInstance, giver: unknown, item: TradeI
   if (goldvalue <= 0) {
     return;
   }
-  inst.pigking.goToState('cointoss');
+  inst.sg.goToState('cointoss');
   inst.DoTaskInTime(TOSS_DELAY, () => inst.tradeForGold(goldvalue, giver));
 }
 
 function OnIsNight(inst: PigKingInstance, isnight: boolean): void {
-  inst.mem.sleeping = isnight;
+  inst.sg.mem.sleeping = isnight;
   if (isnight) {
-    if (inst.pigking.hasStateTag('idle')) {
-      inst.pigking.goToState('sleep');
+    if (inst.sg.hasStateTag('idle')) {
+      inst.sg.goToState('sleep');
     }
-  } else if (inst.pigking.hasStateTag('sleeping')) {
-    inst.pigking.goToState('wake');
+  } else if (inst.sg.hasStateTag('sleeping')) {
+    inst.sg.goToState('wake');
   }
 }
 

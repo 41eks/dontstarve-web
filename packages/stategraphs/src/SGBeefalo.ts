@@ -47,9 +47,9 @@ type State = StateDefinition<BeefaloInstance, BeefaloStateName, BeefaloSpec>;
 type Callback = (inst: BeefaloInstance) => void;
 const CLIPS = CONFIG.clips;
 const Event = (name: string, fn: Callback) =>
-  EventHandler<BeefaloInstance, BeefaloStateName, string, BeefaloSpec>(name, sg => fn(sg.context));
+  EventHandler<BeefaloInstance, BeefaloStateName, string, BeefaloSpec>(name, fn);
 const Time = (frame: number, fn: Callback) =>
-  TimeEvent<BeefaloInstance, BeefaloStateName, BeefaloSpec>(frame * FRAMES, sg => fn(sg.context));
+  TimeEvent<BeefaloInstance, BeefaloStateName, BeefaloSpec>(frame * FRAMES, fn);
 
 const go_to_idle = luaFunction('go_to_idle', (inst: BeefaloInstance) => inst.sg.goToState('idle'));
 
@@ -215,80 +215,80 @@ const states: State[] = [
   DefineState<BeefaloInstance, BeefaloStateName, BeefaloSpec, 'idle'>({
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: (sg, pushanim) => idle_onenter(sg.context, pushanim),
+    onenter: (inst, pushanim) => idle_onenter(inst, pushanim),
     timeline: [Time(5, idle_timeline_5)],
-    ontimeout: sg => idle_ontimeout(sg.context),
+    ontimeout: idle_ontimeout,
   }),
   {
     name: 'shake',
     tags: ['idle', 'canrotate'],
-    onenter: sg => shake_onenter(sg.context),
+    onenter: shake_onenter,
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'bellow',
     tags: ['canrotate'],
-    onenter: sg => bellow_onenter(sg.context),
+    onenter: bellow_onenter,
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'graze',
     tags: ['canrotate'],
-    onenter: (sg, data) => graze_onenter(sg.context, data),
-    ontimeout: sg => go_to_idle(sg.context),
+    onenter: (inst, data) => graze_onenter(inst, data),
+    ontimeout: go_to_idle,
   },
   {
     name: 'graze_empty',
     tags: ['canrotate'],
-    onenter: (sg, data) => graze_empty_onenter(sg.context, data),
-    ontimeout: sg => graze_empty_ontimeout(sg.context),
+    onenter: (inst, data) => graze_empty_onenter(inst, data),
+    ontimeout: graze_empty_ontimeout,
   },
   {
     name: 'alert',
     tags: ['idle', 'canrotate', 'alert'],
-    onenter: sg => alert_onenter(sg.context),
+    onenter: alert_onenter,
   },
   {
     name: 'actual_alert',
     tags: ['idle', 'canrotate', 'alert'],
-    onenter: sg => actual_alert_onenter(sg.context),
-    ontimeout: sg => actual_alert_ontimeout(sg.context),
+    onenter: actual_alert_onenter,
+    ontimeout: actual_alert_ontimeout,
   },
   {
     name: 'hair_growth',
     tags: ['busy'],
-    onenter: sg => hair_growth_onenter(sg.context),
+    onenter: hair_growth_onenter,
     events: [Event('animover', hair_growth_onanimover)],
   },
   {
     name: 'hair_growth_pop',
     tags: ['busy'],
-    onenter: sg => hair_growth_pop_onenter(sg.context),
+    onenter: hair_growth_pop_onenter,
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'shaved',
     tags: ['busy', 'sleeping'],
-    onenter: sg => shaved_onenter(sg.context),
+    onenter: shaved_onenter,
     events: [Event('animover', shaved_onanimover)],
   },
   {
     name: 'run_start',
     tags: ['moving', 'running', 'canrotate'],
-    onenter: sg => run_start_onenter(sg.context),
+    onenter: run_start_onenter,
     events: [Event('animover', run_start_onanimover)],
   },
   {
     name: 'run',
     tags: ['moving', 'running', 'canrotate'],
-    onenter: sg => run_onenter(sg.context),
+    onenter: run_onenter,
     timeline: [Time(1, run_timeline_1), Time(5, luaFunction('PlayFootstep', PlayFootstep))],
-    ontimeout: sg => run_ontimeout(sg.context),
+    ontimeout: run_ontimeout,
   },
   {
     name: 'run_stop',
     tags: ['idle'],
-    onenter: sg => run_stop_onenter(sg.context),
+    onenter: run_stop_onenter,
     events: [Event('animover', go_to_idle)],
   },
 ];
@@ -313,7 +313,7 @@ export function CreateBeefaloStateGraph(inst: BeefaloInstance, scheduler: GameTi
     CommonHandlers.OnWakeEx<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),
   ];
   for (const { name, fn } of events) {
-    sg.listenForEvent(name, data => fn(sg, data));
+    sg.listenForEvent(name, fn);
   }
   return sg;
 }

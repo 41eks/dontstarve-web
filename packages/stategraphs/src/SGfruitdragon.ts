@@ -9,6 +9,7 @@ import { FRUITDRAGON_CONFIG } from '../../prefab/src/generated/fruitdragon.schem
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { CommonHandlers, CommonStates, type CommonStatesInst, type ElectrocuteEventData } from './commonstates';
 import {
+  type StateGraphOwner,
   EventHandler,
   FRAMES,
   StateGraphInstance,
@@ -92,7 +93,7 @@ export interface FruitDragonFireTarget {
 }
 
 /** The fruit dragon as its stategraph reads and drives it. */
-export interface FruitDragonStateInst extends CommonStatesInst, FireDamageDoer, FootstepInst {
+export interface FruitDragonStateInst extends StateGraphOwner, CommonStatesInst, FireDamageDoer, FootstepInst {
   readonly sg: FruitDragonStateGraph & CommonStatesInst['sg'];
   readonly components: CommonStatesInst['components'] & {
     health: { IsDead(): boolean };
@@ -164,10 +165,8 @@ type State = StateDefinition<FruitDragonStateInst, FruitDragonStateName, FruitDr
 type Callback = (inst: FruitDragonStateInst) => void;
 type Timeline = TimelineEvent<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>;
 const Event = <E extends string>(name: E, fn: (inst: FruitDragonStateInst, data: EventData<E>) => void) =>
-  EventHandler<FruitDragonStateInst, FruitDragonStateName, E, FruitDragonSpec>(name, (sg, data) =>
-    fn(sg.context, data),
-  );
-const Time = (time: number, fn: Callback): Timeline => TimeEvent(time, sg => fn(sg.context));
+  EventHandler<FruitDragonStateInst, FruitDragonStateName, E, FruitDragonSpec>(name, fn);
+const Time = (time: number, fn: Callback): Timeline => TimeEvent(time, fn);
 
 const { tuning } = FRUITDRAGON_CONFIG;
 
@@ -433,20 +432,20 @@ const states: State[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => idle_onenter(sg.context),
+    onenter: idle_onenter,
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'do_ripen',
     tags: ['busy', 'waking'],
-    onenter: sg => do_ripen_onenter(sg.context),
+    onenter: do_ripen_onenter,
     events: [Event('animover', go_to_idle)],
-    onexit: sg => do_ripen_onexit(sg.context),
+    onexit: do_ripen_onexit,
   },
   {
     name: 'do_unripen',
     tags: ['busy', 'sleeping'],
-    onenter: sg => do_unripen_onenter(sg.context),
+    onenter: do_unripen_onenter,
     timeline: [Time(36 * FRAMES, do_unripen_sound)],
     events: [
       Event('animover', inst => inst.sg.goToState('sleeping')),
@@ -456,14 +455,14 @@ const states: State[] = [
   {
     name: 'attack',
     tags: ['attack', 'busy'],
-    onenter: (sg, target) => attack_onenter(sg.context, target as CombatInst | undefined),
+    onenter: (inst, target) => attack_onenter(inst, target as CombatInst | undefined),
     timeline: [Time(0 * FRAMES, attack_sound), Time(22 * FRAMES, attack_hit), Time(28 * FRAMES, remove_busy)],
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'attack_fire',
     tags: ['attack', 'busy'],
-    onenter: sg => attack_fire_onenter(sg.context),
+    onenter: attack_fire_onenter,
     timeline: [
       Time(0 * FRAMES, attack_fire_sound),
       Time(16 * FRAMES, attack_fire_light_on),
@@ -471,40 +470,40 @@ const states: State[] = [
       Time(37 * FRAMES, attack_fire_light_off),
     ],
     events: [Event('animover', go_to_idle)],
-    onexit: sg => attack_fire_onexit(sg.context),
+    onexit: attack_fire_onexit,
   },
   {
     name: 'challenge_attack_pre',
     tags: ['busy', 'canrotate', 'caninterrupt'],
-    onenter: sg => challenge_attack_pre_onenter(sg.context),
+    onenter: challenge_attack_pre_onenter,
     timeline: [Time(5 * FRAMES, challenge_attack_pre_sound)],
     events: [Event('animover', challenge_attack_pre_onanimover)],
   },
   {
     name: 'challenge_attack',
     tags: ['busy', 'canrotate', 'caninterrupt'],
-    onenter: (sg, num_loops) => challenge_attack_onenter(sg.context, num_loops as number | undefined),
+    onenter: (inst, num_loops) => challenge_attack_onenter(inst, num_loops as number | undefined),
     timeline: [Time(5 * FRAMES, challenge_attack_hit)],
     events: [Event('animover', challenge_attack_onanimover)],
   },
   {
     name: 'challenge_attack_pst',
     tags: ['busy', 'canrotate', 'caninterrupt'],
-    onenter: sg => challenge_attack_pst_onenter(sg.context),
+    onenter: challenge_attack_pst_onenter,
     timeline: [Time(5 * FRAMES, challenge_attack_pst_sound)],
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'challenge_win',
     tags: ['busy'],
-    onenter: sg => challenge_win_onenter(sg.context),
+    onenter: challenge_win_onenter,
     timeline: [Time(5 * FRAMES, challenge_win_sound)],
     events: [Event('animover', go_to_idle)],
   },
   {
     name: 'challenge_lose',
     tags: ['busy', 'canrotate'],
-    onenter: sg => challenge_lose_onenter(sg.context),
+    onenter: challenge_lose_onenter,
     timeline: [Time(5 * FRAMES, challenge_lose_sound)],
     events: [Event('animover', go_to_idle)],
   },
@@ -571,7 +570,7 @@ export function FruitDragonStateGraph(inst: FruitDragonStateInst, scheduler: Gam
     Event('wake_up_to_challenge', onwake_up_to_challenge),
     Event('lostfruitdragonchallenge', onlostfruitdragonchallenge),
   ]) {
-    sg.listenForEvent(event.name, data => event.fn(sg, data as never));
+    sg.listenForEvent(event.name, event.fn);
   }
   sg.goToState('idle');
   return sg;

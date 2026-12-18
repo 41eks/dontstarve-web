@@ -153,7 +153,8 @@ describe('lightninggoat', () => {
         LIGHTNING_GOAT_HEALTH,
         'lightninggoatherd',
       ]);
-      expect([s.build(), s.fxShown(), s.inst.light.peek(), s.inst.stategraph.stateName]).toEqual([
+      expect(s.inst.sg.inst).toBe(s.inst);
+      expect([s.build(), s.fxShown(), s.inst.light.peek(), s.inst.sg.stateName]).toEqual([
         undefined,
         false,
         undefined,
@@ -162,7 +163,7 @@ describe('lightninggoat', () => {
       // idle: SetTimeout(math.random() * 4 + 2) → bleet, with the brain stopped so Wander does not start a walk.
       s.inst.brain?.Stop();
       s.tick(2.1);
-      expect(s.inst.stategraph.stateName).toBe('bleet');
+      expect(s.inst.sg.stateName).toBe('bleet');
     } finally {
       s.dispose();
     }
@@ -194,7 +195,7 @@ describe('lightninggoat', () => {
     try {
       // weather.lua: the nearest lightningrod within 40 draws the strike and receives "lightningstrike".
       expect(s.strike(new THREE.Vector3(30 * UNIT, 0, 0)).x).toBe(0);
-      expect(s.inst.stategraph.stateName).toBe('shocked');
+      expect(s.inst.sg.stateName).toBe('shocked');
       expect(['charged', 'electricdamageimmune'].every(tag => s.inst.hasTag(tag))).toBe(true);
       expect([s.build(), s.fxShown(), !!s.inst.light.peek(), s.inst.components.electricattacks?.HasSources()]).toEqual([
         LIGHTNING_GOAT_SHOCKED_BUILD,
@@ -208,7 +209,7 @@ describe('lightninggoat', () => {
       s.endDay();
       expect([s.inst.charged, s.inst.chargeleft]).toEqual([true, 1]);
       s.endDay();
-      expect([s.inst.charged, s.inst.chargeleft, s.inst.light.peek(), s.inst.stategraph.stateName]).toEqual([
+      expect([s.inst.charged, s.inst.chargeleft, s.inst.light.peek(), s.inst.sg.stateName]).toEqual([
         false,
         undefined,
         undefined,
@@ -251,7 +252,7 @@ describe('lightninggoat', () => {
       const restored = s.restore({ ...saved, id: 'restored' });
       expect([restored.charged, restored.chargeleft, restored.components.health.currenthealth]).toEqual([true, 2, 460]);
       expect(restored.components.knownlocations.GetLocation('herd')).toMatchObject({ x: 30, z: 60 });
-      expect(restored.stategraph.stateName).toBe('idle');
+      expect(restored.sg.stateName).toBe('idle');
       expect(!!restored.light.peek()).toBe(true);
     } finally {
       s.dispose();
@@ -310,7 +311,7 @@ describe('lightninggoat', () => {
     try {
       const player = s.addPlayer(new THREE.Vector3(5 * UNIT, 0, 0));
       s.tick(1);
-      expect(s.inst.sg?.hasStateTag('moving') || s.inst.stategraph.stateName === 'idle').toBe(true);
+      expect(s.inst.sg?.hasStateTag('moving') || s.inst.sg.stateName === 'idle').toBe(true);
       s.tick(6);
       expect(s.inst.position.distanceTo(player.position)).toBeGreaterThan(8 * UNIT);
     } finally {

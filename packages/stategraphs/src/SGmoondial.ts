@@ -3,11 +3,11 @@ import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { MOONDIAL_CONFIG } from '../../prefab/src/generated/moondial.schema';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
-import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
+import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
 
 type StateName = 'idle' | 'next' | 'hit' | 'placed';
 
-export interface MoondialStateInst {
+export interface MoondialStateInst extends StateGraphOwner {
   readonly moon?: ReadonlySignal<WorldMoonState>;
   readonly AnimState: InstanceAnimState;
   readonly SoundEmitter: SoundEmitter;
@@ -38,11 +38,11 @@ function play(inst: MoondialStateInst, name: MoondialClip, loop = false): void {
   inst.AnimState.PlayAnimation(name, loop);
 }
 
-const idleOnAnimationEnd = EventHandler<MoondialStateInst, StateName>('animover', sg => sg.goToState('idle'));
+const idleOnAnimationEnd = EventHandler<MoondialStateInst, StateName>('animover', inst => inst.sg.goToState('idle'));
 const states = [
   State<MoondialStateInst, StateName>({
     name: 'idle',
-    onenter: ({ context: inst }) => {
+    onenter: inst => {
       play(inst, CalcPhaseAnimName(inst, 'idle'), true);
       if (inst.moon?.value.phase === 'full') {
         inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/full_LP', 'loop');
@@ -50,36 +50,28 @@ const states = [
         inst.SoundEmitter.KillSound('loop');
       }
     },
-    onexit: ({ context: inst }) => inst.SoundEmitter.KillSound('loop'),
+    onexit: inst => inst.SoundEmitter.KillSound('loop'),
   }),
   State<MoondialStateInst, StateName>({
     name: 'next',
-    onenter: ({ context: inst }) => play(inst, CalcTransitionAnimName(inst)),
-    timeline: [
-      TimeEvent(4 * FRAMES, ({ context: inst }) =>
-        inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/fill'),
-      ),
-    ],
+    onenter: inst => play(inst, CalcTransitionAnimName(inst)),
+    timeline: [TimeEvent(4 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/fill'))],
     events: [idleOnAnimationEnd],
   }),
   State<MoondialStateInst, StateName>({
     name: 'hit',
-    onenter: ({ context: inst }) => play(inst, CalcPhaseAnimName(inst, 'hit')),
+    onenter: inst => play(inst, CalcPhaseAnimName(inst, 'hit')),
     timeline: [
-      TimeEvent(9 * FRAMES, ({ context: inst }) =>
-        inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/water_movement'),
-      ),
+      TimeEvent(9 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/water_movement')),
     ],
     events: [idleOnAnimationEnd],
   }),
   State<MoondialStateInst, StateName>({
     name: 'placed',
-    onenter: ({ context: inst }) => play(inst, CalcPhaseAnimName(inst, 'place')),
+    onenter: inst => play(inst, CalcPhaseAnimName(inst, 'place')),
     timeline: [
-      TimeEvent(5 * FRAMES, ({ context: inst }) =>
-        inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/craft'),
-      ),
-      TimeEvent(7 * FRAMES, ({ context: inst }) => {
+      TimeEvent(5 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/craft')),
+      TimeEvent(7 * FRAMES, inst => {
         if ((inst.moon?.value.phase ?? 'new') !== 'new') {
           inst.SoundEmitter.PlaySound('dontstarve/common/together/moondial/water_movement');
         }
@@ -91,8 +83,8 @@ const states = [
 
 export function MoondialStateGraph(inst: MoondialStateInst, scheduler: GameTimeScheduler) {
   const sg = new StateGraphInstance(inst, states, [], scheduler);
-  sg.listenForEvent('worked', () => sg.goToState('hit'));
-  sg.listenForEvent('onbuilt', () => sg.goToState('placed'));
+  sg.listenForEvent('worked', inst => inst.sg.goToState('hit'));
+  sg.listenForEvent('onbuilt', inst => inst.sg.goToState('placed'));
   sg.goToState('idle');
   return sg;
 }

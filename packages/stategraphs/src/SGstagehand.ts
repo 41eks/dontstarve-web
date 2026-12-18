@@ -9,7 +9,7 @@ import { STAGEHAND_CONFIG as CONFIG } from '../../prefab/src/generated/stagehand
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { ReadonlyVector3 } from '../../prefab/src/transform';
-import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
+import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
 
 type Name =
   | 'initialstate'
@@ -25,7 +25,7 @@ type Name =
   | 'walk'
   | 'walk_stop';
 
-export interface StagehandStateInst {
+export interface StagehandStateInst extends StateGraphOwner {
   readonly position: ReadonlyVector3;
   readonly AnimState: InstanceAnimState;
   readonly physics: PhysicsState;
@@ -45,7 +45,12 @@ export interface StagehandStateInst {
 }
 
 const { clips } = CONFIG;
-type Graph = StateGraphInstance<StagehandStateInst, Name>;
+interface StagehandSpec {
+  mem: { is_hiding: boolean; prevtimeworked: number; hits_left: number; hide_delay: boolean };
+  data: {};
+  action: never;
+}
+type Graph = StateGraphInstance<StagehandStateInst, Name, StagehandSpec>;
 type Sound = keyof typeof CONFIG.sounds;
 
 function play(inst: StagehandStateInst, clip: keyof typeof clips, loop = false): void {
@@ -53,45 +58,41 @@ function play(inst: StagehandStateInst, clip: keyof typeof clips, loop = false):
   inst.AnimState.PlayAnimation(name, loop);
 }
 
-function sound(sg: Graph, event: Sound): void {
-  sg.context.SoundEmitter.PlaySound(sg.context.sounds[event]);
+function sound(inst: Graph['inst'], event: Sound): void {
+  inst.SoundEmitter.PlaySound(inst.sounds[event]);
 }
 
 function sounds(event: Sound, ...frames: number[]) {
-  return frames.map(frame => TimeEvent<StagehandStateInst, Name>(frame * FRAMES, sg => sound(sg, event)));
+  return frames.map(frame =>
+    TimeEvent<StagehandStateInst, Name, StagehandSpec>(frame * FRAMES, inst => sound(inst, event)),
+  );
 }
 
-function onAnimationDone(event: 'animover' | 'animqueueover', fn: (sg: Graph) => void) {
-  return EventHandler<StagehandStateInst, Name>(event, sg => {
-    if (sg.context.AnimState.AnimDone()) {
-      fn(sg);
+function onAnimationDone(event: 'animover' | 'animqueueover', fn: (inst: Graph['inst']) => void) {
+  return EventHandler<StagehandStateInst, Name, typeof event, StagehandSpec>(event, inst => {
+    if (inst.AnimState.AnimDone()) {
+      fn(inst);
     }
   });
 }
 
-const onIdle = onAnimationDone('animover', sg => sg.goToState('idle'));
-const onQueueIdle = onAnimationDone('animqueueover', sg => sg.goToState('idle'));
-const state = State<StagehandStateInst, Name>;
+const onIdle = onAnimationDone('animover', inst => inst.sg.goToState('idle'));
+const onQueueIdle = onAnimationDone('animqueueover', inst => inst.sg.goToState('idle'));
+const state = State<StagehandStateInst, Name, StagehandSpec>;
 
 /** SGstagehand.lua, with the default branch of CommonStates.AddWalkStates. */
 export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTimeScheduler): Graph {
-  const mem = {
-    is_hiding: true,
-    prevtimeworked: undefined as number | undefined,
-    hits_left: CONFIG.workable.workLeft as number,
-  };
-
-  function OnHide(): void {
+  function OnHide(inst: Graph['inst']): void {
     inst.components.locomotor.StopMoving();
     inst.physics.Stop();
-    mem.is_hiding = true;
+    inst.sg.mem.is_hiding = true;
     inst.ChangePhysics(inst, false);
   }
 
-  function giveupEvent(frame: number, afterHide: boolean, fn: (sg: Graph) => void) {
-    return TimeEvent<StagehandStateInst, Name>(frame * FRAMES, sg => {
-      if ((sg.statemem.hide_delay === true) === afterHide) {
-        fn(sg);
+  function giveupEvent(frame: number, afterHide: boolean, fn: (inst: Graph['inst']) => void) {
+    return TimeEvent<StagehandStateInst, Name, StagehandSpec>(frame * FRAMES, inst => {
+      if ((inst.sg.statemem.hide_delay === true) === afterHide) {
+        fn(inst);
       }
     });
   }
@@ -99,16 +100,16 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
   const states = [
     state({
       name: 'initialstate',
-      onenter: sg => {
-        mem.is_hiding = true;
+      onenter: inst => {
+        inst.sg.mem.is_hiding = true;
         inst.ChangePhysics(inst, false);
-        sg.goToState('idle_hiding');
+        inst.sg.goToState('idle_hiding');
       },
     }),
     state({
       name: 'death',
       tags: ['busy'],
-      onenter: () => {
+      onenter: inst => {
         inst.physics.Stop();
         // standardcomponents.lua RemovePhysicsColliders preserves the ground mask of a moving body.
         if (inst.physics.GetMass() > 0) {
@@ -125,13 +126,13 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     state({
       name: 'idle',
       tags: ['idle', 'canrotate'],
-      onenter: sg => {
+      onenter: inst => {
         if (inst.components.burnable.IsBurning()) {
-          sg.goToState('extinguish');
+          inst.sg.goToState('extinguish');
         } else if (!(inst.CanStandUp(inst) || inst.components.locomotor.WantsToMoveForward())) {
-          sg.goToState('idle_hiding');
-        } else if (mem.is_hiding) {
-          sg.goToState('standup');
+          inst.sg.goToState('idle_hiding');
+        } else if (inst.sg.mem.is_hiding) {
+          inst.sg.goToState('standup');
         } else {
           inst.physics.Stop();
           play(inst, clips.awake_idle.name);
@@ -142,9 +143,9 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     state({
       name: 'idle_hiding',
       tags: ['idle', 'hiding'],
-      onenter: sg => {
-        if (!mem.is_hiding) {
-          sg.goToState('hide');
+      onenter: inst => {
+        if (!inst.sg.mem.is_hiding) {
+          inst.sg.goToState('hide');
           return;
         }
         inst.physics.Stop();
@@ -164,8 +165,8 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     state({
       name: 'hide',
       tags: ['busy'],
-      onenter: () => {
-        OnHide();
+      onenter: inst => {
+        OnHide(inst);
         play(inst, clips.sleep.name);
       },
       timeline: [...sounds('awake_pre', 10), ...sounds('hit', 15)],
@@ -174,31 +175,31 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     state({
       name: 'standup',
       tags: ['busy'],
-      onenter: () => {
+      onenter: inst => {
         inst.physics.Stop();
         play(inst, clips.awake_pre.name);
       },
       timeline: [...sounds('hit', 2), ...sounds('awake_pre', 11), ...sounds('footstep', 12, 22)],
       events: [
-        onAnimationDone('animover', sg => {
-          mem.is_hiding = false;
+        onAnimationDone('animover', inst => {
+          inst.sg.mem.is_hiding = false;
           inst.ChangePhysics(inst, true);
-          sg.goToState(inst.components.locomotor.WantsToMoveForward() ? 'walk_start' : 'idle');
+          inst.sg.goToState(inst.components.locomotor.WantsToMoveForward() ? 'walk_start' : 'idle');
         }),
       ],
     }),
     state({
       name: 'hit',
       tags: ['busy'],
-      onenter: sg => {
+      onenter: inst => {
         inst.physics.Stop();
-        play(inst, mem.is_hiding ? clips.hit.name : clips.awake_hit.name);
-        sound(sg, 'hit');
+        play(inst, inst.sg.mem.is_hiding ? clips.hit.name : clips.awake_hit.name);
+        sound(inst, 'hit');
       },
       timeline: [0, 3].map(frame =>
-        TimeEvent<StagehandStateInst, Name>(frame * FRAMES, sg => {
-          if (mem.is_hiding === (frame === 3)) {
-            sound(sg, 'hit');
+        TimeEvent<StagehandStateInst, Name, StagehandSpec>(frame * FRAMES, inst => {
+          if (inst.sg.mem.is_hiding === (frame === 3)) {
+            sound(inst, 'hit');
           }
         }),
       ),
@@ -207,73 +208,73 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     state({
       name: 'extinguish',
       tags: ['busy'],
-      onenter: sg => {
-        if (!mem.is_hiding) {
-          sg.goToState('hide');
+      onenter: inst => {
+        if (!inst.sg.mem.is_hiding) {
+          inst.sg.goToState('hide');
           return;
         }
         inst.physics.Stop();
         play(inst, clips.extinguish.name);
       },
-      timeline: [TimeEvent(20 * FRAMES, () => inst.components.burnable.Extinguish()), ...sounds('hit', 28)],
+      timeline: [TimeEvent(20 * FRAMES, inst => inst.components.burnable.Extinguish()), ...sounds('hit', 28)],
       events: [onIdle],
     }),
     state({
       name: 'giveup',
       tags: ['busy', 'givingup'],
-      onenter: sg => {
+      onenter: inst => {
         inst.components.workable.SetWorkable(false);
-        if (mem.is_hiding) {
+        if (inst.sg.mem.is_hiding) {
           inst.physics.Stop();
           play(inst, clips.extinguish.name);
         } else {
-          OnHide();
+          OnHide(inst);
           play(inst, clips.sleep.name);
           inst.AnimState.PushAnimation(clips.extinguish.name, false);
-          sg.statemem.hide_delay = true;
+          inst.sg.statemem.hide_delay = true;
         }
       },
       timeline: [
-        giveupEvent(10, true, sg => sound(sg, 'awake_pre')),
-        giveupEvent(15, true, sg => sound(sg, 'hit')),
-        giveupEvent(31, true, sg => sound(sg, 'awake_pre')),
-        giveupEvent(45, true, () => inst.components.lootdropper.SpawnLootPrefab(CONFIG.loot.prefab)),
-        giveupEvent(59, true, sg => sound(sg, 'hit')),
-        giveupEvent(6, false, sg => sound(sg, 'awake_pre')),
-        giveupEvent(14, false, () => inst.components.lootdropper.SpawnLootPrefab(CONFIG.loot.prefab)),
-        giveupEvent(28, false, sg => sound(sg, 'hit')),
+        giveupEvent(10, true, inst => sound(inst, 'awake_pre')),
+        giveupEvent(15, true, inst => sound(inst, 'hit')),
+        giveupEvent(31, true, inst => sound(inst, 'awake_pre')),
+        giveupEvent(45, true, inst => inst.components.lootdropper.SpawnLootPrefab(CONFIG.loot.prefab)),
+        giveupEvent(59, true, inst => sound(inst, 'hit')),
+        giveupEvent(6, false, inst => sound(inst, 'awake_pre')),
+        giveupEvent(14, false, inst => inst.components.lootdropper.SpawnLootPrefab(CONFIG.loot.prefab)),
+        giveupEvent(28, false, inst => sound(inst, 'hit')),
       ],
       events: [onQueueIdle],
-      onexit: () => {
-        mem.hits_left = CONFIG.workable.workLeft;
+      onexit: inst => {
+        inst.sg.mem.hits_left = CONFIG.workable.workLeft;
         inst.components.workable.SetWorkable(true);
       },
     }),
     state({
       name: 'walk_start',
       tags: ['moving', 'canrotate'],
-      onenter: () => {
+      onenter: inst => {
         inst.components.locomotor.WalkForward();
         play(inst, clips.walk_pre.name);
       },
       timeline: sounds('footstep', 6),
-      events: [onAnimationDone('animover', sg => sg.goToState('walk'))],
+      events: [onAnimationDone('animover', inst => inst.sg.goToState('walk'))],
     }),
     state({
       name: 'walk',
       tags: ['moving', 'canrotate'],
-      onenter: sg => {
+      onenter: inst => {
         inst.components.locomotor.WalkForward();
         play(inst, clips.walk_loop.name, true);
-        sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+        inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       },
       timeline: sounds('footstep', 0, 6, 12, 17),
-      ontimeout: sg => sg.goToState('walk'),
+      ontimeout: inst => inst.sg.goToState('walk'),
     }),
     state({
       name: 'walk_stop',
       tags: ['canrotate'],
-      onenter: () => {
+      onenter: inst => {
         inst.components.locomotor.StopMoving();
         play(inst, clips.walk_pst.name);
       },
@@ -283,32 +284,33 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
   ];
 
   const sg = new StateGraphInstance(inst, states, [], scheduler);
-  sg.listenForEvent('death', () => sg.goToState('death'));
-  sg.listenForEvent('onignite', () => sg.goToState('extinguish'));
+  sg.listenForEvent('death', inst => inst.sg.goToState('death'));
+  sg.listenForEvent('onignite', inst => inst.sg.goToState('extinguish'));
   // Lua buffers the event until after Workable's onworked callback resets and re-enables the component.
-  sg.listenForEvent('worked', () =>
-    sg.schedule(FRAMES, () => {
+  sg.listenForEvent('worked', inst =>
+    inst.sg.schedule(FRAMES, () => {
+      const mem = inst.sg.mem;
       const now = scheduler.now;
       if (mem.prevtimeworked === undefined || now - mem.prevtimeworked > CONFIG.workable.resetAfterSeconds) {
         mem.hits_left = CONFIG.workable.workLeft;
       }
-      mem.hits_left--;
-      if (!sg.hasStateTag('givingup')) {
-        sg.goToState(mem.hits_left > 0 ? 'hit' : 'giveup');
+      mem.hits_left = (mem.hits_left ?? CONFIG.workable.workLeft) - 1;
+      if (!inst.sg.hasStateTag('givingup')) {
+        inst.sg.goToState(mem.hits_left > 0 ? 'hit' : 'giveup');
       }
       mem.prevtimeworked = now;
     }),
   );
-  sg.listenForEvent('locomote', () => {
-    const moving = sg.hasStateTag('moving');
+  sg.listenForEvent('locomote', inst => {
+    const moving = inst.sg.hasStateTag('moving');
     const wantsToMove = inst.components.locomotor.WantsToMoveForward();
     if (moving && !wantsToMove) {
-      sg.goToState('walk_stop');
-    } else if (wantsToMove && !moving && sg.hasStateTag('idle')) {
-      if (mem.is_hiding) {
-        sg.goToState('standup');
-      } else if (!sg.hasStateTag('busy')) {
-        sg.goToState('walk_start');
+      inst.sg.goToState('walk_stop');
+    } else if (wantsToMove && !moving && inst.sg.hasStateTag('idle')) {
+      if (inst.sg.mem.is_hiding) {
+        inst.sg.goToState('standup');
+      } else if (!inst.sg.hasStateTag('busy')) {
+        inst.sg.goToState('walk_start');
       }
     }
   });

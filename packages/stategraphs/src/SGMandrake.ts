@@ -3,6 +3,7 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { CommonHandlers, CommonStates, onstep, type CommonStatesInst } from './commonstates';
 import {
+  type StateGraphOwner,
   EventHandler,
   FRAMES,
   StateGraphInstance,
@@ -29,7 +30,7 @@ export type MandrakeStateName =
   | 'electrocute_pst';
 
 /** The mandrake as its stategraph reads and drives it. */
-export interface MandrakeStateInst extends CommonStatesInst {
+export interface MandrakeStateInst extends StateGraphOwner, CommonStatesInst {
   readonly sg: MandrakeStateGraph & CommonStatesInst['sg'];
   readonly components: CommonStatesInst['components'] & {
     health: { IsDead(): boolean };
@@ -67,9 +68,9 @@ export type MandrakeStateGraph = StateGraphInstance<MandrakeStateInst, MandrakeS
 type State = StateDefinition<MandrakeStateInst, MandrakeStateName, MandrakeSpec>;
 type Callback = (inst: MandrakeStateInst) => void;
 const Event = (name: string, fn: (inst: MandrakeStateInst, data: unknown) => void) =>
-  EventHandler<MandrakeStateInst, MandrakeStateName, string, MandrakeSpec>(name, (sg, data) => fn(sg.context, data));
+  EventHandler<MandrakeStateInst, MandrakeStateName, string, MandrakeSpec>(name, fn);
 const Time = (time: number, fn: Callback): TimelineEvent<MandrakeStateInst, MandrakeStateName, MandrakeSpec> =>
-  TimeEvent(time, sg => fn(sg.context));
+  TimeEvent(time, fn);
 const play = (inst: MandrakeStateInst, sound: SoundEventPath) => inst.SoundEmitter.PlaySound(sound);
 
 /** Lua 9-19: the attacked handler. */
@@ -163,45 +164,45 @@ const states: State[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => idle_onenter(sg.context),
+    onenter: idle_onenter,
     timeline: [Time(3 * FRAMES, idle_walk3), Time(16 * FRAMES, idle_walk16)],
     events: [Event('animover', idle_onanimover)],
   },
   {
     name: 'death',
     tags: ['busy'],
-    onenter: sg => death_onenter(sg.context),
-    ontimeout: sg => death_ontimeout(sg.context),
+    onenter: death_onenter,
+    ontimeout: death_ontimeout,
     events: [Event('animover', death_onanimover)],
-    onexit: sg => death_onexit(sg.context),
+    onexit: death_onexit,
   },
   {
     name: 'item',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => item_onenter(sg.context),
+    onenter: item_onenter,
   },
   {
     name: 'ground',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => ground_onenter(sg.context),
+    onenter: ground_onenter,
   },
   {
     name: 'picked',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => picked_onenter(sg.context),
+    onenter: picked_onenter,
     timeline: [Time(10 * FRAMES, picked_pop)],
     events: [Event('animover', picked_onanimover)],
   },
   {
     name: 'plant',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => plant_onenter(sg.context),
+    onenter: plant_onenter,
     events: [Event('animover', plant_onanimover)],
   },
   {
     name: 'hit',
     tags: ['busy'],
-    onenter: sg => hit_onenter(sg.context),
+    onenter: hit_onenter,
     events: [Event('animover', hit_onanimover)],
   },
 ];
@@ -224,7 +225,7 @@ export function MandrakeStateGraph(inst: MandrakeStateInst, scheduler: GameTimeS
     Event('attacked', onattacked),
     Event('death', ondeath),
   ]) {
-    sg.listenForEvent(event.name, data => event.fn(sg, data));
+    sg.listenForEvent(event.name, event.fn);
   }
   sg.goToState('idle');
   return sg;

@@ -184,11 +184,11 @@ it('ends its clips on game time while its art never loads', () => {
   const king = s.prefabs.spawnAs(PigKingInstance, PIGKING_ID, new THREE.Vector3(-13, 2, -25));
   try {
     // unimpressed is 56 frames; its animover returns SGpigking to idle.
-    king.pigking.goToState('unimpressed');
+    king.sg.goToState('unimpressed');
     s.scheduler.advance(55.5 / 30);
-    expect(king.pigking.stateName).toBe('unimpressed');
+    expect(king.sg.stateName).toBe('unimpressed');
     s.scheduler.advance(1 / 30);
-    expect(king.pigking.stateName).toBe('idle');
+    expect(king.sg.stateName).toBe('idle');
     expect(king.sprite.loaded).toBe(false);
   } finally {
     s.dispose();

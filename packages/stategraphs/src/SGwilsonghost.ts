@@ -5,11 +5,11 @@ import {
   State as DefineState,
   TimeEvent,
 } from './stategraph.ts';
-import type { StateActionHandler, StateGraphInstance } from './stategraph.ts';
+import type { StateActionHandler } from './stategraph.ts';
 import type {
   WilsonAnimationClip,
   WilsonState,
-  WilsonStateGraph,
+  WilsonStateInst,
   WilsonStateName,
   WilsonStateSpec,
 } from './SGwilson.ts';
@@ -22,21 +22,20 @@ const ghostClip = (name: string, loop = false): WilsonAnimationClip => ({
   ...(loop ? { loop } : {}),
 });
 const GHOST_HOWL = 'dontstarve/ghost/ghost_howl';
-type GhostInstance = StateGraphInstance<WilsonStateGraph, WilsonStateName, WilsonStateSpec>;
 
 /** SGwilsonghost idle/run: `if not inst.AnimState:IsCurrentAnimation("idle") then PlayAnimation("idle", true)`. */
-function playGhostIdle(inst: GhostInstance): void {
-  const current = inst.context.currentClip;
+function playGhostIdle(inst: WilsonStateInst): void {
+  const current = inst.sg.currentClip;
   if (current?.key !== 'ghost' || current.name !== 'idle') {
-    inst.context.playClips([ghostClip('idle', true)]);
+    inst.sg.playClips([ghostClip('idle', true)]);
   }
 }
 const GHOST_HAUNT = 'dontstarve/ghost/ghost_haunt';
 
 /** SGwilsonghost.lua actionhandlers: HAUNT and JUMPIN (remoteresurrect, migrate and climb need their actions). */
-export const ghostActionHandlers: StateActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>[] = [
-  DefineActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>('HAUNT', 'haunt_pre'),
-  DefineActionHandler<WilsonStateGraph, WilsonStateName, WilsonStateSpec>('JUMPIN', 'jumpin_pre'),
+export const ghostActionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>[] = [
+  DefineActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>('HAUNT', 'haunt_pre'),
+  DefineActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>('JUMPIN', 'jumpin_pre'),
 ];
 
 /**
@@ -49,13 +48,13 @@ export const ghostStates: WilsonState[] = [
     name: 'idle',
     tags: ['idle', 'canrotate'],
     onenter: inst => {
-      inst.context.entity.locomotor?.stop();
-      inst.context.clearBufferedAction();
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
       playGhostIdle(inst);
       // The movement the browser requested during the state before it resumes, as the living idle does.
-      const movement = inst.context.requestedMovement;
+      const movement = inst.sg.requestedMovement;
       if (movement === 'walk' || movement === 'run') {
-        inst.goToState(movement);
+        inst.sg.goToState(movement);
       }
     },
   }),
@@ -72,17 +71,17 @@ export const ghostStates: WilsonState[] = [
     name: 'appear',
     tags: ['nopredict'],
     onenter: inst => {
-      if (inst.context.loadingGhost) {
-        inst.goToState('idle');
+      if (inst.sg.loadingGhost) {
+        inst.sg.goToState('idle');
         return;
       }
-      inst.context.playClips([ghostClip('appear')]);
-      inst.context.entity.SoundEmitter.PlaySound(GHOST_HOWL);
+      inst.sg.playClips([ghostClip('appear')]);
+      inst.SoundEmitter.PlaySound(GHOST_HOWL);
     },
     events: [
       EventHandler('animover', inst => {
-        if (inst.context.animationDone) {
-          inst.goToState('idle');
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
         }
       }),
     ],
@@ -91,19 +90,19 @@ export const ghostStates: WilsonState[] = [
     name: 'haunt_pre',
     tags: ['doing', 'busy'],
     onenter: inst => {
-      inst.context.entity.locomotor?.stop();
-      inst.context.playClips([ghostClip('dissipate')]);
-      inst.context.entity.SoundEmitter.PlaySound(GHOST_HAUNT);
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('dissipate')]);
+      inst.SoundEmitter.PlaySound(GHOST_HAUNT);
     },
     timeline: [
       TimeEvent(15 * FRAMES, inst => {
-        inst.context.performBufferedAction();
+        inst.sg.performBufferedAction();
       }),
     ],
     events: [
       EventHandler('animover', inst => {
-        if (inst.context.animationDone) {
-          inst.goToState('haunt');
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('haunt');
         }
       }),
     ],
@@ -112,14 +111,14 @@ export const ghostStates: WilsonState[] = [
     name: 'haunt',
     tags: ['doing', 'busy', 'nopredict'],
     onenter: inst => {
-      inst.context.entity.locomotor?.stop();
-      inst.context.playClips([ghostClip('appear')]);
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('appear')]);
     },
     events: [
       // Hidden if resurrecting.
       EventHandler('animover', inst => {
-        if (inst.context.animationDone && inst.context.entity.IsVisible()) {
-          inst.goToState('idle');
+        if (inst.sg.animationDone && inst.IsVisible()) {
+          inst.sg.goToState('idle');
         }
       }),
     ],
@@ -128,17 +127,17 @@ export const ghostStates: WilsonState[] = [
     name: 'jumpin_pre',
     tags: ['doing', 'busy', 'canrotate'],
     onenter: inst => {
-      inst.context.entity.locomotor?.stop();
-      inst.context.playClips([ghostClip('dissipate')]);
-      inst.context.entity.SoundEmitter.PlaySound(GHOST_HAUNT);
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('dissipate')]);
+      inst.SoundEmitter.PlaySound(GHOST_HAUNT);
     },
     events: [
       EventHandler('animover', inst => {
-        if (inst.context.animationDone) {
-          if (inst.context.getBufferedAction()) {
-            inst.context.performBufferedAction();
+        if (inst.sg.animationDone) {
+          if (inst.sg.getBufferedAction()) {
+            inst.sg.performBufferedAction();
           } else {
-            inst.goToState('idle');
+            inst.sg.goToState('idle');
           }
         }
       }),
@@ -148,23 +147,22 @@ export const ghostStates: WilsonState[] = [
     name: 'jumpin',
     tags: ['doing', 'busy', 'canrotate'],
     onenter: (inst, data) => {
-      const { entity } = inst.context;
-      entity.locomotor?.stop();
-      inst.statemem.target = data.teleporter;
-      inst.statemem.teleportarrivestate = 'jumpout';
-      inst.statemem.target?.PushEvent('starttravelsound', entity);
-      if (inst.statemem.target?.components.teleporter?.Activate(entity)) {
-        inst.statemem.isteleporting = true;
-        entity.controllerEnabled = false;
-        entity.Hide();
+      inst.locomotor?.stop();
+      inst.sg.statemem.target = data.teleporter;
+      inst.sg.statemem.teleportarrivestate = 'jumpout';
+      inst.sg.statemem.target?.PushEvent('starttravelsound', inst);
+      if (inst.sg.statemem.target?.components.teleporter?.Activate(inst)) {
+        inst.sg.statemem.isteleporting = true;
+        inst.controllerEnabled = false;
+        inst.Hide();
       } else {
-        inst.goToState('jumpout');
+        inst.sg.goToState('jumpout');
       }
     },
     onexit: inst => {
-      if (inst.statemem.isteleporting) {
-        inst.context.entity.controllerEnabled = true;
-        inst.context.entity.Show();
+      if (inst.sg.statemem.isteleporting) {
+        inst.controllerEnabled = true;
+        inst.Show();
       }
     },
   }),
@@ -172,13 +170,13 @@ export const ghostStates: WilsonState[] = [
     name: 'jumpout',
     tags: ['doing', 'busy', 'canrotate', 'nopredict'],
     onenter: inst => {
-      inst.context.entity.locomotor?.stop();
-      inst.context.playClips([ghostClip('appear')]);
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('appear')]);
     },
     events: [
       EventHandler('animover', inst => {
-        if (inst.context.animationDone) {
-          inst.goToState('idle');
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
         }
       }),
     ],
@@ -187,21 +185,21 @@ export const ghostStates: WilsonState[] = [
     name: 'hit',
     tags: ['busy', 'pausepredict'],
     onenter: inst => {
-      inst.context.entity.SoundEmitter.PlaySound(GHOST_HOWL);
-      inst.context.playClips([ghostClip('hit')]);
-      inst.context.clearBufferedAction();
-      inst.context.entity.locomotor?.stop();
+      inst.SoundEmitter.PlaySound(GHOST_HOWL);
+      inst.sg.playClips([ghostClip('hit')]);
+      inst.sg.clearBufferedAction();
+      inst.locomotor?.stop();
     },
     timeline: [
       TimeEvent(3 * FRAMES, inst => {
-        inst.removeStateTag('busy');
-        inst.removeStateTag('pausepredict');
+        inst.sg.removeStateTag('busy');
+        inst.sg.removeStateTag('pausepredict');
       }),
     ],
     events: [
       EventHandler('animover', inst => {
-        if (inst.context.animationDone) {
-          inst.goToState('idle');
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
         }
       }),
     ],

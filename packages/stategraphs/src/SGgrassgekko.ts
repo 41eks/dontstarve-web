@@ -4,6 +4,7 @@ import type { SoundEventPath } from '../../prefab/src/sound';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';
 import {
+  type StateGraphOwner,
   EventHandler,
   FRAMES,
   StateGraphInstance,
@@ -49,7 +50,7 @@ export interface GrassGekkoPlayer {
 }
 
 /** The gekko as its stategraph reads and drives it. */
-export interface GrassGekkoStateInst extends CommonStatesInst, FootstepInst {
+export interface GrassGekkoStateInst extends StateGraphOwner, CommonStatesInst, FootstepInst {
   readonly sg: GrassGekkoStateGraph & CommonStatesInst['sg'];
   readonly components: CommonStatesInst['components'] & {
     locomotor: {
@@ -94,9 +95,9 @@ export type GrassGekkoStateGraph = StateGraphInstance<GrassGekkoStateInst, Grass
 type State = StateDefinition<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>;
 type Callback = (inst: GrassGekkoStateInst) => void;
 const Event = (name: string, fn: Callback) =>
-  EventHandler<GrassGekkoStateInst, GrassGekkoStateName, string, GrassGekkoSpec>(name, sg => fn(sg.context));
+  EventHandler<GrassGekkoStateInst, GrassGekkoStateName, string, GrassGekkoSpec>(name, fn);
 const Time = (time: number, fn: Callback): TimelineEvent<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec> =>
-  TimeEvent(time, sg => fn(sg.context));
+  TimeEvent(time, fn);
 const play = (inst: GrassGekkoStateInst, sound: SoundEventPath) => inst.SoundEmitter.PlaySound(sound);
 
 /** tuning.lua GRASSGEKKO_REGROW_TIME. */
@@ -275,19 +276,19 @@ const states: State[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => idle_onenter(sg.context),
+    onenter: idle_onenter,
     events: [Event('animover', idle_onanimover)],
   },
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => walk_start_onenter(sg.context),
+    onenter: walk_start_onenter,
     events: [Event('animover', walk_start_onanimover)],
   },
   {
     name: 'walk',
     tags: ['moving', 'canrotate'],
-    onenter: sg => walk_onenter(sg.context),
+    onenter: walk_onenter,
     events: [Event('animover', walk_onanimover)],
     timeline: [
       Time(FRAMES, walk_footstep1),
@@ -299,27 +300,27 @@ const states: State[] = [
   {
     name: 'walk_stop',
     tags: ['canrotate'],
-    onenter: sg => walk_stop_onenter(sg.context),
+    onenter: walk_stop_onenter,
     events: [Event('animover', walk_stop_onanimover)],
   },
   {
     name: 'run_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => run_start_onenter(sg.context),
+    onenter: run_start_onenter,
     events: [Event('animover', run_start_onanimover)],
   },
   {
     name: 'scare',
     tags: ['moving', 'canrotate', 'running'],
-    onenter: sg => scare_onenter(sg.context),
+    onenter: scare_onenter,
     events: [Event('animover', scare_onanimover)],
     timeline: [Time(3 * FRAMES, scare_tail_off_sound), Time(4 * FRAMES, scare_drop_tail), Time(15 * FRAMES, scare_run)],
-    onexit: sg => scare_onexit(sg.context),
+    onexit: scare_onexit,
   },
   {
     name: 'run',
     tags: ['moving', 'canrotate', 'running'],
-    onenter: sg => run_onenter(sg.context),
+    onenter: run_onenter,
     events: [Event('animover', run_onanimover)],
     timeline: [
       Time(FRAMES, run_footstep1),
@@ -331,20 +332,20 @@ const states: State[] = [
   {
     name: 'run_stop',
     tags: ['canrotate'],
-    onenter: sg => run_stop_onenter(sg.context),
+    onenter: run_stop_onenter,
     events: [Event('animover', run_stop_onanimover)],
   },
   {
     name: 'regrow_tail',
     tags: ['busy'],
-    onenter: sg => regrow_tail_onenter(sg.context),
+    onenter: regrow_tail_onenter,
     events: [Event('animover', regrow_tail_onanimover)],
     timeline: [Time(5 * FRAMES, regrow_tail_sound)],
   },
   {
     name: 'emerge',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => emerge_onenter(sg.context),
+    onenter: emerge_onenter,
     timeline: [
       Time(12 * FRAMES, emerge_pickup_sound),
       Time(32 * FRAMES, emerge_sound),
@@ -383,7 +384,7 @@ export function GrassGekkoStateGraph(inst: GrassGekkoStateInst, scheduler: GameT
     CommonHandlers.OnDeath<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     Event('locomote', onlocomote),
   ]) {
-    sg.listenForEvent(event.name, data => event.fn(sg, data));
+    sg.listenForEvent(event.name, event.fn);
   }
   sg.goToState('init');
   return sg;

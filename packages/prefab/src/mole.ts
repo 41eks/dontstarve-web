@@ -25,7 +25,7 @@ import type { EntityTask } from './prefabInstance';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
-import { MoleStateGraph, type MoleStateInst } from '../../stategraphs/src/SGmole';
+import { MoleStateGraph } from '../../stategraphs/src/SGmole';
 import type { MolehillInstance } from './molehill';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
@@ -81,7 +81,7 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   world!: BrainWorld;
   locomotor!: LocoMotor;
   /** SetStateGraph("SGmole"). */
-  stategraph!: MoleStateGraph;
+  declare sg: MoleStateGraph;
   animstate!: AnimPlayback;
   isunder = true;
   needs_home_time: number | undefined;
@@ -165,7 +165,7 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
     this.ReturnToScene();
     this.physics.Teleport();
     this.physics.SetActive(true);
-    this.stategraph.goToState('idle');
+    this.sg.goToState('idle');
     this.components.sleeper?.StartTesting();
   }
   /** ACTIONS.MAKEMOLEHILL's fn. */
@@ -246,56 +246,6 @@ export function SetAbovePhysics(inst: Mole): void {
   inst.physics.SetCollisionMask(...CHARACTER_COLLISION_MASK);
 }
 
-/** SGmole's inst: the entity's AnimState, Physics, SoundEmitter, inventory, lootdropper and buffered action. */
-function stateContext(inst: Mole): MoleStateInst {
-  return {
-    get locomotor() {
-      return inst.locomotor;
-    },
-    get isunder() {
-      return inst.isunder;
-    },
-    get last_above_time() {
-      return inst.last_above_time;
-    },
-    set last_above_time(time) {
-      inst.last_above_time = time;
-    },
-    get peek_interval() {
-      return inst.peek_interval;
-    },
-    set peek_interval(interval) {
-      inst.peek_interval = interval;
-    },
-    getTime: () => inst.getTime(),
-    random: () => inst.random(),
-    setUnder: () => SetUnderPhysics(inst),
-    setAbove: () => SetAbovePhysics(inst),
-    stopPhysics: () => inst.physics.Stop(),
-    AnimState: inst.AnimState,
-    performBufferedAction: () => inst.PerformBufferedAction() === true,
-    clearBufferedAction: () => inst.ClearBufferedAction(),
-    // MakeMole added the emitter; AddSoundEmitter returns the one the inst has.
-    get SoundEmitter() {
-      return inst.AddSoundEmitter();
-    },
-    dropInventory: () => DropInventory(inst),
-    dropDeathLoot: () => {
-      inst.persists = false;
-      inst.moleWorld?.dropLoot('smallmeat', inst.getPosition().clone());
-    },
-    setPickup: enabled => {
-      inst.components.inventoryitem.canbepickedup = enabled;
-    },
-    startStunnedSounds: skippre => StartStunnedSounds(inst, skippre),
-    stopStunnedSounds: () => StopStunnedSounds(inst),
-    spawnMoveFx: () => inst.moleWorld?.spawnMoveFx(inst.getPosition()),
-    onAttacked: data => OnAttacked(inst, data),
-    isDead: () => isDead(inst),
-    remove: () => inst.remove(),
-  };
-}
-
 /** The rest of fn() in the moles' world: inventory, locomotor, SetStateGraph, SetBrain, the home test and the sleeper. */
 export function BindMoleWorld(
   inst: Mole,
@@ -350,8 +300,7 @@ export function BindMoleWorld(
   if (!inst.worldServices?.scheduler) {
     inst.BindScheduler(scheduler);
   }
-  inst.stategraph = new MoleStateGraph(stateContext(inst), scheduler);
-  inst.SetStateGraph(() => inst.stategraph.sg);
+  inst.SetStateGraph(inst => new MoleStateGraph(inst, scheduler));
   // A held mole is in limbo, where SetBrain makes no brain until it returns to the scene.
   inst.SetBrain(mole => new MoleBrain(mole, WORLD_SCALE));
   inst.homechecktask = inst.DoTaskInTime(inst.make_home_delay, TestForMakeHome);
@@ -383,7 +332,7 @@ function TestForMakeHome(inst: Mole): void {
 function StopSounds(inst: Mole): void {
   inst.SoundEmitter?.KillAllSounds();
 }
-function StartStunnedSounds(inst: Mole, skippre: boolean): void {
+export function StartStunnedSounds(inst: Mole, skippre: boolean): void {
   const delay = skippre ? 0 : inst.AnimState.GetCurrentAnimationLength();
   const sound = inst.AddSoundEmitter();
   // SGmole stunned: DoPeriodicTask(23 * FRAMES, PlayStunnedSound / KillStunnedSound).
@@ -400,18 +349,18 @@ function StartStunnedSounds(inst: Mole, skippre: boolean): void {
   );
   inst.killtask = inst.DoPeriodicTask(23 / 30, () => sound.KillSound('stunned'), delay + 11 / 30);
 }
-function StopStunnedSounds(inst: Mole): void {
+export function StopStunnedSounds(inst: Mole): void {
   inst.playtask?.Cancel();
   inst.playtask = undefined;
   inst.killtask?.Cancel();
   inst.killtask = undefined;
   inst.SoundEmitter?.KillSound('stunned');
 }
-function DropInventory(inst: Mole): void {
+export function DropInventory(inst: Mole): void {
   inst.components.inventory?.DropEverything();
 }
 
-function OnAttacked(inst: Mole, data: EntityEventData['attacked']): void {
+export function OnAttacked(inst: Mole, data: EntityEventData['attacked']): void {
   inst.flee = true;
   inst.stopfleetask?.Cancel();
   inst.stopfleetask = inst.DoTaskInTime(3 + Math.floor(inst.random() * 4), () => {
@@ -430,10 +379,10 @@ function OnAttacked(inst: Mole, data: EntityEventData['attacked']): void {
   if (weapon?.hasTag('hammer')) {
     DropInventory(inst);
     if (!isDead(inst)) {
-      inst.stategraph.goToState('stunned');
+      inst.sg.goToState('stunned');
     }
-  } else if (weapon && !isDead(inst) && !inst.stategraph.hasStateTag('busy')) {
-    inst.stategraph.goToState('hit');
+  } else if (weapon && !isDead(inst) && !inst.sg.hasStateTag('busy')) {
+    inst.sg.goToState('hit');
   }
 }
 
@@ -444,7 +393,7 @@ function OnWentHome(inst: Mole): void {
     return;
   }
   inst.components.inventory?.TransferInventory(molehill);
-  inst.stategraph.goToState('idle');
+  inst.sg.goToState('idle');
 }
 
 /** OnHomeDugUp */
@@ -452,7 +401,7 @@ export function OnHomeDugUp(inst: Mole): void {
   inst.needs_home_time = inst.getTime();
   DropInventory(inst);
   if (!isDead(inst)) {
-    inst.stategraph.goToState('stunned');
+    inst.sg.goToState('stunned');
   }
 }
 
@@ -464,7 +413,7 @@ function onpickup(inst: Mole): void {
   inst.components.sleeper?.StopTesting();
   inst.locomotor?.Stop();
   inst.ClearBufferedAction();
-  inst.stategraph?.goToState('idle');
+  inst.sg?.goToState('idle');
   inst.animstate?.stop();
   StopStunnedSounds(inst);
   StopSounds(inst);
@@ -476,9 +425,9 @@ function ondrop(inst: Mole): void {
   inst.dropPending = true;
   StopSounds(inst);
   // Back in the scene: the stategraph resumes and a new brain starts with it.
-  if (inst.stategraph) {
+  if (inst.sg) {
     inst.dropPending = false;
-    inst.stategraph.goToState('stunned', true);
+    inst.sg.goToState('stunned', true);
     inst.components.sleeper?.StartTesting();
   }
   if (!inst.home?.isValid()) {

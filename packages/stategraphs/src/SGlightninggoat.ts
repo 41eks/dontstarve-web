@@ -1,6 +1,6 @@
+import { type LightningGoatInstance, LIGHTNING_GOAT_BUILD } from '../../prefab/src/lightninggoat';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
-import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 /**
  * SGlightninggoat.lua and the commonstates.lua sleep states. The combat (attack, hit, death), frozen and corpse states
@@ -20,53 +20,20 @@ export type LightningGoatStateName =
   | 'sleeping'
   | 'wake';
 
-export type LightningGoatSound =
-  | 'jacobshorn'
-  | 'chew'
-  | 'jump'
-  | 'taunt'
-  | 'hoof'
-  | 'bleet'
-  | 'shocked_electric'
-  | 'shocked_bleet'
-  | 'sleep';
-
-export interface LightningGoatStateInst {
-  readonly locomotor: {
-    StopMoving(): void;
-    WalkForward(): void;
-    RunForward(): void;
-    WantsToMoveForward(): boolean;
-  };
-  readonly sleeper: { IsAsleep(): boolean; WakeUp(): void };
-  /** inst.charged. */
-  charged(): boolean;
-  /** inst.SoundEmitter:PlaySound("dontstarve_DLC001/creatures/lightninggoat/<sound>"). */
-  playSound(sound: LightningGoatSound): void;
-  /** inst:DoPeriodicTask(period, fn): the returned function cancels it. */
-  doPeriodicTask(period: number, fn: () => void): () => void;
-  /** discharge's frame 18: AnimState:Hide("fx") and SetBuild("lightning_goat_build"). */
-  clearChargedLook(): void;
-  /** inst:PerformBufferedAction(). */
-  performBufferedAction(): void;
-  readonly AnimState: InstanceAnimState;
-  random(): number;
-}
-
 interface LightningGoatSpec {
-  mem: { jacobsladdersfxtask: () => void };
+  mem: { jacobsladdersfxtask: { Cancel(): void } };
   data: { [K in LightningGoatStateName]: unknown };
   action: never;
 }
-type SG = StateGraphInstance<LightningGoatStateInst, LightningGoatStateName, LightningGoatSpec>;
-type State = StateDefinition<LightningGoatStateInst, LightningGoatStateName, LightningGoatSpec>;
-const Event = <E extends string>(name: E, fn: (sg: SG) => void) =>
-  EventHandler<LightningGoatStateInst, LightningGoatStateName, E, LightningGoatSpec>(name, sg => fn(sg));
-const Time = TimeEvent<LightningGoatStateInst, LightningGoatStateName, LightningGoatSpec>;
-const goToIdle = (sg: SG) => sg.goToState('idle');
-const hornIfCharged = (sg: SG) => {
-  if (sg.context.charged()) {
-    sg.context.playSound('jacobshorn');
+type SG = StateGraphInstance<LightningGoatInstance, LightningGoatStateName, LightningGoatSpec>;
+type State = StateDefinition<LightningGoatInstance, LightningGoatStateName, LightningGoatSpec>;
+const Event = <E extends string>(name: E, fn: (inst: SG['inst']) => void) =>
+  EventHandler<LightningGoatInstance, LightningGoatStateName, E, LightningGoatSpec>(name, fn);
+const Time = TimeEvent<LightningGoatInstance, LightningGoatStateName, LightningGoatSpec>;
+const goToIdle = (inst: SG['inst']) => inst.sg.goToState('idle');
+const hornIfCharged = (inst: SG['inst']) => {
+  if (inst.charged) {
+    inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/jacobshorn');
   }
 };
 
@@ -78,106 +45,115 @@ const states: State[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => {
-      const inst = sg.context;
-      inst.locomotor.StopMoving();
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation('idle_loop', true);
-      sg.setTimeout(inst.random() * 4 + 2);
-      hornIfCharged(sg);
-      sg.statemem.jacobsladdersfxtask = inst.doPeriodicTask(44 * FRAMES, () => hornIfCharged(sg));
+      inst.sg.setTimeout(inst.random() * 4 + 2);
+      hornIfCharged(inst);
+      inst.sg.statemem.jacobsladdersfxtask = inst.DoPeriodicTask(44 * FRAMES, () => hornIfCharged(inst));
     },
-    ontimeout: sg => sg.goToState('bleet'),
-    onexit: sg => {
-      sg.statemem.jacobsladdersfxtask?.();
-      sg.statemem.jacobsladdersfxtask = undefined;
+    ontimeout: inst => inst.sg.goToState('bleet'),
+    onexit: inst => {
+      inst.sg.statemem.jacobsladdersfxtask?.Cancel();
+      inst.sg.statemem.jacobsladdersfxtask = undefined;
     },
-    timeline: IDLE_CHEW_FRAMES.map(frames => Time(frames * FRAMES, sg => sg.context.playSound('chew'))),
+    timeline: IDLE_CHEW_FRAMES.map(frames =>
+      Time(frames * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/chew')),
+    ),
   },
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => sg.context.AnimState.PlayAnimation('walk_pre'),
-    events: [Event('animover', sg => sg.goToState('walk'))],
+    onenter: inst => inst.AnimState.PlayAnimation('walk_pre'),
+    events: [Event('animover', inst => inst.sg.goToState('walk'))],
   },
   {
     name: 'walk',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.WalkForward();
-      sg.context.AnimState.PlayAnimation('walk');
-      sg.context.playSound('jump');
-      hornIfCharged(sg);
+    onenter: inst => {
+      inst.components.locomotor.WalkForward();
+      inst.AnimState.PlayAnimation('walk');
+      inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/jump');
+      hornIfCharged(inst);
     },
     timeline: [
-      Time(2 * FRAMES, sg => sg.context.locomotor.RunForward()),
-      Time(14 * FRAMES, sg => sg.context.locomotor.WalkForward()),
+      Time(2 * FRAMES, inst => inst.components.locomotor.RunForward()),
+      Time(14 * FRAMES, inst => inst.components.locomotor.WalkForward()),
     ],
-    events: [Event('animover', sg => sg.goToState('walk'))],
+    events: [Event('animover', inst => inst.sg.goToState('walk'))],
   },
   {
     name: 'walk_stop',
     tags: ['canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('walk_pst', false);
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('walk_pst', false);
     },
     events: [Event('animover', goToIdle)],
   },
   {
     name: 'taunt',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('taunt_pre');
-      sg.context.AnimState.PushAnimation('taunt');
-      sg.context.AnimState.PushAnimation('taunt_pst', false);
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('taunt_pre');
+      inst.AnimState.PushAnimation('taunt');
+      inst.AnimState.PushAnimation('taunt_pst', false);
     },
     timeline: [
-      Time(5 * FRAMES, sg => sg.context.playSound('taunt')),
+      Time(5 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/taunt')),
       Time(17 * FRAMES, hornIfCharged),
-      Time(27 * FRAMES, sg => sg.context.playSound('hoof')),
+      Time(27 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/hoof')),
       Time(44 * FRAMES, hornIfCharged),
-      Time(53 * FRAMES, sg => sg.context.playSound('hoof')),
+      Time(53 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/hoof')),
       Time(71 * FRAMES, hornIfCharged),
-      Time(79 * FRAMES, sg => sg.context.playSound('hoof')),
+      Time(79 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/hoof')),
     ],
     events: [Event('animqueueover', goToIdle)],
   },
   {
     name: 'bleet',
     tags: ['idle'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('bleet');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('bleet');
     },
-    timeline: [Time(1 * FRAMES, hornIfCharged), Time(10 * FRAMES, sg => sg.context.playSound('bleet'))],
+    timeline: [
+      Time(1 * FRAMES, hornIfCharged),
+      Time(10 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/bleet')),
+    ],
     events: [Event('animover', goToIdle)],
   },
   {
     name: 'discharge',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('trans');
-      sg.context.playSound('shocked_electric');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('trans');
+      inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/shocked_electric');
     },
-    timeline: [Time(18 * FRAMES, sg => sg.context.clearChargedLook())],
+    timeline: [
+      Time(18 * FRAMES, inst => {
+        inst.sprite.hideLayer('fx');
+        inst.sprite.setBuildArchive(LIGHTNING_GOAT_BUILD);
+      }),
+    ],
     events: [Event('animover', goToIdle)],
   },
   // New electrocute mechanics depend on this state name existing. Forward to old state for backward compatibility.
-  { name: 'electrocute', onenter: sg => sg.goToState('shocked') },
+  { name: 'electrocute', onenter: inst => inst.sg.goToState('shocked') },
   {
     name: 'shocked',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('shock');
-      sg.context.AnimState.PushAnimation('shock_pst', false);
-      sg.context.playSound('shocked_electric');
-      sg.context.playSound('shocked_bleet');
-      sg.context.playSound('jacobshorn');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('shock');
+      inst.AnimState.PushAnimation('shock_pst', false);
+      inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/shocked_electric');
+      inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/shocked_bleet');
+      inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/jacobshorn');
     },
-    timeline: [Time(10 * FRAMES, sg => sg.context.performBufferedAction())],
+    timeline: [Time(10 * FRAMES, inst => inst.PerformBufferedAction())],
     events: [Event('animqueueover', goToIdle)],
   },
   // commonstates.lua AddSleepStates. SGlightninggoat passes its first timeline as `startsleeptimeline`, a key
@@ -185,75 +161,61 @@ const states: State[] = [
   {
     name: 'sleep',
     tags: ['busy', 'sleeping'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('sleep_pre');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('sleep_pre');
     },
-    events: [Event('animover', sg => sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
+    events: [Event('animover', inst => inst.sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
   },
   {
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
-    onenter: sg => sg.context.AnimState.PlayAnimation('sleep_loop'),
-    timeline: [Time(41 * FRAMES, sg => sg.context.playSound('sleep'))],
-    events: [Event('animover', sg => sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
+    onenter: inst => inst.AnimState.PlayAnimation('sleep_loop'),
+    timeline: [
+      Time(41 * FRAMES, inst => inst.SoundEmitter!.PlaySound('dontstarve_DLC001/creatures/lightninggoat/sleep')),
+    ],
+    events: [Event('animover', inst => inst.sg.goToState('sleeping')), Event('onwakeup', onwakeup)],
   },
   {
     name: 'wake',
     tags: ['busy', 'waking'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('sleep_pst');
-      if (sg.context.sleeper.IsAsleep()) {
-        sg.context.sleeper.WakeUp();
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('sleep_pst');
+      if (inst.components.sleeper.IsAsleep()) {
+        inst.components.sleeper.WakeUp();
       }
     },
     events: [Event('animover', goToIdle)],
   },
 ];
 
-function onwakeup(sg: SG): void {
-  if (!sg.hasStateTag('nowake')) {
-    sg.goToState('wake');
+function onwakeup(inst: SG['inst']): void {
+  if (!inst.sg.hasStateTag('nowake')) {
+    inst.sg.goToState('wake');
   }
 }
 
 /** SGlightninggoat's StateGraph("lightninggoat", states, events, "init"): AddInitState enters idle. */
-export class LightningGoatStateGraph {
-  readonly sg: SG;
-
-  constructor(inst: LightningGoatStateInst, scheduler: GameTimeScheduler) {
-    this.sg = new StateGraphInstance(inst, states, [], scheduler);
+export class LightningGoatStateGraph extends StateGraphInstance<
+  LightningGoatInstance,
+  LightningGoatStateName,
+  LightningGoatSpec
+> {
+  constructor(inst: LightningGoatInstance, scheduler: GameTimeScheduler) {
+    super(inst, states, [], scheduler);
     // CommonHandlers.OnLocomote(false, true): the goat only walks.
-    this.sg.listenForEvent('locomote', () => {
-      const moving = this.sg.hasStateTag('moving'),
-        wants = inst.locomotor.WantsToMoveForward();
+    this.listenForEvent('locomote', inst => {
+      const moving = inst.sg.hasStateTag('moving'),
+        wants = inst.components.locomotor.WantsToMoveForward();
       if (moving && !wants) {
-        this.sg.goToState('walk_stop');
-      } else if (this.sg.hasStateTag('idle') && wants) {
-        this.sg.goToState('walk_start');
+        inst.sg.goToState('walk_stop');
+      } else if (inst.sg.hasStateTag('idle') && wants) {
+        inst.sg.goToState('walk_start');
       }
     });
     // CommonHandlers.OnSleep(): health and electrocute checks have nothing to stop here.
-    this.sg.listenForEvent('gotosleep', () =>
-      this.sg.goToState(this.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep'),
-    );
-    this.sg.goToState('idle');
-  }
-
-  get stateName(): LightningGoatStateName {
-    return this.sg.stateName;
-  }
-  hasStateTag(tag: string): boolean {
-    return this.sg.hasStateTag(tag);
-  }
-  pushEvent(name: string, data?: unknown): void {
-    this.sg.pushEvent(name, data);
-  }
-  goToState(name: LightningGoatStateName): void {
-    this.sg.goToState(name);
-  }
-  dispose(): void {
-    this.sg.dispose();
+    this.listenForEvent('gotosleep', inst => inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep'));
+    this.goToState('idle');
   }
 }

@@ -9,7 +9,15 @@ import { CANARY_CONFIG as CONFIG } from '../../prefab/src/generated/canary.schem
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
-import { EventHandler, FRAMES, StateGraphInstance, State, TimeEvent, type StateDefinition } from './stategraph';
+import {
+  type StateGraphOwner,
+  EventHandler,
+  FRAMES,
+  StateGraphInstance,
+  State,
+  TimeEvent,
+  type StateDefinition,
+} from './stategraph';
 
 /**
  * SGbird.lua with commonstates.lua's AddSleepStates and AddFrozenStates, for the birds whose bank is crow.
@@ -44,7 +52,7 @@ type BirdStateName =
 /** The clips of the crow bank. */
 type BirdClip = keyof typeof CONFIG.clips;
 
-export interface BirdStateInst {
+export interface BirdStateInst extends StateGraphOwner {
   readonly components: {
     locomotor: LocoMotor;
     inventoryitem: { IsHeld(): boolean; canbepickedup: boolean; TryToSink(): void };
@@ -104,7 +112,7 @@ interface BirdSpec {
 }
 type SG = StateGraphInstance<BirdStateInst, BirdStateName, BirdSpec>;
 type State = StateDefinition<BirdStateInst, BirdStateName, BirdSpec>;
-const Event = <E extends string>(name: E, fn: (sg: SG, data: EventData<E>) => void) =>
+const Event = <E extends string>(name: E, fn: (inst: SG['inst'], data: EventData<E>) => void) =>
   EventHandler<BirdStateInst, BirdStateName, E, BirdSpec>(name, fn);
 
 /** GetRandomWithVariance(baseval, randomval). */
@@ -115,37 +123,36 @@ const withVariance = (inst: BirdStateInst, base: number, variance: number) =>
 const height = (inst: BirdStateInst) => inst.GetHeight();
 
 /** commonstates.lua idleonanimover / sleeponanimover. */
-const idleOnAnimOver = Event('animover', sg => {
-  if (sg.context.AnimState.AnimDone()) {
-    sg.goToState('idle');
+const idleOnAnimOver = Event('animover', inst => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('idle');
   }
 });
-const sleepOnAnimOver = Event('animover', sg => {
-  if (sg.context.AnimState.AnimDone()) {
-    sg.goToState('sleeping');
+const sleepOnAnimOver = Event('animover', inst => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('sleeping');
   }
 });
-const onWakeUp = Event('onwakeup', sg => {
-  if (!sg.hasStateTag('nowake')) {
-    sg.goToState('wake');
+const onWakeUp = Event('onwakeup', inst => {
+  if (!inst.sg.hasStateTag('nowake')) {
+    inst.sg.goToState('wake');
   }
 });
 
 /** commonstates.lua onunfreeze: the bird has a hit state. */
-const onUnfreeze = (sg: SG) => sg.goToState('hit');
-const onThaw = (sg: SG) => {
-  sg.statemem.thawing = true;
-  sg.goToState('thaw');
+const onUnfreeze = (inst: SG['inst']) => inst.sg.goToState('hit');
+const onThaw = (inst: SG['inst']) => {
+  inst.sg.statemem.thawing = true;
+  inst.sg.goToState('thaw');
 };
 
 const states: State[] = [
   // CommonStates.AddInitState(states, "glide")
-  { name: 'init', onenter: sg => sg.goToState('glide') },
+  { name: 'init', onenter: inst => inst.sg.goToState('glide') },
   State<BirdStateInst, BirdStateName, BirdSpec, 'idle'>({
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: (sg, pushanim) => {
-      const inst = sg.context;
+    onenter: (inst, pushanim) => {
       inst.stopMotor();
       if (pushanim) {
         if (typeof pushanim === 'string') {
@@ -155,15 +162,14 @@ const states: State[] = [
       } else if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle.name)) {
         play(inst, 'idle', true);
       }
-      sg.setTimeout(1 + inst.random());
+      inst.sg.setTimeout(1 + inst.random());
     },
-    ontimeout: sg => {
-      const inst = sg.context;
+    ontimeout: inst => {
       if (inst.bufferedaction?.action === 'EAT') {
-        sg.goToState('peck');
+        inst.sg.goToState('peck');
       } else {
         const r = inst.random();
-        sg.goToState(
+        inst.sg.goToState(
           r < 0.5 ? 'idle' : r < 0.6 ? 'switch' : r < 0.7 ? 'peck' : r < 0.8 ? 'hop' : r < 0.9 ? 'flyaway' : 'caw',
         );
       }
@@ -172,8 +178,7 @@ const states: State[] = [
   {
     name: 'death',
     tags: ['busy'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       play(inst, 'death');
       inst.stopMotor();
       RemovePhysicsColliders(inst);
@@ -185,62 +190,58 @@ const states: State[] = [
   {
     name: 'caw',
     tags: ['idle'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.caw.name)) {
         play(inst, 'caw', true);
       }
-      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       inst.SoundEmitter.PlaySound(inst.sounds.chirp);
     },
-    ontimeout: sg => sg.goToState(sg.context.random() < 0.5 ? 'caw' : 'idle'),
+    ontimeout: inst => inst.sg.goToState(inst.random() < 0.5 ? 'caw' : 'idle'),
   },
   {
     name: 'distress_pre',
     tags: ['busy'],
-    onenter: sg => play(sg.context, 'flap_pre'),
-    events: [Event('animover', sg => sg.goToState('distress'))],
+    onenter: inst => play(inst, 'flap_pre'),
+    events: [Event('animover', inst => inst.sg.goToState('distress'))],
   },
   {
     name: 'distress',
     tags: ['busy'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       play(inst, 'flap_loop');
       inst.SoundEmitter.PlaySound('dontstarve/birds/wingflap_cage');
       inst.SoundEmitter.PlaySound(inst.sounds.chirp);
     },
     events: [
-      Event('onextinguish', sg => {
-        if (!sg.context.components.health.IsDead()) {
-          sg.goToState('idle', 'flap_post');
+      Event('onextinguish', inst => {
+        if (!inst.components.health.IsDead()) {
+          inst.sg.goToState('idle', 'flap_post');
         }
       }),
-      Event('animover', sg => sg.goToState('distress')),
+      Event('animover', inst => inst.sg.goToState('distress')),
     ],
   },
   {
     name: 'glide',
     tags: ['idle', 'flight', 'notarget', 'noelectrocute'],
     timeline: [
-      TimeEvent(1 * FRAMES, sg => {
-        if (!sg.context.components.inventoryitem.IsHeld()) {
-          sg.context.SoundEmitter.PlaySound(sg.context.sounds.flyin);
+      TimeEvent(1 * FRAMES, inst => {
+        if (!inst.components.inventoryitem.IsHeld()) {
+          inst.SoundEmitter.PlaySound(inst.sounds.flyin);
         }
       }),
     ],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.addTag('NOCLICK');
       inst.addTag('NOBLOCK');
       if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.glide.name)) {
         play(inst, 'glide', true);
       }
-      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       inst.setMotorVel(0, inst.random() * 10 - 20, 0);
     },
-    onupdate: sg => {
-      const inst = sg.context;
+    onupdate: inst => {
       const y = height(inst);
       if (y < 2) {
         inst.setMotorVel(0, 0, 0);
@@ -249,66 +250,61 @@ const states: State[] = [
         inst.stopMotor();
         inst.land();
         play(inst, 'land');
-        sg.goToState('idle', true);
+        inst.sg.goToState('idle', true);
       }
     },
-    ontimeout: sg => sg.goToState('glide'),
-    onexit: sg => {
-      sg.context.removeTag('NOCLICK');
-      sg.context.removeTag('NOBLOCK');
+    ontimeout: inst => inst.sg.goToState('glide'),
+    onexit: inst => {
+      inst.removeTag('NOCLICK');
+      inst.removeTag('NOBLOCK');
     },
   },
   {
     name: 'switch',
     tags: ['idle'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.setRotation(inst.rotation + 180);
       play(inst, 'switch');
     },
-    events: [Event('animover', sg => sg.goToState('idle'))],
+    events: [Event('animover', inst => inst.sg.goToState('idle'))],
   },
   {
     name: 'peck',
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.stopMotor();
       if (!inst.AnimState.IsCurrentAnimation(CONFIG.clips.peck.name)) {
         play(inst, 'peck', true);
       }
-      sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
     },
     // The FrameEvent(4) / FrameEvent(9) shard fx are the bird_mutant_rift's.
-    ontimeout: sg => {
-      const inst = sg.context;
+    ontimeout: inst => {
       if (inst.random() < 0.3) {
         inst.PerformBufferedAction();
-        sg.goToState('idle');
+        inst.sg.goToState('idle');
       } else {
-        sg.goToState('peck');
+        inst.sg.goToState('peck');
       }
     },
   },
   {
     name: 'flyaway',
     tags: ['flight', 'busy', 'notarget', 'noelectrocute'],
-    timeline: [TimeEvent(2, sg => sg.context.remove())],
-    onenter: sg => {
-      const inst = sg.context;
+    timeline: [TimeEvent(2, inst => inst.remove())],
+    onenter: inst => {
       inst.components.locomotor.Stop();
       inst.components.locomotor.Clear();
       inst.addTag('NOCLICK');
       inst.addTag('NOBLOCK');
       inst.stopMotor();
-      sg.setTimeout(0.1 + inst.random() * 0.2);
-      sg.statemem.vert = inst.random() < 0.5;
+      inst.sg.setTimeout(0.1 + inst.random() * 0.2);
+      inst.sg.statemem.vert = inst.random() < 0.5;
       inst.SoundEmitter.PlaySound(inst.sounds.takeoff);
       inst.TryDropLeavings(inst);
-      play(inst, sg.statemem.vert ? 'takeoff_vertical_pre' : 'takeoff_diagonal_pre');
+      play(inst, inst.sg.statemem.vert ? 'takeoff_vertical_pre' : 'takeoff_diagonal_pre');
     },
-    ontimeout: sg => {
-      const inst = sg.context;
-      if (sg.statemem.vert) {
+    ontimeout: inst => {
+      if (inst.sg.statemem.vert) {
         push(inst, 'takeoff_vertical_loop', true);
         const horix = inst.random() * 4 - 2,
           horiz = inst.random() * 4 - 2;
@@ -318,104 +314,100 @@ const states: State[] = [
         inst.setMotorVel(inst.random() * 8 + 8, inst.random() * 5 + 15, inst.random() * 4 - 2);
       }
     },
-    onexit: sg => {
-      sg.context.removeTag('NOCLICK');
-      sg.context.removeTag('NOBLOCK');
+    onexit: inst => {
+      inst.removeTag('NOCLICK');
+      inst.removeTag('NOBLOCK');
     },
   },
   {
     name: 'hop',
     tags: ['moving', 'canrotate', 'hopping'],
     timeline: [
-      TimeEvent(8 * FRAMES, sg => {
-        sg.context.stopMotor();
-        sg.context.components.inventoryitem.TryToSink();
+      TimeEvent(8 * FRAMES, inst => {
+        inst.stopMotor();
+        inst.components.inventoryitem.TryToSink();
       }),
     ],
-    onenter: sg => {
-      play(sg.context, 'hop');
-      sg.context.setMotorVel(5, 0, 0);
+    onenter: inst => {
+      play(inst, 'hop');
+      inst.setMotorVel(5, 0, 0);
     },
-    events: [Event('animover', sg => sg.goToState('idle'))],
+    events: [Event('animover', inst => inst.sg.goToState('idle'))],
   },
   {
     name: 'hit',
     tags: ['busy'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       if (height(inst) > 1) {
-        sg.goToState('fall');
+        inst.sg.goToState('fall');
         return;
       }
       play(inst, 'hit');
       inst.stopMotor();
     },
     events: [
-      Event('animover', sg => sg.goToState(sg.context.components.burnable?.IsBurning() ? 'distress_pre' : 'flyaway')),
+      Event('animover', inst => inst.sg.goToState(inst.components.burnable?.IsBurning() ? 'distress_pre' : 'flyaway')),
     ],
   },
   {
     name: 'fall',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => {
-      sg.context.stopMotor();
-      play(sg.context, 'fall_loop', true);
+    onenter: inst => {
+      inst.stopMotor();
+      play(inst, 'fall_loop', true);
     },
-    onupdate: sg => {
-      const inst = sg.context;
+    onupdate: inst => {
       if (height(inst) <= 0.2) {
         inst.stopMotor();
         inst.land();
-        sg.goToState('stunned');
+        inst.sg.goToState('stunned');
       }
     },
   },
   {
     name: 'trapped',
     tags: ['busy', 'noelectrocute'],
-    onenter: sg => {
-      sg.context.stopMotor();
-      play(sg.context, 'stunned_loop', true);
-      sg.setTimeout(1);
+    onenter: inst => {
+      inst.stopMotor();
+      play(inst, 'stunned_loop', true);
+      inst.sg.setTimeout(1);
     },
-    ontimeout: sg => sg.goToState('flyaway'),
+    ontimeout: inst => inst.sg.goToState('flyaway'),
   },
   {
     name: 'stunned',
     tags: ['busy'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.stopMotor();
       play(inst, 'stunned_loop', true);
-      sg.setTimeout(withVariance(inst, 6, 2));
+      inst.sg.setTimeout(withVariance(inst, 6, 2));
       inst.components.inventoryitem.canbepickedup = true;
     },
-    ontimeout: sg => sg.goToState('flyaway'),
-    onexit: sg => {
-      sg.context.components.inventoryitem.canbepickedup = false;
+    ontimeout: inst => inst.sg.goToState('flyaway'),
+    onexit: inst => {
+      inst.components.inventoryitem.canbepickedup = false;
     },
   },
   // CommonStates.AddSleepStates(states)
   {
     name: 'sleep',
     tags: ['busy', 'sleeping'],
-    onenter: sg => {
-      sg.context.components.locomotor.StopMoving();
-      play(sg.context, 'sleep_pre');
+    onenter: inst => {
+      inst.components.locomotor.StopMoving();
+      play(inst, 'sleep_pre');
     },
     events: [sleepOnAnimOver, onWakeUp],
   },
   {
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
-    onenter: sg => play(sg.context, 'sleep_loop'),
+    onenter: inst => play(inst, 'sleep_loop'),
     events: [sleepOnAnimOver, onWakeUp],
   },
   {
     name: 'wake',
     tags: ['busy', 'waking'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.components.locomotor.StopMoving();
       play(inst, 'sleep_pst');
       if (inst.components.sleeper?.IsAsleep()) {
@@ -428,42 +420,40 @@ const states: State[] = [
   {
     name: 'frozen',
     tags: ['busy', 'frozen'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.components.locomotor.StopMoving();
       play(inst, 'frozen', true);
       inst.SoundEmitter.PlaySound('dontstarve/common/freezecreature');
       overrideFrozenSymbol(inst, true);
       if (inst.components.freezable.IsThawing()) {
-        onThaw(sg);
+        onThaw(inst);
       } else if (!inst.components.freezable.IsFrozen()) {
-        onUnfreeze(sg);
+        onUnfreeze(inst);
       }
     },
     events: [Event('unfreeze', onUnfreeze), Event('onthaw', onThaw)],
-    onexit: sg => {
-      if (!sg.statemem.thawing) {
-        overrideFrozenSymbol(sg.context, false);
+    onexit: inst => {
+      if (!inst.sg.statemem.thawing) {
+        overrideFrozenSymbol(inst, false);
       }
     },
   },
   {
     name: 'thaw',
     tags: ['busy', 'thawing'],
-    onenter: sg => {
-      const inst = sg.context;
+    onenter: inst => {
       inst.components.locomotor.StopMoving();
       play(inst, 'frozen_loop_pst', true);
       inst.SoundEmitter.PlaySound('dontstarve/common/freezethaw', 'thawing');
       overrideFrozenSymbol(inst, true);
       if (!inst.components.freezable.IsFrozen()) {
-        onUnfreeze(sg);
+        onUnfreeze(inst);
       }
     },
     events: [Event('unfreeze', onUnfreeze)],
-    onexit: sg => {
-      sg.context.SoundEmitter.KillSound('thawing');
-      overrideFrozenSymbol(sg.context, false);
+    onexit: inst => {
+      inst.SoundEmitter.KillSound('thawing');
+      overrideFrozenSymbol(inst, false);
     },
   },
 ];
@@ -471,40 +461,40 @@ const states: State[] = [
 /** StateGraph("bird", states, events, "init", actionhandlers). EAT's lunar_eat is the lunar birds' state. */
 export function BirdStateGraph(inst: BirdStateInst, scheduler: GameTimeScheduler): SG {
   const sg = new StateGraphInstance(inst, states, [], scheduler);
-  sg.listenForEvent('gotosleep', () => {
+  sg.listenForEvent('gotosleep', inst => {
     if (!inst.components.health.IsDead()) {
-      sg.goToState(height(inst) > 1 ? 'fall' : sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+      inst.sg.goToState(height(inst) > 1 ? 'fall' : inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
     }
   });
   // CommonHandlers.OnFreeze.
-  sg.listenForEvent('freeze', () => {
+  sg.listenForEvent('freeze', inst => {
     if (!inst.components.health.IsDead()) {
-      sg.goToState('frozen');
+      inst.sg.goToState('frozen');
     }
   });
   // CommonHandlers.OnDeath.
-  sg.listenForEvent('death', data => {
-    if (!sg.hasStateTag('dead')) {
-      sg.goToState('death', data);
+  sg.listenForEvent('death', (inst, data) => {
+    if (!inst.sg.hasStateTag('dead')) {
+      inst.sg.goToState('death', data);
     }
   });
-  sg.listenForEvent('attacked', () => {
-    if (!inst.components.health.IsDead() && !sg.hasStateTag('electrocute')) {
-      sg.goToState('hit');
+  sg.listenForEvent('attacked', inst => {
+    if (!inst.components.health.IsDead() && !inst.sg.hasStateTag('electrocute')) {
+      inst.sg.goToState('hit');
     }
   });
-  sg.listenForEvent('flyaway', () => {
-    if (!(sg.hasStateTag('busy') || inst.components.health.IsDead())) {
-      sg.goToState('flyaway');
+  sg.listenForEvent('flyaway', inst => {
+    if (!(inst.sg.hasStateTag('busy') || inst.components.health.IsDead())) {
+      inst.sg.goToState('flyaway');
     }
   });
-  sg.listenForEvent('onignite', () => {
-    if (!(inst.components.health.IsDead() || sg.hasStateTag('electrocute'))) {
-      sg.goToState('distress_pre');
+  sg.listenForEvent('onignite', inst => {
+    if (!(inst.components.health.IsDead() || inst.sg.hasStateTag('electrocute'))) {
+      inst.sg.goToState('distress_pre');
     }
   });
-  sg.listenForEvent('trapped', () => sg.goToState('trapped'));
-  sg.listenForEvent('stunbomb', () => sg.goToState('stunned'));
+  sg.listenForEvent('trapped', inst => inst.sg.goToState('trapped'));
+  sg.listenForEvent('stunbomb', inst => inst.sg.goToState('stunned'));
   // locomote is the bird_mutant_rift's.
   sg.goToState('init');
   return sg;

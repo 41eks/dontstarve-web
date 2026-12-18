@@ -1,8 +1,7 @@
+import { type LightFlier, EnableBuzz, DropDeathLoot, isDead } from '../../prefab/src/lightflier';
+import { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { ActionHandler, EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
-import type { LocoMotor } from '../../componets/src/locomotor';
-import type { SoundEmitter } from '../../prefab/src/soundEmitter';
-import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type LightFlierState =
   | 'idle'
@@ -20,87 +19,69 @@ export type LightFlierState =
   | 'frozen'
   | 'thaw'
   | 'electrocute';
-export interface LightFlierStateInst {
-  readonly locomotor: LocoMotor;
-  readonly AnimState: InstanceAnimState;
-  stopPhysics(): void;
-  performBufferedAction(): boolean;
-  clearBufferedAction(): void;
-  validHomeAction(): boolean;
-  isDead(): boolean;
-  isSleeping(): boolean;
-  wakeUp(): void;
-  enableBuzz(enabled: boolean): void;
-  land(landed: boolean): void;
-  readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'KillSound'>;
-  /** AnimState:OverrideSymbol("swap_frozen", "frozen", "frozen") / ClearOverrideSymbol("swap_frozen"). */
-  overrideFrozen(frozen: boolean): void;
-  /** inst.components.freezable: IsFrozen / IsThawing, undefined without the component. */
-  readonly freezable?: { IsFrozen(): boolean; IsThawing(): boolean };
-  dropDeathLoot(): void;
-}
 /** SGlightflier.lua Land / Liftoff: the buzz and LandFlyingCreature / RaiseFlyingCreature. */
-function Land(inst: LightFlierStateInst): void {
-  inst.enableBuzz(false);
-  inst.land(true);
+function Land(inst: LightFlier): void {
+  EnableBuzz(inst, false);
+  inst.removeTag('flying');
 }
-function Liftoff(inst: LightFlierStateInst): void {
-  inst.enableBuzz(true);
-  inst.land(false);
+function Liftoff(inst: LightFlier): void {
+  EnableBuzz(inst, true);
+  inst.addTag('flying');
 }
-type SG = StateGraphInstance<LightFlierStateInst, LightFlierState>;
+type SG = StateGraphInstance<LightFlier, LightFlierState>;
 /** commonstates.lua onunfreeze: the hit state, which SGlightflier has. */
-function onunfreeze(sg: SG): void {
-  sg.goToState('hit');
+function onunfreeze(inst: SG['inst']): void {
+  inst.sg.goToState('hit');
 }
-function onthaw(sg: SG): void {
-  sg.statemem.thawing = true;
-  sg.goToState('thaw');
+function onthaw(inst: SG['inst']): void {
+  inst.sg.statemem.thawing = true;
+  inst.sg.goToState('thaw');
 }
 const over = (next: LightFlierState, queue = false) => [
-  EventHandler<LightFlierStateInst, LightFlierState>(queue ? 'animqueueover' : 'animover', sg => sg.goToState(next)),
+  EventHandler<LightFlier, LightFlierState>(queue ? 'animqueueover' : 'animover', inst => inst.sg.goToState(next)),
 ];
-const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
+const states: StateDefinition<LightFlier, LightFlierState>[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.AnimState.PlayAnimation('walk_loop', true);
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('walk_loop', true);
     },
   },
   {
     name: 'action',
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.AnimState.PlayAnimation('idle_loop', true);
-      sg.context.performBufferedAction();
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('idle_loop', true);
+      inst.PerformBufferedAction();
     },
     events: over('idle'),
   },
   {
     name: 'startled',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.AnimState.PlayAnimation('hit');
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('hit');
     },
     events: over('idle'),
   },
   {
     name: 'go_home',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.AnimState.PlayAnimation('sleep_pre');
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('sleep_pre');
     },
     timeline: [
-      TimeEvent(20 * FRAMES, sg => {
-        if (sg.context.validHomeAction()) {
-          sg.context.performBufferedAction();
+      TimeEvent(20 * FRAMES, inst => {
+        const target = inst.bufferedaction?.target;
+        if (target instanceof PrefabInstance && target.isValid() && !target.hasTag('fire') && !target.hasTag('burnt')) {
+          inst.PerformBufferedAction();
         } else {
-          sg.context.clearBufferedAction();
-          sg.goToState('idle');
+          inst.ClearBufferedAction();
+          inst.sg.goToState('idle');
         }
       }),
     ],
@@ -108,85 +89,89 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
   {
     name: 'walk_start',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.WalkForward();
-      sg.context.AnimState.PlayAnimation('walk_pre');
+    onenter: inst => {
+      inst.locomotor.WalkForward();
+      inst.AnimState.PlayAnimation('walk_pre');
     },
     events: over('walk'),
   },
   {
     name: 'walk',
     tags: ['moving', 'canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.WalkForward();
-      sg.context.AnimState.PlayAnimation('walk_loop', true);
+    onenter: inst => {
+      inst.locomotor.WalkForward();
+      inst.AnimState.PlayAnimation('walk_loop', true);
     },
   },
   {
     name: 'walk_stop',
     tags: ['canrotate'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PushAnimation('walk_pst');
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.AnimState.PushAnimation('walk_pst');
     },
     events: over('idle', true),
   },
   {
     name: 'hit',
     tags: ['hit', 'busy'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('hit_2');
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('hit_2');
     },
-    timeline: [TimeEvent(FRAMES, sg => sg.context.SoundEmitter.PlaySound('grotto/creatures/light_bug/hit'))],
+    timeline: [TimeEvent(FRAMES, inst => inst.SoundEmitter!.PlaySound('grotto/creatures/light_bug/hit'))],
     events: over('idle'),
   },
   {
     name: 'death',
     tags: ['busy'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.clearBufferedAction();
-      sg.context.AnimState.PlayAnimation('death');
-      sg.context.dropDeathLoot();
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.ClearBufferedAction();
+      inst.AnimState.PlayAnimation('death');
+      DropDeathLoot(inst);
     },
     timeline: [
-      TimeEvent(FRAMES, sg => {
-        sg.context.SoundEmitter.KillSound('loop');
-        sg.context.SoundEmitter.PlaySound('grotto/creatures/light_bug/death');
+      TimeEvent(FRAMES, inst => {
+        inst.SoundEmitter!.KillSound('loop');
+        inst.SoundEmitter!.PlaySound('grotto/creatures/light_bug/death');
       }),
     ],
   },
   {
     name: 'sleep',
     tags: ['busy', 'sleeping', 'nowake'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('sleep_pre');
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('sleep_pre');
     },
-    events: [EventHandler('animover', sg => sg.goToState(sg.context.isSleeping() ? 'sleeping' : 'wake'))],
+    events: [
+      EventHandler('animover', inst => inst.sg.goToState(inst.components.sleeper?.IsAsleep() ? 'sleeping' : 'wake')),
+    ],
   },
   {
     name: 'sleeping',
     tags: ['busy', 'sleeping'],
-    onenter: sg => {
-      sg.context.AnimState.PlayAnimation('sleep_loop');
-      sg.context.enableBuzz(false);
-      sg.context.land(true);
+    onenter: inst => {
+      inst.AnimState.PlayAnimation('sleep_loop');
+      EnableBuzz(inst, false);
+      inst.removeTag('flying');
     },
-    events: [EventHandler('animover', sg => sg.goToState(sg.context.isSleeping() ? 'sleeping' : 'wake'))],
-    onexit: sg => {
-      sg.context.enableBuzz(true);
-      sg.context.land(false);
+    events: [
+      EventHandler('animover', inst => inst.sg.goToState(inst.components.sleeper?.IsAsleep() ? 'sleeping' : 'wake')),
+    ],
+    onexit: inst => {
+      EnableBuzz(inst, true);
+      inst.addTag('flying');
     },
   },
   {
     name: 'wake',
     tags: ['busy', 'waking', 'nosleep'],
-    onenter: sg => {
-      sg.context.stopPhysics();
-      sg.context.AnimState.PlayAnimation('sleep_pst');
-      sg.context.wakeUp();
+    onenter: inst => {
+      inst.physics.Stop();
+      inst.AnimState.PlayAnimation('sleep_pst');
+      inst.components.sleeper?.WakeUp();
     },
     events: over('idle'),
   },
@@ -194,128 +179,109 @@ const states: StateDefinition<LightFlierStateInst, LightFlierState>[] = [
   {
     name: 'frozen',
     tags: ['busy', 'frozen'],
-    onenter: sg => {
+    onenter: inst => {
       // onenterfrozenpre
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('frozen', true);
-      sg.context.SoundEmitter.PlaySound('dontstarve/common/freezecreature');
-      sg.context.overrideFrozen(true);
-      Land(sg.context);
+      inst.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('frozen', true);
+      inst.SoundEmitter!.PlaySound('dontstarve/common/freezecreature');
+      inst.sprite.setSymbolOverride('swap_frozen', 'frozen.zip', 'frozen');
+      Land(inst);
       // onenterfrozenpst: freezable and the stategraph must match.
-      const freezable = sg.context.freezable;
+      const freezable = inst.components.freezable;
       if (!freezable) {
-        onunfreeze(sg);
+        onunfreeze(inst);
       } else if (freezable.IsThawing()) {
-        onthaw(sg);
+        onthaw(inst);
       } else if (!freezable.IsFrozen()) {
-        onunfreeze(sg);
+        onunfreeze(inst);
       }
     },
     events: [EventHandler('unfreeze', onunfreeze), EventHandler('onthaw', onthaw)],
-    onexit: sg => {
-      if (!sg.statemem.thawing) {
-        sg.context.overrideFrozen(false);
+    onexit: inst => {
+      if (!inst.sg.statemem.thawing) {
+        inst.sprite.setSymbolOverride('swap_frozen', undefined, undefined);
       }
-      Liftoff(sg.context);
+      Liftoff(inst);
     },
   },
   {
     name: 'thaw',
     tags: ['busy', 'thawing'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('frozen_loop_pst', true);
-      sg.context.SoundEmitter.PlaySound('dontstarve/common/freezethaw', 'thawing');
-      sg.context.overrideFrozen(true);
-      Land(sg.context);
-      if (!sg.context.freezable?.IsFrozen()) {
-        onunfreeze(sg);
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('frozen_loop_pst', true);
+      inst.SoundEmitter!.PlaySound('dontstarve/common/freezethaw', 'thawing');
+      inst.sprite.setSymbolOverride('swap_frozen', 'frozen.zip', 'frozen');
+      Land(inst);
+      if (!inst.components.freezable?.IsFrozen()) {
+        onunfreeze(inst);
       }
     },
     events: [EventHandler('unfreeze', onunfreeze)],
-    onexit: sg => {
-      sg.context.SoundEmitter.KillSound('thawing');
-      sg.context.overrideFrozen(false);
-      Liftoff(sg.context);
+    onexit: inst => {
+      inst.SoundEmitter!.KillSound('thawing');
+      inst.sprite.setSymbolOverride('swap_frozen', undefined, undefined);
+      Liftoff(inst);
     },
   },
   {
     name: 'electrocute',
     tags: ['busy', 'electrocute'],
-    onenter: sg => {
-      sg.context.locomotor.StopMoving();
-      sg.context.AnimState.PlayAnimation('shock');
+    onenter: inst => {
+      inst.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation('shock');
     },
     events: over('idle'),
   },
 ];
 
 /** SGlightflier.lua, including the source 20-frame GOHOME validation/commit. */
-export class LightFlierStateGraph {
-  readonly sg: StateGraphInstance<LightFlierStateInst, LightFlierState>;
-  constructor(inst: LightFlierStateInst, scheduler: GameTimeScheduler) {
-    this.sg = new StateGraphInstance(inst, states, [ActionHandler('GOHOME', 'go_home')], scheduler);
-    this.sg.listenForEvent('locomote', () => {
-      if (this.hasStateTag('busy')) {
+export class LightFlierStateGraph extends StateGraphInstance<LightFlier, LightFlierState> {
+  constructor(inst: LightFlier, scheduler: GameTimeScheduler) {
+    super(inst, states, [ActionHandler('GOHOME', 'go_home')], scheduler);
+    this.listenForEvent('locomote', inst => {
+      if (inst.sg.hasStateTag('busy')) {
         return;
       }
       const moving = inst.locomotor.WantsToMoveForward();
-      if (moving && !this.hasStateTag('moving')) {
-        this.goToState('walk_start');
-      } else if (!moving && this.hasStateTag('moving')) {
-        this.goToState('walk_stop');
+      if (moving && !inst.sg.hasStateTag('moving')) {
+        inst.sg.goToState('walk_start');
+      } else if (!moving && inst.sg.hasStateTag('moving')) {
+        inst.sg.goToState('walk_stop');
       }
     });
-    this.sg.listenForEvent('startled', () => {
-      if (!this.hasStateTag('electrocute') && !inst.isDead()) {
-        this.goToState('startled');
+    this.listenForEvent('startled', inst => {
+      if (!inst.sg.hasStateTag('electrocute') && !isDead(inst)) {
+        inst.sg.goToState('startled');
       }
     });
-    this.sg.listenForEvent('attacked', () => {
-      if (!inst.isDead() && !this.hasStateTag('frozen')) {
-        this.goToState('hit');
+    this.listenForEvent('attacked', inst => {
+      if (!isDead(inst) && !inst.sg.hasStateTag('frozen')) {
+        inst.sg.goToState('hit');
       }
     });
-    this.sg.listenForEvent('death', () => this.goToState('death'));
-    this.sg.listenForEvent('gotosleep', () => {
-      if (!inst.isDead() && !this.hasStateTag('nosleep')) {
-        this.goToState('sleep');
+    this.listenForEvent('death', inst => inst.sg.goToState('death'));
+    this.listenForEvent('gotosleep', inst => {
+      if (!isDead(inst) && !inst.sg.hasStateTag('nosleep')) {
+        inst.sg.goToState('sleep');
       }
     });
-    this.sg.listenForEvent('onwakeup', () => {
-      if (this.hasStateTag('sleeping') && !this.hasStateTag('nowake')) {
-        this.goToState('wake');
+    this.listenForEvent('onwakeup', inst => {
+      if (inst.sg.hasStateTag('sleeping') && !inst.sg.hasStateTag('nowake')) {
+        inst.sg.goToState('wake');
       }
     });
     // CommonHandlers.OnFreeze(); onthaw and unfreeze are the frozen states' own events.
-    this.sg.listenForEvent('freeze', () => {
-      if (!inst.isDead()) {
-        this.goToState('frozen');
+    this.listenForEvent('freeze', inst => {
+      if (!isDead(inst)) {
+        inst.sg.goToState('frozen');
       }
     });
-    this.sg.listenForEvent('electrocute', () => {
-      if (!inst.isDead()) {
-        this.goToState('electrocute');
+    this.listenForEvent('electrocute', inst => {
+      if (!isDead(inst)) {
+        inst.sg.goToState('electrocute');
       }
     });
     this.goToState('idle');
-  }
-  get stateName(): LightFlierState {
-    return this.sg.stateName;
-  }
-  hasStateTag(tag: string): boolean {
-    return this.sg.hasStateTag(tag);
-  }
-  goToState(state: LightFlierState): void {
-    this.sg.goToState(state);
-  }
-  pushEvent(name: string, data?: unknown): void {
-    this.sg.pushEvent(name, data);
-  }
-  startAction(action: import('./bufferedaction').BufferedAction): boolean {
-    return this.sg.startAction(action);
-  }
-  dispose(): void {
-    this.sg.dispose();
   }
 }

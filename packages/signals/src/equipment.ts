@@ -33,7 +33,11 @@ export interface EquipmentOwner {
   ListenForEvent?(name: string, listener: (inst: unknown, data: unknown) => void): () => void;
   PushEvent(name: string, data?: unknown): void;
   /** owner.sg: HasStateTag(tag), GoToState(name) and currentstate.name. */
-  readonly sg?: { hasStateTag(tag: string): boolean; goToState(name: string): void; readonly stateName?: string };
+  readonly sg?: {
+    hasStateTag(tag: string): boolean;
+    goToState(name: string, data?: unknown): void;
+    readonly stateName?: string;
+  };
   /** owner.Transform:GetWorldPosition(), as the ground-plane foot point. */
   getPosition?(): Vector3;
   /** owner.SoundEmitter */

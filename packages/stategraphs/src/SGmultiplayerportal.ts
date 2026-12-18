@@ -1,4 +1,4 @@
-import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
+import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -17,7 +17,7 @@ export type MultiplayerPortalSound =
   | 'open';
 
 /** The multiplayer_portal.lua inst fields and methods SGmultiplayerportal.lua reads. */
-export interface MultiplayerPortalStateInst {
+export interface MultiplayerPortalStateInst extends StateGraphOwner {
   /** sg.mem.nofunny: set by the construction portal only. */
   readonly nofunny?: boolean;
   /** The local PlayAnimation: the portal and its `inst.fx`; a main clip's end pushes `animover` to the stategraph. */
@@ -37,7 +37,7 @@ function PlaySound(inst: MultiplayerPortalStateInst, sound: MultiplayerPortalSou
 
 type Graph = StateGraphInstance<MultiplayerPortalStateInst, MultiplayerPortalStateName>;
 const state = State<MultiplayerPortalStateInst, MultiplayerPortalStateName>;
-const at = (frames: number, fn: (sg: Graph) => void) =>
+const at = (frames: number, fn: (inst: Graph['inst']) => void) =>
   TimeEvent<MultiplayerPortalStateInst, MultiplayerPortalStateName>(frames * FRAMES, fn);
 const on = EventHandler<MultiplayerPortalStateInst, MultiplayerPortalStateName>;
 
@@ -46,75 +46,75 @@ const states: StateDefinition<MultiplayerPortalStateInst, MultiplayerPortalState
   state({
     name: 'idle',
     tags: ['idle'],
-    onenter: sg => {
-      sg.context.playAnimation('idle_loop');
-      PlaySound(sg.context, 'jacob');
-      PlaySound(sg.context, 'idle_loop', 'portalidle');
+    onenter: inst => {
+      inst.playAnimation('idle_loop');
+      PlaySound(inst, 'jacob');
+      PlaySound(inst, 'idle_loop', 'portalidle');
     },
-    events: [on('animover', sg => sg.goToState(!sg.context.nofunny && Math.random() < 0.3 ? 'funnyidle' : 'idle'))],
+    events: [on('animover', inst => inst.sg.goToState(!inst.nofunny && Math.random() < 0.3 ? 'funnyidle' : 'idle'))],
     timeline: [
-      at(1, sg => PlaySound(sg.context, 'blink')),
-      at(9, sg => PlaySound(sg.context, 'vines')),
-      at(18, sg => PlaySound(sg.context, 'vines')),
-      at(30, sg => PlaySound(sg.context, 'jacob')),
+      at(1, inst => PlaySound(inst, 'blink')),
+      at(9, inst => PlaySound(inst, 'vines')),
+      at(18, inst => PlaySound(inst, 'vines')),
+      at(30, inst => PlaySound(inst, 'jacob')),
     ],
   }),
   state({
     name: 'funnyidle',
     tags: ['idle', 'canrotate'],
-    onenter: sg => {
-      sg.context.playAnimation('idle_eyescratch');
-      PlaySound(sg.context, 'jacob');
+    onenter: inst => {
+      inst.playAnimation('idle_eyescratch');
+      PlaySound(inst, 'jacob');
     },
-    events: [on('animover', sg => sg.goToState('idle'))],
-    timeline: [at(1, sg => PlaySound(sg.context, 'blink')), at(30, sg => PlaySound(sg.context, 'jacob'))],
+    events: [on('animover', inst => inst.sg.goToState('idle'))],
+    timeline: [at(1, inst => PlaySound(inst, 'blink')), at(30, inst => PlaySound(inst, 'jacob'))],
   }),
   state({
     name: 'spawn_pre',
     tags: ['idle', 'open'],
-    onenter: sg => {
+    onenter: inst => {
       // AnimateWhilePaused(update_while_paused): the port has no paused simulation to animate through.
-      sg.context.playAnimation('pre_fx');
-      sg.context.SoundEmitter.KillSound('portalidle');
-      PlaySound(sg.context, 'spawning_loop', 'portalactivate');
-      PlaySound(sg.context, 'armswing');
-      PlaySound(sg.context, 'shake');
+      inst.playAnimation('pre_fx');
+      inst.SoundEmitter.KillSound('portalidle');
+      PlaySound(inst, 'spawning_loop', 'portalactivate');
+      PlaySound(inst, 'armswing');
+      PlaySound(inst, 'shake');
     },
     events: [
-      on('animover', sg => {
-        sg.statemem.keepactivatesound = true;
-        sg.goToState('spawn_loop');
+      on('animover', inst => {
+        inst.sg.statemem.keepactivatesound = true;
+        inst.sg.goToState('spawn_loop');
       }),
     ],
-    timeline: [at(11, sg => PlaySound(sg.context, 'blink'))],
-    onexit: sg => {
-      if (!sg.statemem.keepactivatesound) {
-        sg.context.SoundEmitter.KillSound('portalactivate');
+    timeline: [at(11, inst => PlaySound(inst, 'blink'))],
+    onexit: inst => {
+      if (!inst.sg.statemem.keepactivatesound) {
+        inst.SoundEmitter.KillSound('portalactivate');
       }
     },
   }),
   state({
     name: 'spawn_loop',
     tags: ['busy', 'open'],
-    onenter: sg => {
-      sg.context.playAnimation('fx');
-      PlaySound(sg.context, 'idle_loop', 'portalidle');
+    onenter: inst => {
+      inst.playAnimation('fx');
+      PlaySound(inst, 'idle_loop', 'portalidle');
     },
-    events: [on('animover', sg => sg.goToState('spawn_pst'))],
-    timeline: [at(55, sg => PlaySound(sg.context, 'open'))],
-    onexit: sg => sg.context.SoundEmitter.KillSound('portalactivate'),
+    events: [on('animover', inst => inst.sg.goToState('spawn_pst'))],
+    timeline: [at(55, inst => PlaySound(inst, 'open'))],
+    onexit: inst => inst.SoundEmitter.KillSound('portalactivate'),
   }),
   state({
     name: 'spawn_pst',
     tags: ['busy'],
-    onenter: sg => sg.context.playAnimation('pst_fx'),
+    onenter: inst => inst.playAnimation('pst_fx'),
     events: [
-      on('animover', sg => {
-        PlaySound(sg.context, 'blink');
-        sg.goToState('idle');
+      on('animover', inst => {
+        PlaySound(inst, 'blink');
+        inst.sg.goToState('idle');
       }),
     ],
-    timeline: [at(12, sg => sg.removeStateTag('busy')), at(22, sg => PlaySound(sg.context, 'armswing'))],
+    timeline: [at(12, inst => inst.sg.removeStateTag('busy')), at(22, inst => PlaySound(inst, 'armswing'))],
   }),
 ];
 

@@ -37,14 +37,14 @@ type Name =
 type Clip = keyof typeof CONFIG.clips;
 export type MonkeyGraph = StateGraphInstance<Inst, Name>;
 type State = StateDefinition<Inst, Name>;
-const time = (frame: number, fn: (inst: Inst) => void) => TimeEvent<Inst, Name>(frame * FRAMES, sg => fn(sg.context));
+const time = (frame: number, fn: (inst: Inst) => void) => TimeEvent<Inst, Name>(frame * FRAMES, fn);
 const clips = CONFIG.clips;
 const play = (
   inst: Inst,
   name: 'eat' | 'chest_pound' | 'taunt' | 'idle' | 'sleep' | 'throw' | 'attack' | 'hurt' | 'death',
 ) => inst.SoundEmitter.PlaySound(`dontstarve/creatures/monkey${inst.soundtype}/${name}`);
 const go_to_idle = luaFunction('go_to_idle', (inst: Inst) => inst.sg.goToState('idle'));
-const done = { name: 'animover', fn: (sg: MonkeyGraph) => go_to_idle(sg.context) };
+const done = { name: 'animover', fn: go_to_idle };
 // Lua 45,49: dispatch through the prefab sound emitter.
 const play_eat = luaFunction('play_eat', (inst: Inst) => play(inst, 'eat'));
 const play_chest_pound = luaFunction('play_chest_pound', (inst: Inst) => play(inst, 'chest_pound'));
@@ -52,8 +52,7 @@ const states: State[] = [
   {
     name: 'idle',
     tags: ['idle', 'canrotate'],
-    onenter(sg, data) {
-      const inst = sg.context;
+    onenter(inst, data) {
       inst.components.locomotor.StopMoving();
       // Lua 60-65
       if (typeof data === 'string' && Object.hasOwn(clips, data)) {
@@ -67,21 +66,21 @@ const states: State[] = [
     events: [
       {
         name: 'animover',
-        fn(sg) {
-          const target = sg.context.components.combat.target;
-          sg.goToState(target?.hasTag('player') && Math.random() < 0.05 ? 'taunt' : 'idle');
+        fn(inst) {
+          const target = inst.components.combat.target;
+          inst.sg.goToState(target?.hasTag('player') && Math.random() < 0.05 ? 'taunt' : 'idle');
         },
       },
     ],
   },
   {
     name: 'action',
-    onenter({ context: inst }) {
+    onenter(inst) {
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.interact.name, false);
       inst.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
     },
-    onexit({ context: inst }) {
+    onexit(inst) {
       inst.SoundEmitter.KillSound('make');
     },
     timeline: [
@@ -89,15 +88,15 @@ const states: State[] = [
         inst.PerformBufferedAction();
       }),
     ],
-    events: [{ name: 'animover', fn: sg => sg.goToState('idle') }],
+    events: [{ name: 'animover', fn: inst => inst.sg.goToState('idle') }],
   },
   {
     name: 'eat',
-    onenter({ context: inst }) {
+    onenter(inst) {
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.eat.name, true);
     },
-    onexit({ context: inst }) {
+    onexit(inst) {
       inst.PerformBufferedAction();
     },
     timeline: [
@@ -112,7 +111,7 @@ const states: State[] = [
   {
     name: 'taunt',
     tags: ['busy'],
-    onenter({ context: inst }) {
+    onenter(inst) {
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.taunt.name, false);
     },
@@ -129,11 +128,10 @@ const states: State[] = [
   {
     name: 'throw',
     tags: ['attack', 'busy', 'canrotate', 'throwing'],
-    onenter(sg) {
-      const inst = sg.context;
+    onenter(inst) {
       // Lua 162-169 deliberately continues after the nested transition.
       if (!inst.HasAmmo(inst)) {
-        sg.goToState('idle');
+        inst.sg.goToState('idle');
       }
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.throw.name, false);
@@ -197,12 +195,12 @@ export function MonkeyStateGraph(inst: Inst, scheduler: GameTimeScheduler): Monk
     CommonHandlers.OnDeath<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnSleep<Inst, Name, DefaultStateGraphSpec>(),
   ]) {
-    sg.listenForEvent(event.name, data => event.fn(sg, data));
+    sg.listenForEvent(event.name, event.fn);
   }
-  sg.listenForEvent('doattack', data => {
-    if (!inst.components.health.IsDead() && !sg.hasStateTag('busy')) {
+  sg.listenForEvent('doattack', (inst, data) => {
+    if (!inst.components.health.IsDead() && !inst.sg.hasStateTag('busy')) {
       const target = data?.target;
-      sg.goToState(
+      inst.sg.goToState(
         !target || target.isValid?.() === false || target.isRemoved
           ? 'idle'
           : inst.getPosition().distanceToSquared(target.getPosition()) <= (CONFIG.range ** 2 + 1) * WORLD_SCALE ** 2

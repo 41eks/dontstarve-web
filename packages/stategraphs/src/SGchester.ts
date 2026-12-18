@@ -77,13 +77,11 @@ interface Spec {
 export class ChesterGraph extends StateGraphInstance<Companion, Name, Spec> {}
 type Definition<N extends Name = Name> = StateDefinition<Companion, Name, Spec, N>;
 const Event = <E extends string>(event: E, handler: (inst: Companion, data: EventData<E>) => void) =>
-  EventHandler<Companion, Name, E, Spec>(event, (sg, data) => handler(sg.context, data));
+  EventHandler<Companion, Name, E, Spec>(event, (inst, data) => handler(inst, data));
 type TimedState = keyof typeof CONFIG.timelineFrames;
 function Timeline(name: TimedState, ...callbacks: Array<((inst: Companion) => void) | undefined>) {
   return callbacks.flatMap((callback, i) =>
-    callback
-      ? [TimeEvent<Companion, Name, Spec>(CONFIG.timelineFrames[name][i] * FRAMES, sg => callback(sg.context))]
-      : [],
+    callback ? [TimeEvent<Companion, Name, Spec>(CONFIG.timelineFrames[name][i] * FRAMES, inst => callback(inst))] : [],
   );
 }
 
@@ -497,7 +495,7 @@ function State<N extends Name>(
   definition: Omit<Definition<N>, 'name' | 'tags' | 'onenter'>,
   enter: (inst: Companion, data: Parameters<NonNullable<Definition<N>['onenter']>>[1]) => void,
 ): Definition<N> {
-  return { name, tags: CONFIG.stateTags[name], ...definition, onenter: (sg, data) => enter(sg.context, data) };
+  return { name, tags: CONFIG.stateTags[name], ...definition, onenter: (inst, data) => enter(inst, data) };
 }
 
 const idle = (inst: Companion) => inst.sg.goToState('idle');
@@ -608,7 +606,7 @@ const states: Definition[] = [
     {
       events: [Event('animover', OnOpenAnimationOver)],
       timeline: Timeline('open', openSound),
-      onexit: sg => OnOpenExit(sg.context),
+      onexit: OnOpenExit,
     },
     OnOpen,
   ),
@@ -617,14 +615,14 @@ const states: Definition[] = [
     {
       events: [Event('animover', OnOpenAnimationOver)],
       timeline: Timeline('open_idle', Pant),
-      onexit: sg => OnOpenExit(sg.context),
+      onexit: OnOpenExit,
     },
     OnOpenIdle,
   ),
   State(
     'close',
     {
-      onexit: sg => OnCloseExit(sg.context),
+      onexit: OnCloseExit,
       events: [Event('animover', idle)],
       timeline: Timeline('close', closeSound, OnCloseMuffleFrame),
     },
@@ -633,7 +631,7 @@ const states: Definition[] = [
   State(
     'transition',
     {
-      onexit: sg => OnTransitionExit(sg.context),
+      onexit: OnTransitionExit,
       timeline: Timeline('transition', transformFx, OnTransitionMorphFrame),
       events: [Event('animqueueover', idle)],
     },
@@ -642,7 +640,7 @@ const states: Definition[] = [
   State(
     'morph',
     {
-      onexit: sg => OnMorphExit(sg.context),
+      onexit: OnMorphExit,
       timeline: Timeline(
         'morph',
         inst => inst.SoundEmitter.PlaySound('dontstarve/creatures/together/hutch/bounce'),
@@ -660,8 +658,8 @@ const states: Definition[] = [
   State(
     'knockbacklanded',
     {
-      onupdate: sg => OnKnockbackUpdate(sg.context),
-      onexit: sg => OnKnockbackExit(sg.context),
+      onupdate: OnKnockbackUpdate,
+      onexit: OnKnockbackExit,
       timeline: Timeline(
         'knockbacklanded',
         inst => inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt'),
@@ -671,15 +669,15 @@ const states: Definition[] = [
           inst.sg.removeStateTag('jumping');
         },
       ),
-      ontimeout: sg => sg.goToState('idle', true),
+      ontimeout: inst => inst.sg.goToState('idle', true),
     },
     OnKnockbackLanded,
   ),
   State(
     'devoured',
     {
-      onupdate: sg => OnDevouredUpdate(sg.context),
-      onexit: sg => OnDevouredExit(sg.context),
+      onupdate: OnDevouredUpdate,
+      onexit: OnDevouredExit,
       events: [Event('spitout', OnSpitout)],
     },
     OnDevoured,
@@ -702,7 +700,7 @@ const states: Definition[] = [
           inst.components.locomotor.WalkForward();
         },
       ),
-      ontimeout: sg => walkontimeout(sg.context),
+      ontimeout: walkontimeout,
     },
     OnWalk,
   ),
@@ -721,15 +719,15 @@ const states: Definition[] = [
   State(
     'electrocute',
     {
-      ontimeout: sg => OnElectrocuteTimeout(sg.context),
-      onexit: sg => OnElectrocuteExit(sg.context),
+      ontimeout: OnElectrocuteTimeout,
+      onexit: OnElectrocuteExit,
     },
     OnElectrocuteEnter,
   ),
   State(
     'electrocute_pst',
     {
-      onexit: sg => SetContainerCanBeOpened(sg.context, true),
+      onexit: inst => SetContainerCanBeOpened(inst, true),
       events: [Event('animover', idleonanimover)],
     },
     inst => {
@@ -741,25 +739,25 @@ const states: Definition[] = [
 
 export function CreateChesterGraph(inst: Companion, scheduler: GameTimeScheduler): ChesterGraph {
   const sg = new ChesterGraph(inst, states, [], scheduler);
-  sg.listenForEvent('step', () => onstep(inst));
-  sg.listenForEvent('locomote', () => OnLocomote(inst));
-  sg.listenForEvent('gotosleep', () => OnSleep(inst));
-  sg.listenForEvent('electrocute', data => OnElectrocute(inst, data));
-  sg.listenForEvent('attacked', data => OnAttacked(inst, data));
-  sg.listenForEvent('morph', data => sg.goToState('morph', data.morphfn));
-  sg.listenForEvent('knockback', data => {
+  sg.listenForEvent('step', inst => onstep(inst));
+  sg.listenForEvent('locomote', inst => OnLocomote(inst));
+  sg.listenForEvent('gotosleep', inst => OnSleep(inst));
+  sg.listenForEvent('electrocute', (inst, data) => OnElectrocute(inst, data));
+  sg.listenForEvent('attacked', (inst, data) => OnAttacked(inst, data));
+  sg.listenForEvent('morph', (inst, data) => inst.sg.goToState('morph', data.morphfn));
+  sg.listenForEvent('knockback', (inst, data) => {
     if (!inst.components.health.IsDead()) {
-      sg.goToState('knockbacklanded', data);
+      inst.sg.goToState('knockbacklanded', data);
     }
   });
-  sg.listenForEvent('devoured', data => {
+  sg.listenForEvent('devoured', (inst, data) => {
     if (!inst.components.health.IsDead() && data?.attacker.isValid()) {
-      sg.goToState('devoured', data);
+      inst.sg.goToState('devoured', data);
     }
   });
-  sg.listenForEvent('death', () => {
-    if (!sg.hasStateTag('dead') && sg.stateName !== 'death') {
-      sg.goToState('death');
+  sg.listenForEvent('death', inst => {
+    if (!inst.sg.hasStateTag('dead') && inst.sg.stateName !== 'death') {
+      inst.sg.goToState('death');
     }
   });
   return sg;

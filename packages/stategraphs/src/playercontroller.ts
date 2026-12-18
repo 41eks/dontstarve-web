@@ -65,7 +65,10 @@ type PlayerDoer = PlayerActionDoer &
 
 export class PlayerController {
   private readonly world: ActionWorldContext;
-  private readonly stategraph: WilsonStateGraph;
+  private readonly player: WilsonStateGraph['inst'];
+  private get stategraph(): WilsonStateGraph {
+    return this.player.sg;
+  }
   private readonly locomotor: PlayerLocomotor;
   private readonly handEquipment: HandEquipmentSignal;
   private readonly isManualMovement: () => boolean;
@@ -93,7 +96,7 @@ export class PlayerController {
     controls: PlayerControlOptions = {},
   ) {
     this.world = world;
-    this.stategraph = stategraph;
+    this.player = stategraph.inst;
     this.locomotor = locomotor;
     this.handEquipment = handEquipment;
     this.isManualMovement = isManualMovement;
