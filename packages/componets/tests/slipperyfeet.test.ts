@@ -1,3 +1,4 @@
+import { addComponent } from '../../prefab/src/components';
 import { played, wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { expect, it, vi } from 'vitest';
 import { GameTimeScheduler } from '../src/gameTimeScheduler';
@@ -33,7 +34,7 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
       inst.runSpeed = 6;
       inst.currentMotorSpeed = options.speed ?? 5.33;
       // AddComponent("slipperyfeet") on the player, finding the ice around it.
-      inst.slipperyfeet = feet = new SlipperyFeet(inst, {
+      feet = addComponent(inst, 'slipperyfeet', SlipperyFeet, {
         scheduler,
         random: () => 1,
         findSlipperyEntities: () => (options.pond === false ? [] : [ice]),

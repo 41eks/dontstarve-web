@@ -63,6 +63,7 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     }
   };
   try {
+    expect(instance.components.slipperyfeet).toBeDefined();
     expect(stats.health).toBe(health);
     expect(instance.components.hunger).toBe(stats.hunger);
     expect(instance.components.sanity).toBe(stats.sanity);
@@ -89,7 +90,8 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     expect(spawned.mock.calls.map(([prefab]) => prefab)).toEqual(['skeleton_player', 'die_fx']);
     expect(skeleton.description).toEqual({ char: instance.prefab, playername: player.name, cause: 'red_cap' });
     expect(physics.json.value?.mass).toBe(1);
-    expect(instance.slipperyfeet).toBeUndefined();
+    expect(instance.components.slipperyfeet).toBeUndefined();
+    expect(instance.components.age!.OnSave().ispaused).toBe(true);
     expect(health.currenthealth).toBe(50);
     expect(health.IsInvincible()).toBe(true);
     expect(stats.hunger.IsPaused()).toBe(true);
@@ -113,7 +115,8 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     expect(player.position.x).toBe(12);
     expect(portal.PushEvent).toHaveBeenCalledWith('rez_player');
     expect(physics.json.value?.mass).toBe(75);
-    expect(instance.slipperyfeet).toBeDefined();
+    expect(instance.components.slipperyfeet).toBeDefined();
+    expect(instance.components.age!.OnSave().ispaused).toBeUndefined();
     expect(health.penalty).toBe(0.25);
     frames(200);
     expect(health.IsInvincible()).toBe(false);
@@ -194,7 +197,9 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     const amulet = inventory.extract(inventorySlotAddress(1), 1, inventory.getEntity(inventorySlotAddress(1))!)!;
     expect(amulet).not.toBe(worn);
     expect(amulet.components.inventoryitem.owner).toBeNull();
-    instance.PushEvent('makeplayerghost', { loading: true });
+    instance.OnLoad?.(instance, { is_ghost: true });
+    expect(instance.OnNewSpawn).toBeUndefined();
+    expect(instance.starting_inventory).toBeUndefined();
     expect(instance.ghostMode.value).toBe(true);
     expect(instance.hasTag('playerghost')).toBe(true);
     // The amulet inst itself is the source, back on the ground.

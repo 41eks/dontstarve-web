@@ -9,7 +9,7 @@ import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { boatPrefabs, BoatInstance, BOAT_ID } from '../../packages/prefab/src/boat';
 import { fixedCamera } from '../../packages/prefab/src/followcamera';
 import { Locomotor } from '../../packages/prefab/src/locomotor';
-import { ConfigurePlayerLocomotor, startMovement } from '../../packages/prefab/src/player_common';
+import { bindPlayerLocomotor, startMovement } from '../../packages/prefab/src/player_common';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { TurfMap, WORLD_TILES, type TurfTileSave } from '../../packages/prefab/src/turfMap';
 import { IsPassableAtPoint, PlayerCollisionAllows } from '../../packages/prefab/src/walkablePlatformMap';
@@ -68,7 +68,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     const radius = (body.shapes[0] as CANNON.Sphere).radius;
     body.canJump = true;
     body.position.set(-12, radius, 0);
-    // The scene's locomotor (src/scene.ts), configured as ConfigurePlayerLocomotor does.
+    // The scene's locomotor (src/scene.ts), configured as bindPlayerLocomotor does.
     const locomotor = new Locomotor(body, {
       footprintRadius: radius,
       isPassable: (x, z) => {
@@ -78,7 +78,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
       isDestinationPassable: (x, z) => IsPassableAtPoint(instance.TheSim, isGround, x, z),
     });
     instance.locomotor = locomotor;
-    ConfigurePlayerLocomotor(instance, locomotor, {
+    bindPlayerLocomotor(instance, locomotor, {
       IsVisualGroundAtPoint: (x, z) => turf.isVisualGroundAtPoint({ x, z }),
     });
     const move = updateMovement(fixedCamera(45), model, body, locomotor);

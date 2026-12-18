@@ -51,6 +51,8 @@ export interface PlayerInventorySave extends SlotItemsSave {
 
 /** GetPersistData's record: each component's and the prefab OnSave's data, under the name it saves as. */
 export interface EntityPersistData {
+  /** player_common.lua OnLoad, supplied by the separate player save. */
+  is_ghost?: true;
   /** multiplayer_portal.lua 391-397. Pending character replacements by user id. */
   players?: Record<string, import('./player_common').RerollData>;
   /** carrat.lua common_onsave (includes Year of the Carrat fields). */

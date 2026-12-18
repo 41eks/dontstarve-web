@@ -27,7 +27,7 @@ import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerGhostMode, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
-import { ConfigurePlayerLocomotor, GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
+import { bindPlayerLocomotor, GetSpeedMultiplier } from '@dontstarve-web/prefab/player_common';
 import { IsPassableAtPoint, PlayerCollisionAllows } from '@dontstarve-web/prefab/walkablePlatformMap';
 import { isManagedBuildingId, type PlaceableBuildingInteractionChange } from './placeableBuilding';
 import { dstLighting, scene } from './universal';
@@ -49,7 +49,6 @@ import { savePlayer, type PlayerSaveState, type RuntimeSaveState } from './save/
 import { storeMigratedPlayer } from './save/migration';
 import { createWorldClockUpdater } from './worldState';
 import { Locomotor } from '@dontstarve-web/prefab/locomotor';
-import { AddSlipperyFeet, RemoveSlipperyFeet } from '@dontstarve-web/prefab/player_common';
 import { bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
 import { removeComponent } from '../packages/prefab/src/components';
 import { disposeTextureAssets } from '@dontstarve-web/animation/textureLoader';
@@ -137,7 +136,7 @@ export async function startScene(
   inventory: InventoryStore,
 ) {
   playerInstance.locomotor = locomotor;
-  ConfigurePlayerLocomotor(playerInstance, locomotor, {
+  bindPlayerLocomotor(playerInstance, locomotor, {
     IsVisualGroundAtPoint: (x, z) => turfMap.isVisualGroundAtPoint({ x, z }),
   });
   const clockUpdater = createWorldClockUpdater(
@@ -307,9 +306,7 @@ export async function startScene(
     entitiesChanged: prefabs.entitiesChanged,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
-  // player_common.lua AddComponent("slipperyfeet"); CommonPlayerDeath removes it and CommonActualRez adds it back.
-  AddSlipperyFeet(playerInstance);
-  const updateSlipperyFeet = (dt: number) => playerInstance.slipperyfeet?.update(dt);
+  const updateSlipperyFeet = (dt: number) => playerInstance.components.slipperyfeet?.update(dt);
   backTasks.push(updateSlipperyFeet);
   const updateBeforePhysics = (dt: number) => registry.beforePhysics(dt);
   // Billboard displays turn to the world's camera rotation themselves.
@@ -432,7 +429,6 @@ export async function startScene(
     if (playerInstance.components.builder === builder) {
       removeComponent(playerInstance, 'builder');
     }
-    RemoveSlipperyFeet(playerInstance);
     const slipTask = backTasks.indexOf(updateSlipperyFeet);
     if (slipTask >= 0) {
       backTasks.splice(slipTask, 1);

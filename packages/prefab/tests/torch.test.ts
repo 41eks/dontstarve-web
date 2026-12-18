@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { createEquipmentExistenceState } from '@dontstarve-web/signals';
-import { OnItemRanOut } from '../src/player_common';
+import { fns_OnItemRanOut } from '../src/player_common';
 import {
   TORCH_FUEL,
   TURNON_FUELED_CONSUMPTION,
@@ -194,13 +194,11 @@ describe('torch prefab burning lifecycle', () => {
     // The player inst owns the store; player_common.lua listens for itemranout on it.
     const player = testPlayer({ inventory: store });
     for (const name of ['equip', 'unequip', 'itemranout']) {
-      player.ListenForEvent(name, (_inst, data) => {
+      player.ListenForEvent(name, () => {
         pushed.push({ name, slotEmpty: store.getEntity(hand) == null });
-        if (name === 'itemranout') {
-          OnItemRanOut(store, data);
-        }
       });
     }
+    player.ListenForEvent('itemranout', fns_OnItemRanOut);
     try {
       store.add('torch', 2);
       store.applySlotChanges([

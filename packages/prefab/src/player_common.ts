@@ -15,7 +15,7 @@ import {
 } from '@dontstarve-web/stategraphs';
 import type * as CANNON from 'cannon-es';
 import * as THREE from 'three';
-import { type EquipmentKind, type InventoryStore } from '@dontstarve-web/inventory';
+import type { InventoryStore } from '@dontstarve-web/inventory';
 import type { AxeTool } from './axe';
 import { BookFxController } from './book_fx';
 import { EMOTES, type EmoteName, type EmoteDefinition } from './emotes';
@@ -28,6 +28,10 @@ import type { PitchforkTool } from './pitchfork';
 import {
   GivePlayerStartingItems,
   OnMakePlayerGhost,
+  OnPlayerDeath,
+  SetupBaseSymbolVisibility,
+  SetupOverrideBuilds,
+  ConfigurePlayerLocomotor,
   OnRespawnFromGhost,
   PlayerBuild,
 } from './player_common_extensions';
@@ -38,15 +42,15 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { PhysicsState } from '../../componets/src/physicsState';
-import { registerActionEntity, disposeActionEntity } from './actionEntity';
+import { registerActionEntity } from './actionEntity';
 import { createArchiveEntity, PrefabInstance, prefabInstance, type EntityTask } from './prefabInstance';
 import { Debuffable } from '../../componets/src/debuffable';
 import { debuffSpawner } from './debuffs';
-import type { HeldEntityRecord } from './saveRecord';
+import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
 import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
-import { SlipperyFeet } from '../../componets/src/slipperyfeet';
+import { SlipperyFeet, WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { Embarker } from '../../componets/src/embarker';
 import type { Locomotor, PlatformHopMap } from './locomotor';
@@ -86,25 +90,53 @@ export function createPlayerStats(
   saved: PlayerStatsSave = {},
   scheduler?: GameTimeScheduler,
 ): PlayerStats {
-  const { stats, load } = addPlayerStats(inst, scheduler);
-  load(saved);
+  const stats = addPlayerStats(inst, scheduler);
+  addPlayerDebuffable(inst, scheduler);
+  loadPlayerStats(inst, stats, saved);
   return stats;
 }
 
 function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
+  // Lua 2768-2770
   const health = addComponent(inst, 'health', Health, WILSON_HEALTH);
   health.nofadeout = true;
+  // Not ported (Lua 2771-2773): default damage multiplier.
+  //   if TUNING.PLAYER_DAMAGE_TAKEN_MOD ~= 1 then
+  //   inst.components.health.externalabsorbmodifiers:SetModifier(inst, TUNING.PLAYER_DAMAGE_TAKEN_MOD, "worldsettings")
+  //   end
+  // Lua 2775-2778
   const hunger = addComponent(inst, 'hunger', Hunger, WILSON_HUNGER, scheduler);
   hunger.SetRate(75 / 480);
   hunger.SetKillRate(WILSON_HEALTH / 120);
+  // Not ported (Lua 2779-2781): survival mode enables hunger.
+  //   if GetGameModeProperty("no_hunger") then
+  //   inst.components.hunger:Pause()
+  //   end
+  // Lua 2783-2785
   const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY, {
     observer: inst,
     findSanityAuras: radius =>
       inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['sanityaura'], SANITYRECALC_CANT_TAGS),
   });
-  const eater = addComponent(inst, 'eater', Eater);
-  // player_common.lua master_postinit: debuffable, its buffs following the headbase symbol. The ondebuffadded /
-  // ondebuffremoved elixir buff symbol is not ported: no elixir is.
+  // Not ported (Lua 2787-2787): the world supplies builder queries in bindPlayerBuilder.
+  //   inst:AddComponent("builder")
+  // Not ported (Lua 2791-2802): player speech, catch, lightning and trading.
+  //   inst:AddComponent("wisecracker")
+  //   inst:AddComponent("distancetracker")
+  //   inst:AddComponent("catcher")
+  //   inst:AddComponent("playerlightningtarget")
+  //   inst:AddComponent("trader")
+  //   inst.components.trader:SetAcceptTest(ShouldAcceptItem)
+  //   inst.components.trader.onaccept = OnGetItem
+  //   inst.components.trader.deleteitemonaccept = false
+  //   inst.components.trader.acceptsmimics = true
+  // Lua 2806-2808. Eating is enabled in survival mode.
+  addComponent(inst, 'eater', Eater);
+  return { health, hunger, sanity };
+}
+
+// Lua 2828-2829
+function addPlayerDebuffable(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
   const debuffable = addComponent(
     inst,
     'debuffable',
@@ -112,55 +144,39 @@ function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
     debuffSpawner(inst, scheduler),
   );
   debuffable.SetFollowSymbol('headbase', 0, -200, 0);
-  inst.onRemove(() => {
-    eater.dispose();
-    health.dispose();
-    hunger.dispose();
-    sanity.dispose();
-  });
-  return {
-    stats: { health, hunger, sanity },
-    load(saved: PlayerStatsSave = {}) {
-      health.OnLoad({ health: saved.health ?? health.maxhealth, penalty: saved.penalty ?? 0 });
-      hunger.OnLoad({ hunger: saved.hunger ?? 105 });
-      sanity.OnLoad({ current: saved.sanity ?? 35, sane: saved.sanitySane, mode: saved.sanityMode });
-      debuffable.OnLoad(saved.debuffable);
-    },
-  };
 }
 
-/**
- * player_common.lua OnItemRanOut and the SGwilson.lua toolbroke exit:
- * equip another equippable of the same prefab found in the inventory.
- */
-export function equipSamePrefab(
-  inventory: Pick<InventoryStore, 'GetEquippedItem' | 'FindItem' | 'EquipFromInventory'>,
-  prefab: string,
-  equipslot?: EquipmentKind,
-): boolean {
-  if (equipslot !== undefined && inventory.GetEquippedItem(equipslot)) {
-    return false;
-  }
-  const same = inventory.FindItem(
-    item =>
-      item.prefab === prefab &&
-      item.components.equippable !== undefined &&
-      (equipslot === undefined || item.components.equippable.equipslot === equipslot),
-  );
-  return same !== null && inventory.EquipFromInventory(same);
+// Restore only after the character has set its maxima in master_postinit.
+function loadPlayerStats(inst: PrefabInstance, { health, hunger, sanity }: PlayerStats, saved: PlayerStatsSave = {}) {
+  health.OnLoad({ health: saved.health ?? health.maxhealth, penalty: saved.penalty ?? 0 });
+  hunger.OnLoad({ hunger: saved.hunger });
+  sanity.OnLoad({ current: saved.sanity, sane: saved.sanitySane, mode: saved.sanityMode });
+  inst.components.debuffable?.OnLoad(saved.debuffable);
 }
 
-const EQUIPMENT_KINDS: readonly EquipmentKind[] = ['hand', 'body', 'head'];
-const isEquipmentKind = (value: unknown): value is EquipmentKind => EQUIPMENT_KINDS.some(kind => kind === value);
-
-/** player_common.lua OnItemRanOut, for the itemranout data the owner forwards. */
-export function OnItemRanOut(inventory: Parameters<typeof equipSamePrefab>[0], data: unknown): void {
-  if (typeof data !== 'object' || data === null || !('prefab' in data) || !('equipslot' in data)) {
-    return;
-  }
-  const { prefab, equipslot } = data;
-  if (typeof prefab === 'string' && isEquipmentKind(equipslot)) {
-    equipSamePrefab(inventory, prefab, equipslot);
+/** Lua 612-623: `fns.OnItemRanOut`. */
+export function fns_OnItemRanOut(
+  inst: {
+    readonly components: {
+      readonly inventory?: Pick<InventoryStore, 'GetEquippedItem' | 'FindItem' | 'EquipFromInventory'>;
+    };
+  },
+  data: EntityEventData['itemranout'],
+): void {
+  const inventory = inst.components.inventory;
+  // Lua 613
+  if (inventory && !inventory.GetEquippedItem(data.equipslot)) {
+    // Lua 614-618
+    const sameTool = inventory.FindItem(
+      item =>
+        item.prefab === data.prefab &&
+        item.components.equippable !== undefined &&
+        item.components.equippable.equipslot === data.equipslot,
+    );
+    // Lua 619-621
+    if (sameTool) {
+      inventory.EquipFromInventory(sameTool);
+    }
   }
 }
 
@@ -174,10 +190,10 @@ export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 
 
 /** player_common.lua AddComponent("slipperyfeet"): frozen ponds are its slipperyfeettarget entities. */
 export function AddSlipperyFeet(inst: PlayerInstance): void {
-  if (inst.slipperyfeet || !inst.scheduler) {
+  if (!inst.scheduler) {
     return;
   }
-  inst.slipperyfeet = new SlipperyFeet(inst, {
+  addComponent(inst, 'slipperyfeet', SlipperyFeet, {
     scheduler: inst.scheduler,
     findSlipperyEntities: (position, radius) => inst.TheSim.FindEntities(position, radius, ['slipperyfeettarget']),
   });
@@ -199,12 +215,6 @@ export function OnHeavyLiftingDirty(inst: PlayerInstance): void {
   if (inst.components.inventory?.IsHeavyLifting()) {
     picker.PushActionFilter(HeavyLiftingActionFilter, HEAVYLIFTING_ACTION_FILTER_PRIORITY);
   }
-}
-
-/** inst:RemoveComponent("slipperyfeet") */
-export function RemoveSlipperyFeet(inst: PlayerInstance): void {
-  inst.slipperyfeet?.dispose();
-  delete inst.slipperyfeet;
 }
 
 export interface SymbolFollower {
@@ -298,6 +308,11 @@ interface ActiveEmote {
  */
 export class PlayerInstance extends PrefabInstance {
   readonly userid = 'local';
+  isplayer!: boolean;
+  ghostenabled!: boolean;
+  skeleton_prefab!: string;
+  OnNewSpawn?: typeof OnNewSpawn;
+  _OnNewSpawn?: typeof OnNewSpawn;
   starting_inventory?: readonly string[];
   _despawning?: boolean;
   SaveForReroll!: () => RerollData;
@@ -317,6 +332,7 @@ export class PlayerInstance extends PrefabInstance {
     >;
     /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
     sleepingbaguser?: SleepingBagUser;
+    slipperyfeet?: SlipperyFeet;
     /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
     embarker?: Embarker;
     /** player_common.lua AddComponent("combat"), bound by the scene with its weapon lookup. */
@@ -377,7 +393,6 @@ export class PlayerInstance extends PrefabInstance {
   }
   wantsToMoveForward = false;
   worldHeading = 0;
-  slipperyfeet?: SlipperyFeet;
   /** wortox.lua master_postinit: the portal hop counters behind inst.TryToPortalHop / FinishPortalHop. */
   wortox?: import('./wortox').Wortox;
   /** The game-time scheduler inst:DoTaskInTime runs on. */
@@ -433,9 +448,110 @@ export function OnPlayerJoined(inst: PlayerInstance) {
   inst.worldServices?.worldEvents?.emit('ms_playerjoined', inst);
 }
 
-// Lua 1480-1502. A reroll is not an initial spawn and receives no seasonal catch-up supplies.
-export function OnNewSpawn(inst: PlayerWithInventory, starting_item_skins?: Readonly<Record<string, string>>) {
+/** Lua 1265-1355: `local function OnLoad`. */
+function OnLoad(inst: PlayerInstance, data: EntityPersistData): void {
+  // Lua 1267-1269
+  delete inst.OnNewSpawn;
+  delete inst._OnNewSpawn;
+  delete inst.starting_inventory;
+  // Lua 1270-1271
+  if (data.is_ghost) {
+    // Not ported (Lua 1272-1275): death position across shards.
+    //   if data.death_posx ~= nil and data.death_posy ~= nil and data.death_posz ~= nil then
+    //       inst.last_death_position = Vector3(data.death_posx, data.death_posy, data.death_posz)
+    //       inst.last_death_shardid = data.death_shardid
+    //   end
+    // Lua 1277
+    OnMakePlayerGhost(inst, { loading: true });
+  }
+  // Not ported (Lua 1281-1354): sleeping item records, wormlight, special events, console, character-specific saves and drowning.
+  //       if data.sleepinghandsitem ~= nil then
+  //           local item = SpawnSaveRecord(data.sleepinghandsitem)
+  //           if item ~= nil then
+  //               inst.components.inventory.silentfull = true
+  //               inst.components.inventory:Equip(item)
+  //               inst.components.inventory.silentfull = false
+  //           end
+  //       end
+  //       if data.sleepingactiveitem ~= nil then
+  //           local item = SpawnSaveRecord(data.sleepingactiveitem)
+  //           if item ~= nil then
+  //               inst.components.inventory.silentfull = true
+  //               inst.components.inventory:GiveItem(item)
+  //               inst.components.inventory.silentfull = false
+  //           end
+  //       end
+  //       if data.wormlight ~= nil and inst.wormlight == nil then
+  //           local wormlight = SpawnSaveRecord(data.wormlight)
+  //           if wormlight ~= nil and wormlight.components.spell ~= nil then
+  //               wormlight.components.spell:SetTarget(inst)
+  //               if wormlight:IsValid() then
+  //                   if wormlight.components.spell.target == nil then
+  //                       wormlight:Remove()
+  //                   else
+  //                       wormlight.components.spell:ResumeSpell()
+  //                   end
+  //               end
+  //           end
+  //       end
+  //       if data.yotb_skins_sets and IsSpecialEventActive(SPECIAL_EVENTS.YOTB) then
+  //           inst.yotb_skins_sets:set(data.yotb_skins_sets)
+  //       end
+  //   end
+  //   if IsConsole() then
+  //       TheGameService:NotifyProgress("dayssaved",inst.components.age:GetDisplayAgeInDays(), inst.userid)
+  //   end
+  //   if inst._OnLoad ~= nil then
+  //       inst:_OnLoad(data)
+  //   end
+  //   inst:DoTaskInTime(0, function()
+  //       local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+  //       local playerfloater = item and item.components.playerfloater
+  //       if inst.components.drownable ~= nil and inst.components.drownable.enabled ~= false then
+  //           local my_x, my_y, my_z = inst.Transform:GetWorldPosition()
+  //           if not TheWorld.Map:IsPassableAtPoint(my_x, my_y, my_z) then
+  //               if playerfloater then
+  //                   playerfloater = nil
+  //                   inst.sg:GoToState("float")
+  //               else
+  //                   for k, v in pairs(Ents) do
+  //                       if v:HasTag("multiplayer_portal") then
+  //                           inst.Transform:SetPosition(v.Transform:GetWorldPosition())
+  //                           inst:SnapCamera()
+  //                           break
+  //                       end
+  //                   end
+  //               end
+  //           end
+  //       end
+  //       if playerfloater then
+  //           playerfloater:Reset(inst)
+  //       end
+  //   end)
+}
+
+/** Lua 1480-1502: `local function OnNewSpawn`. */
+function OnNewSpawn(inst: PlayerWithInventory, starting_item_skins?: Readonly<Record<string, string>>) {
+  // Lua 1481
   GivePlayerStartingItems(inst, inst.starting_inventory, starting_item_skins);
+  // Not ported (Lua 1483-1492): the local player enters here on reroll, after the initial spawn.
+  //   if TheWorld.components.playerspawner ~= nil and TheWorld.components.playerspawner:IsPlayersInitialSpawn(inst) then
+  //       local extra_starting_items = TUNING.EXTRA_STARTING_ITEMS[TheWorld.state.season]
+  //       if extra_starting_items ~= nil and TheWorld.state.cycles >= TUNING.EXTRA_STARTING_ITEMS_MIN_DAYS then
+  //           ex_fns.GivePlayerStartingItems(inst, extra_starting_items, starting_item_skins)
+  //       end
+  //       local seasonal_starting_items = TUNING.SEASONAL_STARTING_ITEMS[TheWorld.state.season]
+  //       if seasonal_starting_items ~= nil and TheWorld.state.cycles > TheWorld.state.elapseddaysinseason then
+  //           ex_fns.GivePlayerStartingItems(inst, seasonal_starting_items, starting_item_skins)
+  //       end
+  //   end
+  // Lua 1494-1497
+  if (inst._OnNewSpawn !== undefined) {
+    inst._OnNewSpawn(inst);
+    delete inst._OnNewSpawn;
+  }
+  // Lua 1498-1500
+  delete inst.OnNewSpawn;
   delete inst.starting_inventory;
   inst.worldServices?.worldEvents?.emit('ms_newplayerspawned', inst);
 }
@@ -515,15 +631,15 @@ function GetHopDistance(speed_mult: number): number {
  * player_common_extensions.lua ConfigurePlayerLocomotor's platform hopping, on the scene's locomotor that walks the
  * player: SetAllowPlatformHopping(true), EnableHopDelay(true) and hop_distance_fn. Returns the unbind.
  */
-export function ConfigurePlayerLocomotor(inst: PlayerInstance, locomotor: Locomotor, map: PlatformHopMap): () => void {
+export function bindPlayerLocomotor(inst: PlayerInstance, locomotor: Locomotor, map: PlatformHopMap): () => void {
   locomotor.SetAllowPlatformHopping(true);
   locomotor.EnableHopDelay(true);
   locomotor.hop_distance_fn = GetHopDistance;
   return locomotor.BindPlatformHopping(inst, map, () => GetSpeedMultiplier(inst));
 }
 
-/** player_common.lua fns.ShowHUD, assigned to inst.ShowHUD in master_postinit. */
-export function ShowHUD(inst: PlayerInstance, show: boolean): void {
+/** Lua 1555-1559: `fns.ShowHUD`. The local HUD receives the classified event directly. */
+export function fns_ShowHUD(inst: PlayerInstance, show: boolean): void {
   if (show) {
     inst.HUD?.Show();
   } else {
@@ -624,7 +740,6 @@ export function cancelEmote(inst: PlayerInstance): void {
   inst.emote = null;
 }
 
-/** Follower:FollowSymbol(owner.GUID, symbol, offsetX, offsetY): a node tracking the symbol, in the player's space; `fx` is drawn there. */
 /** One frame of the player's stategraph and its FX clock. */
 export function updatePlayer(inst: PlayerInstance, dt: number): void {
   if (inst.isRemoved) {
@@ -650,26 +765,113 @@ const PICKUPSOUNDS = new Map<string, SoundEventPath>([
   ['DEFAULT_FALLBACK', 'dontstarve/HUD/collect_resource'],
 ]);
 
-/** player_common.lua OnGotNewItem: the HUD plays the received item's sound at the listener. */
-function OnGotNewItem(inst: PlayerInstance, { item }: EntityEventData['gotnewitem']): void {
-  const sound = PICKUPSOUNDS.get(item.pickupsound ?? 'DEFAULT_FALLBACK');
-  if (sound) {
-    inst.SoundEmitter.PlaySound(sound);
+/** Lua 478-486: `local function OnGotNewItem`. */
+function OnGotNewItem(inst: PlayerInstance, data: EntityEventData['gotnewitem']): void {
+  // Lua 479. The local inventory supplies a SlotAddress for every destination.
+  if (data.slot != null) {
+    // Lua 480-484
+    const sound = PICKUPSOUNDS.get(data.item.pickupsound ?? 'DEFAULT_FALLBACK');
+    if (sound) {
+      inst.SoundEmitter.PlaySound(sound);
+    }
   }
 }
 
-/** player_common.lua OnPlayerDeath: inst.deathcause. */
-function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death']): void {
-  inst.deathcause = data?.cause ?? 'unknown';
+/** Lua 582-585: `fns.OnChangeArea`. */
+function fns_OnChangeArea(inst: PlayerInstance, area: EntityEventData['changearea']): void {
+  // Lua 583-584
+  const enable_lunacy = area?.tags?.includes('lunacyarea') === true;
+  inst.stats.sanity.EnableLunacy(enable_lunacy, 'lunacyarea');
 }
 
-/** OnRemoveEntity: the stategraph, the book FX and every sound stop with the player. */
+/** Lua 652-657: `local function RegisterActivePlayerEventListeners`. */
+function RegisterActivePlayerEventListeners(inst: PlayerInstance): void {
+  // Not ported (Lua 654-654): deprecated mod interface.
+  //   inst._PICKUPSOUNDS = PICKUPSOUNDS
+  // Lua 655
+  inst.ListenForEvent('gotnewitem', OnGotNewItem);
+  // Not ported (Lua 656-656): equipment audio.
+  //   inst:ListenForEvent("equip", OnEquip)
+}
+
+/** Lua 665-716: `local function RegisterMasterEventListeners`. */
+function RegisterMasterEventListeners(inst: PlayerInstance): void {
+  // Lua 666
+  inst.ListenForEvent('itemranout', fns_OnItemRanOut);
+  // Not ported (Lua 667-695): other breakage, audio, speech, combat and registry callbacks.
+  //   inst:ListenForEvent("umbrellaranout", fns.OnUmbrellaRanOut)
+  //   inst:ListenForEvent("armorbroke", fns.ArmorBroke)
+  //   inst:ListenForEvent("picksomething", OnPickSomething)
+  //   inst:ListenForEvent("dropitem", OnDropItem)
+  //   inst:ListenForEvent("actionfailed", OnActionFailed)
+  //   inst:ListenForEvent("wonteatfood", OnWontEatFood)
+  //   inst:ListenForEvent("working", DropWetTool)
+  //   inst:ListenForEvent("onstartedfire", OnStartedFire)
+  //   inst:ListenForEvent("onattackother", OnAttackOther)
+  //   inst:ListenForEvent("onareaattackother", OnAreaAttackOther)
+  //   inst:ListenForEvent("killed", OnKilled)
+  //   inst:ListenForEvent("learncookbookrecipe", ex_fns.OnLearnCookbookRecipe)
+  //   inst:ListenForEvent("learncookbookstats", ex_fns.OnLearnCookbookStats)
+  //   inst:ListenForEvent("oneat", ex_fns.OnEat)
+  //   inst:ListenForEvent("learnplantstage", ex_fns.OnLearnPlantStage)
+  //   inst:ListenForEvent("learnfertilizer", ex_fns.OnLearnFertilizer)
+  //   inst:ListenForEvent("takeoversizedpicture", ex_fns.OnTakeOversizedPicture)
+  // Lua 698
+  inst.ListenForEvent('changearea', fns_OnChangeArea);
+  // Not ported (Lua 699-715): other enlightenment, stage and character events.
+  //   inst:ListenForEvent("stormlevel", fns.OnStormLevelChanged)
+  //   inst:ListenForEvent("on_RIFT_MOON_tile", fns.OnRiftMoonTile)
+  //   inst:ListenForEvent("on_LUNAR_MARSH_tile", fns.OnRiftMoonTile)
+  //   inst:WatchWorldState("isnight", fns.OnAlterNight)
+  //   inst:WatchWorldState("isalterawake", fns.OnAlterNight)
+  //   inst:WatchWorldState("isfullmoon", fns.OnFullMoonEnlightenment)
+  //   inst:ListenForEvent("murdered", ex_fns.OnMurderCheckForFishRepel)
+  //   inst:ListenForEvent("onstage", ex_fns.OnOnStageEvent)
+  //   inst:ListenForEvent("startstageacting", ex_fns.StartStageActing)
+  //   inst:ListenForEvent("stopstageacting", ex_fns.StopStageActing)
+  //   inst:ListenForEvent("ms_closepopups", ex_fns.OnClosePopups)
+}
+
+/** Lua 1163-1208: `local function OnRemoveEntity`. */
 function OnRemoveEntity(inst: PlayerInstance): void {
-  inst.sg.dispose();
+  // Not ported (Lua 1164-1197): the application owns player registration and there is no network classified.
+  //   if inst.jointask ~= nil then
+  //   inst.jointask:Cancel()
+  //   end
+  //   if inst.player_classified ~= nil then
+  //   if TheWorld.ismastersim then
+  //   inst.player_classified:Remove()
+  //   inst.player_classified = nil
+  //   inst.Network:RemoveUserFlag(
+  //   USERFLAGS.CHARACTER_STATE_1 +
+  //   USERFLAGS.CHARACTER_STATE_2 +
+  //   USERFLAGS.CHARACTER_STATE_3 +
+  //   (inst.ghostenabled and USERFLAGS.IS_GHOST or 0)
+  //   )
+  //   else
+  //   inst.player_classified._parent = nil
+  //   inst:RemoveEventCallback("onremove", inst.ondetachclassified, inst.player_classified)
+  //   inst:DetachClassified()
+  //   end
+  //   end
+  //   table.removearrayvalue(AllPlayers, inst)
+  //   TheWorld:PushEvent("playerexited", inst)
+  //   if TheWorld.ismastersim then
+  //   TheWorld:PushEvent("ms_playerleft", inst)
+  //   TheNet:SetIsClientInWorld(inst.userid, false)
+  //   end
+  // Not ported (Lua 1199-1207): the application releases the HUD and entity removal unregisters listeners.
+  //   if inst.HUD ~= nil then
+  //   DeactivateHUD(inst)
+  //   end
+  //   if inst == ThePlayer then
+  //   UnregisterActivePlayerEventListeners(inst)
+  //   RemoveActivePlayerComponents(inst)
+  //   DeactivatePlayer(inst)
+  //   end
+  // Entity removal already ended attached children. Detached book effects still use this clock.
   inst.bookFx.dispose();
   inst.fxScheduler.dispose();
-  inst.SoundEmitter.KillAllSounds();
-  disposeActionEntity(inst);
 }
 
 /** The display's art caches go with the player's display. */
@@ -695,202 +897,701 @@ export type PlayerPostInit = (inst: PlayerInstance) => void;
 /** The prefab MakePlayerCharacter returns: `world` receives the player's body; Physics:Teleport after moving the model places it there. */
 export type PlayerPrefabFn = (assetBaseUrl: string, world: CANNON.World, options?: PlayerPrefabOptions) => PlayerPrefab;
 
-/**
- * player_common.lua MakePlayerCharacter(name, customprefabs, customassets, common_postinit, master_postinit): the fn every
- * character shares, with the character's ANIM assets, and its postinits run where player_common runs them.
- */
+/** Lua 1980-2984: `local function MakePlayerCharacter`. */
 export function MakePlayerCharacter(
   name: string,
-  customassets: readonly string[],
+  customprefabs: readonly string[] | undefined,
+  customassets: readonly string[] | undefined,
   common_postinit?: PlayerPostInit,
   master_postinit?: PlayerPostInit,
+  starting_inventory?: readonly string[],
 ): PlayerPrefabFn {
-  const animationArchives = [...new Set([...PLAYER_ANIMATION_ARCHIVES, ...customassets])];
-  return (assetBaseUrl, world, options = {}) => {
-    const resources = new SpriteResources(assetBaseUrl);
-    const inst = new PlayerInstance(name, new SpriteState({ name: 'idle_loop', billboard: true }));
-    // The shared archive of the wilson bank across the character's ANIM assets; the body is dressed per entity (its
-    // AnimState, override builds and followers), so its display draws its own frames.
-    const { display } = createArchiveEntity(
-      name,
-      resources.archive(
-        {
-          animationArchive: animationArchives[0],
-          extraAnimationArchives: animationArchives.slice(1),
-          buildArchives: [PlayerBuild(inst)],
-          bank: 'wilson',
-        },
-        // SGwilson's SetMultColour tints only this player.
-        { colour: [1, 1, 1] },
-      ),
-      { name: 'idle_loop', billboard: true, instance: inst },
-      name,
-      () => {
-        // SetBank("wilson"), SetBuild(name) from the prefab's ANIM assets.
-        inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
-        inst.AnimState.SetBank('wilson');
-        inst.AnimState.SetBuild(PlayerBuild(inst));
-        // player_common_extensions.lua SetupOverrideBuilds, for the ported states' item and emote prop symbols.
-        for (const build of ['player_actions_uniqueitem', 'player_wrap_bundle', 'player_emote_extra']) {
-          inst.AnimState.AddOverrideBuild(build);
-        }
-        // inst.Transform:SetFourFaced()
-        inst.sprite.setFacingRotation(0, 4);
+  // Lua 1981-2202. ANIM archives used by the supported states.
+  // Multiple emotes share an archive. Each clip must resolve to one archive.
+  const assets = new Set(PLAYER_ANIMATION_ARCHIVES);
+  // Not ported (Lua 2204-2270): the registry supplies prefab dependencies without preloading them.
+  //   local prefabs =
+  //   {
+  //       "brokentool",
+  //       "frostbreath",
+  //       "mining_fx",
+  //       "mining_ice_fx",
+  //       "mining_moonglass_fx",
+  //       "die_fx",
+  //       "ghost_transform_overlay_fx",
+  //       "attune_out_fx",
+  //       "attune_in_fx",
+  //       "attune_ghost_in_fx",
+  //       "staff_castinglight",
+  //       "staff_castinglight_small",
+  //       "staffcastfx",
+  //       "staffcastfx_mount",
+  //       "emote_fx",
+  //       "tears",
+  //       "shock_fx",
+  //       "splash",
+  //       "splash_sink",
+  //       "globalmapiconnamed",
+  //       "lavaarena_player_revive_from_corpse_fx",
+  //       "superjump_fx",
+  //       "washashore_puddle_fx",
+  //       "spawnprotectionbuff",
+  //       "battreefx",
+  //       "impact",
+  //       "ghostvision_buff",
+  //       "elixir_player_forcefield",
+  //       "player_float_hop_water_fx",
+  //       "player_hotspring_water_fx",
+  //       "ocean_splash_swim1",
+  //       "ocean_splash_swim2",
+  //       "round_puff_fx_sm",
+  //       "player_classified",
+  //       "inventory_classified",
+  //       "wonkey",
+  //       "spellbookcooldown",
+  //   }
+  //   if starting_inventory ~= nil or customprefabs ~= nil then
+  //       local prefabs_cache = {}
+  //       for i, v in ipairs(prefabs) do
+  //           prefabs_cache[v] = true
+  //       end
+  //       if starting_inventory ~= nil then
+  //           for i, v in ipairs(starting_inventory) do
+  //               if not prefabs_cache[v] then
+  //                   table.insert(prefabs, v)
+  //                   prefabs_cache[v] = true
+  //               end
+  //           end
+  //       end
+  //       if customprefabs ~= nil then
+  //           for i, v in ipairs(customprefabs) do
+  //               if not prefabs_cache[v] then
+  //                   table.insert(prefabs, v)
+  //                   prefabs_cache[v] = true
+  //               end
+  //           end
+  //       end
+  //   end
+  void customprefabs;
+  // Lua 2272-2276
+  if (customassets) {
+    for (const asset of customassets) {
+      assets.add(asset);
+    }
+  }
+  const animationArchives = [...assets];
+  // Lua 2983: return Prefab(name, fn, assets, prefabs)
+  return (assetBaseUrl, world, options = {}) =>
+    fn(name, animationArchives, common_postinit, master_postinit, starting_inventory, assetBaseUrl, world, options);
+}
+
+/** Lua 2278-2314: `local function SetInstanceFunctions`. */
+function SetInstanceFunctions(inst: PlayerInstance): void {
+  // Not ported (Lua 2280-2281): no network classified.
+  //   inst.AttachClassified = AttachClassified
+  //   inst.DetachClassified = DetachClassified
+  // Lua 2282
+  inst.OnRemoveEntity = OnRemoveEntity;
+  // Not ported (Lua 2283-2313): client queries, network controls and effects outside the local player interface.
+  //   inst.CanExamine = nil
+  //   inst.ActionStringOverride = nil
+  //   inst.CanUseTouchStone = CanUseTouchStone
+  //   inst.GetTemperature = GetTemperature
+  //   inst.IsFreezing = IsFreezing
+  //   inst.IsOverheating = IsOverheating
+  //   inst.GetMoisture = GetMoisture
+  //   inst.GetMaxMoisture = GetMaxMoisture
+  //   inst.GetMoistureRateScale = GetMoistureRateScale
+  //   inst.GetStormLevel = GetStormLevel
+  //   inst.IsInMiasma = fns.IsInMiasma
+  //   inst.IsInAnyStormOrCloud = fns.IsInAnyStormOrCloud
+  //   inst.IsCarefulWalking = IsCarefulWalking
+  //   inst.IsChannelCasting = fns.IsChannelCasting
+  //   inst.IsChannelCastingItem = fns.IsChannelCastingItem
+  //   inst.IsTeetering = fns.IsTeetering
+  //   inst.EnableMovementPrediction = EnableMovementPrediction
+  //   inst.EnableBoatCamera = fns.EnableBoatCamera
+  //   inst.EnableTargetLocking = ex_fns.EnableTargetLocking
+  //   inst.ShakeCamera = fns.ShakeCamera
+  //   inst.SetGhostMode = SetGhostMode
+  //   inst.IsActionsVisible = IsActionsVisible
+  //   inst.CanSeeTileOnMiniMap = ex_fns.CanSeeTileOnMiniMap
+  //   inst.CanSeePointOnMiniMap = ex_fns.CanSeePointOnMiniMap
+  //   inst.GetSeeableTilePercent = ex_fns.GetSeeableTilePercent
+  //   inst.MakeGenericCommander = ex_fns.MakeGenericCommander
+  //   inst.CommandWheelAllowsGameplay = ex_fns.CommandWheelAllowsGameplay
+  //   inst.SetFreezingEffectBlockModifier = SetFreezingEffectBlockModifier
+  //   inst.SetOverheatingEffectBlockModifier = SetOverheatingEffectBlockModifier
+  //   inst.IsFreezingEffectBlocked = IsFreezingEffectBlocked
+  //   inst.IsOverheatingEffectBlocked = IsOverheatingEffectBlocked
+}
+
+/** Lua 2411-2981: `local function fn`. */
+function fn(
+  name: string,
+  animationArchives: readonly string[],
+  common_postinit: PlayerPostInit | undefined,
+  master_postinit: PlayerPostInit | undefined,
+  starting_inventory: readonly string[] | undefined,
+  assetBaseUrl: string,
+  world: CANNON.World,
+  options: PlayerPrefabOptions,
+): PlayerPrefab {
+  // Lua 2412
+  const inst = new PlayerInstance(name, new SpriteState({ name: '', none: true, billboard: true }));
+  inst.scheduler = options.scheduler;
+  if (options.scheduler) {
+    inst.BindScheduler(options.scheduler);
+  }
+  // Not ported (Lua 2414-2414): the application tracks the local player in the world.
+  //   table.insert(AllPlayers, inst)
+  // Lua 2416-2417. The constructor owns Transform and AnimState.
+  const resources = new SpriteResources(assetBaseUrl);
+  inst.resources = resources;
+  inst.equipmentAssets = new GroundItemAssets();
+  inst.hatAssets = new HatEquipmentAssets(assetBaseUrl);
+  const { display } = createArchiveEntity(
+    name,
+    resources.archive(
+      {
+        animationArchive: animationArchives[0],
+        extraAnimationArchives: animationArchives.slice(1),
+        buildArchives: [PlayerBuild(inst)],
+        bank: 'wilson',
       },
-    );
-    if (options.scheduler) {
-      inst.BindScheduler(options.scheduler);
-    }
-    // inst.entity:AddSoundEmitter(); the listener is at the player.
-    inst.AddSoundEmitter({ atListener: true });
-    MakeCharacterPhysics(inst, 75, PLAYER_PHYSICS_RADIUS);
-    inst.minimap.SetIcon(`${name}.png`);
-    inst.minimap.SetPriority(10);
-    inst.minimap.SetCanUseCache(false);
-    inst.minimap.SetDrawOverFogOfWar(true);
-    // upgrades.lua uses these exact upgrade type names.
-    for (const tag of [
-      'player',
-      'scarytoprey',
-      'character',
-      'lightningtarget',
-      'waterplant_upgradeuser',
-      'mast_upgradeuser',
-      'chest_upgradeuser',
-      'usesvegetarianequipment',
-      'ghostlyelixirable',
-    ]) {
-      inst.addTag(tag);
-    }
-    inst.setPosition(0, 30, 0);
+      // SGwilson's SetMultColour tints only this player.
+      { colour: [1, 1, 1] },
+    ),
+    { name: '', none: true, billboard: true, instance: inst },
+    name,
+    () => {
+      inst.sprite.setAnimState(inst.AnimState.json, inst.equipmentAssets);
+      inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
+      // Lua 2418. The local player is the sound listener.
+      inst.AddSoundEmitter({ atListener: true });
+      // Not ported (Lua 2419-2419): dynamic shadows.
+      //   inst.entity:AddDynamicShadow()
+      // Lua 2420-2421. MiniMapEntity and Light are part of PrefabInstance.
+      // Not ported (Lua 2422-2423): LightWatcher and networking.
+      //   inst.entity:AddLightWatcher()
+      //   inst.entity:AddNetwork()
+      // Lua 2425-2427
+      inst.sprite.setFacingRotation(0, 4);
+      inst.AnimState.SetBank('wilson');
+      // Not ported (Lua 2430-2432): debug spawns of restricted characters.
+      //   if IsRestrictedCharacter(name) then inst.AnimState:SetBuild("wilson")
+      // Lua 2434-2436. The selected character has its dynamic build at spawn.
+      inst.AnimState.SetBuild(PlayerBuild(inst));
+      inst.AnimState.PlayAnimation('idle');
+      // Lua 2438
+      SetupBaseSymbolVisibility(inst);
+      // Not ported (Lua 2439-2439): extra effect symbol builds are not in the player archives.
+      //   ex_fns.SetupOverrideSymbols(inst)
+      // Lua 2440
+      SetupOverrideBuilds(inst);
+    },
+  );
+  // Not ported (Lua 2442-2442): dynamic shadows.
+  //   inst.DynamicShadow:SetSize(1.3, .6)
 
-    // The player's own AnimState declaration, beneath the slots its equipped items declare; the display loads the builds it names.
-    inst.equipmentAssets = new GroundItemAssets();
-    inst.sprite.setAnimState(inst.AnimState.json, inst.equipmentAssets);
-    for (const layer of [
-      'ARM_carry',
-      'LANTERN_OVERLAY',
-      'HAT',
-      'HAIR_HAT',
-      'HEAD_HAT',
-      'HEAD_HAT_NOHELM',
-      'HEAD_HAT_HELM',
-    ]) {
-      inst.AnimState.Hide(layer);
+  // Lua 2444: inst.MiniMapEntity:SetIcon(name..".png")
+  inst.minimap.SetIcon(name + '.png');
+  // Lua 2445: inst.MiniMapEntity:SetPriority(10)
+  inst.minimap.SetPriority(10);
+  // Lua 2446: inst.MiniMapEntity:SetCanUseCache(false)
+  inst.minimap.SetCanUseCache(false);
+  // Lua 2447: inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+  inst.minimap.SetDrawOverFogOfWar(true);
+  // Not ported (Lua 2450-2458): electrocution and light thresholds. Light defaults to disabled.
+  //   inst.Light:SetIntensity(.8)
+  //   inst.Light:SetRadius(.5)
+  //   inst.Light:SetFalloff(.65)
+  //   inst.Light:SetColour(255 / 255, 255 / 255, 236 / 255)
+  //   inst.Light:Enable(false)
+  //   inst.LightWatcher:SetLightThresh(.075)
+  //   inst.LightWatcher:SetMinLightThresh(0.61)
+  //   inst.LightWatcher:SetDarkThresh(.05)
+  // Lua 2460
+  MakeCharacterPhysics(inst, 75, PLAYER_PHYSICS_RADIUS);
+  // Lua 2462: inst:AddTag("player")
+  inst.addTag('player');
+  // Lua 2463: inst:AddTag("scarytoprey")
+  inst.addTag('scarytoprey');
+  // Lua 2464: inst:AddTag("character")
+  inst.addTag('character');
+  // Lua 2465: inst:AddTag("lightningtarget")
+  inst.addTag('lightningtarget');
+  // Lua 2466: inst:AddTag(UPGRADETYPES.WATERPLANT.."_upgradeuser")
+  inst.addTag('waterplant_upgradeuser');
+  // Lua 2467: inst:AddTag(UPGRADETYPES.MAST.."_upgradeuser")
+  inst.addTag('mast_upgradeuser');
+  // Lua 2468: inst:AddTag(UPGRADETYPES.CHEST.."_upgradeuser")
+  inst.addTag('chest_upgradeuser');
+  // Lua 2469: inst:AddTag("usesvegetarianequipment")
+  inst.addTag('usesvegetarianequipment');
+  // Lua 2470: inst:AddTag("ghostlyelixirable")
+  inst.addTag('ghostlyelixirable');
+  // Lua 2472
+  SetInstanceFunctions(inst);
+  // Not ported (Lua 2474-2478): footstep overrides and multiplayer colour.
+  //   inst.footstepoverridefn = ex_fns.FootstepOverrideFn
+  //   inst.foleyoverridefn = ex_fns.FoleyOverrideFn
+  //   inst.foleysound = nil
+  //   inst.playercolour = DEFAULT_PLAYER_COLOUR
+  // Lua 2479. The local survival world enables ghosts.
+  inst.ghostenabled = true;
+  // Not ported (Lua 2481-2487): corpse game modes.
+  //   if GetGameModeProperty("revivable_corpse") then
+  //   inst:AddComponent("revivablecorpse")
+  //   end
+  //   if GetGameModeProperty("spectator_corpse") then
+  //   inst:AddComponent("spectatorcorpse")
+  //   end
+  // Not ported (Lua 2489-2495): the application calls OnPlayerJoined after world binding and reroll.
+  //   inst.jointask = inst:DoTaskInTime(0, OnPlayerJoined)
+  //   inst:ListenForEvent("setowner", OnSetOwner)
+  //   inst:ListenForEvent("local_seamlessplayerswap", fns.LocalSeamlessPlayerSwap)
+  //   inst:ListenForEvent("local_seamlessplayerswaptarget", fns.LocalSeamlessPlayerSwapTarget)
+  //   inst:ListenForEvent("master_seamlessplayerswap", fns.MasterSeamlessPlayerSwap)
+  //   inst:ListenForEvent("master_seamlessplayerswaptarget", fns.MasterSeamlessPlayerSwapTarget)
+  //   inst:ListenForEvent("ms_playerreroll", fns.OnPlayerReroll)
+  // Not ported (Lua 2497-2503): speech, cold breath and player vision are bound separately.
+  //   inst:AddComponent("talker")
+  //   inst.components.talker:SetOffsetFn(GetTalkerOffset)
+  //   inst:AddComponent("frostybreather")
+  //   inst.components.frostybreather:SetOffsetFn(GetFrostyBreatherOffset)
+  //   inst:AddComponent("playervision")
+  // Lua 2504-2505
+  if (options.areaaware) {
+    // inst:AddComponent("areaaware"); SetUpdateDist(.45); it updates every frame (StartUpdatingComponent).
+    const areaaware = addComponent(inst, 'areaaware', AreaAware, options.areaaware);
+    areaaware.SetUpdateDist(0.45);
+    const stopAreaAware = options.componentUpdates?.register(areaaware);
+    if (stopAreaAware) {
+      inst.onRemove(stopAreaAware);
     }
-    inst.hatAssets = new HatEquipmentAssets(assetBaseUrl);
+  }
 
-    common_postinit?.(inst);
-
-    for (const tag of ['trader', 'debuffable', 'stageactor']) {
-      inst.addTag(tag);
-    }
-    const { stats, load } = addPlayerStats(inst, options.scheduler);
-    inst.stats = stats;
-    inst.scheduler = options.scheduler;
-    // player_common.lua 2815, 2843
-    if (options.scheduler) {
-      addComponent(inst, 'age', Age, options.scheduler).OnLoad(options.age);
-      addComponent(inst, 'colourtweener', ColourTweener<PlayerInstance>, options.scheduler);
-    }
-    // Lua 2964-2965
-    inst.SaveForReroll = () => SaveForReroll(inst);
-    inst.LoadForReroll = data => LoadForReroll(inst, data);
-    inst.ShowHUD = show => ShowHUD(inst, show);
-    inst.resources = resources;
-    const stopSanity = options.componentUpdates?.register(inst.stats.sanity);
-    if (stopSanity) {
-      inst.onRemove(stopSanity);
-    }
-    if (options.areaaware) {
-      // inst:AddComponent("areaaware"); SetUpdateDist(.45); it updates every frame (StartUpdatingComponent).
-      const areaaware = addComponent(inst, 'areaaware', AreaAware, options.areaaware);
-      areaaware.SetUpdateDist(0.45);
-      const stopAreaAware = options.componentUpdates?.register(areaaware);
-      if (stopAreaAware) {
-        inst.onRemove(stopAreaAware);
-      }
-    }
-    if (options.scheduler) {
-      // sleepingbaguser.lua: per-tick hunger, sanity and health in a bed; WatchWorldState("phase") wakes at the bed's phase end.
-      const phase = createMemo(() => clockstate.get().phase);
-      const { hunger, sanity, health } = inst.stats;
-      // OnDespawn: the bed releases its sleeper without a state change, before the component's teardown.
-      inst.onRemove(() => {
-        inst.components.sleepingbaguser?.bed?.DoWakeUp(true);
-      });
-      addComponent(inst, 'sleepingbaguser', SleepingBagUser, {
-        scheduler: options.scheduler,
-        phase: readonlySignal(phase),
-        hunger,
-        sanity,
-        health,
-        goToWakeup: () => inst.sg.wakeUp(),
-      });
-      inst.onRemove(() => phase.dispose());
-    }
-    registerActionEntity(inst);
-    inst.equipmentPresentation = {
-      sprite: { sprite: inst.sprite, art: inst.equipmentAssets },
-      assets: inst.equipmentAssets,
-      hats: inst.hatAssets,
-      lightParent: inst,
-      sanityPercent: options.sanityPercent ?? (options.stats ? inst.stats.sanity.percent : undefined),
-      soundPosition: inst.transform.position,
-    };
-    inst.fxScheduler = new GameTimeScheduler();
-    inst.bookFx = new BookFxController(inst, inst.fxScheduler, resources);
-
-    inst.ListenForEvent('gotnewitem', OnGotNewItem);
-    // ListenForEvent("death", ex_fns.OnPlayerDeath); SGwilson's own death handler hears the same event.
-    inst.ListenForEvent('death', OnPlayerDeath);
-    // ListenForEvent("itemranout", fns.OnItemRanOut)
-    inst.ListenForEvent('itemranout', (_inst, data) => {
-      if (inst.components.inventory) {
-        OnItemRanOut(inst.components.inventory, data);
-      }
+  // Not ported (Lua 2515-2541): additional player abilities, progression and event modes.
+  //   inst:AddComponent("playerspeedmult")
+  //   inst.components.playerspeedmult:SetSpeedMultCap(2)
+  //   inst:AddComponent("attuner")
+  //   inst:AddComponent("playeravatardata")
+  //   inst:AddComponent("constructionbuilderuidata")
+  //   inst:AddComponent("inkable")
+  //   inst:AddComponent("cookbookupdater")
+  //   inst:AddComponent("plantregistryupdater")
+  //   inst:AddComponent("skilltreeupdater")
+  //   inst:AddComponent("walkableplatformplayer")
+  //   inst:AddComponent("boatcannonuser")
+  //   inst:AddComponent("spellbookcooldowns")
+  //   inst:AddComponent("avengingghost")
+  //   inst:AddComponent("ghostlyelixirable")
+  //   if TheNet:GetServerGameMode() == "lavaarena" then
+  //   inst:AddComponent("healthsyncer")
+  //   end
+  // Lua 2543
+  inst.isplayer = true;
+  // Not ported (Lua 2545-2545): PvP targeting.
+  //   inst.TargetForceAttackOnly = fns.TargetForceAttackOnly
+  // Lua 2547-2549
+  if (common_postinit !== undefined) {
+    common_postinit(inst);
+  }
+  // Lua 2552: inst:AddTag("trader")
+  inst.addTag('trader');
+  // Lua 2555: inst:AddTag("debuffable")
+  inst.addTag('debuffable');
+  // Lua 2558: inst:AddTag("stageactor")
+  inst.addTag('stageactor');
+  // Lua 2561: inst:AddTag("_health")
+  inst.addTag('_health');
+  // Lua 2562: inst:AddTag("_hunger")
+  inst.addTag('_hunger');
+  // Lua 2563: inst:AddTag("_sanity")
+  inst.addTag('_sanity');
+  // Lua 2564: inst:AddTag("_builder")
+  inst.addTag('_builder');
+  // Lua 2565: inst:AddTag("_combat")
+  inst.addTag('_combat');
+  // Lua 2566: inst:AddTag("_moisture")
+  inst.addTag('_moisture');
+  // Lua 2567: inst:AddTag("_sheltered")
+  inst.addTag('_sheltered');
+  // Lua 2568: inst:AddTag("_rider")
+  inst.addTag('_rider');
+  // Lua 2570. The local player already has its userid at creation.
+  // Not ported (Lua 2572-2632): network state, events and handshakes in a master-only world.
+  //   inst._sharksoundparam = net_float(inst.GUID, "localplayer._sharksoundparam","sharksounddirty")
+  //   inst._winters_feast_music = net_event(inst.GUID, "localplayer._winters_feast_music")
+  //   inst._hermit_music = net_event(inst.GUID, "localplayer._hermit_music")
+  //   inst._underleafcanopy = net_bool(inst.GUID, "localplayer._underleafcanopy","underleafcanopydirty")
+  //   inst._lunarportalmax = net_event(inst.GUID, "localplayer._lunarportalmax")
+  //   inst._shadowportalmax = net_event(inst.GUID, "localplayer._shadowportalmax")
+  //   inst._skilltreeactivatedany = net_event(inst.GUID, "localplayer._skilltreeactivatedany")
+  //   inst._wormdigestionsound = net_bool(inst.GUID, "localplayer._wormdigestionsound","wormdigestionsounddirty")
+  //   inst._parasiteoverlay = net_bool(inst.GUID, "localplayer._parasiteoverlay","parasiteoverlaydirty")
+  //   inst._parasiteoverlay:set(false)
+  //   inst._blackout = net_bool(inst.GUID, "localplayer._blackout","blackoutdirty")
+  //   inst._blackout:set(false)
+  //   inst._buffsymbol = net_hash(inst.GUID, "healthbarbuff._buffsymbol", "healthbarbuffsymboldirty")
+  //   inst._buffsymbol:set(0)
+  //   if IsSpecialEventActive(SPECIAL_EVENTS.YOTB) then
+  //   inst.yotb_skins_sets = net_shortint(inst.GUID, "player.yotb_skins_sets")
+  //   inst:DoTaskInTime(0,fns.YOTB_getrandomset)
+  //   end
+  //   if not TheNet:IsDedicated() then
+  //   inst:ListenForEvent("localplayer._winters_feast_music", OnWintersFeastMusic)
+  //   inst:ListenForEvent("localplayer._lunarportalmax", OnLunarPortalMax)
+  //   inst:ListenForEvent("localplayer._shadowportalmax", OnShadowPortalMax)
+  //   inst:ListenForEvent("localplayer._hermit_music", OnHermitMusic)
+  //   inst:AddComponent("hudindicatable")
+  //   inst.components.hudindicatable:SetShouldTrackFunction(ShouldTrackfn)
+  //   end
+  //   inst:ListenForEvent("sharksounddirty", OnSharkSound)
+  //   inst:ListenForEvent("wormdigestionsounddirty", OnWormDigestionSound)
+  //   inst:ListenForEvent("finishseamlessplayerswap", onfinishseamlessplayerswap)
+  //   inst._piratemusicstate = net_bool(inst.GUID, "player.piratemusicstate", "piratemusicstatedirty")
+  //   inst._piratemusicstate:set(false)
+  //   inst:ListenForEvent("piratemusicstatedirty", OnPirateMusicStateDirty)
+  //   inst:ListenForEvent("parasiteoverlaydirty", OnParasiteOverlayDirty)
+  //   inst:ListenForEvent("healthbarbuffsymboldirty", OnHealthbarBuffSymbolDirty)
+  //   inst:ListenForEvent("blackoutdirty", OnBlackoutDirty)
+  //   inst.PostActivateHandshake = ex_fns.PostActivateHandshake
+  //   inst.OnPostActivateHandshake_Client = ex_fns.OnPostActivateHandshake_Client
+  //   inst._PostActivateHandshakeState_Client = POSTACTIVATEHANDSHAKE.NONE
+  //   inst.SetClientAuthoritativeSetting = ex_fns.SetClientAuthoritativeSetting
+  //   inst.SynchronizeOneClientAuthoritativeSetting = ex_fns.SynchronizeOneClientAuthoritativeSetting
+  //   inst.entity:SetPristine()
+  //   if not TheWorld.ismastersim then
+  //   return inst
+  //   end
+  //   inst.cameradistancebonuses = SourceModifierList(inst, 0, SourceModifierList.additive)
+  //   inst.OnPostActivateHandshake_Server = ex_fns.OnPostActivateHandshake_Server
+  //   inst._PostActivateHandshakeState_Server = POSTACTIVATEHANDSHAKE.NONE
+  // Lua 2634: inst.persists = false
+  inst.persists = false;
+  // Lua 2637: inst:RemoveTag("_health")
+  inst.removeTag('_health');
+  // Lua 2638: inst:RemoveTag("_hunger")
+  inst.removeTag('_hunger');
+  // Lua 2639: inst:RemoveTag("_sanity")
+  inst.removeTag('_sanity');
+  // Lua 2640: inst:RemoveTag("_builder")
+  inst.removeTag('_builder');
+  // Lua 2641: inst:RemoveTag("_combat")
+  inst.removeTag('_combat');
+  // Lua 2642: inst:RemoveTag("_moisture")
+  inst.removeTag('_moisture');
+  // Lua 2643: inst:RemoveTag("_sheltered")
+  inst.removeTag('_sheltered');
+  // Lua 2644: inst:RemoveTag("_rider")
+  inst.removeTag('_rider');
+  // Not ported (Lua 2647-2661): skin overrides and classified replication.
+  //   inst.ApplySkinOverrides = ApplySkinOverrides
+  //   inst.Network:RemoveUserFlag(
+  //   USERFLAGS.CHARACTER_STATE_1 +
+  //   USERFLAGS.CHARACTER_STATE_2 +
+  //   USERFLAGS.CHARACTER_STATE_3 +
+  //   (inst.ghostenabled and USERFLAGS.IS_GHOST or 0)
+  //   )
+  //   inst.player_classified = SpawnPrefab("player_classified")
+  //   inst.player_classified.entity:SetParent(inst.entity)
+  //   inst.components.boatcannonuser:SetClassified(inst.player_classified)
+  //   inst.components.playerspeedmult:SetClassified(inst.player_classified)
+  // Lua 2663
+  inst.ListenForEvent('death', OnPlayerDeath);
+  // Lua 2664-2667
+  if (inst.ghostenabled) {
+    inst.ListenForEvent('makeplayerghost', OnMakePlayerGhost);
+    inst.ListenForEvent('respawnfromghost', OnRespawnFromGhost);
+    // Not ported (Lua 2668-2673): ghost dissipation and corpse modes.
+    //   inst:ListenForEvent("ghostdissipated", ex_fns.OnPlayerDied)
+    //   elseif inst.components.revivablecorpse ~= nil then
+    //   inst:ListenForEvent("respawnfromcorpse", ex_fns.OnRespawnFromPlayerCorpse)
+    //   inst:ListenForEvent("playerdied", ex_fns.OnMakePlayerCorpse)
+    //   else
+    //   inst:ListenForEvent("playerdied", ex_fns.OnPlayerDied)
+  }
+  // Not ported (Lua 2676-2688): tile-specific states, bloom, birds and shared map icons.
+  //   inst.components.areaaware:StartWatchingTile(WORLD_TILES.RIFT_MOON)
+  //   inst.components.areaaware:StartWatchingTile(WORLD_TILES.LUNAR_MARSH)
+  //   inst.components.areaaware:StartWatchingTile(WORLD_TILES.OCEAN_ICE)
+  //   inst:AddComponent("bloomer")
+  //   inst:AddComponent("colouradder")
+  //   inst:AddComponent("birdattractor")
+  //   inst:AddComponent("maprevealable")
+  //   inst.components.maprevealable:SetIconPrefab("globalmapiconnamed")
+  //   inst.components.maprevealable:SetIconTag("globalmapicon_player")
+  //   inst.components.maprevealable:SetIconPriority(10)
+  //   inst.components.maprevealable:SetOnIconCreatedFn(ex_fns.MapRevealable_OnIconCreatedFn)
+  // Lua 2690-2691
+  const embarker = addComponent(inst, 'embarker', Embarker, WORLD_SCALE, options.componentUpdates);
+  embarker.embark_speed = WILSON_RUN_SPEED;
+  // Lua 2693-2694
+  addComponent(inst, 'locomotor', LocoMotor);
+  ConfigurePlayerLocomotor(inst);
+  // Not ported (Lua 2696-2718): the scene binds combat with the weapon lookup. No seasonal modes or player swapping.
+  //   inst:AddComponent("seamlessplayerswapper")
+  //   inst:AddComponent("combat")
+  //   inst.components.combat:SetDefaultDamage(TUNING.UNARMED_DAMAGE)
+  //   inst.components.combat.GetGiveUpString = giveupstring
+  //   inst.components.combat.GetBattleCryString = battlecrystring
+  //   inst.components.combat.hiteffectsymbol = "torso"
+  //   inst.components.combat.pvp_damagemod = TUNING.PVP_DAMAGE_MOD
+  //   inst.components.combat:SetAttackPeriod(TUNING.WILSON_ATTACK_PERIOD)
+  //   inst.components.combat:SetRange(TUNING.DEFAULT_ATTACK_RANGE)
+  //   inst:AddComponent("damagetyperesist")
+  //   inst:AddComponent("damagetypebonus")
+  //   inst:AddComponent("planardamage")
+  //   inst:AddComponent("planardefense")
+  //   local gamemode = TheNet:GetServerGameMode()
+  //   if gamemode == "lavaarena" then
+  //   event_server_data("lavaarena", "prefabs/player_common").master_postinit(inst)
+  //   elseif gamemode == "quagmire" then
+  //   event_server_data("quagmire", "prefabs/player_common").master_postinit(inst)
+  //   end
+  // Not ported (Lua 2720-2726): burning and freezing the player.
+  //   MakeMediumBurnableCharacter(inst, "torso")
+  //   inst.components.burnable:SetBurnTime(TUNING.PLAYER_BURN_TIME)
+  //   inst.components.burnable.nocharring = true
+  //   MakeLargeFreezableCharacter(inst, "torso")
+  //   inst.components.freezable:SetResistance(4)
+  //   inst.components.freezable:SetDefaultWearOffTime(TUNING.PLAYER_FREEZE_WEAR_OFF_TIME)
+  // Not ported (Lua 2728-2732): the application binds inventory and bundler with the shared item registry.
+  //   inst:AddComponent("inventory")
+  //   inst.components.inventory:DisableDropOnDeath()
+  //   inst:AddComponent("bundler")
+  // Not ported (Lua 2733-2764): construction, inspection, weather and seasonal components.
+  //   inst:AddComponent("constructionbuilder")
+  //   inst:AddComponent("inspectable")
+  //   inst.components.inspectable.getstatus = GetStatus
+  //   inst.components.inspectable.getspecialdescription = GetDescription
+  //   inst:AddComponent("playerinspectable")
+  //   inst:AddComponent("temperature")
+  //   inst.components.temperature.usespawnlight = true
+  //   if GetGameModeProperty("no_temperature") then
+  //   inst.components.temperature:SetTemp(TUNING.STARTING_TEMP)
+  //   end
+  //   inst:AddComponent("moisture")
+  //   inst:AddComponent("sheltered")
+  //   inst:AddComponent("stormwatcher")
+  //   inst:AddComponent("sandstormwatcher")
+  //   inst:AddComponent("moonstormwatcher")
+  //   inst:AddComponent("miasmawatcher")
+  //   inst:AddComponent("acidlevel")
+  //   inst:AddComponent("carefulwalker")
+  //   if IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) then
+  //   inst:AddComponent("spooked")
+  //   inst:ListenForEvent("spooked", ex_fns.OnSpooked)
+  //   end
+  //   if IsSpecialEventActive(SPECIAL_EVENTS.WINTERS_FEAST) then
+  //   inst:AddComponent("wintertreegiftable")
+  //   end
+  // Lua 2768-2808
+  inst.stats = addPlayerStats(inst, options.scheduler);
+  if (options.componentUpdates) {
+    inst.onRemove(options.componentUpdates.register(inst.stats.sanity));
+  }
+  // Not ported (Lua 2809-2813): food affinity and followers.
+  //   inst:AddComponent("foodaffinity")
+  //   inst:AddComponent("leader")
+  //   inst.components.leader.onfolloweradded = OnFollowerAdded
+  //   inst.components.leader.onremovefollower = OnFollowerRemoved
+  // Lua 2815
+  if (options.scheduler) {
+    addComponent(inst, 'age', Age, options.scheduler);
+  }
+  // Not ported (Lua 2816-2827): riding, pets, grue and pinning.
+  //   inst:AddComponent("rider")
+  //   inst:AddComponent("petleash")
+  //   inst.components.petleash:SetMaxPets(1)
+  //   inst.components.petleash:SetMaxPetsForPrefab("gestalt_guard_evolved", TUNING.GESTALT_EVOLVED_PLANTING_MAX_SPAWNS_PER_PLAYER)
+  //   inst.components.petleash:SetOnSpawnFn(OnSpawnPet)
+  //   inst.components.petleash:SetOnDespawnFn(OnDespawnPet)
+  //   inst:AddComponent("grue")
+  //   inst.components.grue:SetSounds("dontstarve/charlie/warn","dontstarve/charlie/attack")
+  //   inst:AddComponent("pinnable")
+  // Lua 2828-2829
+  addPlayerDebuffable(inst, options.scheduler);
+  // Not ported (Lua 2830-2837): elixir symbols, work multipliers and grogginess.
+  //   inst.components.debuffable.ondebuffadded = fns.OnDebuffAdded
+  //   inst.components.debuffable.ondebuffremoved = fns.OnDebuffRemoved
+  //   inst:AddComponent("workmultiplier")
+  //   inst:AddComponent("grogginess")
+  //   inst.components.grogginess:SetResistance(3)
+  //   inst.components.grogginess:SetKnockOutTest(ex_fns.ShouldKnockout)
+  // Lua 2839
+  AddSlipperyFeet(inst);
+  // Lua 2841
+  if (options.scheduler) {
+    // sleepingbaguser.lua: per-tick hunger, sanity and health in a bed; WatchWorldState("phase") wakes at the bed's phase end.
+    const phase = createMemo(() => clockstate.get().phase);
+    const { hunger, sanity, health } = inst.stats;
+    // OnDespawn: the bed releases its sleeper without a state change, before the component's teardown.
+    inst.onRemove(() => {
+      inst.components.sleepingbaguser?.bed?.DoWakeUp(true);
     });
-    // ListenForEvent("makeplayerghost" / "respawnfromghost", ex_fns.OnMakePlayerGhost / OnRespawnFromGhost).
-    // inventory_replica.lua listens for heavyliftingdirty, which inventory:Equip / Unequip set before equip / unequip.
-    inst.ListenForEvent('equip', () => OnHeavyLiftingDirty(inst));
-    inst.ListenForEvent('unequip', () => OnHeavyLiftingDirty(inst));
-    inst.ListenForEvent('makeplayerghost', (_inst, data) => OnMakePlayerGhost(inst, data));
-    inst.ListenForEvent('respawnfromghost', (_inst, data) => OnRespawnFromGhost(inst, data));
-    // ListenForEvent("changearea", fns.OnChangeArea): a lunacyarea node enables lunacy.
-    inst.ListenForEvent('changearea', (_inst, area) => {
-      inst.components.sanity?.EnableLunacy(area?.tags?.includes('lunacyarea') === true, 'lunacyarea');
+    addComponent(inst, 'sleepingbaguser', SleepingBagUser, {
+      scheduler: options.scheduler,
+      phase: readonlySignal(phase),
+      hunger,
+      sanity,
+      health,
+      goToWakeup: () => inst.sg.wakeUp(),
     });
-    inst.onRemove(() => OnRemoveEntity(inst));
+    inst.onRemove(() => phase.dispose());
 
-    // AddComponent("locomotor"), constructed before the stategraph, and ConfigurePlayerLocomotor's walk and run speeds
-    // (TUNING.WILSON_WALK_SPEED / WILSON_RUN_SPEED) and SetTriggersCreep. Its slow multiplier, pathcaps, road and creep
-    // speed-ups, platform hopping and directional events belong to movement, which the scene's locomotor drives.
-    const locomotor = addComponent(inst, 'locomotor', LocoMotor);
-    locomotor.walkspeed = 4;
-    locomotor.runspeed = 6;
-    locomotor.triggerscreep = !inst.hasTag('spiderwhisperer');
-    // master_postinit: AddComponent("embarker"), embark_speed = TUNING.WILSON_RUN_SPEED.
-    const embarker = addComponent(inst, 'embarker', Embarker, WORLD_SCALE, options.componentUpdates);
-    embarker.embark_speed = 6;
+    // Lua 2843
+    addComponent(inst, 'colourtweener', ColourTweener<PlayerInstance>, options.scheduler);
+  }
+  // Not ported (Lua 2844-2887): additional survival, skills and event components.
+  //   inst:AddComponent("touchstonetracker")
+  //   inst:AddComponent("skinner")
+  //   if not GetGameModeProperty("hide_received_gifts") then
+  //   inst:AddComponent("giftreceiver")
+  //   end
+  //   inst:AddComponent("drownable")
+  //   inst:AddComponent("steeringwheeluser")
+  //   inst:AddComponent("walkingplankuser")
+  //   inst:AddComponent("singingshelltrigger")
+  //   inst.components.singingshelltrigger.trigger_range = TUNING.SINGINGSHELL_TRIGGER_RANGE
+  //   inst:AddComponent("timer")
+  //   inst:AddComponent("counter")
+  //   inst:AddComponent("cursable")
+  //   inst:AddComponent("stageactor")
+  //   inst:AddComponent("channelcaster")
+  //   inst.components.channelcaster:SetOnStartChannelingFn(fns.OnStartChannelCastingItem)
+  //   inst.components.channelcaster:SetOnStopChannelingFn(fns.OnStopChannelCastingItem)
+  //   inst:AddComponent("experiencecollector")
+  //   inst:AddComponent("joustuser")
+  //   inst.components.joustuser:SetOnStartJoustFn(ex_fns.OnStartJoust)
+  //   inst.components.joustuser:SetOnEndJoustFn(ex_fns.OnEndJoust)
+  //   inst.components.joustuser:SetEdgeDistance(2)
+  //   inst:AddComponent("luckuser")
+  //   local aura = inst:AddComponent("aura")
+  //   aura.radius = 4
+  //   aura.tickperiod = 1
+  //   aura.ignoreallies = true
+  //   aura.auratestfn = auratest
+  //   aura:Enable(false)
+  // Not ported (Lua 2890-2892): the action picker supplies these actions.
+  //   inst:AddInherentAction(ACTIONS.PICK)
+  //   inst:AddInherentAction(ACTIONS.SLEEPIN)
+  //   inst:AddInherentAction(ACTIONS.CHANGEIN)
 
-    inst.SetStateGraph(inst => new WilsonStateGraph(inst));
-    inst.ListenForEvent('newstate', OnNewState);
-
-    master_postinit?.(inst);
-    // Player component OnLoad follows the character's master_postinit (including its stat maxima).
-    load(options.stats);
-
-    display.onDispose(() => releasePlayerAssets(inst));
-    display.update(0);
-
-    inst.bindPhysics(world);
-    const body = inst.physicsBody as PlayerBody;
-    body.canJump = false;
-    const onCollide = () => {
-      body.canJump = true;
-    };
-    body.addEventListener('collide', onCollide);
-    inst.onRemove(() => body.removeEventListener('collide', onCollide));
-    return { physics: inst.physics, body, instance: inst, display, model: display.model };
+  registerActionEntity(inst);
+  inst.equipmentPresentation = {
+    sprite: { sprite: inst.sprite, art: inst.equipmentAssets },
+    assets: inst.equipmentAssets,
+    hats: inst.hatAssets,
+    lightParent: inst,
+    sanityPercent: options.sanityPercent ?? (options.stats ? inst.stats.sanity.percent : undefined),
+    soundPosition: inst.transform.position,
   };
+  inst.fxScheduler = new GameTimeScheduler();
+  inst.bookFx = new BookFxController(inst, inst.fxScheduler, resources);
+
+  // Lua 2894. The stategraph can now access all its components.
+  inst.SetStateGraph(inst => new WilsonStateGraph(inst));
+  inst.ListenForEvent('newstate', OnNewState);
+  // Not ported (Lua 2895-2895): the local world has skeletons.
+  //   inst.sg.mem.nocorpse = not TheSim:HasPlayerSkeletons()
+  // Lua 2897
+  RegisterMasterEventListeners(inst);
+  // Not ported (Lua 2900-2902): HUD controls owned by the application.
+  //   inst.IsHUDVisible = fns.IsHUDVisible
+  //   inst.ShowActions = fns.ShowActions
+  //   inst.ShowCrafting = fns.ShowCrafting
+  // Lua 2903
+  inst.ShowHUD = show => fns_ShowHUD(inst, show);
+  // Not ported (Lua 2904-2928): the application binds the camera and screen. Other HUD and scaling controls are unused.
+  //   inst.ShowPopUp = fns.ShowPopUp
+  //   inst.ResetMinimapOffset = fns.ResetMinimapOffset
+  //   inst.CloseMinimap = fns.CloseMinimap
+  //   inst.SetCameraDistance = fns.SetCameraDistance
+  //   inst.AddCameraExtraDistance = fns.AddCameraExtraDistance
+  //   inst.RemoveCameraExtraDistance = fns.RemoveCameraExtraDistance
+  //   inst.SetCameraZoomed = fns.SetCameraZoomed
+  //   inst.SetAerialCamera = fns.SetAerialCamera
+  //   inst.SnapCamera = fns.SnapCamera
+  //   inst.ScreenFade = fns.ScreenFade
+  //   inst.ScreenFlash = fns.ScreenFlash
+  //   inst.SetBathingPoolCamera = fns.SetBathingPoolCamera
+  //   inst.YOTB_unlockskinset = fns.YOTB_unlockskinset
+  //   inst.YOTB_issetunlocked = fns.YOTB_issetunlocked
+  //   inst.YOTB_isskinunlocked = fns.YOTB_isskinunlocked
+  //   inst.IsNearDanger = fns.IsNearDanger
+  //   inst.SetGymStartState = fns.SetGymStartState
+  //   inst.SetGymStopState = fns.SetGymStopState
+  //   inst.SwapAllCharacteristics = fns.SwapAllCharacteristics
+  //   inst._scalesource = nil
+  //   inst.ApplyScale = fns.ApplyScale
+  //   inst.ApplyAnimScale = fns.ApplyAnimScale
+  // Lua 2930-2932
+  if (inst.starting_inventory === undefined) {
+    inst.starting_inventory = starting_inventory;
+  }
+  // Lua 2934
+  inst.skeleton_prefab = 'skeleton_player';
+  // Lua 2936-2938
+  if (master_postinit !== undefined) {
+    master_postinit(inst);
+  }
+  // Not ported (Lua 2941-2946): sleepingbaguser controls sleep. Player saves are handled separately.
+  //   inst.OnSleepIn = OnSleepIn
+  //   inst.OnWakeUp = OnWakeUp
+  //   inst._OnSave = inst.OnSave
+  //   inst._OnPreLoad = inst.OnPreLoad
+  //   inst._OnLoad = inst.OnLoad
+  // Lua 2947
+  inst._OnNewSpawn = inst.OnNewSpawn;
+  // Not ported (Lua 2948-2950): saving and despawning are handled separately.
+  //   inst._OnDespawn = inst.OnDespawn
+  //   inst.OnSave = OnSave
+  //   inst.OnPreLoad = OnPreLoad
+  // Lua 2951-2952
+  inst.OnLoad = OnLoad;
+  inst.OnNewSpawn = OnNewSpawn;
+  // Not ported (Lua 2953-2961): despawn, transformations and world enlightenment.
+  //   inst.OnDespawn = OnDespawn
+  //   inst.ChangeToMonkey = ChangeToMonkey
+  //   inst.ChangeFromMonkey = ChangeBackFromMonkey
+  //   inst.IsActing = ex_fns.IsActing
+  //   fns.OnAlterNight(inst)
+  //   fns.OnFullMoonEnlightenment(inst, TheWorld.state.isfullmoon)
+  // Lua 2964-2965
+  inst.SaveForReroll = () => SaveForReroll(inst);
+  inst.LoadForReroll = data => LoadForReroll(inst, data);
+  // Not ported (Lua 2967-2977): fire, canopy, loading protection, skill updates and world notification before world binding.
+  //   inst:ListenForEvent("startfiredamage", OnStartFireDamage)
+  //   inst:ListenForEvent("stopfiredamage", OnStopFireDamage)
+  //   inst:ListenForEvent("burnt", OnBurntHands)
+  //   inst:ListenForEvent("onchangecanopyzone", OnChangeCanopyZone)
+  //   inst.EnableLoadingProtection = fns.EnableLoadingProtection
+  //   inst.DisableLoadingProtection = fns.DisableLoadingProtection
+  //   inst:PushEvent("newskillpointupdated")
+  //   TheWorld:PushEvent("ms_playerspawn", inst)
+
+  // The local player is also the active player (Lua 1042).
+  RegisterActivePlayerEventListeners(inst);
+  // inventory_replica.lua: equipping and unequipping can change the action filter.
+  inst.ListenForEvent('equip', OnHeavyLiftingDirty);
+  inst.ListenForEvent('unequip', OnHeavyLiftingDirty);
+  inst.components.age?.OnLoad(options.age);
+  loadPlayerStats(inst, inst.stats, options.stats);
+  display.onDispose(() => releasePlayerAssets(inst));
+  display.update(0);
+
+  inst.bindPhysics(world);
+  const body = inst.physicsBody as PlayerBody;
+  body.canJump = false;
+  const onCollide = () => {
+    body.canJump = true;
+  };
+  body.addEventListener('collide', onCollide);
+  inst.onRemove(() => body.removeEventListener('collide', onCollide));
+
+  // Lua 2980. The application also needs the display and bound physics.
+  return { physics: inst.physics, body, instance: inst, display, model: display.model };
 }

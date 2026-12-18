@@ -119,4 +119,4 @@ function master_postinit(inst: PlayerInstance): void {
 }
 
 /** wortox.lua: MakePlayerCharacter("wortox", prefabs, assets, common_postinit, master_postinit), with its ported ANIM assets. */
-export const wortox = MakePlayerCharacter('wortox', ['wortox_portal.zip'], common_postinit, master_postinit);
+export const wortox = MakePlayerCharacter('wortox', undefined, ['wortox_portal.zip'], common_postinit, master_postinit);

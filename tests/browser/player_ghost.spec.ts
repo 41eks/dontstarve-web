@@ -143,7 +143,7 @@ test('a ghost that haunts the multiplayer portal is resurrected there with a hea
         invincible: stats.playerStats.health.invincible,
         visible: player.visible && player.children.every((child: any) => child.visible),
         x: Math.round(player.position.x * 10) / 10,
-        slippery: !!(window as any).__prefabInstance(player).slipperyfeet,
+        slippery: !!(window as any).__prefabInstance(player).components.slipperyfeet,
         tags: (window as any).__prefabInstance(player).listTags(),
         portalTags: (window as any).__prefabInstance(portal).listTags(),
         hauntable: !!(

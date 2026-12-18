@@ -155,6 +155,9 @@ it('declares player art and retains its entity, equipment, body and shared asset
   scene.add(model);
   model.position.set(12, 0, -6);
   const position = instance.position;
+  expect(instance.persists).toBe(false);
+  expect(instance.stats.hunger.current).toBe(instance.stats.hunger.max);
+  expect(instance.stats.sanity.current).toBe(instance.stats.sanity.max);
   expect(instance.sprite).toBeInstanceOf(SpriteState);
   expect(instance.position).toBe(model.position);
   expect(instance.physicsBody).toBe(body);
@@ -247,8 +250,12 @@ it('declares tagged book FX as child instances and expires them on game timers w
   for (const root of roots) {
     expect(combined.some(part => part.image === root.image)).toBe(true);
   }
-  // The layered roots join the player's billboard; book_fx is its child, drawn on its own.
-  expect(meshes(model)).toHaveLength(2);
+  // A layered follower keeps a hidden transform for its light. Its art only appears in the composite.
+  const visible = new Set<THREE.Object3D>();
+  model.traverseVisible(object => visible.add(object));
+  const bookFx = fx.find(entry => prefabInstance(entry.display!.model)!.prefab === 'book_fx')!;
+  expect(visible.has(bookFx.display!.model)).toBe(true);
+  expect(visible.has(rootsFx.display!.model)).toBe(false);
   instance.setActive(false);
   await settle();
   for (const entry of fx) {

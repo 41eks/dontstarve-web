@@ -369,6 +369,7 @@ export interface WilsonStateInst {
     readonly combat?: WilsonCombat;
     /** embarker.lua: moves the player across a platform hop. */
     readonly embarker?: WilsonEmbarker;
+    readonly slipperyfeet?: { SetCurrent(value: number): void };
     /** bundler.lua: the bundling the bundle states start, finish and stop. */
     readonly bundler?: { StopBundling(): void; OnFinishBundling(): void };
   };
@@ -404,7 +405,6 @@ export interface WilsonStateInst {
   motorSpeed?: number;
   /** inst.components.locomotor:WantsToMoveForward(). */
   readonly wantsToMoveForward: boolean;
-  readonly slipperyfeet?: { SetCurrent(value: number): void };
   readonly soulHopHost?: WilsonSoulHopHost;
   readonly deathHost?: WilsonDeathHost;
   readonly fishingHost?: WilsonFishingHost;
@@ -1399,7 +1399,10 @@ const states: WilsonState[] = [
       ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
-      inst.context.entity.slipperyfeet?.SetCurrent(0);
+      // Lua 24038-24039
+      if (inst.context.entity.components.slipperyfeet) {
+        inst.context.entity.components.slipperyfeet.SetCurrent(0);
+      }
       inst.context.playClips([clip('slip_pre'), clip('slip_loop')]);
       inst.context.entity.SoundEmitter.PlaySound('dontstarve/movement/iceslab_slipping');
       inst.statemem.speed = speed ?? inst.context.entity.runSpeed;
@@ -1470,7 +1473,10 @@ const states: WilsonState[] = [
       ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
-      inst.context.entity.slipperyfeet?.SetCurrent(0);
+      // Lua 24159-24160
+      if (inst.context.entity.components.slipperyfeet) {
+        inst.context.entity.components.slipperyfeet.SetCurrent(0);
+      }
       inst.context.playClips([clip('slip_fall_pre')]);
       inst.context.entity.SoundEmitter.PlaySound('dontstarve/movement/slip_fall_whoop');
       if (typeof speed === 'number') {
@@ -1523,7 +1529,10 @@ const states: WilsonState[] = [
       ForceStopHeavyLifting(inst.context.entity);
       inst.context.entity.locomotor?.stop();
       inst.context.clearBufferedAction();
-      inst.context.entity.slipperyfeet?.SetCurrent(0);
+      // Lua 24236-24237
+      if (inst.context.entity.components.slipperyfeet) {
+        inst.context.entity.components.slipperyfeet.SetCurrent(0);
+      }
       inst.context.playClips([clip('slip_fall_idle')]);
     },
     events: [

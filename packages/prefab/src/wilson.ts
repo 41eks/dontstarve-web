@@ -8,4 +8,4 @@ function common_postinit(inst: PlayerInstance): void {
 }
 export const WILSON_STATS = { health: WILSON_HEALTH, hunger: WILSON_HUNGER, sanity: WILSON_SANITY } as const;
 // Not ported (Lua 153-179): Wilson-specific beard growth and skills. inst:AddComponent("beard")
-export const wilson = MakePlayerCharacter('wilson', [], common_postinit);
+export const wilson = MakePlayerCharacter('wilson', undefined, [], common_postinit);

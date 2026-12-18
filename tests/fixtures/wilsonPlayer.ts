@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
-import { PlayerInstance, ShowHUD } from '../../packages/prefab/src/player_common';
+import { PlayerInstance, fns_ShowHUD } from '../../packages/prefab/src/player_common';
 import { WilsonStateGraph } from '../../packages/stategraphs/src/SGwilson';
 import { testEnts } from './entsFixture';
 import { bindInstance } from '../../packages/prefab/src/prefabInstance';
@@ -26,7 +26,7 @@ export function wilsonPlayer(
   // The model is the inst's, as createPrefabEntity binds it.
   bindInstance(inst.transform.model, inst);
   inst.addTag('player');
-  inst.ShowHUD = show => ShowHUD(inst, show);
+  inst.ShowHUD = show => fns_ShowHUD(inst, show);
   const sounds: string[] = [];
   playedSounds.set(inst, sounds);
   vi.spyOn(inst.AddSoundEmitter(), 'PlaySound').mockImplementation(path => {

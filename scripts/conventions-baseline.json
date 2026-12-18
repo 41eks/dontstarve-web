@@ -99,9 +99,6 @@
     "component-dispose-on-remove": 1,
     "instance-method": 1
   },
-  "packages/prefab/src/player_common.ts": {
-    "component-dispose-on-remove": 4
-  },
   "packages/prefab/src/pond.ts": {
     "instance-method": 6
   },

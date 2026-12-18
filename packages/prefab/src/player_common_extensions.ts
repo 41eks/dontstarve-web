@@ -1,18 +1,111 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import type { EntityEventData } from '../../componets/src/entityEvents';
+import { removeComponent } from './components';
 import * as THREE from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrefabInstance } from './prefabInstance';
-import { SKELETON_PLAYER_ID, SkeletonInstance } from './skeleton';
+import { SkeletonInstance } from './skeleton';
 import { MakeCharacterPhysics, MakeGhostPhysics, WORLD_SCALE } from './standardcomponents';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { isGhostValidAction } from '../../stategraphs/src/actions';
-import {
-  AddSlipperyFeet,
-  cancelEmote,
-  RemoveSlipperyFeet,
-  type PlayerInstance,
-  type PlayerWithInventory,
-} from './player_common';
+import { AddSlipperyFeet, cancelEmote, type PlayerInstance, type PlayerWithInventory } from './player_common';
 import { ItemEntity } from '@dontstarve-web/inventory';
+
+/** Lua 22-38: `local function ConfigurePlayerLocomotor`. */
+export function ConfigurePlayerLocomotor(inst: PlayerInstance): void {
+  const locomotor = inst.components.locomotor!;
+  // Not ported (Lua 23-24): the local player has no pathfinder or slow multiplier.
+  //   inst.components.locomotor:SetSlowMultiplier(0.6)
+  //   inst.components.locomotor.pathcaps = { player = true, ignorecreep = true }
+  // Lua 25-26
+  locomotor.walkspeed = dstUnitsToWorld(4);
+  locomotor.runspeed = dstUnitsToWorld(6);
+  // Not ported (Lua 27-28): road and creep speed bonuses.
+  //   inst.components.locomotor.fasteronroad = true
+  //   inst.components.locomotor:SetFasterOnCreep(inst:HasTag("spiderwhisperer"))
+  // Lua 29-30
+  locomotor.SetTriggersCreep(!inst.hasTag('spiderwhisperer'));
+  locomotor.SetAllowPlatformHopping(true);
+  // Lua 31-32. bindPlayerLocomotor sets these on the scene locomotor that performs hops.
+  // Not ported (Lua 33-37): directional events and extra character configuration.
+  //   inst.components.locomotor.pusheventwithdirection = true
+  //   if inst.ExtraConfigurePlayerLocomotor ~= nil then
+  //   inst.ExtraConfigurePlayerLocomotor(inst)
+  //   end
+}
+
+/** Lua 192-265: `local function OnPlayerDeath`. */
+export function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death']): void {
+  // Lua 193-196
+  if (inst.hasTag('playerghost')) {
+    return;
+  }
+  // Not ported (Lua 198-200): console achievements.
+  //   if IsConsole() then
+  //   TheGameService:NotifyProgress("dayssurvived",inst.components.age:GetAgeInDays(), inst.userid)
+  //   end
+  // Lua 202
+  inst.ClearBufferedAction();
+  // Not ported (Lua 204-225): revivable corpses, character-specific saves and inventory windows.
+  //   if inst.components.revivablecorpse then
+  //   inst.components.inventory:Hide()
+  //   else
+  //   if inst.components.skilltreeupdater:IsActivated("winona_charlie_2") then
+  //   local rose = inst.components.inventory:FindItem(IsCharlieRose)
+  //   if rose then
+  //   if rose.components.stackable then
+  //   rose.components.stackable:Get():Remove()
+  //   else
+  //   rose:Remove()
+  //   end
+  //   inst.charlie_vinesave = true
+  //   end
+  //   elseif inst.components.skilltreeupdater:IsActivated("wx78_ghostrevive_2") then
+  //   if inst.components.upgrademoduleowner and inst.components.upgrademoduleowner:IsChargeMaxed() then
+  //   inst.wx78_backupbody_save = true
+  //   end
+  //   end
+  //   if inst.charlie_vinesave then
+  //   inst.components.inventory:Hide()
+  //   else
+  //   inst.components.inventory:Close()
+  // Lua 226
+  inst.components.age?.PauseAging();
+  // Not ported (Lua 229-231): multiplayer popups and client identity.
+  //   inst:PushEvent("ms_closepopups")
+  //   inst.deathclientobj = TheNet:GetClientTableForUser(inst.userid)
+  // Lua 232
+  inst.deathcause = data?.cause ?? 'unknown';
+  // Not ported (Lua 233-264): shard, player killer and announcement metadata.
+  //   inst.last_death_position = Vector3(inst.Transform:GetWorldPosition())
+  //   inst.last_death_shardid = TheShard:GetShardId()
+  //   if data == nil or data.afflicter == nil then
+  //   inst.deathpkname = nil
+  //   elseif data.afflicter.overridepkname ~= nil then
+  //   inst.deathpkname = data.afflicter.overridepkname
+  //   inst.deathbypet = data.afflicter.overridepkpet
+  //   else
+  //   local killer = data.afflicter.components.follower ~= nil and data.afflicter.components.follower:GetLeader() or nil
+  //   if killer ~= nil and
+  //   killer.components.petleash ~= nil and
+  //   killer.components.petleash:IsPet(data.afflicter) then
+  //   inst.deathbypet = true
+  //   else
+  //   killer = data.afflicter
+  //   end
+  //   inst.deathpkname = killer:HasTag("player") and killer:GetDisplayName() or nil
+  //   end
+  //   if not (inst.ghostenabled or inst.components.revivablecorpse or inst.charlie_vinesave) then
+  //   if inst.deathcause ~= "file_load" then
+  //   inst.player_classified:AddMorgueRecord()
+  //   local announcement_string = GetNewDeathAnnouncementString(inst, inst.deathcause, inst.deathpkname, inst.deathbypet)
+  //   if announcement_string ~= "" then
+  //   TheNet:AnnounceDeath(announcement_string, inst.entity)
+  //   end
+  //   end
+  //   DeleteUserSession(inst)
+  //   end
+}
 
 /** player_common_extensions.lua GhostActionFilter: pushed when dying, popped by CommonActualRez. */
 const GhostActionFilter = isGhostValidAction;
@@ -67,7 +160,7 @@ export function makeAlive(inst: PlayerInstance, state: 'portal_rez' | 'amulet_re
 
 /** player_common_extensions.lua SpawnDeathProduct: skeleton_player at the death point, described with the character, name and cause. */
 function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void {
-  const skel = inst.SpawnPrefab?.(SKELETON_PLAYER_ID, position);
+  const skel = inst.SpawnPrefab?.(inst.skeleton_prefab, position);
   if (skel instanceof SkeletonInstance) {
     skel.SetSkeletonDescription(inst.prefab, inst.transform.model.name, inst.deathcause);
   }
@@ -78,7 +171,7 @@ function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void 
  * switch to the ghost bank, light and stategraph, run CommonPlayerDeath and enter ghost mode. `loading` resumes a saved
  * ghost: no skeleton or die_fx, no appear animation, and the saved stats are kept.
  * Not ported: death announcement, morgue record, user session, the playercorpse branch, and components the player lacks
- * here (burnable, freezable, propagator, grogginess, moisture, sheltered, age, temperature, frostybreather).
+ * here (burnable, freezable, propagator, grogginess, moisture, sheltered, temperature, frostybreather).
  */
 export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: boolean; loading?: boolean }): void {
   if (inst.hasTag('playerghost')) {
@@ -97,18 +190,19 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
   inst.sprite.setLightOverride(GHOST_LIGHT_OVERRIDE);
   setGhostLight(inst, true);
 
-  // CommonPlayerDeath
+  // CommonPlayerDeath, Lua 642-651
+  removeComponent(inst, 'slipperyfeet');
+  inst.components.debuffable?.Enable(false);
+  inst.components.age?.PauseAging();
   const { health, hunger, sanity } = inst.stats;
   health.SetInvincible(true);
   health.canheal = false;
-  inst.components.debuffable?.Enable(false);
   if (!loading) {
     sanity.SetPercent(0.5);
     hunger.SetPercent(2 / 3);
   }
   hunger.Pause();
   sanity.ignore = true;
-  RemoveSlipperyFeet(inst);
 
   MakeGhostPhysics(inst, 1, 0.5);
   inst.components.playeractionpicker?.PushActionFilter(GhostActionFilter, GHOST_ACTION_FILTER_PRIORITY);
@@ -252,11 +346,15 @@ function DoActualRez(inst: PlayerInstance, source: RezSource): void {
 
   // CommonActualRez
   inst.components.playeractionpicker?.PopActionFilter(GhostActionFilter);
+  // Lua 274-279
+  inst.components.age?.ResumeAging();
   inst.stats.health.canheal = true;
-  inst.components.debuffable?.Enable(true);
   inst.stats.hunger.Resume();
-  inst.stats.sanity.ignore = false;
+  // Lua 298-309
   AddSlipperyFeet(inst);
+  inst.components.debuffable?.Enable(true);
+  inst.stats.sanity.ignore = false;
+  ConfigurePlayerLocomotor(inst);
   inst.removeTag('playerghost');
   inst.removeTag('reviving');
   inst.PushEvent('ms_respawnedfromghost', undefined);
@@ -284,4 +382,58 @@ export function GivePlayerStartingItems(
       inventory.GiveItem(inventory.entities.create({ itemId: v, count: 1, skinId }));
     }
   }
+}
+
+/** Lua 1298-1308: `local function SetupBaseSymbolVisibility`. */
+export function SetupBaseSymbolVisibility(inst: PrefabInstance): void {
+  // Lua 1299: inst.AnimState:Hide("ARM_carry")
+  inst.AnimState.Hide('ARM_carry');
+  // Lua 1300: inst.AnimState:Hide("HAT")
+  inst.AnimState.Hide('HAT');
+  // Lua 1301: inst.AnimState:Hide("HAIR_HAT")
+  inst.AnimState.Hide('HAIR_HAT');
+  // Lua 1302: inst.AnimState:Show("HAIR_NOHAT")
+  inst.AnimState.Show('HAIR_NOHAT');
+  // Lua 1303: inst.AnimState:Show("HAIR")
+  inst.AnimState.Show('HAIR');
+  // Lua 1304: inst.AnimState:Show("HEAD")
+  inst.AnimState.Show('HEAD');
+  // Lua 1305: inst.AnimState:Hide("HEAD_HAT")
+  inst.AnimState.Hide('HEAD_HAT');
+  // Lua 1306: inst.AnimState:Hide("HEAD_HAT_NOHELM")
+  inst.AnimState.Hide('HEAD_HAT_NOHELM');
+  // Lua 1307: inst.AnimState:Hide("HEAD_HAT_HELM")
+  inst.AnimState.Hide('HEAD_HAT_HELM');
+}
+
+/** Lua 1310-1333: `local function SetupOverrideBuilds`. */
+export function SetupOverrideBuilds(inst: PrefabInstance): void {
+  // Not ported (Lua 1312-1313): builds outside the supported player animations.
+  //   inst.AnimState:AddOverrideBuild("player_hit_darkness")
+  //   inst.AnimState:AddOverrideBuild("player_receive_gift")
+  // Lua 1314
+  inst.AnimState.AddOverrideBuild('player_actions_uniqueitem');
+  // Not ported (Lua 1315-1315): additional unique items.
+  //   inst.AnimState:AddOverrideBuild("player_actions_uniqueitem_2")
+  // Lua 1316
+  inst.AnimState.AddOverrideBuild('player_wrap_bundle');
+  // Not ported (Lua 1317-1321): additional combat animations.
+  //   inst.AnimState:AddOverrideBuild("player_lunge")
+  //   inst.AnimState:AddOverrideBuild("player_attack_leap")
+  //   inst.AnimState:AddOverrideBuild("player_superjump")
+  //   inst.AnimState:AddOverrideBuild("player_multithrust")
+  //   inst.AnimState:AddOverrideBuild("player_parryblock")
+  // Lua 1322
+  inst.AnimState.AddOverrideBuild('player_emote_extra');
+  // Not ported (Lua 1323-1328): boat actions and ocean fishing.
+  //   inst.AnimState:AddOverrideBuild("player_boat_plank")
+  //   inst.AnimState:AddOverrideBuild("player_boat_net")
+  //   inst.AnimState:AddOverrideBuild("player_boat_sink")
+  //   inst.AnimState:AddOverrideBuild("player_oar")
+  //   inst.AnimState:AddOverrideBuild("player_actions_fishing_ocean_new")
+  // Lua 1329
+  inst.AnimState.AddOverrideBuild('player_actions_farming');
+  // Not ported (Lua 1330-1332): cowbell and shadow thrall.
+  //   inst.AnimState:AddOverrideBuild("player_actions_cowbell")
+  //   inst.AnimState:AddOverrideBuild("player_shadow_thrall_parasite")
 }

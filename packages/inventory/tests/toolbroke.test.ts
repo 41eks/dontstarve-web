@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { playerEntity } from './playerEntity';
 import { inventorySlotAddress } from '../src';
 import { Tool } from '../../componets/src/tool';
-import { equipSamePrefab } from '../../prefab/src/player_common';
+import { fns_OnItemRanOut } from '../../prefab/src/player_common';
 import { inventorySlot, testInventoryStore } from './testItems';
 
 const specs = { bugnet: { name: '捕虫网', icon: 'bugnet.tex', maxStack: 1 } };
@@ -45,8 +45,11 @@ it('equips another item of the same prefab only when the slot is empty', () => {
     FindItem: (test: (i: never) => boolean) => (test(item as never) ? (item as never) : null),
     EquipFromInventory: equip,
   });
-  expect(equipSamePrefab(inventory({}), 'axe', 'hand')).toBe(false);
-  expect(equipSamePrefab(inventory(null), 'pickaxe', 'hand')).toBe(false);
-  expect(equipSamePrefab(inventory(null), 'axe', 'hand')).toBe(true);
+  const ranOut = (equipped: unknown, prefab: string) =>
+    fns_OnItemRanOut({ components: { inventory: inventory(equipped) } }, { prefab, equipslot: 'hand' });
+  ranOut({}, 'axe');
+  ranOut(null, 'pickaxe');
+  expect(equip).not.toHaveBeenCalled();
+  ranOut(null, 'axe');
   expect(equip).toHaveBeenCalledExactlyOnceWith(item);
 });

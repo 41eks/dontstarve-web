@@ -22,7 +22,6 @@ import { followCamera } from './camera';
 import { backpackContainerId } from '@dontstarve-web/inventory';
 import { player, playerBody, playerInstance, playerPhysics } from './player';
 import {
-  OnNewSpawn,
   OnPlayerJoined,
   hasPlayerInventory,
   OnHeavyLiftingDirty,
@@ -289,9 +288,9 @@ playerInstance.mountFx = display => registry.mountPrefabDisplay(display);
 const screenFade = createScreenFade();
 playerInstance.ScreenFade = (isfadein, time) => screenFade.fade(isfadein, time);
 playerInstance.SnapCamera = () => followCamera.snap();
-// A saved ghost resumes as a ghost (OnLoad is_ghost → OnMakePlayerGhost({ loading = true })).
-if (initialSave.players.local.ghost) {
-  playerInstance.PushEvent('makeplayerghost', { loading: true });
+// The inventory and resurrection services must be bound before player_common.OnLoad.
+if (!isReroll) {
+  playerInstance.OnLoad?.(playerInstance, { is_ghost: initialSave.players.local.ghost });
 }
 const stopGhostWatch: (() => void)[] = [];
 // A ghost has no inventory: the bar follows the ghost-mode signal, hidden while true and shown again once false.
@@ -489,7 +488,7 @@ export const gameReady = gameUi.minimap
   .then(() => sceneResources.start())
   .then(() => {
     if (isReroll && hasPlayerInventory(playerInstance)) {
-      OnNewSpawn(playerInstance);
+      playerInstance.OnNewSpawn?.(playerInstance);
       playerSpawner.SpawnAtLocation(
         sceneResources.worldEvents,
         playerInstance,
