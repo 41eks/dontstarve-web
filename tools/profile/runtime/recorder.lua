@@ -1232,4 +1232,11 @@ api.traceCalls = function(inst, traced, skip, classes)
     end
 end
 
+-- The spawned child's periodic task, such as forcefieldfx's light update. Declared here, after every recorded line.
+function api.runSpawnedPeriodicTask(name)
+    local child = assert(spawned[name], "no spawned " .. name)
+    local periodic = assert(periodic_callbacks[proxies[child].entity], "no periodic task on " .. name)
+    periodic.callback(child, table.unpack(periodic.args, 1, periodic.args.n))
+end
+
 return api
