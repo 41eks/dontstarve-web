@@ -168,7 +168,7 @@ export function renderScenePasses(
   for (const pass of visiblePasses(scene)) {
     pass.render(renderer, camera, lighting, scene);
   }
-  orderScenePainter(scene);
+  orderScenePainter(scene, camera);
 }
 
 /** Offscreen inputs and the world share one matrix traversal, including spatial-index updates. */
@@ -195,7 +195,7 @@ export function renderSceneWithPasses(
       pass.render(renderer, camera, preparedLighting, scene);
     }
     // Every batch's place among the ordinary billboards needs every pass's sprites.
-    orderScenePainter(scene);
+    orderScenePainter(scene, camera);
     renderer.render(scene, camera);
   } finally {
     scene.matrixWorldAutoUpdate = sceneAutoUpdate;

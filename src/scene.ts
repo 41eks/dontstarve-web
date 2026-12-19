@@ -5,7 +5,7 @@ import * as CANNON from 'cannon-es';
 import { world, worldState } from './physics';
 import CannonDebugger from 'cannon-es-debugger';
 import * as THREE from 'three';
-import { setOrdinarySpriteKeys, updateSpriteRenderOrders } from '@dontstarve-web/animation';
+import { setOrdinarySprites, updateSpriteRenderOrders, type OrdinarySprites } from '@dontstarve-web/animation';
 import { EventEmitter, scheduler } from '@dontstarve-web/signals';
 
 import { animate, backTasks, middleTasks } from './animate';
@@ -97,16 +97,17 @@ const updatePlayerMovement = updateMovement(followCamera, player, playerBody, lo
 const updateAnimation = createAnimationUpdater(player);
 const cameraWorldQuaternion = new THREE.Quaternion();
 const playerRenderEntries = [{ object: player, footPosition: player.position }];
-/** The ordinary billboards' keys written this frame, which the scene's batches are drawn around. */
-const ordinaryKeys: number[] = [];
+/** The ordinary billboards written this frame, which the scene's batches are drawn around. */
+const ordinarySprites: OrdinarySprites = { keys: [], groups: [] };
 
 // Every shown entity writes its own key each frame, so one spawned, moved or given an effect (fire) orders itself
 // even while the player and camera stand still.
 function updateCharacterRenderOrder(registry: EntityRegistry) {
-  ordinaryKeys.length = 0;
-  updateSpriteRenderOrders(playerRenderEntries, camera.matrixWorldInverse, ordinaryKeys);
-  updateSpriteRenderOrders(registry.renderEntities, camera.matrixWorldInverse, ordinaryKeys);
-  setOrdinarySpriteKeys(scene, ordinaryKeys);
+  ordinarySprites.keys.length = 0;
+  ordinarySprites.groups.length = 0;
+  updateSpriteRenderOrders(playerRenderEntries, camera.matrixWorldInverse, ordinarySprites);
+  updateSpriteRenderOrders(registry.renderEntities, camera.matrixWorldInverse, ordinarySprites);
+  setOrdinarySprites(scene, ordinarySprites);
 }
 
 /** The player's run speed, times locomotor:GetSpeedMultiplier (equipped items' walkspeedmult). */

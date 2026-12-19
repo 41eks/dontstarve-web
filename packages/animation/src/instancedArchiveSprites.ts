@@ -3,7 +3,13 @@ import type { Animation, ResolvedSprite } from './animationAssets';
 import { compileSceneAsync } from './compileScene';
 import { InstancedSpriteAtlases, appearanceLocation, type Appearance } from './instancedSpriteAtlases';
 import { InstancedSpriteBatches, type BatchPage, type BatchedSegment, type SegmentKey } from './instancedSpriteBatches';
-import { SpriteCameraView, createSpriteSpatial, type FootOrder, type SpriteSpatial } from './instancedSpriteOrder';
+import {
+  SpriteCameraView,
+  createSpriteSpatial,
+  type FootOrder,
+  type ScreenBounds,
+  type SpriteSpatial,
+} from './instancedSpriteOrder';
 import { createSpritePlacement, placeAtRoot, placeSprite } from './instancedSpritePlacement';
 import { watchWorldMatrixChanges } from './matrixUpdates';
 import { NO_OCEAN_SHADING, type SpriteOceanShading } from './oceanShading';
@@ -84,6 +90,13 @@ interface DrawEntry extends FootOrder {
   member: InstancedSpriteMember;
   frame: RgbaSpriteAtlasFrame | InstancedPartFrame;
   page: DrawPage;
+  /** Where the sprite lies on screen, for the painter's overlap test; unset while its sphere reaches behind the camera. */
+  bounds?: ScreenBounds;
+  /** Reused for `bounds`. */
+  screen?: ScreenBounds;
+  /** The camera and spatial versions `bounds` were projected at. */
+  boundsCamera: number;
+  boundsSpatial: number;
 }
 interface DrawPage extends PainterPage {
   /** A composed atlas page, or a part table drawing each entity as one instance per part slot. */
@@ -96,6 +109,9 @@ interface DrawPage extends PainterPage {
   count: number;
   sortDirty: boolean;
   version: number;
+  boundsVersion: number;
+  /** Whether an entry's screen bounds changed this frame. */
+  boundsDirty: boolean;
 }
 
 let nextPageId = 0;
@@ -410,13 +426,36 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
             count: 0,
             sortDirty: false,
             version: 0,
+            boundsVersion: 0,
+            boundsDirty: false,
           }),
         );
       }
-      const draw = (entry.draw ??= { entry, member, frame, page, x: 0, y: 0, z: 0, sortLayer: -1, key: 0, camera: -1 });
+      const draw = (entry.draw ??= {
+        entry,
+        member,
+        frame,
+        page,
+        x: 0,
+        y: 0,
+        z: 0,
+        sortLayer: -1,
+        key: 0,
+        camera: -1,
+        boundsCamera: -1,
+        boundsSpatial: -1,
+      });
       // The ordinary sprites' foot key, so batched and ordinary sprites follow one rule.
       if (view.placeFoot(draw, entry.foot.matrixWorld, entry.depthOffset ? 2 : 1)) {
         page.sortDirty = true;
+      }
+      // The painter batches sprites that do not overlap on screen past each other.
+      if (draw.boundsCamera !== view.version || draw.boundsSpatial !== spatial.version) {
+        draw.boundsCamera = view.version;
+        draw.boundsSpatial = spatial.version;
+        const bounds = (draw.screen ??= { minX: 0, minY: 0, maxX: 0, maxY: 0 });
+        draw.bounds = view.screenBounds(spatial, entry.placement, bounds) ? bounds : undefined;
+        page.boundsDirty = true;
       }
       draw.member = member;
       draw.frame = frame;
@@ -439,6 +478,10 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
           page.entries.push(...page.members);
           page.entries.sort(byFoot);
           page.version++;
+        }
+        if (page.boundsDirty) {
+          page.boundsDirty = false;
+          page.boundsVersion++;
         }
         if (page.count > 0) {
           current.push(page);
@@ -484,7 +527,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       this.composeAtlases(renderer, PREWARM_COMPOSE_BUDGET_MS, 'compose:prewarm');
     }
     this.renderPass(renderer, camera, scene, 0, 'compose:prewarm');
-    orderScenePainter(scene);
+    orderScenePainter(scene, camera);
     await this.batches.compile(renderer, camera, signal);
     // Prepare the ordinary shared-frame material variant used when an entity starts working.
     const proxies = new Set<THREE.Mesh>();

@@ -6,7 +6,7 @@ import { InstancedPartMaterial } from '../src/instancedPartMaterial';
 import { installMatrixGate } from '../src/matrixGate';
 import { renderScenePasses } from '../src/sceneRenderPass';
 import { spriteRenderOrderKey } from '../src/renderOrder';
-import { setOrdinarySpriteKeys } from '../src/scenePainter';
+import { setOrdinarySprites } from '../src/scenePainter';
 
 /** The animation names composed, in order, and the textures of the pages the mock composer delivered. */
 const composed = vi.hoisted(() => ({
@@ -446,16 +446,18 @@ it('draws each run of a page at its place in the key order, cut where an ordinar
     s.render();
     const keys = s.entries.map(entry => spriteRenderOrderKey(entry.model.position, s.camera.matrixWorldInverse, 0, 1));
     expect(drawn()).toEqual([[keys[0], [0, 1, 2]]]);
-    // A billboard (the player) between the first two: the page is drawn as two batches around it.
+    // A billboard (the player) between the first two, over them on screen: the page is drawn as two batches around it.
     const between = spriteRenderOrderKey(new THREE.Vector3(0, 0, -1), s.camera.matrixWorldInverse);
-    setOrdinarySpriteKeys(s.scene, [between]);
+    const player = new THREE.Mesh(new THREE.PlaneGeometry(100, 100));
+    player.updateMatrixWorld();
+    setOrdinarySprites(s.scene, { keys: [between], groups: [player] });
     s.render();
     expect(drawn()).toEqual([
       [keys[0], [0]],
       [keys[1], [1, 2]],
     ]);
     expect(keys[0] < between && between < keys[1]).toBe(true);
-    setOrdinarySpriteKeys(s.scene, []);
+    setOrdinarySprites(s.scene, { keys: [], groups: [] });
     // A positive SetFinalOffset on a shared foot draws after the others there, as an ordinary billboard's would.
     s.entries.forEach(entry => entry.model.position.set(0, 0, 0));
     s.entries[0].handle.setDepthOffset(true);

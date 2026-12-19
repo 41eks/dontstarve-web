@@ -110,21 +110,33 @@ function spriteRenderLateral(foot: FootPoint, view: THREE.Matrix4): number {
   return m[0] * foot.x + m[4] * foot.y + m[8] * foot.z;
 }
 
+/** The ordinary billboards drawn this frame: each one's key and the group it draws, for the scene's painter. */
+export interface OrdinarySprites {
+  readonly keys: number[];
+  readonly groups: THREE.Object3D[];
+}
+
 /**
  * Writes every shown entity's key; hidden entities and sprites drawn by an instance batch keep theirs. Each key
- * written is also added to `written`, for the scene's painter to place the batches around these billboards.
+ * written is also added to `written` with the entity's render group, for the scene's painter to place the batches
+ * around these billboards.
  */
 export function updateSpriteRenderOrders(
   entries: readonly RenderOrderEntry[],
   view: THREE.Matrix4,
-  written?: number[],
+  written?: OrdinarySprites,
 ): void {
   for (let i = 0; i < entries.length; i++) {
     const { object, footPosition, renderLayer, sortLayer } = entries[i];
     if (isSpriteEntityRendered(object)) {
       const key = spriteRenderOrderKey(footPosition, view, renderLayer, sortLayer);
       setSpriteEntityRenderOrder(object, key);
-      written?.push(key);
+      // setSpriteEntityRenderOrder has thrown unless the sprite has a group.
+      const group = spriteRenderGroups.get(object);
+      if (written && group) {
+        written.keys.push(key);
+        written.groups.push(group);
+      }
     }
   }
 }

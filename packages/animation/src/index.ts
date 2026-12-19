@@ -23,8 +23,9 @@ export {
   setSpriteEntityRenderOrder,
   spriteRenderOrderKey,
   updateSpriteRenderOrders,
+  type OrdinarySprites,
 } from './renderOrder';
-export { setOrdinarySpriteKeys } from './scenePainter';
+export { setOrdinarySprites } from './scenePainter';
 export {
   ArchiveSpriteAssets,
   createArchiveSprite,
