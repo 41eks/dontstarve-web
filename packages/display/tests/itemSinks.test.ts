@@ -1,3 +1,4 @@
+import { Update } from '../../prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -71,6 +72,8 @@ describe('inventoryitem landing and sinks', () => {
       expect(oceanRocks.components.inventoryitem.sinks).toBe(true);
       expect(oceanLog.components.inventoryitem.sinks).toBe(false);
 
+      // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+      Update(0);
       // The first frame's poll lands them; SinkEntity waits for DoTaskInTime(0).
       world.update(1 / 30);
       expect(landed).toHaveBeenCalledTimes(1);

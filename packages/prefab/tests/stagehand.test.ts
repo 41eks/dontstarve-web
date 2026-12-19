@@ -9,7 +9,7 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { STAGEHAND_CONFIG as CONFIG } from '../src/generated/stagehand.schema';
@@ -37,7 +37,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const componentUpdates = new ComponentUpdates();
   const world = bindTestWorld();
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnCampfire = vi.spyOn(fire, 'spawnCampfire');
@@ -50,7 +49,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
       fire,
       getLightLevel,
       spawnLoot,
-      componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
     }),
   );
@@ -70,7 +68,7 @@ function setup(position: Vector3, getLightLevel = () => 1) {
     world,
     update(dt: number) {
       scheduler.advance(dt);
-      componentUpdates.update(dt);
+      Update(dt);
     },
     stagehand,
     awake,
@@ -82,7 +80,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
       prefabs.dispose();
       fire.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       world.unbind();
       unbindGrid();
     },

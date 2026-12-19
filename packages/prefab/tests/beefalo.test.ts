@@ -23,7 +23,7 @@ import {
   type WorldContentEnvironment,
   scheduler,
 } from '@dontstarve-web/signals';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
 import { smallHash } from '../../animation/src/animationAssets';
@@ -68,7 +68,6 @@ function beefaloWorld({
 }: { random?: () => number; physics?: CANNON.World } = {}) {
   serveAssets();
   let poop: Iterable<THREE.Vector3> = [];
-  const componentUpdates = new ComponentUpdates();
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
@@ -82,7 +81,6 @@ function beefaloWorld({
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
   const world: BeefaloWorld = {
-    componentUpdates,
     clock,
     random,
     getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
@@ -108,7 +106,6 @@ function beefaloWorld({
     world,
     prefabs,
     physics,
-    componentUpdates,
     spawn,
     restore,
     /** A player the manager tracks, as the scene tracks its player instance for TheSim. */
@@ -168,7 +165,7 @@ function setup(random: () => number = () => 0) {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
         scheduler.advance(0.1);
         scene.physics.step(0.1);
-        scene.componentUpdates.update(0.1);
+        Update(0.1);
       }
     },
   };
@@ -784,7 +781,7 @@ describe('original beefalo assets', () => {
     for (let i = 0; i < 240; i++) {
       scheduler.advance(1 / 60);
       physics.step(1 / 60);
-      s.componentUpdates.update(1 / 60);
+      Update(1 / 60);
     }
     expect(inst.position.x).toBeGreaterThan(4);
     s.dispose();
@@ -804,7 +801,7 @@ describe('original beefalo assets', () => {
       scheduler.advance(1 / 60);
       player.velocity.x = i < 10 ? 16 : 0; // player_common MakeCharacterPhysics(75, .5) at run speed
       s.physics.step(1 / 60);
-      s.componentUpdates.update(1 / 60);
+      Update(1 / 60);
       if (i === 29) {
         stoppedAt = body.position.x;
       }

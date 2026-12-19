@@ -4,7 +4,6 @@ import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
@@ -36,8 +35,6 @@ export interface TentacleWorld extends FreezableWorld {
   getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab of the loot items; absent draws no loot, as tentacle_pillar's port. */
   spawnGroundItem?: SpawnGroundItem;
-  /** Per-frame updates: drives SGtentacle like update.lua's SGManager:Update. */
-  componentUpdates: ComponentUpdates;
 }
 
 /** tentacle.lua fn: a hostile marsh creature whose SGtentacle is its own. */

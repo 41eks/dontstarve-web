@@ -142,7 +142,7 @@ it('spawns/gives individual swords, preserves failed drops and reskin/pickup ide
     player,
   );
   const registry = new EntityRegistry();
-  const sanity = new Sanity({ components: { inventory }, hasTag: () => false }, 200);
+  const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: { inventory }, hasTag: () => false }, 200);
   sanity.SetCurrent(100);
   const currentSanity = sanity;
   registry.register(
@@ -211,7 +211,10 @@ it('spawns/gives individual swords, preserves failed drops and reskin/pickup ide
     expect(restoredInventory.exportState()).toEqual(held);
     expect(restoredInventory.getEntity(hand)!.snapshot()).toEqual(entity.snapshot());
     expect(saved.players.local.stats!.sanity).toBeCloseTo(87);
-    const restoredComponent = new Sanity({ components: { inventory: restoredInventory }, hasTag: () => false }, 200);
+    const restoredComponent = new Sanity(
+      { StartUpdatingComponent: () => {}, components: { inventory: restoredInventory }, hasTag: () => false },
+      200,
+    );
     restoredComponent.SetCurrent(saved.players.local.stats!.sanity);
     const restoredSanity = restoredComponent;
     restoredComponent.OnUpdate(30);

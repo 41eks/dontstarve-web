@@ -57,6 +57,7 @@ import type { PrefabWorldContext } from './worldContext';
 import { SoundEmitter } from './soundEmitter';
 import { Follower } from './follower';
 import { InstanceAnimState } from './instanceAnimState';
+import { NewUpdatingEnts, StopUpdatingComponents, UpdatingEnts, type UpdatingComponent } from './update';
 
 export type ActionComponents = ComponentActionEntity['components'];
 /** An entity the player can act on: what action selection reads of it, whichever prefab it is. */
@@ -853,6 +854,8 @@ export class PrefabInstance<
   private event_listening?: ListenerTable;
   /** inst.pendingtasks: DoTaskInTime / DoPeriodicTask tasks Remove cancels. */
   private pendingtasks?: Set<EntityTask>;
+  /** self.updatecomponents: what StartUpdatingComponent added, by its component name or "component". */
+  updatecomponents?: Map<UpdatingComponent, string>;
   /** Set as Remove starts; the entity stays valid until it retires at the end, as in EntityScript:Remove. */
   private removing = false;
 
@@ -1064,6 +1067,86 @@ export class PrefabInstance<
       }
     }
     this.event_listeners = undefined;
+  }
+
+  /** entityscript.lua 439-472. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void {
+    if (
+      // Lua 440: not self:IsValid()
+      !this.isValid()
+    ) {
+      // Lua 441: return
+      return;
+    }
+    if (
+      // Lua 444: not self.updatecomponents
+      !this.updatecomponents
+    ) {
+      // Lua 445: self.updatecomponents = {}
+      this.updatecomponents = new Map();
+      // Lua 446: NewUpdatingEnts[self.GUID] = self
+      NewUpdatingEnts.add(this);
+      // Not ported (Lua 447): num_updating_ents = num_updating_ents + 1 — only the debug view reads it.
+    }
+    // Not ported (Lua 450-455, 470-472): do_static_update — static updates run only while the server is paused.
+    if (
+      // Lua 457: StopUpdatingComponents[cmp] == self
+      StopUpdatingComponents.get(cmp) === this
+    ) {
+      // Lua 458: StopUpdatingComponents[cmp] = nil
+      StopUpdatingComponents.delete(cmp);
+    }
+    // Lua 461: local cmpname = nil
+    let cmpname: string | undefined = undefined;
+    // Lua 462: for k,v in pairs(self.components) do
+    for (const [k, v] of Object.entries(this.components)) {
+      if (
+        // Lua 463: v == cmp
+        v === cmp
+      ) {
+        // Lua 464: cmpname = k
+        cmpname = k;
+        // Lua 465: break
+        break;
+      }
+    }
+    // Lua 468: self.updatecomponents[cmp] = cmpname or "component"
+    this.updatecomponents.set(cmp, cmpname ?? 'component');
+  }
+
+  /** entityscript.lua 474-479. */
+  StopUpdatingComponent(cmp: UpdatingComponent): void {
+    if (
+      // Lua 476: self.updatecomponents or self.updatestaticcomponents
+      this.updatecomponents
+    ) {
+      // Lua 477: StopUpdatingComponents[cmp] = self
+      StopUpdatingComponents.set(cmp, this);
+    }
+  }
+
+  /** entityscript.lua 481-501: what the update applies after visiting every entity. */
+  StopUpdatingComponent_Deferred(cmp: UpdatingComponent): void {
+    if (
+      // Lua 482: self.updatecomponents
+      this.updatecomponents
+    ) {
+      // Lua 483: self.updatecomponents[cmp] = nil
+      this.updatecomponents.delete(cmp);
+      if (
+        // Lua 485: IsTableEmpty(self.updatecomponents)
+        this.updatecomponents.size === 0
+      ) {
+        // Lua 486: self.updatecomponents = nil
+        this.updatecomponents = undefined;
+        // Lua 487: UpdatingEnts[self.GUID] = nil
+        UpdatingEnts.delete(this);
+        // Lua 488: NewUpdatingEnts[self.GUID] = nil
+        NewUpdatingEnts.delete(this);
+        // Not ported (Lua 489): num_updating_ents = num_updating_ents - 1.
+      }
+    }
+    // Not ported (Lua 493-501): updatestaticcomponents.
   }
 
   /** EntityScript:DoTaskInTime(time, fn): fn(inst) after `time` game seconds on the scheduler; Remove cancels it. */
@@ -1452,6 +1535,12 @@ export class PrefabInstance<
       remove();
     }
     this.removalHandlers.clear();
+    // entityscript.lua 1735-1740: the entity leaves the updating entities.
+    if (this.updatecomponents) {
+      this.updatecomponents = undefined;
+      UpdatingEnts.delete(this);
+    }
+    NewUpdatingEnts.delete(this);
     const children = this.childSet;
     this.childSet = undefined;
     for (const child of children ?? []) {

@@ -1,3 +1,4 @@
+import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -7,7 +8,6 @@ import { Follow } from '../../packages/behaviours/src/follow';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { createMemo, createSignal } from '../../packages/signals/src';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
 import { hutchPrefabs, HutchInstance } from '../../packages/prefab/src/hutch';
@@ -74,7 +74,6 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const updates = new ComponentUpdates();
   const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -83,7 +82,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     hutchPrefabs({
-      componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
@@ -121,7 +119,7 @@ function setup() {
     tick(frames: number) {
       for (let frame = 0; frame < frames; frame++) {
         scheduler.advance(1 / 30);
-        updates.update(1 / 30);
+        Update(1 / 30);
       }
     },
     dispose() {
@@ -129,7 +127,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      updates.dispose();
       world.unbind();
       unbindGrid();
     },

@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { StorageSlot, type InventoryStack, type ItemEntity, type ItemSlot } from '@dontstarve-web/inventory';
 import {
@@ -689,16 +690,12 @@ export function hutchPrefabs(world: HutchWorld) {
         stopItems();
         world.inventory.unregisterContainer(containerId(inst), container);
       });
-      inst.onRemove(
-        world.componentUpdates.register({
-          OnUpdate(dt) {
-            if (inst.status.value === 'active') {
-              inst.components.locomotor.update(dt);
-              inst.brain?.tick(GetTime());
-            }
-          },
-        }),
-      );
+      AddBrainUpdater(inst, dt => {
+        if (inst.status.value === 'active') {
+          inst.components.locomotor.update(dt);
+          inst.brain?.tick(GetTime());
+        }
+      });
     },
   };
   return { [HUTCH_ID]: hutch };

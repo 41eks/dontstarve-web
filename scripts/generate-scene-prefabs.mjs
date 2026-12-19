@@ -20,11 +20,7 @@ const steps = [
   step('presentation', 'registerReskinEffects', { result: 'reskinEffects' }),
   step('plants', 'registerFlowers'),
   family('world_fx', 'worldFxRegistration'),
-  family(
-    'staff_projectile',
-    'staffProjectileRegistration',
-    '{ fx: services.worldFx, componentUpdates: services.worldState.componentUpdates }',
-  ),
+  family('staff_projectile', 'staffProjectileRegistration', '{ fx: services.worldFx }'),
   step('creatures', 'registerMolehills', { result: 'moleWorld' }),
   step('creatures', 'registerLightFlierFlowers', { args: 'target, services, retain', result: 'lightflierWorld' }),
   step('creatures', 'createRabbitWorld', { args: 'services', result: 'rabbitWorld' }),
@@ -141,7 +137,7 @@ const steps = [
   family(
     'tentacle',
     'tentacleRegistration',
-    '{ componentUpdates: services.worldState.componentUpdates, fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',
+    '{ fx: services.worldFx, spawnGroundItem: services.groundItems.spawnGroundItem }',
   ),
   step('terrain', 'registerMastMalbatross'),
   step('terrain', 'registerSupportPillars'),

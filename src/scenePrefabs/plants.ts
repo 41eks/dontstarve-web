@@ -321,7 +321,6 @@ export function registerTumbleweeds(
   registerPrefabFamily(target, tumbleweedRegistration, {
     wind: worldState.worldwind,
     getWatchWorldContent: worldState.getWatchWorldContent,
-    componentUpdates: worldState.componentUpdates,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     // EntityScript:IsOnValidGround.
     isOnValidGround: position => turfMap.isVisualGroundAtPoint(position),

@@ -1,3 +1,4 @@
+import type { UpdatingComponent } from '../../prefab/src/update';
 import type { Vector3 } from 'three';
 import { ComponentTimer } from './timer';
 import type { SlipperyFeetTarget } from './slipperyfeettarget';
@@ -19,6 +20,9 @@ export interface SlipperyFeetInst {
   /** Physics:GetMotorSpeed in DST units. */
   getMotorSpeed(): number;
   PushEvent(name: string, data?: unknown): void;
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
   readonly sg: {
     hasStateTag(tag: string): boolean;
     hasAnyStateTag(...tags: string[]): boolean;
@@ -35,8 +39,7 @@ export interface SlipperyFeetOptions {
 
 /**
  * Accumulates slipperiness while the owner runs over a slipperyfeettarget and pushes "feetslipped".
- * Ocean ice, nonslipgrit and spinning are not ported. The host calls update(dt) each frame, which
- * does nothing unless a Lua StartUpdatingComponent reason is active.
+ * Ocean ice, nonslipgrit and spinning are not ported. OnUpdate runs while a StartUpdating_Internal reason is active.
  */
 export class SlipperyFeet {
   readonly threshold = WILSON_RUN_SPEED * 4;
@@ -79,6 +82,7 @@ export class SlipperyFeet {
     this.slowCheck.stop();
     this.stopInternal();
     this.updating.clear();
+    this.inst.StopUpdatingComponent(this);
   }
 
   StartSlipperySource(src: string, key: unknown = src): void {
@@ -192,13 +196,18 @@ export class SlipperyFeet {
       return;
     }
     if (this.updating.size === 0) {
+      this.inst.StartUpdatingComponent(this);
       this.slowCheck.stop();
     }
     this.updating.add(reason);
   }
 
   private stopUpdating(reason: string): void {
-    if (!this.updating.delete(reason) || this.updating.size > 0 || this.disposed) {
+    if (!this.updating.delete(reason) || this.updating.size > 0) {
+      return;
+    }
+    this.inst.StopUpdatingComponent(this);
+    if (this.disposed) {
       return;
     }
     if (this.slowCheck.snapshot.value.status !== 'scheduled') {
@@ -213,10 +222,7 @@ export class SlipperyFeet {
     this.DoDelta(-speed * dt);
   }
 
-  update(dt: number): void {
-    if (this.disposed || this.updating.size === 0) {
-      return;
-    }
+  OnUpdate(dt: number): void {
     let rateIceEntity = 1;
     if (this.updating.has('checkiceentity')) {
       // There is an ice entity nearby that we need to see if we still apply.

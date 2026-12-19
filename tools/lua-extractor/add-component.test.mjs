@@ -69,9 +69,9 @@ test('what the world gives a component is code, and the declared world requires 
   // The class leaves the unit at 1, which is not the project's scale.
   assert.match(output, /"sleeper", Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/);
   assert.match(output, /"lootdropper", LootDropper, instLootSpawner\(inst\)\);/);
-  assert.match(output, /"embarker", Embarker, WORLD_SCALE, world\.componentUpdates\);/);
+  assert.match(output, /"embarker", Embarker, WORLD_SCALE\);/);
   assert.match(output, /"playerprox", PlayerProx, world\.getWatchWorldContent\);/);
-  assert.match(output, /Pick<PrefabWorldContext, 'getWatchWorldContent' \| 'spawnGroundItem' \| 'componentUpdates'>/);
+  assert.match(output, /Pick<PrefabWorldContext, 'getWatchWorldContent' \| 'spawnGroundItem'>/);
   assert.match(output, /import \{ WORLD_SCALE \} from '@dontstarve-web\/animation\/units';/);
   assert.match(output, /import \{ instLootSpawner \} from '\.\/groundPrefab';/);
   const callback = scaffold(

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '../../animation/src/units';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { SANITY_MODE_INSANITY, SANITY_MODE_LUNACY } from '../../componets/src/sanity';
 import { DisposeSounds } from '../src/sound';
 import { FindVisualNodeAtPoint, WorldTopology, type TopologySave } from '../src/topology';
@@ -58,10 +58,8 @@ it('turns the player lunacy on the lunar island and back to insanity on the main
   const mainland = topology.nodes.find(
     node => !node.tags?.includes('lunacyarea') && FindVisualNodeAtPoint(map, topology, node).node === node,
   )!;
-  const componentUpdates = new ComponentUpdates();
   const player = playerInst(
     await createPlayer('/dst/data/anim', {
-      componentUpdates,
       areaaware: {
         FindVisualNodeAtPoint: point => FindVisualNodeAtPoint(map, topology, point),
       },
@@ -73,22 +71,22 @@ it('turns the player lunacy on the lunar island and back to insanity on the main
   player.ListenForEvent('changearea', (_inst, area) => changes.push(area?.tags));
 
   player.setPosition(mainland.x, 0, mainland.z);
-  componentUpdates.update(1 / 30);
+  Update(1 / 30);
   expect(sanity.GetSanityMode()).toBe(SANITY_MODE_INSANITY);
 
   player.setPosition(lunar.x, 0, lunar.z);
-  componentUpdates.update(1 / 30);
+  Update(1 / 30);
   expect(player.components.areaaware!.CurrentlyInTag('lunacyarea')).toBe(true);
   expect(sanity.GetSanityMode()).toBe(SANITY_MODE_LUNACY);
 
   // Within SetUpdateDist(.45) of the last check, the area is not re-tested.
   const pushed = changes.length;
   player.setPosition(lunar.x + dstUnitsToWorld(0.4), 0, lunar.z);
-  componentUpdates.update(1 / 30);
+  Update(1 / 30);
   expect(changes.length).toBe(pushed);
 
   player.setPosition(mainland.x, 0, mainland.z);
-  componentUpdates.update(1 / 30);
+  Update(1 / 30);
   expect(sanity.GetSanityMode()).toBe(SANITY_MODE_INSANITY);
   player.remove();
 });

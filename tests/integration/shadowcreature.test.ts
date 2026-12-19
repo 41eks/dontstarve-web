@@ -1,8 +1,8 @@
+import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Combat } from '../../packages/componets/src/combat';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { Sanity } from '../../packages/componets/src/sanity';
@@ -72,7 +72,6 @@ async function setup() {
   const { prefabs } = itemWorld;
   // The creature spawns beside the player, inside its attack range.
   const registry = new EntityRegistry([], prefabs, () => position.clone().add(new THREE.Vector3(1, 0, 0)));
-  const componentUpdates = new ComponentUpdates();
   const player = testPlayer({ inventory, position });
   const health = addComponent(player, 'health', Health);
   health.SetMaxHealth(150);
@@ -80,7 +79,6 @@ async function setup() {
   const sanity = addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
-    componentUpdates,
     // The test player draws through archive sprite commands; the creature only reads its tags, position and components.
     getPlayers: () => [player as unknown as PrefabInstance],
     isPassableAtPoint: () => true,
@@ -105,7 +103,7 @@ async function setup() {
     run(seconds: number) {
       for (let t = 0; t < seconds; t += 1 / 30) {
         scheduler.advance(1 / 30);
-        componentUpdates.update(1 / 30);
+        Update(1 / 30);
       }
     },
     creature(): ShadowCreatureInstance {
@@ -136,7 +134,6 @@ async function setup() {
       registry.dispose();
       inventory.dispose();
       itemWorld.dispose();
-      componentUpdates.dispose();
       content.unbind();
       area.dispose();
     },

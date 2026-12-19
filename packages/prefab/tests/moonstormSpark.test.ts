@@ -1,3 +1,4 @@
+import { Update } from '../src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -47,7 +48,7 @@ async function setup() {
     tick(count: number) {
       for (let i = 0; i < count; i++) {
         scheduler.advance(dt);
-        world.componentUpdates.update(dt);
+        Update(dt);
       }
     },
     dispose() {

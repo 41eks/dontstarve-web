@@ -13,7 +13,7 @@ import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { WorldWind } from '../../componets/src/worldwind';
 import { tumbleweedPrefabs, rollTumbleweedLoot, TumbleweedInstance, type TumbleweedWorld } from '../src/tumbleweed';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { PrefabDisplayGroup } from '../../display/src';
 import { PrefabEntityManager } from '../src/prefabInstance';
 import { canDoSceneAction } from '../../../tests/fixtures/sceneActions';
@@ -90,15 +90,14 @@ it('rolls three weighted loot items', () => {
   expect(rollTumbleweedLoot(() => 0.5)).toEqual(['twigs', 'twigs', 'twigs']);
 });
 
-/** One world's shared prefab manager with the tumbleweed prefabs, its display group and its StartUpdatingComponent list. */
+/** One world's shared prefab manager with the tumbleweed prefabs and its display group. */
 function tumbleweedManager(
   scene: THREE.Scene,
   physics: CANNON.World,
-  world: Omit<TumbleweedWorld, 'componentUpdates' | 'spawnPrefab'>,
+  world: Omit<TumbleweedWorld, 'spawnPrefab'>,
   tickingarea?: () => ReturnType<typeof createMemo<boolean>>,
 ) {
-  const displays = new PrefabDisplayGroup(scene),
-    componentUpdates = new ComponentUpdates();
+  const displays = new PrefabDisplayGroup(scene);
   const manager: PrefabEntityManager<string, PrefabInstance> = new PrefabEntityManager(displays, '/dst/data/anim', {
     physics,
     tickingarea,
@@ -106,13 +105,11 @@ function tumbleweedManager(
   manager.register(
     tumbleweedPrefabs({
       ...world,
-      componentUpdates,
       spawnPrefab: (prefab, position) => manager.spawn(prefab, position),
     }),
   );
   return {
     displays,
-    componentUpdates,
     spawn: (position: THREE.Vector3, saved?: { id: string }) =>
       manager.spawnAs(TumbleweedInstance, 'tumbleweed', position, saved && { id: saved.id, components: {} }),
     exportRecords: () => manager.exportRecords().map(({ record }) => record),
@@ -122,7 +119,6 @@ function tumbleweedManager(
     dispose: () => {
       manager.dispose();
       displays.dispose();
-      componentUpdates.dispose();
     },
   };
 }
@@ -159,7 +155,7 @@ function fixture() {
     for (let i = 0; i < Math.round(seconds * 30); i++) {
       scheduler.advance(1 / 30);
       physics.step(1 / 30);
-      manager.componentUpdates.update(1 / 30);
+      Update(1 / 30);
       manager.displays.update(1 / 30);
     }
   };

@@ -344,7 +344,6 @@ it('lets the fire staff ignite restored twigs, beefalo wool and charcoal on proj
     restored.manager.prefabs.register(
       staffProjectilePrefabs({
         fx: { spawn: vi.fn(), shatter: vi.fn() },
-        componentUpdates: restored.manager.componentUpdates,
       }),
     );
     const staff = restored.inventory.FindItem(item => item.prefab === 'firestaff')!;

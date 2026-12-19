@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Thief } from '../../componets/src/thief';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { createInventoryEquipmentViews } from './equipmentVisual';
@@ -18,7 +19,6 @@ import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -62,7 +62,6 @@ type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld &
   AreaAwareWorld & {
     getWatchWorldContent: GetWatchWorldContent;
-    componentUpdates?: ComponentUpdates;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -521,9 +520,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
       });
     }),
   );
-  if (world.componentUpdates) {
-    inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
-  }
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 function oneat(inst: MonkeyInstance, world: MonkeyWorld) {

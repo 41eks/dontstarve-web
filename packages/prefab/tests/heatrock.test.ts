@@ -14,7 +14,7 @@ import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual
 import { prefabInstance } from '../src/prefabInstance';
 import { createRecipe } from '../../ui/src/categories/shared';
 import { batch, createSignal } from '../../signals/src';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
 beforeEach(() => {
@@ -53,12 +53,10 @@ it('creates individual unequippable stones with source tags and preserves their 
   }
 });
 
-it('registers temperature updates once, moves them between worlds and unregisters during removal', () => {
-  const inventory = createPickupInventory(),
-    updates = new ComponentUpdates(),
-    nextUpdates = new ComponentUpdates();
+it('updates each temperature once per frame and stops one removed from inside its own update', () => {
+  const inventory = createPickupInventory();
   const temperature = createSignal(35);
-  inventory.entities.bindTemperatureWorld({ temperature, componentUpdates: updates });
+  inventory.entities.bindTemperatureWorld({ temperature });
   try {
     inventory.add('log', 1);
     inventory.add('heatrock', 2);
@@ -69,52 +67,46 @@ it('registers temperature updates once, moves them between worlds and unregister
     const firstUpdate = vi.spyOn(first.components.temperature!, 'OnUpdate');
     const secondUpdate = vi.spyOn(second.components.temperature!, 'OnUpdate');
     first.components.temperature!.SetTemperature(45);
-    updates.update(1);
+    // update.lua: an entity that starts updating joins UpdatingEnts after the update it started in.
+    Update(0);
+    firstUpdate.mockClear();
+    secondUpdate.mockClear();
+    Update(1);
     expect(first.components.temperature!.GetCurrent()).toBe(44);
     expect(firstUpdate).toHaveBeenCalledTimes(1);
     expect(secondUpdate).toHaveBeenCalledTimes(1);
-    inventory.entities.bindTemperatureWorld({ temperature, componentUpdates: nextUpdates });
-    firstUpdate.mockClear();
-    secondUpdate.mockClear();
-    updates.update(10);
-    expect(firstUpdate).not.toHaveBeenCalled();
-    expect(secondUpdate).not.toHaveBeenCalled();
-    // Removal from inside OnUpdate must unregister the component while allowing its peer to update.
+    // EntityScript:Remove from inside OnUpdate clears its updatecomponents; its peer still updates.
     const onTemperature = first.ListenForEvent('temperaturedelta', () => first.remove());
-    nextUpdates.update(1);
+    Update(1);
     expect(first.isRemoved).toBe(true);
-    expect(firstUpdate).toHaveBeenCalledTimes(1);
-    expect(secondUpdate).toHaveBeenCalledTimes(1);
-    nextUpdates.update(1);
-    expect(firstUpdate).toHaveBeenCalledTimes(1);
+    expect(firstUpdate).toHaveBeenCalledTimes(2);
     expect(secondUpdate).toHaveBeenCalledTimes(2);
+    Update(1);
+    expect(firstUpdate).toHaveBeenCalledTimes(2);
+    expect(secondUpdate).toHaveBeenCalledTimes(3);
     onTemperature();
-    inventory.dispose();
-    nextUpdates.update(1);
-    expect(secondUpdate).toHaveBeenCalledTimes(2);
   } finally {
     inventory.dispose();
-    updates.dispose();
-    nextUpdates.dispose();
   }
 });
 
 it('derives range from temperature signals, updates icons in effects and preserves synchronous usage accounting', async () => {
-  const ambient = createSignal(35),
-    updates = new ComponentUpdates();
+  const ambient = createSignal(35);
   const entity = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 66 }, remainingFuel: 75 });
   entity.configure(heatrockSpec);
-  entity.BindTemperatureWorld({ temperature: ambient, componentUpdates: updates });
+  entity.BindTemperatureWorld({ temperature: ambient });
   const temperature = entity.components.temperature!,
     rock = entity.getComponent<HeatRock>('heatrock')!;
   const image = () => entity.components.inventoryitem.image.value!.icon;
   try {
     expect(rock.range.value).toBe(5);
     expect(image()).toBe('heat_rock5.tex');
+    // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+    Update(0);
     // Domain events must account for both transitions before the batched memo/effect settles.
     batch(() => {
-      updates.update(21);
-      updates.update(1);
+      Update(21);
+      Update(1);
     });
     expect(temperature.current.value).toBe(44);
     expect(rock.range.value).toBe(3);
@@ -124,10 +116,10 @@ it('derives range from temperature signals, updates icons in effects and preserv
     expect(image()).toBe('heat_rock3.tex');
     // Ambient-only changes also derive a new range; the exact +30 boundary stays in range 4.
     ambient.set(13);
-    updates.update(0);
+    Update(0);
     expect(rock.range.value).toBe(5);
     ambient.set(14);
-    updates.update(0);
+    Update(0);
     expect(temperature.current.value).toBe(44);
     expect(rock.range.value).toBe(4);
     expect(entity.snapshot().remainingFuel).toBe(62.5);
@@ -158,7 +150,6 @@ it('derives range from temperature signals, updates icons in effects and preserv
     expect(tile.value.image).toBeUndefined();
   } finally {
     entity.destroy();
-    updates.dispose();
   }
 });
 

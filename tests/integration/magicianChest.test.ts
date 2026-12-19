@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Builder } from '../../packages/componets/src/builder';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import type { ReadonlySignal } from '../../packages/signals/src';
@@ -43,7 +42,6 @@ function setup() {
   const unbindGrid = BindTileMapSize(8192);
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
-  const updates = new ComponentUpdates();
   const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const collapse = vi.fn();
@@ -73,7 +71,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     chesterPrefabs({
-      componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
@@ -106,7 +103,6 @@ function setup() {
       registry.dispose();
       buildings.dispose();
       inventory.dispose();
-      updates.dispose();
       world.unbind();
       unbindGrid();
     },

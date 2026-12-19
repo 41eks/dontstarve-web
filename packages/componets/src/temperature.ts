@@ -1,7 +1,7 @@
 import type { Vector3 } from 'three';
 import { createSignal, readonlySignal, watchSignal, type ReadonlySignal } from '../../signals/src';
 import type { Heater } from './heater';
-import type { ComponentUpdates } from './componentUpdates';
+import type { UpdatingComponent } from '../../prefab/src/update';
 
 /** inventoryitem.owner, whose fridge and pocket-dimension tags change the held inst's temperature. */
 export interface TemperatureOwner {
@@ -15,6 +15,9 @@ export interface TemperatureInst {
   getPosition(): Vector3;
   GetIsWet(): boolean;
   PushEvent(name: string, data: unknown): void;
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
 }
 export interface TemperatureSource {
   getPosition(): Vector3;
@@ -23,7 +26,6 @@ export interface TemperatureSource {
 }
 export interface TemperatureWorld {
   readonly temperature: ReadonlySignal<number>;
-  readonly componentUpdates: ComponentUpdates;
   readonly clock?: ReadonlySignal<{ readonly phase: string }>;
   /** Scene units per DST unit; radius and falloff calculations use the same scale. */
   readonly unitScale?: number;
@@ -78,7 +80,7 @@ export class Temperature {
     }
     this.OnUpdate(0);
     if (!this.disposed && !this.inst.isRemoved) {
-      this.cleanups.push(world.componentUpdates.register(this));
+      this.inst.StartUpdatingComponent(this);
     }
   }
   GetCurrent(): number {
@@ -211,6 +213,7 @@ export class Temperature {
     }
     this.disposed = true;
     this.cleanups.splice(0).forEach(stop => stop());
+    this.inst.StopUpdatingComponent(this);
     this.world = undefined;
   }
 }

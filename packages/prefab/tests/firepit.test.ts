@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FIRE_PIT_ID } from '../src/firepit';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { FireFxHost } from '../src/treeFire';
 import { createSignal, scheduler } from '../../signals/src';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
@@ -184,8 +184,7 @@ it('burns faster in rain by its precipitation rate, and at the base rate in snow
 });
 
 it("flickers through the world's component updates, and a removed pit stops its fire, sound and fuel", async () => {
-  const updates = new ComponentUpdates(),
-    fx = FireFxHost.create(undefined, updates);
+  const fx = FireFxHost.create(undefined);
   const { placement, play } = createPlacement({ fire: fx });
   const stop = vi.fn();
   play.mockReturnValue({ stop, isPlaying: () => true, setVolume: vi.fn() });
@@ -196,8 +195,10 @@ it("flickers through the world's component updates, and a removed pit stops its 
       pit = prefabInstance(model)!;
     const fueled = pit.components.fueled as Fueled;
     const radius = () => fire(model).light!.radius;
+    // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+    Update(0);
     const before = radius();
-    updates.update(0.1);
+    Update(0.1);
     expect(radius()).not.toBe(before);
     expect(pit.position).toBe(model.position);
 
@@ -210,7 +211,7 @@ it("flickers through the world's component updates, and a removed pit stops its 
     scheduler.advance(30);
     expect(fueled.currentfuel).toBe(left);
     // Nothing is left to flicker.
-    expect(() => updates.update(0.1)).not.toThrow();
+    expect(() => Update(0.1)).not.toThrow();
   } finally {
     placement.dispose();
     fx.dispose();

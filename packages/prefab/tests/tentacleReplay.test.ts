@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import type { CombatInst } from '../../componets/src/combat';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager } from '../src/prefabInstance';
@@ -48,17 +48,15 @@ function setup(startTick: number) {
   );
   const scene = new THREE.Scene();
   scheduler.advance(startTick * dt);
-  const updates = new ComponentUpdates();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, TentacleInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(tentaclePrefabs({ spawnGroundItem: () => undefined, componentUpdates: updates }));
+  prefabs.register(tentaclePrefabs({ spawnGroundItem: () => undefined }));
   const inst = prefabs.spawn(TENTACLE_ID, new THREE.Vector3());
   const dispose = () => {
     prefabs.dispose();
     displays.dispose();
-    updates.dispose();
   };
-  return { inst, updates, dispose };
+  return { inst, dispose };
 }
 
 /** The replay's `player` target: a valid combat target at one unit, as the Lua fixture's tagged entity. */
@@ -108,7 +106,7 @@ function compare(recording: Recording) {
     );
   const luaAttacks = lua.filter(op => op.target === 'components.combat' && op.name === 'DoAttack').map(op => op.tick);
 
-  const { inst, updates, dispose } = setup(recording.scenario.replay!.startTick);
+  const { inst, dispose } = setup(recording.scenario.replay!.startTick);
   let tick = 0;
   const transitions: [number, string][] = [];
   const plays: [number, string, string, boolean][] = [];
@@ -145,7 +143,7 @@ function compare(recording: Recording) {
         tick += 1;
         scheduler.advance(dt);
         // update.lua: SGManager:Update after the world clock advanced.
-        updates.update(dt);
+        Update(dt);
       }
     } else if (step.event) {
       inst.PushEvent(step.event as never, step.data as never);

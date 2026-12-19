@@ -1,3 +1,4 @@
+import type { UpdatingComponent } from '../../prefab/src/update';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EventDataArgs } from './entityEvents';
@@ -20,6 +21,8 @@ export interface AreaData {
 
 export interface AreaAwareInst {
   getPosition(): Vector3;
+  /** EntityScript:StartUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
   PushEvent<E extends string>(event: E, ...[data]: EventDataArgs<E>): void;
 }
 
@@ -42,6 +45,8 @@ export class AreaAware {
     this.inst = inst;
     this.world = world;
     this.updatedistsq = dstUnitsToWorld(4) ** 2;
+    // Lua 9: self.inst:StartUpdatingComponent(self)
+    this.inst.StartUpdatingComponent(this);
   }
 
   UpdatePosition(point: Vector3): void {

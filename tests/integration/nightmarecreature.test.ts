@@ -1,9 +1,9 @@
+import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Combat } from '../../packages/componets/src/combat';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { Sanity } from '../../packages/componets/src/sanity';
@@ -70,7 +70,6 @@ async function setup() {
   );
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
-  const componentUpdates = new ComponentUpdates();
   // The player stands beside the light, inside the creatures' targeting range; it is sane.
   const player = testPlayer({ inventory, position: position.clone().add(new THREE.Vector3(2, 0, 0)) });
   const health = addComponent(player, 'health', Health);
@@ -80,7 +79,6 @@ async function setup() {
   const loot: string[] = [];
   const isPassableAtPoint = () => true;
   registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    componentUpdates,
     getWatchWorldContent: content.getWatchWorldContent,
     // The test player draws through archive sprite commands; the creatures only read its tags, position and components.
     getPlayers: () => [player as unknown as PrefabInstance],
@@ -111,7 +109,7 @@ async function setup() {
     run(seconds: number) {
       for (let t = 0; t < seconds; t += 1 / 30) {
         scheduler.advance(1 / 30);
-        componentUpdates.update(1 / 30);
+        Update(1 / 30);
       }
     },
     light(): NightmareLightInstance {
@@ -148,7 +146,6 @@ async function setup() {
       registry.dispose();
       inventory.dispose();
       itemWorld.dispose();
-      componentUpdates.dispose();
       content.unbind();
       area.dispose();
     },

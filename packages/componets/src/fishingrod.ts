@@ -1,7 +1,7 @@
 import type { Vector3 } from 'three';
 import type { Fishable, HookedFish } from './fishable';
 import { ComponentTimer } from './timer';
-import type { ComponentUpdates } from './componentUpdates';
+import type { UpdatingComponent } from '../../prefab/src/update';
 import type { LuaFn } from './luaFn';
 
 /** The fishing doer inst: its events reach its stategraph, whose tags gate the rod each frame. */
@@ -20,6 +20,9 @@ export interface FishingTarget {
 
 export interface FishingRodInst {
   addTag(tag: string): void;
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
   PushEvent(name: string, data?: unknown): void;
   readonly components: { finiteuses?: { GetPercent(): number }; equippable?: { IsEquipped(): boolean } };
 }
@@ -44,13 +47,10 @@ export class FishingRod {
   private readonly fishtask: ComponentTimer;
   private readonly inst: FishingRodInst;
   private readonly landFish: LandFish;
-  private readonly updates?: ComponentUpdates;
-  private stopUpdating?: () => void;
 
-  constructor(inst: FishingRodInst, landFish: LandFish, updates?: ComponentUpdates) {
+  constructor(inst: FishingRodInst, landFish: LandFish) {
     this.inst = inst;
     this.landFish = landFish;
-    this.updates = updates;
     this.fishtask = this.createTimer();
     inst.addTag('fishingrod');
   }
@@ -117,7 +117,7 @@ export class FishingRod {
     this.target = target;
     this.fisherman = fisherman;
     // inst:StartUpdatingComponent(self): OnUpdate watches the fisherman's state each frame.
-    this.stopUpdating = this.updates?.register(this);
+    this.inst.StartUpdatingComponent(this);
   }
 
   WaitForFish(): void {
@@ -143,8 +143,7 @@ export class FishingRod {
   }
 
   StopFishing(): void {
-    this.stopUpdating?.();
-    this.stopUpdating = undefined;
+    this.inst.StopUpdatingComponent(this);
     if (this.target && this.fisherman) {
       this.fisherman.PushEvent('fishingcancel');
       this.target = undefined;

@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -14,7 +15,6 @@ import {
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Beard, type BeardSave } from '../../componets/src/beard';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Health } from '../../componets/src/health';
@@ -78,8 +78,6 @@ export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
 export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
 export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'>, FootstepWorld {
-  /** StartUpdatingComponent: the stategraph, brain and locomotor run each frame, after the physics step. */
-  componentUpdates: ComponentUpdates;
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary; the world owns the day length. */
   secondsUntilNextDay(now: number): number;
@@ -434,7 +432,7 @@ export function beefaloPrefabs(
       onSpawned: inst => {
         // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
         inst.setRotation(inst.transform.rotation);
-        inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, world, dt) }));
+        AddBrainUpdater(inst, dt => OnUpdate(inst, world, dt));
       },
     },
   };

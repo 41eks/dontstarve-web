@@ -1,3 +1,4 @@
+import { Update } from '../../prefab/src/update';
 import { addComponent } from '../../prefab/src/components';
 import { played, wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { expect, it, vi } from 'vitest';
@@ -51,7 +52,7 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
   const step = (frames: number) => {
     for (let i = 0; i < frames; i++) {
       scheduler.advance(FRAME);
-      feet.update(FRAME);
+      Update(FRAME);
     }
   };
   // The player's own position, which a test moves off the pond.
@@ -141,6 +142,8 @@ it('searches SLIPPERY_CHECK_RADIUS DST units around the player, converted to wor
       getPosition: () => new Vector3(),
       getMotorSpeed: () => 0,
       PushEvent: () => {},
+      StartUpdatingComponent: () => {},
+      StopUpdatingComponent: () => {},
       sg: { hasStateTag: () => false, hasAnyStateTag: () => false, onNewState: () => () => {} },
     },
     { findSlipperyEntities: (_, radius) => (radii.push(radius), []) },

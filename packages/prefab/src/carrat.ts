@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { CarratBrain } from '../../brains/src/carratbrain';
@@ -381,21 +382,17 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         if (world.physics) {
           inst.bindPhysics(world.physics, () => inst.getPosition(), true);
         }
-        inst.onRemove(
-          world.componentUpdates.register({
-            OnUpdate(dt) {
-              if (inst.status.value !== 'active' || inst.components.inventoryitem.owner) {
-                return;
-              }
-              if (!inst.components.health.IsDead()) {
-                inst.brain?.tick(inst.getTime());
-                if (inst.components.locomotor?.isUpdating) {
-                  inst.components.locomotor.update(dt);
-                }
-              }
-            },
-          }),
-        );
+        AddBrainUpdater(inst, dt => {
+          if (inst.status.value !== 'active' || inst.components.inventoryitem.owner) {
+            return;
+          }
+          if (!inst.components.health.IsDead()) {
+            inst.brain?.tick(inst.getTime());
+            if (inst.components.locomotor?.isUpdating) {
+              inst.components.locomotor.update(dt);
+            }
+          }
+        });
       },
     },
   };

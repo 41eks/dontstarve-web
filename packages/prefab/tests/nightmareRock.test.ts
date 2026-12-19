@@ -36,7 +36,11 @@ afterEach(() => {
 async function setup() {
   const physics = new CANNON.World();
   const sanity = new Sanity(
-    { components: { inventory: { GetEquippedItem: () => null } }, hasTag: () => false } as never,
+    {
+      StartUpdatingComponent: () => {},
+      components: { inventory: { GetEquippedItem: () => null } },
+      hasTag: () => false,
+    } as never,
     200,
   );
   const current = sanity;

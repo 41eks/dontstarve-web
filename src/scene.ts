@@ -7,6 +7,7 @@ import CannonDebugger from 'cannon-es-debugger';
 import * as THREE from 'three';
 import { setOrdinarySprites, updateSpriteRenderOrders, type OrdinarySprites } from '@dontstarve-web/animation';
 import { EventEmitter, scheduler } from '@dontstarve-web/signals';
+import { Update } from '../packages/prefab/src/update';
 
 import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
@@ -186,13 +187,12 @@ export async function startScene(
   const worldEvents = new EventEmitter<WorldEvents>();
   let scenePrefabs: ReturnType<typeof registerScenePrefabs>;
   try {
-    const prefabFire = FireFxHost.create(PREFAB_BASE_URL, worldState.componentUpdates);
+    const prefabFire = FireFxHost.create(PREFAB_BASE_URL);
     sharedPrefabDisposers.push(() => prefabFire.dispose());
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
     inventory.entities.bindTemperatureWorld({
-      componentUpdates: worldState.componentUpdates,
       temperature: worldState.temperature,
       clock: worldState.clock,
       unitScale: WORLD_SCALE,
@@ -306,8 +306,6 @@ export async function startScene(
     entitiesChanged: prefabs.entitiesChanged,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
-  const updateSlipperyFeet = (dt: number) => playerInstance.components.slipperyfeet?.update(dt);
-  backTasks.push(updateSlipperyFeet);
   const updateBeforePhysics = (dt: number) => registry.beforePhysics(dt);
   // Billboard displays turn to the world's camera rotation themselves.
   const publishCameraRotation = () => {
@@ -320,7 +318,7 @@ export async function startScene(
   const updateEntities = (dt: number) => {
     groundDisplay.update(dt);
     scheduler.advanceTo(clockUpdater.elapsedSeconds);
-    worldState.componentUpdates.update(dt);
+    Update(dt);
     publishCameraRotation();
     prefabDisplay(player)!.update(dt);
     camera.getWorldPosition(cameraDepth.position);
@@ -428,10 +426,6 @@ export async function startScene(
     animation?.stop();
     if (playerInstance.components.builder === builder) {
       removeComponent(playerInstance, 'builder');
-    }
-    const slipTask = backTasks.indexOf(updateSlipperyFeet);
-    if (slipTask >= 0) {
-      backTasks.splice(slipTask, 1);
     }
     clockUpdater.flush();
     scheduler.advanceTo(clockUpdater.elapsedSeconds);

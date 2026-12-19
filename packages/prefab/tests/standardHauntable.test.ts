@@ -1,7 +1,6 @@
 import { Group, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Burnable } from '../../componets/src/burnable';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
@@ -23,12 +22,11 @@ afterEach(() => {
 });
 
 it('launches both item variants, applies the source cooldown, and reports success only for LaunchAndPerish', () => {
-  const updates = new ComponentUpdates();
   const ignite = testItem({ itemId: 'gunpowder', count: 1 });
   const perish = testItem({ itemId: 'rock_avocado_fruit_ripe', count: 1 });
-  const igniteBody = addComponent(ignite, 'inventoryphysics', InventoryPhysics, updates, WORLD_SCALE);
+  const igniteBody = addComponent(ignite, 'inventoryphysics', InventoryPhysics, WORLD_SCALE);
   const burnable = addComponent(ignite, 'burnable', Burnable);
-  const perishBody = addComponent(perish, 'inventoryphysics', InventoryPhysics, updates, WORLD_SCALE);
+  const perishBody = addComponent(perish, 'inventoryphysics', InventoryPhysics, WORLD_SCALE);
   ignite.components.inventoryitem.SetLanded(true, false);
   perish.components.inventoryitem.SetLanded(true, false);
   perish.components.perishable.SetPerishTime(100);
@@ -71,7 +69,6 @@ it('launches both item variants, applies the source cooldown, and reports succes
   } finally {
     ignite.destroy();
     perish.destroy();
-    updates.dispose();
   }
 });
 

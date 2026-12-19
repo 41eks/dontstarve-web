@@ -1,3 +1,4 @@
+import { Update } from '../src/update';
 import * as THREE from 'three';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { readFile } from 'node:fs/promises';
@@ -105,7 +106,7 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
     for (const fly of habitat.flies) {
       UpdateLightFlier(fly, dt);
     }
-    habitat.update(dt);
+    Update(dt);
     displays.update(dt);
     await task();
   };

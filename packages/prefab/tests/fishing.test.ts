@@ -13,7 +13,7 @@ import { equipmentSlotAddress } from '../../inventory/src/addresses';
 import { inventoryItemMaxStack } from '../../inventory/src/slots';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
 import { GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
@@ -99,12 +99,10 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
   const pond = world.scene.children.find(child => prefabInstance(child) === spawned)!;
   const landed: { prefab: string; position: THREE.Vector3 }[] = [];
   const equipped = createEquipmentExistenceState('HANDS');
-  const updates = new ComponentUpdates();
   const rodEntity = () => {
     const entity = testItem({ itemId: 'fishingrod', count: 1 });
     entity.BindWorld({
       ...entity.worldServices,
-      componentUpdates: updates,
       dropLoot: (items, position) =>
         landed.push({ prefab: items[0].itemId, position: new THREE.Vector3().copy(position) }),
     });
@@ -149,7 +147,7 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     },
     update: (_dt: number) => {
       locomotor.update(16, 1 / 30);
-      updates.update(1 / 30);
+      Update(1 / 30);
     },
     dispose: () => playerController.dispose(),
   };
@@ -236,6 +234,9 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     controller.update(0);
     advanceUntil(() => animation.sg.stateName === 'fishing');
     animation.sg.cancelAction('FISH');
+    // update.lua 270-275: the rod that started updating on this cast joins UpdatingEnts in this update, and its
+    // OnUpdate sees the cancelled state in the next.
+    controller.update(0);
     controller.update(0);
     expect(animation.sg.hasStateTag('fishing')).toBe(false);
     expect(rodOf().IsFishing()).toBe(false);
@@ -243,7 +244,6 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     controller.dispose();
     tool.destroy();
     ponds.dispose();
-    updates.dispose();
   }
 });
 

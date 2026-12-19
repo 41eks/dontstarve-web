@@ -145,10 +145,7 @@ export function registerScenePrefabs(
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
   registerPrefabFamily(target, worldFxRegistration);
-  registerPrefabFamily(target, staffProjectileRegistration, {
-    fx: services.worldFx,
-    componentUpdates: services.worldState.componentUpdates,
-  });
+  registerPrefabFamily(target, staffProjectileRegistration, { fx: services.worldFx });
   const moleWorld = registerMolehills(target, services);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
   const rabbitWorld = createRabbitWorld(services);
@@ -268,7 +265,6 @@ export function registerScenePrefabs(
     restoreItem: record => services.inventory.entities.restore(record),
   });
   registerPrefabFamily(target, tentacleRegistration, {
-    componentUpdates: services.worldState.componentUpdates,
     fx: services.worldFx,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });

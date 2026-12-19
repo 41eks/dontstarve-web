@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Embarker } from '../../componets/src/embarker';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { ItemEntity } from '@dontstarve-web/inventory';
@@ -19,7 +20,6 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, SpringCombatMod } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -56,7 +56,6 @@ type PigmanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
     getWatchWorldContent: GetWatchWorldContent;
     isInLight?: (p: Vector3) => boolean;
     worldClock?: ReadonlySignal<ClockState>;
-    componentUpdates?: ComponentUpdates;
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
     restoreItem: PrefabWorldContext['restoreItem'];
@@ -576,7 +575,7 @@ function normal(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   // Lua 743-761
   const inst = common(world, position, sprites);
   inst.components.locomotor.SetAllowPlatformHopping(true);
-  addComponent(inst, 'embarker', Embarker, WORLD_SCALE, world.componentUpdates);
+  addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
   inst.build = CONFIG.builds[Math.floor(Math.random() * CONFIG.builds.length)];
   setBuild(inst);
   inst.components.werebeast.SetOnNormalFn(entity => SetNormalPig(entity, world));
@@ -599,9 +598,7 @@ function normal(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
       });
     }),
   );
-  if (world.componentUpdates) {
-    inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
-  }
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 export function pigmanPrefabs(world: PigmanWorld): Record<'pigman', PrefabEntityDefinition<PigmanInstance>> {

@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
@@ -5,7 +6,6 @@ import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { ShadowCreatureBrain, type ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
 import { Health } from '../../componets/src/health';
 import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
@@ -51,7 +51,6 @@ interface ShadowCreaturePlayer extends PrefabInstance {
 
 /** TheWorld, AllPlayers and SpawnPrefab as shadowcreature.lua and its brain reach them. */
 export interface ShadowCreatureWorld {
-  componentUpdates: ComponentUpdates;
   pathfinder?: LocoMotorPathfinder;
   /** AllPlayers. */
   getPlayers(): readonly PrefabInstance[];
@@ -360,7 +359,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
 
   inst.persists = false;
 
-  inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 

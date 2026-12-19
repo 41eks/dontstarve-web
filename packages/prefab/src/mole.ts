@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent } from './components';
 import { Vector3 } from 'three';
@@ -559,24 +560,20 @@ export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         inst.onRemove(() => awake.dispose());
         // Visibility and facing change the sprite json only when their value does.
         let visible: boolean | undefined, facing: number | undefined;
-        inst.onRemove(
-          world.componentUpdates.register({
-            OnUpdate: dt => {
-              if (inst.status.value !== 'active') {
-                return;
-              }
-              UpdateMole(mole, dt);
-              const nextVisible = inWorld(mole);
-              if (nextVisible !== visible) {
-                sprite.setVisible((visible = nextVisible));
-              }
-              const nextFacing = fourFacingFromRotation(mole.facing, heading.value);
-              if (nextFacing !== facing) {
-                sprite.setFacing((facing = nextFacing));
-              }
-            },
-          }),
-        );
+        AddBrainUpdater(inst, dt => {
+          if (inst.status.value !== 'active') {
+            return;
+          }
+          UpdateMole(mole, dt);
+          const nextVisible = inWorld(mole);
+          if (nextVisible !== visible) {
+            sprite.setVisible((visible = nextVisible));
+          }
+          const nextFacing = fourFacingFromRotation(mole.facing, heading.value);
+          if (nextFacing !== facing) {
+            sprite.setFacing((facing = nextFacing));
+          }
+        });
       },
     },
   };

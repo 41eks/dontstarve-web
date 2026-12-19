@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
@@ -415,23 +416,19 @@ export function birdPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         // Released after the bridges that read it.
         inst.onRemove(() => awake.dispose());
         let facing: number | undefined, erosion: number | undefined;
-        inst.onRemove(
-          world.componentUpdates.register({
-            OnUpdate: dt => {
-              if (inst.status.value !== 'active') {
-                return;
-              }
-              UpdateBird(bird, dt);
-              const nextFacing = twoFacingFromRotation(bird.facing, heading?.value ?? 0);
-              if (nextFacing !== facing) {
-                sprite.setFacing((facing = nextFacing));
-              }
-              if (bird.erosionAmount !== erosion) {
-                sprite.setErosion((erosion = bird.erosionAmount));
-              }
-            },
-          }),
-        );
+        AddBrainUpdater(inst, dt => {
+          if (inst.status.value !== 'active') {
+            return;
+          }
+          UpdateBird(bird, dt);
+          const nextFacing = twoFacingFromRotation(bird.facing, heading?.value ?? 0);
+          if (nextFacing !== facing) {
+            sprite.setFacing((facing = nextFacing));
+          }
+          if (bird.erosionAmount !== erosion) {
+            sprite.setErosion((erosion = bird.erosionAmount));
+          }
+        });
       },
     },
   };

@@ -6,7 +6,7 @@ import { Combat, type CombatOwner } from '../../componets/src/combat';
 import { FIRE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup } from '../../display/src';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { inventorySlotAddress } from '../../inventory/src';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
@@ -28,13 +28,12 @@ function setup() {
   const inventory = createInventoryStore([{ slot_index: 0, id: 'firestaff', num: 1 }]),
     scene = new THREE.Scene();
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
-  const componentUpdates = new ComponentUpdates(),
-    displays = new PrefabDisplayGroup(scene);
+  const displays = new PrefabDisplayGroup(scene);
   const projectiles = new PrefabEntityManager<string, PrefabInstance>(
     displays,
     '/dst/data/anim',
     {},
-    staffProjectilePrefabs({ fx, componentUpdates }),
+    staffProjectilePrefabs({ fx }),
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
@@ -68,7 +67,7 @@ function setup() {
   target.components.burnable = new Burnable(target as never);
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {
-      componentUpdates.update(1 / 60);
+      Update(1 / 60);
       displays.update(1 / 60);
     }
   };
@@ -84,7 +83,6 @@ function setup() {
     dispose: () => {
       projectiles.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       inventory.dispose();
     },
   };

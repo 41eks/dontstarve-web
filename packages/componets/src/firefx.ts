@@ -1,3 +1,4 @@
+import type { UpdatingComponent } from '../../prefab/src/update';
 import type { SoundEventPath } from '../../prefab/src/sound';
 /** One entry of a fire prefab's firefx.levels; radius is in DST units. */
 export interface FireFXLevel {
@@ -36,6 +37,8 @@ export interface FireFXInst {
   SetSoundParameter(name: string, parameter: string, value: number): void;
   IsAsleep(): boolean;
   SpawnLight(): FireFXLight;
+  /** EntityScript:StartUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
 }
 
 /** components/firefx.lua: a fire level's animation, sound and light, with the light's radius flicker. */
@@ -67,6 +70,8 @@ export class FireFX {
     this.inst = inst;
     this.light = inst.SpawnLight();
     this.light.SetParent(inst);
+    // Lua 24: inst:StartUpdatingComponent(self)
+    inst.StartUpdatingComponent(this);
   }
 
   /** The light goes with the fx entity. */

@@ -20,7 +20,7 @@ import {
   type WorldPhase,
   type WorldContentEnvironment,
 } from '@dontstarve-web/signals';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { Pathfinder } from '../src/pathfinder';
@@ -57,7 +57,6 @@ function setup(random: () => number = () => 0) {
         ),
     ),
   );
-  const componentUpdates = new ComponentUpdates();
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
@@ -71,7 +70,6 @@ function setup(random: () => number = () => 0) {
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
   const world: LightningGoatWorld = {
-    componentUpdates,
     clock,
     random,
     getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
@@ -115,7 +113,7 @@ function setup(random: () => number = () => 0) {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
         scheduler.advance(0.1);
         physics.step(0.1);
-        componentUpdates.update(0.1);
+        Update(0.1);
       }
     },
     addPlayer: (position: THREE.Vector3) => {

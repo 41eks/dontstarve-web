@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatOwner } from '../../componets/src/combat';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { FREEZE_COLOUR } from '../../componets/src/freezable';
 import { ICE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -38,7 +38,6 @@ function setup() {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const inventory = createInventoryStore([{ slot_index: 0, id: 'icestaff', num: 1 }]);
-  const componentUpdates = new ComponentUpdates();
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(
@@ -46,7 +45,7 @@ function setup() {
     '/dst/data/anim',
     {},
     {
-      ...staffProjectilePrefabs({ fx, componentUpdates }),
+      ...staffProjectilePrefabs({ fx }),
       ...beehivePrefabs({ fx }),
     },
   );
@@ -66,7 +65,7 @@ function setup() {
   const hive = prefabs.spawnAs(BeehiveInstance, BEEHIVE_ID, new THREE.Vector3(12, 0, 0));
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {
-      componentUpdates.update(1 / 60);
+      Update(1 / 60);
     }
   };
   /** One left-click attack: combat:DoAttack launches the projectile, which hits the hive in flight. */
@@ -91,7 +90,6 @@ function setup() {
     dispose: () => {
       prefabs.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       inventory.dispose();
     },
   };

@@ -7,7 +7,6 @@ import { inventorySlotAddress } from '../../inventory/src';
 import { createSignal } from '../../signals/src';
 import type { WorldPerishClock } from '../../componets/src/worldperishclock';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Temperature } from '../../componets/src/temperature';
 import { Heater } from '../../componets/src/heater';
 import { createBuildingContainer } from '../src/containers';
@@ -116,7 +115,7 @@ it('stops frozen perishables in a fridge and below zero, with nocool/lowcool usi
 it('cools stones to the source floor, resumes ambient changes outside the fridge and consumes a completed cold cycle once', async () => {
   const inventory = createPickupInventory(),
     ambient = createSignal(35);
-  inventory.entities.bindTemperatureWorld({ temperature: ambient, componentUpdates: new ComponentUpdates() });
+  inventory.entities.bindTemperatureWorld({ temperature: ambient });
   inventory.registerContainer(
     chilled.containerId,
     createBuildingContainer('icebox', createEmptyEntity('icebox').instance),
@@ -198,7 +197,6 @@ it('honours lowcool, nocool, heater falloff and ignored stones, and cleans up wo
   };
   const temp = new Temperature(item, {
     temperature: ambient,
-    componentUpdates: new ComponentUpdates(),
     clock: phase,
     findHeaters: () => [source],
   });
@@ -245,8 +243,8 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
     perishWorld = createPerishWorld(ambient),
     clock = perishWorld.perishClock;
   inventory.entities.bindPerishWorld(perishWorld);
-  inventory.entities.bindTemperatureWorld({ temperature: ambient, componentUpdates: new ComponentUpdates() });
-  restored.entities.bindTemperatureWorld({ temperature: ambient, componentUpdates: new ComponentUpdates() });
+  inventory.entities.bindTemperatureWorld({ temperature: ambient });
+  restored.entities.bindTemperatureWorld({ temperature: ambient });
   const scene = new THREE.Scene();
   const world = {
     scene,

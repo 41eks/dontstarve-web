@@ -1,3 +1,4 @@
+import type { UpdatingComponent } from '../../prefab/src/update';
 import { removeComponent } from '../../prefab/src/components';
 import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
@@ -42,6 +43,8 @@ function controlledBurner(entity?: IgniteSource) {
 }
 
 export interface BurnableInst extends WorkInst {
+  /** EntityScript:StopUpdatingComponent, which RemoveComponent calls. */
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
   readonly worldServices?: {
     worldEvents?: { emit(event: 'plantkilled', data: { doer: undefined; pos: Vector3 }): void };
   };

@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Vector3 } from 'three';
 import { FACING } from '@dontstarve-web/animation/facing';
 import { SpriteState, type PrefabDisplay, type SpriteResources, type VfxJson } from '@dontstarve-web/display';
@@ -22,7 +23,6 @@ import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Container } from '../../componets/src/container';
 import { ContainerProxy } from '../../componets/src/container_proxy';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
@@ -150,7 +150,6 @@ type ChesterLeader = PrefabInstance & {
 };
 
 export interface ChesterWorld extends FootstepWorld {
-  componentUpdates: ComponentUpdates;
   getWatchWorldContent: GetWatchWorldContent;
   pathfinder?: LocoMotorPathfinder;
   isWalkable(point: Vector3): boolean;
@@ -981,16 +980,12 @@ export function chesterPrefabs(world: ChesterWorld) {
       if (container) {
         world.inventory.registerContainer(containerId(inst), container);
       }
-      inst.onRemove(
-        world.componentUpdates.register({
-          OnUpdate(dt) {
-            if (inst.status.value === 'active') {
-              inst.components.locomotor.update(dt);
-              inst.brain?.tick(GetTime());
-            }
-          },
-        }),
-      );
+      AddBrainUpdater(inst, dt => {
+        if (inst.status.value === 'active') {
+          inst.components.locomotor.update(dt);
+          inst.brain?.tick(GetTime());
+        }
+      });
     },
   };
   const shadow: PrefabEntityDefinition<ShadowContainerInstance> = {

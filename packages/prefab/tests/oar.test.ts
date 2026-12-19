@@ -14,7 +14,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { bindTestItemWorld } from '../../../tests/fixtures/testInventory';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { itemPrefabs } from '../src/itemPrefabs';
 import { OAR_ID, OarInstance } from '../src/oar';
@@ -33,8 +33,7 @@ function setup(position: Vector3, ocean = false) {
   const awake = createSignal(true);
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
-  const componentUpdates = new ComponentUpdates();
-  const fire = FireFxHost.create('/dst/data/anim', componentUpdates);
+  const fire = FireFxHost.create('/dst/data/anim');
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
@@ -60,7 +59,6 @@ function setup(position: Vector3, ocean = false) {
       animationBaseUrl: '/dst/data/anim',
       butterflyWorld: {},
       firefliesWorld: {},
-      componentUpdates,
       fire,
       map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true },
       spawnGroundItem: () => undefined,
@@ -84,7 +82,7 @@ function setup(position: Vector3, ocean = false) {
     oarDefinition,
     inventory,
     registry,
-    update: () => componentUpdates.update(0),
+    update: () => Update(0),
     requested: (archive: string) => fetch.mock.calls.some(([url]) => url.endsWith(`/dst/data/anim/${archive}`)),
     oar(id?: string): OarInstance {
       const inst = id === undefined ? [...prefabs.instances(OAR_ID)][0] : prefabs.get(id);
@@ -100,7 +98,6 @@ function setup(position: Vector3, ocean = false) {
       displays.dispose();
       sprites.dispose();
       fire.dispose();
-      componentUpdates.dispose();
     },
   };
 }
@@ -181,6 +178,8 @@ it('restores a floating oar and its ripples when the tile wakes', async () => {
     await world.registry.restoreAll({ [OAR_ID]: [record] });
     const inst = world.oar(record.id);
     const display = prefabDisplay(inst.transform.model)!;
+    // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+    Update(0);
     world.update();
     const before = inst.sprite.sprite.value;
     const effects = [...inst.sprite.fx.value].map(([id, fx]) => {

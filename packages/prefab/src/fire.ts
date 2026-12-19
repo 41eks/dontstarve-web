@@ -1,8 +1,8 @@
+import type { UpdatingComponent } from './update';
 import { addComponent } from './components';
 import { createEffect, createSignal, watchSignal } from '@dontstarve-web/signals';
 import { SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { BurnFX } from '../../componets/src/burnable';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../../componets/src/firefx';
 import { spawnLightEntity } from './localLight';
 import { PrefabInstance, type PrefabComponents } from './prefabInstance';
@@ -97,13 +97,18 @@ export class Fire implements BurnFX, FireFXInst {
   onRemove(remove: () => void): () => void {
     return this.instance.onRemove(remove);
   }
+  StartUpdatingComponent(cmp: UpdatingComponent): void {
+    this.instance.StartUpdatingComponent(cmp);
+  }
+  StopUpdatingComponent(cmp: UpdatingComponent): void {
+    this.instance.StopUpdatingComponent(cmp);
+  }
   private readonly owner: PrefabInstance;
   private readonly key = `${FIRE_ID}:${nextId++}`;
   private readonly sounds = new Map<string, SoundHandle>();
   private readonly cleanups: (() => void)[] = [];
 
-  /** `updates` is firefx.lua's StartUpdatingComponent; without it the owner's Burnable:UpdateFX drives the flicker. */
-  constructor(source: ArchiveSpriteSource, owner: PrefabInstance, updates?: ComponentUpdates) {
+  constructor(source: ArchiveSpriteSource, owner: PrefabInstance) {
     this.owner = owner;
     // It only plays and queues clips: its owner draws it from the fire's shared frames, with no display of its own.
     const instance = new PrefabInstance(
@@ -121,9 +126,6 @@ export class Fire implements BurnFX, FireFXInst {
     owner.sprite.attachFx(this.key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
     const firefx = addComponent(this, 'firefx', FireFX);
     firefx.levels = FIRE_LEVELS;
-    if (updates) {
-      this.cleanups.push(updates.register(firefx));
-    }
     // OnEntitySleep / OnEntityWake follow the owner's tile with the child.
     const status = watchSignal(owner.status, stop => this.cleanups.push(stop));
     createEffect(() => {

@@ -51,7 +51,6 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
     'isLandTileAtPoint' | 'isVisualGroundAtPoint' | 'tileCoordsAtPoint' | 'tileIdAtCell' | 'tileCenter'
   >;
   topology?: import('./topology').TopologySave;
-  componentUpdates?: import('../../componets/src/componentUpdates').ComponentUpdates;
   spawnPrefab?: (prefab: string, position: THREE.Vector3) => import('./prefabInstance').PrefabInstance | undefined;
   reskinEffects?: import('@dontstarve-web/stategraphs/reskin_tool').ReskinEffectPresenter;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */

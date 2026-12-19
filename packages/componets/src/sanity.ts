@@ -1,3 +1,4 @@
+import type { UpdatingComponent } from '../../prefab/src/update';
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { EquipmentKind } from '../../inventory/src/types';
 import type { Equippable, EquippableOwner } from './equippable';
@@ -24,6 +25,8 @@ export interface SanityAuraWorld {
 const booleanModifiers = () => new SourceModifierList(0, Math.max);
 
 export interface SanityInst extends EquippableOwner {
+  /** EntityScript:StartUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
   readonly components: {
     inventory?: {
       GetEquippedItem(slot: EquipmentKind): {
@@ -127,6 +130,8 @@ export class Sanity {
     this.inst = inst;
     this.auraWorld = auraWorld;
     this.SetMax(maximum);
+    // Lua 122: self.inst:StartUpdatingComponent(self)
+    this.inst.StartUpdatingComponent(this);
   }
   get current(): number {
     return this.currentState.value;

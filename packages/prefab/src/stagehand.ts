@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -13,7 +14,6 @@ import type { Vector3 } from 'three';
 import { StagehandBrain } from '../../brains/src/stagehandbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Burnable } from '../../componets/src/burnable';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
@@ -41,7 +41,6 @@ import type { PrefabWorldContext } from './worldContext';
 export const STAGEHAND_ID = CONFIG.prefab;
 
 type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'> & {
-  componentUpdates?: ComponentUpdates;
   getLightLevel(position: Vector3): number;
   spawnLoot: LootSpawn;
 };
@@ -252,9 +251,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
       });
     }),
   );
-  if (world.componentUpdates) {
-    inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
-  }
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 

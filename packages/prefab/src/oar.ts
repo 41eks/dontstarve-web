@@ -125,7 +125,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
-  addComponent(inst, 'inventoryphysics', InventoryPhysics, world.componentUpdates, WORLD_SCALE);
+  addComponent(inst, 'inventoryphysics', InventoryPhysics, WORLD_SCALE);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idle].name, CONFIG.loop);
   const floater = MakeInventoryFloatable(inst, CONFIG.floater.size, undefined, CONFIG.floater.scale);
   floater.BindWorld({
@@ -155,7 +155,6 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
 
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture, inst);
   inst.components.inventoryitem.BindLandingWorld({
-    componentUpdates: world.componentUpdates,
     ShouldEntitySink: (item, sinks) => item.GetCurrentPlatform() === undefined && ShouldEntitySink(item, sinks, map),
     SinkEntity,
   });

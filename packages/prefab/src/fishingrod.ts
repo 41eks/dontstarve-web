@@ -57,7 +57,7 @@ export function configureFishingRodEntity(inst: ItemEntity): void {
   }
   const world = inst.worldServices;
   if (world?.dropLoot && !inst.components.fishingrod) {
-    const rod = addComponent(inst, 'fishingrod', FishingRod, landFish, world.componentUpdates);
+    const rod = addComponent(inst, 'fishingrod', FishingRod, landFish);
     rod.SetWaitTimes(...FISHINGROD_WAIT_TIMES);
     rod.SetStrainTimes(...FISHINGROD_STRAIN_TIMES);
   }

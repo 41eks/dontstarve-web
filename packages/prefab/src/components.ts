@@ -1,8 +1,11 @@
+import type { UpdatingComponent } from './update';
 import { isDerivedTags, type DerivedTags } from '../../componets/src/derivedTags';
 
 /** EntityScript:AddComponent / RemoveComponent. inst.components is the component registry. */
 type Owner = {
   readonly components: object;
+  /** EntityScript:StopUpdatingComponent, which RemoveComponent calls. */
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
   onRemove(remove: () => void): () => void;
   readonly isRemoved: boolean;
   /** The entity's tags read a component's derived tags while it is added; see componets/src/derivedTags.ts. */
@@ -195,9 +198,9 @@ export function removeComponent<Inst extends Owner>(self: Inst, name: ComponentN
   // Lua 650: cmp
   if (cmp && typeof cmp === 'object') {
     const component: Lifecycle = cmp;
-    // Not ported (Lua 651-652): a component stops its own ComponentUpdates registration in its teardown below.
-    //   self:StopUpdatingComponent(cmp)
-    //   self:StopWallUpdatingComponent(cmp)
+    // Lua 651: self:StopUpdatingComponent(cmp)
+    self.StopUpdatingComponent(cmp);
+    // Not ported (Lua 652): self:StopWallUpdatingComponent(cmp) — no wall-clock updates are ported.
     // Lua 653: self.components[name] = nil
     Reflect.deleteProperty(self.components, name);
     // Not ported (Lua 654): see AddComponent's Lua 611.

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prefabDisplay, PrefabDisplayGroup } from '../../display/src';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { FireFX } from '../../componets/src/firefx';
 import { marshPlantPrefabs, MARSH_PLANT_ID, type MarshPlantInstance } from '../src/marsh_plant';
 import { pondPrefabs, POND_ID, type PondInstance } from '../src/pond';
@@ -37,8 +37,7 @@ afterEach(() => {
 
 function setup() {
   const scene = new THREE.Scene(),
-    updates = new ComponentUpdates(),
-    fire = FireFxHost.create('/dst/data/anim', updates);
+    fire = FireFxHost.create('/dst/data/anim');
   const snow = createSignal(0),
     spawnGroundItem = vi.fn();
   const plantDisplays = new PrefabDisplayGroup(scene),
@@ -66,7 +65,7 @@ function setup() {
     plantDisplays.dispose();
     fire.dispose();
   });
-  return { updates, plantDisplays, scene, snow, plants, ponds, spawned, spawnGroundItem, world };
+  return { plantDisplays, scene, snow, plants, ponds, spawned, spawnGroundItem, world };
 }
 const offsets = (pond: PondInstance) => pond.GetPersistData().plants;
 
@@ -113,26 +112,29 @@ it('restores saved offsets, loses them to a freeze and thaws with new ones, as t
 });
 
 it('flickers only while its fire exists, on the world component updates', () => {
-  const { plants, updates } = setup();
+  const { plants } = setup();
   // Far apart: a burning plant's propagator would relight a neighbour.
   const burnt = plants.spawn(MARSH_PLANT_ID, new THREE.Vector3()),
     extinguished = plants.spawn(MARSH_PLANT_ID, new THREE.Vector3(1000, 0, 0));
   const onUpdate = vi.spyOn(FireFX.prototype, 'OnUpdate');
-  updates.update(1 / 30);
+  Update(1 / 30);
   expect(onUpdate).not.toHaveBeenCalled();
   burnt.components.burnable!.Ignite();
   extinguished.components.burnable!.Ignite();
-  updates.update(1 / 30);
+  // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+  Update(0);
+  expect(onUpdate).not.toHaveBeenCalled();
+  Update(1 / 30);
   expect(onUpdate).toHaveBeenCalledTimes(2);
   extinguished.components.burnable!.Extinguish();
   onUpdate.mockClear();
-  updates.update(1 / 30);
+  Update(1 / 30);
   expect(onUpdate).toHaveBeenCalledOnce();
   // Burning out removes the plant with its fire.
   scheduler.advance(20);
   expect(burnt.isRemoved).toBe(true);
   onUpdate.mockClear();
-  updates.update(1 / 30);
+  Update(1 / 30);
   expect(onUpdate).not.toHaveBeenCalled();
 });
 

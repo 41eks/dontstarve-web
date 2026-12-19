@@ -1,3 +1,4 @@
+import { Update } from '../../prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -73,6 +74,8 @@ describe('floater', () => {
       const events = vi.fn();
       afloat.ListenForEvent('floater_startfloating', () => events('start'));
       afloat.ListenForEvent('floater_stopfloating', () => events('stop'));
+      // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+      Update(0);
       world.update(1 / 30);
 
       expect(ashore.components.floater?.IsFloating()).toBe(false);
@@ -111,6 +114,8 @@ describe('floater', () => {
     const { world, inventory, spawn } = setup();
     try {
       const axe = spawn('axe', 15);
+      // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+      Update(0);
       world.update(1 / 30);
       // axe.lua MakeInventoryFloatable(inst, "small", 0.05, {1.2, 0.75, 1.2}, true, -11, floater_swap_data).
       const json = () => axe.sprite.sprite.value;
@@ -137,6 +142,8 @@ describe('floater', () => {
     const { world, fx } = setup();
     try {
       const shadowhearts = [0, 15].map(x => world.prefabs.spawn('shadowheart', new THREE.Vector3(x, 0, 0)));
+      // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+      Update(0);
       world.update(1 / 30);
       const [ashore, afloat] = shadowhearts;
       // shadowheart.lua MakeInventoryFloatable(inst, "small", 0.05, 0.8).

@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
@@ -14,7 +15,6 @@ import { GrassGekkoBrain } from '../../brains/src/grassgekkobrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -58,7 +58,6 @@ export const GRASSGEKKO_ID = CONFIG.prefab;
 export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     getWatchWorldContent: GetWatchWorldContent;
-    componentUpdates?: ComponentUpdates;
     fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** AllPlayers. */
     getPlayers(): readonly PrefabInstance[];
@@ -380,9 +379,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
       });
     }),
   );
-  if (world.componentUpdates) {
-    inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
-  }
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 

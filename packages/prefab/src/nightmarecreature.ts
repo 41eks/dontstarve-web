@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -8,7 +9,6 @@ import { NightmareCreatureBrain } from '../../brains/src/nightmarecreaturebrain'
 import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
 import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
@@ -53,7 +53,6 @@ export const NIGHTMARECREATURE_ART = {
 
 /** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
-  componentUpdates: ComponentUpdates;
   pathfinder?: LocoMotorPathfinder;
   /** TheWorld.state.isnightmaredawn; standalone contexts without world content have no nightmare phase. */
   getWatchWorldContent?: GetWatchWorldContent;
@@ -273,7 +272,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   addComponent(inst, 'knownlocations', KnownLocations);
 
-  inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 

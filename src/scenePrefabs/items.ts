@@ -126,7 +126,6 @@ function createItemWorld(
     dropItem: (entity, position, randomdir, speedmult) => inventory.DropItem(entity, position, randomdir, speedmult),
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
-    componentUpdates: worldState.componentUpdates,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     map: {

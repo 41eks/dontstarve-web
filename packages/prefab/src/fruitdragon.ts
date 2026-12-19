@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
@@ -13,7 +14,6 @@ import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { FruitDragonBrain, type FruitDragonBrainInst, type FruitDragonHome } from '../../brains/src/fruitdragonbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatActor, type CombatInst } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { EntityTracker } from '../../componets/src/entitytracker';
 import type { EventData } from '../../componets/src/entityEvents';
 import { ErodeAway } from '../../componets/src/erodeaway';
@@ -55,7 +55,6 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
 export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     getWatchWorldContent: GetWatchWorldContent;
-    componentUpdates?: ComponentUpdates;
     fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
     /** Map:IsAboveGroundAtPoint and IsVisualGroundAtPoint: land the creature can stand on. */
     isWalkable(position: Vector3): boolean;
@@ -767,9 +766,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
       });
     }),
   );
-  if (world.componentUpdates) {
-    inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, dt) }));
-  }
+  AddBrainUpdater(inst, dt => OnUpdate(inst, dt));
   return inst;
 }
 

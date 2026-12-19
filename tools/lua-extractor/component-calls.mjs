@@ -79,7 +79,6 @@ const UNLIKE_ENTITY = new Set(['SleepingBagSleeper', 'UseableItemInst']);
 /** The types of constructor parameters that PrefabWorldContext has a service for. */
 const WORLD_SERVICES = {
   GetWatchWorldContent: 'getWatchWorldContent',
-  ComponentUpdates: 'componentUpdates',
 };
 /** Parameters that take the world units of a DST unit. Most default to 1, which is not the project's scale. */
 const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);

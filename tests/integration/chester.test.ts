@@ -1,3 +1,4 @@
+import { Update } from '../../packages/prefab/src/update';
 import { smallHash } from '../../packages/animation/src/animationAssets';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
@@ -8,7 +9,6 @@ import { Follow } from '../../packages/behaviours/src/follow';
 import { SpriteState } from '../../packages/display/src/spriteState';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import {
   chesterPrefabs,
@@ -85,7 +85,6 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const updates = new ComponentUpdates();
   const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -100,7 +99,6 @@ function setup() {
   };
   prefabs.register(
     chesterPrefabs({
-      componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       isPassable: () => true,
@@ -131,7 +129,7 @@ function setup() {
     tick(count: number) {
       for (let frame = 0; frame < count; frame++) {
         scheduler.advance(FRAMES);
-        updates.update(FRAMES);
+        Update(FRAMES);
       }
     },
     dispose() {
@@ -139,7 +137,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      updates.dispose();
       world.unbind();
       unbindGrid();
     },

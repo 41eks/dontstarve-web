@@ -1,10 +1,10 @@
+import type { UpdatingComponent } from './update';
 import { addComponent } from './components';
 import { createEffect, createSignal, watchSignal } from '@dontstarve-web/signals';
 import { SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { BurnFX, BurnFXData } from '../../componets/src/burnable';
 import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../../componets/src/firefx';
 import { spawnLightEntity } from './localLight';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { PrefabInstance, type PrefabComponents } from './prefabInstance';
 import type { SoundEventPath } from './sound';
 import { TILE_SIZE } from './tile';
@@ -68,19 +68,18 @@ export class CampfireFire implements BurnFX, FireFXInst {
   onRemove(remove: () => void): () => void {
     return this.instance.onRemove(remove);
   }
+  StartUpdatingComponent(cmp: UpdatingComponent): void {
+    this.instance.StartUpdatingComponent(cmp);
+  }
+  StopUpdatingComponent(cmp: UpdatingComponent): void {
+    this.instance.StopUpdatingComponent(cmp);
+  }
   private readonly owner: PrefabInstance;
   private readonly key: string;
   private readonly cleanups: (() => void)[] = [];
   private onAnimOver?: () => void;
 
-  /** `updates` is firefx.lua's StartUpdatingComponent, as for fire.lua. */
-  constructor(
-    source: ArchiveSpriteSource,
-    owner: PrefabInstance,
-    data: BurnFXData,
-    updates?: ComponentUpdates,
-    kind = CAMPFIREFIRE,
-  ) {
+  constructor(source: ArchiveSpriteSource, owner: PrefabInstance, data: BurnFXData, kind = CAMPFIREFIRE) {
     this.owner = owner;
     this.key = `${kind.prefab}:${nextId++}`;
     // It only plays and queues clips: its owner's display draws it from the fire's shared frames, with no display of its own.
@@ -107,9 +106,6 @@ export class CampfireFire implements BurnFX, FireFXInst {
     }
     const firefx = addComponent(this, 'firefx', FireFX);
     firefx.levels = kind.levels;
-    if (updates) {
-      this.cleanups.push(updates.register(firefx));
-    }
     firefx.SetLevel(1);
     // OnEntitySleep / OnEntityWake follow the owner's tile with the fx entity.
     const status = watchSignal(instance.status, stop => this.cleanups.push(stop));

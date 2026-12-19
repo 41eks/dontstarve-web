@@ -12,7 +12,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { Burnable } from '../../componets/src/burnable';
@@ -50,7 +50,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const componentUpdates = new ComponentUpdates();
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -58,7 +57,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     grassGekkoPrefabs({
-      componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
       isWalkable: () => true,
@@ -82,7 +80,7 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
     prefabs,
     update(dt: number) {
       scheduler.advance(dt);
-      componentUpdates.update(dt);
+      Update(dt);
     },
     gekko,
     awake,
@@ -92,7 +90,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       world.unbind();
       unbindGrid();
     },

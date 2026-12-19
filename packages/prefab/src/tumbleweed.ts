@@ -12,7 +12,6 @@ import {
   WorldContentKey,
   type GetWatchWorldContent,
 } from '@dontstarve-web/signals';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { DEFAULT_RUN_SPEED, DEFAULT_WALK_SPEED, LocoMotor } from '../../componets/src/locomotor';
 import type { WorldWind, WorldWindChange } from '../../componets/src/worldwind';
@@ -88,8 +87,6 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 
 export interface TumbleweedWorld {
   getWatchWorldContent?: GetWatchWorldContent;
-  /** StartUpdatingComponent: blowinwind's OnUpdate and the entity following its body each frame, after the physics step. */
-  componentUpdates: ComponentUpdates;
   /** SpawnPrefab("tumbleweedbreakfx"). */
   spawnPrefab(prefab: typeof TUMBLEWEED_BREAKFX_ID, position: ReadonlyVector3): unknown;
   /** `TheWorld.components.worldwind`. */
@@ -152,7 +149,8 @@ export class TumbleweedInstance extends PrefabInstance {
     );
     pickable.picksound = 'dontstarve/wilson/harvest_sticks';
     pickable.remove_when_picked = true;
-    const cleanups: (() => void)[] = [world.componentUpdates.register({ OnUpdate: dt => this.OnUpdate(dt) })];
+    this.StartUpdatingComponent({ OnUpdate: dt => this.OnUpdate(dt) });
+    const cleanups: (() => void)[] = [];
     // inst:ListenForEvent("startlongaction", OnLongAction) — PICK's long action pushes it on the target.
     cleanups.push(this.ListenForEvent('startlongaction', () => this.OnLongAction()));
     const wind = world.getWatchWorldContent

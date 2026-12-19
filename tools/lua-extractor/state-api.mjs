@@ -542,15 +542,21 @@ for (const [method, tsOwner, template] of [
 for (const [method, tsOwner, note] of [
   ['SetStateGraph', 'PrefabInstance.SetStateGraph', 'supply a graph factory'],
   ['SetBrain', 'PrefabInstance.SetBrain', 'supply a brain factory'],
-  ['StartUpdatingComponent', 'ComponentUpdates.register', 'retain the unregister function'],
-  ['StopUpdatingComponent', 'ComponentUpdates.register', 'call the saved unregister function'],
   ['WatchWorldState', 'world.getWatchWorldContent', 'bind the world signal and register cleanup'],
   ['StopWatchingWorldState', 'world.getWatchWorldContent', 'stop the matching subscription'],
 ]) {
   register('EntityScript', method, 'lifecycle', 'EntityScript.' + method, 'call', tsOwner, undefined, undefined, note);
 }
-for (const method of ['ClearStateGraph', 'RemoveFromScene', 'ReturnToScene', 'StopBrain', 'RestartBrain']) {
-  const maxArgs = method.endsWith('Brain') ? 1 : 0;
+for (const method of [
+  'ClearStateGraph',
+  'RemoveFromScene',
+  'ReturnToScene',
+  'StopBrain',
+  'RestartBrain',
+  'StartUpdatingComponent',
+  'StopUpdatingComponent',
+]) {
+  const maxArgs = /Brain$|UpdatingComponent$/.test(method) ? 1 : 0;
   register(
     'EntityScript',
     method,

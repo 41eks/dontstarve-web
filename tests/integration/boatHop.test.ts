@@ -1,10 +1,10 @@
+import { Update } from '../../packages/prefab/src/update';
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { createMemo, scheduler } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { boatPrefabs, BoatInstance, BOAT_ID } from '../../packages/prefab/src/boat';
 import { fixedCamera } from '../../packages/prefab/src/followcamera';
@@ -37,7 +37,6 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const componentUpdates = new ComponentUpdates();
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),
@@ -56,9 +55,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(19.5, 0, 0));
   expect(boat).toBeInstanceOf(BoatInstance);
 
-  const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {
-    componentUpdates,
-  });
+  const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});
   try {
     // The fixture tracks the player in its own Ents; it queries the boat's world here.
     instance.BindSim(prefabs);
@@ -90,7 +87,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
       move(16, dt);
       body.position.x += body.velocity.x * dt;
       body.position.z += body.velocity.z * dt;
-      componentUpdates.update(dt);
+      Update(dt);
       scheduler.advance(dt);
       startMovement(instance, Math.hypot(body.velocity.x, body.velocity.z) > 0.01 ? 'walk' : 'idle');
       advancePlayer(instance, dt);
@@ -139,6 +136,5 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   } finally {
     prefabs.dispose();
     displays.dispose();
-    componentUpdates.dispose();
   }
 });

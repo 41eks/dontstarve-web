@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import { addComponent } from './components';
 import * as THREE from 'three';
 import {
@@ -421,17 +422,13 @@ export function butterflyPrefabs(world: ItemPrefabWorld): Record<ButterflyPrefab
       }
       MakeButterflyCreature(inst, world.butterflyWorld, { dropLoot });
       const flicker = prefab === MOONBUTTERFLY_ID ? bindMoonButterfly(inst) : undefined;
-      inst.onRemove(
-        world.componentUpdates.register({
-          OnUpdate: dt => {
-            if (inst.status.value !== 'active') {
-              return;
-            }
-            UpdateButterfly(inst, dt);
-            flicker?.(dt);
-          },
-        }),
-      );
+      AddBrainUpdater(inst, dt => {
+        if (inst.status.value !== 'active') {
+          return;
+        }
+        UpdateButterfly(inst, dt);
+        flicker?.(dt);
+      });
       inst.ListenForEvent('ondropped', () => dropStackIndividually(inst));
     },
   });

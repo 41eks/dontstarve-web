@@ -1,3 +1,4 @@
+import { AddBrainUpdater } from './update';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
@@ -5,7 +6,6 @@ import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { type ReadonlySignal, type WorldContentContext, type WorldPhase, GetTime } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -54,8 +54,6 @@ SetSharedLootTable('chargedlightninggoat', [
 ]);
 
 export interface LightningGoatWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
-  /** StartUpdatingComponent: the stategraph, brain and locomotor run each frame, after the physics step. */
-  componentUpdates: ComponentUpdates;
   clock: ReadonlySignal<{ phase: WorldPhase }>;
   /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
@@ -359,7 +357,7 @@ export function lightningGoatPrefabs(
       onSpawned: inst => {
         // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
         inst.setRotation(inst.transform.rotation);
-        inst.onRemove(world.componentUpdates.register({ OnUpdate: dt => OnUpdate(inst, world, dt) }));
+        AddBrainUpdater(inst, dt => OnUpdate(inst, world, dt));
       },
     },
   };

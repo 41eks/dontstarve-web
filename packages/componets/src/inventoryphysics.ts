@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentUpdates, UpdatingComponent } from './componentUpdates';
+import type { UpdatingComponent } from '../../prefab/src/update';
 
 /** MakeInventoryPhysics' restitution and friction. */
 export const LOOT_FLING = {
@@ -88,6 +88,9 @@ export interface InventoryPhysicsInst {
   readonly inlimbo?: boolean;
   /** The sprite is drawn this high above the inst's ground position while it flies. */
   readonly sprite: { setVisualHeight(height: number): void };
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
 }
 
 /**
@@ -97,14 +100,11 @@ export interface InventoryPhysicsInst {
  */
 export class InventoryPhysics implements UpdatingComponent {
   private readonly inst: InventoryPhysicsInst;
-  private readonly updates: ComponentUpdates;
   private readonly unitScale: number;
   private flight?: LootFling;
-  private stopUpdating?: () => void;
 
-  constructor(inst: InventoryPhysicsInst, updates: ComponentUpdates, unitScale: number) {
+  constructor(inst: InventoryPhysicsInst, unitScale: number) {
     this.inst = inst;
-    this.updates = updates;
     this.unitScale = unitScale;
   }
 
@@ -119,7 +119,7 @@ export class InventoryPhysics implements UpdatingComponent {
     }
     this.flight = new LootFling(this.inst.transform, launch, this.unitScale);
     this.inst.sprite.setVisualHeight(this.flight.height);
-    this.stopUpdating ??= this.updates.register(this);
+    this.inst.StartUpdatingComponent(this);
   }
 
   OnUpdate(dt: number): void {
@@ -138,8 +138,7 @@ export class InventoryPhysics implements UpdatingComponent {
 
   /** The body rests where it is, as when it is picked up mid-flight. */
   Stop(): void {
-    this.stopUpdating?.();
-    this.stopUpdating = undefined;
+    this.inst.StopUpdatingComponent(this);
     if (!this.flight) {
       return;
     }

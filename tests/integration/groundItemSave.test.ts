@@ -1,3 +1,4 @@
+import { Update } from '../../packages/prefab/src/update';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { withEntity } from '../fixtures/entityFixture';
 import { pickupDoer } from '../fixtures/playerDoer';
@@ -373,6 +374,8 @@ describe('ground item save records', () => {
       const models = manager.renderEntities.map(({ object }) => object);
       expect(models).toHaveLength(3);
       expect(manager.groundStacks().map(stack => stack.count)).toEqual([1, 1, 1]);
+      // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+      Update(0);
       manager.update(0.1, new THREE.Quaternion());
       expect(models.every(model => model.children[0].position.y > 0 && model.position.y === 0)).toBe(true);
       expect(manager.exportRecords().every(record => record.transform.position[1] === 0)).toBe(true);

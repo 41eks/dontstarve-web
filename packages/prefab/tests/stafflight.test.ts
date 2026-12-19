@@ -15,7 +15,7 @@ import {
 } from '../src/stafflight';
 import { PlaySound } from '../src/sound';
 import { clockstate, createMemo, createSignal, seasonstate } from '@dontstarve-web/signals';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { configureHeatRockEntity, type HeatRock } from '../src/heatrock';
 import { TILE_SIZE } from '../src/tile';
@@ -328,12 +328,10 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
   expect(source.components.heater!.IsEndothermic()).toBe(false);
   expect(source.components.heater!.ShouldFalloff()).toBe(true);
   expect(source.components.heater!.GetHeatRadiusCutoff()).toBeUndefined();
-  const updates = new ComponentUpdates();
   const stone = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 30 } });
   configureHeatRockEntity(stone);
   stone.BindTemperatureWorld({
     temperature: createSignal(0),
-    componentUpdates: updates,
     unitScale: TILE_SIZE / 4,
     findHeaters: (position, radius, ignoredTags) =>
       star.TheSim.FindEntities(position, radius, ['HASHEATER'], ignoredTags) as never,
@@ -342,30 +340,31 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
   const rock = stone.getComponent<HeatRock>('heatrock')!;
   try {
     expect(rock.range.value).toBe(4);
-    updates.update(1);
+    // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+    Update(0);
+    Update(1);
     expect(temperature.GetCurrent()).toBe(31);
     expect(rock.range.value).toBe(5);
     // Half the search radius: heat = 100 * (1 - .5²) = 75; equilibrium with ambient 0 is 37.5.
     stone.getPosition().set((5 * TILE_SIZE) / 4, 0, 0);
     temperature.SetTemperature(37.5);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBe(37.5);
     // At the search boundary the heat contribution is zero.
     stone.getPosition().set((10 * TILE_SIZE) / 4, 0, 0);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(37.3);
     stone.getPosition().set(0, 0, 0);
     star.components.hauntable!.DoHaunt(haunter);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(38.3); // Lua keeps heater during disappearance.
     update(1.01);
     expect(source.hasTag('HASHEATER')).toBe(false);
     expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])).toEqual([]);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(38.1);
   } finally {
     stone.destroy();
-    updates.dispose();
   }
 });
 
@@ -380,12 +379,10 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
   expect(heater.IsEndothermic()).toBe(true);
   expect(heater.ShouldFalloff()).toBe(true);
   expect(source.components.propagator).toBeUndefined();
-  const updates = new ComponentUpdates();
   const stone = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 6 } });
   configureHeatRockEntity(stone);
   stone.BindTemperatureWorld({
     temperature: createSignal(35),
-    componentUpdates: updates,
     unitScale: TILE_SIZE / 4,
     findHeaters: (position, radius, ignoredTags) =>
       star.TheSim.FindEntities(position, radius, ['HASHEATER'], ignoredTags) as never,
@@ -394,16 +391,18 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     rock = stone.getComponent<HeatRock>('heatrock')!;
   try {
     expect(rock.range.value).toBe(2);
-    updates.update(1);
+    // update.lua 270-275: an entity that started updating joins UpdatingEnts after the update it started in.
+    Update(0);
+    Update(1);
     expect(temperature.GetCurrent()).toBe(5);
     expect(rock.range.value).toBe(1);
     // Cold-source falloff is relative to overheattemp 70: (-100 - 70) * .75 + 70 = -57.5.
     stone.transform.setPosition((5 * TILE_SIZE) / 4, 0, 0);
     temperature.SetTemperature(-11.25); // Equilibrium between ambient 35 and cooling target -57.5.
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBe(-11.25);
     stone.transform.setPosition((10 * TILE_SIZE) / 4, 0, 0);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(-11.05);
     awake.set(false);
     await settle();
@@ -415,16 +414,15 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     stone.transform.setPosition(0, 0, 0);
     temperature.SetTemperature(5);
     star.components.hauntable!.DoHaunt(haunter);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBe(4);
     update(1.01);
     expect(source.hasTag('HASHEATER')).toBe(false);
     expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])).toEqual([]);
-    updates.update(1);
+    Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(4.2);
   } finally {
     stone.destroy();
-    updates.dispose();
   }
 });
 

@@ -58,7 +58,7 @@ describe('Enlightened Crown source activation', () => {
       declared()
         [index].display!.resolveFrame()
         .map(({ element, image, materials }) => ({ element, image, materials: materials.map(({ name }) => name) }));
-    const sanity = new Sanity({ components: {}, hasTag: () => false }, 200);
+    const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
     sanity.SetCurrent(169);
     const sanityRead = vi.spyOn(sanity.percent, 'get');
     const swapHatHidden = vi.fn();

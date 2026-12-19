@@ -588,8 +588,9 @@ with the imports of both.
   of its type, and the `// API map:` line above names the constructor's parameters. One that may be `undefined` is not a
   hole.
 - Game time is not a service: the global `scheduler` and `GetTime()` of `packages/signals` are what Lua's globals are,
-  and no constructor takes them.
-- A world service (`getWatchWorldContent`, `componentUpdates`) is `world.<service>` in a function that makes an entity and
+  and no constructor takes them. Nor are component updates: a component calls `inst.StartUpdatingComponent(self)`, and
+  the global tables of `packages/prefab/src/update.ts` visit it.
+- A world service (`getWatchWorldContent`) is `world.<service>` in a function that makes an entity and
   returns it, also for a parameter that its class leaves optional. Such a function takes `world: PrefabWorld` before its
   Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in the ports, and
   `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab` in these

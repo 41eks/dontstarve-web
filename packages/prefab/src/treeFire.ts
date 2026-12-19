@@ -5,7 +5,6 @@ import { SpriteResources, type ArchiveSpriteSource } from '@dontstarve-web/displ
 import { addComponent, removeComponent } from './components';
 import { Burnable, type BurnableInst, type BurnFXData, type BurnSmoke } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
 import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
@@ -24,9 +23,7 @@ export class FireFxHost {
   private readonly fires = new Set<Fire | CampfireFire>();
   private readonly resources: SpriteResources;
   private disposed = false;
-  private readonly updates?: ComponentUpdates;
-  private constructor(assetBaseUrl?: string, updates?: ComponentUpdates) {
-    this.updates = updates;
+  private constructor(assetBaseUrl?: string) {
     this.resources = new SpriteResources(assetBaseUrl);
     this.source = this.resources.archive(FIRE_ART, FIRE_ART_OPTIONS);
     this.campfireSource = this.resources.archive(CAMPFIREFIRE_ART);
@@ -35,8 +32,8 @@ export class FireFxHost {
   }
 
   /** Each fire is spawned at once; its display draws it when the shared art has loaded. */
-  static create(assetBaseUrl?: string, updates?: ComponentUpdates): FireFxHost {
-    return new FireFxHost(assetBaseUrl, updates);
+  static create(assetBaseUrl?: string): FireFxHost {
+    return new FireFxHost(assetBaseUrl);
   }
 
   /** SpawnPrefab("fire") for a Burnable:SpawnFX on `owner`. */
@@ -44,7 +41,7 @@ export class FireFxHost {
     if (this.disposed) {
       throw new Error('Fire effects have been disposed');
     }
-    return this.add(new Fire(this.source, owner, this.updates));
+    return this.add(new Fire(this.source, owner));
   }
 
   /** SpawnPrefab("campfirefire") for a Burnable:SpawnFX on `owner`. */
@@ -52,7 +49,7 @@ export class FireFxHost {
     if (this.disposed) {
       throw new Error('Fire effects have been disposed');
     }
-    return this.add(new CampfireFire(this.campfireSource, owner, data, this.updates));
+    return this.add(new CampfireFire(this.campfireSource, owner, data));
   }
 
   /** SpawnPrefab("nightlight_flame") for a Burnable:SpawnFX on `owner`. */
@@ -60,7 +57,7 @@ export class FireFxHost {
     if (this.disposed) {
       throw new Error('Fire effects have been disposed');
     }
-    return this.add(new CampfireFire(this.nightlightSource, owner, data, this.updates, NIGHTLIGHT_FLAME));
+    return this.add(new CampfireFire(this.nightlightSource, owner, data, NIGHTLIGHT_FLAME));
   }
 
   /** SpawnPrefab("smoke_plant") for a Burnable:StartWildfire on `owner`. */

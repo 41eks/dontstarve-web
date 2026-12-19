@@ -1,3 +1,4 @@
+import { Update } from '../../packages/prefab/src/update';
 import { publishTestCamera } from './worldContentFixture';
 import * as THREE from 'three';
 import { PrefabDisplayGroup, SpriteResources } from '../../packages/display/src';
@@ -8,7 +9,6 @@ import {
   type ItemEntityFactory,
   type ItemEntityRegistry,
 } from '../../packages/inventory/src';
-import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
@@ -34,7 +34,6 @@ const ORIGIN = new THREE.Vector3();
 export class ItemWorldFixture {
   readonly prefabs: PrefabEntityManager<string, PrefabInstance>;
   readonly displays: PrefabDisplayGroup;
-  readonly componentUpdates = new ComponentUpdates();
   readonly world: ItemPrefabWorld;
   private readonly inventory: InventoryStore;
   private readonly sprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
@@ -89,7 +88,6 @@ export class ItemWorldFixture {
       dropItem: (entity, position, randomdir, speedmult) => inventory.DropItem(entity, position, randomdir, speedmult),
       sprites: this.sprites,
       animationBaseUrl,
-      componentUpdates: this.componentUpdates,
       map,
       physics,
       fx,
@@ -263,7 +261,7 @@ export class ItemWorldFixture {
     if (dt > 0) {
       scheduler.advance(dt);
     }
-    this.componentUpdates.update(dt);
+    Update(dt);
     if (cameraQuaternion) {
       publishTestCamera(cameraQuaternion);
     }
@@ -281,7 +279,6 @@ export class ItemWorldFixture {
     this.prefabs.dispose();
     this.displays.dispose();
     this.sprites.dispose();
-    this.componentUpdates.dispose();
   }
 }
 

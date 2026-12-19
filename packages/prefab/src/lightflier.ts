@@ -1,3 +1,5 @@
+import { AddBrainUpdater } from './update';
+import { SpriteState } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { addComponent } from './components';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -93,6 +95,8 @@ export class LightFlierHabitat {
   readonly flies = new Set<LightFlier>();
   readonly formations = new Set<Leader>();
   private readonly leaderTimers = new Map<Leader, ComponentTimer>();
+  /** SpawnPrefab("formationleader"): each formation's entity, which updates its formationleader. */
+  private readonly leaderInsts = new Map<Leader, PrefabInstance>();
   private readonly distributenext = new Set<Leader>();
   private disposed = false;
   readonly services: LightFlierServices;
@@ -140,15 +144,26 @@ export class LightFlierHabitat {
     }
   }
   private makeFormation(target: LightFlierPlayer, fly: LightFlier): void {
+    // formationleader.lua fn: a nonpersistent entity whose formationleader updates each frame.
+    const inst = new PrefabInstance('formationleader', new SpriteState({ name: '', billboard: false }));
+    inst.addTag('NOCLICK');
+    inst.addTag('NOBLOCK');
+    inst.addTag('formationleader');
+    inst.persists = false;
     const leader = new FormationLeader<LightFlierPlayer, LightFlier>(target);
     leader.radius = 4.1 * WORLD_SCALE;
     leader.position.copy(fly.getPosition());
     this.formations.add(leader);
+    this.leaderInsts.set(leader, inst);
+    // formationleader.lua: self.inst:StartUpdatingComponent(self), with lightflier's onupdatefn.
+    inst.StartUpdatingComponent({ OnUpdate: dt => this.OnUpdate(leader, dt) });
     leader.ondisband = () => {
       this.formations.delete(leader);
       this.leaderTimers.get(leader)?.stop();
       this.leaderTimers.delete(leader);
       this.distributenext.delete(leader);
+      this.leaderInsts.get(leader)?.remove();
+      this.leaderInsts.delete(leader);
     };
     leader.NewFormationMember(fly);
     const timer = new ComponentTimer(() => {
@@ -199,27 +214,24 @@ export class LightFlierHabitat {
       }
     }
   }
-  update(dt: number): void {
-    for (const leader of this.formations) {
-      const target = leader.target;
-      if (!target.isValid() || leader.position.distanceToSquared(target.position) > (16 * WORLD_SCALE) ** 2) {
-        leader.DisbandFormation();
-        continue;
-      }
-      const angle = (target.getFacing() * Math.PI) / 180;
-      const distance = target.wantsToMove() ? target.getWalkSpeed() * 0.4 : 0;
-      const offset = target.position
-        .clone()
-        .add(new Vector3(Math.cos(angle) * distance, 0, -Math.sin(angle) * distance));
-      leader.position.lerp(offset, 0.2);
-      const rings = [...this.formations].filter(other => other.target === target).sort((a, b) => b.age - a.age);
-      const ring = rings.indexOf(leader);
-      leader.radius = (4.1 + ring * 5) * WORLD_SCALE;
-      leader.reverse = ring % 2 !== 0;
-      leader.rotation = 0.9 * 0.6 ** ring;
-      leader.maxsize = 3 + ring * 6;
-      leader.update(dt);
+  /** A formation leader entity's update: formationleader:OnUpdate with lightflier's ring layout. */
+  private OnUpdate(leader: Leader, dt: number): void {
+    const target = leader.target;
+    if (!target.isValid() || leader.position.distanceToSquared(target.position) > (16 * WORLD_SCALE) ** 2) {
+      leader.DisbandFormation();
+      return;
     }
+    const angle = (target.getFacing() * Math.PI) / 180;
+    const distance = target.wantsToMove() ? target.getWalkSpeed() * 0.4 : 0;
+    const offset = target.position.clone().add(new Vector3(Math.cos(angle) * distance, 0, -Math.sin(angle) * distance));
+    leader.position.lerp(offset, 0.2);
+    const rings = [...this.formations].filter(other => other.target === target).sort((a, b) => b.age - a.age);
+    const ring = rings.indexOf(leader);
+    leader.radius = (4.1 + ring * 5) * WORLD_SCALE;
+    leader.reverse = ring % 2 !== 0;
+    leader.rotation = 0.9 * 0.6 ** ring;
+    leader.maxsize = 3 + ring * 6;
+    leader.update(dt);
   }
   dispose(): void {
     if (this.disposed) {
@@ -229,6 +241,10 @@ export class LightFlierHabitat {
     for (const leader of this.formations) {
       leader.dispose();
     }
+    for (const inst of this.leaderInsts.values()) {
+      inst.remove();
+    }
+    this.leaderInsts.clear();
     for (const timer of this.leaderTimers.values()) {
       timer.stop();
     }
@@ -768,34 +784,30 @@ export function lightflierPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
         inst.onRemove(() => awake.dispose());
         // Facing and erosion change the sprite json only when their value does.
         let facing: number | undefined, erosion: number | undefined;
-        inst.onRemove(
-          world.componentUpdates.register({
-            OnUpdate: dt => {
-              if (inst.status.value !== 'active') {
-                return;
-              }
-              UpdateLightFlier(fly, dt);
-              const nextFacing = fourFacingFromRotation(fly.facing, heading?.value ?? 0);
-              if (nextFacing !== facing) {
-                sprite.setFacing((facing = nextFacing));
-              }
-              const nextErosion = fly.erosionValue;
-              if (nextErosion !== erosion) {
-                sprite.setErosion((erosion = nextErosion));
-              }
-              inst.light.set(
-                inWorld(fly)
-                  ? {
-                      radius: 1.8 * WORLD_SCALE,
-                      intensity: 0.5,
-                      falloff: 0.7,
-                      colour: [237 / 255, 237 / 255, 209 / 255],
-                    }
-                  : null,
-              );
-            },
-          }),
-        );
+        AddBrainUpdater(inst, dt => {
+          if (inst.status.value !== 'active') {
+            return;
+          }
+          UpdateLightFlier(fly, dt);
+          const nextFacing = fourFacingFromRotation(fly.facing, heading?.value ?? 0);
+          if (nextFacing !== facing) {
+            sprite.setFacing((facing = nextFacing));
+          }
+          const nextErosion = fly.erosionValue;
+          if (nextErosion !== erosion) {
+            sprite.setErosion((erosion = nextErosion));
+          }
+          inst.light.set(
+            inWorld(fly)
+              ? {
+                  radius: 1.8 * WORLD_SCALE,
+                  intensity: 0.5,
+                  falloff: 0.7,
+                  colour: [237 / 255, 237 / 255, 209 / 255],
+                }
+              : null,
+          );
+        });
       },
     },
   };

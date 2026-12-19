@@ -1,4 +1,4 @@
-import type { ComponentUpdates, UpdatingComponent } from './componentUpdates';
+import type { UpdatingComponent } from '../../prefab/src/update';
 
 /** The platform an embarker hops onto: its inst's validity and walkableplatform:GetEmbarkPosition. */
 export interface Embarkable {
@@ -36,6 +36,9 @@ export interface EmbarkerInst {
   /** Physics:Teleport after the transform moved. */
   readonly physics: { Teleport(): void };
   readonly locomotor?: EmbarkerLocomotor;
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
 }
 
 /**
@@ -53,15 +56,11 @@ export class Embarker implements UpdatingComponent {
   disembark_z?: number;
   private max_hop_dist_sq?: number;
   private hop_start_pt?: { readonly x: number; readonly z: number };
-  private stopUpdating?: () => void;
   private readonly inst: EmbarkerInst;
-  private readonly updates?: ComponentUpdates;
   private readonly unitScale: number;
 
-  /** Without `updates` (a world with no component updates) the hop never moves. */
-  constructor(inst: EmbarkerInst, unitScale: number, updates?: ComponentUpdates) {
+  constructor(inst: EmbarkerInst, unitScale: number) {
     this.inst = inst;
-    this.updates = updates;
     this.unitScale = unitScale;
   }
 
@@ -116,7 +115,7 @@ export class Embarker implements UpdatingComponent {
   StartMoving(): void {
     if (this.max_hop_dist_sq === undefined) {
       this.inst.motorSpeed = undefined;
-      this.stopUpdating = this.updates?.register(this);
+      this.inst.StartUpdatingComponent(this);
 
       const locomotor = this.inst.locomotor!;
       const max_hop_dist = locomotor.GetHopDistance(locomotor.GetSpeedMultiplier()) * 1.5;
@@ -182,8 +181,7 @@ export class Embarker implements UpdatingComponent {
     this.last_embark_z = undefined;
     this.max_hop_dist_sq = undefined;
     this.hop_start_pt = undefined;
-    this.stopUpdating?.();
-    this.stopUpdating = undefined;
+    this.inst.StopUpdatingComponent(this);
     this.inst.locomotor?.FinishHopping();
   }
 }

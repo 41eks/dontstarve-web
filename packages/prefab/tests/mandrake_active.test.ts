@@ -11,7 +11,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Burnable } from '../../componets/src/burnable';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { Update } from '../../prefab/src/update';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
@@ -49,7 +49,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const componentUpdates = new ComponentUpdates();
   const world = bindTestWorld();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
@@ -64,7 +63,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     mandrakeActivePrefabs({
-      componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
       isWalkable: () => true,
@@ -86,7 +84,7 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
     world,
     update(dt: number) {
       scheduler.advance(dt);
-      componentUpdates.update(dt);
+      Update(dt);
     },
     mandrake,
     awake,
@@ -100,7 +98,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       world.unbind();
       unbindGrid();
     },

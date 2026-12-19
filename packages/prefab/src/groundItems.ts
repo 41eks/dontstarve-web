@@ -5,8 +5,7 @@ import { GROUND_TILE_DEFINITIONS, type GroundTileName } from './groundTiles';
 import catalog from './groundItems.json' with { type: 'json' };
 import type { ItemPrefabWorld } from './groundPrefab';
 import type { PrefabWorldContext } from './worldContext';
-import { createMemo, createRenderEffect, untrack, type ReadonlySignal } from '@dontstarve-web/signals';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
+import { createMemo, createRenderEffect, untrack } from '@dontstarve-web/signals';
 import type { PrefabEntityDefinition } from './prefabInstance';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { ShouldEntitySink, SinkEntity } from './ocean_util';
@@ -316,7 +315,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
   let services = ITEM_WORLD_SERVICES.get(world);
   if (!services) {
     services = Object.freeze({
-      componentUpdates: world.componentUpdates,
       map: world.actionMap,
       topology: world.topology,
       isCave: world.isCave,
@@ -384,7 +382,7 @@ export function bindItemWorld(
     floater?: ItemFloater;
   },
 ): void {
-  addComponent(inst, 'inventoryphysics', InventoryPhysics, world.componentUpdates, TILE_SIZE / 4);
+  addComponent(inst, 'inventoryphysics', InventoryPhysics, TILE_SIZE / 4);
   inst.BindWorld(itemWorldServices(world));
   const settle = () => {
     inst.transform.tileTracker.sync();
@@ -441,7 +439,6 @@ export function bindItemWorld(
     }
   }
   inst.components.inventoryitem.BindLandingWorld({
-    componentUpdates: world.componentUpdates,
     ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
     SinkEntity,
   });
@@ -461,33 +458,6 @@ export function dropStackIndividually(inst: ItemEntity): void {
     item.setPosition(x, y, z);
     item.components.inventoryitem.OnDropped();
   }
-}
-
-/**
- * StartUpdatingComponent / StopUpdatingComponent: `update` is visited each frame while `updating` is true, until the
- * inst is removed.
- */
-export function bindComponentUpdates(
-  inst: ItemEntity,
-  updating: ReadonlySignal<boolean>,
-  update: (dt: number) => void,
-  updates: ComponentUpdates,
-): void {
-  let stop: (() => void) | undefined;
-  const component = { OnUpdate: update };
-  const follow = (on: boolean) => {
-    if (on && !inst.isRemoved) {
-      stop ??= updates.register(component);
-    } else {
-      stop?.();
-      stop = undefined;
-    }
-  };
-  const unfollow = createRenderEffect(() => follow(updating.get()));
-  inst.onRemove(() => {
-    unfollow();
-    follow(false);
-  });
 }
 
 /** Keep the existing ground material names used by equipment and lighting. */

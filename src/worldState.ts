@@ -28,7 +28,7 @@ import { Weather } from '../packages/componets/src/weather';
 import { WorldPerishClock } from '../packages/componets/src/worldperishclock';
 import { WorldWind } from '../packages/componets/src/worldwind';
 import { NightmareClock } from '../packages/componets/src/nightmareclock';
-import { ComponentUpdates } from '../packages/componets/src/componentUpdates';
+import { ResetUpdatingEnts } from '../packages/prefab/src/update';
 import {
   BindTileMapSize,
   GetTileStateAtPoint as bindTileStateQuery,
@@ -58,7 +58,6 @@ export interface WorldState extends WorldContentContext {
   readonly worldwind: WorldWind;
   /** cave_network.lua adds the component; a forest world has none and its phase stays `none`. */
   readonly nightmareclock?: NightmareClock;
-  readonly componentUpdates: ComponentUpdates;
   /** gamemodes.lua GetPortalRez (worldsettings portalresurection → ms_onportalrez). The port enables it by default. */
   readonly portalRez: Signal<boolean>;
 }
@@ -71,7 +70,7 @@ export function createWorldState(
   const unbindTileMapSize = BindTileMapSize(world.map.generator.options.size);
   // The session's clock restarts at the save's game time; the previous session's tasks and graphs are gone.
   scheduler.Reset(world.elapsedSeconds);
-  const componentUpdates = new ComponentUpdates();
+  ResetUpdatingEnts();
   const worldtemperature = new WorldTemperature();
   // Until seasons.lua is ported, retain the loaded seasonal term. Legacy saves start
   // at their configured season's midpoint, with noise aligned to saved game time.
@@ -158,7 +157,6 @@ export function createWorldState(
   const unbindWorldContent = bindWorldContent(worldContent);
   const isNight = createMemo(() => cycle.get() === 'night');
   return {
-    componentUpdates,
     temperature: worldContent.temperature,
     clock: clockstate,
     cycle: worldContent.cycle,
@@ -219,11 +217,11 @@ export function createWorldState(
       DisposeTileStates(playerPosition);
       unbindTileMapSize();
       playerPosition.dispose();
-      componentUpdates.dispose();
       nightmareclock?.dispose();
       worldwind.dispose();
-      // The session ends with its tasks and graphs.
+      // The session ends with its tasks, graphs and updating entities.
       scheduler.Reset();
+      ResetUpdatingEnts();
       moon.dispose();
       isNight.dispose();
       cycle.dispose();

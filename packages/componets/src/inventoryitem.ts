@@ -10,7 +10,7 @@ import {
   type Memo,
   type ReadonlySignal,
 } from '../../signals/src';
-import type { ComponentUpdates } from './componentUpdates';
+import type { UpdatingComponent } from '../../prefab/src/update';
 
 export interface ItemPosition {
   readonly x: number;
@@ -75,6 +75,9 @@ export interface InventoryItemInstance {
   readonly sprite: { readonly sprite: ReadonlySignal<InventoryItemSprite> };
   /** inst.inlimbo. */
   readonly inlimbo?: boolean;
+  /** EntityScript:StartUpdatingComponent / StopUpdatingComponent. */
+  StartUpdatingComponent(cmp: UpdatingComponent): void;
+  StopUpdatingComponent(cmp: UpdatingComponent): void;
   ListenForEvent?(event: string, fn: () => void): () => void;
   DoTaskInTime?(time: number, fn: () => void): unknown;
   /** inventoryitemmoisture:MakeMoistureAtLeast, for an inst with moisture. */
@@ -84,12 +87,8 @@ export interface InventoryItemInstance {
   setWet?(wet: boolean): boolean;
 }
 
-/**
- * The world inventoryitem's landing reaches: StartUpdatingComponent for the landing poll, and ocean_util.lua's
- * ShouldEntitySink and SinkEntity.
- */
+/** The world inventoryitem's landing reaches: ocean_util.lua's ShouldEntitySink and SinkEntity. */
 export interface InventoryItemLandingWorld<Inst> {
-  readonly componentUpdates: ComponentUpdates;
   ShouldEntitySink(inst: Inst, sinks: boolean): boolean;
   SinkEntity(inst: Inst): void;
 }
@@ -261,10 +260,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
 
   /** Whether inst.components.inventoryitemmoisture exists; the item entity keeps the wetness itself. */
   private moistureEnabled = true;
-  /** StartUpdatingComponent was asked for; it takes effect once the landing world is bound. */
-  private updating = false;
   private landingWorld?: InventoryItemLandingWorld<Instance>;
-  private stopUpdating?: () => void;
   private readonly imageFromSprite = createSignal<
     ((sprite: InventoryItemSprite) => InventoryImage | undefined) | undefined
   >(undefined);
@@ -316,10 +312,9 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
     return this.is_landed;
   }
 
-  /** The world's map and component updates, bound once with the inst's world: the constructor's landing poll starts. */
+  /** The world's map, bound once with the inst's world. */
   BindLandingWorld(world: InventoryItemLandingWorld<Instance>): void {
     this.landingWorld = world;
-    this.SetLanded(this.is_landed, this.updating);
   }
 
   /**
@@ -355,7 +350,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
   }
   /** The memos' teardown, when the entity is removed. */
   dispose(): void {
-    this.StopUpdatingComponent();
+    this.inst.StopUpdatingComponent(this);
     // Disposed memos keep their final value; a removed inst does not derive them again.
     this.memos?.image.dispose();
     this.memos?.appearance.dispose();
@@ -1050,10 +1045,10 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
       // Lua 511: should_poll_for_landing
       if (should_poll_for_landing) {
         // Lua 512: self.inst:StartUpdatingComponent(self)
-        this.StartUpdatingComponent();
+        this.inst.StartUpdatingComponent(this);
       } else {
         // Lua 514: self.inst:StopUpdatingComponent(self)
-        this.StopUpdatingComponent();
+        this.inst.StopUpdatingComponent(this);
       }
       // Lua 518: self.pushlandedevents and self.is_landed
       if (this.pushlandedevents && this.is_landed) {
@@ -1062,7 +1057,7 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
       }
     } else {
       // Lua 522: self.inst:StopUpdatingComponent(self)
-      this.StopUpdatingComponent();
+      this.inst.StopUpdatingComponent(this);
       // Lua 525: self.pushlandedevents and not self.is_landed
       if (this.pushlandedevents && !this.is_landed) {
         // Lua 526: self.inst:PushEvent("on_landed")
@@ -1093,27 +1088,12 @@ export class InventoryItem<Instance extends InventoryItemInstance, Owner extends
   /** Lua 547-569. Its velocity and height tests are whether MakeInventoryPhysics' flight is over. */
   OnUpdate(_dt?: number): void {
     if (this.inst.isRemoved) {
-      this.StopUpdatingComponent();
+      this.inst.StopUpdatingComponent(this);
       return;
     }
     if (!this.inst.components?.inventoryphysics?.flying) {
       // Lua 557-567: self:SetLanded(true, false)
       this.SetLanded(true, false);
     }
-  }
-
-  /** inst:StartUpdatingComponent(self). */
-  private StartUpdatingComponent(): void {
-    this.updating = true;
-    if (this.landingWorld && !this.inst.isRemoved) {
-      this.stopUpdating ??= this.landingWorld.componentUpdates.register(this);
-    }
-  }
-
-  /** inst:StopUpdatingComponent(self). */
-  private StopUpdatingComponent(): void {
-    this.updating = false;
-    this.stopUpdating?.();
-    this.stopUpdating = undefined;
   }
 }

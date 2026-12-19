@@ -53,7 +53,6 @@ import { SlipperyFeet, WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet
 import { LocoMotor } from '../../componets/src/locomotor';
 import { Embarker } from '../../componets/src/embarker';
 import type { Locomotor, PlatformHopMap } from './locomotor';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { SleepingBagUser } from '../../componets/src/sleepingbaguser';
 import { Health } from '../../componets/src/health';
 import { Hunger } from '../../componets/src/hunger';
@@ -649,7 +648,6 @@ export function playerInst(model: THREE.Object3D): PlayerInstance {
 export interface PlayerPrefabOptions {
   /** The owner's authoritative sanity ratio; standalone previews default to full sanity. */
   sanityPercent?: ReadonlySignal<number>;
-  componentUpdates?: ComponentUpdates;
   /** TheWorld.Map's topology lookup for the player's areaaware. */
   areaaware?: AreaAwareWorld;
 }
@@ -1187,13 +1185,9 @@ function fn(
   //   inst:AddComponent("playervision")
   // Lua 2504-2505
   if (options.areaaware) {
-    // inst:AddComponent("areaaware"); SetUpdateDist(.45); it updates every frame (StartUpdatingComponent).
+    // inst:AddComponent("areaaware"); SetUpdateDist(.45).
     const areaaware = addComponent(inst, 'areaaware', AreaAware, options.areaaware);
     areaaware.SetUpdateDist(0.45);
-    const stopAreaAware = options.componentUpdates?.register(areaaware);
-    if (stopAreaAware) {
-      inst.onRemove(stopAreaAware);
-    }
   }
 
   // Not ported (Lua 2515-2541): additional player abilities, progression and event modes.
@@ -1350,7 +1344,7 @@ function fn(
   //   inst.components.maprevealable:SetIconPriority(10)
   //   inst.components.maprevealable:SetOnIconCreatedFn(ex_fns.MapRevealable_OnIconCreatedFn)
   // Lua 2690-2691
-  const embarker = addComponent(inst, 'embarker', Embarker, WORLD_SCALE, options.componentUpdates);
+  const embarker = addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
   embarker.embark_speed = WILSON_RUN_SPEED;
   // Lua 2693-2694
   addComponent(inst, 'locomotor', LocoMotor);
@@ -1414,9 +1408,6 @@ function fn(
   //   end
   // Lua 2768-2808
   addPlayerStats(inst);
-  if (options.componentUpdates) {
-    inst.onRemove(options.componentUpdates.register(inst.stats.sanity));
-  }
   // Not ported (Lua 2809-2813): food affinity and followers.
   //   inst:AddComponent("foodaffinity")
   //   inst:AddComponent("leader")

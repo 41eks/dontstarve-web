@@ -164,12 +164,7 @@ export function registerLightFlierFlowers(
         import('@dontstarve-web/prefab/lightflier_flower').LightFlierFlowerInstance
       >,
   });
-  // The formation leaders move every frame after physics.
-  const stopFormations = worldState.componentUpdates.register({ OnUpdate: dt => habitat.update(dt) });
-  retain(() => {
-    stopFormations();
-    habitat.dispose();
-  });
+  retain(() => habitat.dispose());
   registerPrefabFamily(target, lightflierFlowerRegistration, {
     habitat,
     dropLoot,
@@ -232,7 +227,6 @@ export function registerBeefalos(
   const { prefabs, registry } = target;
   const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
   const beefaloWorld: BeefaloWorld = {
-    componentUpdates: worldState.componentUpdates,
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
@@ -286,7 +280,6 @@ export function registerLightningGoats(
   const { prefabs, registry } = target;
   const edge = mapHalfSize - LIGHTNING_GOAT_RADIUS;
   const goatWorld: LightningGoatWorld = {
-    componentUpdates: worldState.componentUpdates,
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
     clock: worldState.clock,
@@ -325,7 +318,6 @@ export function registerStagehand(
   >,
 ) {
   registerPrefabFamily(target, stagehandRegistration, {
-    componentUpdates: worldState.componentUpdates,
     fire: prefabFire,
     fx: worldFx,
     physics: world,
@@ -365,7 +357,6 @@ export function registerPigmen(
     worldClock: worldState.clock,
     groundMap: turfMap,
     groundCreep,
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
 
     physics: world,
@@ -415,7 +406,6 @@ export function registerMonkeys(
   registerPrefabFamily(target, monkeyRegistration, {
     groundMap: turfMap,
     groundCreep,
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
 
     physics: world,
@@ -473,7 +463,6 @@ export function registerGrassGekkos(
   registerPrefabFamily(target, grassGekkoRegistration, {
     groundMap: turfMap,
     groundCreep,
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
     physics: world,
@@ -501,7 +490,6 @@ export function registerMandrakes(
   >,
 ) {
   registerPrefabFamily(target, mandrakeActiveRegistration, {
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
     physics: world,
@@ -531,7 +519,6 @@ export function registerFruitDragons(
   registerPrefabFamily(target, fruitDragonRegistration, {
     groundMap: turfMap,
     groundCreep,
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
     physics: world,
@@ -545,16 +532,14 @@ export function registerFruitDragons(
 export function registerShadowCreatures(
   target: ScenePrefabTarget,
   {
-    worldState,
     groundItems,
     mapHalfSize,
     turfMap,
     pathfinder,
     playerInstance,
-  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
+  }: ScenePrefabInputs<'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, shadowCreatureRegistration, {
-    componentUpdates: worldState.componentUpdates,
     pathfinder,
     getPlayers: () => [playerInstance],
     isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
@@ -580,7 +565,6 @@ export function registerNightmareLights(
   const { prefabs } = target;
   const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, nightmareCreatureRegistration, {
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     pathfinder,
     getPlayers: () => [playerInstance],
@@ -620,7 +604,6 @@ export function registerChestCompanions(
   >,
 ) {
   const world = {
-    componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     groundMap: turfMap,
     groundCreep,

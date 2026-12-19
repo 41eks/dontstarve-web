@@ -9,7 +9,6 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { FRUITDRAGON_CONFIG as CONFIG } from '../src/generated/fruitdragon.schema';
 import { FRUITDRAGON_ID as ID, FruitDragonInstance, fruitDragonPrefabs } from '../src/fruitdragon';
@@ -36,7 +35,6 @@ function setup(position: Vector3) {
   const unbindGrid = BindTileMapSize(8192);
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
-  const componentUpdates = new ComponentUpdates();
   const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -44,7 +42,6 @@ function setup(position: Vector3) {
   });
   prefabs.register(
     fruitDragonPrefabs({
-      componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
       spawnLoot,
@@ -52,7 +49,6 @@ function setup(position: Vector3) {
   );
   prefabs.register(
     grassGekkoPrefabs({
-      componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers: () => [],
       isWalkable: () => true,
@@ -93,7 +89,6 @@ function setup(position: Vector3) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      componentUpdates.dispose();
       world.unbind();
       unbindGrid();
     },

@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import { addComponent } from './components';
 import type { CombatActor } from '../../componets/src/combat';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Projectile, type ProjectileOwner, type ProjectileTarget } from '../../componets/src/projectile';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { WORLD_SCALE } from './standardcomponents';
@@ -19,8 +18,6 @@ const HIT_DISTANCE = 1 * WORLD_SCALE;
 
 export interface StaffProjectileWorld {
   fx: { spawn(prefab: WorldFxPrefab, position: THREE.Vector3): void } & Pick<WorldFx, 'shatter'>;
-  /** StartUpdatingComponent for the projectile's flight. */
-  componentUpdates: ComponentUpdates;
 }
 
 export class StaffProjectileInstance extends PrefabInstance {
@@ -62,14 +59,14 @@ function OnHitIce(inst: StaffProjectileInstance, target: ProjectileTarget, world
  * inst's transform and visibility follow it each frame, as Physics moves the source entity. Bloom is not rendered.
  */
 function fire(world: StaffProjectileWorld): StaffProjectileInstance {
-  const inst = common(FIRE_PROJECTILE_ID, 'fire_spin_loop', 1, world);
+  const inst = common(FIRE_PROJECTILE_ID, 'fire_spin_loop', 1);
   inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitFire(inst, target, world));
   return inst;
 }
 
 /** staff_projectile.lua ice(): common("ice_spin_loop") with OnHitIce. */
 function ice(world: StaffProjectileWorld): StaffProjectileInstance {
-  const inst = common(ICE_PROJECTILE_ID, 'ice_spin_loop', undefined, world);
+  const inst = common(ICE_PROJECTILE_ID, 'ice_spin_loop', undefined);
   inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitIce(inst, target, world));
   return inst;
 }
@@ -78,12 +75,7 @@ function ice(world: StaffProjectileWorld): StaffProjectileInstance {
  * staff_projectile.lua common(anim, bloom, lightoverride). The projectile component flies its own point; the inst's
  * transform and visibility follow it each frame, as Physics moves the source entity. Bloom is not rendered.
  */
-function common(
-  prefab: StaffProjectileId,
-  anim: string,
-  lightoverride: number | undefined,
-  world: StaffProjectileWorld,
-): StaffProjectileInstance {
+function common(prefab: StaffProjectileId, anim: string, lightoverride: number | undefined): StaffProjectileInstance {
   const inst = new StaffProjectileInstance(prefab, new SpriteState({ name: anim, billboard: true }));
   // SetBank("projectile"), SetBuild("staff_projectile"), PlayAnimation(anim, true), SetLightOverride(lightoverride).
   inst.sprite.start(anim);
@@ -97,21 +89,19 @@ function common(
   projectile.SetHitDist(HIT_DISTANCE);
   projectile.SetOnHitFn(() => inst.remove());
   projectile.SetOnMissFn(() => inst.remove());
-  inst.onRemove(
-    world.componentUpdates.register({
-      OnUpdate: dt => {
-        if (inst.isRemoved || !projectile.IsThrown()) {
-          return;
-        }
-        projectile.Update(dt);
-        if (inst.isRemoved) {
-          return;
-        }
-        inst.copyPosition(projectile.position);
-        inst.sprite.setVisible(projectile.visible);
-      },
-    }),
-  );
+  inst.StartUpdatingComponent({
+    OnUpdate: dt => {
+      if (inst.isRemoved || !projectile.IsThrown()) {
+        return;
+      }
+      projectile.Update(dt);
+      if (inst.isRemoved) {
+        return;
+      }
+      inst.copyPosition(projectile.position);
+      inst.sprite.setVisible(projectile.visible);
+    },
+  });
   inst.onRemove(() => projectile.Stop());
   return inst;
 }

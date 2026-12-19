@@ -1,7 +1,6 @@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ItemEntity, ItemEntityFactory, InventoryStack } from '@dontstarve-web/inventory';
 import type { SpriteResources } from '@dontstarve-web/display';
-import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { BernieWorld } from './bernie';
 import type { ButterflyWorld } from './butterfly';
 import type { FirefliesWorld } from './fireflies';
@@ -75,8 +74,6 @@ export interface ItemPrefabWorld
   /** Sprite sources of the effects an item spawns as its children (fire, flies); the application disposes them. */
   sprites: SpriteResources;
   animationBaseUrl: string;
-  /** StartUpdatingComponent / StopUpdatingComponent. */
-  componentUpdates: ComponentUpdates;
   /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */
   map?: import('./ocean_util').OceanMap;
   fire?: import('./treeFire').FireFxHost;
