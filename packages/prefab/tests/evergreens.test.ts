@@ -164,6 +164,8 @@ it('shows growth settled while unloaded as its final stage without the transitio
     const root = tree.transform.model,
       controller = prefabInstance(root)!.sprite,
       components = prefabInstance(root)!.components;
+    // Drawn before it sleeps, its art is loaded when it wakes: what it catches up on still plays no transition.
+    await drawn(root);
     await area.visit(new THREE.Vector3(1000, 0, 1000));
     // A sleeping tree keeps its root and state but leaves the scene graph until its tile wakes.
     expect(tree.transform.model).toBe(root);

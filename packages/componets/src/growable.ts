@@ -7,6 +7,10 @@ export interface GrowthStage {
   fn?(): void;
   growfn?(): void;
 }
+/** The entity a growable grows: its sprite, when it has one, plays what the growth declares. */
+export interface GrowableEntity {
+  readonly sprite?: { unseen(catchUp: () => void): void };
+}
 export interface GrowableSave {
   stage: number;
   time?: number;
@@ -30,12 +34,14 @@ export class Growable {
   private readonly pauseReasons = new Set<string>();
   readonly stages: readonly GrowthStage[];
   private readonly growthDuration: (seconds: number) => number;
+  private readonly inst: GrowableEntity;
 
   constructor(
-    _inst: object,
+    inst: GrowableEntity,
     stages: readonly GrowthStage[],
     growthDuration: (seconds: number) => number = seconds => seconds,
   ) {
+    this.inst = inst;
     this.stages = stages;
     this.growthDuration = growthDuration;
     this.timer = new ComponentTimer(() => this.grow(false));
@@ -151,7 +157,16 @@ export class Growable {
       this.timer.start(Math.max(0, remaining));
     }
     if (!this.disposed && previousStage !== this.GetStage()) {
-      this.stages[this.GetStage() - 1]?.growfn?.();
+      // LongUpdate's growfn(inst). Unlike the Lua, its transition is not played out: the growth happened while nobody
+      // saw it, and the entity wakes at the edge of the view, so it would play as the tree comes into sight.
+      const growfn = this.stages[this.GetStage() - 1]?.growfn;
+      if (growfn) {
+        if (this.inst.sprite) {
+          this.inst.sprite.unseen(() => growfn());
+        } else {
+          growfn();
+        }
+      }
     }
   }
   OnSave(): GrowableSave {

@@ -290,6 +290,11 @@ export interface ArchiveSpriteCommands {
   update(dt: number): void;
   /** The entity falls asleep: what was playing ends in its completion state. */
   settleAsleep(): void;
+  /**
+   * Runs `catchUp` as if nothing were drawn: a clip it plays completes at once and what it queues becomes the clip.
+   * The entity waking catches up on what happened while it slept, which nobody saw played out.
+   */
+  unseen(catchUp: () => void): void;
   /** The entity binds its lifecycle, which the json it is drawn from carries. */
   bindStatus(status: ReadonlySignal<PrefabStatus>): void;
   start(name: string): void;
@@ -570,9 +575,19 @@ export class SpriteState
   settleAsleep(): void {
     this.settle();
   }
+  private unseenDepth = 0;
+  unseen(catchUp: () => void): void {
+    this.unseenDepth++;
+    try {
+      catchUp();
+    } finally {
+      this.unseenDepth--;
+    }
+  }
   // Drawn only while the entity is active. Playing no animation, the sprite is built for the next clip, which is drawn rather than settled.
   private get drawn(): boolean {
     return (
+      this.unseenDepth === 0 &&
       this.lifecycle.value.value === 'active' &&
       (this.state.clip.none === true || this.displayPending || (this.probe?.loaded ?? true))
     );
