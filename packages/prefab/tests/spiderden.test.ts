@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { GroundCreep } from '../../componets/src/groundcreep';
 import { TILE_SIZE } from '../src/tile';
 import { SPIDERDEN_ID, SpiderdenInstance, spiderdenPrefabs } from '../src/spiderden';
@@ -49,20 +49,16 @@ function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGrou
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   // TheWorld.GroundCreep over open land around the player, which wakes its chunks.
-  const groundCreep = new GroundCreep(
-    { cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true },
-    scheduler,
-    () => [{ position: playerPosition }],
-  );
-  const definitions = spiderdenPrefabs({ scheduler, groundCreep, spawnGroundItem });
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true }, () => [
+    { position: playerPosition },
+  ]);
+  const definitions = spiderdenPrefabs({ groundCreep, spawnGroundItem });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.spiderDens);
@@ -85,7 +81,6 @@ function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGrou
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return {
     scene,
@@ -95,7 +90,6 @@ function setup(playerPosition = new THREE.Vector3(), spawnGroundItem?: SpawnGrou
     definitions,
     spiderden,
     requested,
-    scheduler,
     groundCreep,
     creepCells,
     dispose,
@@ -292,7 +286,7 @@ it('keeps c_spawn dens through c_save and a reload, and rejects c_give', async (
 });
 
 it('spreads web creep by stage once a load settles, and lets it recede when the den is gone', async () => {
-  const { spiderden, prefabs, scheduler, groundCreep, creepCells, dispose } = setup();
+  const { spiderden, prefabs, groundCreep, creepCells, dispose } = setup();
   try {
     // A loaded stage 3 den: SetStage defers SetRadius(9) a frame while the load populates.
     const queen = spiderden(importedRecord('loaded_den', [0.5 * TILE_SIZE, 0, 0.5 * TILE_SIZE]));
@@ -339,7 +333,7 @@ it('revalidates SHAVE, gives the prize and saves a downgraded den', async () => 
   };
   const razor = spawn('razor');
   addComponent(razor, 'shaver', Shaver);
-  const { spiderden, dispose, scheduler } = setup(new THREE.Vector3(), definition => spawn(definition.itemId));
+  const { spiderden, dispose } = setup(new THREE.Vector3(), definition => spawn(definition.itemId));
   try {
     const den = spiderden(importedRecord('shaved-den', [0, 0, 0]));
     scheduler.advance(0);

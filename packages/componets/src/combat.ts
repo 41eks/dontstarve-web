@@ -6,6 +6,7 @@ import type { Weapon } from './weapon';
 import type { DamageReflect } from './damagereflect';
 import type { DamageTypeBonus } from './damagetypebonus';
 import { SourceModifierList } from './sourcemodifierlist';
+import { GetTime } from './gameTimeScheduler';
 import { hasSoundEvent } from '../../prefab/src/sound';
 import { peekWorldContent, WorldContentKey } from '../../signals/src';
 import {
@@ -117,10 +118,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
 /** Combat needs only these operations from the actor's health component. */
 export type CombatActor = CombatInst<Pick<Health, 'IsDead' | 'DoDelta' | 'IsInvincible'>>;
 
-/** The inst a combat component is added to: an actor whose GetTime() its cooldowns and timestamps read. */
-export interface CombatOwner extends CombatActor {
-  GetTime(): number;
-}
+/** The inst a combat component is added to. */
+export type CombatOwner = CombatActor;
 
 export type CombatOnHitFn = LuaFn<[inst: CombatActor, attacker: CombatActor, damage: number]>;
 /** combat.lua keeptargetfn(inst, target). */
@@ -375,9 +374,7 @@ export class Combat {
   /** Lua 128-130. */
   InCooldown(): boolean {
     // Lua 129
-    return (
-      this.laststartattacktime !== undefined && this.laststartattacktime + this.min_attack_period > this.inst.GetTime()
-    );
+    return this.laststartattacktime !== undefined && this.laststartattacktime + this.min_attack_period > GetTime();
   }
 
   // /** Lua 132-134. */
@@ -394,7 +391,7 @@ export class Combat {
   /** Lua 140-142. */
   RestartCooldown(): void {
     // Lua 141
-    this.laststartattacktime = this.inst.GetTime();
+    this.laststartattacktime = GetTime();
   }
 
   // /** Lua 144-146. */
@@ -559,17 +556,17 @@ export class Combat {
           // Lua 261
           this.SetTarget(newtarget);
           // Lua 262
-          this.lastwasattackedbytargettime = this.inst.GetTime();
+          this.lastwasattackedbytargettime = GetTime();
         } else if (this.target !== undefined && this.target.hasTag('structure') && !newtarget.hasTag('structure')) {
           // Lua 264
           this.SetTarget(newtarget);
           // Lua 265
-          this.lastwasattackedbytargettime = this.inst.GetTime();
+          this.lastwasattackedbytargettime = GetTime();
         } else {
           // Lua 267
           if (this.SuggestTarget(newtarget)) {
             // Lua 268
-            this.lastwasattackedbytargettime = this.inst.GetTime();
+            this.lastwasattackedbytargettime = GetTime();
           }
         }
       }
@@ -703,7 +700,7 @@ export class Combat {
     if (this.keepTargetUpdate !== undefined) {
       this.keepTargetUpdate.Cancel();
       this.keepTargetUpdate = undefined;
-      this.keeptargettimeout = this.keeptargettimeout - (this.inst.GetTime() - this.keepTargetUpdateStart);
+      this.keeptargettimeout = this.keeptargettimeout - (GetTime() - this.keepTargetUpdateStart);
     }
   }
 
@@ -712,7 +709,7 @@ export class Combat {
       return;
     }
     const delay = Math.max(this.keeptargettimeout, 0) + FRAMES;
-    this.keepTargetUpdateStart = this.inst.GetTime();
+    this.keepTargetUpdateStart = GetTime();
     this.keepTargetUpdate = this.inst.DoTaskInTime(delay, () => {
       this.keepTargetUpdate = undefined;
       this.OnUpdate(delay);
@@ -1017,7 +1014,7 @@ export class Combat {
   /** Lua 539-541. */
   ResetBattleCryCooldown(t?: number): void {
     // Lua 540
-    this.nextbattlecrytime = (t ?? this.inst.GetTime()) + (this.battlecryinterval ?? 5) + Math.random() * 3;
+    this.nextbattlecrytime = (t ?? GetTime()) + (this.battlecryinterval ?? 5) + Math.random() * 3;
   }
 
   /** Lua 543-562. */
@@ -1025,7 +1022,7 @@ export class Combat {
     // Lua 544
     if (this.battlecryenabled) {
       // Lua 545
-      const t = this.inst.GetTime();
+      const t = GetTime();
       // Lua 546
       if (this.nextbattlecrytime === undefined || t > this.nextbattlecrytime) {
         // Lua 547
@@ -1070,7 +1067,7 @@ export class Combat {
       return true;
     }
     // Lua 572
-    this.lastwasattackedtime = this.inst.GetTime();
+    this.lastwasattackedtime = GetTime();
     // Lua 578
     let blocked = false;
     // Not ported (Lua 579): redirectdamagefn; no ported prefab redirects its damage, so damageredirecttarget is nil.
@@ -1660,7 +1657,7 @@ export class Combat {
     // Lua 1205
     this.ClearAttackTemps();
     // Lua 1206
-    this.lastdoattacktime = this.inst.GetTime();
+    this.lastdoattacktime = GetTime();
     // Lua 1209
     if (reflected_dmg > 0 && this.inst.components.health !== undefined && !this.inst.components.health.IsDead()) {
       // Lua 1210

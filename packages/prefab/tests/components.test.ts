@@ -6,7 +6,7 @@ import { expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
 import { addComponent, removeComponent } from '../src/components';
 import { PrefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 function entity() {
   const inst = new PrefabInstance('test', new SpriteState({ name: 'idle' }));
@@ -14,16 +14,15 @@ function entity() {
 }
 
 it('returns an existing component without replacing its state and keeps it while the entity sleeps', () => {
-  const inst = entity(),
-    scheduler = new GameTimeScheduler();
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const inst = entity();
+  const burnable = addComponent(inst, 'burnable', Burnable);
   const burnt = vi.fn();
   burnable.SetBurnTime(5);
   burnable.SetOnBurntFn(burnt);
   burnable.Ignite();
   try {
     scheduler.advance(2);
-    expect(addComponent(inst, 'burnable', Burnable, scheduler)).toBe(burnable);
+    expect(addComponent(inst, 'burnable', Burnable)).toBe(burnable);
     inst.setActive(false);
     expect(inst.components.burnable).toBe(burnable);
     expect(burnable.IsBurning()).toBe(true);
@@ -31,14 +30,12 @@ it('returns an existing component without replacing its state and keeps it while
     expect(burnt).toHaveBeenCalledOnce();
   } finally {
     inst.remove();
-    scheduler.dispose();
   }
 });
 
 it('detaches before teardown, permits reattachment and tears down exactly once on entity removal', () => {
-  const inst = entity(),
-    scheduler = new GameTimeScheduler();
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const inst = entity();
+  const burnable = addComponent(inst, 'burnable', Burnable);
   const extinguished = vi.fn(() => expect(inst.components.burnable).toBeUndefined());
   const extinguishEvents = vi.fn();
   inst.ListenForEvent('onextinguish', extinguishEvents);
@@ -51,7 +48,7 @@ it('detaches before teardown, permits reattachment and tears down exactly once o
   expect(extinguishEvents).toHaveBeenCalledOnce();
   expect(dispose).toHaveBeenCalledOnce();
 
-  const replacement = addComponent(inst, 'burnable', Burnable, scheduler);
+  const replacement = addComponent(inst, 'burnable', Burnable);
   const removed = vi.spyOn(replacement, 'OnRemoveEntity'),
     burnt = vi.fn();
   expect(replacement).not.toBe(burnable);
@@ -69,8 +66,7 @@ it('detaches before teardown, permits reattachment and tears down exactly once o
   expect(extinguished).toHaveBeenCalledOnce();
   expect(extinguishEvents).toHaveBeenCalledOnce();
   expect(burnt).not.toHaveBeenCalled();
-  expect(() => addComponent(inst, 'burnable', Burnable, scheduler)).toThrow('removed entity');
-  scheduler.dispose();
+  expect(() => addComponent(inst, 'burnable', Burnable)).toThrow('removed entity');
 });
 
 it('retains the concrete prefab host in workable callbacks and validates constructor arguments', () => {

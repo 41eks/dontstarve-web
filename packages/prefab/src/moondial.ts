@@ -7,7 +7,6 @@ import {
   type WorldPhase,
 } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MakeHauntableWork } from './standardcomponents';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -54,14 +53,10 @@ export class MoondialInstance extends PrefabInstance implements MoondialStateIns
 
   constructor(world: PrefabWorldContext, sprites: SpriteResources) {
     super(MOONDIAL_ID, new SpriteState({ name: MOONDIAL_CONFIG.idleAnimation, billboard: true }));
-    const scheduler = world.scheduler ?? new GameTimeScheduler();
-    if (!world.scheduler) {
-      this.onRemove(() => scheduler.dispose());
-    }
-    this.animstate = new AnimPlayback(scheduler, LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.onRemove(() => this.animstate.dispose());
-    fn(this, world, sprites, scheduler);
+    fn(this, world, sprites);
   }
 }
 
@@ -122,14 +117,8 @@ const getstatus: GetStatusCallback & NonNullable<Inspectable['getstatus']> = (in
   return moon.waxing ? 'NIGHT_WAX' : 'NIGHT_WANE';
 };
 
-function fn(
-  inst: MoondialInstance,
-  world: PrefabWorldContext,
-  sprites: SpriteResources,
-  scheduler: GameTimeScheduler,
-): void {
+function fn(inst: MoondialInstance, world: PrefabWorldContext, sprites: SpriteResources): void {
   inst.BindWorld(world);
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = MOONDIAL_CONFIG.deployRadius * WORLD_SCALE;
   for (const tag of MOONDIAL_CONFIG.tags) {
@@ -157,7 +146,7 @@ function fn(
   const cleanup = (stop: () => void) => inst.onRemove(stop);
   inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
   inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
-  inst.SetStateGraph(entity => MoondialStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => MoondialStateGraph(entity));
   MakeBuildingPersist(inst);
 
   // The constructor applies the initial look. Later phase changes enter SGmoondial's next state.

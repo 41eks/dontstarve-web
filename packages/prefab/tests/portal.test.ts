@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { portalPrefabs, PORTAL_FX_ID, PORTAL_ID, PortalInstance } from '../src/portal';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { PlaySound } from '../src/sound';
@@ -34,15 +34,13 @@ const turn = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(options: { isCave?: boolean } = {}) {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
-    portalRez = createSignal(true),
-    scheduler = new GameTimeScheduler();
+    portalRez = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
   prefabs.register(
     portalPrefabs({
-      scheduler,
       portalRez,
       isCave: options.isCave,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
@@ -56,7 +54,6 @@ function setup(options: { isCave?: boolean } = {}) {
     scene,
     awake,
     portalRez,
-    scheduler,
     prefabs,
     registry,
     inventory,
@@ -78,14 +75,13 @@ function setup(options: { isCave?: boolean } = {}) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
 const tags = (inst: PrefabInstance) => inst.listTags();
 const sounds = () => vi.mocked(PlaySound).mock.calls.map(([path]) => path);
 /** Advances game time to the end of the portal's playing clip, whose animover starts the next state. */
-const finishClip = async (scheduler: GameTimeScheduler, portal: PortalInstance) => {
+const finishClip = async (portal: PortalInstance) => {
   const playing = portal.animstate.animation.value;
   for (let frame = 0; frame < 300 && portal.animstate.animation.value === playing; frame++) {
     scheduler.advance(FRAMES);
@@ -137,9 +133,9 @@ it('loads with its fx child and runs SGmultiplayerportal idle, spawn and rez sta
 
     // idle: jacob on entry and at frame 30; animover re-enters idle.
     expect(sounds()).toEqual([JACOB]);
-    s.scheduler.advance(30 * FRAMES);
+    scheduler.advance(30 * FRAMES);
     expect(sounds()).toEqual([JACOB, JACOB]);
-    await finishClip(s.scheduler, portal);
+    await finishClip(portal);
     expect(portal.sg.stateName).toBe('idle');
     expect(sounds()).toEqual([JACOB, JACOB, JACOB]);
 
@@ -155,18 +151,18 @@ it('loads with its fx child and runs SGmultiplayerportal idle, spawn and rez sta
     expect([portal.sprite.sprite.value.clip.name, fx.sprite.sprite.value.clip.name]).toEqual(['pre_fx', 'pre_fx']);
     expect(sounds()).toEqual([SPAWNING, SHAKE]);
     const activate = vi.mocked(PlaySound).mock.results[0].value as { stop: ReturnType<typeof vi.fn> };
-    await finishClip(s.scheduler, portal);
+    await finishClip(portal);
     expect(portal.sg.stateName).toBe('spawn_loop');
     expect(activate.stop).not.toHaveBeenCalled();
-    s.scheduler.advance(55 * FRAMES);
+    scheduler.advance(55 * FRAMES);
     expect(sounds()).toEqual([SPAWNING, SHAKE, OPEN]);
-    await finishClip(s.scheduler, portal);
+    await finishClip(portal);
     expect(portal.sg.stateName).toBe('spawn_pst');
     expect(activate.stop).toHaveBeenCalledOnce();
     expect(portal.sg.hasStateTag('busy')).toBe(true);
-    s.scheduler.advance(12 * FRAMES);
+    scheduler.advance(12 * FRAMES);
     expect(portal.sg.hasStateTag('busy')).toBe(false);
-    await finishClip(s.scheduler, portal);
+    await finishClip(portal);
     expect(portal.sg.stateName).toBe('idle');
 
     // portal_rez off removes the hauntable and the resurrector tag.
@@ -188,7 +184,7 @@ it('loads with its fx child and runs SGmultiplayerportal idle, spawn and rez sta
     portal.remove();
     expect(fx.isRemoved).toBe(true);
     const calls = sounds().length;
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(sounds()).toHaveLength(calls);
   } finally {
     random.mockRestore();
@@ -208,24 +204,24 @@ it('ends its clips on game time whether or not their art is drawn, and holds the
     expect(portal.sprite.loaded).toBe(false);
     portal.PushEvent('rez_player');
     expect(portal.sg.stateName).toBe('spawn_pre');
-    s.scheduler.advance(11.5 * FRAMES);
+    scheduler.advance(11.5 * FRAMES);
     expect(portal.sg.stateName).toBe('spawn_pre');
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(portal.sg.stateName).toBe('spawn_loop');
     expect(portal.sprite.loaded).toBe(false);
 
     // Asleep, the stategraph and its clip wait; awake again, the clip ends after the rest of its length.
-    s.scheduler.advance(29.5 * FRAMES);
+    scheduler.advance(29.5 * FRAMES);
     s.awake.set(false);
     await turn();
     expect(portal.status.value).toBe('asleep');
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(portal.sg.stateName).toBe('spawn_loop');
     s.awake.set(true);
     await turn();
-    s.scheduler.advance(29.5 * FRAMES);
+    scheduler.advance(29.5 * FRAMES);
     expect(portal.sg.stateName).toBe('spawn_loop');
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(portal.sg.stateName).toBe('spawn_pst');
   } finally {
     random.mockRestore();
@@ -331,7 +327,7 @@ it('matches the recorded Lua idle / funnyidle state sequence', async () => {
     const seen = [portal.sg.stateName];
     for (const step of recording.scenario.replay.steps) {
       if (step.advance) {
-        s.scheduler.advance(step.advance * FRAMES);
+        scheduler.advance(step.advance * FRAMES);
       }
       if (step.animationDone) {
         portal.PushEvent(step.animationDone);

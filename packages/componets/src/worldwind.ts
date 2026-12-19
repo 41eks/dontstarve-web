@@ -1,5 +1,4 @@
 import { batch, createSignal, readonlySignal } from '../../signals/src/signal.ts';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { WorldWindChange } from '../../signals/src/worldContent';
 
@@ -24,7 +23,7 @@ export class WorldWind {
   private readonly timer: ComponentTimer;
   private readonly random: () => number;
 
-  constructor(scheduler: GameTimeScheduler, random: () => number = Math.random) {
+  constructor(random: () => number = Math.random) {
     this.random = random;
     this.angleState = createSignal(this.randomInt(0, 360));
     this.angle = readonlySignal(this.angleState);
@@ -32,7 +31,7 @@ export class WorldWind {
       Object.freeze({ angle: this.angleState.value, velocity: this.velocity }),
     );
     this.windchange = readonlySignal(this.changeState);
-    this.timer = new ComponentTimer(scheduler, () => this.onWindChange());
+    this.timer = new ComponentTimer(() => this.onWindChange());
     this.Start();
   }
   /** Read-only view of the next-change task: scheduled while updating, stopped after Stop(). */

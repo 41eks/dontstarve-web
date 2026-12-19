@@ -9,6 +9,7 @@ import {
 } from '../../signals/src';
 import type { Vector3Like } from 'three';
 import { ComponentTimer } from './timer';
+import { GetTime } from './gameTimeScheduler';
 import type { EventListening } from './entityEvents';
 
 /** homeseeker.home as StandardSleepChecks reads it. */
@@ -123,15 +124,14 @@ export class Sleeper {
   ) {
     this.unitsPerMeter = unitsPerMeter;
     this.cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => this.cleanups.push(stop));
-    const { scheduler } = this.cycle;
     this.inst = inst;
     inst.addTag('sleeper');
     this.random = random;
-    this.test = new ComponentTimer(scheduler, () => this.runTest());
-    this.wearoff = new ComponentTimer(scheduler, () => this.WearOff());
-    this.delayedSleep = new ComponentTimer(scheduler, () => this.GoToSleep(this.delayedSleepTime));
-    this.diminishing = new ComponentTimer(scheduler, () => this.SetExtraResist((this.extraresist ?? 0) - 0.1));
-    this.lasttransitiontime = scheduler.now;
+    this.test = new ComponentTimer(() => this.runTest());
+    this.wearoff = new ComponentTimer(() => this.WearOff());
+    this.delayedSleep = new ComponentTimer(() => this.GoToSleep(this.delayedSleepTime));
+    this.diminishing = new ComponentTimer(() => this.SetExtraResist((this.extraresist ?? 0) - 0.1));
+    this.lasttransitiontime = GetTime();
     const onattacked = () => this.WakeUp();
     for (const event of ['onignite', 'firedamage', 'attacked']) {
       this.cleanups.push(inst.ListenForEvent(event, onattacked));
@@ -190,10 +190,10 @@ export class Sleeper {
     return this.hibernate;
   }
   GetTimeAwake(): number {
-    return this.IsAsleep() ? 0 : this.cycle.scheduler.now - this.lasttransitiontime;
+    return this.IsAsleep() ? 0 : GetTime() - this.lasttransitiontime;
   }
   GetTimeAsleep(): number {
-    return this.IsAsleep() ? this.cycle.scheduler.now - this.lasttransitiontime : 0;
+    return this.IsAsleep() ? GetTime() - this.lasttransitiontime : 0;
   }
   /** Deep sleep means the sleeper was drugged, and shouldn't wake up to chase targets. */
   IsInDeepSleep(): boolean {
@@ -287,7 +287,7 @@ export class Sleeper {
       return;
     }
     const wasasleep = this.IsAsleep();
-    this.lasttransitiontime = this.cycle.scheduler.now;
+    this.lasttransitiontime = GetTime();
     this.state.set(true);
     this.wearoff.stop();
     inst.StopBrain?.('sleeper');
@@ -310,7 +310,7 @@ export class Sleeper {
     if (!this.IsAsleep() || inst.components.health?.IsDead?.()) {
       return;
     }
-    this.lasttransitiontime = this.cycle.scheduler.now;
+    this.lasttransitiontime = GetTime();
     this.state.set(false);
     this.sleepiness = 0;
     inst.RestartBrain?.('sleeper');

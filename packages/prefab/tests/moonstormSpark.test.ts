@@ -6,6 +6,7 @@ import { MOONSTORM_SPARK_ID, MoonstormSparkInstance } from '../src/moonstorm_spa
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createTestArea } from '../../../tests/fixtures/tileMapFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const position = new THREE.Vector3(3, 0, -6);
 const dt = 1 / 30;
@@ -45,7 +46,7 @@ async function setup() {
     },
     tick(count: number) {
       for (let i = 0; i < count; i++) {
-        world.scheduler.advance(dt);
+        scheduler.advance(dt);
         world.componentUpdates.update(dt);
       }
     },

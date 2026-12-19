@@ -11,9 +11,9 @@ import {
   WorldContentKey,
   type GetWatchWorldContent,
   type ReadonlySignal,
+  GetTime,
 } from '@dontstarve-web/signals';
 import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentTimer } from '../../componets/src/timer';
 import { FormationFollower } from '../../componets/src/formationfollower';
 import { FormationLeader } from '../../componets/src/formationleader';
@@ -74,7 +74,6 @@ export interface LightFlierPlayer {
   wantsToMove(): boolean;
 }
 export interface LightFlierServices {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   cameraHeading?: ReadonlySignal<number>;
   /** Match the host physics substep budget for direct flight integration. */
@@ -152,7 +151,7 @@ export class LightFlierHabitat {
       this.distributenext.delete(leader);
     };
     leader.NewFormationMember(fly);
-    const timer = new ComponentTimer(this.services.scheduler, () => {
+    const timer = new ComponentTimer(() => {
       this.validateFormation(leader);
       if (this.formations.has(leader)) {
         timer.start(1);
@@ -297,7 +296,7 @@ export class LightFlier extends ItemEntity implements LightFlierBrainInst, LocoM
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.habitat?.services.scheduler.now ?? 0;
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -446,29 +445,27 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   }
   inst.habitat = habitat;
   habitat.flies.add(inst);
-  const services = habitat.services,
-    scheduler = services.scheduler;
-  inst.bornAt = scheduler.now - (inst.lightflier?.age ?? 0);
+  const services = habitat.services;
+  inst.bornAt = GetTime() - (inst.lightflier?.age ?? 0);
   inst.world = CreateBrainWorld(inst);
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
-  inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices?.scheduler) {
-    inst.BindWorld({ scheduler, getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
+  if (!inst.worldServices) {
+    inst.BindWorld({ getWatchWorldContent: services.getWatchWorldContent, fx: services.fx });
   }
-  inst.SetStateGraph(inst => new LightFlierStateGraph(inst, scheduler));
+  inst.SetStateGraph(inst => new LightFlierStateGraph(inst));
   inst.SetBrain(fly => new LightFlierBrain(fly, WORLD_SCALE));
   inst.targetSearchEnabled = true;
   inst.erosion = new ErodeAway(
-    scheduler,
     amount => {
       inst.erosionAmount = amount;
     },
     () => inst.remove(),
   );
   MakeSmallFreezableCharacter(inst, 'lightbulb');
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.canlight = false;
   burnable.SetBurnTime((6 * 4) / 3);
   addComponent(
@@ -478,10 +475,9 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
     'small',
     () => [],
     WORLD_SCALE,
-    scheduler,
     services.getWatchWorldContent,
   ).acceptsheat = false;
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.panicable = true;
   hauntable.SetOnHauntFn(() => {
     inst.components.sleeper?.WakeUp();

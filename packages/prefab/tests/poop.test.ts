@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FliesController } from '../src/flies';
 import { PrefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import * as sound from '../src/sound';
 import { ItemWorldFixture, itemAt } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
@@ -24,8 +24,7 @@ it('uses private player position updates for source hysteresis and releases each
     handles.push(handle);
     return handle;
   });
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const player = new THREE.Vector3(12, 0, 0);
   const publishPlayer = () => world.playerpositions.set([player.clone()]);
   publishPlayer();
@@ -54,13 +53,11 @@ it('uses private player position updates for source hysteresis and releases each
   const first = new FliesController(
     new PrefabInstance('flies', a as never),
     new THREE.Vector3(),
-    scheduler,
     world.getWatchWorldContent,
   );
   const second = new FliesController(
     new PrefabInstance('flies', b as never),
     new THREE.Vector3(-20, 0, 0),
-    scheduler,
     world.getWatchWorldContent,
   );
   scheduler.advance(0);
@@ -105,7 +102,6 @@ it('uses private player position updates for source hysteresis and releases each
   expect(handles).toHaveLength(4);
   expect(handles.every(handle => handle.stop.mock.calls.length === 1)).toBe(true);
   world.unbind();
-  scheduler.dispose();
 });
 
 it('renders real flies child art, plays looping audio and preserves manure through pickup, drop and save restoration', async () => {
@@ -152,8 +148,7 @@ it('renders real flies child art, plays looping audio and preserves manure throu
   const scene = new THREE.Scene(),
     player = new THREE.Group();
   player.position.x = 12;
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   world.playerpositions.set([player.position.clone()]);
   const canvas = Object.assign(new EventTarget(), {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
@@ -255,6 +250,5 @@ it('renders real flies child art, plays looping audio and preserves manure throu
     manager.dispose();
     restoredManager?.dispose();
     world.unbind();
-    scheduler.dispose();
   }
 });

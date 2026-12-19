@@ -27,7 +27,7 @@
 ## Components
 
 - 给实体加组件只能用 `addComponent(inst, 'x', X, ...args)`（`src/components.ts`，对应 `inst:AddComponent("x")`），移除只能用 `removeComponent(inst, 'x')`。不得用 `Object.assign(this.components, {...})`、`this.components.x = ...` 或 `delete inst.components.x` 直接改写 `components`。
-- 组件构造函数的参数按 scaffold，是 Lua 去掉 `self` 后的参数（`inst` 在前），Lua 没有的依赖（scheduler、单位换算等）跟在后面；组件通过 `inst` 访问标签、事件和其他组件，不另拼适配对象。泛型组件传实例化表达式（如 `Workable<MyInstance>`）。`x` 必须在实体的 `components` 类型中声明。
+- 组件构造函数的参数按 scaffold，是 Lua 去掉 `self` 后的参数（`inst` 在前），Lua 没有的依赖（单位换算等）跟在后面，游戏时间不作为参数传入，直接用全局 `scheduler`／`GetTime()`；组件通过 `inst` 访问标签、事件和其他组件，不另拼适配对象。泛型组件传实例化表达式（如 `Workable<MyInstance>`）。`x` 必须在实体的 `components` 类型中声明。
 - 实体移除时 `addComponent` 已调用组件的 `OnRemoveEntity`（或其拆除方法），组件仍留在 `components` 上；`onRemove` 里不再手动 `dispose()` 这些组件。
 - 已有的 `Object.assign`／直接赋值写法不能作为继续使用的依据；改动到这样的文件时一并改成 `addComponent`。
 

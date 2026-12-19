@@ -5,7 +5,7 @@ import { Container } from '../src/container';
 import { StorageSlot, type InventoryStack } from '../../inventory/src';
 import { Vector3 } from 'three';
 import { createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
 import { createBuildingContainer, type StorageBuildingId } from '../../prefab/src/containers';
@@ -83,8 +83,7 @@ describe('Lua container component', () => {
   });
 
   it('checks actual openers on position changes and releases subscriptions when the last opener leaves', async () => {
-    const scheduler = new GameTimeScheduler(),
-      world = bindTestWorld(scheduler);
+    const world = bindTestWorld();
     const container = createContainer();
     container.SetAutoClose(world.getWatchWorldContent, 9);
     const first = { position: new Vector3(), removal: createSignal(false) };
@@ -115,7 +114,6 @@ describe('Lua container component', () => {
     } finally {
       container.dispose();
       world.unbind();
-      scheduler.dispose();
     }
   });
   it("publishes each slot's inst as a read-only signal, through loads and clearing", () => {

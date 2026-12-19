@@ -505,11 +505,10 @@ function graphModule(file, luaRoot) {
         eventsText === '[]'
           ? ''
           : `for (const event of ${eventsText}) {\nsg.listenForEvent(event.name, event.fn);\n}\n`;
-      values.add('GameTimeScheduler');
       used.add('StateGraphInstance');
       texts.push(`/** Lua ${luaRange(last)}: \`return StateGraph(...)\`, whose default state inst:SetStateGraph enters. */
-export function ${name}(inst: Inst, scheduler: GameTimeScheduler): StateGraphInstance<Inst, StateName> {
-const sg = new StateGraphInstance<Inst, StateName>(inst, ${part(statesPart, 'states')}, ${part(actionsPart, 'actionhandlers')}, scheduler);
+export function ${name}(inst: Inst): StateGraphInstance<Inst, StateName> {
+const sg = new StateGraphInstance<Inst, StateName>(inst, ${part(statesPart, 'states')}, ${part(actionsPart, 'actionhandlers')});
 ${listening}sg.goToState(${start === undefined ? hole(last.loc.start.line, 'StateName') : JSON.stringify(start)});
 return sg;
 }`);
@@ -552,9 +551,6 @@ return sg;
             ? `import { ${[...classes, ...(uses('FRAMES') ? ['FRAMES'] : []), ...graph, ...types.map(name => `type ${name}`)].join(', ')} } from './stategraph';`
             : '',
           common.length ? `import { ${[...common, 'type CommonStatesInst'].join(', ')} } from './commonstates';` : '',
-          values.has('GameTimeScheduler')
-            ? "import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';"
-            : '',
         ]
           .filter(Boolean)
           .join('\n');

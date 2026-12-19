@@ -2,7 +2,6 @@ import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerSave } from '../../componets/src/childspawner';
 import { Inspectable } from '../../componets/src/inspectable';
 import { PlayerProx } from '../../componets/src/playerprox';
@@ -49,7 +48,6 @@ export interface WatertreePillarSaveState {
 }
 
 export interface WatertreePillarWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
 }
 
@@ -134,17 +132,15 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
     inst,
     'childspawner',
     ChildSpawner<WatertreePillarInstance, ChildSpawnerChild<WatertreePillarInstance>>,
-    world.scheduler,
   );
   childspawner.childname = 'grassgator';
   childspawner.SetRegenPeriod(GRASSGATOR_REGEN_TIME);
   childspawner.SetSpawnPeriod(GRASSGATOR_RELEASE_TIME);
   childspawner.SetMaxChildren(GRASSGATOR_MAXCHILDREN);
-  // Not ported (Lua 484-485): WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod. The pillar binds no world
-  // scheduler for the timers, and its record (OnSave) keeps only the childspawner's counts, so the timers would not
-  // survive a save; the signature component stands in. TUNING.GRASSGATOR_ENABLED is true.
+  // Not ported (Lua 484-485): WorldSettings_ChildSpawner_SpawnPeriod / _RegenPeriod. The pillar's record (OnSave)
+  // keeps only the childspawner's counts, so the timers would not survive a save; the signature component stands in. TUNING.GRASSGATOR_ENABLED is true.
   addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
-  addComponent(inst, 'timer', Timer, world.scheduler);
+  addComponent(inst, 'timer', Timer);
   addComponent(inst, 'lightningblocker', LightningBlocker);
   childspawner.StartSpawning();
   inst.OnSave = OnSave;

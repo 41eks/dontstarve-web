@@ -3,7 +3,6 @@ import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } fr
 import type { Vector3 } from 'three';
 import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { ChildSpawner } from '../../componets/src/childspawner';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
@@ -32,7 +31,6 @@ const SANITY_MED = 15;
 const LIGHT: FadingLightSettings = { onFrames: 15, offFrames: 30, colour: [1, 1, 1] };
 
 export interface NightmareLightWorld {
-  readonly scheduler: GameTimeScheduler;
   /** Standalone contexts without world content have no nightmare phase. */
   readonly getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab(childname) at a point; a world without the nightmare creatures spawns none. */
@@ -219,19 +217,13 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
     NIGHTMARELIGHT_ID,
     new SpriteState({ name: 'idle_closed', held: true, billboard: true }),
   );
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // SetFinalOffset(1): on top of spawned .fx
   inst.sprite.setDepthOffset(true);
   inst.addTag('blocker');
   inst.fx = spawnNightmareFx('nightmarelightfx', 'rock_light_fx', inst, sprites);
   addComponent(inst, 'sanityaura', SanityAura);
-  const childspawner = addComponent(
-    inst,
-    'childspawner',
-    ChildSpawner<NightmareLightInstance, NightmareLightChild>,
-    world.scheduler,
-  );
+  const childspawner = addComponent(inst, 'childspawner', ChildSpawner<NightmareLightInstance, NightmareLightChild>);
   childspawner.SetRegenPeriod(REGEN_TIME);
   childspawner.SetSpawnPeriod(RELEASE_TIME);
   childspawner.SetMaxChildren(MINCHILDREN + Math.floor(Math.random() * (NIGHTMARELIGHT_MAXCHILDREN - MINCHILDREN + 1)));

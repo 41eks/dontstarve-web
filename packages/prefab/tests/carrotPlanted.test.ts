@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import {
   CARROT_PLANTED_ID,
   CARROT_PLANTED_REGROW_TIME,
@@ -31,15 +30,13 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const fire = FireFxHost.create('/dst/data/anim');
-  const definitions = carrotPlantedPrefabs({ scheduler, fire, spawnGroundItem: () => undefined });
+  const definitions = carrotPlantedPrefabs({ fire, spawnGroundItem: () => undefined });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.carrotPlants);
@@ -54,9 +51,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
     fire.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
 }
 /** The imported default save's planted carrots, as the game's save reader parses them. */
 async function importedCarrots(): Promise<EntitySaveRecord[]> {

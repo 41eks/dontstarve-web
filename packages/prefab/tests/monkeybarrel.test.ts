@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MONKEYBARREL_ID, monkeybarrelPrefabs, MonkeyBarrelInstance } from '../src/monkeybarrel';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -17,6 +16,7 @@ import { serializeSave } from '../../../src/save/serialize';
 import { createWorldState } from '../../../src/worldState';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 function setup(playerPosition = new THREE.Vector3()) {
   vi.stubGlobal('window', new EventTarget());
@@ -26,16 +26,13 @@ function setup(playerPosition = new THREE.Vector3()) {
   );
   const worldState = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
   const definitions = monkeybarrelPrefabs({
-    scheduler,
     fire: { spawn: () => undefined, spawnSmoke: () => undefined } as never,
     spawnGroundItem,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -50,10 +47,9 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
     worldState.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, scheduler, spawnGroundItem, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, spawnGroundItem, dispose };
 }
 /** The imported default save's monkey barrels, as the game's save reader parses them. */
 async function importedBarrels(): Promise<EntitySaveRecord[]> {
@@ -72,7 +68,7 @@ afterEach(() => {
 it('loads the imported barrels with their monkey spawner and world settings timers', async () => {
   const barrels = await importedBarrels();
   expect(barrels).toHaveLength(26);
-  const { spawn, definitions, scheduler, dispose } = setup();
+  const { spawn, definitions, dispose } = setup();
   try {
     const saved = barrels[0]!;
     const inst = spawn(saved);
@@ -101,7 +97,7 @@ it('loads the imported barrels with their monkey spawner and world settings time
 });
 
 it('plays the shake loop and releases the children when it ignites', () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'burning-barrel', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);

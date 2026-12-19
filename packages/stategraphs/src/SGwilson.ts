@@ -10,7 +10,7 @@ import {
   StateGraphInstance,
   TimeEvent,
 } from './stategraph.ts';
-import { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
+import { GetTime } from '../../signals/src/gameTimeScheduler';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import { wortoxStates } from './SGwortox.ts';
 import type { Vector3 } from 'three';
@@ -726,7 +726,7 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
   }
   // Lua 4126-4141. Not ported: mime.
   if (inst.sg.mem.queuetalk_timeout !== undefined) {
-    const remaining_talk_time = inst.sg.mem.queuetalk_timeout - inst.sg.elapsedTime;
+    const remaining_talk_time = inst.sg.mem.queuetalk_timeout - GetTime();
     inst.sg.mem.queuetalk_timeout = undefined;
     if (!(pushanim || inst.hasTag('ignoretalking')) && remaining_talk_time > 1 && !inst.hasTag('mime')) {
       inst.sg.goToState('talk');
@@ -3289,7 +3289,6 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
       inst,
       ghost ? ghostStates : [...states, ...wortoxStates, ...applicationStates],
       ghost ? ghostActionHandlers : actionHandlers,
-      new GameTimeScheduler(),
     );
     this.ghost = ghost;
     if (ghost) {
@@ -3300,7 +3299,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
     }
     this.playback = new AnimationPlayback<WilsonAnimationClip>(
       clip => {
-        this.clipStartedAt = this.elapsedTime;
+        this.clipStartedAt = GetTime();
         if (
           this.stateName === 'idle' &&
           (clip.key === 'idle' || clip.name === 'heavy_idle') &&
@@ -3486,7 +3485,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
         }
       } else if (data.duration !== undefined && !data.noanim) {
         // Lua 2111-2112
-        inst.sg.mem.queuetalk_timeout = data.duration + inst.sg.elapsedTime;
+        inst.sg.mem.queuetalk_timeout = data.duration + GetTime();
       }
     });
     // Lua 2220-2225
@@ -3508,7 +3507,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
     return this.playback.current!;
   }
   get animationTime(): number {
-    return Math.max(0, this.elapsedTime - this.clipStartedAt);
+    return Math.max(0, GetTime() - this.clipStartedAt);
   }
   get isOneShot(): boolean {
     return !['idle', 'walk', 'run', 'jump', 'emote'].includes(this.stateName);
@@ -3546,10 +3545,6 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
   get isSlipping(): boolean {
     return this.stateName.startsWith('slip');
   }
-  update(dt: number): void {
-    this.scheduler.advance(dt);
-  }
-
   /** Release the current graph's animation, voice and action when the entity removes or replaces it. */
   override dispose(): void {
     if (this.stateName === 'talk') {

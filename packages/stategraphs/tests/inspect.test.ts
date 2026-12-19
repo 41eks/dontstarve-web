@@ -2,7 +2,7 @@ import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { GetDescription, STRINGS } from '../../componets/src/stringutil';
 import { Talker } from '../../componets/src/talker';
@@ -83,9 +83,8 @@ describe('inspectable.lua', () => {
 
 describe('talker.lua', () => {
   it('shows one line for its duration, and a new line ends the one being said', () => {
-    const scheduler = new GameTimeScheduler(),
-      PushEvent = vi.fn();
-    const talker = new Talker({ PushEvent }, scheduler);
+    const PushEvent = vi.fn();
+    const talker = new Talker({ PushEvent });
     talker.Say('first');
     expect(talker.line.value).toBe('first');
     expect(PushEvent).toHaveBeenLastCalledWith('ontalk', { noanim: undefined, duration: 2.5 });
@@ -98,10 +97,9 @@ describe('talker.lua', () => {
     scheduler.advance(0.1);
     expect(talker.line.value).toBeUndefined();
     expect(PushEvent).toHaveBeenLastCalledWith('donetalking');
-    new Talker({ PushEvent, components: { health: { IsDead: () => true } } }, scheduler).Say('ignored');
+    new Talker({ PushEvent, components: { health: { IsDead: () => true } } }).Say('ignored');
     expect(PushEvent).toHaveBeenCalledTimes(4);
     talker.OnRemoveEntity();
-    scheduler.dispose();
   });
 });
 
@@ -126,16 +124,15 @@ describe('ACTIONS.LOOKAT', () => {
   it('voices the description without animation and stops the voice when the line ends', () => {
     const { instance, inspectable, dispose } = entity();
     inspectable.noanim = true;
-    const scheduler = new GameTimeScheduler();
     const player = wilsonPlayer(() => 1),
       graph = player.sg;
     const idleClip = graph.animationClip;
     // The player inst says the line with its own talker; its talk events reach its stategraph.
     const doer = testPlayer({ model: player.transform.model });
-    const talker = addComponent(doer, 'talker', Talker, scheduler);
+    const talker = addComponent(doer, 'talker', Talker);
     expect(createBufferedAction('LOOKAT', { doer, target: instance }).do()).toBe(true);
     expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(graph.stateName).toBe('talk');
     expect(graph.animationClip).toBe(idleClip);
     expect(player.SoundEmitter.PlaySound).toHaveBeenCalledExactlyOnceWith(
@@ -143,28 +140,26 @@ describe('ACTIONS.LOOKAT', () => {
       'talk',
     );
     scheduler.advance(2.5);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(graph.stateName).toBe('idle');
     expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
     graph.dispose();
-    scheduler.dispose();
     dispose();
   });
 
   it('ends the inspection animation and voice when movement starts and lets the description finish', () => {
     const { instance, dispose } = entity();
-    const scheduler = new GameTimeScheduler();
     const player = wilsonPlayer();
     const graph = player.sg;
     const doer = testPlayer({ entity: player });
-    const talker = addComponent(doer, 'talker', Talker, scheduler);
+    const talker = addComponent(doer, 'talker', Talker);
     try {
       expect(graph.pushBufferedAction(createBufferedAction('LOOKAT', { doer, target: instance }))).toBe(true);
-      graph.update(1 / 30);
+      scheduler.advance(1 / 30);
       expect(graph.stateName).toBe('talk');
       graph.onMovementInput(true, true);
       graph.requestMovement('walk');
-      graph.update(1 / 30);
+      scheduler.advance(1 / 30);
       expect(graph.stateName).toBe('walk');
       expect(player.SoundEmitter.KillSound).toHaveBeenCalledExactlyOnceWith('talk');
       expect(talker.line.value).toBe(describeStrings.BIRDCAGE.GENERIC);
@@ -173,7 +168,6 @@ describe('ACTIONS.LOOKAT', () => {
       expect(graph.stateName).toBe('walk');
     } finally {
       doer.remove();
-      scheduler.dispose();
       dispose();
     }
   });

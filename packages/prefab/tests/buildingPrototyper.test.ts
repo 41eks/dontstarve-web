@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene } from 'three';
 import { expect, it, vi } from 'vitest';
 import { Builder } from '../../componets/src/builder';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { registerActionEntity } from '../src/actionEntity';
 import { prefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
@@ -19,8 +18,7 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
   );
   const stop = vi.fn();
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop, isPlaying: () => true, setVolume() {} });
-  const scheduler = new GameTimeScheduler(),
-    sources = bindTestWorld(scheduler);
+  const sources = bindTestWorld();
   const player = withEntity(new Group(), 'waxwell');
   const world = {
     scene: new Scene(),
@@ -28,7 +26,6 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
     camera: new PerspectiveCamera(),
     ground: new Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
@@ -76,7 +73,6 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
     builder?.dispose();
     placement.dispose();
     sources.unbind();
-    scheduler.dispose();
     prefabInstance(player)?.remove();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();

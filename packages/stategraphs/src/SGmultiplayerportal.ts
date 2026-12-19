@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 
@@ -119,11 +118,8 @@ const states: StateDefinition<MultiplayerPortalStateInst, MultiplayerPortalState
 ];
 
 /** stategraphs/SGmultiplayerportal.lua, initial state `idle`. */
-export function createMultiplayerPortalStateGraph(
-  inst: MultiplayerPortalStateInst,
-  scheduler: GameTimeScheduler,
-): Graph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function createMultiplayerPortalStateGraph(inst: MultiplayerPortalStateInst): Graph {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.goToState('idle');
   return sg;
 }

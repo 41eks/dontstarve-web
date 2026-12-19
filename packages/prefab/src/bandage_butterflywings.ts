@@ -16,7 +16,7 @@ const SANITY_SMALL = 10;
 const DEFAULT_COST = 3;
 const INGREDIENT = 'butterflywings';
 
-/** A target with sanity, and a doer whose skill tree Walter\x27s first aid skill is read from. */
+/** A target with sanity, and a doer whose skill tree Walter's first aid skill is read from. */
 interface FirstAidTarget extends HealTarget {
   readonly components: HealTarget['components'] & { sanity?: { DoDelta(delta: number): void } };
 }
@@ -25,7 +25,7 @@ interface FirstAidDoer {
 }
 
 /**
- * OnHealFn: with Walter\x27s walter_camp_firstaid skill the doer also restores the target\x27s sanity. No skilltreeupdater
+ * OnHealFn: with Walter's walter_camp_firstaid skill the doer also restores the target's sanity. No skilltreeupdater
  * is ported, so every doer returns at its check, as one without the skill does.
  */
 const OnHealFn: OnHealFn<ItemEntity, HealTarget, object> = (_inst, target, doer) => {
@@ -42,7 +42,7 @@ const OnHealFn: OnHealFn<ItemEntity, HealTarget, object> = (_inst, target, doer)
   sanity.DoDelta(SANITY_SMALL);
 };
 
-/** CacheWingsRecipeCost: the recipe\x27s total butterfly wings, or the default when it holds anything else. */
+/** CacheWingsRecipeCost: the recipe's total butterfly wings, or the default when it holds anything else. */
 function CacheWingsRecipeCost(defaultCost: number): number {
   const bandagerecipe = getRecipe(BANDAGE_BUTTERFLYWINGS_ID);
 

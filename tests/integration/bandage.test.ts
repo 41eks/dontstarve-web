@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -195,9 +196,9 @@ it('heals with the long action, or the medium one for a fasthealer', () => {
       const before = health.currenthealth;
       expect(player.sg.pushBufferedAction(createBufferedAction('HEAL', { doer, invobject: bandage }))).toBe(true);
       expect(player.sg.stateName).toBe('dolongaction');
-      player.sg.update(seconds - 0.1);
+      scheduler.advance(seconds - 0.1);
       expect(health.currenthealth).toBe(before);
-      player.sg.update(0.2);
+      scheduler.advance(0.2);
       expect(health.currenthealth).toBe(before + HEALING_MEDLARGE);
     } finally {
       inventory.dispose();

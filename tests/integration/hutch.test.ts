@@ -6,7 +6,7 @@ import { SpriteState } from '../../packages/display/src/spriteState';
 import { Follow } from '../../packages/behaviours/src/follow';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { createMemo, createSignal } from '../../packages/signals/src';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
@@ -74,18 +74,15 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const scheduler = new GameTimeScheduler();
   const updates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
-    scheduler,
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     hutchPrefabs({
-      scheduler,
       componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
@@ -100,7 +97,7 @@ function setup() {
         } else if (item.prefab === 'onemanband') {
           configureOneManBandEntity(item);
         }
-        item.BindWorld({ ...item.worldServices, scheduler });
+        item.BindWorld({ ...item.worldServices });
         return item;
       },
       mountFx: display => registry.mountPrefabDisplay(display),
@@ -121,7 +118,6 @@ function setup() {
     inventory,
     prefabs,
     registry,
-    scheduler,
     tick(frames: number) {
       for (let frame = 0; frame < frames; frame++) {
         scheduler.advance(1 / 30);
@@ -135,7 +131,6 @@ function setup() {
       inventory.dispose();
       updates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -262,7 +257,7 @@ it.each(['replay-fugu', 'replay-morph-interrupted', 'replay-music'])(
     const use = vi.spyOn(spear.components.finiteuses, 'use');
     const band = itemById.get('onemanband')!;
     configureOneManBandEntity(band);
-    band.BindWorld({ ...band.worldServices, scheduler: ctx.scheduler });
+    band.BindWorld({ ...band.worldServices });
     const consume = vi.spyOn(band.components.fueled!, 'StartConsuming');
     const stopConsume = vi.spyOn(band.components.fueled!, 'StopConsuming');
     let sounds = false;
@@ -288,13 +283,13 @@ it.each(['replay-fugu', 'replay-morph-interrupted', 'replay-music'])(
     const stopTrace = traceLuaCalls(call => {
       trace.push(call);
       if (call.name === 'SetBuild') {
-        formFrames.push(Math.round((ctx.scheduler.now - morphStarted) * 30));
+        formFrames.push(Math.round((scheduler.now - morphStarted) * 30));
       }
     });
     const play = inst.AnimState.PlayAnimation.bind(inst.AnimState);
     vi.spyOn(inst.AnimState, 'PlayAnimation').mockImplementation((clip, loop) => {
       if (clip === 'transition') {
-        morphStarted = ctx.scheduler.now;
+        morphStarted = scheduler.now;
       }
       if (clip === 'transition' || clip === 'hit') {
         trace.push(`Play:${clip}:${Boolean(loop)}`);

@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export interface ExplosiveResistSave {
@@ -17,11 +16,11 @@ export class ExplosiveResist {
   readonly delayTimer;
   readonly decayTimer;
 
-  constructor(_inst: object, scheduler: GameTimeScheduler) {
-    this.decay = new ComponentTimer(scheduler, () => {
+  constructor(_inst: object) {
+    this.decay = new ComponentTimer(() => {
       this.resistance = 0;
     });
-    this.delay = new ComponentTimer(scheduler, () => this.decay.start(this.resistance * this.decaytime));
+    this.delay = new ComponentTimer(() => this.decay.start(this.resistance * this.decaytime));
     this.delayTimer = this.delay.snapshot;
     this.decayTimer = this.decay.snapshot;
   }

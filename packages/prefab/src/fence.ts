@@ -215,7 +215,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
   health.nofadeout = true;
   inst.ListenForEvent('death', onhammered);
   // MakeMediumBurnable + MakeMediumPropagator, with DefaultBurnFn / DefaultExtinguishFn / DefaultBurntFn.
-  const { fire, scheduler } = world;
+  const { fire } = world;
   if (!fire) {
     throw new Error("A fence needs the world's fire effects");
   }
@@ -233,7 +233,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): FenceInstance 
       },
       onBurnt: () => onburnt(inst),
     },
-    { fire, scheduler },
+    { fire },
   );
   inst.onRemove(() => {
     burn.dispose();

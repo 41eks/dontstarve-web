@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -109,14 +110,14 @@ async function setup() {
     {},
     { tickingarea: area.query },
   );
-  const content = bindTestWorld(world.scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const dropped: string[] = [];
   registerStatues(
     { prefabs: world.prefabs, registry },
     {
-      worldState: { scheduler: world.scheduler, getWatchWorldContent: content.getWatchWorldContent },
+      worldState: { getWatchWorldContent: content.getWatchWorldContent },
       groundItems: {
         spawnGroundItem: (definition, point, options) => {
           dropped.push(definition.itemId);
@@ -196,7 +197,7 @@ it('restores saved statues and sculptures, their art and poses, and keeps them t
     const maxwell = context.maxwell('saved:maxwell');
     const broken = context.sculpture('saved:broken');
     const fixed = context.sculpture('saved:fixed');
-    context.world.scheduler.advance(0);
+    scheduler.advance(0);
     const expectPoses = () => {
       // OnWorkLoad: workleft 5 is below two thirds of MARBLEPILLAR_MINE.
       expect(muse.sprite.sprite.value.clip).toMatchObject({ name: MARBLE.clips.med.name, loop: false });
@@ -274,7 +275,7 @@ it('round-trips spawned statues and an uncovered sculpture through c_save, and r
     expect(pawn.typeid).toBe(4);
     expect(swapBuild(pawn)).toEqual([MARBLE.typeBuilds[4]]);
     const charlie = recordAnimations(maxwell);
-    context.world.scheduler.advance(0);
+    scheduler.advance(0);
     expect(maxwell.AnimState.json.value.overrideBuilds).toEqual([MAXWELL.vineBuild]);
     expect(maxwell.components.workable.GetWorkLeft()).toBe(MAXWELL.workLeft - 1);
     expect(charlie).toEqual([
@@ -292,7 +293,7 @@ it('round-trips spawned statues and an uncovered sculpture through c_save, and r
     const saved = await context.command('c_save()', () => (json = context.save()));
     expect(saved, JSON.stringify(saved)).toMatchObject({ ok: true });
     await restored.registry.restoreAll(deserializeSave(json, SAVE_CATALOG).world.entities);
-    restored.world.scheduler.advance(0);
+    scheduler.advance(0);
     const restoredPawn = restored.marble('statue_marble_pawn', pawn.entityId);
     const restoredMaxwell = restored.maxwell(maxwell.entityId);
     const restoredSculpture = restored.sculpture(sculpture.entityId);
@@ -335,7 +336,7 @@ it('follows the recorded Lua poses for mining, repair, the full-moon struggle an
     const maxwell = context.maxwell();
     // No vines at 0.9: the statue keeps its full work for statuemaxwell work's 8, 5, 2 and 0.
     vi.mocked(Math.random).mockReturnValue(0.9);
-    context.world.scheduler.advance(0);
+    scheduler.advance(0);
     vi.mocked(Math.random).mockReturnValue(0.25);
     const maxwellCalls = recordAnimations(maxwell);
     for (const work of [2, 3, 3, 2]) {
@@ -373,8 +374,8 @@ it('follows the recorded Lua poses for mining, repair, the full-moon struggle an
     context.content.moon.set({ phase: 'full', waxing: false });
     await vi.waitFor(() => expect(sculpture.components.inspectable.getstatus?.(sculpture)).toBe('READY'));
     const jiggle = SCULPTURE.clips.jiggle.frames / 30;
-    context.world.scheduler.advance(0.25);
-    context.world.scheduler.advance(jiggle + 0.25 + SCULPTURE.struggle.extraDelay);
+    scheduler.advance(0.25);
+    scheduler.advance(jiggle + 0.25 + SCULPTURE.struggle.extraDelay);
     expect(struggle).toEqual([
       ['PlayAnimation', SCULPTURE.clips.jiggle.name],
       ['PlayAnimation', SCULPTURE.clips.jiggle.name],
@@ -389,7 +390,7 @@ it('follows the recorded Lua poses for mining, repair, the full-moon struggle an
     expect(sculpture.hasTag('NOCLICK')).toBe(true);
     expect(sculpture.persists).toBe(false);
     expect(sculpture.components.workable.CanBeWorked()).toBe(false);
-    context.world.scheduler.advance(SCULPTURE.reanimate.erodeDelay + 1.5);
+    scheduler.advance(SCULPTURE.reanimate.erodeDelay + 1.5);
     expect(sculpture.isRemoved).toBe(true);
 
     // roar: shadowchessroar on a finished sculpture forces the shadow knight, which drops two gears.

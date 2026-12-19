@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import type * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, WorldContentKey } from '@dontstarve-web/signals';
+import { createEffect, WorldContentKey, GetTime } from '@dontstarve-web/signals';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Inventory } from '../../componets/src/inventory';
 import { Spawner } from '../../componets/src/spawner';
@@ -81,7 +81,6 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
       this,
       'spawner',
       Spawner<Mole>,
-      this.cycle.scheduler,
       () => {
         const mole = world.spawnItem({ itemId: 'mole', count: 1 });
         if (!(mole instanceof Mole)) {
@@ -171,7 +170,7 @@ export class MolehillInstance extends PrefabInstance<SpriteState, MolehillCompon
   private dig_up(): void {
     const spawner = this.components.spawner;
     if (spawner.child) {
-      spawner.child.needs_home_time = this.cycle.scheduler.now;
+      spawner.child.needs_home_time = GetTime();
       if (spawner.IsOccupied()) {
         spawner.SetQueueSpawning(false);
         spawner.onvacate = OnHomeDugUp;

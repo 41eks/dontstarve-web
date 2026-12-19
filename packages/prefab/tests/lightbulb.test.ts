@@ -14,6 +14,7 @@ import { createBufferedAction } from '../../stategraphs/src/actionfns';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
 import { testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -121,20 +122,20 @@ it('buffers one fuel item until frame six, preserves it on cancellation and retu
     graph.pushBufferedAction(createBufferedAction('ADDFUEL', { doer, target: lantern, invobject: original }));
   try {
     expect(request()).toBe(true);
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(inventory.get(cursor)?.count).toBe(2);
     expect(lantern.components.fueled!.currentfuel).toBe(0);
     graph.cancelAction('ADDFUEL');
-    graph.update(1);
+    scheduler.advance(1);
     expect(inventory.getEntity(cursor)).toBe(original);
     expect(request()).toBe(true);
-    graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(inventory.get(cursor)?.count).toBe(1);
     expect(lantern.components.fueled!.currentfuel).toBe(90);
-    graph.update(1);
+    scheduler.advance(1);
     vi.spyOn(lantern.components.fueled!, 'TakeFuelItem').mockReturnValueOnce(false);
     expect(request()).toBe(true);
-    graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(inventory.getEntity(cursor)).toBeNull();
     expect(inventory.getEntity(inventorySlotAddress(1))).toBe(original);
     expect(lantern.components.fueled!.currentfuel).toBe(90);

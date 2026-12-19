@@ -5,7 +5,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { Heater } from '../../componets/src/heater';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { lavaPondPrefabs, LAVA_POND_RADIUS, LavaPondInstance } from '../src/lava_pond';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -17,6 +16,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import type { SaveDocument } from '../../../src/save/types';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -30,16 +30,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(random: () => number, scheduler = new GameTimeScheduler()) {
+function setup(random: () => number) {
   const scene = new THREE.Scene(),
     physics = new CANNON.World(),
     player = new THREE.Group(),
     inventory = createInventoryStore([]);
   const displays = new PrefabDisplayGroup(scene);
   const ponds = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
-  ponds.register(
-    lavaPondPrefabs({ scheduler, random, spawnPrefab: (prefab, position) => ponds.spawn(prefab, position) }),
-  );
+  ponds.register(lavaPondPrefabs({ random, spawnPrefab: (prefab, position) => ponds.spawn(prefab, position) }));
   const registry = new EntityRegistry([], ponds, () => player.position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaPonds);
   registry.registerPrefabs(PREFAB_DEFINITIONS.lavaPondRocks);
@@ -63,14 +61,12 @@ function setup(random: () => number, scheduler = new GameTimeScheduler()) {
     displays,
     ponds,
     registry,
-    scheduler,
     save,
     dispose: () => {
       registry.dispose();
       ponds.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -107,7 +103,7 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
   const random = vi.fn(() => sequence.shift() ?? 0.5),
     restoredRandom = vi.fn(() => 0.5);
   const s = setup(random),
-    restored = setup(restoredRandom, new GameTimeScheduler(100));
+    restored = setup(restoredRandom);
   try {
     s.player.position.set(12, 0, -8);
     expect((await executeDebugCommand('c_spawn("lava_pond")', s.inventory, id => s.registry.spawn(id))).ok).toBe(true);
@@ -120,7 +116,7 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
     expect(pond.task?.NextTime()).toBe(0);
     expect(pond.light.peek()).toMatchObject({ radius: 1.5 * 3, falloff: 0.66, intensity: 0.66 });
     expect(pond.minimap.icon).toBe('lava_pond.png');
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     expect(pond.task).toBeUndefined();
     expect(pond.rocks.value!.map(rock => rock.rocktype)).toEqual(['', '7']);
     const rocks = pond.TheSim.FindEntities(pond.position, 30).filter(inst => inst.prefab.startsWith('lava_pond_rock'));
@@ -168,7 +164,7 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
         inst => inst.prefab.startsWith('lava_pond_rock') && inst !== rocks[0] && inst !== rocks[1],
       ),
     ).toHaveLength(2);
-    restored.scheduler.advance(0);
+    scheduler.advance(0);
     expect(restored.ponds.exportRecords()).toEqual(s.ponds.exportRecords());
 
     pond.remove();
@@ -192,7 +188,7 @@ it('cancels pending child creation on removal and rejects malformed saved rock l
     const [{ record }] = s.ponds.exportRecords();
     expect(record.components.lavaPond).toEqual({});
     pond.remove();
-    s.scheduler.advance(100);
+    scheduler.advance(100);
     expect(pond.task?.NextTime()).toBeUndefined();
     expect(random).not.toHaveBeenCalled();
     expect(s.ponds.exportRecords()).toEqual([]);

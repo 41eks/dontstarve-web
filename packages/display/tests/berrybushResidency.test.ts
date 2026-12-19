@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { berrybushPrefabs } from '../../prefab/src/berrybush';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { bindTestWorld, drawn, plantInstance } from '../../../tests/fixtures/worldContentFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
@@ -28,9 +28,8 @@ it('restores a sleeping plant with its identity and skin, and finishes burning w
   );
   vi.stubGlobal('window', new EventTarget());
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
-  bindTestWorld(scheduler);
+  bindTestWorld();
   const player = new THREE.Group(),
     inventory = createInventoryStore([]);
   const ground = new ItemWorldFixture(
@@ -112,6 +111,5 @@ it('restores a sleeping plant with its identity and skin, and finishes burning w
     bushes.dispose();
     ground.dispose();
     inventory.dispose();
-    scheduler.dispose();
   }
 });

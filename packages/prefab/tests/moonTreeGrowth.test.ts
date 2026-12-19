@@ -7,7 +7,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { moonTreePrefabs } from '../src/moontree';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { createDeployMap } from '../src/deployMap';
 import { deployActor, landTurf } from './deployActor';
@@ -24,6 +23,7 @@ import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixtur
 import { prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 useTestTileMap();
 let area: ReturnType<typeof createTestArea>;
@@ -50,14 +50,13 @@ afterEach(() => {
 });
 
 async function setup() {
-  const scheduler = new GameTimeScheduler();
-  const { snowLevel, unbind, getWatchWorldContent } = bindTestWorld(scheduler);
+  const { snowLevel, unbind, getWatchWorldContent } = bindTestWorld();
   let spring = false;
   const world = treeWorld(
     area.query,
     world => moonTreePrefabs(world, () => 0.5),
     { getWatchWorldContent, growthDuration: (seconds: number) => seconds * (spring ? 0.75 : 1) },
-    { scheduler },
+    {},
   );
   await area.visit(new THREE.Vector3());
   const saplings = () =>
@@ -75,7 +74,6 @@ async function setup() {
     dispose: () => {
       world.dispose();
       unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -122,15 +120,15 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     world.player.position.set(4, 0, 0);
     expect(planting.deploy(point)).toBe(true);
     expect(locomotor.pushAction).toHaveBeenCalled();
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     planting.controller.cancel();
-    graph.update(1);
+    scheduler.advance(1);
     expect(inventory.get(cursorSlotAddress())?.count).toBe(2);
     expect(s.saplings()).toEqual([]);
     expect(planting.deploy(point)).toBe(true);
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(inventory.get(cursorSlotAddress())?.count).toBe(2);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(inventory.get(cursorSlotAddress())).toMatchObject({ count: 1, freshnessPercent: 0.6 });
     expect(inventory.getEntity(cursorSlotAddress())?.id).toBe(original.id);
     expect(s.saplings()[0].transform.position).toEqual(point.toArray());
@@ -151,7 +149,7 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
             {
               entities: { moonbutterfly_sapling: s.saplings() },
               inventory: inventory.exportSaved(),
-              elapsedSeconds: s.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: [0, 0, 0], rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -166,7 +164,7 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     loadSavedInventory(restoredInventory, saved, SAVE_CATALOG.recipes);
     expect(restored.saplings()).toEqual(s.saplings());
     expect(restoredInventory.exportState()).toEqual(inventory.exportState());
-    s.scheduler.advance(225);
+    scheduler.advance(225);
     expect(s.saplings()).toEqual([]);
     const tree = prefabInstance(
       workTargets('CHOP').find(target => target.position.equals(point))!.model,
@@ -177,13 +175,13 @@ it('plants one moonbutterfly with original baby-tree art and cycles short/normal
     expect(workTargets('CHOP', tree.transform.model)[0].entity.components.workable!.GetWorkLeft()).toBe(8);
     expect(performToolWork('CHOP', workTargets('CHOP', tree.transform.model)[0].entity, {})).toBe(true);
     s.setSpring();
-    s.scheduler.advance(450);
+    scheduler.advance(450);
     expect(tree.GetPersistData()).toEqual({ moonTree: { size: 'normal' }, growable: { stage: 2, time: 1125 } });
     expect(workTargets('CHOP', tree.transform.model)[0].entity.components.workable!.GetWorkLeft()).toBe(12);
-    s.scheduler.advance(1125);
+    scheduler.advance(1125);
     expect(tree.GetPersistData().moonTree!.size).toBe('tall');
     expect(workTargets('CHOP', tree.transform.model)[0].entity.components.workable!.GetWorkLeft()).toBe(16);
-    s.scheduler.advance(1125);
+    scheduler.advance(1125);
     expect(tree.GetPersistData()).toEqual({ moonTree: { size: 'short' }, growable: { stage: 1, time: 337 } });
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/forest/treeGrowFromWilt', tree.position);
   } finally {
@@ -201,7 +199,7 @@ it('keeps logical growth while unloaded and stops growth when chopping or diggin
   try {
     const tree = s.prefabs.spawn('moon_tree_normal', new THREE.Vector3(3, 0, 0));
     await area.visit(new THREE.Vector3(500, 0, 0));
-    s.scheduler.advance(1600);
+    scheduler.advance(1600);
     expect(tree.GetPersistData().growable).toEqual({ stage: 2, time: 0, sleeptime: 1600 });
     await area.visit(new THREE.Vector3());
     expect(tree.GetPersistData()).toEqual({ moonTree: { size: 'short' }, growable: { stage: 1, time: 250 } });
@@ -214,13 +212,13 @@ it('keeps logical growth while unloaded and stops growth when chopping or diggin
       moonTreeTimer: { timers: { decay: { timeleft: 14400, initial_time: 14400, paused: false } } },
     });
     expect(prefabInstance(tree.transform.model)!.minimap.icon).toBe('moon_tree_stump.png');
-    s.scheduler.advance(5000);
+    scheduler.advance(5000);
     expect(workTargets('DIG', tree.transform.model)[0].work()).toBe(true);
     const sapling = s.prefabs.spawn('moonbutterfly_sapling', new THREE.Vector3(5, 0, 0));
     expect(workTargets('DIG', sapling.transform.model)[0].work()).toBe(true);
     expect(sapling.isRemoved).toBe(true);
     expect(s.dropLoot).toHaveBeenLastCalledWith([{ itemId: 'twigs', count: 1 }], sapling.position);
-    s.scheduler.advance(300);
+    scheduler.advance(300);
     expect(s.records()).toEqual([]);
   } finally {
     s.dispose();
@@ -284,7 +282,7 @@ it('restores a paused moon-tree decay timer while unloaded, then removes its log
     const icon = prefabInstance(tree.transform.model)!.minimap;
     expect(prefabInstance(tree.transform.model)!.sprite.loaded).toBe(false);
     expect(icon).toMatchObject({ icon: 'moon_tree_stump.png', priority: -1 });
-    s.scheduler.advance(20);
+    scheduler.advance(20);
     const state = tree.GetPersistData();
     expect(state.moonTreeTimer).toEqual(timer);
     const save = deserializeSave(
@@ -297,7 +295,7 @@ it('restores a paused moon-tree decay timer while unloaded, then removes its log
               { id: 'moon-stump', transform: { position: tree.position.toArray(), rotationY: 0 }, components: state },
             ],
           },
-          elapsedSeconds: s.scheduler.now,
+          elapsedSeconds: scheduler.now,
           playerTransform: { position: [0, 0, 0], rotationY: 0 },
         },
         SAVE_CATALOG,
@@ -306,7 +304,7 @@ it('restores a paused moon-tree decay timer while unloaded, then removes its log
     );
     expect(save.world.entities.moon_tree[0].components).toEqual(state);
     (prefabInstance(tree.transform.model)!.components as { timer: Timer }).timer.ResumeTimer('decay');
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(s.records()).toEqual([]);
     expect(prefabInstance(tree.transform.model)!.isRemoved).toBe(true);
     expect(icon.enabled).toBe(false);

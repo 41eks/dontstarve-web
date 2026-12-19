@@ -1,7 +1,6 @@
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import type * as THREE from 'three';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld, GroundItemDefinition } from './groundPrefab';
 import { spawnStructureLoot } from './structureLoot';
@@ -30,12 +29,10 @@ export class PhonographController {
     const item = this.entity.components.inventory?.GetItems().find(isPhonographRecord);
     return item ? (item.skinId ?? RECORD_ID) : undefined;
   }
-  private scheduler: GameTimeScheduler;
-  private ownsScheduler: boolean;
   /** play_song's DoTaskInTime(PHONOGRAPH_PLAY_TIME, TurnOffMachine). */
   private playtask?: EntityTask;
   get remainingSeconds(): number {
-    return Math.max(0, GetTaskRemaining(this.playtask, this.scheduler.now));
+    return Math.max(0, GetTaskRemaining(this.playtask));
   }
   private sound?: SoundHandle;
   private disposed = false;
@@ -47,20 +44,9 @@ export class PhonographController {
   }
   private readonly stopEvents: () => void;
 
-  constructor(entity: ItemEntity, scheduler?: GameTimeScheduler) {
+  constructor(entity: ItemEntity) {
     this.entity = entity;
-    scheduler ??= entity.worldServices?.scheduler ?? entity.components.perishable.scheduler;
-    this.ownsScheduler = scheduler === undefined;
-    this.scheduler = scheduler ?? new GameTimeScheduler();
-    if (entity.worldServices?.scheduler !== this.scheduler) {
-      entity.BindScheduler(this.scheduler);
-    }
-    const machine = addComponent(
-      entity,
-      'machine',
-      Machine,
-      () => entity.components.perishable.scheduler ?? this.scheduler,
-    );
+    const machine = addComponent(entity, 'machine', Machine);
     machine.SetGroundOnlyMachine(true);
     machine.enabled = false;
     machine.turnonfn = () => this.TryToPlayRecord();
@@ -73,18 +59,6 @@ export class PhonographController {
 
   get isPlaying(): boolean {
     return this.playtask !== undefined;
-  }
-
-  BindScheduler(scheduler: GameTimeScheduler): void {
-    if (scheduler === this.scheduler) {
-      return;
-    }
-    this.entity.BindScheduler(scheduler);
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
-    this.scheduler = scheduler;
-    this.ownsScheduler = false;
   }
 
   get machine(): Machine | undefined {
@@ -207,9 +181,6 @@ export class PhonographController {
     this.disposed = true;
     this.stopEvents();
     this.machine?.dispose();
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
   }
 }
 
@@ -222,7 +193,7 @@ function onGetItemFromPlayer(inst: ItemEntity, item: ItemEntity): void {
 }
 
 /** Register the source inventory, accept test and onaccept callback on the logical inst. */
-export function configurePhonographEntity(entity: ItemEntity, scheduler?: GameTimeScheduler): void {
+export function configurePhonographEntity(entity: ItemEntity): void {
   for (const tag of ['structure', 'recordplayer', 'furnituredecor', 'groundonlymachine']) {
     entity.addTag(tag);
   }
@@ -254,7 +225,7 @@ export function configurePhonographEntity(entity: ItemEntity, scheduler?: GameTi
       return item;
     });
   }
-  const controller = addComponent(entity, 'phonograph', PhonographController, scheduler);
+  const controller = addComponent(entity, 'phonograph', PhonographController);
   // The song's remaining time resumes it; machine:OnLoad would restart it, so the switch is not saved apart.
   entity.OnSave = (_inst, data) => {
     delete data.machine;
@@ -284,10 +255,8 @@ export function phonographPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
   return {
     [PHONOGRAPH_ID]: groundItemPrefab(PHONOGRAPH_ID, world, {
       configure: inst => {
-        configurePhonographEntity(inst, world.scheduler);
+        configurePhonographEntity(inst);
         const controller = inst.components.phonograph!;
-        // The item metadata may have made the controller first; the song's DoTaskInTime runs on this world's game time.
-        controller.BindScheduler(world.scheduler);
         addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
         const workable = inst.components.workable ?? addComponent(inst, 'workable', Workable);
         workable.SetWorkAction('HAMMER');

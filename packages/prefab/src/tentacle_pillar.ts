@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Combat } from '../../componets/src/combat';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -32,7 +31,6 @@ export const TENTACLE_PILLAR_ID = CONFIG.prefab;
 SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries);
 
 export interface TentaclePillarWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
 }
 
@@ -135,7 +133,7 @@ function fn(world: TentaclePillarWorld, position: ReadonlyVector3): ReturnType<C
     inst.addTag(tag);
   }
 
-  const health = addComponent(inst, 'health', Health, undefined, world.scheduler);
+  const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(CONFIG.health.maxHealth);
   health.nofadeout = true;
   inst.ListenForEvent('death', ondeath);

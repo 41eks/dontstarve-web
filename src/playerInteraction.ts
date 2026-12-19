@@ -28,17 +28,15 @@ export function bindPlayerComponents(
   player: PlayerInstance,
   root: WorldContext['scene'],
   {
-    scheduler,
     weather,
     moon,
     worldFx,
     getWatchWorldContent,
-  }: Pick<SceneResources, 'scheduler' | 'weather' | 'moon' | 'worldFx' | 'getWatchWorldContent'>,
+  }: Pick<SceneResources, 'weather' | 'moon' | 'worldFx' | 'getWatchWorldContent'>,
   retain: (dispose: () => void) => void,
 ): Talker {
   const bookWorld: BookWorld = {
     root,
-    scheduler,
     weather,
     moon,
     getWatchWorldContent,
@@ -52,7 +50,7 @@ export function bindPlayerComponents(
   addComponent(player, 'reader', Reader<PlayerInstance, BookWorld>, bookWorld);
   retain(() => removeComponent(player, 'reader'));
 
-  const talker = addComponent(player, 'talker', Talker, scheduler);
+  const talker = addComponent(player, 'talker', Talker);
   retain(() => removeComponent(player, 'talker'));
   return talker;
 }

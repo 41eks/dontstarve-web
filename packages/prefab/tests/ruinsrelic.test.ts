@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ruinsRelicPrefabs, type RuinsRelicId, type RuinsRelicInstance } from '../src/ruinsrelic';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
@@ -31,14 +30,13 @@ function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
+    awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     inventory = createInventoryStore([]);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(ruinsRelicPrefabs({ scheduler }));
+  prefabs.register(ruinsRelicPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6), displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.ruinsRelics);
   const restore = (id: RuinsRelicId, record: EntitySaveRecord) => prefabs.restore(id, record).transform.model;
@@ -67,7 +65,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

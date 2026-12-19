@@ -4,9 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { FIRE_PIT_ID } from '../src/firepit';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { FireFxHost } from '../src/treeFire';
-import { createSignal } from '../../signals/src';
+import { createSignal, scheduler } from '../../signals/src';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Fuel } from '../../componets/src/fuel';
 import type { Fueled } from '../../componets/src/fueled';
 import type { WorldContext } from '../src/worldContext';
@@ -30,7 +29,6 @@ function createPlacement(overrides: Partial<WorldContext> = {}) {
   const play = vi
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
-  const scheduler = new GameTimeScheduler();
   const dropLoot = vi.fn();
   const world = {
     scene: new THREE.Scene(),
@@ -38,12 +36,11 @@ function createPlacement(overrides: Partial<WorldContext> = {}) {
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     dropLoot,
     ...overrides,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
-  return { placement, scheduler, play, dropLoot };
+  return { placement, play, dropLoot };
 }
 
 /** The campfirefire the pit declares, and the firefx_light parented to the pit. */
@@ -65,7 +62,7 @@ const fuelItem = (fuelvalue: number) => {
 };
 
 it('burns its fuel down through the fire levels, goes out empty and relights when fuelled', async () => {
-  const { placement, scheduler, play } = createPlacement();
+  const { placement, play } = createPlacement();
   try {
     await placement.spawn(FIRE_PIT_ID);
     const [
@@ -128,7 +125,7 @@ it('saves its fuel and queued charcoal, then drops the charcoal when the restore
     // Filling the top section queues a charcoal.
     prefabInstance(model)!.components.fueled!.TakeFuelItem(fuelItem(180));
     expect(fire(model).animation).toBe('level4');
-    first.scheduler.advance(60);
+    scheduler.advance(60);
     ({ record } = first.placement.exportRecords()[0]);
     expect(record.components.firepit).toEqual({ fueled: { fuel: 300 }, queued_charcoal: true });
     expect(record.components.building).not.toHaveProperty('burnt');
@@ -141,7 +138,7 @@ it('saves its fuel and queued charcoal, then drops the charcoal when the restore
     const model = await second.placement.spawnFromSave(FIRE_PIT_ID, record);
     expect(fire(model).animation).toBe('level4');
     expect((prefabInstance(model)!.components.fueled as Fueled).currentfuel).toBe(300);
-    second.scheduler.advance(300);
+    scheduler.advance(300);
     expect(fire(model).fx).toBeUndefined();
     expect(second.dropLoot).toHaveBeenCalledWith([{ itemId: 'charcoal', count: 1 }], expect.any(THREE.Vector3));
     expect(second.placement.exportRecords()[0].record.components.firepit).toEqual({ fueled: { fuel: 0 } });
@@ -153,7 +150,7 @@ it('saves its fuel and queued charcoal, then drops the charcoal when the restore
 it('burns faster in rain by its precipitation rate, and at the base rate in snow or under rainimmunity', async () => {
   const preciptype = createSignal<'none' | 'rain' | 'snow'>('none'),
     precipitationRate = createSignal(0);
-  const { placement, scheduler } = createPlacement({ weather: { preciptype, precipitationRate } });
+  const { placement } = createPlacement({ weather: { preciptype, precipitationRate } });
   try {
     await placement.spawn(FIRE_PIT_ID);
     const [
@@ -189,7 +186,7 @@ it('burns faster in rain by its precipitation rate, and at the base rate in snow
 it("flickers through the world's component updates, and a removed pit stops its fire, sound and fuel", async () => {
   const updates = new ComponentUpdates(),
     fx = FireFxHost.create(undefined, updates);
-  const { placement, scheduler, play } = createPlacement({ fire: fx });
+  const { placement, play } = createPlacement({ fire: fx });
   const stop = vi.fn();
   play.mockReturnValue({ stop, isPlaying: () => true, setVolume: vi.fn() });
   try {

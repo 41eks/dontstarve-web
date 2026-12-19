@@ -3,7 +3,6 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { PickActor } from '@dontstarve-web/stategraphs/pick';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Pickable } from './components/pickable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -15,7 +14,6 @@ import type { WorldEventEmitter } from './worldContext';
 
 /** What the scene injects into every flower. */
 export interface FlowerWorld {
-  scheduler: GameTimeScheduler;
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
   spawnGroundItem: SpawnGroundItem;
@@ -106,7 +104,6 @@ export class FlowerInstance extends PrefabInstance {
 
   constructor(world: FlowerWorld, random = Math.random) {
     super('flower', new SpriteState({ name: 'f1', none: true, billboard: true }));
-    const { scheduler } = world;
     this.BindWorld({ worldEvents: world.worldEvents });
     this.random = random;
     this.deploySmartRadius = 0.375 * (TILE_SIZE / 4);
@@ -123,7 +120,7 @@ export class FlowerInstance extends PrefabInstance {
       doer => onpickedfn(this, doer?.picker),
       undefined,
       undefined,
-      { scheduler, onRemove: () => this.remove() },
+      { onRemove: () => this.remove() },
     );
     pickable.picksound = 'dontstarve/wilson/pickup_plants';
     pickable.remove_when_picked = true;

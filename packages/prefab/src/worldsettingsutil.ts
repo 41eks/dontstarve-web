@@ -167,13 +167,9 @@ export function WorldSettings_ChildSpawner_PreLoad(
   }
 }
 
-/** `if not worldsettingstimer then inst:AddComponent("worldsettingstimer") end`, on the inst's world scheduler. */
+/** `if not worldsettingstimer then inst:AddComponent("worldsettingstimer") end`. */
 function ensureTimers(inst: TimersInst): Timers {
-  const scheduler = inst.worldServices?.scheduler;
-  if (!scheduler) {
-    throw new Error(`${inst.prefab} has no world scheduler`);
-  }
-  return inst.components.worldsettingstimer ?? addComponent(inst, 'worldsettingstimer', WorldSettingsTimer, scheduler);
+  return inst.components.worldsettingstimer ?? addComponent(inst, 'worldsettingstimer', WorldSettingsTimer);
 }
 
 /** worldsettingsutil.lua WorldSettings_ChildSpawner_SpawnPeriod (Lua 87-104). */

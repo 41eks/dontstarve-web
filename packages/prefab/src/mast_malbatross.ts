@@ -2,7 +2,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -45,7 +44,6 @@ export interface MastMalbatrossSaveState {
 }
 
 export interface MastMalbatrossWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
 }
 
@@ -123,7 +121,6 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
     MAST_MALBATROSS_ID,
     new SpriteState({ name: 'closed', held: true, billboard: true }),
   );
-  inst.BindScheduler(world.scheduler);
   inst.deploySmartRadius = DEPLOY_SMART_RADIUS * UNIT;
   // MakeObstaclePhysics(inst, .2): the tag here, the body from the definition's physics.
   inst.addTag('blocker');
@@ -134,7 +131,7 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
   inst.addTag('rotatableobject');
 
   // MakeLargeBurnable(inst, nil, nil, true), without its fx and callbacks.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(LARGE_BURN_TIME);
   burnable.ignorefuel = true;
@@ -146,11 +143,10 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
     'large',
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     UNIT,
-    world.scheduler,
     world.getWatchWorldContent,
   );
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  addComponent(inst, 'hauntable', Hauntable);
   addComponent(inst, 'inspectable', Inspectable);
   inst.components.hauntable.SetHauntValue(HAUNT_TINY);
 

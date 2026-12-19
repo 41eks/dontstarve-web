@@ -13,7 +13,6 @@ import {
   type LightFlierPlayer,
 } from '../src/lightflier';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ItemEntity } from '../../inventory/src';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
@@ -28,6 +27,7 @@ import { serializeSave } from '../../../src/save/serialize';
 import { bindInstance, LoadPostPass, PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
 import { watchTileActivity } from '../src/tileActivity';
 import { createInventoryStore, testSavedItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
@@ -49,12 +49,11 @@ afterEach(() => {
 const task = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(players: LightFlierPlayer[] = [], withWorld = false) {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     entities: ItemEntity[] = [],
     loot: string[] = [];
   const awake = createSignal(true),
     area = createMemo(() => awake.get());
-  const world = withWorld ? bindTestWorld(scheduler, () => area) : undefined;
+  const world = withWorld ? bindTestWorld(() => area) : undefined;
   const dropLoot = (id: string, count: number) => {
     for (let i = 0; i < count; i++) {
       loot.push(id);
@@ -62,7 +61,6 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
   };
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance<SpriteState, object>>(displays, '/dst/data/anim', {
-    scheduler,
     tickingarea: world?.tickingarea,
   });
   // TheSim: the players the brain runs from stand in the same manager as the flies and their homes.
@@ -74,7 +72,6 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
     prefabs.track(inst);
   }
   const habitat = new LightFlierHabitat({
-    scheduler,
     getWatchWorldContent: world?.getWatchWorldContent,
     getPlayers: () => players,
     spawnItem: state => {
@@ -94,7 +91,6 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
   });
   prefabs.register(
     lightflierFlowerPrefabs({
-      scheduler,
       habitat,
       dropLoot,
       getWatchWorldContent: world?.getWatchWorldContent,
@@ -120,9 +116,8 @@ function setup(players: LightFlierPlayer[] = [], withWorld = false) {
     habitat.dispose();
     world?.unbind();
     area.dispose();
-    scheduler.dispose();
   };
-  return { scene, scheduler, entities, habitat, prefabs, spawn, records, loot, step, dispose, awake };
+  return { scene, entities, habitat, prefabs, spawn, records, loot, step, dispose, awake };
 }
 
 it('releases a child on light timeout, pauses growth, and captures the same entity before resuming the 12-day timer', async () => {
@@ -148,7 +143,7 @@ it('releases a child on light timeout, pauses growth, and captures the same enti
     expect(plant.components.pickable.state.paused.value).toBe(false);
     expect(plant.components.pickable.remainingSeconds).toBe(5760);
     const seconds = plant.components.pickable.remainingSeconds!;
-    s.scheduler.advance(seconds);
+    scheduler.advance(seconds);
     expect(plant.components.pickable.canBePicked).toBe(true);
   } finally {
     inventory.dispose();
@@ -209,10 +204,10 @@ it('restores child ownership and returns home only at the source stategraph fram
     home._lightflier_returning_home = child;
     await restored.step(1); // Finish initial flight state / evaluate the GOHOME branch.
     expect(child.sg.stateName).toBe('go_home');
-    restored.scheduler.advance(19 / 30);
+    scheduler.advance(19 / 30);
     expect(child.isRemoved).toBe(false);
     home.components.burnable.Ignite();
-    restored.scheduler.advance(1 / 30 + 0.001);
+    scheduler.advance(1 / 30 + 0.001);
     expect(child.isRemoved).toBe(false);
     expect(child.sg.stateName).toBe('idle');
     home.components.burnable.Extinguish();
@@ -271,7 +266,7 @@ it('drops one bulb on death and cancels owned tasks on disposal while preserving
   home.components.pickable.Pick();
   const fly = [...s.habitat.flies][0];
   fly.components.health.DoDelta(-25);
-  s.scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
   expect(s.loot).toEqual(['lightbulb']);
   expect(home.components.childspawner.numchildrenoutside).toBe(0);
   const recall = home._call_for_lightflier_task;
@@ -316,22 +311,22 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
     await task();
     const swapFrozen = () => fly.sprite.sprite.value.appearance.get('archive-symbol:swap_frozen');
     fly.components.freezable!.AddColdness(1, 1);
-    s.scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
     expect(fly.sg.stateName).toBe('frozen');
     // commonstates' frozen states: swap_frozen from frozen.zip while frozen or thawing, cleared on unfreeze.
     expect(swapFrozen()).toMatchObject({ archive: 'frozen.zip', sourceSymbol: 'frozen' });
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(fly.components.freezable!.IsThawing()).toBe(true);
     expect(fly.sg.stateName).toBe('thaw');
     expect(swapFrozen()).toMatchObject({ archive: 'frozen.zip' });
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(fly.components.freezable!.IsFrozen()).toBe(false);
     expect(fly.sg.stateName).toBe('hit');
     expect(swapFrozen()).toMatchObject({ archive: undefined });
     s.awake.set(false);
     await task();
     expect(fly.IsAsleep()).toBe(true);
-    s.scheduler.advance(11); // No visual/update() call; entity sleep's daytime callback owns the commit.
+    scheduler.advance(11); // No visual/update() call; entity sleep's daytime callback owns the commit.
     expect(fly.isRemoved).toBe(true);
     expect(home.components.pickable.canBePicked).toBe(true);
   } finally {
@@ -356,7 +351,7 @@ it('a child that wakes before its daytime trip home stays out, searching and fol
     expect(fly.targetsearchtask).toBeUndefined();
     expect(fly._hometask).toBeDefined();
     // OnEntityWake before it fires: StopWatchingDay cancels it, and the fly searches and follows again.
-    s.scheduler.advance(5);
+    scheduler.advance(5);
     s.awake.set(true);
     await task();
     expect(fly.IsAsleep()).toBe(false);
@@ -364,7 +359,7 @@ it('a child that wakes before its daytime trip home stays out, searching and fol
     expect(fly.brain).toBeDefined();
     expect(fly.components.formationfollower.updating).toBe(true);
     expect(fly.targetsearchtask).toBeDefined();
-    s.scheduler.advance(11);
+    scheduler.advance(11);
     expect(fly.isRemoved).toBe(false);
     expect(home.components.childspawner.numchildrenoutside).toBe(1);
   } finally {
@@ -373,12 +368,10 @@ it('a child that wakes before its daytime trip home stays out, searching and fol
 });
 
 it('spawns a lightflier as its own entity, whose brain stops while it is held and is remade when it is dropped', () => {
-  const scheduler = new GameTimeScheduler(),
-    inventory = createInventoryStore([]),
+  const inventory = createInventoryStore([]),
     restoredInventory = createInventoryStore([]);
   const habitat = (store: typeof inventory) =>
     new LightFlierHabitat({
-      scheduler,
       getPlayers: () => [],
       dropLoot: () => {},
       getHomes: () => [],
@@ -397,7 +390,6 @@ it('spawns a lightflier as its own entity, whose brain stops while it is held an
       undefined,
       undefined,
       undefined,
-      scheduler,
       undefined,
       undefined,
       undefined,
@@ -442,6 +434,5 @@ it('spawns a lightflier as its own entity, whose brain stops while it is held an
     restoredWorld.dispose();
     inventory.dispose();
     restoredInventory.dispose();
-    scheduler.dispose();
   }
 });

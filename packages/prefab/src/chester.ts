@@ -26,7 +26,7 @@ import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Follower } from '../../componets/src/follower';
 import type { Freezable } from '../../componets/src/freezable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -150,7 +150,6 @@ type ChesterLeader = PrefabInstance & {
 };
 
 export interface ChesterWorld extends FootstepWorld {
-  scheduler: GameTimeScheduler;
   componentUpdates: ComponentUpdates;
   getWatchWorldContent: GetWatchWorldContent;
   pathfinder?: LocoMotorPathfinder;
@@ -225,19 +224,18 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     this.chesterWorld = world;
     this.sprites = sprites;
     this.BindWorld({
-      scheduler: world.scheduler,
       getWatchWorldContent: world.getWatchWorldContent,
       groundMap: world.groundMap,
       groundCreep: world.groundCreep,
     });
-    this.animstate = new AnimPlayback(world.scheduler, LENGTHS, name => this.PushEvent(name));
+    this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this._isfullmoon = world.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
   }
 
   // conventions-allow instance-method: GetTime(), which the brain reads on its inst.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random, also read by the brain's behaviours.
@@ -351,7 +349,6 @@ function EmitFrost(inst: ChesterInstance, frostbreath: FrostBreath): void {
       );
       child.persists = false;
       child.addTag('FX');
-      child.BindScheduler(inst.chesterWorld.scheduler);
       inst.AddChild(child);
       child.AddFollower().FollowSymbol(inst, symbol, inst.random() * 20 - 10, inst.random() * 15 - 10, 0);
       frostbreath.emissions.add(child);
@@ -375,7 +372,7 @@ function DoFrostBreath(inst: ChesterInstance): void {
     : inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle_loop_open.name)
       ? inst.random() * 0.5 + 0.25
       : 0;
-  const now = inst.GetTime();
+  const now = GetTime();
   if (delay > 0 && frostbreath.lasttime !== undefined && now < frostbreath.lasttime + delay) {
     return;
   }
@@ -419,7 +416,6 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
   } else {
     const { archive, bank, clips } = CONFIG.shadowBreath;
     inst = new ShadowBreathFx('shadow_breath', new SpriteState({ name: clips.idle1.name, billboard: true }));
-    inst.BindScheduler(host.chesterWorld.scheduler);
     inst.persists = false;
     inst.addTag('NOCLICK');
     inst.addTag('FX');
@@ -432,9 +428,7 @@ function CreateShadowBreath(pool: ShadowBreathPool, host: ChesterInstance): Shad
       'shadow_breath',
       child => child.sprite.setOpacity(0.5),
     );
-    const playback = new AnimPlayback(host.chesterWorld.scheduler, SHADOW_BREATH_LENGTHS, event =>
-      instance.PushEvent(event),
-    );
+    const playback = new AnimPlayback(SHADOW_BREATH_LENGTHS, event => instance.PushEvent(event));
     instance.AnimState.BindPlayback(playback);
     instance.ListenForEvent('animover', OnShadowBreathAnimOver);
     instance.onRemove(() => {
@@ -744,8 +738,7 @@ function SpawnSwirl(host: ChesterInstance): ChesterSwirl {
   child.persists = false;
   child.addTag('NOCLICK');
   child.addTag('CLASSIFIED');
-  child.BindScheduler(host.chesterWorld.scheduler);
-  const playback = new AnimPlayback(host.chesterWorld.scheduler, LENGTHS, event => child.PushEvent(event));
+  const playback = new AnimPlayback(LENGTHS, event => child.PushEvent(event));
   child.AnimState.BindPlayback(playback);
   child.OnEntitySleep = () => playback.pause();
   child.OnEntityWake = () => playback.resume();
@@ -778,8 +771,7 @@ function SpawnTransitionLight(host: ChesterInstance): { TurnOff(): void } {
     { name: clips.on.name, billboard: true },
   );
   instance.persists = false;
-  instance.BindScheduler(host.chesterWorld.scheduler);
-  const playback = new AnimPlayback(host.chesterWorld.scheduler, LIGHT_LENGTHS, name => instance.PushEvent(name));
+  const playback = new AnimPlayback(LIGHT_LENGTHS, name => instance.PushEvent(name));
   instance.AnimState.BindPlayback(playback);
   instance.onRemove(() => {
     playback.dispose();
@@ -822,7 +814,7 @@ function SpawnTransformFx(this: ChesterInstance): void {
 export function SpawnChesterTransformFx(
   inst: PrefabInstance,
   sprites: SpriteResources,
-  world: Pick<ChesterWorld, 'scheduler' | 'mountFx'>,
+  world: Pick<ChesterWorld, 'mountFx'>,
 ): void {
   const { archive, bank, clips, clipSeconds } = CONFIG.transformFx;
   const { instance, display } = createArchiveEntity(
@@ -835,7 +827,6 @@ export function SpawnChesterTransformFx(
   instance.addTag('NOCLICK');
   instance.copyPosition(inst.getPosition());
   instance.sprite.setVisualHeight(WORLD_SCALE);
-  instance.BindScheduler(world.scheduler);
   instance.AnimState.PlayAnimation(clips.small.name);
   instance.DoTaskInTime(clipSeconds.small, () => instance.remove());
   instance.onRemove(() => display.dispose());
@@ -887,11 +878,10 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
 
   addComponent(inst, 'container_proxy', ContainerProxy<Storage>, world.getWatchWorldContent, WORLD_SCALE * 3);
   addComponent(inst, 'combat', Combat).SetKeepTargetFunction(ShouldKeepTarget);
-  const health = addComponent(inst, 'health', Health, CONFIG.health, world.scheduler);
+  const health = addComponent(inst, 'health', Health, CONFIG.health);
   health.SetMaxHealth(CONFIG.health);
   health.StartRegen(...CONFIG.regen);
   const erosion = new ErodeAway(
-    world.scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
@@ -932,7 +922,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.SpawnTransitionLight = SpawnTransitionLight;
   inst.SpawnTransformFx = SpawnTransformFx;
   inst.PlayFootstep = PlayFootstep;
-  inst.SetStateGraph(() => CreateChesterGraph(inst, world.scheduler));
+  inst.SetStateGraph(() => CreateChesterGraph(inst));
   inst.sg.goToState(CONFIG.initialState);
   inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(host => new ChesterBrain(host, WORLD_SCALE));
@@ -996,7 +986,7 @@ export function chesterPrefabs(world: ChesterWorld) {
           OnUpdate(dt) {
             if (inst.status.value === 'active') {
               inst.components.locomotor.update(dt);
-              inst.brain?.tick(world.scheduler.now);
+              inst.brain?.tick(GetTime());
             }
           },
         }),

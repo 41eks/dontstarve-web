@@ -6,7 +6,6 @@ import { Workable } from '../../componets/src/workable';
 import { LootDropper, SetSharedLootTable, type ChanceLootTable } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { PlaySound } from './sound';
@@ -90,7 +89,6 @@ for (const [name, entries] of Object.entries(LOOT)) {
 
 /** Neither prefab has OnSave / OnLoad and workable.savestate stays false: a record holds only identity and transform. */
 export interface StalagmiteWorld {
-  scheduler: GameTimeScheduler;
   spawnLoot: ConstructorParameters<typeof LootDropper>[1];
 }
 
@@ -132,7 +130,7 @@ export class StalagmiteInstance extends PrefabInstance<SpriteState> {
         this.sprite.playOnce(next + this.type);
       }
     });
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work code is commented out in source.
     addComponent(this, 'inspectable', Inspectable);
     // Inspectable is an existing constructor-only dependency, so retain its source constructor tag here.

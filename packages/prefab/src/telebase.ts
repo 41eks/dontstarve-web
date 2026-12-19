@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_COOLDOWN_SMALL } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -24,7 +23,6 @@ const BACKGROUND_MESH_ORDER = -0.5 + (3 - 3) * 0.01;
 
 export interface TelebaseWorld {
   /** hauntable.lua's cooldown timer. */
-  scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -68,7 +66,7 @@ function commonfn(world: TelebaseWorld): TelebaseInstance {
   workable.SetWorkLeft(TELEBASE_WORK);
 
   // MakeHauntableWork(inst): the cooldown; its haunt fn is not registered.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(HAUNT_COOLDOWN_SMALL);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_SMALL);
 
   addComponent(inst, 'lootdropper', LootDropper, (prefab, position) =>
     world.spawnGroundItem(

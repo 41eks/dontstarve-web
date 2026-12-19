@@ -126,7 +126,6 @@ function createItemWorld(
     dropItem: (entity, position, randomdir, speedmult) => inventory.DropItem(entity, position, randomdir, speedmult),
     sprites: itemSprites,
     animationBaseUrl: prefabBaseUrl,
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -172,11 +171,10 @@ function createItemWorld(
 /** AllPlayers and SpawnPrefab for bernie_inactive.lua's tryreanimate and the reanimated Bernies. */
 export function createBernieWorld(
   target: ScenePrefabTarget,
-  { worldState, groundItems, playerInstance }: ScenePrefabInputs<'worldState' | 'groundItems' | 'playerInstance'>,
+  { groundItems, playerInstance }: ScenePrefabInputs<'worldState' | 'groundItems' | 'playerInstance'>,
 ): BernieWorld {
   const { prefabs } = target;
   return {
-    scheduler: worldState.scheduler,
     getPlayers: () => [playerInstance],
     spawnPrefab: (prefab, position, skinId) =>
       prefabs.spawn(prefab, new THREE.Vector3(position.x, 0, position.z), undefined, skinId),

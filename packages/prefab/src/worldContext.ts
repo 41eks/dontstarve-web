@@ -124,13 +124,12 @@ const PLANT_WORLD_SERVICES = new WeakMap<PlantPrefabWorld, Readonly<Partial<Pref
 
 /**
  * TheWorld as the plant prefabs' callbacks and Make* helpers reach it: one frozen object per plant world, shared by all
- * its plants, with the scheduler, fire art, seasons, ash and loot spawning.
+ * its plants, with fire art, seasons, ash and loot spawning.
  */
 export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<PrefabWorldContext>> {
   let services = PLANT_WORLD_SERVICES.get(world);
   if (!services) {
     services = Object.freeze({
-      scheduler: world.scheduler,
       fire: world.fire,
       getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: world.tickingarea,
@@ -146,7 +145,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
 }
 
 export interface PlantPrefabWorld {
-  readonly scheduler: import('./components/gameTimeScheduler').GameTimeScheduler;
   readonly fire: import('./treeFire').FireFxHost;
   readonly getWatchWorldContent?: import('@dontstarve-web/signals').GetWatchWorldContent;
   /** TheCamera heading in degrees, for two- and four-facing art. */

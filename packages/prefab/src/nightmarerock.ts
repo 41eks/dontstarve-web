@@ -6,7 +6,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { NightmareRockStateGraph, type NightmareRockStateInst } from '../../stategraphs/src/SGnightmarerock';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
@@ -27,7 +26,6 @@ export interface NightmareRockPlayer {
 }
 
 export interface NightmareRockWorld {
-  scheduler: GameTimeScheduler;
   /** AllPlayers. */
   getPlayers(): readonly NightmareRockPlayer[];
   /** SpawnPrefab(prefab) placed at `position`, for the sanity_raise / sanity_lower fx. */
@@ -219,8 +217,7 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   const inst = new NightmareRockInstance(id, new SpriteState({ name: 'idle_inactive', billboard: true }));
   inst.AddSoundEmitter();
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
-  inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
+  inst.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => inst.sg?.pushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.addTag('antlion_sinkhole_blocker');
@@ -230,7 +227,7 @@ function commonfn(world: NightmareRockWorld, id: NightmareRockId): NightmareRock
   OnIsPathFindingDirty(inst);
   inst.onRemove(() => onremove(inst));
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
-  inst.SetStateGraph(inst => new NightmareRockStateGraph(inst, world.scheduler));
+  inst.SetStateGraph(inst => new NightmareRockStateGraph(inst));
   AddRefreshTask(inst);
   inst.OnActiveStateChanged = OnActiveStateChanged;
   inst.OnConcealStateChanged = OnConcealStateChanged;

@@ -1,12 +1,13 @@
+import { GetTime } from './gameTimeScheduler';
+
 /** A scheduled task the cooldown can cancel. */
 export interface CooldownTask {
   Cancel(): void;
 }
 
-/** The entity cooldown.lua was added to: a task scheduler and the game clock. */
+/** The entity cooldown.lua was added to: its tasks. */
 export interface CooldownInst {
   DoTaskInTime(seconds: number, fn: (inst: CooldownInst, ...args: unknown[]) => void, ...args: unknown[]): CooldownTask;
-  GetTime(): number;
 }
 
 /** cooldown.lua OnSave: charged, or the time left to charge. */
@@ -45,7 +46,7 @@ export class Cooldown {
       return;
     }
     this.charged = false;
-    this.cooldown_deadline = this.inst.GetTime() + time;
+    this.cooldown_deadline = GetTime() + time;
     this.task?.Cancel();
     this.task = this.inst.DoTaskInTime(time, () => this.doneCharging());
     this.startchargingfn?.(this.inst);
@@ -59,7 +60,7 @@ export class Cooldown {
   }
 
   GetTimeToCharged(): number {
-    return this.cooldown_deadline === undefined ? 0 : this.cooldown_deadline - this.inst.GetTime();
+    return this.cooldown_deadline === undefined ? 0 : this.cooldown_deadline - GetTime();
   }
 
   IsCharged(): boolean {
@@ -75,7 +76,7 @@ export class Cooldown {
       ...(this.charged ? { charged: true } : {}),
       ...(this.cooldown_deadline === undefined
         ? {}
-        : { time_to_charge: Math.max(0, this.cooldown_deadline - this.inst.GetTime()) }),
+        : { time_to_charge: Math.max(0, this.cooldown_deadline - GetTime()) }),
     };
   }
 

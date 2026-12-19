@@ -10,7 +10,7 @@ import { GROUND_COLLISION_GROUP } from '../../packages/componets/src/physicsBind
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { ItemEntity, inventorySlotAddress } from '../../packages/inventory/src';
 import { SpriteResources } from '../../packages/display/src';
 import type { EntitySaveRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
@@ -50,8 +50,7 @@ async function setup(physics?: CANNON.World) {
   );
   vi.stubGlobal('fetch', fetch);
   const inventory = createPickupInventory();
-  const scheduler = new GameTimeScheduler();
-  const worldContent = bindTestWorld(scheduler, area.query);
+  const worldContent = bindTestWorld(area.query);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -64,7 +63,6 @@ async function setup(physics?: CANNON.World) {
     { tickingarea: area.query },
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -156,7 +154,7 @@ it('loads a saved rabbit idle in the season build, and only rebuilds it when the
     await context.area.visit(new Vector3(250, 0, 250));
     await vi.waitFor(() => expect(rabbit.status.value).toBe('asleep'));
     context.worldContent.season.set({ season: 'spring', progress: 0 });
-    context.world.scheduler.advance(1);
+    scheduler.advance(1);
     expect(sprite().source).toMatchObject({ buildArchive: CONFIG.winterBuild });
     await context.area.visit(position);
     await vi.waitFor(() => expect(rabbit.status.value).toBe('active'));
@@ -168,7 +166,7 @@ it('loads a saved rabbit idle in the season build, and only rebuilds it when the
     // Awake, OnIsWinter waits math.random() * .5 before BecomeWinterRabbit.
     context.worldContent.season.set({ season: 'winter', progress: 0 });
     expect(sprite().source).toMatchObject({ buildArchive: CONFIG.build });
-    context.world.scheduler.advance(0.5);
+    scheduler.advance(0.5);
     expect(sprite().source).toMatchObject({ buildArchive: CONFIG.winterBuild });
   } finally {
     context.dispose();
@@ -195,7 +193,7 @@ it('falls under its motor and then the physics world, and lands stunned on the g
     const dt = 1 / 30;
     const heights: number[] = [];
     for (let i = 0; i < 120 && rabbit.sg.stateName === 'fall'; i++) {
-      context.world.scheduler.advance(dt);
+      scheduler.advance(dt);
       physics.step(dt);
       context.world.update(dt);
       heights.push(rabbit.position.y / WORLD_SCALE);
@@ -211,7 +209,7 @@ it('falls under its motor and then the physics world, and lands stunned on the g
     expect(rabbit.components.inventoryitem.canbepickedup).toBe(true);
     // Resting on the ground, the body keeps the rabbit at height 0.
     for (let i = 0; i < 60; i++) {
-      context.world.scheduler.advance(dt);
+      scheduler.advance(dt);
       physics.step(dt);
       context.world.update(dt);
       expect(rabbit.position.y).toBe(0);
@@ -236,7 +234,6 @@ it('moves only for the five frames before each hop stops its motor, still walkin
     let movingFrames = 0;
     for (let i = 0; i < 90; i++) {
       const from = rabbit.position.clone();
-      context.world.scheduler.advance(dt);
       context.world.update(dt);
       movingFrames += rabbit.position.distanceToSquared(from) > 0 ? 1 : 0;
     }
@@ -345,7 +342,7 @@ it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', 
   try {
     vi.spyOn(Math, 'random').mockReturnValue(input.random);
     const { operations, secondsPerTick: dt } = replay;
-    context.world.scheduler.advance(input.startTick * dt);
+    scheduler.advance(input.startTick * dt);
     for (const { id, position: at, tags, food } of input.entities) {
       const point = new Vector3(...at).multiplyScalar(WORLD_SCALE).add(position);
       const entity = food
@@ -398,7 +395,6 @@ it.each(rabbitReplays)('matches the original Lua rabbit graph and brain in %s', 
       if ('advance' in step) {
         for (let i = 0; i < step.advance; i++) {
           tick++;
-          context.world.scheduler.advance(dt);
           context.world.update(dt);
           if (tick - 1 === attackedTick) {
             expect(rabbit.sg.stateName).toBe('hit');
@@ -698,7 +694,6 @@ it.each(carratLua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r]
       order.push(call.name);
     });
     try {
-      const scheduler = context.world.scheduler;
       scheduler.advance(input.startTick * dt);
       for (const e of input.entities) {
         const point = new Vector3(...e.position).multiplyScalar(WORLD_SCALE).add(position);
@@ -787,8 +782,8 @@ it.each(carratLua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r]
         if (step.advance) {
           for (let i = 0; i < step.advance; i++) {
             tick++;
-            scheduler.advanceTo((input.startTick + tick) * dt);
-            context.world.update(dt);
+            // The fixture advances the clock: by the delta to the recorded tick, free of float drift.
+            context.world.update((input.startTick + tick) * dt - scheduler.now);
           }
         } else if (step.event) {
           inst.PushEvent(step.event, step.data);

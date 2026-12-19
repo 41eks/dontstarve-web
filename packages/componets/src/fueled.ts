@@ -1,7 +1,7 @@
 import type { LuaFn } from './luaFn';
 import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
 import type { FuelItem } from './fuel';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import type { TimerSnapshot } from './timer';
 import { ComponentTimer } from './timer';
 
@@ -29,9 +29,9 @@ const WET_FUEL_PENALTY = 0.75;
 const USAGE = 'USAGE';
 
 /**
- * components/fueled.lua. StartConsuming runs DoPeriodicTask(period, OnDoUpdate) on the game time of the scheduler the
- * inst is bound to; an inventory item is bound with its world and keeps consuming across owners. `Settle` consumes the
- * elapsed part of the current period before the inst is saved, moved or stops consuming.
+ * components/fueled.lua. StartConsuming runs DoPeriodicTask(period, OnDoUpdate) on the game time; an inventory item
+ * keeps consuming across owners. `Settle` consumes the elapsed part of the current period before the inst is saved,
+ * moved or stops consuming.
  */
 export class Fueled<Inst extends FueledInst = FueledInst> {
   private readonly current = createSignal(0);
@@ -56,21 +56,17 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   private depleted?: FueledDepletedFn<Inst>;
   private firstperiod?: number;
   private firstperiodfull?: number;
-  private scheduler?: GameTimeScheduler;
   /** DoPeriodicTask(self.period, OnDoUpdate) while consuming, and the game time consumption was settled to. */
-  private task?: { readonly scheduler: GameTimeScheduler; readonly timer: ComponentTimer; settledAt: number };
+  private task?: { readonly timer: ComponentTimer; settledAt: number };
   /** StartWallUpdatingComponent for the first period: OnWallUpdate charges `firstperioddt` on the next update. */
   private firstperiodtask?: { readonly timer: ComponentTimer; readonly dt: number };
-  /** The first period of consumption started before the inst had a scheduler. */
-  private pendingfirstperioddt?: number;
   private readonly timerState = createSignal<ReadonlySignal<TimerSnapshot> | undefined>(undefined);
-  /** The consuming task's timer, while consuming on a scheduler. */
+  /** The consuming task's timer, while consuming. */
   readonly timer = readonlySignal(this.timerState);
   private readonly inst: Inst;
 
-  constructor(inst: Inst, scheduler?: GameTimeScheduler) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.scheduler = scheduler;
     this.setCurrent(0);
   }
 
@@ -221,11 +217,7 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
         : this.currentfuel >= this.maxfuel
           ? (this.firstperiodfull ?? this.firstperiod)
           : this.firstperiod;
-    if (this.scheduler) {
-      this.startTask(this.scheduler, firstperioddt);
-    } else {
-      this.pendingfirstperioddt = firstperioddt;
-    }
+    this.startTask(firstperioddt);
   }
 
   /** Consume the part of the current period that has passed. */
@@ -234,30 +226,11 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     if (!task) {
       return;
     }
-    const dt = task.scheduler.now - task.settledAt;
+    const dt = GetTime() - task.settledAt;
     // Settle first: consumption may remove the inst and stop consuming.
-    task.settledAt = task.scheduler.now;
+    task.settledAt = GetTime();
     if (dt > 0) {
       this.DoUpdate(dt);
-    }
-  }
-
-  /** The inst's world was bound or replaced: consumption continues on its game time. */
-  BindScheduler(scheduler: GameTimeScheduler | undefined): void {
-    if (this.scheduler === scheduler) {
-      return;
-    }
-    this.Settle();
-    const firstperioddt = this.firstperiodtask?.dt ?? this.pendingfirstperioddt;
-    this.stopTask();
-    this.scheduler = scheduler;
-    if (!this.consumingState || this.inst.isRemoved) {
-      return;
-    }
-    if (scheduler) {
-      this.startTask(scheduler, firstperioddt);
-    } else {
-      this.pendingfirstperioddt = firstperioddt;
     }
   }
 
@@ -278,7 +251,6 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     // The first period is cancelled uncharged, as StopWallUpdatingComponent does.
     this.firstperiodtask?.timer.stop();
     this.firstperiodtask = undefined;
-    this.pendingfirstperioddt = undefined;
     this.Settle();
     this.consumingState = false;
     this.stopTask();
@@ -305,22 +277,21 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     this.percent.dispose();
   }
 
-  private startTask(scheduler: GameTimeScheduler, firstperioddt?: number): void {
-    this.pendingfirstperioddt = undefined;
-    const timer = new ComponentTimer(scheduler, () => {
+  private startTask(firstperioddt?: number): void {
+    const timer = new ComponentTimer(() => {
       if (this.task?.timer !== timer || this.inst.isRemoved) {
         return;
       }
       timer.start(this.period);
       this.Settle();
     });
-    this.task = { scheduler, timer, settledAt: scheduler.now };
+    this.task = { timer, settledAt: GetTime() };
     this.timerState.set(timer.snapshot);
     timer.start(this.period);
     if (firstperioddt === undefined) {
       return;
     }
-    const first = new ComponentTimer(scheduler, () => {
+    const first = new ComponentTimer(() => {
       if (this.firstperiodtask?.timer !== first) {
         return;
       }

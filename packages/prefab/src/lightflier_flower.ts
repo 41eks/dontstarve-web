@@ -1,3 +1,4 @@
+import { GetTime } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import type * as THREE from 'three';
@@ -9,7 +10,6 @@ import { Burnable } from '../../componets/src/burnable';
 import { Propagator } from '../../componets/src/propagator';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { addComponent } from './components';
 import { Pickable, type PickableSaveState } from './components/pickable';
 import { bulbPlantLight, BULB_PLANT_LIGHT_SAMPLE_INTERVAL, type BulbPlantLightState } from './bulb_plant';
@@ -51,7 +51,6 @@ const RECALL_FREQUENCY = 8;
 const FRAMES = 1 / 30;
 
 export interface LightFlierFlowerWorld {
-  scheduler: GameTimeScheduler;
   /** The lightfliers' world: SpawnPrefab("lightflier") and OnLoadPostPass's children. */
   habitat: LightFlierHabitat;
   /** LightWatcher level at the plant; the host samples ambient and other lights. */
@@ -91,7 +90,7 @@ export class LightFlierFlowerInstance extends PrefabInstance {
     this.AnimState.DeclareAnimationAssets(LIGHTFLIER_FLOWER_ANIMATION_ARCHIVES, art);
     this.plantname = random(world) < 0.5 ? 'single' : 'springy';
     SetPlantArt(this);
-    this._lightstart = world.scheduler.now - this._lighttime;
+    this._lightstart = GetTime() - this._lighttime;
   }
 }
 
@@ -113,7 +112,7 @@ function OnUpdateLight(inst: LightFlierFlowerInstance): void {
   if (inst.isRemoved) {
     return;
   }
-  const remaining = inst._lightstart + inst._lighttime - inst.world.scheduler.now,
+  const remaining = inst._lightstart + inst._lighttime - GetTime(),
     done = remaining <= 1e-9;
   inst.light.set(bulbPlantLight(inst._islighton, done ? 1 : 1 - remaining / inst._lighttime));
   if (!done && !inst._lighttask) {
@@ -125,11 +124,11 @@ function OnUpdateLight(inst: LightFlierFlowerInstance): void {
 }
 function StartLight(inst: LightFlierFlowerInstance, tween: number): void {
   inst._lighttime = tween;
-  inst._lightstart = inst.world.scheduler.now;
+  inst._lightstart = GetTime();
   OnUpdateLight(inst);
 }
 function EndLight(inst: LightFlierFlowerInstance): void {
-  inst._lightstart = inst.world.scheduler.now - inst._lighttime;
+  inst._lightstart = GetTime() - inst._lighttime;
   OnUpdateLight(inst);
 }
 
@@ -387,14 +386,13 @@ function OnLoadPostPass(flower: LightFlierFlowerInstance, newents: NewEnts, data
 
 function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']): LightFlierFlowerInstance {
   const inst = new LightFlierFlowerInstance(world, art);
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.addTag('plant');
   inst.addTag('lightflier_home');
   inst.sprite.playOnce('off');
   const colour = 0.75 + random(world) * 0.25;
   inst.sprite.setColour([colour, colour, colour]);
-  addComponent(inst, 'timer', Timer, world.scheduler);
+  addComponent(inst, 'timer', Timer);
   const pickable = addComponent(
     inst,
     'pickable',
@@ -405,7 +403,7 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     (picker: unknown) => onpickedfn(inst, picker),
     () => onregenfn(inst),
     undefined,
-    { scheduler: world.scheduler, onEmpty: () => makeemptyfn(inst) },
+    { onEmpty: () => makeemptyfn(inst) },
   );
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
   addComponent(inst, 'inspectable', Inspectable);
@@ -413,7 +411,6 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     inst,
     'childspawner',
     ChildSpawner<LightFlierFlowerInstance, LightFlier>,
-    world.scheduler,
     undefined,
     world.random,
   );
@@ -425,7 +422,7 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     ForceOn(inst);
   };
   // MakeMediumBurnable and MakeSmallPropagator.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetBurnTime(20);
   burnable.SetOnIgniteFn(() => {
     inst.persists = false;
@@ -438,18 +435,9 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     world.dropLoot('ash', 1, inst.position.clone());
     inst.remove();
   });
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'small',
-    () => [],
-    WORLD_SCALE,
-    world.scheduler,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, 'small', () => [], WORLD_SCALE, world.getWatchWorldContent);
   // MakeHauntableIgnite's ignite is disabled in the source.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetOnHauntFn(() => false);
+  addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn(() => false);
   inst.ListenForEvent('timerdone', ontimerdone);
   inst.ListenForEvent('entitywake', LightWatcherWake);
   inst.ListenForEvent('entitysleep', LightWatcherSleep);

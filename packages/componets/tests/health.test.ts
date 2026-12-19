@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { Health } from '../src/health';
 
 describe('basic health component', () => {
@@ -124,9 +124,8 @@ describe('basic health component', () => {
 
 describe('fire damage', () => {
   it('waits fire_timestart, caps damage per second, goes low under a zero multiplier and stops after FIRE_TIMEOUT', () => {
-    const scheduler = new GameTimeScheduler();
     const events = vi.fn();
-    const health = new Health({ PushEvent: events }, 500, scheduler);
+    const health = new Health({ PushEvent: events }, 500);
     const names = () => events.mock.calls.map(([name]) => name).filter(name => name !== 'healthdelta');
 
     // Burning: the first second only starts it.
@@ -197,6 +196,5 @@ describe('fire damage', () => {
     events.mockClear();
     health.DoFireDamage(10, undefined, true);
     expect([health.takingfiredamage, names()]).toEqual([false, ['invincibletoggle'].slice(1)]);
-    scheduler.dispose();
   });
 });

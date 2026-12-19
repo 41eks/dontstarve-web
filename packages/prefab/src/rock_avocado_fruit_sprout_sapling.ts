@@ -3,7 +3,6 @@ import { Workable } from '../../componets/src/workable';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Timer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { addComponent } from './components';
 import type { SpawnGroundItem } from './groundPrefab';
 import catalog from './groundItems.json' with { type: 'json' };
@@ -25,7 +24,6 @@ const BURN_TIME = 7.5;
 const BURN_FX_LEVEL = 2;
 
 export interface RockAvocadoSaplingWorld {
-  scheduler: GameTimeScheduler;
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
   /** grow_anim_over's natural bush. */
@@ -44,7 +42,6 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
   constructor(world: RockAvocadoSaplingWorld) {
     super(ROCK_AVOCADO_SAPLING_ID, new SpriteState({ name: 'idle_buried_seed', billboard: true }));
     this.world = world;
-    this.BindScheduler(world.scheduler);
     this.sprite.playOnce('idle_buried_seed');
     // seed_growth includes the engine's snow placeholder; this prefab has no MakeSnowCovered.
     this.sprite.setSymbolHidden('snow', true);
@@ -54,7 +51,7 @@ export class RockAvocadoSaplingInstance extends PrefabInstance {
     workable.SetWorkAction('DIG');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(dig_sprout);
-    const timer = addComponent(this, 'timer', Timer, world.scheduler, ['grow']);
+    const timer = addComponent(this, 'timer', Timer, ['grow']);
     this.ListenForEvent('timerdone', (_inst, data) => on_grow_timer_done(this, data.name));
     // MakeSmallBurnable + MakeSmallPropagator; DefaultBurnFn and DefaultExtinguishFn give way to these callbacks.
     const burn = new BurnableBinding(

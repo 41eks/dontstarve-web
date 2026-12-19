@@ -7,7 +7,7 @@ import { PrefabDisplayGroup } from '../../packages/display/src';
 import { prefabDisplay } from '../../packages/display/src';
 import * as THREE from 'three';
 import { staffLightPrefabs, DWARF_STAR_DURATION, DWARF_STAR_ID } from '../../packages/prefab/src/stafflight';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { playerInst, type PlayerInstance } from '../../packages/prefab/src/player_common';
 import { BufferedAction } from '../../packages/stategraphs/src';
 import { DisposeSounds, PrewarmSounds } from '../../packages/prefab/src/sound';
@@ -28,9 +28,8 @@ export async function prepareStarAudioCheck() {
     sources.push(entry);
     return source;
   };
-  const scheduler = new GameTimeScheduler();
   const displays = new PrefabDisplayGroup(new THREE.Scene()),
-    manager = prefabManager(displays, '/dst/data/anim', { scheduler }, staffLightPrefabs);
+    manager = prefabManager(displays, '/dst/data/anim', {}, staffLightPrefabs);
   // As the scene does before it starts, so each star's sounds play when it is spawned.
   await PrewarmSounds();
   await manager.spawn(DWARF_STAR_ID, new THREE.Vector3());

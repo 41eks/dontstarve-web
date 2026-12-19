@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { RESURRECTIONSTONE_ID, resurrectionStonePrefabs, ResurrectionStoneInstance } from '../src/resurrectionstone';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -22,16 +22,14 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const worldEvents = { emit: vi.fn() };
   const spawnGroundItem = vi.fn(() => undefined);
-  prefabs.register(resurrectionStonePrefabs({ scheduler, worldEvents, spawnGroundItem }));
+  prefabs.register(resurrectionStonePrefabs({ worldEvents, spawnGroundItem }));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.resurrectionStones);
   const spawn = (record: import('../src/saveRecord').EntitySaveRecord) =>
@@ -41,9 +39,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, spawn, records, scheduler, worldEvents, spawnGroundItem, dispose };
+  return { scene, awake, prefabs, registry, spawn, records, worldEvents, spawnGroundItem, dispose };
 }
 /** The default save's touch stones, as the game's save reader parses them. */
 async function importedStones(side: 'Master' | 'Caves'): Promise<import('../src/saveRecord').EntitySaveRecord[]> {
@@ -64,7 +61,7 @@ it('loads the imported stones with their ids, cooldown and components', async ()
   expect(master).toHaveLength(2);
   expect(caves).toHaveLength(2);
   expect(master.map(record => record.components.touchstoneid)).toEqual([1, 2]);
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn(master[0]!);
     expect(inst.GetTouchStoneID()).toBe(1);
@@ -82,7 +79,7 @@ it('loads the imported stones with their ids, cooldown and components', async ()
 });
 
 it('charges, re-arms and restores the hauntable', () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'stone', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
@@ -106,7 +103,7 @@ it('charges, re-arms and restores the hauntable', () => {
 });
 
 it('starts a resurrection on haunt and repairs it after the timeout', () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'stone', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
@@ -132,7 +129,7 @@ it('keeps a c_spawn stone through c_save and a reload, and rejects c_give', asyn
       (await executeDebugCommand('c_spawn("resurrectionstone")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("resurrectionstone")', inventory)).ok).toBe(false);
-    first.scheduler.advance(0);
+    scheduler.advance(0);
     const before = first.registry.exportRecords();
     expect(before.resurrectionstone).toHaveLength(1);
     expect(before.resurrectionstone![0]!.components).toMatchObject({

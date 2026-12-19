@@ -7,6 +7,7 @@ import {
   type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
+  GetTime,
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { GrassGekkoBrain } from '../../brains/src/grassgekkobrain';
@@ -54,7 +55,7 @@ import type { FootstepWorld } from './worldtiledefs';
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as grassgekko.lua and its brain reach them. */
-export type GrassGekkoWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+export type GrassGekkoWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     getWatchWorldContent: GetWatchWorldContent;
     componentUpdates?: ComponentUpdates;
@@ -124,7 +125,7 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
@@ -189,10 +190,10 @@ const SleepTest = luaFunction('SleepTest', (inst: GrassGekkoInstance): true | un
   }
   if (
     !inst.sg.hasStateTag('busy') &&
-    (inst.last_wake_time === undefined || inst.GetTime() - inst.last_wake_time >= inst.nap_interval)
+    (inst.last_wake_time === undefined || GetTime() - inst.last_wake_time >= inst.nap_interval)
   ) {
     inst.nap_length = randomInt(inst, CONFIG.catnap.length);
-    inst.last_sleep_time = inst.GetTime();
+    inst.last_sleep_time = GetTime();
     return true;
   }
   return undefined;
@@ -201,11 +202,11 @@ const SleepTest = luaFunction('SleepTest', (inst: GrassGekkoInstance): true | un
 const WakeTest = luaFunction('WakeTest', (inst: GrassGekkoInstance): true | undefined => {
   if (
     inst.last_sleep_time === undefined ||
-    inst.GetTime() - inst.last_sleep_time >= inst.nap_length ||
+    GetTime() - inst.last_sleep_time >= inst.nap_length ||
     inst.preciptype?.value === 'rain'
   ) {
     inst.nap_interval = randomInt(inst, CONFIG.catnap.interval);
-    inst.last_wake_time = inst.GetTime();
+    inst.last_wake_time = GetTime();
     return true;
   }
   return undefined;
@@ -254,23 +255,18 @@ function OnUpdate(inst: GrassGekkoInstance, dt: number): void {
   if (inst.status.value !== 'active' || inst.components.health.IsDead()) {
     return;
   }
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
 /** grassgekko.lua fn on the master sim, in its order. */
 function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error('grassgekko needs the world scheduler');
-  }
   const inst = new GrassGekkoInstance(
     GRASSGEKKO_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     groundMap: world.groundMap,
@@ -282,7 +278,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   // MakeCharacterPhysics is the definition's physics. SetBank / SetBuild are the definition's assets; the layers and
   // symbols AnimState declares (Hide("tail"), swap_frozen) are drawn from inst.AnimState.
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
@@ -296,13 +292,13 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   inst.preciptype = world.getWatchWorldContent?.(WorldContentKey.PrecipType, cleanup);
   inst.world = CreateBrainWorld(inst, world, world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup));
 
-  addComponent(inst, 'timer', Timer, scheduler);
+  addComponent(inst, 'timer', Timer);
   inst.hasTail = true;
   inst.ListenForEvent('timerdone', (_inst, data) => ontimerdone(inst, data as { name: string }));
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(CONFIG.health);
   health.fire_damage_scale = PLANTMOB_FIRE_DAMAGE_SCALE;
 
@@ -326,7 +322,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random(), WORLD_SCALE);
   sleeper.testperiod = GetRandomWithVariance(inst, CONFIG.sleepTestPeriod.base, CONFIG.sleepTestPeriod.variance);
   inst.last_sleep_time = undefined;
-  inst.last_wake_time = inst.GetTime();
+  inst.last_wake_time = GetTime();
   inst.nap_interval = randomInt(inst, CONFIG.catnap.interval);
   inst.nap_length = randomInt(inst, CONFIG.catnap.length);
   sleeper.SetWakeTest(() => WakeTest(inst) === true);
@@ -345,7 +341,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
 
   inst.SetBrain(entity => new GrassGekkoBrain(entity));
-  inst.SetStateGraph(entity => GrassGekkoStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => GrassGekkoStateGraph(entity));
   inst.sg.mem.burn_on_electrocute = true;
 
   // Lua 168: MakeHauntablePanicAndIgnite(inst)
@@ -355,7 +351,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
 
   // health.lua SetVal: a dead gekko that is not a corpse erodes away after two seconds.
   const erosion = new ErodeAway(
-    scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,

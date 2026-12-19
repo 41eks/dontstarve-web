@@ -9,7 +9,6 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { LIVINGTREE_CONFIG as CONFIG } from '../src/generated/livingtree.schema';
@@ -20,6 +19,7 @@ import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
 import { FireFxHost } from '../src/treeFire';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const POS = new Vector3(8, 0, -12);
 const record = (id: string, components: EntityPersistData = {}, position = POS): EntitySaveRecord => ({
@@ -40,7 +40,6 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const scheduler = new GameTimeScheduler();
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnFire = vi.spyOn(fire, 'spawn');
   const spawnGroundItem = vi.fn<SpawnGroundItem>(() => undefined);
@@ -50,7 +49,6 @@ function setup() {
   });
   prefabs.register(
     livingTreePrefabs({
-      scheduler,
       fire,
       TheCamera: fixedCamera(90),
       spawnGroundItem,
@@ -70,7 +68,6 @@ function setup() {
   return {
     registry,
     tree,
-    scheduler,
     awake,
     fetch,
     spawnFire,
@@ -81,7 +78,6 @@ function setup() {
       prefabs.dispose();
       fire.dispose();
       displays.dispose();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -132,13 +128,13 @@ it('loads livingtree records with the Lua appearance and burns a saved burnt stu
     expect(burnt.components.lunarhailbuildup).toBeUndefined();
     expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'ash', count: 1 }), POS);
     expect(context.registry.exportRecords()[ID].map(entry => entry.id)).not.toContain('livingtree_burnt_stump');
-    context.scheduler.advance(CONFIG.burnt.extinguishDelay);
+    scheduler.advance(CONFIG.burnt.extinguishDelay);
     expect(burnt.components.burnable).toBeUndefined();
     expect(burnt.components.workable?.GetWorkLeft()).toBe(CONFIG.burnt.work);
     burnt.components.workable!.WorkedBy({ hasTag: name => name === 'playerghost' }, 1);
     expect(burnt.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.chop_burnt_tall.name, loop: false });
     expect(context.spawnGroundItem).toHaveBeenCalledWith(expect.objectContaining({ itemId: 'charcoal' }), POS);
-    context.scheduler.advance(CONFIG.clipSeconds.chop_burnt_tall);
+    scheduler.advance(CONFIG.clipSeconds.chop_burnt_tall);
     expect(burnt.isRemoved).toBe(true);
   } finally {
     context.dispose();
@@ -147,7 +143,7 @@ it('loads livingtree records with the Lua appearance and burns a saved burnt stu
 
 it('draws UpdateLunarHailBuildup from the buildup and the world snow, and wakes with the latest of both', async () => {
   const context = setup();
-  const world = bindTestWorld(context.scheduler);
+  const world = bindTestWorld();
   const look = (source: string, shown = true) => ({
     shown,
     override: { archive: 'snow.zip', symbol: CONFIG.snow.symbol, source },
@@ -171,7 +167,7 @@ it('draws UpdateLunarHailBuildup from the buildup and the world snow, and wakes 
     await display.artLoaded();
     expect(display.snowLook).toEqual(look(CONFIG.snow.buildup));
 
-    context.scheduler.advance(2 * CONFIG.lunarHail.decayPeriod);
+    scheduler.advance(2 * CONFIG.lunarHail.decayPeriod);
     expect(inst.hasTag('LunarBuildup')).toBe(false);
     expect(display.snowLook).toEqual(look(CONFIG.snow.source, false));
     world.snowLevel.set(0.5);
@@ -249,7 +245,7 @@ it('round-trips c_spawn, felling and c_save through the world registry and rejec
     expect(inst.sprite.sprite.value.queue).toMatchObject([{ name: CONFIG.clips.stump.name, loop: true }]);
     expect(inst.components.workable?.GetWorkAction()).toBe('DIG');
     expect(first.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(CONFIG.loot.normal);
-    first.scheduler.advance(CONFIG.shake.delay);
+    scheduler.advance(CONFIG.shake.delay);
     expect(first.shakeCamera).toHaveBeenCalledOnce();
 
     const template = await readTemplate();
@@ -263,7 +259,7 @@ it('round-trips c_spawn, felling and c_save through the world registry and rejec
               entities: { [ID]: first.registry.exportRecords()[ID] },
               inventory: inventory.exportSaved(),
               playerTransform: { position: [POS.x, 0, POS.z], rotationY: 0 },
-              elapsedSeconds: first.scheduler.now,
+              elapsedSeconds: scheduler.now,
             },
             SAVE_CATALOG,
           );

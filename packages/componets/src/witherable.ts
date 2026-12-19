@@ -1,6 +1,5 @@
 import { batch, createEffect, createSignal, readonlySignal, watchSignal, type ReadonlySignal } from '../../signals/src';
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 
 export interface WitherableSave {
   withered?: boolean;
@@ -52,7 +51,6 @@ export class Witherable {
   constructor(
     inst: WitherableInst,
     pickable: WitherablePickable | undefined,
-    scheduler: GameTimeScheduler,
     temperature: () => number,
     rain?: ReadonlySignal<'none' | 'rain' | 'snow'>,
     saved?: WitherableSave,
@@ -66,9 +64,9 @@ export class Witherable {
     inst.addTag('witherable');
     this.witherTemp = 70 + Math.floor(random() * 25);
     this.rejuvenateTemp = 45 + Math.floor(random() * 11);
-    this.task = new ComponentTimer(scheduler, () => this.check());
-    this.delay = new ComponentTimer(scheduler, () => this.Start());
-    this.protection = new ComponentTimer(scheduler, () => {});
+    this.task = new ComponentTimer(() => this.check());
+    this.delay = new ComponentTimer(() => this.Start());
+    this.protection = new ComponentTimer(() => {});
     this.state = Object.freeze({
       withered: readonlySignal(this.withered),
       timer: this.task.snapshot,

@@ -1,5 +1,4 @@
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 
 /** spawner.lua's single persistent child: occupancy differs from ownership. */
 export interface SpawnerChild {
@@ -48,18 +47,12 @@ export class Spawner<T extends SpawnerChild> {
   /** Configure's childname, which a prefab's own spawn code reads (rabbithouse.lua oninit). */
   childname?: string;
   private readonly load?: SpawnerLoad<T>;
-  constructor(
-    inst: unknown,
-    scheduler: GameTimeScheduler,
-    spawn: () => T | undefined,
-    delay: number,
-    load?: SpawnerLoad<T>,
-  ) {
+  constructor(inst: unknown, spawn: () => T | undefined, delay: number, load?: SpawnerLoad<T>) {
     this.inst = inst;
     this.spawn = spawn;
     this.delay = delay;
     this.load = load;
-    this.task = new ComponentTimer(scheduler, () => this.ReleaseChild());
+    this.task = new ComponentTimer(() => this.ReleaseChild());
     this.timer = this.task.snapshot;
   }
   /** Configure(childname, delay, startdelay): the child prefab and respawn delay, then the first spawn's delay. */

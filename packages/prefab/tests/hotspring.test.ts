@@ -22,8 +22,8 @@ import { getWatchWorldContent, type TileStateQuery } from '../../signals/src';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (inst: PrefabInstance) => inst.light.peek();
@@ -44,8 +44,7 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
   vi.stubGlobal('window', new EventTarget());
   const inventory = createInventoryStore([]),
     scene = new THREE.Scene(),
-    player = new THREE.Group(),
-    scheduler = new GameTimeScheduler();
+    player = new THREE.Group();
   const camera = new THREE.PerspectiveCamera(),
     renderer = { domElement: new EventTarget() } as THREE.WebGLRenderer;
   const ground = new ItemWorldFixture(
@@ -61,10 +60,9 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
   const physics = new PhysicsWorld({}, tickingarea);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  prefabs.register(worldFxPrefabs({ scheduler }));
+  prefabs.register(worldFxPrefabs());
   prefabs.register(
     hotspringPrefabs({
-      scheduler,
       fx: worldFxSpawner(prefabs),
       spawnGroundItem: (definition, position) => {
         dropped.push(definition.itemId);
@@ -113,7 +111,6 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
     displays,
     physics,
     registry,
-    scheduler,
     save,
     springs,
     dropped,
@@ -127,7 +124,6 @@ function setup(tickingarea?: TileStateQuery, random?: () => number, content?: Re
       displays.dispose();
       physics.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -170,16 +166,16 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
     expect(toss.actions(inst)).toEqual(['BATHBOMB']);
     expect(toss.useOn(inst)).toBe(true);
     toss.arrive();
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(2);
     toss.controller.cancel();
-    graph.update(1);
+    scheduler.advance(1);
     expect(heater.GetHeat()).toBe(45);
     expect(spring.hasTag('bathbombable')).toBe(true);
 
     expect(toss.useOn(inst)).toBe(true);
     toss.arrive();
-    graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(1);
     expect(heater.GetHeat()).toBe(90);
     expect(spring.hasTag('bathbombable')).toBe(false);
@@ -217,7 +213,7 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
 
 it('faces the camera on LAYER_BACKGROUND while keeping the saved foot point and physics fixed', async () => {
   // The spring's display turns itself to the world's camera rotation.
-  const content = bindTestWorld(new GameTimeScheduler());
+  const content = bindTestWorld();
   const s = setup();
   try {
     const position = new THREE.Vector3(12, 0, -24);
@@ -368,7 +364,7 @@ it('emits slow steam, switches to crater steam once bombed, stops while asleep a
 it('glasses at the full moon, sleeps and reloads the glass, is mined out and refills at the next phase', async () => {
   const state = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
   state.playerpositions.set([new THREE.Vector3()]);
-  const content = bindTestWorld(new GameTimeScheduler());
+  const content = bindTestWorld();
   // random() = .1: the gem drops (a blue one) and the refill waits .35 s.
   const s = setup(state.tickingarea, () => 0.1, content),
     restored = setup(undefined, () => 0.1, content);
@@ -446,7 +442,7 @@ it('glasses at the full moon, sleeps and reloads the glass, is mined out and ref
     expect(waiting.loaded.sprite.sprite.value.clip).toMatchObject({ name: 'idle', loop: true });
     expect(waiting.loaded.components.heater.GetHeat()).toBe(45);
 
-    s.scheduler.advance(0.4);
+    scheduler.advance(0.4);
     expect(spring.sprite.currentAnimation).toBe('refill');
     expect([watersource.available, bathbombable.can_be_bathbombed, heater.GetHeat()]).toEqual([true, true, 45]);
     expect(spring._fx_task).toBeDefined();

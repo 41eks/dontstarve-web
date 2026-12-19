@@ -12,7 +12,7 @@ import {
   type WorldNightmarePhase,
   type WorldMoonState,
 } from '../../packages/signals/src';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { Object3D } from 'three';
 import { prefabDisplay } from '../../packages/display/src/prefabDisplay';
 import { prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
@@ -47,7 +47,7 @@ export function plantInstance(model: Object3D): TestPlantInstance {
 }
 
 /** Complete world inputs shared by standalone component fixtures. */
-export function createTestWorldSources(scheduler: GameTimeScheduler) {
+export function createTestWorldSources() {
   const season = createSignal<SeasonState>({ season: 'autumn', progress: 0 });
   const snowLevel = createSignal(0);
   const cycle = createSignal<WorldPhase>('day');
@@ -55,7 +55,6 @@ export function createTestWorldSources(scheduler: GameTimeScheduler) {
   const playerpositions = createSignal<import('three').Vector3[]>([]);
   const camerarotation = createSignal(new Quaternion());
   return {
-    scheduler,
     season,
     snowLevel,
     cycle,
@@ -75,8 +74,8 @@ export function createTestWorldSources(scheduler: GameTimeScheduler) {
 }
 
 /** Bind representative world sources and provide a getter that stays with this world. */
-export function bindTestWorld(scheduler: GameTimeScheduler, tickingarea?: WorldContentEnvironment['tickingarea']) {
-  const sources = { ...createTestWorldSources(scheduler), tickingarea };
+export function bindTestWorld(tickingarea?: WorldContentEnvironment['tickingarea']) {
+  const sources = { ...createTestWorldSources(), tickingarea };
   const {
     season,
     snowLevel,
@@ -131,7 +130,7 @@ export function publishTestCamera(rotation: Quaternion): void {
  * as the scene publishes TheCamera's rotation when it turns.
  */
 export function bindTestCamera() {
-  const world = bindTestWorld(new GameTimeScheduler());
+  const world = bindTestWorld();
   return {
     turn: (rotation: Quaternion) => {
       world.camerarotation.set(rotation.clone());
@@ -140,9 +139,8 @@ export function bindTestCamera() {
   };
 }
 
-/** The bound world owns game time, so a frame advances the scheduler before the manager samples it. */
+/** A frame advances the scheduler before the manager samples it. */
 export function tickWorld(
-  scheduler: GameTimeScheduler,
   displays: { update(dt: number): void },
   dt: number,
   quaternion: import('three').Quaternion,

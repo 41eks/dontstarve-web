@@ -89,9 +89,7 @@ export function ruinshat_unproc(inst: RuinsHatEntity): void {
     armor.ontakedamage = undefined;
   }
   inst._task?.Cancel();
-  if (inst.worldServices?.scheduler) {
-    inst._task = inst.DoTaskInTime(RUINSHAT_CONFIG.proc.cooldown, ruinshat_oncooldown);
-  }
+  inst._task = inst.DoTaskInTime(RUINSHAT_CONFIG.proc.cooldown, ruinshat_oncooldown);
 }
 
 /** hats.lua 454-475: ruinshat_proc. */
@@ -117,9 +115,7 @@ export function ruinshat_proc(inst: RuinsHatEntity, owner: EquipmentOwner): void
     }
   };
   inst._task?.Cancel();
-  if (inst.worldServices?.scheduler) {
-    inst._task = inst.DoTaskInTime(RUINSHAT_CONFIG.proc.duration, ruinshat_unproc);
-  }
+  inst._task = inst.DoTaskInTime(RUINSHAT_CONFIG.proc.duration, ruinshat_unproc);
 }
 
 /** hats.lua 477-483: tryproc. TryLuckRoll is the plain chance: the project has no luck stat. */
@@ -175,7 +171,7 @@ export function OnUpdateLight(inst: ForcefieldFxEntity, dframes: number): void {
 
 /** forcefieldfx.lua 29-34: OnLightDirty. */
 export function OnLightDirty(inst: ForcefieldFxEntity): void {
-  if (inst._lighttask === undefined && inst.worldServices?.scheduler) {
+  if (inst._lighttask === undefined) {
     inst._lighttask = inst.DoPeriodicTask(RUINSHAT_CONFIG.forcefield.updatePeriod, () => OnUpdateLight(inst, 1));
   }
   OnUpdateLight(inst, 0);
@@ -198,11 +194,7 @@ export function kill_fx(inst: ForcefieldFxEntity): void {
   inst.sprite.playOnce(RUINSHAT_CONFIG.forcefield.clips.close);
   inst._islighton = false;
   OnLightDirty(inst);
-  if (inst.worldServices?.scheduler) {
-    inst._removetask = inst.DoTaskInTime(RUINSHAT_CONFIG.forcefield.removeDelay, child => child.remove());
-  } else {
-    inst.remove();
-  }
+  inst._removetask = inst.DoTaskInTime(RUINSHAT_CONFIG.forcefield.removeDelay, child => child.remove());
 }
 
 let nextForcefield = 0;
@@ -240,9 +232,6 @@ export function SpawnForcefieldFx(owner: PrefabInstance, sprites: SpriteResource
   fx._lightowner = owner;
   // Transform:SetPosition(0, 0.2, 0), a local offset on the wearer.
   fx.setPosition(config.offset[0], config.offset[1], config.offset[2]);
-  if (owner.worldServices?.scheduler) {
-    fx.BindScheduler(owner.worldServices.scheduler);
-  }
   // Not ported (Lua forcefieldfx.lua 57): the "dontstarve/wilson/forcefield_LP" loop is not in the sound catalog.
   owner.AddChild(fx);
   owner.sprite.attachFx(key, { sprite: fx.sprite, display, active: ALWAYS_ACTIVE, sortLayer: 0 });
@@ -273,8 +262,7 @@ export function configureRuinsHatEntity(entity: ItemEntity): void {
   if (!inst.components.shadowlevel) {
     addComponent(inst, 'shadowlevel', ShadowLevel).SetDefaultLevel(RUINSHAT_CONFIG.shadowLevel);
   }
-  // MakeHauntableLaunch's cooldown runs on the world's scheduler, so an inst gets it once bound to a world.
-  if (inst.worldServices?.scheduler && !inst.components.hauntable) {
+  if (!inst.components.hauntable) {
     const { chance, speed, cooldown, value } = RUINSHAT_CONFIG.haunt;
     MakeHauntableLaunch(inst, chance, speed, cooldown, value);
   }

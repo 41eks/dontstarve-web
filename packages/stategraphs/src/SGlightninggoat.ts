@@ -1,5 +1,4 @@
 import { type LightningGoatInstance, LIGHTNING_GOAT_BUILD } from '../../prefab/src/lightninggoat';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 
 /**
@@ -202,8 +201,8 @@ export class LightningGoatStateGraph extends StateGraphInstance<
   LightningGoatStateName,
   LightningGoatSpec
 > {
-  constructor(inst: LightningGoatInstance, scheduler: GameTimeScheduler) {
-    super(inst, states, [], scheduler);
+  constructor(inst: LightningGoatInstance) {
+    super(inst, states, []);
     // CommonHandlers.OnLocomote(false, true): the goat only walks.
     this.listenForEvent('locomote', inst => {
       const moving = inst.sg.hasStateTag('moving'),

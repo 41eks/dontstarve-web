@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, scheduler } from '@dontstarve-web/signals';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -37,14 +37,12 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => true),
-    scheduler,
   });
-  prefabs.register(boatPrefabs({ scheduler, spawnGroundItem: () => undefined }));
+  prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
   // Land west of x = 0, ocean from col 0 east.
   const tiles: TurfTileSave[] = Array.from({ length: 200 }, (_, i) => ({
     col: Math.floor(i / 20),
@@ -59,7 +57,6 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   expect(boat).toBeInstanceOf(BoatInstance);
 
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {
-    scheduler,
     componentUpdates,
   });
   try {
@@ -142,7 +139,6 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   } finally {
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
     componentUpdates.dispose();
   }
 });

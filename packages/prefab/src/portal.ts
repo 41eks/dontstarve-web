@@ -8,7 +8,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, watchSignal, type GameTimeScheduler, type ReadonlySignal } from '@dontstarve-web/signals';
+import { createEffect, watchSignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
@@ -44,7 +44,6 @@ const MOONROCK_SOUNDS: Partial<Record<MultiplayerPortalSound, SoundEventPath>> =
 
 export interface PortalWorld {
   worldEvents?: WorldEventEmitter;
-  scheduler: GameTimeScheduler;
   /** GetPortalRez, which ms_onportalrez announces as it changes. */
   portalRez?: ReadonlySignal<boolean>;
   /** SpawnPrefab for the moonrock fx child. */
@@ -71,7 +70,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
 
   constructor(world: PortalWorld, position: ReadonlyVector3) {
     super(PORTAL_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
-    this.BindWorld({ scheduler: world.scheduler, isCave: world.isCave, worldEvents: world.worldEvents });
+    this.BindWorld({ isCave: world.isCave, worldEvents: world.worldEvents });
     this.setPosition(position.x, 0, position.z);
     this.AddSoundEmitter();
     for (const tag of CONFIG.tags) {
@@ -103,13 +102,13 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
       this.fx = world.spawnPrefab(CONFIG.fxPrefab, position);
     }
 
-    this.animstate = new AnimPlayback(world.scheduler, PORTAL_ANIMATION_LENGTHS, event => {
+    this.animstate = new AnimPlayback(PORTAL_ANIMATION_LENGTHS, event => {
       if (!this.isRemoved) {
         this.sg.pushEvent(event);
       }
     });
     this.AnimState.BindPlayback(this.animstate);
-    this.SetStateGraph(inst => createMultiplayerPortalStateGraph(inst, world.scheduler));
+    this.SetStateGraph(inst => createMultiplayerPortalStateGraph(inst));
     this.addTag('inspectable');
     addComponent(this, 'inspectable', Inspectable);
 
@@ -117,7 +116,7 @@ export class PortalInstance extends PrefabInstance implements MultiplayerPortalS
     const cleanups: (() => void)[] = [];
     if (world.portalRez) {
       const portalRez = watchSignal(world.portalRez, stop => cleanups.push(stop));
-      cleanups.push(createEffect(() => OnGetPortalRez(this, world.scheduler, portalRez.get())));
+      cleanups.push(createEffect(() => OnGetPortalRez(this, portalRez.get())));
     }
     cleanups.push(this.ListenForEvent('rez_player', () => OnRezPlayer(this)));
 
@@ -179,12 +178,12 @@ function OnRezPlayer(inst: PortalInstance): void {
   }
 }
 
-function OnGetPortalRez(inst: PortalInstance, scheduler: GameTimeScheduler, portalrez: boolean): void {
+function OnGetPortalRez(inst: PortalInstance, portalrez: boolean): void {
   if (portalrez) {
     if (inst.components.hauntable) {
       return;
     }
-    addComponent(inst, 'hauntable', Hauntable, scheduler).SetHauntValue(HAUNT_INSTANT_REZ);
+    addComponent(inst, 'hauntable', Hauntable).SetHauntValue(HAUNT_INSTANT_REZ);
     inst.addTag('resurrector');
   } else if (inst.components.hauntable) {
     removeComponent(inst, 'hauntable');

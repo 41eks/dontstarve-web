@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, assert, beforeEach, expect, it, vi } from 'vitest';
 import { rockWorld } from '../../../tests/fixtures/rockWorldFixture';
 import { PetrifiedTreeInstance, type RockMoonShellInstance } from '../src/rocks';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
@@ -38,10 +38,8 @@ afterEach(() => {
 
 function setup() {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     drops: string[] = [];
   const manager = rockWorld(scene, {
-    scheduler,
     spawnGroundItem: definition => {
       drops.push(definition.itemId);
       return undefined;
@@ -49,12 +47,10 @@ function setup() {
   });
   return {
     scene,
-    scheduler,
     manager,
     drops,
     dispose: () => {
       manager.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -120,11 +116,11 @@ it('breaks a moon shell after its minerals drop, synchronously spawns one orb an
     expect(performToolWork('MINE', mine.entity, testPlayer())).toBe(false);
     const { erode } = prefabInstance(model) as RockMoonShellInstance;
     expect(erode.delay.value).toEqual({ status: 'scheduled', endTime: 2 });
-    s.scheduler.advance(2 + 15 / 30); // ErodeAway's thread steps once per tick, with no frame update.
+    scheduler.advance(2 + 15 / 30); // ErodeAway's thread steps once per tick, with no frame update.
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(prefabInstance(model)!.sprite.sprite.value.erosion).toBeCloseTo(0.5); // the declared erosion reaches the drawn instance
     expect(s.scene.children).toContain(model);
-    s.scheduler.advance(0.5); // No rendering or presentation effect is needed to remove it.
+    scheduler.advance(0.5); // No rendering or presentation effect is needed to remove it.
     expect(prefabInstance(model)!.status.value).toBe('removed');
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.scene.children).not.toContain(model);
@@ -144,16 +140,16 @@ it('cancels shell removal timers on scene disposal without touching an injected 
       performToolWork('MINE', target.entity, testPlayer());
     }
     s.manager.dispose();
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(prefabInstance(shell)!.status.value).toBe('removed');
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.scene.children).toEqual([]);
     expect((prefabInstance(shell) as RockMoonShellInstance).erode.delay.value.status).toBe('stopped');
     let ran = false;
-    s.scheduler.schedule(0, () => {
+    scheduler.schedule(0, () => {
       ran = true;
     });
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     expect(ran).toBe(true);
   } finally {
     s.dispose();

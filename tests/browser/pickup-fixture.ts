@@ -5,7 +5,7 @@ import { createInventoryStore } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
 import { PlayerController } from '../../packages/stategraphs/src/playercontroller';
 import { testLocomotor } from '../fixtures/testLocomotor';
-import { createEquipmentExistenceState } from '../../packages/signals/src';
+import { createEquipmentExistenceState, scheduler } from '../../packages/signals/src';
 import { bindWorldControls } from '../../src/InputManager';
 import { PointerRaycaster } from '../../packages/stategraphs/src/pointerRaycaster';
 import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
@@ -50,8 +50,8 @@ export function fixturePickup(
     },
     settle() {
       walker.arrive();
-      graph.update(0.2);
-      graph.update(0.5);
+      scheduler.advance(0.2);
+      scheduler.advance(0.5);
     },
     dispose() {
       unbindControls();

@@ -1,6 +1,6 @@
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import { createSignal, type GameTimeScheduler } from '@dontstarve-web/signals';
+import { createSignal, GetTime } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -51,7 +51,6 @@ export interface MoonAltarSaveState {
 }
 
 export interface MoonAltarWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly worldEvents?: WorldEventEmitter;
   readonly linkWorld?: MoonAltarLinkWorld;
   readonly worldmeteorshower?: {
@@ -89,7 +88,7 @@ type AltarCallback<T> = T extends (inst: PrefabInstance, ...args: infer Args) =>
   : never;
 
 const OnUpdateFlicker: AltarCallback<Schema.OnUpdateFlicker> = (inst, starttime) => {
-  const time = (inst.GetTime() - starttime) * 15;
+  const time = (GetTime() - starttime) * 15;
   const flicker = (1 + Math.sin(time * 0.7 + Math.sin(time * 6.28))) * 0.5;
   const light = inst.light.peek();
   if (light) {
@@ -277,7 +276,6 @@ function spawnShock(inst: MoonAltarInstance): void {
   const key = newItemEntityId();
   inst.sprite.attachFx(key, { sprite: instance.sprite, display, active: ALWAYS, sortLayer: 2 });
   instance.onRemove(() => inst.sprite.detachFx(key));
-  instance.BindScheduler(inst.world.scheduler);
   instance.DoTaskInTime(0, child => child.SoundEmitter?.PlaySound('moonstorm/common/moonstorm/spark_attack'));
   const timing = animationTiming(SHOCK_ARCHIVE, SHOCK_CLIP, smallHash(SHOCK_BANK));
   instance.DoTaskInTime(timing.frames / timing.frameRate, child => child.remove());
@@ -367,7 +365,6 @@ function link_fx_spawner_fn(world: MoonAltarWorld): LinkFxSpawnerInstance {
   const inst = new LinkFxSpawnerInstance(LINK_SPAWNER_ID, new SpriteState({ name: '', none: true }));
   inst.persists = false;
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst._set_target_position_fn = LinkFxSpawnerSetTargetPosition;
   return inst;
 }
@@ -392,7 +389,7 @@ const OnEntitySleep: AltarCallback<Schema.OnEntitySleep> = inst => {
 
 const OnEntityWake: AltarCallback<Schema.OnEntityWake> = inst => {
   if (!inst._flickertask) {
-    const start = inst.GetTime();
+    const start = GetTime();
     inst._flickertask = inst.DoPeriodicTask(
       CONFIG.light.flickerPeriod,
       t => OnUpdateFlicker(t, start),
@@ -449,7 +446,6 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   const inst = new MoonAltarInstance(MOON_ALTAR_ID, new SpriteState({ name: '', none: true, billboard: true }));
   inst.world = world;
   inst.art = art;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.minimap.SetPriority(CONFIG.minimap.priority);
   inst.light.set({
@@ -460,7 +456,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   });
   OnEntityWake(inst);
 
-  const playback = new AnimPlayback(world.scheduler, CLIP_LENGTHS, () => {});
+  const playback = new AnimPlayback(CLIP_LENGTHS, () => {});
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idleAnimation].name, CONFIG.loop);
@@ -496,7 +492,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   link.onlinkbrokenfn = OnLinkBroken;
   link.onfoundotheraltarfn = OnFoundOtherAltar;
   MakeSnowCovered(inst);
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(CONFIG.haunt);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.haunt);
 
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnEntityWake = OnEntityWake;
@@ -509,7 +505,7 @@ function fn(world: MoonAltarWorld, art: SpriteResources): MoonAltarInstance {
   return inst;
 }
 
-function linkTrail(world: MoonAltarWorld): PrefabEntityDefinition<PrefabInstance> {
+function linkTrail(): PrefabEntityDefinition<PrefabInstance> {
   const archive = 'moon_altar_link_fx.zip';
   return {
     assets: { animationArchive: archive, buildArchives: [archive], bank: LINK_FX_ID },
@@ -522,7 +518,6 @@ function linkTrail(world: MoonAltarWorld): PrefabEntityDefinition<PrefabInstance
       inst.addTag('FX');
       inst.sprite.setFacingRotation(0, 4);
       inst.AnimState.PlayAnimation(clip, false);
-      inst.BindScheduler(world.scheduler);
       const timing = animationTiming(archive, clip, smallHash(LINK_FX_ID));
       inst.DoTaskInTime(timing.frames / timing.frameRate, fx => fx.remove());
       return inst;
@@ -548,7 +543,7 @@ export function moonAltarPrefabs(world: MoonAltarWorld) {
       fn: () => link_fx_spawner_fn(world),
       targetable: false,
     } satisfies PrefabEntityDefinition<LinkFxSpawnerInstance>,
-    [LINK_FX_ID]: linkTrail(world),
+    [LINK_FX_ID]: linkTrail(),
   };
 }
 

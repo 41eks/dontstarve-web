@@ -2,12 +2,11 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/signals';
+import { createMemo, createSignal, getWatchWorldContent, scheduler } from '@dontstarve-web/signals';
 import { dragonflyPrefabs, DRAGONFLY_ID } from '../src/dragonfly';
 import { dragonflySpawnerPrefabs, DRAGONFLY_SPAWNER_ID, DragonflySpawnerInstance } from '../src/dragonfly_spawner';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -40,23 +39,20 @@ const saved: EntitySaveRecord = {
 
 function setup(initialAwake: boolean) {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(initialAwake);
   const tickingarea = () => createMemo(() => awake.get());
-  const sources = createTestWorldSources(scheduler);
+  const sources = createTestWorldSources();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   prefabs.register(
     dragonflyPrefabs({
-      scheduler,
       getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     }),
   );
   prefabs.register(
     dragonflySpawnerPrefabs({
-      scheduler,
       spawnDragonfly: point => prefabs.spawn(DRAGONFLY_ID, point).transform.model,
       isPassable: () => true,
     }),
@@ -102,7 +98,6 @@ function setup(initialAwake: boolean) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

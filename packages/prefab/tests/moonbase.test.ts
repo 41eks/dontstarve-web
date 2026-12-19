@@ -28,7 +28,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { smallHash } from '../../animation/src/animationAssets';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
 import { createSignal } from '../../signals/src';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -46,6 +45,7 @@ import {
   testRestoreItem,
   testItemRegistry,
 } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const components = (model: THREE.Object3D) => prefabInstance(model)!.components;
 /** The moonbase's state, read the same way at each assertion. */
@@ -63,8 +63,8 @@ function getMoonbaseState(model: THREE.Object3D) {
 }
 
 const worldCleanups: (() => void)[] = [];
-function moonWorld(scheduler: GameTimeScheduler, full: boolean) {
-  const world = bindTestWorld(scheduler);
+function moonWorld(full: boolean) {
+  const world = bindTestWorld();
   world.cycle.set('night');
   world.moon.set({ phase: full ? 'full' : 'new', waxing: true });
   worldCleanups.push(world.unbind);
@@ -307,9 +307,8 @@ it('repairs with one moonrock and preserves a skinned, partly used staff through
 });
 
 it('charges through three source stages, restores the remaining timers and morphs a skinned staff at full durability', async () => {
-  const scheduler = new GameTimeScheduler();
-  const { moon, getWatchWorldContent } = moonWorld(scheduler, false);
-  const { placement, model } = await createMoonbase({ getWatchWorldContent, scheduler });
+  const { moon, getWatchWorldContent } = moonWorld(false);
+  const { placement, model } = await createMoonbase({ getWatchWorldContent });
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);
@@ -353,18 +352,18 @@ it('charges through three source stages, restores the remaining timers and morph
   const parsed = deserializeSave(JSON.stringify(save), SAVE_CATALOG);
   stop();
   placement.dispose();
-  scheduler.dispose();
   rock.destroy();
 
-  const restoredScheduler = new GameTimeScheduler(1000);
-  const restoredWorld = moonWorld(restoredScheduler, true);
+  // The save loads into a fresh world session.
+  scheduler.Reset(1000);
+  const restoredWorld = moonWorld(true);
   const restored = await createMoonbase(
-    { getWatchWorldContent: restoredWorld.getWatchWorldContent, scheduler: restoredScheduler },
+    { getWatchWorldContent: restoredWorld.getWatchWorldContent },
     parsed.world.entities.moonbase[0],
   );
   const next = getMoonbaseState(restored.model);
   try {
-    restoredScheduler.advance(0);
+    scheduler.advance(0);
     // The beam entities are declared on the moonbase's sprite; its display attaches them in an effect.
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(next.charge.peek()).toBe('charging_2');
@@ -376,9 +375,9 @@ it('charges through three source stages, restores the remaining timers and morph
         .map(entry => ('sortLayer' in entry ? entry.sortLayer : undefined))
         .sort(),
     ).toEqual([0, 2, 3]);
-    restoredScheduler.advance(18.7);
+    scheduler.advance(18.7);
     expect(next.charge.peek()).toBe('charging_3');
-    restoredScheduler.advance(MOONBASE_CHARGE_DURATION - 37.4);
+    scheduler.advance(MOONBASE_CHARGE_DURATION - 37.4);
     expect(next.charge.peek()).toBe('complete');
     const opal = next.staff.peek()!;
     expect(opal.snapshot()).toMatchObject({
@@ -394,7 +393,7 @@ it('charges through three source stages, restores the remaining timers and morph
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(restored.placement.renderEntities.some(entry => entry.object.name === 'staffcoldlightfx')).toBe(true);
     // stafflight.lua pulse_light: the cold star's light pulses on its .1 s task.
-    restoredScheduler.advance(0.1);
+    scheduler.advance(0.1);
     const star = restored.placement.renderEntities.find(entry => entry.object.name === 'staffcoldlightfx')!;
     expect(lookupPrefabInstance(star.object)!.light.peek()).toMatchObject({ intensity: expect.any(Number) });
     const giveEntity = vi.fn(() => true);
@@ -405,14 +404,12 @@ it('charges through three source stages, restores the remaining timers and morph
     opal.destroy();
   } finally {
     restored.placement.dispose();
-    restoredScheduler.dispose();
   }
 });
 
 it('cancels charge on early retrieval or moonset, then starts fresh and releases pending tasks on removal', async () => {
-  const scheduler = new GameTimeScheduler();
-  const { cycle, getWatchWorldContent } = moonWorld(scheduler, true);
-  const { placement, model } = await createMoonbase({ getWatchWorldContent, scheduler });
+  const { cycle, getWatchWorldContent } = moonWorld(true);
+  const { placement, model } = await createMoonbase({ getWatchWorldContent });
   const rock = testItem({ itemId: 'moonrocknugget', count: 1 });
   configureMoonrockNugget(rock);
   components(model).repairable!.Repair(undefined, rock);
@@ -449,12 +446,10 @@ it('cancels charge on early retrieval or moonset, then starts fresh and releases
   expect(staff.isRemoved).toBe(true);
   expect(placement.renderEntities).toEqual([]);
   rock.destroy();
-  scheduler.dispose();
 });
 
 it('persists paused named timers without ticking their snapshots and keeps expiry distinct from cancellation', () => {
-  const scheduler = new GameTimeScheduler(),
-    done = vi.fn(),
+  const done = vi.fn(),
     inst = {
       PushEvent: (name: string, data: unknown) => {
         if (name === 'timerdone') {
@@ -462,14 +457,14 @@ it('persists paused named timers without ticking their snapshots and keeps expir
         }
       },
     };
-  const timer = new Timer(inst, scheduler, ['charge']);
+  const timer = new Timer(inst, ['charge']);
   timer.StartTimer('charge', 10);
   scheduler.advance(3);
   timer.PauseTimer('charge');
   expect(timer.snapshot('charge').value).toEqual({ status: 'paused', remainingSeconds: 7 });
   scheduler.advance(100);
   expect(done).not.toHaveBeenCalled();
-  const restored = new Timer(inst, scheduler, ['charge']);
+  const restored = new Timer(inst, ['charge']);
   restored.OnLoad(timer.OnSave());
   expect(restored.GetTimeLeft('charge')).toBe(7);
   restored.ResumeTimer('charge');
@@ -481,7 +476,6 @@ it('persists paused named timers without ticking their snapshots and keeps expir
   expect(timer.snapshot('charge').value.status).toBe('stopped');
   timer.dispose();
   restored.dispose();
-  scheduler.dispose();
 });
 
 it('walks to the moonbase through the player controller, cancels before consumption, and commits REPAIR and GIVE at their source times', async () => {
@@ -503,18 +497,18 @@ it('walks to the moonbase through the player controller, cancels before consumpt
     expect(use.walking).toBe(true);
     use.arrive();
     expect(graph.stateName).toBe('dolongaction');
-    graph.update(0.5);
+    scheduler.advance(0.5);
     manual = true;
     use.controller.update();
-    graph.update(1);
+    scheduler.advance(1);
     expect(inventory.GetActiveItem()?.prefab).toBe('moonrocknugget');
     expect(workable.GetWorkLeft()).toBe(4);
     manual = false;
     expect(use.useOn(target)).toBe(true);
     use.arrive();
-    graph.update(0.99);
+    scheduler.advance(0.99);
     expect(inventory.GetActiveItem()).not.toBeNull();
-    graph.update(0.01);
+    scheduler.advance(0.01);
     expect(inventory.GetActiveItem()).toBeNull();
     expect(workable.GetWorkLeft()).toBe(6);
     graph.finish();
@@ -526,9 +520,9 @@ it('walks to the moonbase through the player controller, cancels before consumpt
     expect(use.useOn(target)).toBe(true);
     use.arrive();
     expect(graph.stateName).toBe('give');
-    graph.update(12 / 30);
+    scheduler.advance(12 / 30);
     expect(inventory.GetActiveItem()).toBe(staff);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(inventory.GetActiveItem()).toBeNull();
     expect(getMoonbaseState(model).staff.peek()).toBe(staff);
   } finally {
@@ -544,9 +538,8 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     'fetch',
     vi.fn(() => new Promise<Response>(() => {})),
   );
-  const scheduler = new GameTimeScheduler();
   const owner = new PrefabInstance('moonbase', new SpriteState({ name: 'idle_full', billboard: true }));
-  const effects = new MoonbaseEffects(owner, scheduler, new SpriteResources('/dst/data/anim'));
+  const effects = new MoonbaseEffects(owner, new SpriteResources('/dst/data/anim'));
   const attached = (prefab: string) =>
     [...owner.sprite.fx.value.entries()].filter(([key]) => key.startsWith(`${prefab}:`)).map(([, fx]) => fx.sprite);
   const clip = (prefab: string) => attached(prefab)[0]?.sprite.value.clip.name;
@@ -581,6 +574,5 @@ it('ends the beam, pulse and cold star clips on game time while their art never 
     expect(attached('positronpulse')).toHaveLength(0);
   } finally {
     effects.dispose();
-    scheduler.dispose();
   }
 });

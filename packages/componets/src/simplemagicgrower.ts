@@ -1,5 +1,4 @@
 import type { Growable } from './growable';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 /** simplemagicgrower.lua: advance one stage at a time, stopping at the configured harvest stage. */
@@ -10,14 +9,10 @@ export class SimpleMagicGrower {
   private removed = false;
   private readonly inst: { addTag(tag: string): void; removeTag(tag: string): void };
   private readonly growable: Growable;
-  constructor(
-    inst: { addTag(tag: string): void; removeTag(tag: string): void },
-    growable: Growable,
-    scheduler: GameTimeScheduler,
-  ) {
+  constructor(inst: { addTag(tag: string): void; removeTag(tag: string): void }, growable: Growable) {
     this.inst = inst;
     this.growable = growable;
-    this.task = new ComponentTimer(scheduler, () => this.Grow());
+    this.task = new ComponentTimer(() => this.Grow());
     this.timer = this.task.snapshot;
   }
   SetLastStage(stage: number): void {

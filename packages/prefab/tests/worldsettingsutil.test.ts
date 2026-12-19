@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
 import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { addComponent } from '../src/components';
 import { PrefabInstance } from '../src/prefabInstance';
@@ -19,16 +19,14 @@ class Den extends PrefabInstance {
 }
 
 function den() {
-  const scheduler = new GameTimeScheduler();
   const inst = new Den('den', new SpriteState({ name: 'idle' }));
-  inst.BindScheduler(scheduler);
-  const spawner = addComponent(inst, 'childspawner', ChildSpawner<Den, ChildSpawnerChild<Den>>, scheduler);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<Den, ChildSpawnerChild<Den>>);
   spawner.SetRegenPeriod(10, 0);
   spawner.SetSpawnPeriod(5, 0);
   spawner.SetMaxChildren(2);
   WorldSettings_ChildSpawner_SpawnPeriod(inst, 5, true);
   WorldSettings_ChildSpawner_RegenPeriod(inst, 10, true);
-  return { scheduler, inst, spawner, timers: inst.components.worldsettingstimer! };
+  return { inst, spawner, timers: inst.components.worldsettingstimer! };
 }
 
 it('runs a full spawner on its world settings timers: no regen, and spawning paused until StartSpawning', () => {
@@ -50,7 +48,7 @@ it('runs a full spawner on its world settings timers: no regen, and spawning pau
 });
 
 it('regenerates a child each regen period while short of the maximum, then pauses', () => {
-  const { scheduler, spawner, timers } = den();
+  const { spawner, timers } = den();
   spawner.childreninside = 0;
   spawner.StartRegen();
   expect(timers.OnSave()?.timers.ChildSpawner_RegenPeriod).toMatchObject({ paused: false });

@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
 import { type InventoryItemSpec } from '../../inventory/src';
-import { GameTimeScheduler } from '../../signals/src';
+import { scheduler } from '../../signals/src';
 import { createBuildingContainer } from '../../prefab/src/containers';
 import { Stewer } from '../src/stewer';
 import { BASE_COOK_TIME } from '../src/cooking';
@@ -22,7 +22,7 @@ function createPot(dropProduct: (prefab: string, count?: number) => void = () =>
   inventory.registerContainer(containerId, container);
   const tags = new Set<string>();
   const components = { container, stewer: undefined as Stewer | undefined };
-  const scheduler = new GameTimeScheduler(startTime);
+  scheduler.Reset(startTime);
   const stewer = new Stewer(
     {
       prefab: 'cookpot',
@@ -31,11 +31,10 @@ function createPot(dropProduct: (prefab: string, count?: number) => void = () =>
       addTag: tag => tags.add(tag),
       removeTag: tag => tags.delete(tag),
     },
-    scheduler,
     dropProduct,
   );
   components.stewer = stewer;
-  return { inventory, container, containerId, components, stewer, tags, scheduler };
+  return { inventory, container, containerId, components, stewer, tags };
 }
 
 it('COOK consumes the pot entities and derives another recipe, resuming the task without recreating ingredients', () => {
@@ -210,12 +209,12 @@ it('finishes on the scheduler at its deadline, with no update between, and cance
     done = vi.fn(),
     cooktime = fill(pot);
   pot.stewer.ondonecooking = done;
-  pot.scheduler.advance(cooktime - 1);
+  scheduler.advance(cooktime - 1);
   expect(pot.stewer.GetTimeToCook()).toBeCloseTo(1);
   expect(pot.stewer.IsCooking()).toBe(true);
   expect(done).not.toHaveBeenCalled();
   // One long frame crosses the deadline once.
-  pot.scheduler.advance(100);
+  scheduler.advance(100);
   expect(done).toHaveBeenCalledOnce();
   expect(pot.stewer.IsDone()).toBe(true);
   expect(pot.stewer.GetTimeToCook()).toBe(0);
@@ -227,7 +226,7 @@ it('finishes on the scheduler at its deadline, with no update between, and cance
   burnt.stewer.ondonecooking = burntDone;
   burnt.stewer.StopCooking('fire');
   expect(burnt.stewer.IsCooking()).toBe(false);
-  burnt.scheduler.advance(100);
+  scheduler.advance(100);
   expect(burntDone).not.toHaveBeenCalled();
 
   const removed = createPot(),
@@ -235,7 +234,7 @@ it('finishes on the scheduler at its deadline, with no update between, and cance
   fill(removed);
   removed.stewer.ondonecooking = removedDone;
   removed.stewer.OnRemoveFromEntity();
-  removed.scheduler.advance(100);
+  scheduler.advance(100);
   expect(removedDone).not.toHaveBeenCalled();
 });
 

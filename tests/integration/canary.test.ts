@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { inventorySlotAddress } from '../../packages/inventory/src';
 import { SpriteResources } from '../../packages/display/src';
 import type { EntitySaveRecord, SavedTransform } from '../../packages/prefab/src/saveRecord';
@@ -40,8 +40,7 @@ async function setup() {
   );
   vi.stubGlobal('fetch', fetch);
   const inventory = createPickupInventory();
-  const scheduler = new GameTimeScheduler();
-  const worldContent = bindTestWorld(scheduler, area.query);
+  const worldContent = bindTestWorld(area.query);
   const cameraHeading = createSignal(0);
   const world = new ItemWorldFixture(
     new Scene(),
@@ -55,7 +54,6 @@ async function setup() {
     { tickingarea: area.query },
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -89,7 +87,6 @@ async function setup() {
     },
     tick(count = 1) {
       for (let i = 0; i < count; i++) {
-        world.scheduler.advance(dt);
         world.update(dt);
       }
     },
@@ -284,7 +281,7 @@ it.each(['replay-land', 'replay-threat', 'replay-drop-hit', 'replay-peck', 'repl
       vi.spyOn(Math, 'random').mockReturnValue(input.random);
       const { operations, secondsPerTick } = replay;
       expect(secondsPerTick).toBeCloseTo(dt);
-      context.world.scheduler.advance(input.startTick * dt);
+      scheduler.advance(input.startTick * dt);
       for (const { id, position: at, tags } of input.entities) {
         const point = new Vector3(...at).multiplyScalar(WORLD_SCALE).add(position);
         const entity = new PrefabInstance(id, new SpriteState({ name: CONFIG.clips.idle.name, none: true }));

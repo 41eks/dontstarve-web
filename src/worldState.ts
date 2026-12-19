@@ -1,6 +1,6 @@
 import {
   batch,
-  GameTimeScheduler,
+  scheduler,
   createMemo,
   createRenderEffect,
   createSignal,
@@ -69,7 +69,8 @@ export function createWorldState(
     Partial<Pick<SaveDocument['world'], 'prefab'>>,
 ): WorldState {
   const unbindTileMapSize = BindTileMapSize(world.map.generator.options.size);
-  const scheduler = new GameTimeScheduler(world.elapsedSeconds);
+  // The session's clock restarts at the save's game time; the previous session's tasks and graphs are gone.
+  scheduler.Reset(world.elapsedSeconds);
   const componentUpdates = new ComponentUpdates();
   const worldtemperature = new WorldTemperature();
   // Until seasons.lua is ported, retain the loaded seasonal term. Legacy saves start
@@ -102,10 +103,10 @@ export function createWorldState(
   worldtemperature.OnUpdate(0);
   const temperature = readonlySignal(worldtemperature.temperature);
   const perishClock = new WorldPerishClock(temperature, world.elapsedSeconds);
-  const worldwind = new WorldWind(scheduler);
+  const worldwind = new WorldWind();
   const nightmareclock =
     world.prefab === 'cave'
-      ? new NightmareClock(scheduler, {
+      ? new NightmareClock({
           segs: TUNING.NIGHTMARE_SEGS,
           segTime: TUNING.SEG_TIME,
           segVariation: TUNING.NIGHTMARE_SEG_VARIATION,
@@ -120,13 +121,12 @@ export function createWorldState(
   const cycle = createMemo(() => clockstate.get().phase);
   const portalRez = createSignal(true);
   const playerpositions = createSignal<Vector3[]>([]);
-  const soundPresentation = new SoundPresentationScheduler(readonlySignal(playerpositions), scheduler);
+  const soundPresentation = new SoundPresentationScheduler(readonlySignal(playerpositions));
   const camerarotation = createSignal(new Quaternion());
   const playerPosition = createMemo<Vector3 | undefined>(() => playerpositions.get()[0]);
   const tickingarea = bindTileStateQuery(playerPosition);
   // init: inject the component's existing signal; world content only resolves keys and watches it.
   const worldContent: WorldContentEnvironment = Object.freeze({
-    scheduler,
     temperature,
     cycle: readonlySignal(cycle),
     nightmarephase,
@@ -158,7 +158,6 @@ export function createWorldState(
   const unbindWorldContent = bindWorldContent(worldContent);
   const isNight = createMemo(() => cycle.get() === 'night');
   return {
-    scheduler,
     componentUpdates,
     temperature: worldContent.temperature,
     clock: clockstate,
@@ -223,7 +222,8 @@ export function createWorldState(
       componentUpdates.dispose();
       nightmareclock?.dispose();
       worldwind.dispose();
-      scheduler.dispose();
+      // The session ends with its tasks and graphs.
+      scheduler.Reset();
       moon.dispose();
       isNight.dispose();
       cycle.dispose();

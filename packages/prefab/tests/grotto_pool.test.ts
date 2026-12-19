@@ -14,7 +14,6 @@ import {
 } from '../src/grotto_pool';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -26,6 +25,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -50,8 +50,7 @@ function setup() {
     player = new THREE.Group(),
     physics = new CANNON.World();
   player.position.set(12, 0, -6);
-  const scheduler = new GameTimeScheduler(),
-    awake = createSignal(true),
+  const awake = createSignal(true),
     fx = { spawn: vi.fn() };
   const waterfalls = new Map<THREE.Vector3, { radius: number; large: boolean }>();
   const ground = new ItemWorldFixture(
@@ -70,7 +69,6 @@ function setup() {
   });
   prefabs.register(
     grottoPoolPrefabs({
-      scheduler,
       fx,
       registerWaterfallPool: (position, radius, large) => {
         waterfalls.set(position, { radius, large });
@@ -111,7 +109,6 @@ function setup() {
     ground,
     prefabs,
     registry,
-    scheduler,
     awake,
     fx,
     save,
@@ -128,7 +125,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -151,7 +147,7 @@ it('a small pool sets up its mist, waterfall and sound on its first frame; minin
     expect(pool.minimap.icon).toBe('grotto_pool_small.png');
     expect(s.ids()).toEqual(['grotto_pool_small']);
     // DoTaskInTime(0, ...): the mist, register_pool and setup_children.
-    s.scheduler.advance(0.01);
+    scheduler.advance(0.01);
     expect(s.ids()).toEqual(['grotto_pool_small', 'grotto_waterfall_small2']);
     const mist = s.find(GROTTO_POOL_MIST_ID),
       fall = s.find<GrottoGlassInstance>('grotto_waterfall_small2');
@@ -206,7 +202,7 @@ it(
       expect(
         (await executeDebugCommand('c_spawn("grotto_pool_big")', first.inventory, id => first.registry.spawn(id))).ok,
       ).toBe(true);
-      first.scheduler.advance(0.01);
+      scheduler.advance(0.01);
       const pool = first.find<GrottoPoolInstance>('grotto_pool_big');
       expect(pool._children.map(child => child!.prefab)).toEqual([
         'grotto_waterfall_big',
@@ -265,7 +261,7 @@ it(
       );
       expect(pool._children[4]).toBeUndefined();
       expect(second.registry.exportRecords().grotto_pool_big).toEqual(records.grotto_pool_big);
-      second.scheduler.advance(0.01);
+      scheduler.advance(0.01);
       // setup_children fills the empty slot only.
       expect(pool._children[4]!.prefab).toBe('grotto_moonglass_4');
       expect(second.ids().filter(id => id === 'grotto_moonglass_4')).toHaveLength(2);
@@ -312,7 +308,7 @@ it('a pool outside the tickingarea sleeps while its mist, which cannot sleep, st
   const s = setup();
   try {
     const pool = s.prefabs.spawn('grotto_pool_big', new THREE.Vector3(2, 0, 3));
-    s.scheduler.advance(0.01);
+    scheduler.advance(0.01);
     const mist = s.find(GROTTO_POOL_MIST_ID);
     s.awake.set(false);
     await turn();

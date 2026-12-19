@@ -4,7 +4,7 @@ import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { AnimationMixer, type Group, type AnimationAction, type AnimationClip } from 'three';
 import { input } from './InputManager';
 import { prefabInstance } from '../packages/prefab/src/prefabInstance';
-import { startMovement, updatePlayer, PlayerInstance } from '@dontstarve-web/prefab/player_common';
+import { startMovement, PlayerInstance } from '@dontstarve-web/prefab/player_common';
 
 export default class ModelAnimation {
   // 显式声明属性类型
@@ -83,7 +83,7 @@ export function createAnimationUpdater(model: THREE.Group) {
     const direction = new THREE.Vector3();
     const origin = new THREE.Vector3();
 
-    return function listener(dt: number) {
+    return function listener() {
       direction.set(playerBody.velocity.x, 0, playerBody.velocity.z);
       const isMoving = direction.lengthSq() > 0.0001;
       const isJumping = input.isPressed('Space') || !playerBody.canJump;
@@ -94,7 +94,6 @@ export function createAnimationUpdater(model: THREE.Group) {
 
       startMovement(inst, isJumping ? 'jump' : isMoving ? (input.isPressed('ShiftLeft') ? 'run' : 'walk') : 'idle');
       jumpProgress.set(isJumping ? (JUMP_VELOCITY - playerBody.velocity.y) / (2 * JUMP_VELOCITY) : undefined);
-      updatePlayer(inst, dt);
     };
   }
 

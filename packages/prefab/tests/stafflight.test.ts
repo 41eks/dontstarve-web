@@ -16,7 +16,7 @@ import {
 import { PlaySound } from '../src/sound';
 import { clockstate, createMemo, createSignal, seasonstate } from '@dontstarve-web/signals';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { configureHeatRockEntity, type HeatRock } from '../src/heatrock';
 import { TILE_SIZE } from '../src/tile';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -67,13 +67,12 @@ const sounds = (event: string) =>
 
 function setup(prefab: StaffLightId = 'stafflight') {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     manager = prefabManager(
       displays,
       '/dst/data/anim',
-      { scheduler, tickingarea: () => createMemo(() => awake.get()) },
+      { tickingarea: () => createMemo(() => awake.get()) },
       staffLightPrefabs,
     );
   managers.push(manager);
@@ -97,7 +96,7 @@ function setup(prefab: StaffLightId = 'stafflight') {
     scheduler.advance(dt);
     displays.update(dt);
   };
-  return { manager, spawn, scene, scheduler, awake, update };
+  return { manager, spawn, scene, awake, update };
 }
 
 it('declares the source tags and components of each star', () => {
@@ -430,12 +429,11 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
 });
 
 it('spawns world lights through console definitions and saves and reloads their identity, position and settled lifetime', async () => {
-  const position = new THREE.Vector3(6, 7, 9),
-    scheduler = new GameTimeScheduler();
+  const position = new THREE.Vector3(6, 7, 9);
   const createRegistry = () => {
     const registry = new EntityRegistry();
     const displays = new PrefabDisplayGroup(new THREE.Scene()),
-      manager = prefabManager(displays, '/dst/data/anim', { scheduler }, staffLightPrefabs);
+      manager = prefabManager(displays, '/dst/data/anim', {}, staffLightPrefabs);
     managers.push(manager);
     registry.register(PREFAB_DEFINITIONS.staffLights, {
       restore: (prefabId, record) => manager.restore(prefabId, record),

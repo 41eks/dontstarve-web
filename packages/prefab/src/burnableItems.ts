@@ -105,12 +105,8 @@ export class BurnableItemController {
   readonly propagator: Propagator;
   private world?: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>;
   private removed = false;
-  private readonly entity: ItemEntity;
-  /** Whether the components keep their own game-time clock, as an item outside any world does. */
-  readonly ownsClock: boolean;
 
   constructor(entity: ItemEntity) {
-    this.entity = entity;
     const {
       tags,
       burnTime,
@@ -122,8 +118,6 @@ export class BurnableItemController {
     for (const tag of tags) {
       entity.addTag(tag);
     }
-    const scheduler = entity.components.perishable.scheduler;
-    this.ownsClock = !scheduler;
     this.burnable = makeBurnable(
       entity,
       fxLevel,
@@ -131,13 +125,13 @@ export class BurnableItemController {
       undefined,
       false,
       undefined,
-      scheduler,
     );
     this.propagator = addPropagator(
       entity,
       propagatorSize,
       flashpoint ? { flashpoint: flashpoint.low + Math.random() * flashpoint.span } : undefined,
-      { scheduler },
+      // bind() gives it the world content once the item is in a world.
+      {},
     );
     this.burnable.SetOnBurntFn(() => {
       const world = this.world;
@@ -154,14 +148,6 @@ export class BurnableItemController {
   bind(world: Pick<ItemPrefabWorld, 'spawnGroundItem' | 'map'>): void {
     this.world = world;
     this.propagator.setWorldContent(getBoundWatchWorldContent());
-  }
-  /** Advances the components' own clock; a world's scheduler advances them otherwise. */
-  OnUpdate(dt: number): void {
-    if (this.removed || this.entity.isRemoved || this.entity.components.inventoryitem.owner) {
-      return;
-    }
-    this.burnable.Update(dt);
-    this.propagator.Update(dt);
   }
   dispose(): void {
     if (this.removed) {
@@ -193,9 +179,6 @@ export function bindBurnableItem(
   configureBurnableItemEntity(inst);
   const controller = inst.getComponent<BurnableItemController>('burnable_item')!;
   controller.bind(world);
-  if (controller.ownsClock) {
-    inst.onRemove(world.componentUpdates.register(controller));
-  }
   const fireSource = world.sprites.archive(FIRE_ART, FIRE_ART_OPTIONS);
   const smokeSource = world.sprites.archive(SMOKE_PLANT_ART, FIRE_ART_OPTIONS);
   controller.burnable.SetSmokeSpawner(() => spawnSmokePlant(smokeSource, inst));

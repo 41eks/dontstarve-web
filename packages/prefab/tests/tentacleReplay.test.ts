@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { CombatInst } from '../../componets/src/combat';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager } from '../src/prefabInstance';
 import { tentaclePrefabs, TENTACLE_ID, TentacleInstance } from '../src/tentacle';
 
@@ -47,20 +47,18 @@ function setup(startTick: number) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene();
-  const scheduler = new GameTimeScheduler();
   scheduler.advance(startTick * dt);
   const updates = new ComponentUpdates();
   const displays = new PrefabDisplayGroup(scene);
-  const prefabs = new PrefabEntityManager<string, TentacleInstance>(displays, '/dst/data/anim', { scheduler });
-  prefabs.register(tentaclePrefabs({ scheduler, spawnGroundItem: () => undefined, componentUpdates: updates }));
+  const prefabs = new PrefabEntityManager<string, TentacleInstance>(displays, '/dst/data/anim', {});
+  prefabs.register(tentaclePrefabs({ spawnGroundItem: () => undefined, componentUpdates: updates }));
   const inst = prefabs.spawn(TENTACLE_ID, new THREE.Vector3());
   const dispose = () => {
     prefabs.dispose();
     displays.dispose();
     updates.dispose();
-    scheduler.dispose();
   };
-  return { inst, scheduler, updates, dispose };
+  return { inst, updates, dispose };
 }
 
 /** The replay's `player` target: a valid combat target at one unit, as the Lua fixture's tagged entity. */
@@ -110,7 +108,7 @@ function compare(recording: Recording) {
     );
   const luaAttacks = lua.filter(op => op.target === 'components.combat' && op.name === 'DoAttack').map(op => op.tick);
 
-  const { inst, scheduler, updates, dispose } = setup(recording.scenario.replay!.startTick);
+  const { inst, updates, dispose } = setup(recording.scenario.replay!.startTick);
   let tick = 0;
   const transitions: [number, string][] = [];
   const plays: [number, string, string, boolean][] = [];

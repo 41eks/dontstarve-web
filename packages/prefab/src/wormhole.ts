@@ -3,7 +3,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { WormholeStateGraph, type WormholeStateInst } from '../../stategraphs/src/SGwormhole';
@@ -37,7 +36,6 @@ const WORMHOLETYPE_WORM = 0;
 const ANIMATION_LENGTHS = animationLengths('teleporter_worm.zip');
 
 export interface WormholeWorld {
-  scheduler: GameTimeScheduler;
   /** The player positions playerprox follows. */
   getWatchWorldContent?: GetWatchWorldContent;
 }
@@ -131,11 +129,10 @@ function StartTravelSound(inst: WormholeInstance, doer: EventData<'starttravelso
   doer.PushEvent('wormholetravel', WORMHOLETYPE_WORM);
 }
 
-function fn(world: WormholeWorld): WormholeInstance {
+function fn(): WormholeInstance {
   const inst = new WormholeInstance();
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
-  inst.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   // no collision, this is just for buffered actions
@@ -145,7 +142,7 @@ function fn(world: WormholeWorld): WormholeInstance {
   for (const tag of ['trader', 'alltrader', 'antlion_sinkhole_blocker', 'wormhole']) {
     inst.addTag(tag);
   }
-  inst.SetStateGraph(inst => WormholeStateGraph(inst, world.scheduler));
+  inst.SetStateGraph(inst => WormholeStateGraph(inst));
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
   const teleporter = addComponent(inst, 'teleporter', Teleporter);
   teleporter.onActivate = OnActivate;
@@ -163,7 +160,7 @@ export function wormholePrefabs(
 ): Readonly<Record<typeof WORMHOLE_ID, PrefabEntityDefinition<WormholeInstance>>> {
   return {
     [WORMHOLE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: 'teleporter_worm.zip',
         buildArchives: ['teleporter_worm_build.zip'],

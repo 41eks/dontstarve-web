@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PIG_HEAD_ID, MERM_HEAD_ID, StickHeadInstance } from '../src/stickheads';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { prefabDisplay, type SpriteState } from '../../display/src';
 import type { WorldContext } from '../src/worldContext';
@@ -54,8 +53,7 @@ async function setup(
   );
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   vi.spyOn(sound, 'PreloadSounds').mockResolvedValue(undefined as never);
-  const scheduler = new GameTimeScheduler(),
-    content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const loot: { itemId: string; count: number }[][] = [];
   const world = {
     scene: new THREE.Scene(),
@@ -63,7 +61,6 @@ async function setup(
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getWatchWorldContent: content.getWatchWorldContent,
     tickingarea,
     dropLoot: (items: { itemId: string; count: number }[]) => loot.push(items),
@@ -81,7 +78,7 @@ async function setup(
       placement.displays.update(1 / 30);
     }
   };
-  return { placement, scheduler, content, loot, model, sprite, settle, finish };
+  return { placement, content, loot, model, sprite, settle, finish };
 }
 
 it.each(HEADS)(

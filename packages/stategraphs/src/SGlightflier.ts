@@ -1,7 +1,6 @@
 import { type LightFlier, EnableBuzz, DropDeathLoot, isDead } from '../../prefab/src/lightflier';
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { ActionHandler, EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 
 export type LightFlierState =
   | 'idle'
@@ -237,8 +236,8 @@ const states: StateDefinition<LightFlier, LightFlierState>[] = [
 
 /** SGlightflier.lua, including the source 20-frame GOHOME validation/commit. */
 export class LightFlierStateGraph extends StateGraphInstance<LightFlier, LightFlierState> {
-  constructor(inst: LightFlier, scheduler: GameTimeScheduler) {
-    super(inst, states, [ActionHandler('GOHOME', 'go_home')], scheduler);
+  constructor(inst: LightFlier) {
+    super(inst, states, [ActionHandler('GOHOME', 'go_home')]);
     this.listenForEvent('locomote', inst => {
       if (inst.sg.hasStateTag('busy')) {
         return;

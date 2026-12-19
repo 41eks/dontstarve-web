@@ -10,7 +10,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cactusPrefabs, CACTUS_DAMAGE, CACTUS_REGROW_TIME } from '../src/cactus';
 import { ARMOR_DREADSTONEHAT, DREADSTONEHAT_ID } from '../src/dreadstonehat';
 import { Combat } from '../../componets/src/combat';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { inventorySlotAddress } from '../../inventory/src';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { prefabInstance } from '../src/prefabInstance';
@@ -36,8 +36,7 @@ async function setup() {
     vi.fn(async (url: string) => new Response(new Uint8Array(archives.get(url.split('/').pop()!)!))),
   );
   vi.stubGlobal('window', new EventTarget());
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const inventory = createPickupInventory();
   const cacti = plantManager(cactusPrefabs, new THREE.Scene(), {
     spawnGroundItem: () => undefined,
@@ -49,7 +48,6 @@ async function setup() {
   });
   // The picker: player combat whose GetAttacked runs through the inventory's worn armor.
   const picker = testPlayer({ inventory });
-  picker.BindScheduler(scheduler);
   const health = addComponent(picker, 'health', Health, 150);
   addComponent(picker, 'combat', Combat);
   const events: string[] = [];
@@ -94,10 +92,10 @@ it('pricks the picker through worn armor, empties and regrows, giving a flower o
     expect(physics()).toBe(false);
     expect(test.inventory.count('cactus_flower')).toBe(0);
 
-    tickWorld(test.scheduler, prefabDisplays(test.cacti), CACTUS_REGROW_TIME - 1, new THREE.Quaternion());
+    tickWorld(prefabDisplays(test.cacti), CACTUS_REGROW_TIME - 1, new THREE.Quaternion());
     expect(plantInstance(cactus).components.pickable.canBePicked).toBe(false);
     test.world.season.set({ season: 'summer', progress: 0 });
-    tickWorld(test.scheduler, prefabDisplays(test.cacti), 1, new THREE.Quaternion());
+    tickWorld(prefabDisplays(test.cacti), 1, new THREE.Quaternion());
     expect(plantInstance(cactus).components.pickable.canBePicked).toBe(true);
     expect(physics()).toBe(true);
     expect(test.pick(cactus)).toBe(true);
@@ -138,11 +136,11 @@ it('flinches a living player into hit for six frames, and shells into shell_hit'
   const inst = wilsonPlayer(() => 1);
   const graph = inst.sg;
   graph.pushEvent('attacked', {});
-  graph.update(1 / 30);
+  scheduler.advance(1 / 30);
   expect(graph.stateName).toBe('hit');
   expect(played(inst)).toEqual(['dontstarve/wilson/hit', 'dontstarve/characters/wilson/hurt']);
-  graph.update(5 / 30);
+  scheduler.advance(5 / 30);
   expect(graph.stateName).toBe('hit');
-  graph.update(1 / 30);
+  scheduler.advance(1 / 30);
   expect(graph.stateName).toBe('idle');
 });

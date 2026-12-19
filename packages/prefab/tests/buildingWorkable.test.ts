@@ -1,4 +1,4 @@
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
 import { MakeSmallBurnable } from '../src/standardcomponents';
 import { fixedCamera } from '../src/followcamera';
@@ -201,10 +201,8 @@ it('burns a chest through shared components, drops its live contents and restore
 
 it('finishes a standard structure burn on the default deadline and removes its burnable', () => {
   const inst = entityOf(new THREE.Group(), 'structure', ['structure']);
-  const scheduler = new GameTimeScheduler();
   const burntup = vi.fn();
   inst.ListenForEvent('burntup', burntup);
-  inst.BindScheduler(scheduler);
   const burnable = MakeSmallBurnable(inst, undefined, undefined, true);
   try {
     burnable.Ignite();
@@ -218,6 +216,5 @@ it('finishes a standard structure burn on the default deadline and removes its b
     expect(burntup).toHaveBeenCalledOnce();
   } finally {
     inst.remove();
-    scheduler.dispose();
   }
 });

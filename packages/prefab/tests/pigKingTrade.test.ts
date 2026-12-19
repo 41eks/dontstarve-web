@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ItemEntity, inventorySlotAddress } from '@dontstarve-web/inventory';
 import * as CANNON from 'cannon-es';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { pigKingPrefabs, PIGKING_ID, PigKingInstance } from '../src/pigking';
 import { configureTradableEntity, hasTradableGoldValue } from '../src/tradable';
@@ -12,6 +11,7 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { testItem } from '../../../tests/fixtures/testInventory';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -42,8 +42,7 @@ const item = (itemId: string, tradable = true) => {
 };
 
 async function setup() {
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const dropLoot = vi.fn();
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -52,7 +51,6 @@ async function setup() {
   prefabs.register(
     pigKingPrefabs({
       TheCamera: fixedCamera(45),
-      scheduler,
       getWatchWorldContent: world.getWatchWorldContent,
       dropLoot,
     }),
@@ -74,9 +72,8 @@ async function setup() {
     prefabs.dispose();
     displays.dispose();
     world.unbind();
-    scheduler.dispose();
   };
-  return { king, instance, setNight, scheduler, dropLoot, run, dispose };
+  return { king, instance, setNight, dropLoot, run, dispose };
 }
 
 const give = (

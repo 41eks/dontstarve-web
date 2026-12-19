@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { atriumGatePrefabs, ATRIUM_GATE_ID, AtriumGateInstance } from '../src/atrium_gate';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData } from '../src/saveRecord';
@@ -28,15 +28,12 @@ const record = (x: number, components: EntityPersistData) => ({
 
 function setup(pathfinder?: Pathfinder) {
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
+    awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(
-    atriumGatePrefabs({ scheduler, pathfinder, spawnPrefab: (id, position) => prefabs.spawn(id, position) }),
-  );
+  prefabs.register(atriumGatePrefabs({ pathfinder, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumGates);
@@ -77,7 +74,6 @@ function setup(pathfinder?: Pathfinder) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

@@ -62,7 +62,7 @@ class NightmareTimepiece implements ItemRuntimeComponent {
   }
 
   /** A saved item is built before its world exists; binding the item to a world is when the watch can follow one. */
-  BindScheduler(): void {
+  OnWorldBound(): void {
     this.bindWorld();
   }
 

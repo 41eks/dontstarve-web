@@ -6,7 +6,7 @@ import { world, worldState } from './physics';
 import CannonDebugger from 'cannon-es-debugger';
 import * as THREE from 'three';
 import { setOrdinarySpriteKeys, updateSpriteRenderOrders } from '@dontstarve-web/animation';
-import { EventEmitter } from '@dontstarve-web/signals';
+import { EventEmitter, scheduler } from '@dontstarve-web/signals';
 
 import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
@@ -145,7 +145,6 @@ export async function startScene(
     () => [player.position],
     playerInstance.physics.moved,
   );
-  const scheduler = worldState.scheduler;
   const registry = createScenePrefabRegistry(prefabs, () => player.position, prefabDisplays);
   const target = { prefabs, registry };
   const groundItems = createGroundItems(inventory);
@@ -190,7 +189,7 @@ export async function startScene(
     sharedPrefabDisposers.push(() => prefabFire.dispose());
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
-    inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock, scheduler });
+    inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
     inventory.entities.bindTemperatureWorld({
       componentUpdates: worldState.componentUpdates,
       temperature: worldState.temperature,
@@ -199,11 +198,11 @@ export async function startScene(
       findHeaters: (position, radius, ignoredTags) =>
         prefabs.FindEntities(position, radius, ['HASHEATER'], ignoredTags),
     });
-    const dynamicMusic = new DynamicMusic(scheduler, path => PlaySound(path));
+    const dynamicMusic = new DynamicMusic(path => PlaySound(path));
     sharedPrefabDisposers.push(() => dynamicMusic.dispose());
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
-    const groundCreep = createGroundCreep(turfMap, scheduler, () => [playerInstance]);
+    const groundCreep = createGroundCreep(turfMap, () => [playerInstance]);
     groundDisplay.declareCreep(groundCreepDeclaration(groundCreep, turfMap));
     // The player's locomotor reads TheWorld.GroundCreep in UpdateGroundSpeedMultiplier.
     const unbindPlayerCreep = locomotor.BindGroundCreep(groundCreep, playerInstance);
@@ -467,7 +466,6 @@ export async function startScene(
     groundItems,
     worldFx,
     byEntityId: registry.byEntityId,
-    scheduler,
     weather: worldState.weather,
     getWatchWorldContent: worldState.getWatchWorldContent,
     moon: { SetMoonPhase: worldState.SetMoonPhase },

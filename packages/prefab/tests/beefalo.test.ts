@@ -21,8 +21,8 @@ import {
   getWatchWorldContent,
   type WorldPhase,
   type WorldContentEnvironment,
+  scheduler,
 } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { ArchiveSpriteAssets, createArchiveSprite } from '../../animation/src/archiveSprite';
@@ -68,23 +68,20 @@ function beefaloWorld({
 }: { random?: () => number; physics?: CANNON.World } = {}) {
   serveAssets();
   let poop: Iterable<THREE.Vector3> = [];
-  const scheduler = new GameTimeScheduler(),
-    componentUpdates = new ComponentUpdates();
+  const componentUpdates = new ComponentUpdates();
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<THREE.Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
   const world: BeefaloWorld = {
-    scheduler,
     componentUpdates,
     clock,
     random,
@@ -103,7 +100,7 @@ function beefaloWorld({
     displays,
     '/dst/data/anim',
     { physics },
-    { ...beefaloPrefabs(world), ...herdPrefabs({ scheduler, random }) },
+    { ...beefaloPrefabs(world), ...herdPrefabs({ random }) },
   );
   const spawn = (position = new THREE.Vector3()) => prefabs.spawnAs(BeefaloInstance, 'beefalo', position);
   const restore = (record: EntitySaveRecord) => prefabs.restore('beefalo', record) as BeefaloInstance;
@@ -111,7 +108,6 @@ function beefaloWorld({
     world,
     prefabs,
     physics,
-    scheduler,
     componentUpdates,
     spawn,
     restore,
@@ -134,7 +130,6 @@ function beefaloWorld({
     dispose: () => {
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -159,19 +154,19 @@ function setup(random: () => number = () => 0) {
     record: () => scene.prefabs.exportRecords().find(({ record }) => record.id === inst.entityId)!.record,
     /** Advance game time to the next day boundary, running every task due on the way. */
     endDay: () => {
-      scene.scheduler.advance(scene.world.secondsUntilNextDay(scene.scheduler.now));
+      scheduler.advance(scene.world.secondsUntilNextDay(scheduler.now));
     },
     /** Game time reaches the end of the current clip. */
     complete: () => {
       const timer = animstate.timer.value;
       if (timer.status === 'scheduled') {
-        scene.scheduler.advanceTo(timer.endTime);
+        scheduler.advanceTo(timer.endTime);
       }
     },
     /** The frame: game time, the physics step moving the body, then the beefalo's component update. */
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
-        scene.scheduler.advance(0.1);
+        scheduler.advance(0.1);
         scene.physics.step(0.1);
         scene.componentUpdates.update(0.1);
       }
@@ -183,16 +178,16 @@ describe('wild beefalo behavior', () => {
   it('times graze_empty from entry and begins the next idle timeout during the post animation', () => {
     const s = setup();
     s.inst.StopBrain();
-    s.scheduler.advanceTo(0.9);
+    scheduler.advanceTo(0.9);
     expect(s.inst.state).toBe('idle');
-    s.scheduler.advanceTo(1);
+    scheduler.advanceTo(1);
     expect(s.inst.state).toBe('graze_empty');
     expect(s.playAnimation).toHaveBeenLastCalledWith('graze2_pre', false);
     expect(s.pushAnimation).toHaveBeenLastCalledWith('graze2_loop', false);
     // No animation completion yet: the timeout must still run during the pre animation.
-    s.scheduler.advanceTo(1.9);
+    scheduler.advanceTo(1.9);
     expect(s.inst.state).toBe('graze_empty');
-    s.scheduler.advanceTo(2);
+    scheduler.advanceTo(2);
     expect(s.inst.state).toBe('idle');
     expect(s.clip()).toBe('graze2_pst');
     expect(s.pushAnimation).toHaveBeenLastCalledWith('idle_loop', true);
@@ -225,20 +220,20 @@ describe('wild beefalo behavior', () => {
       const locomotor = s.inst.components.locomotor;
       const sleeper = s.inst.components.sleeper;
       const luaWalk = operations.find(operation => operation.kind === 'transition' && operation.name === 'walk_start')!;
-      s.scheduler.advance(luaWalk.tick * FRAMES);
+      scheduler.advance(luaWalk.tick * FRAMES);
       locomotor.WalkInDirection(0);
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       s.complete();
-      s.scheduler.advance(41 * FRAMES);
+      scheduler.advance(41 * FRAMES);
       locomotor.Stop();
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       s.complete();
       sleeper.GoToSleep();
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       s.complete();
-      s.scheduler.advance(46 * FRAMES);
+      scheduler.advance(46 * FRAMES);
       sleeper.WakeUp();
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       s.complete();
       s.inst.sg.goToState('alert');
 
@@ -267,22 +262,22 @@ describe('wild beefalo behavior', () => {
       s.inst.StopBrain();
       const locomotor = s.inst.components.locomotor;
       locomotor.WalkInDirection(0);
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('walk_start');
       locomotor.RunInDirection(0);
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('run_start');
       expect(s.clip()).toBe('run2_pre');
       s.complete();
       expect(s.inst.state).toBe('run');
       expect(s.clip()).toBe('run2_loop');
       locomotor.WalkInDirection(0);
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('walk_start');
       locomotor.RunInDirection(0);
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       locomotor.Stop();
-      s.scheduler.advance(FRAMES);
+      scheduler.advance(FRAMES);
       expect(s.inst.state).toBe('run_stop');
       expect(s.clip()).toBe('run2_pst');
       s.complete();
@@ -295,24 +290,24 @@ describe('wild beefalo behavior', () => {
   it('cancels grazing on sleep and does not replay a cancelled pre animation after returning to the same state', () => {
     const s = setup();
     s.inst.StopBrain();
-    s.scheduler.advanceTo(1);
+    scheduler.advanceTo(1);
     s.inst.components.sleeper.GoToSleep();
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
     // `nowake` keeps sleep_pre playing until animover, even if waking occurs during it.
     s.inst.components.sleeper.WakeUp();
     s.inst.StopBrain();
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
     s.complete();
     expect(s.inst.state).toBe('wake');
     s.complete();
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(s.inst.state).toBe('graze_empty');
     expect(s.clip()).toBe('graze2_pre');
     const calls = s.playAnimation.mock.calls.length;
     s.inst.remove();
-    s.scheduler.advance(100);
+    scheduler.advance(100);
     expect(s.playAnimation).toHaveBeenCalledTimes(calls);
     s.dispose();
   });
@@ -364,17 +359,17 @@ describe('wild beefalo behavior', () => {
       const playSound = vi.spyOn(s.inst.SoundEmitter, 'PlaySound');
       s.inst.StopBrain();
       s.inst.sg.goToState('walk');
-      s.scheduler.advanceTo(14 * FRAMES);
+      scheduler.advanceTo(14 * FRAMES);
       expect(playSound).not.toHaveBeenCalled();
-      s.scheduler.advanceTo(15 * FRAMES);
+      scheduler.advanceTo(15 * FRAMES);
       expect(playSound).toHaveBeenCalledExactlyOnceWith('dontstarve/beefalo/walk');
-      s.scheduler.advanceTo(40 * FRAMES);
+      scheduler.advanceTo(40 * FRAMES);
       expect(playSound).toHaveBeenCalledTimes(2);
       expect(playSound).toHaveBeenLastCalledWith('dontstarve/beefalo/walk');
 
-      s.scheduler.advanceTo(60 * FRAMES);
+      scheduler.advanceTo(60 * FRAMES);
       s.inst.sg.goToState('walk_stop');
-      s.scheduler.advanceTo(90 * FRAMES);
+      scheduler.advanceTo(90 * FRAMES);
       expect(playSound).toHaveBeenCalledTimes(2);
     } finally {
       s.dispose();
@@ -388,21 +383,21 @@ describe('wild beefalo behavior', () => {
     // The day/night effect reacts in a microtask without advancing game time.
     s.setNight(true);
     await new Promise(resolve => setTimeout(resolve, 0));
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(s.inst.state).toBe('sleep');
     expect(s.inst.components.sleeper.IsAsleep()).toBe(true);
     expect(s.inst.physics.GetMotorSpeed()).toBe(0);
     s.complete();
     expect(s.clip()).toBe('sleep_loop');
-    const sleepingSince = s.scheduler.now;
-    s.scheduler.advanceTo(sleepingSince + 45 * FRAMES);
+    const sleepingSince = scheduler.now;
+    scheduler.advanceTo(sleepingSince + 45 * FRAMES);
     expect(playSound).not.toHaveBeenCalled();
-    s.scheduler.advanceTo(sleepingSince + 46 * FRAMES);
+    scheduler.advanceTo(sleepingSince + 46 * FRAMES);
     expect(playSound).toHaveBeenCalledExactlyOnceWith('dontstarve/beefalo/sleep');
     s.setNight(false);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(s.inst.components.sleeper.IsAsleep()).toBe(false);
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     expect(s.clip()).toBe('sleep_pst');
     s.complete();
     expect(s.inst.state).toBe('idle');
@@ -428,7 +423,7 @@ describe('wild beefalo behavior', () => {
     expect(restored.components.periodicspawner.timerState.value).toEqual({ status: 'stopped' });
     const poopCalls = vi.mocked(s.world.spawnPoop).mock.calls.length;
     s.inst.remove();
-    s.scheduler.advance(200);
+    scheduler.advance(200);
     expect(s.world.spawnPoop).toHaveBeenCalledTimes(poopCalls);
     s.dispose();
     const late = setup(() => 0.999);
@@ -488,9 +483,9 @@ describe('wild beefalo behavior', () => {
     expect(use.useOn(target)).toBe(true);
     use.arrive();
     expect(graph.stateName).toBe('shave');
-    graph.update(0.9);
+    scheduler.advance(0.9);
     expect(beard.bits.value).toBe(3);
-    graph.update(0.1);
+    scheduler.advance(0.1);
     expect(inventory.GetActiveItem()).toBe(razor);
     use.dispose();
     graph.dispose();
@@ -632,10 +627,10 @@ describe('beefalo health', () => {
     const { health } = s.inst.components;
     expect([health.maxhealth, health.currenthealth, health.nofadeout]).toEqual([BEEFALO_HEALTH, BEEFALO_HEALTH, true]);
     health.SetVal(900);
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     // (500 * 2) / (total_day_time * 3) * 10
     expect(health.currenthealth).toBeCloseTo(900 + (1000 / (480 * 3)) * 10);
-    s.scheduler.advance(480 * 3);
+    scheduler.advance(480 * 3);
     expect(health.currenthealth).toBe(BEEFALO_HEALTH);
     s.dispose();
   });
@@ -787,7 +782,7 @@ describe('original beefalo assets', () => {
     inst.RestartBrain();
     inst.sg.goToState('idle');
     for (let i = 0; i < 240; i++) {
-      s.scheduler.advance(1 / 60);
+      scheduler.advance(1 / 60);
       physics.step(1 / 60);
       s.componentUpdates.update(1 / 60);
     }
@@ -806,7 +801,7 @@ describe('original beefalo assets', () => {
     s.physics.addBody(player);
     let stoppedAt = 0;
     for (let i = 0; i < 120; i++) {
-      s.scheduler.advance(1 / 60);
+      scheduler.advance(1 / 60);
       player.velocity.x = i < 10 ? 16 : 0; // player_common MakeCharacterPhysics(75, .5) at run speed
       s.physics.step(1 / 60);
       s.componentUpdates.update(1 / 60);

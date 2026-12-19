@@ -1,5 +1,4 @@
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 
 export const CHILD_SPAWN_TIMER = 'ChildSpawner_SpawnPeriod';
 export const CHILD_REGEN_TIMER = 'ChildSpawner_RegenPeriod';
@@ -88,7 +87,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
   private spawnChild?: () => Child | undefined;
   private readonly home: Home;
   private readonly random: () => number;
-  constructor(home: Home, scheduler: GameTimeScheduler, saved?: ChildSpawnerSave, random = Math.random) {
+  constructor(home: Home, saved?: ChildSpawnerSave, random = Math.random) {
     this.home = home;
     this.random = random;
     this.childreninside = saved?.childreninside ?? 1;
@@ -97,7 +96,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
     this.isRegening = saved?.regening ?? true;
     this.nextSpawn = saved?.timetonextspawn ?? 0;
     this.nextRegen = saved?.timetonextregen ?? 0;
-    this.regen = new ComponentTimer(scheduler, () => {
+    this.regen = new ComponentTimer(() => {
       if (this.useexternaltimer) {
         return;
       }
@@ -106,7 +105,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
       this.startRegen();
     });
     this.timer = this.regen.snapshot;
-    this.spawnTick = new ComponentTimer(scheduler, () => {
+    this.spawnTick = new ComponentTimer(() => {
       if (this.useexternaltimer) {
         return;
       }
@@ -126,7 +125,7 @@ export class ChildSpawner<Home, Child extends ChildSpawnerChild<Home>> {
         this.spawnTick.start(this.tickPeriod);
       }
     });
-    this.queuedSpawn = new ComponentTimer(scheduler, () => {
+    this.queuedSpawn = new ComponentTimer(() => {
       if (!this.awake || !this.queued) {
         return;
       }

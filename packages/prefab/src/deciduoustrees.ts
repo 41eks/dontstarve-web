@@ -6,7 +6,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { Growable } from '../../componets/src/growable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Timer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { DeciduousTreeLeaves, type LeafWorld } from './deciduousTreeLeaves';
@@ -58,7 +57,6 @@ const FRAMES = 1 / 30;
 SetSharedLootTable('deciduoustree_burnt', [['acorn', 0.1]]);
 
 export interface DeciduousWorld extends LeafWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
   /** DefaultBurntFn: one ash at the burnt inst's position. */
@@ -93,7 +91,6 @@ export class DeciduousInstance extends PrefabInstance {
     this.world = world;
     this.random = random;
     this.color = 0.5 + random() * 0.5;
-    this.BindScheduler(world.scheduler);
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
     this.deploySmartRadius = 1;
@@ -104,7 +101,7 @@ export class DeciduousInstance extends PrefabInstance {
     // MakeSnowCoveredPristine: the snow override and hidden layer are the art's (see assets), so plants stay instanced;
     // the display shows the layer by the world's issnowcovered.
     this.sprite.setSnowCovered();
-    const workable = addComponent(this, 'workable', Workable, () => world.scheduler.now);
+    const workable = addComponent(this, 'workable', Workable);
     workable.SetWorkAction('CHOP');
     workable.SetOnWorkCallback(chop_tree);
     workable.SetOnFinishCallback(chop_down_tree);
@@ -116,7 +113,6 @@ export class DeciduousInstance extends PrefabInstance {
       this,
       'growable',
       Growable,
-      world.scheduler,
       DECIDUOUS_GROW_TIME.map(time => ({
         time: () => time.base + (random() * 2 - 1) * time.random,
         fn: () => setStage(this),
@@ -126,14 +122,13 @@ export class DeciduousInstance extends PrefabInstance {
     );
     growable.loopstages = true;
     growable.springgrowth = true;
-    addComponent(this, 'timer', Timer, world.scheduler, ['decay']);
+    addComponent(this, 'timer', Timer, ['decay']);
     this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === 'decay') {
         this.remove();
       }
     });
     const leaves = (this.leaves = new DeciduousTreeLeaves(
-      world.scheduler,
       world,
       {
         lastWorkTime: () => this.components.workable?.lastworktime.value,

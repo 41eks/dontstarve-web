@@ -10,6 +10,7 @@ import {
   type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
+  GetTime,
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { MandrakeBrain } from '../../brains/src/mandrakebrain';
@@ -49,7 +50,7 @@ import type { PrefabWorldContext } from './worldContext';
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
 /** TheWorld, AllPlayers and SpawnPrefab as mandrake_active.lua and its brain reach them. */
-export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> & {
+export type MandrakeActiveWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> & {
   getWatchWorldContent: GetWatchWorldContent;
   componentUpdates?: ComponentUpdates;
   fx?: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter'>;
@@ -104,7 +105,7 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
@@ -318,29 +319,25 @@ function OnUpdate(inst: MandrakeActiveInstance, dt: number): void {
   if (inst.status.value !== 'active' || inst.components.health.IsDead()) {
     return;
   }
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
 /** Lua 136-195: `local function fn` on the master sim, in its order. */
 function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error('mandrake_active needs the world scheduler');
-  }
   const inst = new MandrakeActiveInstance(
     MANDRAKE_ACTIVE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
+  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
   // Lua 141. DynamicShadow:SetSize (Lua 147) is not ported. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
   // Lua 146: Transform:SetFourFaced.
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   // Lua 151.
@@ -359,7 +356,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   // Lua 163-170.
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'combat', Combat);
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(CONFIG.health);
   health.nofadeout = true;
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
@@ -380,7 +377,7 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
 
   // Lua 179-182.
-  inst.SetStateGraph(entity => MandrakeStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => MandrakeStateGraph(entity));
   inst.sg.mem.burn_on_electrocute = CONFIG.burnOnElectrocute;
   inst.SetBrain(entity => new MandrakeBrain(entity));
 

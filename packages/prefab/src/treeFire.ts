@@ -6,7 +6,6 @@ import { addComponent, removeComponent } from './components';
 import { Burnable, type BurnableInst, type BurnFXData, type BurnSmoke } from '../../componets/src/burnable';
 import type { Propagator } from '../../componets/src/propagator';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { CAMPFIREFIRE_ART, CampfireFire } from './campfirefire';
 import { Fire, FIRE_ART, FIRE_ART_OPTIONS, FIRE_ID } from './fire';
 import { NIGHTLIGHT_FLAME, NIGHTLIGHT_FLAME_ART } from './nightlight_flame';
@@ -93,7 +92,6 @@ export class FireFxHost {
 }
 
 export interface BurnEnvironment {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
 }
 
@@ -116,17 +114,13 @@ export class BurnableBinding {
   private readonly inst: PrefabInstance;
   private disposed = false;
 
-  constructor(
-    inst: BurnableInst,
-    spec: BurnSpec,
-    env: Pick<BurnEnvironment, 'fire'> & Partial<Pick<BurnEnvironment, 'scheduler'>>,
-  ) {
+  constructor(inst: BurnableInst, spec: BurnSpec, env: BurnEnvironment) {
     const owner = inst instanceof PrefabInstance ? inst : prefabInstance((inst as { model?: THREE.Object3D }).model);
     if (!owner) {
       throw new Error('Burnable fire effects need a logical prefab owner');
     }
     this.inst = owner;
-    this.burnable = addComponent(owner, 'burnable', Burnable, env.scheduler);
+    this.burnable = addComponent(owner, 'burnable', Burnable);
     this.burnable.SetFXLevel(spec.fxLevel);
     this.burnable.SetBurnTime(spec.burnTime);
     bindBurnableFire(owner, this.burnable, env.fire);
@@ -136,7 +130,6 @@ export class BurnableBinding {
     this.burnable.SetOnExtinguishFn(spec.onExtinguish ? () => spec.onExtinguish!() : undefined);
     this.burnable.SetOnBurntFn(() => spec.onBurnt());
     this.propagator = addPropagator(owner, spec.propagator, spec.propagatorValues, {
-      scheduler: env.scheduler,
       getWatchWorldContent: getBoundWatchWorldContent(),
     });
   }

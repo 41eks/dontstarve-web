@@ -1,5 +1,4 @@
 import type { LuaFn } from './luaFn';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export interface FishableInst {
@@ -34,9 +33,9 @@ export class Fishable {
   private readonly respawn: ComponentTimer;
   private readonly inst: FishableInst;
 
-  constructor(inst: FishableInst, scheduler: GameTimeScheduler) {
+  constructor(inst: FishableInst) {
     this.inst = inst;
-    this.respawn = new ComponentTimer(scheduler, () => this.onRespawn());
+    this.respawn = new ComponentTimer(() => this.onRespawn());
     inst.addTag('fishable');
   }
 

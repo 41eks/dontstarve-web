@@ -2,13 +2,12 @@ import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { PlayerProx } from '../src/playerprox';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import * as tileManager from '../src/tileManager';
 
 it('shares tile-pair distances across prefabs, reversed pairs and snapshots while keeping exact entity distances', async () => {
-  const scheduler = new GameTimeScheduler();
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
   // Unique out-of-map tiles keep this cache assertion independent of other tests.
   const origin = new THREE.Vector3(1200.1, 0, 2400.1),
     otherOrigin = new THREE.Vector3(1211.9, 0, 2400.1);
@@ -50,13 +49,11 @@ it('shares tile-pair distances across prefabs, reversed pairs and snapshots whil
     first.dispose();
     second.dispose();
     unbind();
-    scheduler.dispose();
   }
 });
 
 it('caches player tiles between position snapshots and skips far players without missing adjacent players or the far transition', async () => {
-  const scheduler = new GameTimeScheduler();
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
   const origin = new THREE.Vector3(11.9, 0, -0.1),
     onnear = vi.fn(),
     onfar = vi.fn();
@@ -97,7 +94,6 @@ it('caches player tiles between position snapshots and skips far players without
   } finally {
     prox.dispose();
     unbind();
-    scheduler.dispose();
     tiles.mockRestore();
     distanceX.mockRestore();
     distanceZ.mockRestore();
@@ -105,8 +101,7 @@ it('caches player tiles between position snapshots and skips far players without
 });
 
 it('keeps large radii, negative and out-of-map coordinates, and strict 3D distance boundaries', async () => {
-  const scheduler = new GameTimeScheduler();
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
   const origin = new THREE.Vector3(-0.1, 0, -0.1);
   const prox = new PlayerProx({ isValid: () => true, getPosition: () => origin }, getWatchWorldContent);
   prox.SetDist(24, 30);
@@ -131,15 +126,13 @@ it('keeps large radii, negative and out-of-map coordinates, and strict 3D distan
   } finally {
     prox.dispose();
     unbind();
-    scheduler.dispose();
   }
 });
 
 it('suspends detection outside the tickingarea and resyncs when it becomes active again', async () => {
-  const scheduler = new GameTimeScheduler(),
-    awake = createSignal(true),
+  const awake = createSignal(true),
     area = createMemo(() => awake.get());
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler, () => area);
+  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(() => area);
   const origin = new THREE.Vector3(0, 0, 0),
     near = vi_fn(),
     far = vi_fn();
@@ -173,14 +166,12 @@ it('suspends detection outside the tickingarea and resyncs when it becomes activ
   } finally {
     prox.dispose();
     unbind();
-    scheduler.dispose();
   }
 });
 
 it("gates the player positions by the tile of an inst that moves, as its transform's tracker follows it", async () => {
-  const scheduler = new GameTimeScheduler();
   const awakeTile = 2;
-  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler, tile =>
+  const { playerpositions, getWatchWorldContent, unbind } = bindTestWorld(tile =>
     createMemo(() => tile.get() === awakeTile),
   );
   const tile = createSignal(1);
@@ -201,7 +192,6 @@ it("gates the player positions by the tile of an inst that moves, as its transfo
   } finally {
     prox.dispose();
     unbind();
-    scheduler.dispose();
   }
 });
 

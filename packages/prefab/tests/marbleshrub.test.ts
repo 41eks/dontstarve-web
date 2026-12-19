@@ -8,7 +8,6 @@ import { marbleShrubWorld } from '../../../tests/fixtures/marbleShrubFixture';
 import { prefabInstance } from '../src/prefabInstance';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { inventorySlotAddress } from '../../inventory/src';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -20,6 +19,7 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -40,7 +40,6 @@ function setup() {
     scene = new THREE.Scene(),
     player = new THREE.Group(),
     physics = new CANNON.World();
-  const scheduler = new GameTimeScheduler();
   const ground = new ItemWorldFixture(
     scene,
     new THREE.PerspectiveCamera(),
@@ -52,8 +51,8 @@ function setup() {
   );
   const spawnGroundItem: ItemWorldFixture['spawnGroundItem'] = (definition, position, options) =>
     ground.spawnGroundItem(definition, position, options);
-  const { snowLevel } = bindTestWorld(scheduler);
-  const shrubs = marbleShrubWorld(scene, { scheduler, spawnGroundItem }, { physics });
+  const { snowLevel } = bindTestWorld();
+  const shrubs = marbleShrubWorld(scene, { spawnGroundItem }, { physics });
   const { saplings } = shrubs;
   const registry = new EntityRegistry();
   registry.register(PREFAB_DEFINITIONS.marbleShrubs, {
@@ -99,7 +98,6 @@ function setup() {
     snowLevel,
     inventory,
     scene,
-    scheduler,
     ground,
     shrubs,
     saplings,
@@ -109,7 +107,6 @@ function setup() {
     dispose: () => {
       registry.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -248,7 +245,7 @@ it("plays a drawn shrub's grow clip and then rests on the new stage's idle", asy
     const shrub = s.shrubs.spawn('marbleshrub_short', new THREE.Vector3(12, 0, 24));
     await prefabDisplay(workTargets('MINE', s.scene)[0].model)!.artLoaded();
     expect(shrub.sprite.currentAnimation).toBe('idle_short');
-    s.scheduler.advance(2700);
+    scheduler.advance(2700);
     s.shrubs.update(0);
     expect(shrub.sprite.currentAnimation).toBe('grow_short_to_normal');
     for (let i = 0; i < 300; i++) {

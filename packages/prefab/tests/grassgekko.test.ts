@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { GRASSGEKKOHERD_ID, HerdInstance, herdPrefabs } from '../src/herds';
 import { PrefabDisplayGroup, SpriteState, prefabDisplay } from '@dontstarve-web/display';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -13,7 +13,6 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { Burnable } from '../../componets/src/burnable';
@@ -51,16 +50,14 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
   prefabs.register(
     grassGekkoPrefabs({
-      scheduler,
       componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
@@ -69,7 +66,7 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     }),
   );
-  prefabs.register(herdPrefabs({ scheduler }));
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.grassGekkos);
   registry.registerPrefabs(PREFAB_DEFINITIONS.herds);
@@ -83,7 +80,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   return {
     registry,
     prefabs,
-    scheduler,
     update(dt: number) {
       scheduler.advance(dt);
       componentUpdates.update(dt);
@@ -98,7 +94,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       displays.dispose();
       componentUpdates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -184,7 +179,7 @@ it('keeps its clip, appearance, drawn catnap times and saved fields across tile 
     context.awake.set(false);
     await Promise.resolve();
     expect(inst.status.value).toBe('asleep');
-    context.scheduler.advance(100);
+    scheduler.advance(100);
     context.awake.set(true);
     await Promise.resolve();
     await display.artLoaded();
@@ -220,13 +215,13 @@ it('round-trips the real c_spawn and c_save path with the dropped tail, and refu
     expect(spawned.sprite.sprite.value.clip).toMatchObject(IDLE);
     // scare: frame 4 drops the tail as cutgrass loot and starts the regrow timer; leaving hides the tail.
     spawned.sg.goToState('scare');
-    first.scheduler.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(first.spawnLoot).toHaveBeenCalledWith('cutgrass', spawned.getPosition(), undefined);
     expect(spawned.hasTail).toBe(false);
     spawned.sg.goToState('idle');
     expect(tailHidden(spawned)).toBe(true);
     spawned.components.health.SetVal(100);
-    first.scheduler.advance(10);
+    scheduler.advance(10);
 
     let exported = '';
     const template = await readSave('initial-world.json');
@@ -239,7 +234,7 @@ it('round-trips the real c_spawn and c_save path with the dropped tail, and refu
               entities: { [ID]: first.registry.exportRecords()[ID] },
               inventory: inventory.exportSaved(),
               playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
-              elapsedSeconds: first.scheduler.now,
+              elapsedSeconds: scheduler.now,
             },
             SAVE_CATALOG,
           );
@@ -516,7 +511,7 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
   const stopTrace = traceLuaCalls(call => calls.push(call));
   try {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    context.scheduler.advance(input.startTick * secondsPerTick);
+    scheduler.advance(input.startTick * secondsPerTick);
     for (const entity of input.entities ?? []) {
       const target = new PrefabInstance(entity.id, new SpriteState({ name: IDLE.name, none: true }));
       target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());
@@ -693,7 +688,7 @@ it('c_spawns an empty grassgekkoherd that gathers a gekko, and c_save keeps its 
           entities: s.registry.exportRecords(),
           inventory: inventory.exportSaved(),
           playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
-          elapsedSeconds: s.scheduler.now,
+          elapsedSeconds: scheduler.now,
         },
         SAVE_CATALOG,
       );

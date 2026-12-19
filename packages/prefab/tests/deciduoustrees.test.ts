@@ -4,10 +4,9 @@ import * as THREE from 'three';
 import { createTestArea, useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createSignal, type GetWatchWorldContent, type SeasonState } from '../../signals/src';
+import { createSignal, type GetWatchWorldContent, type SeasonState, scheduler } from '../../signals/src';
 import { DECIDUOUS_CLIP_FRAMES, type DeciduousInstance, deciduousPrefabs } from '../src/deciduoustrees';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LootDropper } from '../../componets/src/lootdropper';
 import { DeciduousTreeLeaves } from '../src/deciduousTreeLeaves';
 import { ArchiveSpriteAssets } from '../../animation/src/archiveSprite';
@@ -51,8 +50,7 @@ async function setup(seasonName: SeasonState['season'] = 'summer', getWatchWorld
 const leavesOf = (model: THREE.Object3D) => (prefabInstance(model) as unknown as DeciduousInstance).leaves.state;
 
 it('cycles three source size banks, swaps seasonal leaves without sharing tint, and completes winter leaf removal through the scheduler while unloaded', async () => {
-  const snowScheduler = new GameTimeScheduler(),
-    world = bindTestWorld(snowScheduler);
+  const world = bindTestWorld();
   const s = await setup('summer', world.getWatchWorldContent),
     sharedDisposed = vi.fn();
   try {
@@ -68,12 +66,12 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
     expect((model.children[0].children[0].children[0] as THREE.Mesh).visible).toBe(false);
     expect((model.children[0].children[0].children[0] as THREE.Mesh).geometry.drawRange.count).toBeGreaterThan(0);
     const timer = growth.state.timer.value;
-    s.scheduler.advance(100);
+    scheduler.advance(100);
     expect(growth.state.timer.value).toBe(timer);
-    s.scheduler.advance(350);
+    scheduler.advance(350);
     expect(work.GetWorkLeft()).toBe(10);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_short_to_normal');
-    s.scheduler.advance(1500);
+    scheduler.advance(1500);
     expect(work.GetWorkLeft()).toBe(15);
     s.season.set({ season: 'autumn', progress: 0.5 });
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -98,7 +96,7 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
     world.snowLevel.set(0.02);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(hidden).not.toHaveBeenCalled();
-    s.scheduler.advance(20);
+    scheduler.advance(20);
     expect(leaves.build.value).toBe('barren');
     expect(leaves.leaf.value).toBe('barren');
     await area.visit(new THREE.Vector3());
@@ -116,7 +114,7 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
     ).toEqual(['log', 'log', 'log']);
     s.season.set({ season: 'spring', progress: 0.5 });
     await new Promise(resolve => setTimeout(resolve, 0));
-    s.scheduler.advance(20);
+    scheduler.advance(20);
     expect(leaves.leaf.value).toBe('normal');
     expect(leavesOf(tree.transform.model)).toBe(leaves);
     growth.DoGrowth();
@@ -126,7 +124,6 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
   } finally {
     s.dispose();
     world.unbind();
-    snowScheduler.dispose();
   }
   expect(sharedDisposed).toHaveBeenCalledOnce();
 });
@@ -143,7 +140,7 @@ it('shows growth settled while unloaded as its final stage without the transitio
     expect(root.parent).toBeNull();
     expect(prefabInstance(root)!.components).toBe(components);
     expect(controller.loaded).toBe(false);
-    s.scheduler.advance(5000);
+    scheduler.advance(5000);
     await area.visit(new THREE.Vector3(2, 0, 0));
     await drawn(root);
     expect(root.parent).toBe(s.scene);
@@ -187,7 +184,7 @@ it('drops two autumn acorns, preserves a saved stump and its seasonal build, and
       expect(icon.enabled).toBe(false);
       expect(prefabInstance(loaded.transform.model)!.isRemoved).toBe(true);
       expect(restored.dropLoot).toHaveBeenLastCalledWith([{ itemId: 'log', count: 1 }], loaded.position);
-      restored.scheduler.advance(5000);
+      scheduler.advance(5000);
       await area.visit(new THREE.Vector3());
       expect(restored.records()).toEqual([]);
     } finally {
@@ -198,8 +195,7 @@ it('drops two autumn acorns, preserves a saved stump and its seasonal build, and
   }
 });
 it('arms daily boundary tasks, preserves pending leaf-change time on load, and retains the literal Lua work-time deferral', () => {
-  const scheduler = new GameTimeScheduler(),
-    season = createSignal<SeasonState>({ season: 'autumn', progress: 0.9 });
+  const season = createSignal<SeasonState>({ season: 'autumn', progress: 0.9 });
   let lastWork: number | undefined;
   const owner = {
     lastWorkTime: () => lastWork,
@@ -215,7 +211,7 @@ it('arms daily boundary tasks, preserves pending leaf-change time on load, and r
     secondsUntilNextDay: (now: number) => 480 - (now % 480),
     seasonCalendar: () => ({ remainingDays: 2, lengths: { autumn: 20, winter: 15, spring: 20, summer: 15 } }),
   };
-  const leaves = new DeciduousTreeLeaves(scheduler, world, owner, () => 0.5);
+  const leaves = new DeciduousTreeLeaves(world, owner, () => 0.5);
   leaves.Initialize();
   const day = leaves.state.dayTimer.value;
   scheduler.advance(200);
@@ -224,7 +220,7 @@ it('arms daily boundary tasks, preserves pending leaf-change time on load, and r
   expect(leaves.state.changeTimer.value).toEqual({ status: 'scheduled', endTime: 945 });
   const saved = leaves.OnSave();
   leaves.dispose();
-  const loaded = new DeciduousTreeLeaves(scheduler, world, owner, () => 0.5);
+  const loaded = new DeciduousTreeLeaves(world, owner, () => 0.5);
   loaded.Initialize(saved);
   expect(loaded.OnSave()).toEqual(saved);
   lastWork = 0;
@@ -251,21 +247,19 @@ it('retains an imported stump with no leaf target and its decay task while visua
       },
     });
     await area.visit(new THREE.Vector3(1000, 0, 1000));
-    s.scheduler.advance(9);
+    scheduler.advance(9);
     const [record] = s.records();
     expect(record.components.deciduoustree).toEqual({ stump: true, leaf_state: 'normal' });
     expect(record.components.deciduousTimer?.timers.decay.timeleft).toBe(1);
     restored.prefabs.spawn('deciduoustree', new THREE.Vector3(), record);
-    restored.scheduler.advance(1);
+    scheduler.advance(1);
     expect(restored.records()).toEqual([]);
     s.dispose();
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(s.records()).toHaveLength(0);
   } finally {
     s.dispose();
     restored.dispose();
-    s.scheduler.dispose();
-    restored.scheduler.dispose();
   }
 });
 

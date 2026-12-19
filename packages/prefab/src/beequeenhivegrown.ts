@@ -3,7 +3,6 @@ import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import { Workable } from '../../componets/src/workable';
 import { Timer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
@@ -14,10 +13,6 @@ export const BEEQUEENHIVEGROWN_ID = 'beequeenhivegrown' as const;
 export const BEEQUEEN_HIVE_MAX_WORK = 16;
 const SEG_TIME = 30;
 
-export interface BeeQueenHiveWorld {
-  scheduler: GameTimeScheduler;
-}
-
 /** beequeenhive.lua `fn` for the grown hive: saved work, regeneration and its delayed honey appearance. */
 export class BeeQueenHiveInstance extends PrefabInstance {
   _honeytask?: EntityTask;
@@ -26,9 +21,8 @@ export class BeeQueenHiveInstance extends PrefabInstance {
     timer: Timer;
   };
 
-  constructor(world: BeeQueenHiveWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(BEEQUEENHIVEGROWN_ID, new SpriteState({ name: 'large', held: true, billboard: true }));
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     this.setScale(1.4);
     for (const tag of ['event_trigger', 'antlion_sinkhole_blocker']) {
@@ -43,7 +37,7 @@ export class BeeQueenHiveInstance extends PrefabInstance {
     workable.SetMaxWork(BEEQUEEN_HIVE_MAX_WORK);
     workable.SetWorkLeft(BEEQUEEN_HIVE_MAX_WORK);
     workable.savestate = true;
-    addComponent(this, 'timer', Timer, world.scheduler, ['hiveregen']);
+    addComponent(this, 'timer', Timer, ['hiveregen']);
     this.ListenForEvent('timerdone', (_inst, data) => onTimer(this, data.name));
     setHoneyLevel(this, honeyLevel(workable.GetWorkLeft()));
     workable.SetOnWorkCallback(onWorked);
@@ -127,12 +121,12 @@ function onTimer(inst: BeeQueenHiveInstance, name: string): void {
 }
 
 /** The Prefab("beequeenhivegrown", fn, assets) beequeenhive.lua returns. */
-export function beeQueenHivePrefabs(
-  world: BeeQueenHiveWorld,
-): Readonly<Record<typeof BEEQUEENHIVEGROWN_ID, PrefabEntityDefinition<BeeQueenHiveInstance>>> {
+export function beeQueenHivePrefabs(): Readonly<
+  Record<typeof BEEQUEENHIVEGROWN_ID, PrefabEntityDefinition<BeeQueenHiveInstance>>
+> {
   return {
     [BEEQUEENHIVEGROWN_ID]: {
-      fn: position => new BeeQueenHiveInstance(world, position),
+      fn: position => new BeeQueenHiveInstance(position),
       assets: { animationArchive: 'bee_queen_hive.zip', buildArchives: ['bee_queen_hive.zip'], bank: 'bee_queen_hive' },
       assetOptions: { instancedAnimations: 'all' },
       // MakeObstaclePhysics(inst, PHYS_RAD_LRG).

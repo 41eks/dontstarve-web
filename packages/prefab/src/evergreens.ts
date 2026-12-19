@@ -10,7 +10,6 @@ import { Waxable } from '../../componets/src/oceantreeSignatures';
 import { Timer } from '../../componets/src/timer';
 import { TOTAL_DAY_TIME } from '../../componets/src/perishable';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -87,7 +86,6 @@ export interface EvergreenSaveState {
 }
 
 export interface EvergreenWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
   /** DefaultBurntFn: one ash at the burnt inst's position. */
@@ -128,7 +126,6 @@ export class EvergreenInstance extends PrefabInstance {
     this.world = world;
     this.random = random;
     this.variant = EVERGREEN_VARIANTS[id];
-    this.BindScheduler(world.scheduler);
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
     this.deploySmartRadius = 1;
@@ -156,7 +153,6 @@ export class EvergreenInstance extends PrefabInstance {
       this,
       'growable',
       Growable,
-      world.scheduler,
       EVERGREEN_GROW_TIME.map(time => ({
         time: () => time.base + (random() * 2 - 1) * time.random,
         fn: () => setStage(this),
@@ -166,7 +162,7 @@ export class EvergreenInstance extends PrefabInstance {
     );
     growable.loopstages = true;
     growable.springgrowth = true;
-    addComponent(this, 'timer', Timer, world.scheduler, ['decay']);
+    addComponent(this, 'timer', Timer, ['decay']);
     this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === 'decay') {
         this.remove();

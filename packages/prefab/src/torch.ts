@@ -114,13 +114,9 @@ export function onattack(_weapon: object, attacker: object, target: object): voi
 /** (owner or inst).SoundEmitter: a held torch sounds from its owner, one on the ground from its own transform. */
 const ownerSound = (owner?: EquipmentOwner) => owner?.getPosition?.();
 
-/** inst:DoTaskInTime(0, ...): the next game-time step, or at once for an inst outside a world. */
-function DoTaskInTime0(inst: TorchEntity, run: () => void): EntityTask | undefined {
-  if (inst.worldServices?.scheduler) {
-    return inst.DoTaskInTime(0, run);
-  }
-  run();
-  return undefined;
+/** inst:DoTaskInTime(0, ...): the next game-time step. */
+function DoTaskInTime0(inst: TorchEntity, run: () => void): EntityTask {
+  return inst.DoTaskInTime(0, run);
 }
 
 function DoIgniteSound(inst: TorchEntity, position: ReadonlyVector3 | undefined): void {
@@ -383,16 +379,12 @@ function onfuelchange(newsection: number, inst: TorchEntity): void {
     inst.persists = false;
     inst.addTag('NOCLICK');
     // As in Lua, fueled:DoDelta then runs SetDepletedFn(inst.Remove) in this same call, which ends the erosion at once.
-    const scheduler = inst.components.perishable.scheduler;
-    if (scheduler) {
-      const erode = new ErodeAway(
-        scheduler,
-        amount => inst.sprite.setErosion(amount),
-        () => inst.remove(),
-      );
-      inst.onRemove(() => erode.dispose());
-      erode.start();
-    }
+    const erode = new ErodeAway(
+      amount => inst.sprite.setErosion(amount),
+      () => inst.remove(),
+    );
+    inst.onRemove(() => erode.dispose());
+    erode.start();
   } else {
     inst.remove();
   } // Shouldn't reach here.

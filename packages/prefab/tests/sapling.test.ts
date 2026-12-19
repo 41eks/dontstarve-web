@@ -20,7 +20,6 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { bindTestWorld, tickWorld, drawn, plantInstance } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createSignal } from '../../signals/src';
 import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
@@ -54,8 +53,7 @@ function setup(inventory = createPickupInventory()) {
     '/dst/data/anim',
     player,
   );
-  const scheduler = new GameTimeScheduler();
-  const { season, unbind } = bindTestWorld(scheduler);
+  const { season, unbind } = bindTestWorld();
   const saplings = plantManager(saplingPrefabs, scene, {
     spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
@@ -94,7 +92,6 @@ function setup(inventory = createPickupInventory()) {
     ground.dispose();
     inventory.dispose();
     unbind();
-    scheduler.dispose();
   };
   return {
     inventory,
@@ -103,7 +100,6 @@ function setup(inventory = createPickupInventory()) {
     ground,
     saplings,
     season,
-    scheduler,
     registry,
     save,
     dispose,
@@ -153,7 +149,7 @@ it('picks twigs, regrows after four days through grow → sway, and saves/restor
     expect(s.inventory.count('twigs')).toBe(1);
     expect(animation.currentAnimation).toBe('picked');
     expect(prefabInstance(model)!.listTags()).not.toContain('pickable');
-    tickWorld(s.scheduler, prefabDisplays(s.saplings), 1000, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.saplings), 1000, new THREE.Quaternion());
 
     const saved = deserializeSave(s.save(), SAVE_CATALOG);
     const [record] = saved.world.entities.sapling;
@@ -163,11 +159,11 @@ it('picks twigs, regrows after four days through grow → sway, and saves/restor
     expect(plantInstance(copy).sprite.currentAnimation).toBe('empty');
     expect(lookupPrefabInstance(copy)?.entityId).toBe(lookupPrefabInstance(model)?.entityId);
 
-    tickWorld(s.scheduler, prefabDisplays(s.saplings), 920, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.saplings), 920, new THREE.Quaternion());
     expect(plantInstance(model).components.pickable.state.phase.value).toBe('ready');
     expect(animation.currentAnimation).toBe('grow');
     for (let frame = 0; frame < 45; frame++) {
-      tickWorld(s.scheduler, prefabDisplays(s.saplings), 1 / 30, new THREE.Quaternion());
+      tickWorld(prefabDisplays(s.saplings), 1 / 30, new THREE.Quaternion());
     }
     expect(animation.currentAnimation).toBe('sway');
     // Regrowth tasks may not exceed TUNING.SAPLING_REGROW_TIME.
@@ -210,7 +206,7 @@ it('digs sapling_moon into dug_sapling_moon plus ready twigs, and burns a picked
     expect(collectEquippedItemActions(torch, undefined, findActionEntity(model)!, true)).toContain('LIGHT');
     plantInstance(model).components.burnable.Ignite();
     expect(s.saplings.exportRecords()).toEqual([]);
-    tickWorld(s.scheduler, prefabDisplays(s.saplings), 20, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.saplings), 20, new THREE.Quaternion());
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(model.parent).toBeNull();
     expect(s.ground.groundStacks().at(-1)).toMatchObject({ itemId: 'ash', count: 1 });
@@ -230,22 +226,22 @@ it('restores an imported wither check through save/load, reschedules on expiry a
       }).transform.model,
     );
     expect(prefabInstance(model)!.listTags()).toContain('witherable');
-    tickWorld(s.scheduler, prefabDisplays(s.saplings), 1, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.saplings), 1, new THREE.Quaternion());
     const saved = deserializeSave(s.save(), SAVE_CATALOG),
       record = saved.world.entities.sapling[0];
     expect(record.components.witherable).toEqual({ taskSeconds: 1.5 });
     const copy = await drawn(restored.saplings.restore('sapling', record).transform.model);
     const witherable = plantInstance(copy).components.witherable;
     const timer = witherable!.state.timer.value;
-    tickWorld(restored.scheduler, prefabDisplays(restored.saplings), 1, new THREE.Quaternion());
+    tickWorld(prefabDisplays(restored.saplings), 1, new THREE.Quaternion());
     expect(witherable!.state.timer.value).toBe(timer);
-    tickWorld(restored.scheduler, prefabDisplays(restored.saplings), 0.5, new THREE.Quaternion());
+    tickWorld(prefabDisplays(restored.saplings), 0.5, new THREE.Quaternion());
     expect(witherable!.state.timer.value).not.toBe(timer);
     expect(witherable!.state.timer.value.status).toBe('scheduled');
     expect(plantInstance(copy).components.pickable.canBePicked).toBe(true);
     plantInstance(copy).remove();
     expect(witherable!.state.timer.value).toEqual({ status: 'stopped' });
-    tickWorld(restored.scheduler, prefabDisplays(restored.saplings), 60, new THREE.Quaternion());
+    tickWorld(prefabDisplays(restored.saplings), 60, new THREE.Quaternion());
     expect(restored.saplings.exportRecords()).toEqual([]);
   } finally {
     s.dispose();

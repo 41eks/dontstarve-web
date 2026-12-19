@@ -4,7 +4,7 @@ import { createSignal, getWatchWorldContent, type GetWatchWorldContent } from '@
 import { afterEach, expect, it, vi } from 'vitest';
 import { AcidInfusible } from '../src/acidinfusible';
 import { Combat } from '../src/combat';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { ACIDSMOKE_FX_ID, spawnAcidSmokeFx } from '../../prefab/src/acidsmoke_fx';
 import { addComponent } from '../../prefab/src/components';
 import { createEmptyEntity, type PrefabInstance } from '../../prefab/src/prefabInstance';
@@ -17,31 +17,29 @@ function setup(raining: boolean) {
     'fetch',
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
-  const scheduler = new GameTimeScheduler();
   const isacidraining = createSignal(raining);
-  const sources = { ...createTestWorldSources(scheduler), isacidraining };
+  const sources = { ...createTestWorldSources(), isacidraining };
   const watch: GetWatchWorldContent = (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options);
   const sprites = new SpriteResources('/dst/data/anim');
   const host = createEmptyEntity('acid_host').instance;
-  host.BindScheduler(scheduler);
   const infuse = vi.fn();
   const combat = addComponent(host, 'combat', Combat);
-  const acid = addComponent(host, 'acidinfusible', AcidInfusible, scheduler, watch);
+  const acid = addComponent(host, 'acidinfusible', AcidInfusible, watch);
   acid.SetFXLevel(3);
   acid.SetMultipliers({ DAMAGE: 1.5, DAMAGE_TAKEN: 0.75, SPEED: 1.15 });
   acid.SetOnInfuseFn(infuse);
   const spawned: PrefabInstance[] = [];
   acid.SetFXSpawner(() => {
-    const fx = spawnAcidSmokeFx(host, sprites, scheduler);
+    const fx = spawnAcidSmokeFx(host, sprites);
     spawned.push(fx.instance);
     return fx;
   });
   const smoke = () => spawned.at(-1);
-  return { scheduler, isacidraining, host, acid, combat, infuse, smoke };
+  return { isacidraining, host, acid, combat, infuse, smoke };
 }
 
 it('declares the acid smoke while the world acid rains and rain immunity does not cover the entity', () => {
-  const { scheduler, isacidraining, host, acid, combat, infuse, smoke } = setup(true);
+  const { isacidraining, host, acid, combat, infuse, smoke } = setup(true);
   try {
     // Already raining: the initialize task, not construction, infuses, after the prefab configured the component.
     expect(acid.infused.value).toBe(false);
@@ -85,6 +83,5 @@ it('declares the acid smoke while the world acid rains and rain immunity does no
     host.remove();
     expect(last.isRemoved).toBe(true);
   } finally {
-    scheduler.dispose();
   }
 });

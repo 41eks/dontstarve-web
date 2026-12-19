@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
 import { MOON_ALTAR_CROWN_CONFIG as CONFIG, MoonAltarPiece } from '../../packages/prefab/src/moon_altar_pieces';
@@ -40,8 +40,7 @@ async function setup() {
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
   const inventory = createPickupInventory();
-  const scheduler = new GameTimeScheduler();
-  const worldContent = bindTestWorld(scheduler, area.query);
+  const worldContent = bindTestWorld(area.query);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -54,7 +53,6 @@ async function setup() {
     { tickingarea: area.query },
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -70,7 +68,6 @@ async function setup() {
   return {
     inventory,
     registry,
-    scheduler,
     async command(text: string, save?: () => void) {
       return executeDebugCommand(text, inventory, prefab => registry.spawn(prefab), save);
     },
@@ -107,7 +104,7 @@ it('lifts, carries and puts down the crown through SGwilson heavy lifting', asyn
     expect(crown.components.heavyobstaclephysics?.IsObstacle()).toBe(true);
     expect(crown.components.inventoryitem.cangoincontainer).toBe(false);
 
-    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler: context.scheduler });
+    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), {});
     const doer = testPlayer({ entity: instance, inventory: context.inventory, position });
     const picker = { PushActionFilter: vi.fn(), PopActionFilter: vi.fn() };
     instance.components.playeractionpicker = picker;
@@ -169,7 +166,7 @@ it('lifts, carries and puts down the crown through SGwilson heavy lifting', asyn
     expect(picker.PopActionFilter).toHaveBeenLastCalledWith(HeavyLiftingActionFilter);
     expect(instance.sg.stateName).toBe('heavylifting_stop');
     expect(crown.inlimbo).toBe(false);
-    context.scheduler.advance(0.5);
+    scheduler.advance(0.5);
     expect(crown.components.heavyobstaclephysics?.IsObstacle()).toBe(true);
     frames(10);
     expect(instance.sg.stateName).toBe('idle');

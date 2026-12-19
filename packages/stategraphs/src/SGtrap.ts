@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { TRAP_CONFIG as CONFIG, type TrapCallbacks } from '../../prefab/src/generated/trap.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import { type StateGraphOwner, EventHandler, State, StateGraphInstance } from './stategraph';
@@ -94,7 +93,7 @@ const sprung_onexit: Callbacks['sprung.onexit'] = (inst: TrapStateGraph['inst'])
   }
 };
 
-export function createTrapStateGraph(inst: TrapStateInst, scheduler: GameTimeScheduler): TrapStateGraph {
+export function createTrapStateGraph(inst: TrapStateInst): TrapStateGraph {
   const state = State<TrapStateInst, TrapState>;
   const event = EventHandler<TrapStateInst, TrapState>;
   const states = [
@@ -120,7 +119,7 @@ export function createTrapStateGraph(inst: TrapStateInst, scheduler: GameTimeSch
       onexit: sprung_onexit,
     }),
   ];
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+  const sg = new StateGraphInstance(inst, states, []);
   sg.listenForEvent('ondropped', callback_L3C31);
   sg.goToState('idle');
   return sg;

@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { inventorySlotAddress } from '../../inventory/src';
 
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import type { BookstationInstance } from '../src/bookstation';
 import { prefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
@@ -40,7 +40,7 @@ function stubArt() {
 }
 
 /** The world a bookstation is spawned in: the shared manager, the inventory its shelf registers with, and the player. */
-function stationWorld(scheduler = new GameTimeScheduler(), tags: string[] = [], playerAt = new THREE.Vector3()) {
+function stationWorld(tags: string[] = [], playerAt = new THREE.Vector3()) {
   const inventory = createPickupInventory(),
     player = withEntity(new THREE.Group(), 'wilson', tags);
   player.position.copy(playerAt);
@@ -50,7 +50,6 @@ function stationWorld(scheduler = new GameTimeScheduler(), tags: string[] = [], 
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
       inventory.registerContainer(...args),
     unregisterContainer: (...args: Parameters<typeof inventory.unregisterContainer>) =>
@@ -66,12 +65,12 @@ function stationWorld(scheduler = new GameTimeScheduler(), tags: string[] = [], 
       return item;
     },
   } as unknown as WorldContext;
-  return { inventory, scheduler, buildings: managedBuildings(world), player: prefabInstance(player)! };
+  return { inventory, buildings: managedBuildings(world), player: prefabInstance(player)! };
 }
 
 function createStation(tags: string[] = [], playerAt = new THREE.Vector3(0, 0, 0)) {
   stubArt();
-  const { inventory, scheduler, buildings, player } = stationWorld(undefined, tags, playerAt);
+  const { inventory, buildings, player } = stationWorld(tags, playerAt);
   const model = buildings.spawnFromSave('bookstation', {
     id: 'shelf',
     transform: { position: [0, 0, 0], rotationY: 0 },
@@ -86,11 +85,9 @@ function createStation(tags: string[] = [], playerAt = new THREE.Vector3(0, 0, 0
     buildings.dispose();
     player.remove();
     inventory.dispose();
-    scheduler.dispose();
   };
   return {
     inventory,
-    scheduler,
     inst,
     player,
     container,
@@ -101,7 +98,7 @@ function createStation(tags: string[] = [], playerAt = new THREE.Vector3(0, 0, 0
 }
 
 it('keeps crafting through proximity changes and only the last activation restores the idle animation and stops sound', () => {
-  const { scheduler, inst, player, dispose } = createStation();
+  const { inst, player, dispose } = createStation();
   const stop = vi.fn(),
     setVolume = vi.fn();
   const play = vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop, setVolume, isPlaying: () => true });
@@ -154,7 +151,7 @@ it('counts occupied slots for the layers but only runs RestoreBooks while a book
 });
 
 it('accepts only bookcabinet items, shows shelf layers by fill level and restores book uses over time', () => {
-  const { inventory, scheduler, inst, container, hidden, uses, dispose } = createStation();
+  const { inventory, inst, container, hidden, uses, dispose } = createStation();
   try {
     expect([...hidden()].sort()).toEqual(['empty', 'full', 'mid']); // an empty cabinet hides every layer
     inventory.add('cutgrass', 1);
@@ -198,13 +195,12 @@ it('doubles the restore for a nearby bookbuilder and stops when the station burn
       inventory.getEntity(held)!.components.finiteuses.use(2);
       inventory.transfer(held, shelf(0), 1);
     }
-    near.scheduler.advance(30);
-    far.scheduler.advance(30);
+    scheduler.advance(30);
     expect(near.uses(0).remaining).toBeCloseTo(3.1);
     expect(far.uses(0).remaining).toBeCloseTo(3.05);
 
     near.player.addTag('playerghost');
-    near.scheduler.advance(30);
+    scheduler.advance(30);
     expect(near.uses(0).remaining).toBeCloseTo(3.15);
 
     near.inst.PushEvent('ms_giftopened');
@@ -213,7 +209,7 @@ it('doubles the restore for a nearby bookbuilder and stops when the station burn
     expect(near.inst.hasTag('burnt')).toBe(true);
     expect(near.inst.components.container).toBeUndefined();
     expect(near.inst.RestoreTask).toBeUndefined();
-    near.scheduler.advance(2);
+    scheduler.advance(2);
     near.inst.PushEvent('ms_giftopened');
     expect(near.inst.AnimState.IsCurrentAnimation('burnt')).toBe(true);
     expect(near.inst.GetPersistData().building).toEqual({ burnt: true });
@@ -252,16 +248,14 @@ it('loads a burning shelf as burnt, drops its books and leaves one hammer hit', 
     loaded.buildings.dispose();
     loaded.inventory.dispose();
     loaded.player.remove();
-    loaded.scheduler.dispose();
   }
 });
 
 it('spawns a skinned bookstation through c_spawn and keeps books with fractional uses through c_save and reload', async () => {
   stubArt();
   const library = (slot: number) => ({ containerId: 'world:bookstation:library', slotKey: String(slot) });
-  const scheduler = new GameTimeScheduler();
-  const { inventory, buildings } = stationWorld(scheduler);
-  const { inventory: restored, buildings: restoredBuildings } = stationWorld(scheduler);
+  const { inventory, buildings } = stationWorld();
+  const { inventory: restored, buildings: restoredBuildings } = stationWorld();
   try {
     const spawn = async (id: string) => {
       if (id !== 'bookstation') {
@@ -323,12 +317,11 @@ it('spawns a skinned bookstation through c_spawn and keeps books with fractional
     restoredBuildings.dispose();
     inventory.dispose();
     restored.dispose();
-    scheduler.dispose();
   }
 });
 
 it('moves a partly used 3-use book between slots and restores it in 0.03 steps', () => {
-  const { inventory, scheduler, uses, dispose } = createStation();
+  const { inventory, uses, dispose } = createStation();
   try {
     inventory.add('book_moon', 1);
     inventory.getEntity(held)!.components.finiteuses.use(1);

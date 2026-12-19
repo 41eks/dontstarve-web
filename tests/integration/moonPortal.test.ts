@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
@@ -66,24 +67,23 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
     {},
     { tickingarea: () => createMemo(() => true) },
   );
-  const { scheduler, prefabs } = world;
+  const { prefabs } = world;
   const events = new EventEmitter<WorldEvents>();
   prefabs.register(
     portalPrefabs({
       isCave,
       worldEvents: events,
-      scheduler,
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
     }),
   );
   const registry = new EntityRegistry([], prefabs, () => new Vector3(2, 0, 1), world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   registry.registerPrefabs(PREFAB_DEFINITIONS.portals);
-  const playerPrefab = CHARACTERS[prefab].create('/dst/data/anim', new World(), { scheduler });
+  const playerPrefab = CHARACTERS[prefab].create('/dst/data/anim', new World(), {});
   prefabs.track(playerPrefab.instance);
   playerPrefab.instance.setPosition(0, 0, 0);
   const player = playerPrefab.instance;
-  player.BindWorld({ scheduler, worldEvents: events });
+  player.BindWorld({ worldEvents: events });
   player.components.inventory = inventory;
   inventory.bindActor(player);
   if (!hasPlayerInventory(player)) {
@@ -111,7 +111,6 @@ function setup(prefab: CharacterId = 'wilson', isCave = false) {
     executeDebugCommand(text, inventory, id => registry.spawn(id), save);
   return {
     inventory,
-    scheduler,
     player,
     template,
     registry,
@@ -146,23 +145,23 @@ it('channels an active idol, drops possessions, and restores only age and paid b
   expect(target._task).toBeDefined();
   target.setPosition(92, 0, 1);
   s.player.setPosition(91, 0, 1);
-  s.scheduler.advance(2);
+  scheduler.advance(2);
   expect(invobject.components.inventoryitem.image.value?.icon).toBe('moonrockidolon.tex');
   expect(offer()).toBe(true);
   expect(s.player.sg.stateName).toBe('dochannelaction');
-  s.player.sg.update(7 * FRAMES);
+  scheduler.advance(7 * FRAMES);
   expect(s.player.sg.hasStateTag('busy')).toBe(false);
-  s.player.sg.update(2.7);
+  scheduler.advance(2.7);
   expect(s.inventory.GetActiveItem()).toBe(invobject);
-  s.player.sg.update(0.1);
+  scheduler.advance(0.1);
   expect(invobject.isRemoved).toBe(true);
   expect(target.components.moontrader.AcceptOffering(s.player, invobject)).toEqual([false]);
   expect(s.inventory.GetActiveItem()).toBeNull();
   expect(s.player.controllerEnabled).toBe(false);
   expect(s.state().entities.twigs).toHaveLength(1);
   expect(s.select).not.toHaveBeenCalled();
-  s.scheduler.advance(14 * FRAMES);
-  s.scheduler.advance(0);
+  scheduler.advance(14 * FRAMES);
+  scheduler.advance(0);
   expect(s.select).toHaveBeenCalledTimes(1);
   const session = sessionStorageFixture();
   storeReroll(session, s.template, s.state(), s.template.snapshot.id, 'wortox');
@@ -181,14 +180,15 @@ it('channels an active idol, drops possessions, and restores only age and paid b
   fresh.spawner.SpawnAtLocation(fresh.events, fresh.player, ...save.players.local.transform.position, false);
   OnPlayerJoined(fresh.player);
   expect(fresh.inventory.get(inventorySlotAddress(0))).toMatchObject({ itemId: 'wortox_soul', count: 6 });
-  expect(fresh.player.components.age!.GetAge()).toBeCloseTo(2);
+  // Alive 2 seconds before the offering and 3 channelling it: aging pauses when the portal takes the player.
+  expect(fresh.player.components.age!.GetAge()).toBeCloseTo(5);
   expect(fresh.inventory.buffered()).toEqual(['campfire']);
   expect(fresh.state().entities[PORTAL_ID][0].components.players).toBeUndefined();
   expect(fresh.player.IsVisible()).toBe(false);
-  fresh.scheduler.advance(12 * FRAMES);
+  scheduler.advance(12 * FRAMES);
   expect(fresh.player.IsVisible()).toBe(true);
   expect(fresh.player.controllerEnabled).toBe(false);
-  fresh.scheduler.advance(75 * FRAMES);
+  scheduler.advance(75 * FRAMES);
   expect(fresh.player.controllerEnabled).toBe(true);
   finishReroll(session);
   expect(readReroll(session)).toBeUndefined();
@@ -198,19 +198,19 @@ it('keeps the idol on interruption and rejects an offering that moved before tim
   const s = setup();
   const { offer, invobject } = await s.offering();
   offer();
-  s.player.sg.update(0.5);
+  scheduler.advance(0.5);
   s.player.sg.cancelAction();
   expect(s.inventory.GetActiveItem()).toBe(invobject);
   offer();
   s.inventory.DropItem(invobject);
-  s.player.sg.update(3.1);
+  scheduler.advance(3.1);
   expect(invobject.isRemoved).toBe(false);
   expect(s.state().entities[PORTAL_ID][0].components.players).toBeUndefined();
   expect(s.select).not.toHaveBeenCalled();
-  s.scheduler.advance(1);
+  scheduler.advance(1);
   expect(invobject.components.inventoryitem.image.value?.icon).toBe('moonrockidolon.tex');
   invobject.setPosition(90, 0, 90);
-  s.scheduler.advance(2.1);
+  scheduler.advance(2.1);
   expect(invobject.components.inventoryitem.image.value?.icon).toBe('moonrockidol.tex');
 });
 
@@ -242,7 +242,7 @@ it('persists held souls without reissuing starting items and releases a transien
   expect((await s.command('c_give("wortox_soul", 2)')).ok).toBe(true);
   expect((await s.command('c_spawn("wortox_soul")')).ok).toBe(true);
   s.player.stats.health.DoDelta(-30);
-  s.scheduler.advance(1.1);
+  scheduler.advance(1.1);
   expect(s.player.stats.health.currenthealth).toBe(190);
   expect(s.state().entities.wortox_soul).toHaveLength(0);
   let json = '';
@@ -260,7 +260,7 @@ it('persists held souls without reissuing starting items and releases a transien
   OnPlayerJoined(next.player);
   expect(next.inventory.get(inventorySlotAddress(0))).toMatchObject({ itemId: 'wortox_soul', count: 2 });
   next.inventory.DropEverything();
-  next.scheduler.advance(2);
+  scheduler.advance(2);
   expect(next.inventory.get(inventorySlotAddress(0))).toBeNull();
 });
 

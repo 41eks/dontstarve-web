@@ -1,5 +1,5 @@
 import { batch, createMemo, createSignal, readonlySignal } from '../../signals/src';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export type BeardVerdict = { ok: true } | { ok: false; reason?: string };
@@ -23,10 +23,8 @@ export interface BeardSave {
 
 /** What the beard needs from its world: the day boundary, and where its prize bits go. */
 export interface BeardHost {
-  /** The scene's game-time scheduler, shared with every other component timer. */
-  readonly scheduler: GameTimeScheduler;
   /**
-   * Seconds from the scheduler time `now` until the world's next day boundary, strictly positive.
+   * Seconds from the game time `now` until the world's next day boundary, strictly positive.
    * The world owns the day length, so the beard never reads the clock or the tuning itself.
    */
   secondsUntilNextDay(now: number): number;
@@ -109,7 +107,7 @@ export class Beard {
 
   constructor(inst: BeardInst, host: BeardHost) {
     this.host = host;
-    this.dayTimer = new ComponentTimer(host.scheduler, () => {
+    this.dayTimer = new ComponentTimer(() => {
       OnDayComplete(this);
       if (this.isgrowing) {
         this.WatchCycles();
@@ -180,7 +178,7 @@ export class Beard {
 
   /** `WatchWorldState("cycles")`: wait for the next day boundary. */
   private WatchCycles(): void {
-    this.dayTimer.start(this.host.secondsUntilNextDay(this.host.scheduler.now));
+    this.dayTimer.start(this.host.secondsUntilNextDay(GetTime()));
   }
 
   // /** Lua 81-93. */

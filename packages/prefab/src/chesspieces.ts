@@ -4,7 +4,6 @@ import { groundLootSpawner } from './groundPrefab';
 import { SpriteState } from '@dontstarve-web/display';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Equippable } from '../../componets/src/equippable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { HeavyObstaclePhysics } from '../../componets/src/heavyobstaclephysics';
 import { InventoryItem } from '../../componets/src/inventoryitem';
@@ -35,7 +34,6 @@ export interface SubmersibleSaveState {
   force_no_repositioning: boolean;
 }
 export interface ChesspieceWorld {
-  scheduler: GameTimeScheduler;
   fx?: WorldContext['fx'];
   /** lootdropper:SpawnLootPrefab when the piece is hammered; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
@@ -69,7 +67,7 @@ export class ChesspieceInstance extends PrefabInstance {
     // SetMaterial: MATERIALS[marble].prefab.
     const lootdropper = addComponent(this, 'lootdropper', LootDropper, groundLootSpawner(world));
     lootdropper.SetLoot(['marble']);
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetHauntValue(TUNING_HAUNT_TINY);
     addComponent(this, 'inspectable', Inspectable);
     addComponent(this, 'equippable', Equippable, 'body');

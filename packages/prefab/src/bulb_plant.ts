@@ -2,7 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from './components/gameTimeScheduler';
+import { GetTime } from './components/gameTimeScheduler';
 import { ComponentTimer } from './components/timer';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { type PrefabLocalLight } from './localLight';
@@ -85,7 +85,6 @@ const FRAMES = 1 / 30;
 export interface BulbPlantWorld {
   /** LightWatcher level at the plant; the host samples ambient and other lights. */
   getLightLevel(model: THREE.Group): number;
-  scheduler: GameTimeScheduler;
 }
 
 /** STATE_ANIMS: the first clip plays once, then the second; only `idle` loops. */
@@ -183,11 +182,9 @@ export class BulbPlantInstance extends PrefabInstance {
           : BULB_PLANT_VARIANTS[Math.min(1, Math.floor(Math.random() * 2))];
     SetPlantArt(this);
     this.addTag('plant');
-    const scheduler = world.scheduler;
-    this.BindScheduler(scheduler);
-    this.tweenStartedAt = scheduler.now - this.tweenDuration;
-    this.rechargeTimer = new ComponentTimer(scheduler, () => this.Recharge());
-    this.turnoffTimer = new ComponentTimer(scheduler, () => this.TurnOff());
+    this.tweenStartedAt = GetTime() - this.tweenDuration;
+    this.rechargeTimer = new ComponentTimer(() => this.Recharge());
+    this.turnoffTimer = new ComponentTimer(() => this.TurnOff());
     addComponent(
       this,
       'pickable',
@@ -197,8 +194,6 @@ export class BulbPlantInstance extends PrefabInstance {
       this.variant === 'double' ? 2 : this.variant === 'triple' ? 3 : 1,
       () => this.onpickedfn(),
       () => this.onregenfn(),
-      undefined,
-      { scheduler: scheduler },
     );
     // The engine's LightWatcher samples while the entity is awake.
     this.ListenForEvent('entitysleep', StopLightWatcher);
@@ -320,13 +315,13 @@ export class BulbPlantInstance extends PrefabInstance {
   /** math.random(LIGHT_MIN_TIME, LIGHT_MAX_TIME), then OnLightDirty from frame 0. */
   private startTween(): void {
     this.tweenDuration = 4 + Math.min(4, Math.floor(Math.random() * 5));
-    this.tweenStartedAt = this.world.scheduler.now;
+    this.tweenStartedAt = GetTime();
     this.refreshLight();
   }
 
   /** EndLight: the tween jumps to its last frame. */
   private endTween(): void {
-    this.tweenStartedAt = this.world.scheduler.now - this.tweenDuration;
+    this.tweenStartedAt = GetTime() - this.tweenDuration;
     this.refreshLight();
   }
 
@@ -336,7 +331,7 @@ export class BulbPlantInstance extends PrefabInstance {
       return;
     }
     // The last step lands on the tween's end, as OnUpdateLight clamps _lightframe to _lightmaxframe.
-    const remaining = this.tweenStartedAt + this.tweenDuration - this.world.scheduler.now;
+    const remaining = this.tweenStartedAt + this.tweenDuration - GetTime();
     const done = remaining <= 1e-9;
     this.light.set(bulbPlantLight(this.lightOn, done ? 1 : 1 - remaining / this.tweenDuration, this.variant));
     if (!done && !this._lighttask) {

@@ -39,15 +39,9 @@ import { catalogLootSpawner } from './services';
 
 export function registerFlowers(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    worldEvents,
-    prefabFire,
-    groundItems,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'prefabFire' | 'groundItems'>,
+  { worldEvents, prefabFire, groundItems }: ScenePrefabInputs<'worldEvents' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, flowerRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     worldEvents,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -56,10 +50,9 @@ export function registerFlowers(
 
 export function registerBulbPlants(
   target: ScenePrefabTarget,
-  { worldState, dstLighting }: ScenePrefabInputs<'worldState' | 'dstLighting'>,
+  { dstLighting }: ScenePrefabInputs<'worldState' | 'dstLighting'>,
 ) {
   registerPrefabFamily(target, bulbPlantRegistration, {
-    scheduler: worldState.scheduler,
     getLightLevel: model => dstLighting.sampleLightLevel(model.position, model),
   });
 }
@@ -69,7 +62,6 @@ export function registerMushroomPlants(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, mushroomPlantRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -90,7 +82,6 @@ export function registerMushtrees(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, mushtreeRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -108,21 +99,19 @@ export function registerMushtrees(
 
 export function registerMarbleShrubs(
   target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, marbleShrubRegistration, {
-    scheduler: worldState.scheduler,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 
 export function registerMarbleBeanSaplings(
   target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, marbleBeanSaplingRegistration, {
-    scheduler: worldState.scheduler,
     spawnPrefab: (id, position) => prefabs.spawnAs(MarbleShrubInstance, id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
   });
@@ -138,7 +127,6 @@ export function registerRockAvocadoBushes(
   }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, rockAvocadoBushRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -151,11 +139,10 @@ export function registerRockAvocadoBushes(
 
 export function registerRockAvocadoSaplings(
   target: ScenePrefabTarget,
-  { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
+  { prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, rockAvocadoSaplingRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -172,7 +159,6 @@ export function registerBerrybushes(
   }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, berrybushRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -188,7 +174,6 @@ export function registerMonkeytails(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, monkeytailRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -203,7 +188,6 @@ export function registerGrasses(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, grassRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -216,7 +200,6 @@ export function registerSaplings(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, saplingRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -235,7 +218,6 @@ export function registerCaveBananaTrees(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, caveBananaTreeRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -250,7 +232,6 @@ export function registerCaveFerns(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, caveFernRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -263,7 +244,6 @@ export function registerCarrotPlants(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, carrotPlantedRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -281,7 +261,6 @@ export function registerMonkeyBarrels(
 ) {
   const { registry } = target;
   registerPrefabFamily(target, monkeybarrelRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -295,7 +274,6 @@ export function registerLichens(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, lichenRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -314,7 +292,6 @@ export function registerCacti(
   }: ScenePrefabInputs<'worldState' | 'world' | 'inventory' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, cactusRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
@@ -342,7 +319,6 @@ export function registerTumbleweeds(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, tumbleweedRegistration, {
-    scheduler: worldState.scheduler,
     wind: worldState.worldwind,
     getWatchWorldContent: worldState.getWatchWorldContent,
     componentUpdates: worldState.componentUpdates,
@@ -387,7 +363,6 @@ export function registerEvergreens(
   registerPrefabFamily(target, evergreenRegistration, {
     camera,
     worldEvents,
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
@@ -402,15 +377,9 @@ export function registerEvergreens(
 
 export function registerPineconeSaplings(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    groundItems,
-    prefabFire,
-    turfMap,
-  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'prefabFire' | 'turfMap'>,
+  { groundItems, prefabFire, turfMap }: ScenePrefabInputs<'groundItems' | 'prefabFire' | 'turfMap'>,
 ) {
   registerPrefabFamily(target, pineconeSaplingRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     spawnPrefab: (id, position) => target.prefabs.spawnAs(EvergreenInstance, id, position),
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -438,7 +407,6 @@ export function registerDeciduousTrees(
   registerPrefabFamily(target, deciduousRegistration, {
     camera,
     worldEvents,
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
@@ -465,7 +433,6 @@ export function registerLivingTrees(
   }: ScenePrefabInputs<'worldState' | 'world' | 'prefabFire' | 'groundItems' | 'turfMap' | 'followCamera'>,
 ) {
   registerPrefabFamily(target, livingTreeRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     physics: world,
     TheCamera: followCamera,
@@ -492,18 +459,11 @@ export function prepareFarmMap(
 /** farm_plow, farm_soil, farm_soil_debris and the sown seeds, with TheWorld.Map's soil functions they share. */
 export function registerFarm(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    inventory,
-    worldFx,
-    groundItems,
-    view,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'worldFx' | 'groundItems' | 'view'>,
+  { inventory, worldFx, groundItems, view }: ScenePrefabInputs<'inventory' | 'worldFx' | 'groundItems' | 'view'>,
   farmMap: FarmMap,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmRegistration, {
-    scheduler: worldState.scheduler,
     map: farmMap,
     fx: worldFx,
     worldEvents: view.worldEvents,
@@ -530,7 +490,6 @@ export function registerMoonTrees(
   registerPrefabFamily(target, moonTreeRegistration, {
     camera,
     worldEvents,
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
     growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
@@ -548,7 +507,6 @@ export function registerOceanTrees(
   { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, oceanTreeRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
     spawnLoot: catalogLootSpawner(groundItems),
@@ -560,7 +518,6 @@ export function registerMarshPlants(
   { worldState, prefabFire, groundItems }: ScenePrefabInputs<'worldState' | 'prefabFire' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, marshPlantRegistration, {
-    scheduler: worldState.scheduler,
     tickingarea: worldState.tickingarea,
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -590,7 +547,6 @@ export function registerPlantNormal(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, plantNormalRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     rain: worldState.weather.preciptype,
     getLocalTemperature: position => GetTemperatureAtXZ(() => worldState.temperature.value, position.x, position.z),
@@ -602,16 +558,14 @@ export function registerPlantNormal(
 export function registerFarmPlots(
   target: ScenePrefabTarget,
   {
-    worldState,
     inventory,
     prefabFire,
     worldEvents,
     worldFx,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'prefabFire' | 'worldEvents' | 'worldFx'>,
+  }: ScenePrefabInputs<'inventory' | 'prefabFire' | 'worldEvents' | 'worldFx'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlotRegistration, {
-    scheduler: worldState.scheduler,
     fire: prefabFire,
     worldEvents,
     fx: worldFx,

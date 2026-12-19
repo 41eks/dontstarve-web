@@ -12,7 +12,6 @@ import { serializeSave } from '../../../src/save/serialize';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Burnable } from '../../componets/src/burnable';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
@@ -32,6 +31,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { WORLD_SCALE } from '../src/tile';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const readSave = async (file: string) =>
   JSON.parse(await readFile(new URL(`../../../public/saves/${file}`, import.meta.url), 'utf8'));
@@ -49,9 +49,8 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
@@ -65,7 +64,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   });
   prefabs.register(
     mandrakeActivePrefabs({
-      scheduler,
       componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers,
@@ -85,7 +83,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
   return {
     registry,
     prefabs,
-    scheduler,
     world,
     update(dt: number) {
       scheduler.advance(dt);
@@ -105,7 +102,6 @@ function setup(position: Vector3, getPlayers: () => readonly PrefabInstance[] = 
       displays.dispose();
       componentUpdates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -170,7 +166,7 @@ it('keeps its clip, appearance and health across tile sleep, with the stategraph
     await Promise.resolve();
     expect(inst.status.value).toBe('asleep');
     // The plant clip is 1.37 s; asleep, its animover does not come.
-    context.scheduler.advance(10);
+    scheduler.advance(10);
     expect(inst.sg.stateName).toBe('plant');
     context.awake.set(true);
     await Promise.resolve();
@@ -197,7 +193,7 @@ it('round-trips the real c_spawn and c_save path, and refuses c_give', async () 
     const spawned = first.mandrake();
     expect(spawned.sprite.sprite.value.clip).toMatchObject(IDLE);
     spawned.components.health.SetVal(7);
-    first.scheduler.advance(5);
+    scheduler.advance(5);
 
     let exported = '';
     const template = await readSave('initial-world.json');
@@ -210,7 +206,7 @@ it('round-trips the real c_spawn and c_save path, and refuses c_give', async () 
               entities: { [ID]: first.registry.exportRecords()[ID] },
               inventory: inventory.exportSaved(),
               playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
-              elapsedSeconds: first.scheduler.now,
+              elapsedSeconds: scheduler.now,
             },
             SAVE_CATALOG,
           );
@@ -501,7 +497,7 @@ it.each(REPLAYS)('matches the original Lua mandrake_active replay %s', async nam
   const stopTrace = traceLuaCalls(call => calls.push(call));
   try {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    context.scheduler.advance(input.startTick * secondsPerTick);
+    scheduler.advance(input.startTick * secondsPerTick);
     for (const entity of input.entities ?? []) {
       const target = new PrefabInstance(entity.id, new SpriteState({ name: IDLE.name, none: true }));
       target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());

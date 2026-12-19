@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime, scheduler } from '../../componets/src/gameTimeScheduler';
 import { TRAP_STARFISH_CONFIG as CONFIG } from '../src/generated/trap_starfish.schema';
 import { trapStarfishPrefabs, TRAP_STARFISH_ID, TrapStarfishInstance } from '../src/trap_starfish';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -26,14 +26,12 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
-  const definitions = trapStarfishPrefabs({ scheduler, spawnGroundItem: () => undefined });
+  const definitions = trapStarfishPrefabs({ spawnGroundItem: () => undefined });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.trapStarfish);
@@ -46,9 +44,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, scheduler, awake, prefabs, registry, definitions, records, requested, dispose };
+  return { scene, awake, prefabs, registry, definitions, records, requested, dispose };
 }
 /** The imported default surface's starfish traps, as the game's save reader parses them. */
 async function importedTraps(): Promise<EntitySaveRecord[]> {
@@ -77,7 +74,7 @@ it('loads armed and sprung imported traps with the clips, tags, bank and reset t
     armedRecord = traps.find(record => !record.components.mine)!;
   expect(sprungRecord.components).toEqual({ mine: { sprung: true }, reset_task_time_remaining: expect.any(Number) });
   const remaining = sprungRecord.components.reset_task_time_remaining!;
-  const { registry, prefabs, scheduler, definitions, records, requested, dispose } = setup();
+  const { registry, prefabs, definitions, records, requested, dispose } = setup();
   try {
     await registry.restoreAll({ trap_starfish: [armedRecord, sprungRecord] });
     const armed = loaded(prefabs, armedRecord.id),
@@ -109,7 +106,7 @@ it('loads armed and sprung imported traps with the clips, tags, bank and reset t
     expect(sprung.components.mine.testTimer.value.status).toBe('stopped');
     expect(sprung.components.inspectable.getstatus?.(sprung)).toBe('CLOSED');
     expect(sprung.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.trap_idle.name, loop: true });
-    expect(sprung._reset_task_end_time).toBeCloseTo(sprung.GetTime() + remaining);
+    expect(sprung._reset_task_end_time).toBeCloseTo(GetTime() + remaining);
     await prefabDisplay(sprung.transform.model)!.artLoaded();
     expect(requested('star_trap.zip')).toBe(true);
     expect(records()).toEqual([
@@ -130,7 +127,7 @@ it('loads armed and sprung imported traps with the clips, tags, bank and reset t
 });
 
 it('keeps the sprung clip and reset time through tile sleep and restores them on wake', async () => {
-  const { scene, scheduler, awake, registry, prefabs, records, dispose } = setup();
+  const { scene, awake, registry, prefabs, records, dispose } = setup();
   try {
     const saved: EntitySaveRecord = {
       id: 'sleeping-trap',
@@ -184,7 +181,7 @@ it('keeps a c_spawn trap and a c_give dug trap through c_save and a reload, and 
     spawned.components.mine.Explode(undefined);
     expect(spawned.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.trap.name, loop: false });
     expect(spawned.sprite.sprite.value.queue).toEqual([{ name: CONFIG.clips.trap_idle.name, loop: true }]);
-    first.scheduler.advance(10);
+    scheduler.advance(10);
     const before = first.registry.exportRecords();
     let json = '';
     expect(

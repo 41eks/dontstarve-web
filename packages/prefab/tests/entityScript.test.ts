@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { HomeSeeker } from '../../componets/src/homeseeker';
-import { GameTimeScheduler } from '../../signals/src';
+import { scheduler } from '../../signals/src';
 import { CreateEntity, GetTaskRemaining, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { StateGraphInstance } from '../../stategraphs/src/stategraph';
@@ -43,7 +43,7 @@ it('preloads an item before its stack, then finishes loading its configured comp
 });
 
 it('binds the world to a CreateEntity(world) entity before its fn goes on, and spawning keeps it', () => {
-  const world = { scheduler: new GameTimeScheduler() };
+  const world = {} as PrefabWorldContext;
   const manager = new PrefabEntityManager<'probe', PrefabInstance>(
     new PrefabDisplayGroup(new THREE.Scene()),
     undefined,
@@ -62,7 +62,7 @@ it('binds the world to a CreateEntity(world) entity before its fn goes on, and s
   try {
     const inst = manager.spawn('probe', new THREE.Vector3());
     expect(inst.worldServices).toBe(world);
-    world.scheduler.advance(1);
+    scheduler.advance(1);
     expect(inst.hasTag('done')).toBe(true);
   } finally {
     manager.dispose();
@@ -129,14 +129,12 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
   });
 
   it('queues a pushed event for the stategraph tick when it listens, and gives it to the brain at once', () => {
-    const inst = entity('pigman'),
-      scheduler = new GameTimeScheduler();
+    const inst = entity('pigman');
     const handled: string[] = [];
     const sg = new StateGraphInstance<typeof inst, 'idle' | 'hit'>(
       inst,
       [{ name: 'idle', events: [{ name: 'attacked', fn: () => handled.push('attacked') }] }, { name: 'hit' }],
       [],
-      scheduler,
     );
     sg.goToState('idle');
     // GoToState's "newstate" reaches its own followers, and the inst echoing it does not loop back into the stategraph.
@@ -164,9 +162,8 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
   });
 
   it('removes in EntityScript order: onremove while valid, tasks cancelled, components, then OnRemoveEntity', () => {
-    const scheduler = new GameTimeScheduler();
     const inst = entity('molehill');
-    inst.BindWorld({ scheduler } as unknown as PrefabWorldContext);
+    inst.BindWorld({} as PrefabWorldContext);
     const order: string[] = [];
     const task = vi.fn(),
       periodic = vi.fn();
@@ -184,47 +181,37 @@ describe('EntityScript events and Remove on PrefabInstance', () => {
     scheduler.advance(5);
     expect(task).not.toHaveBeenCalled();
     expect(periodic).toHaveBeenCalledOnce();
-    scheduler.dispose();
   });
 
-  it("pushes an event in time, reports a task's remaining time, and keeps it when the entity joins another scheduler", () => {
-    const first = new GameTimeScheduler(),
-      second = new GameTimeScheduler(100);
+  it("pushes an event in time, reports a task's remaining time, and binds the world by reference", () => {
     const inst = entity('lightflier');
-    inst.BindScheduler(first);
     const heard = vi.fn();
     inst.ListenForEvent('timerdone', (_inst, data) => heard(data));
     const pushed = inst.PushEventInTime(2, 'timerdone', { name: 'grow' });
     const periodic = vi.fn(),
       repeating = inst.DoPeriodicTask(1, periodic, 0);
-    first.advance(0);
+    scheduler.advance(0);
     expect(periodic).toHaveBeenCalledOnce();
-    first.advance(0.5);
-    expect(GetTaskRemaining(pushed, first.now)).toBe(1.5);
-    // Moving to another world keeps what is left of each task, and the old scheduler no longer runs them. The world is
-    // bound by reference, as TheWorld: the entities that join it share one object.
-    const world = { scheduler: second } as unknown as PrefabWorldContext;
+    scheduler.advance(0.5);
+    expect(GetTaskRemaining(pushed)).toBe(1.5);
+    // The world is bound by reference, as TheWorld: the entities that join it share one object.
+    const world = {} as PrefabWorldContext;
     const neighbour = entity('lightflier');
     inst.BindWorld(world);
     neighbour.BindWorld(world);
     expect(inst.worldServices).toBe(world);
     expect(neighbour.worldServices).toBe(inst.worldServices);
-    expect(pushed.NextTime()).toBe(101.5);
-    first.advance(10);
-    expect(heard).not.toHaveBeenCalled();
-    expect(periodic).toHaveBeenCalledOnce();
-    second.advance(1.5);
+    expect(pushed.NextTime()).toBe(2);
+    scheduler.advance(1.5);
     expect(heard).toHaveBeenCalledExactlyOnceWith({ name: 'grow' });
     expect(pushed.NextTime()).toBeUndefined();
-    expect(GetTaskRemaining(pushed, second.now)).toBe(-1);
+    expect(GetTaskRemaining(pushed)).toBe(-1);
     expect(periodic).toHaveBeenCalledTimes(3);
     // A periodic task cancelled from its own callback does not run again.
     periodic.mockImplementation(() => repeating.Cancel());
-    second.advance(1);
-    second.advance(5);
+    scheduler.advance(1);
+    scheduler.advance(5);
     expect(periodic).toHaveBeenCalledTimes(4);
-    first.dispose();
-    second.dispose();
   });
 
   it('removes AddChild children after its components and before OnRemoveEntity, and parented entities as it retires', () => {
@@ -294,7 +281,6 @@ describe('EntityScript queries on PrefabInstance', () => {
       inst,
       [{ name: 'idle' }, { name: 'attack', tags: ['busy'] }],
       [],
-      new GameTimeScheduler(),
     );
     sg.goToState('attack');
     inst.FacePoint(0, 0, -2);
@@ -309,7 +295,7 @@ describe('EntityScript queries on PrefabInstance', () => {
     expect(() => inst.GetDistanceSqToInst(other)).toThrow();
   });
 
-  it('tests several tags at once, sleeps with its tile or in limbo, and keeps its age across schedulers', () => {
+  it('tests several tags at once, sleeps with its tile or in limbo, and counts its age from its spawn time', () => {
     const inst = entity('rabbit');
     inst.AddOrRemoveTag('animal', true);
     inst.AddOrRemoveTag('prey', true);
@@ -328,17 +314,10 @@ describe('EntityScript queries on PrefabInstance', () => {
     inst.ReturnToScene();
     expect(inst.IsAsleep()).toBe(false);
 
-    const first = new GameTimeScheduler(10),
-      second = new GameTimeScheduler(100);
-    expect(() => inst.GetTimeAlive()).toThrow();
-    inst.BindScheduler(first);
-    first.advance(4);
+    scheduler.advance(4);
     expect(inst.GetTimeAlive()).toBe(4);
-    inst.BindScheduler(second);
-    second.advance(1);
+    scheduler.advance(1);
     expect(inst.GetTimeAlive()).toBe(5);
-    first.dispose();
-    second.dispose();
   });
 
   it('makes the brain with SetBrain, holds it stopped per reason, and drops it while asleep for a new one on waking', () => {
@@ -383,10 +362,9 @@ describe('EntityScript queries on PrefabInstance', () => {
   });
 
   it('replaces and clears the stategraph, stops it in limbo, and releases it with the entity', () => {
-    const inst = entity('pigman'),
-      scheduler = new GameTimeScheduler();
+    const inst = entity('pigman');
     const graph = () => {
-      const sg = new StateGraphInstance<typeof inst, 'idle'>(inst, [{ name: 'idle' }], [], scheduler);
+      const sg = new StateGraphInstance<typeof inst, 'idle'>(inst, [{ name: 'idle' }], []);
       sg.goToState('idle');
       return Object.assign(sg, {
         stopSpy: vi.spyOn(sg, 'Stop'),
@@ -418,7 +396,6 @@ describe('EntityScript queries on PrefabInstance', () => {
   });
 
   it('runs no timeline for a state entered in limbo until the entity returns to the scene', () => {
-    const scheduler = new GameTimeScheduler();
     const inst = entity('mole');
     const fired = vi.fn();
     inst.SetStateGraph(() => {
@@ -434,7 +411,6 @@ describe('EntityScript queries on PrefabInstance', () => {
           },
         ],
         [],
-        scheduler,
       );
       sg.goToState('sleeping');
       return sg;
@@ -448,6 +424,5 @@ describe('EntityScript queries on PrefabInstance', () => {
     // StateGraphInstance:Update counts from lastupdatetime, so its first tick back covers the time in limbo.
     scheduler.advance(1 / 30);
     expect(fired.mock.calls).toEqual([['timeout'], []]);
-    scheduler.dispose();
   });
 });

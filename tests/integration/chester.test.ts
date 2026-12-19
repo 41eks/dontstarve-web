@@ -7,7 +7,7 @@ import { createMemo, createSignal } from '../../packages/signals/src';
 import { Follow } from '../../packages/behaviours/src/follow';
 import { SpriteState } from '../../packages/display/src/spriteState';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import {
@@ -85,12 +85,10 @@ function setup() {
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new Scene());
-  const scheduler = new GameTimeScheduler();
   const updates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
-    scheduler,
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
@@ -102,7 +100,6 @@ function setup() {
   };
   prefabs.register(
     chesterPrefabs({
-      scheduler,
       componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
@@ -144,7 +141,6 @@ function setup() {
       inventory.dispose();
       updates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };

@@ -6,7 +6,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { Growable } from '../../componets/src/growable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Timer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Worker } from '../../componets/src/workable';
 import { addComponent, removeComponent } from './components';
 import definitions from './definitions.json' with { type: 'json' };
@@ -68,7 +67,6 @@ SetSharedLootTable('moontree_burnt', [['charcoal', 1]]);
 const UNIT = TILE_SIZE / 4;
 
 export interface MoonTreeWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly camera: THREE.Camera;
   /** DefaultBurntFn: one ash at the burnt inst's position. */
@@ -103,7 +101,6 @@ export class MoonTreeInstance extends PrefabInstance {
     super(MOON_TREE_ID, new SpriteState({ name: definitions.moonTree.animationName, billboard: true }));
     this.world = world;
     this.random = random;
-    this.BindScheduler(world.scheduler);
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
     this.deploySmartRadius = 1.6 * UNIT;
@@ -127,7 +124,6 @@ export class MoonTreeInstance extends PrefabInstance {
       this,
       'growable',
       Growable,
-      world.scheduler,
       MOON_TREE_SIZES.map((size, index) => ({
         time: () => MOON_TREE_GROWTH_TIME[index].base + (random() * 2 - 1) * MOON_TREE_GROWTH_TIME[index].random,
         fn: () => setStage(this, size, index),
@@ -138,7 +134,7 @@ export class MoonTreeInstance extends PrefabInstance {
     );
     growable.loopstages = true;
     growable.springgrowth = true;
-    addComponent(this, 'timer', Timer, world.scheduler, ['decay']);
+    addComponent(this, 'timer', Timer, ['decay']);
     this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === 'decay') {
         this.remove();
@@ -446,7 +442,7 @@ export class MoonButterflySaplingInstance extends PrefabInstance {
     workable.SetWorkAction('DIG');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(dig_up_sapling);
-    const timer = addComponent(this, 'timer', Timer, world.scheduler, ['grow']);
+    const timer = addComponent(this, 'timer', Timer, ['grow']);
     this.ListenForEvent('timerdone', () => grow_sapling(this));
     timer.StartTimer(
       'grow',

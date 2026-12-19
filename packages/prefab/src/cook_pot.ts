@@ -198,9 +198,9 @@ function onload(inst: PrefabInstance, data: EntityPersistData): void {
  * inspectable status, hauntable, snow cover or OnLoadPostPass additems.
  */
 function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance {
-  const { fire, scheduler } = world;
-  if (!fire || !scheduler) {
-    throw new Error("A cookpot needs the world's fire effects and scheduler");
+  const { fire } = world;
+  if (!fire) {
+    throw new Error("A cookpot needs the world's fire effects");
   }
   const inst = new PrefabInstance(COOK_POT_ID, new SpriteState({ name: 'idle_empty', held: true, billboard: true }));
   inst.BindWorld(world);
@@ -216,7 +216,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance
   container.onopenfn = onopen;
   container.onclosefn = onclose;
 
-  const stewer = addComponent(inst, 'stewer', Stewer, scheduler, (prefab, count = 1) =>
+  const stewer = addComponent(inst, 'stewer', Stewer, (prefab, count = 1) =>
     world.dropLoot?.([{ itemId: prefab, count }], inst.position),
   );
   stewer.onstartcooking = startcookfn;
@@ -249,7 +249,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): PrefabInstance
         burn.dispose();
       },
     },
-    { fire, scheduler },
+    { fire },
   );
   inst.onRemove(() => burn.dispose());
   return inst;

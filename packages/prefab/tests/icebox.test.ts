@@ -347,6 +347,9 @@ it('saves a spawned fridge with skinned cold stones and food through c_save and 
     loaded.components.temperature!.OnUpdate(10);
     expect(loaded.components.temperature!.GetCurrent()).toBe(0);
     expect(loaded.components.fueled!.currentfuel).toBe(100);
+    // The saved session ends here: the restored one moves the one game clock past the old world's perish time.
+    placement.dispose();
+    inventory.dispose();
     restoredWorld.advance(10);
     restored.getEntity({ ...chilled, slotKey: '1' })!.components.perishable.flush();
     expect(restored.getEntity({ ...chilled, slotKey: '1' })!.components.perishable.GetPercent()).toBeCloseTo(

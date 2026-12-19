@@ -40,7 +40,6 @@ function wornRuinsHat() {
     world = createPerishWorld();
   inventory.entities.bindPerishWorld(world);
   const player = wilsonPlayer();
-  player.BindScheduler(world.scheduler);
   const owner = testPlayer({ model: player.transform.model, inventory });
   const sanity = addComponent(owner, 'sanity', Sanity, 200);
   sanity.SetCurrent(200);

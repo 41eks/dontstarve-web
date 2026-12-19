@@ -10,7 +10,7 @@ import {
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { createPlayer, playerInst } from '../../../tests/fixtures/playerVisual';
 import { inventoryItemMaxStack } from '../../inventory/src/slots';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabDisplayGroup } from '../../display/src';
 import * as THREE from 'three';
 import { updateSpriteRenderOrders } from '../../animation/src/renderOrder';
@@ -27,16 +27,15 @@ describe('yellowstaff source lighting', () => {
   });
 
   const setupLights = () => {
-    const scene = new THREE.Scene(),
-      scheduler = new GameTimeScheduler();
+    const scene = new THREE.Scene();
     const displays = new PrefabDisplayGroup(scene),
-      lights = prefabManager(displays, undefined, { scheduler }, staffCastingLightPrefabs);
+      lights = prefabManager(displays, undefined, {}, staffCastingLightPrefabs);
     const advanceFrames = (count: number) => {
       for (let i = 0; i < count; i++) {
         scheduler.advance(FRAME);
       }
     };
-    return { lights, displays, scheduler, advanceFrames };
+    return { lights, displays, advanceFrames };
   };
 
   it("stays at the caster's spawn position, grows after its delay and removes itself two frames after going dark", () => {
@@ -104,13 +103,13 @@ describe('yellowstaff source lighting', () => {
     expect(spawned[0].isRemoved).toBe(true);
 
     cast();
-    graph.update(53 / 30);
+    scheduler.advance(53 / 30);
     graph.goToState('idle');
     expect(spawned[1].isRemoved).toBe(false);
 
     // SGwilson.lua amulet_rebirth: SetUp({ 150 / 255, 46 / 255, 46 / 255 }, 1.7, 1) on entering.
     graph.goToState('amulet_rebirth');
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(setUp).toHaveBeenLastCalledWith([150 / 255, 46 / 255, 46 / 255], 1.7, 1);
     setUp.mockRestore();
     player.remove();

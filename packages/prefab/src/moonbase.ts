@@ -89,15 +89,11 @@ export class MoonbaseInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext, sprites: SpriteResources) {
     super(MOONBASE_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
-    const { scheduler } = world;
-    if (!scheduler) {
-      throw new Error('A moonbase needs the world scheduler');
-    }
     this.BindWorld(world);
     this.sprite.setAnimState(this.staffAnimState.json, sprites.archives);
     this.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, stop => this.onRemove(stop));
     this.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => this.onRemove(stop));
-    this.effects = new MoonbaseEffects(this, scheduler, sprites);
+    this.effects = new MoonbaseEffects(this, sprites);
 
     this.minimap.SetPriority(4);
     for (const tag of ['moonbase', 'event_trigger', 'antlion_sinkhole_blocker', 'NPC_workable']) {
@@ -125,7 +121,7 @@ export class MoonbaseInstance extends PrefabInstance {
     trader.SetOnAccept(OnStaffGiven);
     trader.Disable();
 
-    addComponent(this, 'timer', Timer, scheduler, Object.keys(MOONBASE_TIMER_LIMITS));
+    addComponent(this, 'timer', Timer, Object.keys(MOONBASE_TIMER_LIMITS));
     this.ListenForEvent('timerdone', OnTimerDone);
 
     this.OnSave = onsave;

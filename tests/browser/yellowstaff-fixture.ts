@@ -17,7 +17,7 @@ import { GROUND_ITEM_DEFINITIONS } from '../../packages/prefab/src/groundItems';
 import type { LightStaffId } from '../../packages/prefab/src/staff';
 import { PlayerController } from '../../packages/stategraphs/src/playercontroller';
 import { staffLightPrefabs, DWARF_STAR_DURATION, POLAR_LIGHT_DURATION } from '../../packages/prefab/src/stafflight';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { PrewarmSounds } from '../../packages/prefab/src/sound';
 
@@ -124,11 +124,10 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const unlitHand = !getDeclaredLight(player);
   // As the scene wires it: the display group is the application's, released after its manager.
   const starDisplays = new PrefabDisplayGroup(scene);
-  const starScheduler = new GameTimeScheduler();
   const prefabId = itemId === 'opalstaff' ? 'staffcoldlight' : 'stafflight';
-  const stars = prefabManager(starDisplays, '/dst/data/anim', { scheduler: starScheduler }, staffLightPrefabs);
+  const stars = prefabManager(starDisplays, '/dst/data/anim', {}, staffLightPrefabs);
   const advanceStars = (dt: number) => {
-    starScheduler.advance(dt);
+    scheduler.advance(dt);
     starDisplays.update(dt, camera.quaternion);
   };
   const equipped = inventory.handEquipmentExistenceState;
@@ -230,7 +229,7 @@ export async function checkYellowStaff(itemId: LightStaffId = 'yellowstaff') {
   const restoredStars = prefabManager(
     new PrefabDisplayGroup(new THREE.Scene()),
     '/dst/data/anim',
-    { scheduler: new GameTimeScheduler() },
+    {},
     staffLightPrefabs,
   );
   const starSave = saved.world.entities[prefabId][0];

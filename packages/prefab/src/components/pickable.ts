@@ -2,7 +2,6 @@ import type { LuaFn } from '../../../componets/src/luaFn';
 import * as THREE from 'three';
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { PickableComponent, PickDoer } from '@dontstarve-web/stategraphs/pick';
-import { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { Burnable } from '../../../componets/src/burnable';
@@ -32,7 +31,6 @@ export interface PickableSaveState {
 }
 
 export interface PickableTiming {
-  scheduler: GameTimeScheduler;
   /** simutil.lua SpringGrowthMod, evaluated only when setting/resuming a task. */
   growthDuration?: (seconds: number) => number;
   getRegenTime?: (pickable: Pickable) => number;
@@ -54,8 +52,6 @@ export class Pickable implements PickableComponent {
   private readonly protection = createSignal<number | undefined>(undefined);
   private maxCycles?: number;
   private readonly callbacks?: PickableTiming;
-  private readonly scheduler: GameTimeScheduler;
-  private readonly ownsScheduler: boolean;
   private readonly growthDuration: (seconds: number) => number;
   private readonly timer: ComponentTimer;
   private readonly phaseMemo = createMemo(() =>
@@ -101,15 +97,13 @@ export class Pickable implements PickableComponent {
     this.harvestCount = numToHarvest;
     this.onPicked = onPicked;
     this.onRegen = onRegen;
-    this.scheduler = timing?.scheduler ?? new GameTimeScheduler();
-    this.ownsScheduler = !timing;
     this.growthDuration = timing?.growthDuration ?? (seconds => seconds);
     this.callbacks = timing;
     this.maxCycles = saved?.maxCycles ?? timing?.maxCycles;
     this.cycles.set(saved?.cyclesLeft ?? this.maxCycles);
     this.transplanted.set(saved?.transplanted ?? false);
     this.protection.set(saved?.protectedCycles);
-    this.timer = new ComponentTimer(this.scheduler, () => this.regen());
+    this.timer = new ComponentTimer(() => this.regen());
     this.regrowingMemo = createMemo(() => this.timer.snapshot.get().status === 'scheduled');
     this.state = Object.freeze({
       canBePicked: readonlySignal(this.ready),
@@ -368,13 +362,6 @@ export class Pickable implements PickableComponent {
     });
   }
 
-  /** Standalone components own a local clock; scene components use the shared scheduler. */
-  update(dt: number): void {
-    if (this.ownsScheduler && !this.removed.value) {
-      this.scheduler.advance(dt);
-    }
-  }
-
   /** Pickable:OnSave writes caninteractwith whenever it is true. Reloading it only matters to a prefab whose
    * constructor turns interaction off; that prefab sets this, and other pickables' records stay without it. */
   savesCanInteractWith = false;
@@ -451,9 +438,6 @@ export class Pickable implements PickableComponent {
     this.phaseMemo.dispose();
     this.regrowingMemo.dispose();
     this.getProductEntity = undefined;
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
   }
 
   private nextGrowthDuration(): number {

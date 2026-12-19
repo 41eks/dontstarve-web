@@ -53,7 +53,6 @@ async function setup() {
   registerFossilStalkers(
     { prefabs: world.prefabs, registry },
     {
-      worldState: { scheduler: world.scheduler },
       worldFx: { collapse },
       groundItems: {
         spawnGroundItem: (definition, point, options) => world.spawnGroundItem(definition, point, options),

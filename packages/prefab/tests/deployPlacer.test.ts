@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { testItem } from '../../../tests/fixtures/testInventory';
-import { createSignal, GameTimeScheduler } from '../../signals/src';
+import { createSignal } from '../../signals/src';
 import { configureWallItemEntity } from '../src/walls';
 import { ResidentSprite } from '../../animation/src/residentSprite';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -94,8 +94,7 @@ it('draws a plant placer in its item skin through the shared batches, tinted whe
 
 it("turns the wall preview to the camera's facing as the shared camera rotates", async () => {
   const world = previewWorld();
-  const scheduler = new GameTimeScheduler();
-  const content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const item = testItem({ itemId: 'wall_stone_item', count: 1 });
   configureWallItemEntity(item);
   const map = createDeployMap({
@@ -134,6 +133,5 @@ it("turns the wall preview to the camera's facing as the shared camera rotates",
     placer.dispose();
     item.remove();
     content.unbind();
-    scheduler.dispose();
   }
 });

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { CAVE_PILLAR_IDS, pillarPrefabs } from '../src/pillar';
 import { atriumPillarPrefabs, PILLAR_ATRIUM_ID } from '../src/atrium_pillar';
 import { archivePillarPrefabs, ARCHIVE_PILLAR_ID, ArchivePillarInstance } from '../src/archive_pillar';
@@ -22,6 +22,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { CLUSTER_SAVE_ZIP_TIMEOUT } from '../../../tests/fixtures/importedSave';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 /** AnimState:SetBank, as the entity declares it on its sprite. */
 const bankOf = (inst: ArchivePillarInstance) =>
@@ -37,8 +38,7 @@ const record = (components: EntityPersistData = {}) => ({
 
 function setup() {
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
+    awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
@@ -47,7 +47,7 @@ function setup() {
     pillarPrefabs(),
     atriumPillarPrefabs(),
     archivePillarPrefabs(),
-    monkeyPillarPrefabs({ scheduler }),
+    monkeyPillarPrefabs(),
     vaultPillarPrefabs({ spawnPrefab: (id, position) => prefabs.spawn(id, position) }),
   ]) {
     prefabs.register(declared);
@@ -67,7 +67,6 @@ function setup() {
   return {
     scene,
     awake,
-    scheduler,
     prefabs,
     registry,
     inventory,
@@ -89,7 +88,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -102,7 +100,7 @@ const requested = (archive: string) =>
   );
 /** Frames the drawn clip to its end, as the display group does: its animover replaces the declared clip, even with one of the same name. */
 /** Advances game time to the end of the pillar's playing clip, whose animover plays the next one. */
-const finishClip = async (scheduler: GameTimeScheduler, pillar: MonkeyPillarInstance) => {
+const finishClip = async (pillar: MonkeyPillarInstance) => {
   const playing = pillar.animstate.animation.value;
   for (let frame = 0; frame < 300 && pillar.animstate.animation.value === playing; frame++) {
     scheduler.advance(FRAMES);
@@ -204,18 +202,18 @@ it('save records load with the clip, tags and bank their Lua declares', async ()
     // SetFrame's random frame shortens the logical clip by as much as the drawn one: 159 frames in all.
     const first = monkey.animstate.animation.value,
       start = monkey.sprite.sprite.value.frame as number;
-    s.scheduler.advance((159 - start - 0.5) * FRAMES);
+    scheduler.advance((159 - start - 0.5) * FRAMES);
     expect(monkey.animstate.animation.value).toBe(first);
-    s.scheduler.advance(FRAMES);
+    scheduler.advance(FRAMES);
     await turn();
     expect(monkey.animstate.animation.value).not.toBe(first);
     expect(monkey.sprite.sprite.value.clip).toMatchObject({ name: 'idle3', loop: false, finished: false });
     // The move trigger, 15 to 25 seconds after spawning, plays idle3_move at the next animover, then idle3 again.
     for (let clip = 0; clip < 6 && monkey.animstate.animation.value.name !== 'idle3_move'; clip++) {
-      await finishClip(s.scheduler, monkey);
+      await finishClip(monkey);
     }
     expect(monkey.sprite.sprite.value.clip).toMatchObject({ name: 'idle3_move', loop: false, finished: false });
-    await finishClip(s.scheduler, monkey);
+    await finishClip(monkey);
     expect(monkey.sprite.sprite.value.clip.name).toBe('idle3');
     expect(monkey.GetPersistData()).toEqual({ pillar_id: 3 });
   } finally {
@@ -243,7 +241,7 @@ it('sleeping releases the sprite and waking restores the declared clip and appea
     expect(monkey._moveanim_task).toBeUndefined();
     // The idle clip waits with the entity.
     const playing = monkey.animstate.animation.value;
-    s.scheduler.advance(30);
+    scheduler.advance(30);
     expect(monkey.animstate.animation.value).toBe(playing);
 
     s.awake.set(true);
@@ -259,7 +257,7 @@ it('sleeping releases the sprite and waking restores the declared clip and appea
     expect(monkey.sprite.currentAnimation).toBe('idle2');
     expect(monkey._moveanim_task).toBeDefined();
     expect(monkey.sprite.sprite.value.appearance.get('layer:snow')).toMatchObject({ hidden: true });
-    await finishClip(s.scheduler, monkey);
+    await finishClip(monkey);
     expect(monkey.sprite.sprite.value.clip).toMatchObject({ name: 'idle2', finished: false });
     expect(s.prefabs.exportRecords()).toEqual(before);
   } finally {

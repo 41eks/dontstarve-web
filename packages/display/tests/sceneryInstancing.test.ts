@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { stalagmitePrefabs } from '../../prefab/src/stalagmite';
 import { lichenPrefabs } from '../../prefab/src/lichen';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
@@ -43,15 +43,14 @@ it('batches both stalagmite banks and the lichen idle loop, retaining instance t
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const tickingarea = () => createMemo(() => awake.get());
   const rockDisplays = new PrefabDisplayGroup(scene);
   const rocks = prefabManager(
     rockDisplays,
     '/dst/data/anim',
-    { scheduler, tickingarea, spawnLoot: () => undefined },
+    { tickingarea, spawnLoot: () => undefined },
     stalagmitePrefabs,
   );
   const lichens = plantManager(lichenPrefabs, scene, { tickingarea, spawnGroundItem: () => undefined });
@@ -152,6 +151,5 @@ it('batches both stalagmite banks and the lichen idle loop, retaining instance t
     rockDisplays.dispose();
     lichens.dispose();
     world.unbind();
-    scheduler.dispose();
   }
 });

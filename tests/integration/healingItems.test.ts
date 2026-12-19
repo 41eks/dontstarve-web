@@ -9,7 +9,7 @@ import { collectInventoryActions, collectUseItemActions } from '../../packages/s
 import { Health } from '../../packages/componets/src/health';
 import { addComponent } from '../../packages/prefab/src/components';
 import { HEALING_MED, HEALING_MEDSMALL } from '../../packages/componets/src/healer';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import {
   HEALINGSALVE_ACID_ID,
   HEALINGSALVE_FUMAROLE_ID,
@@ -103,9 +103,6 @@ it('spawns, gives, heals with and saves the spider gland salve, flapping bandage
   const pig = testPlayer({ prefab: 'pigman' });
   pig.removeTag('player');
   const health = addComponent(pig, 'health', Health, 250);
-  // Its tasks run on a world scheduler, as a spawned creature's do: the tillweed salve buff ticks on it.
-  const pigScheduler = new GameTimeScheduler();
-  pig.BindWorld({ scheduler: pigScheduler });
   const sanity = { DoDelta: vi.fn() };
   Reflect.set(pig.components, 'sanity', sanity);
   try {
@@ -127,7 +124,7 @@ it('spawns, gives, heals with and saves the spider gland salve, flapping bandage
       expect(createBufferedAction('HEAL', { doer, target: pig, invobject: item }).do()).toBe(true);
       expect([health.currenthealth, item.components.stackable?.stacksize]).toEqual([100 + amount, 1]);
     }
-    // bandage_butterflywings OnHealFn: only Walter\x27s first aid skill restores sanity; no doer has a skill tree.
+    // bandage_butterflywings OnHealFn: only Walter's first aid skill restores sanity; no doer has a skill tree.
     expect(sanity.DoDelta).not.toHaveBeenCalled();
     expect(scene.inventory.FindItem(entity => entity.prefab === TILLWEEDSALVE_ID)!.hasTag('show_spoilage')).toBe(true);
 
@@ -161,25 +158,23 @@ it('spawns, gives, heals with and saves the spider gland salve, flapping bandage
     }
   } finally {
     pig.remove();
-    pigScheduler.dispose();
     doer.remove();
     scene.dispose();
   }
 }, 60_000);
 
-/** A player inst with its stats (health, hunger, sanity, debuffable) on its own scheduler. */
-function statsPlayer(scheduler: GameTimeScheduler, saved?: PlayerStatsSave) {
+/** A player inst with its stats (health, hunger, sanity, debuffable). */
+function statsPlayer(saved?: PlayerStatsSave) {
   // Tracked in a world of its own: sanity searches TheSim for auras.
   const inst = testEnts().track(new PrefabInstance('wilson', new SpriteState({ name: '' })));
-  inst.BindWorld({ scheduler });
+  inst.BindWorld({});
   const doer = testPlayer({ entity: inst, inventory: createInventoryStore([]) });
-  const stats = createPlayerStats(inst, saved, scheduler);
+  const stats = createPlayerStats(inst, saved);
   return { inst, doer, stats };
 }
 
 it('heals 10 at once and 1 every 3 seconds for a minute with tillweed salve, extends, and stops on death', () => {
-  const scheduler = new GameTimeScheduler();
-  const { inst, doer, stats } = statsPlayer(scheduler);
+  const { inst, doer, stats } = statsPlayer();
   const inventory = doer.components.inventory;
   try {
     stats.health.SetCurrentHealth(50);
@@ -221,13 +216,11 @@ it('heals 10 at once and 1 every 3 seconds for a minute with tillweed salve, ext
     expect(HasDebuff(inst, TILLWEEDSALVE_BUFF_ID)).toBe(false);
   } finally {
     inst.remove();
-    scheduler.dispose();
   }
 });
 
 it('keeps a running tillweed salve buff through a save of the player', () => {
-  const scheduler = new GameTimeScheduler();
-  const first = statsPlayer(scheduler);
+  const first = statsPlayer();
   try {
     first.stats.health.SetCurrentHealth(50);
     expect(AddDebuff(first.inst, TILLWEEDSALVE_BUFF_ID, TILLWEEDSALVE_BUFF_ID)).toBe(true);
@@ -255,7 +248,7 @@ it('keeps a running tillweed salve buff through a save of the player', () => {
     first.inst.remove();
 
     // The loaded buff resumes with the half minute it had left: 10 more ticks.
-    const second = statsPlayer(scheduler, saved);
+    const second = statsPlayer(saved);
     try {
       expect(HasDebuff(second.inst, TILLWEEDSALVE_BUFF_ID)).toBe(true);
       scheduler.advance(31);
@@ -264,13 +257,11 @@ it('keeps a running tillweed salve buff through a save of the player', () => {
       second.inst.remove();
     }
   } finally {
-    scheduler.dispose();
   }
 });
 
 it('gives acid rain immunity and fire immunity for half a day with the acid and fumarole salves, even unhealable', () => {
-  const scheduler = new GameTimeScheduler();
-  const { inst, doer, stats } = statsPlayer(scheduler);
+  const { inst, doer, stats } = statsPlayer();
   const say = vi.fn();
   Reflect.set(inst.components, 'talker', { Say: say });
   const inventory = doer.components.inventory;
@@ -319,13 +310,11 @@ it('gives acid rain immunity and fire immunity for half a day with the acid and 
     expect(say).not.toHaveBeenCalled();
   } finally {
     inst.remove();
-    scheduler.dispose();
   }
 });
 
 it('keeps the time left on a salve buff through a save of the player', () => {
-  const scheduler = new GameTimeScheduler();
-  const first = statsPlayer(scheduler);
+  const first = statsPlayer();
   try {
     expect(AddDebuff(first.inst, HEALINGSALVE_ACIDBUFF_ID, HEALINGSALVE_ACIDBUFF_ID)).toBe(true);
     scheduler.advance(200);
@@ -349,7 +338,7 @@ it('keeps the time left on a salve buff through a save of the player', () => {
     expect(saved.debuffable!.debuffs[HEALINGSALVE_ACIDBUFF_ID]!.components).toEqual({ remaining: 40 });
     first.inst.remove();
 
-    const second = statsPlayer(scheduler, saved);
+    const second = statsPlayer(saved);
     try {
       expect(second.inst.hasTag('acidrainimmune')).toBe(true);
       scheduler.advance(39.9);
@@ -363,6 +352,5 @@ it('keeps the time left on a salve buff through a save of the player', () => {
       second.inst.remove();
     }
   } finally {
-    scheduler.dispose();
   }
 });

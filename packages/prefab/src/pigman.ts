@@ -5,6 +5,7 @@ import { createInventoryEquipmentViews } from './equipmentVisual';
 import { Vector3 } from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import {
+  GetTime,
   createRenderEffect,
   untrack,
   WorldContentKey,
@@ -50,7 +51,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
-type PigmanWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+type PigmanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     getWatchWorldContent: GetWatchWorldContent;
     isInLight?: (p: Vector3) => boolean;
@@ -109,12 +110,11 @@ export class PigmanInstance extends PrefabInstance {
   declare SoundEmitter: SoundEmitter;
   cycle?: ReadonlySignal<WorldPhase>;
   brain_noveggie?: boolean;
-  clock!: NonNullable<PigmanWorld['scheduler']>;
   world!: BrainWorld;
   animstate!: AnimPlayback;
   // conventions-allow instance-method: simulation clock for BrainInst.
   getTime() {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: BrainInst random source.
   random() {
@@ -162,7 +162,7 @@ function OnUpdate(inst: PigmanInstance, dt: number): void {
     return;
   }
 
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
@@ -381,7 +381,7 @@ function SetNormalPig(inst: PigmanInstance, world: PigmanWorld) {
   inst.removeTag('werepig');
   inst.removeTag('guard');
   inst.SetBrain(entity => new PigBrain(entity));
-  inst.SetStateGraph(entity => PigStateGraph(entity, inst.clock));
+  inst.SetStateGraph(entity => PigStateGraph(entity));
   setBuild(inst);
   const c = inst.components;
   c.sleeper.SetResistance(CONFIG.normal.resistance);
@@ -408,7 +408,7 @@ export function SetWerePig(inst: PigmanInstance) {
   inst.addTag('werepig');
   inst.removeTag('guard');
   inst.SetBrain(entity => new WerePigBrain(entity));
-  inst.SetStateGraph(entity => PigStateGraph(entity, inst.clock, true));
+  inst.SetStateGraph(entity => PigStateGraph(entity, true));
   inst.AnimState.SetBuild(CONFIG.wereArchive);
   const c = inst.components;
   c.sleeper.SetResistance(CONFIG.were.resistance);
@@ -460,17 +460,12 @@ function CustomOnHaunt(inst: PigmanInstance, remainingtime: number) {
   }
 }
 function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteResources) {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error('pigman needs the world scheduler');
-  }
   const inst = new PigmanInstance(
     CONFIG.prefab,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundMap: world.groundMap,
@@ -479,14 +474,13 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.AddSoundEmitter();
   inst.setRotation(0);
 
-  inst.clock = scheduler;
   inst.AnimState.DeclareAnimationAssets(CONFIG.animations, sprites.archives);
   for (const tag of CONFIG.tags.slice(0, 3)) {
     inst.addTag(tag);
   }
   inst.AnimState.SetBank(CONFIG.bank);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
@@ -510,10 +504,10 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
 
   locomotor.runspeed = CONFIG.normal.run * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.normal.walk * WORLD_SCALE;
-  const eater = addComponent(inst, 'eater', Eater, () => inst.GetTime());
+  const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0].map(group => group.name));
   eater.SetOnEatFn((_, food) => OnEat(inst, food, world));
-  addComponent(inst, 'health', Health, undefined, scheduler);
+  addComponent(inst, 'health', Health, undefined);
   addComponent(inst, 'combat', Combat);
   MakeMediumBurnableCharacter(inst);
   addComponent(inst, 'named', Named, CONFIG.names).PickNewName();

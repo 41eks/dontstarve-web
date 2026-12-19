@@ -3,7 +3,6 @@ import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Sanity } from '../../componets/src/sanity';
 import type { NightmareRockInstance } from '../src/nightmarerock';
 import { nightmareRockWorld } from '../../../tests/fixtures/nightmareRockFixture';
@@ -17,6 +16,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { prefabDisplay } from '@dontstarve-web/display';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { Pathfinder } from '../src/pathfinder';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -34,7 +34,6 @@ afterEach(() => {
 });
 
 async function setup() {
-  const scheduler = new GameTimeScheduler();
   const physics = new CANNON.World();
   const sanity = new Sanity(
     { components: { inventory: { GetEquippedItem: () => null } }, hasTag: () => false } as never,
@@ -48,11 +47,7 @@ async function setup() {
     components: { sanity },
   };
   const pathfinder = new Pathfinder({ isLandTileAtPoint: () => true, isOceanAtWorld: () => false });
-  const manager = nightmareRockWorld(
-    new THREE.Scene(),
-    { scheduler, getPlayers: () => [player], pathfinder },
-    { physics },
-  );
+  const manager = nightmareRockWorld(new THREE.Scene(), { getPlayers: () => [player], pathfinder }, { physics });
   const fx = manager.spawnPrefab;
   const run = (seconds: number) => {
     for (let elapsed = 0; elapsed < seconds; elapsed += 1 / 30) {
@@ -67,15 +62,14 @@ async function setup() {
 describe('nightmare rocks', () => {
   it('owns its state and pending tasks on the instance, and removing one rock preserves its neighbour and shared art', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    const scheduler = new GameTimeScheduler(),
-      physics = new CANNON.World(),
+    const physics = new CANNON.World(),
       scene = new THREE.Scene();
     const player = {
       position: new THREE.Vector3(),
       hasTag: () => false,
       components: { sanity: { IsSane: () => true, IsInsane: () => false } },
     };
-    const manager = nightmareRockWorld(scene, { scheduler, getPlayers: () => [player] }, { physics });
+    const manager = nightmareRockWorld(scene, { getPlayers: () => [player] }, { physics });
     const fx = manager.spawnPrefab;
     try {
       const instance = manager.spawn('sanityrock', new THREE.Vector3());
@@ -121,7 +115,6 @@ describe('nightmare rocks', () => {
       expect(scene.children).toEqual([]);
     } finally {
       manager.dispose();
-      scheduler.dispose();
     }
   });
 
@@ -206,7 +199,6 @@ describe('nightmare rocks', () => {
     vi.stubGlobal('window', new EventTarget());
     const world = (position: THREE.Vector3) => {
       const scene = new THREE.Scene(),
-        scheduler = new GameTimeScheduler(),
         physics = new CANNON.World(),
         inventory = createInventoryStore([]);
       const player = {
@@ -214,7 +206,7 @@ describe('nightmare rocks', () => {
         hasTag: () => false,
         components: { sanity: { IsSane: () => true, IsInsane: () => false } },
       };
-      const rocks = nightmareRockWorld(scene, { scheduler, getPlayers: () => [player] }, { physics });
+      const rocks = nightmareRockWorld(scene, { getPlayers: () => [player] }, { physics });
       const registry = new EntityRegistry([], rocks.prefabs, () => position);
       registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareRocks);
       const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
@@ -231,7 +223,6 @@ describe('nightmare rocks', () => {
         );
       return {
         scene,
-        scheduler,
         physics,
         inventory,
         registry,
@@ -240,7 +231,6 @@ describe('nightmare rocks', () => {
           registry.dispose();
           rocks.dispose();
           inventory.dispose();
-          scheduler.dispose();
         },
       };
     };
@@ -286,7 +276,7 @@ describe('nightmare rocks', () => {
       expect(insane.entityId).toBe(entities.insanityrock![0].id);
       expect(sane.position.toArray()).toEqual([9, 0, -3]);
       expect(second.physics.bodies).toHaveLength(2);
-      second.scheduler.advance(2);
+      scheduler.advance(2);
       expect(sane.active).toBe(true);
       expect(insane.active).toBe(false);
       expect(second.registry.exportRecords()).toMatchObject({
@@ -304,12 +294,7 @@ it('ends its clips on game time while its art never loads', async () => {
     'fetch',
     vi.fn(() => new Promise<Response>(() => {})),
   );
-  const scheduler = new GameTimeScheduler();
-  const manager = nightmareRockWorld(
-    new THREE.Scene(),
-    { scheduler, getPlayers: () => [] },
-    { physics: new CANNON.World() },
-  );
+  const manager = nightmareRockWorld(new THREE.Scene(), { getPlayers: () => [] }, { physics: new CANNON.World() });
   const rock = manager.spawn('sanityrock', new THREE.Vector3());
   try {
     // lower is 37 frames; its animover returns SGnightmarerock to idle.
@@ -321,6 +306,5 @@ it('ends its clips on game time while its art never loads', async () => {
     expect(rock.sprite.loaded).toBe(false);
   } finally {
     manager.dispose();
-    scheduler.dispose();
   }
 });

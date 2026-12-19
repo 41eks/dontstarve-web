@@ -21,7 +21,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld, tickWorld, plantInstance } from '../../../tests/fixtures/worldContentFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { canDoSceneAction } from '../../../tests/fixtures/sceneActions';
@@ -54,8 +53,7 @@ function setup() {
     player,
   );
   const worker = pickupDoer(player, inventory);
-  const scheduler = new GameTimeScheduler();
-  bindTestWorld(scheduler);
+  bindTestWorld();
   const grass = plantManager(grassPrefabs, scene, {
     spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
   });
@@ -76,7 +74,7 @@ function setup() {
     ground.dispose();
     inventory.dispose();
   };
-  return { inventory, scene, player, ground, worker, grass, scheduler, save, dispose };
+  return { inventory, scene, player, ground, worker, grass, save, dispose };
 }
 
 it('digs mature/picked grass through workable, preserves dug-item commands and reloads fractional shovel uses and loot', async () => {
@@ -158,7 +156,7 @@ it('digs mature/picked grass through workable, preserves dug-item commands and r
     expect(s.inventory.GetEquippedItem('hand')).toBeNull();
     expect(s.inventory.handEquipment.value).toBeNull();
     expect(s.ground.groundStacks().at(-1)?.itemId).toBe('dug_grass');
-    tickWorld(s.scheduler, prefabDisplays(s.grass), 2000, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.grass), 2000, new THREE.Quaternion());
     expect(s.grass.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(s.ground.exportRecords()).toHaveLength(4);
   } finally {
@@ -182,7 +180,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     expect(s.grass.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(canDoSceneAction('PICK', model)).toBe(false);
     expect(workTargets('DIG')[0].isValid()).toBe(true);
-    tickWorld(s.scheduler, prefabDisplays(s.grass), 10, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.grass), 10, new THREE.Quaternion());
     expect(burnable.timer.value).toBe(timer);
     burnable.Extinguish();
     const record = s.grass.exportRecords().map(({ record }) => record)[0];
@@ -197,7 +195,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     s.inventory.configureItem(torch);
     expect(collectEquippedItemActions(torch, undefined, findActionEntity(model)!, true)).toContain('LIGHT');
     burnable.Ignite();
-    tickWorld(s.scheduler, prefabDisplays(s.grass), 20, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.grass), 20, new THREE.Quaternion());
     expect(state.isRemoved).toBe(true);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(model.parent).toBeNull();
@@ -209,7 +207,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     const saved = deserializeSave(s.save(), SAVE_CATALOG);
     expect(saved.world.entities.grass).toEqual([]);
     expect(itemEntities(saved.world.entities)).toEqual(s.ground.exportEntities());
-    tickWorld(s.scheduler, prefabDisplays(s.grass), 1440, new THREE.Quaternion());
+    tickWorld(prefabDisplays(s.grass), 1440, new THREE.Quaternion());
     expect(s.ground.exportRecords()).toHaveLength(1);
   } finally {
     s.dispose();

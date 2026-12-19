@@ -68,7 +68,7 @@ export function wortoxSoulPrefab(world: ItemPrefabWorld): ItemPrefabDefinition {
       }
       inst.AddSoundEmitter();
       RemovePhysicsColliders(inst);
-      const playback = new AnimPlayback(world.scheduler, lengths, event => inst.PushEvent(event));
+      const playback = new AnimPlayback(lengths, event => inst.PushEvent(event));
       inst.AnimState.BindPlayback(playback);
       inst.onRemove(() => playback.dispose());
       inst.AnimState.PlayAnimation('idle_loop', true);

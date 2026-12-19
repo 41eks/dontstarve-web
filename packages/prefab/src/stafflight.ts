@@ -8,7 +8,6 @@ import { WORLD_SCALE } from './tile';
 import { OPALSTAFF_COLOUR, YELLOWSTAFF_COLOUR } from './staff';
 import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
 import { Cooker } from '../../componets/src/cooker';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -79,7 +78,6 @@ export function polarLight(ageSeconds: number): PrefabLocalLight {
 
 /** What the scene injects into every star. */
 export interface StaffLightWorld {
-  scheduler: GameTimeScheduler;
   tickingarea?: TileStateQuery;
   getWatchWorldContent?: GetWatchWorldContent;
 }
@@ -99,16 +97,14 @@ export class StaffLightInstance extends PrefabInstance {
 
   constructor(prefab: StaffLightId, world: StaffLightWorld) {
     super(prefab, new SpriteState({ name: 'appear', billboard: true }));
-    const { scheduler } = world,
-      settings = STAFF_LIGHTS[prefab];
+    const settings = STAFF_LIGHTS[prefab];
     this.settings = settings;
-    this.BindScheduler(scheduler);
     this.AddSoundEmitter();
 
     // DoPeriodicTask(.1, pulse_light): the light is first enabled by the first pulse, a period after spawning.
     this.DoPeriodicTask(PULSE_PERIOD, pulse_light);
 
-    this.animstate = new AnimPlayback(scheduler, ANIMATION_LENGTHS[settings.anim], event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(ANIMATION_LENGTHS[settings.anim], event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.onRemove(() => this.animstate.dispose());
     this.AnimState.PlayAnimation('appear');
@@ -133,11 +129,11 @@ export class StaffLightInstance extends PrefabInstance {
     const sanityaura = addComponent(this, 'sanityaura', SanityAura);
     sanityaura.aura = SANITYAURA_SMALL;
 
-    const hauntable = addComponent(this, 'hauntable', Hauntable, scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetHauntValue(HAUNT_SMALL);
     hauntable.SetOnHauntFn(onhaunt);
 
-    const timer = addComponent(this, 'timer', Timer, scheduler);
+    const timer = addComponent(this, 'timer', Timer);
     timer.StartTimer(EXTINGUISH, settings.duration);
     this.ListenForEvent('timerdone', ontimer);
 
@@ -155,7 +151,6 @@ export class StaffLightInstance extends PrefabInstance {
         'default',
         radius => this.TheSim.FindEntities(this.position, radius, undefined, PROPAGATOR_CANT_TAGS),
         WORLD_SCALE,
-        scheduler,
         world.getWatchWorldContent,
       );
       propagator.heatoutput = 15;

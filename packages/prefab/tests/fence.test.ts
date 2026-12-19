@@ -21,9 +21,8 @@ import type { WorldContext } from '../src/worldContext';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { createArchiveSprite } from '../../animation/src/archiveSprite';
 import { FACING, facingFromRotation, selectsFacing } from '../../animation/src/facing';
-import { createMemo, createSignal, EventEmitter } from '../../signals/src';
+import { createMemo, createSignal, EventEmitter, scheduler } from '../../signals/src';
 import type { PlayerActionEvents } from '../../stategraphs/src/actionEvents';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { FireFxHost } from '../src/treeFire';
 import { snapToWallSlotCenter } from '../src/tile';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
@@ -80,7 +79,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const canvas = new EventTarget(),
     awake = createSignal(true);
   const heading = createSignal(45),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create();
   const dropLoot = vi.fn(),
     dropItem = vi.fn(),
@@ -99,7 +97,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     player,
     physics: new CANNON.World(),
     renderer: { domElement: canvas },
-    scheduler,
     fire,
     tickingarea: () => createMemo(() => awake.get()),
     pathfinder: { AddWall: addWall, RemoveWall: removeWall },
@@ -113,7 +110,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: world.tickingarea,
     physics: world.physics,
-    scheduler,
   });
   const placement = new PlaceableBuildingPlacement(world, () => true, undefined, prefabs);
   const registry = new EntityRegistry([], prefabs);
@@ -134,14 +130,12 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
     fire.dispose();
-    scheduler.dispose();
   };
   return {
     world,
     canvas,
     heading,
     awake,
-    scheduler,
     placement,
     prefabs,
     registry,
@@ -305,9 +299,9 @@ it('previews against the camera, swaps banks as it rotates, places on click and 
     expect(fences()).toEqual([]);
     expect(inventory.GetActiveItem()?.skinId).toBe('fence_rose_item');
     player.locomotor.arrive();
-    player.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(fences()).toEqual([]);
-    player.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     placer.update();
     update();
     expect(inventory.GetActiveItem()).toBeNull();
@@ -406,7 +400,7 @@ it('is hammered in three hits for a twig, can be reskinned, and burns into ash w
 
 it('settles a fence hit on sleep, reskins dormant art, restores mirroring, and completes burning while dormant', async () => {
   const { world, awake, heading, registry, fences, update, dispose } = setup();
-  const content = bindTestWorld(new GameTimeScheduler());
+  const content = bindTestWorld();
   content.camerarotation.set(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4));
   const restored = setup();
   try {

@@ -1,6 +1,5 @@
 import { createSignal, readonlySignal } from '../../signals/src/signal.ts';
 import type { WorldNightmarePhase } from '../../signals/src/world';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export type NightmarePhase = Exclude<WorldNightmarePhase, 'none'>;
@@ -46,12 +45,12 @@ export class NightmareClock {
   private totalTimeInPhase: number;
   private lockedPhase?: NightmarePhase;
 
-  constructor(scheduler: GameTimeScheduler, options: NightmareClockOptions) {
+  constructor(options: NightmareClockOptions) {
     this.defaults = this.segs = options.segs;
     this.segTime = options.segTime;
     this.segVariation = options.segVariation;
     this.random = options.random ?? Math.random;
-    this.phaseTimer = new ComponentTimer(scheduler, () => {
+    this.phaseTimer = new ComponentTimer(() => {
       if (this.lockedPhase === undefined) {
         this.advance(this.current.value);
       }

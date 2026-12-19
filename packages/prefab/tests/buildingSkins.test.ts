@@ -1,5 +1,4 @@
 import { onSignalChange } from '../../signals/tests/signalChanges';
-import { GameTimeScheduler } from '../../signals/src';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import { prefabInstance, type PrefabInstance } from '../src/prefabInstance';
@@ -257,7 +256,6 @@ describe('DST building skins', () => {
         ground: new THREE.Group(),
         camera: new THREE.PerspectiveCamera(),
         renderer: { domElement: canvas },
-        scheduler: new GameTimeScheduler(),
       } as unknown as WorldContext;
       const skinId = recipeSkins[prefabId][0].id;
       const consume = vi.fn(() => true);

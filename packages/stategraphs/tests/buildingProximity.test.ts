@@ -16,7 +16,7 @@ import { getActionString } from '../src/actions';
 import definitions from '../../prefab/src/definitions.json';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import type { WorldContext } from '../../prefab/src/worldContext';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 let unbindWorld: (() => void) | undefined;
@@ -44,7 +44,7 @@ async function setup(
   const canvas = new EventTarget();
   const scene = new THREE.Scene();
   const player = new THREE.Object3D();
-  const { playerpositions, unbind } = bindTestWorld(new GameTimeScheduler());
+  const { playerpositions, unbind } = bindTestWorld();
   unbindWorld = unbind;
   const base = {
     scene,
@@ -95,7 +95,7 @@ async function setup(
   const act = () => {
     click();
     locomotor.update(16, 1 / 30);
-    stategraph.update(1);
+    scheduler.advance(1);
   };
   const finish = () => {
     for (let frame = 0; frame < 50; frame++) {

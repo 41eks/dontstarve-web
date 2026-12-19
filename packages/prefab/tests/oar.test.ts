@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { AnimState } from '@dontstarve-web/animation/animState';
 import { ItemEntity, type ItemEntityFactory } from '@dontstarve-web/inventory';
 import { PrefabDisplayGroup, SpriteResources, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -33,12 +33,10 @@ function setup(position: Vector3, ocean = false) {
   const awake = createSignal(true);
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
   const fire = FireFxHost.create('/dst/data/anim', componentUpdates);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
-    scheduler,
   });
   const inventory = createPickupInventory();
   const sprites = new SpriteResources('/dst/data/anim');
@@ -62,7 +60,6 @@ function setup(position: Vector3, ocean = false) {
       animationBaseUrl: '/dst/data/anim',
       butterflyWorld: {},
       firefliesWorld: {},
-      scheduler,
       componentUpdates,
       fire,
       map: { isOceanAtPoint: () => ocean, isPassableAtPoint: () => true },
@@ -104,7 +101,6 @@ function setup(position: Vector3, ocean = false) {
       sprites.dispose();
       fire.dispose();
       componentUpdates.dispose();
-      scheduler.dispose();
     },
   };
 }

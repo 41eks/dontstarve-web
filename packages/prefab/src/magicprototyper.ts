@@ -184,9 +184,9 @@ function createmachine(
   }
 
   function fn(world: PrefabWorldContext): PrefabInstance {
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error(`A ${name} needs the world's fire effects and scheduler`);
+    const { fire } = world;
+    if (!fire) {
+      throw new Error(`A ${name} needs the world's fire effects`);
     }
     const inst = new MagicPrototyperInstance(name, new SpriteState({ name: 'idle', billboard: true }));
     inst.BindWorld(world);
@@ -225,7 +225,7 @@ function createmachine(
           burn.dispose();
         },
       },
-      { fire, scheduler },
+      { fire },
     );
     inst.onRemove(() => burn.dispose());
 

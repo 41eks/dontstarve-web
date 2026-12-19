@@ -9,7 +9,7 @@ import {
 import type { InventoryItemSpec, ItemEntity } from '@dontstarve-web/inventory';
 import type { BookDef } from '@dontstarve-web/stategraphs';
 import { Book, type BookFxWorld, type BookReaderInst, type BookResult } from '../../componets/src/book';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { configureBurnableItemEntity } from './burnableItems';
 import type { PrefabInstance } from './prefabInstance';
 import type { Pickable } from './components/pickable';
@@ -25,7 +25,6 @@ export type BookId = typeof BOOK_SILVICULTURE_ID | typeof BOOK_RAIN_ID | typeof 
 /** Services books.lua reaches through TheSim, TheWorld and inst:DoTaskInTime. */
 export interface BookWorld extends BookFxWorld<BookReader> {
   readonly root: THREE.Object3D;
-  readonly scheduler: GameTimeScheduler;
   readonly getWatchWorldContent: GetWatchWorldContent;
   /** TheWorld.state.precipitation and the `ms_forceprecipitation` event. */
   readonly weather: {
@@ -101,7 +100,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
     read_sanity: -SANITY_LARGE,
     fx_under_prefab: 'fx_roots_under_book',
     layer_sound: { frame: 17, sound: 'wickerbottom_rework/book_spells/silviculture' },
-    fn(inst, reader, world) {
+    fn(inst, reader) {
       const ents = inst.TheSim.FindEntities(
         reader.getPosition(),
         SILVICULTURE_RANGE,
@@ -116,7 +115,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
       if (ents.length > 0) {
         const timevar = 1 - 1 / (ents.length + 1);
         for (const v of ents) {
-          world.scheduler.schedule(timevar * Math.random(), () => trygrowth(v));
+          scheduler.schedule(timevar * Math.random(), () => trygrowth(v));
         }
       }
       return [true];

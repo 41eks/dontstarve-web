@@ -3,9 +3,8 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import { type ReadonlySignal, type WorldContentContext, type WorldPhase } from '@dontstarve-web/signals';
+import { type ReadonlySignal, type WorldContentContext, type WorldPhase, GetTime } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
@@ -55,11 +54,10 @@ SetSharedLootTable('chargedlightninggoat', [
 ]);
 
 export interface LightningGoatWorld extends Pick<WorldContentContext, 'getWatchWorldContent'> {
-  scheduler: GameTimeScheduler;
   /** StartUpdatingComponent: the stategraph, brain and locomotor run each frame, after the physics step. */
   componentUpdates: ComponentUpdates;
   clock: ReadonlySignal<{ phase: WorldPhase }>;
-  /** Seconds from scheduler time `now` to the world's next day boundary: WatchWorldState("cycles"). */
+  /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
   secondsUntilNextDay(now: number): number;
   /** TheWorld.Pathfinder. */
   pathfinder: LocoMotorPathfinder;
@@ -128,15 +126,15 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   /** SetStateGraph("SGlightninggoat"). */
   declare sg: LightningGoatStateGraph;
 
-  constructor(scheduler: GameTimeScheduler) {
+  constructor() {
     super(LIGHTNINGGOAT_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
-    this.animstate = new AnimPlayback(scheduler, CLIP_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(CLIP_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
   }
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -154,7 +152,7 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
 /** The day boundary task WatchWorldState("cycles", ReduceCharges) stands for, re-armed each day while charged. */
 function WatchCycles(inst: LightningGoatInstance, world: LightningGoatWorld): void {
   inst.cyclestask?.Cancel();
-  inst.cyclestask = inst.DoTaskInTime(world.secondsUntilNextDay(world.scheduler.now), () => {
+  inst.cyclestask = inst.DoTaskInTime(world.secondsUntilNextDay(GetTime()), () => {
     inst.cyclestask = undefined;
     ReduceCharges(inst, world);
     if (inst.charged) {
@@ -267,10 +265,9 @@ function CreateBrainWorld(inst: LightningGoatInstance, world: LightningGoatWorld
  * spawnedforhunt, the DynamicShadow and bloom. saltlicker is minimal: salt licks are not ported.
  */
 function fn(world: LightningGoatWorld): LightningGoatInstance {
-  const { scheduler } = world,
-    random = world.random ?? Math.random;
-  const inst = new LightningGoatInstance(scheduler);
-  inst.BindWorld({ scheduler, getWatchWorldContent: world.getWatchWorldContent });
+  const random = world.random ?? Math.random;
+  const inst = new LightningGoatInstance();
+  inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent });
   inst.AddSoundEmitter();
   inst.setRotation(0);
   // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
@@ -278,7 +275,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
     inst.addTag(tag);
   }
 
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(LIGHTNING_GOAT_HEALTH);
 
   addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random).SetResistance(4);
@@ -290,7 +287,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   addComponent(inst, 'knownlocations', KnownLocations);
   addComponent(inst, 'herdmember', HerdMember, herdSpawn(world.spawnPrefab)).SetHerdPrefab('lightninggoatherd');
 
-  addComponent(inst, 'timer', Timer, scheduler);
+  addComponent(inst, 'timer', Timer);
   addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);
 
   // Lua 280: MakeMediumBurnableCharacter(inst, "lightning_goat_body")
@@ -310,7 +307,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   locomotor.runspeed = LIGHTNING_GOAT_RUN_SPEED;
 
   inst.randomSource = random;
-  inst.SetStateGraph(inst => new LightningGoatStateGraph(inst, scheduler));
+  inst.SetStateGraph(inst => new LightningGoatStateGraph(inst));
   inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(goat => new LightningGoatBrain(goat, WORLD_SCALE));
 
@@ -339,7 +336,7 @@ function OnUpdate(inst: LightningGoatInstance, world: LightningGoatWorld, dt: nu
     }
   }
   const step = Math.min(dt, 0.1);
-  inst.brain?.tick(world.scheduler.now);
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(step);
 }
 

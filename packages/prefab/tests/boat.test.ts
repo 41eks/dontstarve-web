@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -34,12 +34,10 @@ function setup(position: Vector3) {
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const scheduler = new GameTimeScheduler();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
-    scheduler,
   });
-  const definitions = boatPrefabs({ scheduler, spawnGroundItem: () => undefined });
+  const definitions = boatPrefabs({ spawnGroundItem: () => undefined });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.boats);
@@ -48,7 +46,6 @@ function setup(position: Vector3) {
   return {
     awake,
     scene,
-    scheduler,
     definitions,
     prefabs,
     registry,
@@ -65,7 +62,6 @@ function setup(position: Vector3) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -340,10 +336,10 @@ it('deploys a c_give boat kit on open water into a placed boat, and refuses land
     expect(lip.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.lip.clips.place_lip.name, loop: false });
     expect(lip.sprite.sprite.value.queue).toEqual([{ name: CONFIG.lip.clips.lip.name, loop: true }]);
     expect(plank.IsVisible()).toBe(false);
-    context.scheduler.advance(1.25);
+    scheduler.advance(1.25);
     expect(plank.IsVisible()).toBe(true);
     expect(plank.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.plank.clips.plank_place.name, loop: false });
-    context.scheduler.advance(CONFIG.clips.place.frames / 30);
+    scheduler.advance(CONFIG.clips.place.frames / 30);
     expect(boat.sg.stateName).toBe('idle');
     expect(boat.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.idle_full.name, loop: true });
 

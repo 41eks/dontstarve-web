@@ -3,12 +3,12 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { afterEach, expect, it, vi } from 'vitest';
 import { grassPrefabs, GRASS_REGROW_TIME } from '../src/grass';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { FireFxHost } from '../src/treeFire';
 import type { PlantPrefabWorld } from '../src/worldContext';
 import type { SpriteResources, SpriteState } from '@dontstarve-web/display';
 import type { PrefabEntityDefinition, PrefabInstance } from '../src/prefabInstance';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({ PlaySound: vi.fn(() => ({ stop: vi.fn(), isPlaying: () => true })) }));
 afterEach(() => {
@@ -21,11 +21,10 @@ function setup() {
     throw new Error('Logical plants must not load art');
   });
   vi.stubGlobal('fetch', fetch);
-  const scheduler = new GameTimeScheduler(),
-    fire = FireFxHost.create('/dst/data/anim');
-  const { season, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const fire = FireFxHost.create('/dst/data/anim');
+  const { season, getWatchWorldContent, unbind } = bindTestWorld();
   const spawnGroundItem = vi.fn();
-  const world: PlantPrefabWorld = { scheduler, fire, getWatchWorldContent, spawnGroundItem };
+  const world: PlantPrefabWorld = { fire, getWatchWorldContent, spawnGroundItem };
   const position = new Vector3(3, 0, 6);
   /** The prefab's fn, then SpawnPrefab's SetPosition, without a manager or display. */
   const spawn = <T extends PrefabInstance<SpriteState, object>>(definition: PrefabEntityDefinition<T>): T => {
@@ -36,14 +35,12 @@ function setup() {
   return {
     world,
     spawn,
-    scheduler,
     season,
     fetch,
     spawnGroundItem,
     dispose: () => {
       fire.dispose();
       unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -56,10 +53,10 @@ it('registers grass callbacks without a manager or display, including winter pau
     expect(pickable.Pick({ giveItem: () => true })).toBe(true);
     expect(grass.sprite.currentAnimation).toBe('picking');
     s.season.set({ season: 'winter', progress: 0 });
-    s.scheduler.advance(GRASS_REGROW_TIME);
+    scheduler.advance(GRASS_REGROW_TIME);
     expect(pickable.canBePicked).toBe(false);
     s.season.set({ season: 'autumn', progress: 0 });
-    s.scheduler.advance(GRASS_REGROW_TIME);
+    scheduler.advance(GRASS_REGROW_TIME);
     expect(pickable.canBePicked).toBe(true);
     expect(grass.sprite.currentAnimation).toBe('grow');
     expect(grass.position.toArray()).toEqual([3, 0, 6]);
@@ -73,7 +70,7 @@ it('registers grass callbacks without a manager or display, including winter pau
     expect(workable.WorkedBy(testPlayer())).toBe(true);
     expect(grass.isRemoved).toBe(true);
     expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['dug_grass']);
-    s.scheduler.advance(GRASS_REGROW_TIME * 2);
+    scheduler.advance(GRASS_REGROW_TIME * 2);
     expect(pickable.state.phase.value).toBe('removed');
     expect(s.fetch).not.toHaveBeenCalled();
   } finally {
@@ -96,7 +93,7 @@ it('keeps the rock avocado burning callback on its inst and restores a burning m
       'rock_avocado_fruit',
       'ash',
     ]);
-    s.scheduler.advance(2000);
+    scheduler.advance(2000);
     expect(s.spawnGroundItem).toHaveBeenCalledTimes(4);
     expect(s.fetch).not.toHaveBeenCalled();
   } finally {

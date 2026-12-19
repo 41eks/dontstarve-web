@@ -3,7 +3,7 @@ import { createEmptyEntity, prefabInstance } from '../src/prefabInstance';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../src/components/gameTimeScheduler';
+import { scheduler } from '../src/components/gameTimeScheduler';
 import { Pickable } from '../src/components/pickable';
 import { registerActionEntity } from '../src/actionEntity';
 import { BOOK_ITEM_SPECS, type BookWorld } from '../src/books';
@@ -23,12 +23,11 @@ afterEach(() => {
   ents = testEnts();
 });
 
-function bookWorld(root: THREE.Scene, scheduler: GameTimeScheduler, weather: Weather): BookWorld {
-  const { moon, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+function bookWorld(root: THREE.Scene, weather: Weather): BookWorld {
+  const { moon, getWatchWorldContent, unbind } = bindTestWorld();
   cleanups.push(unbind);
   return {
     root,
-    scheduler,
     weather,
     getWatchWorldContent,
     moon: { SetMoonPhase: phase => moon.set({ ...moon.value, phase }) },
@@ -37,7 +36,7 @@ function bookWorld(root: THREE.Scene, scheduler: GameTimeScheduler, weather: Wea
 
 const newWeather = () => new Weather({ totalDayTime: 480, temperature: () => 20, random: () => 0.5 });
 
-function pickedGrass(scene: THREE.Scene, scheduler: GameTimeScheduler, x: number) {
+function pickedGrass(scene: THREE.Scene, x: number) {
   const { instance, display } = createEmptyEntity('grass');
   const model = display.model;
   instance.setPosition(x, 0, 0);
@@ -59,7 +58,7 @@ function pickedGrass(scene: THREE.Scene, scheduler: GameTimeScheduler, x: number
     undefined,
     undefined,
     { picked: true, regrowSeconds: 1440 },
-    { scheduler },
+    {},
   );
   registerActionEntity(prefabInstance(model)!);
   scene.add(model);
@@ -79,15 +78,14 @@ function readerFor(position: THREE.Vector3, world: BookWorld) {
 }
 
 it('reads book_silviculture: regrows picked plants in range, spends a use and charges large sanity', () => {
-  const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler();
-  const near = pickedGrass(scene, scheduler, 10),
-    alsoNear = pickedGrass(scene, scheduler, -20);
-  const far = pickedGrass(scene, scheduler, (31 * TILE_SIZE) / 4); // Source range is 30 units.
+  const scene = new THREE.Scene();
+  const near = pickedGrass(scene, 10),
+    alsoNear = pickedGrass(scene, -20);
+  const far = pickedGrass(scene, (31 * TILE_SIZE) / 4); // Source range is 30 units.
   const book = testItem({ itemId: 'book_silviculture', count: 1 });
   book.configure(BOOK_ITEM_SPECS.book_silviculture);
   ents.track(book);
-  const { reader, tags, doDelta } = readerFor(new THREE.Vector3(), bookWorld(scene, scheduler, newWeather()));
+  const { reader, tags, doDelta } = readerFor(new THREE.Vector3(), bookWorld(scene, newWeather()));
   expect(tags).toEqual(['reader']);
   // The inst fields SGwilson's book state reads off the book itself.
   expect(book).toMatchObject({
@@ -108,14 +106,13 @@ it('reads book_silviculture: regrows picked plants in range, spends a use and ch
 });
 
 it('fails with NOSILVICULTURE without spending a use or sanity when only ready plants remain', () => {
-  const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler();
-  const ready = pickedGrass(scene, scheduler, 0);
+  const scene = new THREE.Scene();
+  const ready = pickedGrass(scene, 0);
   ready.regen();
   const book = testItem({ itemId: 'book_silviculture', count: 1, remainingUses: 2 });
   book.configure(BOOK_ITEM_SPECS.book_silviculture);
   ents.track(book);
-  const { reader, doDelta } = readerFor(new THREE.Vector3(), bookWorld(scene, scheduler, newWeather()));
+  const { reader, doDelta } = readerFor(new THREE.Vector3(), bookWorld(scene, newWeather()));
   expect(reader.Read(book)).toEqual([false, 'NOSILVICULTURE']);
   expect(book.components.finiteuses.uses.value).toBe(2);
   expect(doDelta).not.toHaveBeenCalled();
@@ -124,12 +121,11 @@ it('fails with NOSILVICULTURE without spending a use or sanity when only ready p
 
 it('reads book_rain: toggles precipitation through moisture, spawns its fx and charges large sanity', () => {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     weather = newWeather();
   const spawnFx = vi.fn();
   const book = testItem({ itemId: 'book_rain', count: 1 });
   book.configure(BOOK_ITEM_SPECS.book_rain);
-  const world: BookWorld = { ...bookWorld(scene, scheduler, weather), spawnFx };
+  const world: BookWorld = { ...bookWorld(scene, weather), spawnFx };
   const { reader, doDelta } = readerFor(new THREE.Vector3(), world);
   expect(book.def?.fx).toBe('fx_book_rain');
 
@@ -191,7 +187,6 @@ it('reads book_moon: forces a full moon through the world clock, refuses when al
   book.configure(BOOK_ITEM_SPECS.book_moon);
   const world = {
     root: new THREE.Scene(),
-    scheduler: new GameTimeScheduler(),
     weather: newWeather(),
     getWatchWorldContent: state.getWatchWorldContent,
     moon: { SetMoonPhase: state.SetMoonPhase },

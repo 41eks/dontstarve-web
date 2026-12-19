@@ -248,8 +248,6 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
         }
         inst.sprite.resetPresentation({ name: 'swarm_pre', none: true, billboard: true });
         bindItemWorld(inst, world);
-        // fn's own updatelight schedules the fade on TheWorld's scheduler.
-        inst.BindScheduler(world.scheduler);
 
         // SetBloomEffectHandle("shaders/anim.ksh"): its luminous swarm art stays visible at night.
         inst.sprite.setLightOverride(1);

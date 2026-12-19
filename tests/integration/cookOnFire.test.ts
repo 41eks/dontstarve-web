@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { InventorySlot, inventorySlotAddress } from '../../packages/inventory/src';
@@ -52,9 +53,9 @@ it('cooks one raw food on a fire after the long action and gives the product bac
       true,
     );
     expect(graph.stateName).toBe('dolongaction');
-    graph.update(0.9);
+    scheduler.advance(0.9);
     expect(inventory.get(inventorySlotAddress(0))?.count).toBe(2);
-    graph.update(0.2);
+    scheduler.advance(0.2);
     expect(inventory.get(inventorySlotAddress(0))?.count).toBe(1);
     expect(inventory.get(inventorySlotAddress(1))).toMatchObject({ itemId: 'carrot_cooked', count: 1 });
   } finally {

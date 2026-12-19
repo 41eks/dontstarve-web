@@ -190,7 +190,7 @@ export function configureLanternEntity(entity: ItemEntity): void {
   const inst = lanternEntity(entity);
   inst.components.inventoryitem.SetOnPutInInventoryFn(() => turnoff(inst));
   inst.ListenForEvent('ondropped', () => ondropped(inst));
-  const machine = addComponent(inst, 'machine', Machine, () => inst.components.perishable.scheduler);
+  const machine = addComponent(inst, 'machine', Machine);
   machine.turnonfn = () => turnon(inst);
   machine.turnofffn = () => turnoff(inst);
   machine.cooldowntime = 0;

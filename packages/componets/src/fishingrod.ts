@@ -1,5 +1,4 @@
 import type { Vector3 } from 'three';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import type { Fishable, HookedFish } from './fishable';
 import { ComponentTimer } from './timer';
 import type { ComponentUpdates } from './componentUpdates';
@@ -48,11 +47,11 @@ export class FishingRod {
   private readonly updates?: ComponentUpdates;
   private stopUpdating?: () => void;
 
-  constructor(inst: FishingRodInst, scheduler: GameTimeScheduler, landFish: LandFish, updates?: ComponentUpdates) {
+  constructor(inst: FishingRodInst, landFish: LandFish, updates?: ComponentUpdates) {
     this.inst = inst;
     this.landFish = landFish;
     this.updates = updates;
-    this.fishtask = this.createTimer(scheduler);
+    this.fishtask = this.createTimer();
     inst.addTag('fishingrod');
   }
 
@@ -60,8 +59,8 @@ export class FishingRod {
     return this.fishtask.snapshot;
   }
 
-  private createTimer(scheduler: GameTimeScheduler): ComponentTimer {
-    return new ComponentTimer(scheduler, () => {
+  private createTimer(): ComponentTimer {
+    return new ComponentTimer(() => {
       const action = this.fishAction;
       this.fishAction = undefined;
       const fisherman = this.fisherman;

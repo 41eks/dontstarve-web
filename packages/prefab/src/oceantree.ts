@@ -3,7 +3,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Growable } from '../../componets/src/growable';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -84,7 +83,6 @@ export interface OceanTreeSaveState {
 }
 
 export interface OceanTreeWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   /** growable.springgrowth's spring modifier. */
   growthDuration?(seconds: number): number;
@@ -219,7 +217,6 @@ function onloadpostpass(inst: OceanTreeInstance): void {
  */
 function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance {
   const inst = new OceanTreeInstance(OCEANTREE_ID, new SpriteState({ name: anims.sway1, billboard: true }));
-  inst.BindScheduler(world.scheduler);
   inst.minimap.SetPriority(-1);
   inst.physicsRadiusOverride = 2.35;
   // Lua: MakeWaterObstaclePhysics(inst, 0.80, 2, 0.75)
@@ -242,7 +239,7 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   inst.sprite.setColour([color, color, color, 1]);
 
   // MakeLargeBurnable(inst, TUNING.TREE_BURN_TIME) and MakeMediumPropagator(inst), without their callbacks and fx.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(TREE_BURN_TIME);
   addComponent(
@@ -252,7 +249,6 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
     'medium',
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
-    world.scheduler,
     world.getWatchWorldContent,
   );
   burnable.SetFXLevel(5);
@@ -264,7 +260,6 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
     inst,
     'growable',
     Growable,
-    world.scheduler,
     [
       {
         time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[0].base, EVERGREEN_GROW_TIME[0].random),
@@ -286,11 +281,9 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   growable.springgrowth = true;
   growable.magicgrowable = true;
   growable.StartGrowing();
-  addComponent(inst, 'simplemagicgrower', SimpleMagicGrower, growable, world.scheduler).SetLastStage(
-    growable.stages.length,
-  );
-  addComponent(inst, 'timer', Timer, world.scheduler);
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  addComponent(inst, 'simplemagicgrower', SimpleMagicGrower, growable).SetLastStage(growable.stages.length);
+  addComponent(inst, 'timer', Timer);
+  addComponent(inst, 'hauntable', Hauntable);
   inst.OnSave = onsave;
   inst.OnLoad = onload;
   MakeSnowCovered(inst);

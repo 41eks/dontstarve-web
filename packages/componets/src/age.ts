@@ -1,4 +1,4 @@
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 
 export interface AgeSave {
@@ -13,16 +13,14 @@ export class Age {
   private readonly spawntime: number;
   private last_pause_time?: number;
   readonly inst: PrefabInstance;
-  private readonly scheduler: GameTimeScheduler;
-  constructor(inst: PrefabInstance, scheduler: GameTimeScheduler) {
+  constructor(inst: PrefabInstance) {
     this.inst = inst;
-    this.scheduler = scheduler;
-    this.spawntime = scheduler.now;
+    this.spawntime = GetTime();
     // Not ported (Lua 33-34): network age and account achievements. self:RestartPeriodicSync()
   }
   // Lua 50-60
   GetAge(): number {
-    return this.saved_age + ((this.last_pause_time ?? this.scheduler.now) - this.spawntime) - this.paused_time;
+    return this.saved_age + ((this.last_pause_time ?? GetTime()) - this.spawntime) - this.paused_time;
   }
   GetAgeInDays(): number {
     return Math.floor(this.GetAge() / 480);
@@ -32,11 +30,11 @@ export class Age {
   }
   // Lua 62-75
   PauseAging(): void {
-    this.last_pause_time ??= this.scheduler.now;
+    this.last_pause_time ??= GetTime();
   }
   ResumeAging(): void {
     if (this.last_pause_time !== undefined) {
-      this.paused_time += this.scheduler.now - this.last_pause_time;
+      this.paused_time += GetTime() - this.last_pause_time;
       this.last_pause_time = undefined;
     }
   }

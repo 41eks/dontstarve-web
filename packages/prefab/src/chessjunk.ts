@@ -5,7 +5,6 @@ import { Repairable } from '../../componets/src/repairable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -27,7 +26,6 @@ export interface ChessJunkSaveState {
   repairerchar?: string;
 }
 export interface ChessJunkWorld {
-  scheduler: GameTimeScheduler;
   fx?: WorldContext['fx'];
   dropLoot?: WorldContext['dropLoot'];
 }
@@ -139,7 +137,7 @@ function OnLoad(pile: ChessJunkInstance, data: EntityPersistData): void {
 function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance {
   const inst = new ChessJunkInstance(prefab);
   inst.AddSoundEmitter();
-  inst.BindWorld({ scheduler: world.scheduler, fx: world.fx, dropLoot: world.dropLoot });
+  inst.BindWorld({ fx: world.fx, dropLoot: world.dropLoot });
   inst.addTag('chess');
   inst.addTag('mech');
   // PlayAnimation("idle"..style) has no loop argument.
@@ -160,7 +158,7 @@ function BasePile(world: ChessJunkWorld, prefab: ChessJunkId): ChessJunkInstance
   repairable.onrepaired = doer => OnRepaired(inst, doer as Repairer | undefined);
 
   // MakeHauntableWork: its work attempt is commented out, so the haunt returns false.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetOnHauntFn(() => false);
+  addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn(() => false);
 
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../../componets/src/childspawner';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import {
@@ -34,15 +34,13 @@ function setup(random: () => number = () => 0.5) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene();
-  const scheduler = new GameTimeScheduler();
   const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const worldEvents = new EventEmitter<WorldEvents>();
-  const world: SlurtleholeWorld = { scheduler, worldEvents, random };
+  const world: SlurtleholeWorld = { worldEvents, random };
   const definitions = slurtleholePrefabs(world);
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3());
@@ -56,9 +54,8 @@ function setup(random: () => number = () => 0.5) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, hole, requested, dispose, scheduler, worldEvents };
+  return { scene, awake, prefabs, registry, definitions, hole, requested, dispose, worldEvents };
 }
 
 const importedRecord = (
@@ -225,7 +222,7 @@ it('keeps c_spawn slurtle holes through c_save and a reload, and rejects c_give'
 });
 
 it('runs the wake, quake, hit, ignite and death callbacks in Lua order', async () => {
-  const { prefabs, scheduler, worldEvents, dispose } = setup();
+  const { prefabs, worldEvents, dispose } = setup();
   try {
     const inst = prefabs.spawn(SLURTLEHOLE_ID, new THREE.Vector3());
     if (!(inst instanceof PrefabInstance)) {

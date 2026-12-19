@@ -8,6 +8,7 @@ import { SpriteState } from '@dontstarve-web/display';
 
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { InventorySlot, HandSlot, inventorySlotAddress, equipmentSlotAddress } from '../../inventory/src';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { collectPointActions } from '../../stategraphs/src/componentactions';
@@ -142,16 +143,16 @@ it('uses source capabilities and the real invobject, approaches distant points, 
     s.locomotor.update(16, 1 / 30);
     expect(s.graph.getBufferedAction()?.invobject).toBe(s.entity);
     point.set(-50, 0, 0); // Pointer movement cannot change the buffered point.
-    s.graph.update(13 / 30);
+    scheduler.advance(13 / 30);
     expect(s.sound).toHaveBeenCalledWith(LIGHT_STAFF_CAST_SOUND);
-    s.graph.update(39 / 30);
+    scheduler.advance(39 / 30);
     expect(s.spawn).not.toHaveBeenCalled();
     expect(s.entity.components.finiteuses.remaining).toBeUndefined();
-    s.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(s.spawn).toHaveBeenCalledExactlyOnceWith('staffcoldlight', new THREE.Vector3(90, 0, 0));
     expect(s.entity.components.finiteuses.remaining).toBe(49);
     expect(s.doDelta).toHaveBeenCalledExactlyOnceWith(-20);
-    s.graph.update(16 / 30);
+    scheduler.advance(16 / 30);
     expect(s.graph.hasStateTag('busy')).toBe(false);
     expect(s.worldServices.map.isAboveGroundAtPoint).toHaveBeenCalledWith(new THREE.Vector3(90, 0, 0), true);
   } finally {
@@ -164,7 +165,7 @@ it('consumes the last yellow use through the store, clears only its equipment an
   try {
     expect(s.input.request(new THREE.Vector3(3, 0, 0))).toBe(true);
     await vi.waitFor(() => expect(s.graph.stateName).toBe('castspell'));
-    s.graph.update(53 / 30);
+    scheduler.advance(53 / 30);
     expect(s.spawn).toHaveBeenCalledOnce();
     expect(s.store.get(s.hand)).toBeNull();
     expect(s.store.handEquipment.value).toBeNull();

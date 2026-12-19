@@ -17,7 +17,6 @@ import { mushtreePrefabs, MushtreeInstance, type MushtreeSpawnId } from '../src/
 import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistRecord } from '../src/saveRecord';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -29,6 +28,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -48,8 +48,7 @@ afterEach(() => {
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: TileStateQuery) {
-  const scheduler = new GameTimeScheduler(),
-    bound = bindTestWorld(scheduler, tickingarea),
+  const bound = bindTestWorld(tickingarea),
     seasonSignal = bound.season;
   seasonSignal.set({ season, progress: 0 });
   const ash: THREE.Vector3[] = [],
@@ -60,7 +59,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
   prefabs.register(
     mushtreePrefabs({
-      scheduler,
       fire,
       tickingarea,
       getWatchWorldContent: bound.getWatchWorldContent,
@@ -75,7 +73,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
   registry.registerPrefabs(PREFAB_DEFINITIONS.mushtrees);
   const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
   return {
-    scheduler,
     seasonSignal,
     isacidraining: bound.isacidraining,
     ash,
@@ -107,7 +104,6 @@ function setup(season: 'summer' | 'autumn' | 'winter' = 'autumn', tickingarea?: 
       fire.dispose();
       inventory.dispose();
       bound.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -130,7 +126,7 @@ it('loads a burnt tree as ash and releases its independent burnt FX on game time
     awake.set(false);
     await settle();
     expect(fx.status.value).toBe('asleep');
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect(fx.status.value).toBe('removed');
     awake.set(true);
     await settle();
@@ -229,7 +225,7 @@ it('blooms a medium mushtree in summer, grows by stage and restores the saved bu
     // Leaving summer: the tree returns to normal after a random delay of up to three segments plus the change animation.
     s.seasonSignal.set({ season: 'autumn', progress: 0 });
     await settle();
-    s.scheduler.advance(95);
+    scheduler.advance(95);
     expect(s.record().components.mushtree?.treestate).toBe('normal');
 
     const record = s.record();
@@ -267,7 +263,7 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
 
     // Infused: acid_initialize a few frames later, the first acidvisualsupdate 0.5-5 s after, in phase 1 with one glob.
     s.isacidraining.set(true);
-    s.scheduler.advance(4);
+    scheduler.advance(4);
     expect(tree.components.acidinfusible?.IsInfused()).toBe(true);
     expect(shown()).toEqual(['swap_acidglob2']);
     expect(smokes().map(smoke => smoke.shown)).toEqual([false, true, false]);
@@ -294,7 +290,7 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
 
     // Phase 2 at the first acidvisualsupdate (every 9.9 s) after ACIDRAIN_MUSHTREE_PHASE_TIME: every glob, then the
     // bloom build's globs, which the smoke follows.
-    s.scheduler.advance(0.9 * 480 + 10);
+    scheduler.advance(0.9 * 480 + 10);
     expect(shown()).toEqual(['swap_acidglob1', 'swap_acidglob2', 'swap_acidglob3']);
     tree.setTreeState('bloom', true);
     expect(shown()).toEqual(['swap_acidglob_bloom1', 'swap_acidglob_bloom2', 'swap_acidglob_bloom3']);
@@ -305,11 +301,11 @@ it('covers a mushtree in the globs and smoke its display draws by acid phase, an
     // Uninfused: recovery lasts as long as the acid rain did and counts down through the phases, back to one glob
     // near its end, then clear; each smoke finishes its puff before it hides.
     s.isacidraining.set(false);
-    s.scheduler.advance(0.9 * 480);
+    scheduler.advance(0.9 * 480);
     expect(shown()).toEqual(['swap_acidglob_bloom2']);
-    s.scheduler.advance(30);
+    scheduler.advance(30);
     expect(shown()).toEqual([]);
-    s.scheduler.advance(2);
+    scheduler.advance(2);
     expect(smokes().some(smoke => smoke.shown)).toBe(false);
     expect(s.record().components.mushtree?.acidvisualsupdate).toBeUndefined();
 
@@ -378,7 +374,7 @@ it('keeps treestate on the tree: its pending change lands while asleep, the buil
     expect(tree.status.value).toBe('asleep');
     expect(tree.sprite.loaded).toBe(false);
     // The change is game time on the tree: it lands without the sprite, and the declared build follows treestate.
-    s.scheduler.advance(95);
+    scheduler.advance(95);
     expect(tree.treestate).toBe('normal');
     expect(build()).toMatchObject({ archive: 'mushroom_tree_med.zip' });
     expect(s.record().components.mushtree?.treestate).toBe('normal');
@@ -392,7 +388,7 @@ it('keeps treestate on the tree: its pending change lands while asleep, the buil
     // A summer bloom, then the chop: makestump leaves treestate and the build as they were.
     s.seasonSignal.set({ season: 'summer', progress: 0 });
     await settle();
-    s.scheduler.advance(95);
+    scheduler.advance(95);
     expect(tree.treestate).toBe('bloom');
     const axe = s.inventory.entities.create({ itemId: 'axe', count: 1 });
     const [chop] = workTargets('CHOP');

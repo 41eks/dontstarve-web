@@ -14,7 +14,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { loadSavedInventory } from '../../../src/save/inventoryState';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { PERISH_MED, Perishable } from '../src/perishable';
-import { batch, createSignal } from '../../signals/src';
+import { batch, createSignal, scheduler } from '../../signals/src';
 import type { WorldPerishClock } from '../src/worldperishclock';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
 import { PERISHABLE_FOODS, configureFoodEntity, getFoodEffects } from '../../prefab/src/food';
@@ -122,40 +122,6 @@ it('catches up 10-second deadlines during a long frame, flushes the tail and can
     expect(perish.timer.value).toEqual({ status: 'perishing', remainingSeconds: PERISH_MED - 35 });
   } finally {
     stop();
-    store.dispose();
-  }
-});
-
-it('binds existing items to the world queue, preserves pending deadlines on rebind and cancels only removed items', () => {
-  const store = setup();
-  const schedule = vi.spyOn(store.perishWorld.scheduler, 'schedule');
-  const nextWorld = createPerishWorld(createSignal(20), 200);
-  try {
-    store.add('spoiled_food', 1);
-    expect(schedule).not.toHaveBeenCalled();
-    store.add('red_cap', 1);
-    const item = store.getEntity(b)!,
-      perish = item.components.perishable;
-    store.perishWorld.advance(3);
-    store.entities.bindPerishWorld(nextWorld);
-    expect(perish.GetPercent()).toBeCloseTo(1 - 3 / PERISH_MED);
-    expect(perish.updateTimer.value).toEqual({ status: 'scheduled', endTime: 207 });
-    const settled = perish.timer.value;
-    store.perishWorld.advance(100);
-    expect(perish.timer.value).toBe(settled);
-    nextWorld.advance(6);
-    expect(perish.timer.value).toBe(settled);
-    nextWorld.advance(1);
-    expect(perish.timer.value).toEqual({ status: 'perishing', remainingSeconds: PERISH_MED - 10 });
-    item.remove();
-    expect(perish.updateTimer.value).toEqual({ status: 'stopped' });
-    const update = vi.spyOn(perish, 'Update'),
-      peer = vi.fn();
-    nextWorld.scheduler.schedule(10, peer);
-    nextWorld.advance(20);
-    expect(update).not.toHaveBeenCalled();
-    expect(peer).toHaveBeenCalledOnce();
-  } finally {
     store.dispose();
   }
 });
@@ -332,7 +298,7 @@ it('settles world prefix differences, paused time and changed wetness without re
   const settled = perish.timer.value;
   perish.Update(clock.GetTick());
   expect(perish.timer.value).toBe(settled);
-  world.scheduler.advanceTo(clock.GetTick().time);
+  scheduler.advanceTo(clock.GetTick().time);
 
   perish.StopPerishing();
   world.advance(100);
@@ -462,6 +428,7 @@ it('spawns and gives perishable food, replaces a perished ground cap and reloads
     ),
   );
   let restored: ItemWorldFixture | undefined;
+  let ended = false;
   try {
     for (const id of ['red_cap', 'bonestew', 'spoiled_food']) {
       const spawned = await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => registry.spawn(prefab));
@@ -501,6 +468,13 @@ it('spawns and gives perishable food, replaces a perished ground cap and reloads
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG);
     expect(saved.world.entities).toEqual(before);
+    const savedFreshCap = inventory.getEntity(inventorySlotAddress(0))!.snapshot(),
+      savedStew = inventory.getEntity(inventorySlotAddress(2))!.snapshot();
+    // The saved session ends before loading starts a new one.
+    registry.dispose();
+    inventory.dispose();
+    clock.dispose();
+    ended = true;
     const restoredWorld = createPerishWorld(createSignal(20), saved.world.elapsedSeconds);
     restoredClock = restoredWorld.perishClock;
     restoredInventory.entities.bindPerishWorld(restoredWorld);
@@ -511,14 +485,10 @@ it('spawns and gives perishable food, replaces a perished ground cap and reloads
     const loadedGround = restored.entities.get('spawn:red_cap')!;
     expect(loadedGround.tile.value.freshnessPercent).toBeCloseTo(0.3, 9);
     expect(loadedGround.components.perishable.stage.value).toBe('stale');
-    expect(restoredInventory.getEntity(inventorySlotAddress(0))!.snapshot()).toEqual(
-      inventory.getEntity(inventorySlotAddress(0))!.snapshot(),
-    );
+    expect(restoredInventory.getEntity(inventorySlotAddress(0))!.snapshot()).toEqual(savedFreshCap);
     expect(restoredInventory.get(inventorySlotAddress(1))).toMatchObject({ itemId: 'spoiled_food', count: 1 });
     expect(restored.entities.get('spawn:bonestew')!.components.perishable.stage.value).toBe('spoiled');
-    expect(restoredInventory.getEntity(inventorySlotAddress(2))!.snapshot()).toEqual(
-      inventory.getEntity(inventorySlotAddress(2))!.snapshot(),
-    );
+    expect(restoredInventory.getEntity(inventorySlotAddress(2))!.snapshot()).toEqual(savedStew);
     expect(restoredInventory.getEntity(inventorySlotAddress(2))!.tile.value.freshnessPercent).toBeCloseTo(0.8, 9);
     loadedGround.components.perishable.flush();
     expect(loadedGround.tile.value.freshnessPercent).toBeCloseTo(0.3, 9);
@@ -537,11 +507,13 @@ it('spawns and gives perishable food, replaces a perished ground cap and reloads
     });
     expect(spoiled!.components.stackable).toBeUndefined();
   } finally {
-    registry.dispose();
+    if (!ended) {
+      registry.dispose();
+      inventory.dispose();
+      clock.dispose();
+    }
     restored?.dispose();
-    inventory.dispose();
     restoredInventory.dispose();
-    clock.dispose();
     restoredClock?.dispose();
   }
 });

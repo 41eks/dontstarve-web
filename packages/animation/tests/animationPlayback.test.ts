@@ -1,9 +1,8 @@
 import { expect, it } from 'vitest';
-import { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
+import { scheduler } from '../../signals/src/gameTimeScheduler';
 import { AnimationPlayback, type PlaybackClip } from '../src/animationPlayback';
 
 it('emits animover for every clip and loop, and animqueueover only when the finite queue ends without any visual', () => {
-  const scheduler = new GameTimeScheduler();
   const selected: string[] = [],
     events: string[] = [];
   const lengths = { pre: 0.2, loop: 0.4, post: 0.1 };
@@ -28,12 +27,10 @@ it('emits animover for every clip and loop, and animqueueover only when the fini
   expect(events).toEqual(['over:pre', 'over:loop', 'over:loop', 'over:post', 'queueover:post']);
   expect(playback.done).toBe(true);
   playback.stop();
-  scheduler.dispose();
 });
 
 it('drops an obsolete queue when an animover handler replaces playback, and cancels completion on stop', () => {
-  const scheduler = new GameTimeScheduler(),
-    selected: string[] = [],
+  const selected: string[] = [],
     events: string[] = [];
   const playback = new AnimationPlayback(
     (clip: PlaybackClip) => {
@@ -60,5 +57,4 @@ it('drops an obsolete queue when an animover handler replaces playback, and canc
   playback.stop();
   scheduler.advance(1);
   expect(events).toHaveLength(3);
-  scheduler.dispose();
 });

@@ -37,7 +37,8 @@ export { newItemEntityId };
 
 export interface ItemRuntimeComponent {
   flush?(): void;
-  BindScheduler?(scheduler: import('../../componets/src/gameTimeScheduler').GameTimeScheduler): void;
+  /** The item joined its world (BindPerishWorld): a saved item is built before the world it watches is bound. */
+  OnWorldBound?(): void;
   dispose(): void;
 }
 /** TUNING.MOISTURE_DRY_THRESHOLD. */
@@ -373,23 +374,21 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   AddTemperature(): Temperature {
     return addComponent(this, 'temperature', Temperature, this.temperatureWorld, this.savedTemperature);
   }
-  /** inst:AddComponent("fueled"), consuming on the game time of the item's world. */
+  /** inst:AddComponent("fueled"), consuming on the game time. */
   AddFueled(): Fueled<ItemEntity> {
     let fueled = this.components.fueled;
     if (fueled) {
       return fueled;
     }
-    fueled = addComponent(this, 'fueled', Fueled<ItemEntity>, this.components.perishable.scheduler);
+    fueled = addComponent(this, 'fueled', Fueled<ItemEntity>);
     this.fueledState.set(fueled);
     return fueled;
   }
-  /** perishable.lua's world, whose game-time scheduler also runs this item's fueled task. */
+  /** perishable.lua's world: its perish clock. */
   BindPerishWorld(world: PerishWorld): void {
     this.components.perishable.BindWorld(world);
-    this.BindScheduler(world.scheduler);
-    // The item's components and runtimes keep their game-time tasks on the world it joins.
-    for (const component of [...Object.values(this.components), ...this.runtime.values()]) {
-      (component as Partial<ItemRuntimeComponent> | undefined)?.BindScheduler?.(world.scheduler);
+    for (const component of this.runtime.values()) {
+      component.OnWorldBound?.();
     }
   }
   BindTemperatureWorld(world: TemperatureWorld): void {

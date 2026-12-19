@@ -6,8 +6,7 @@ import { grassPrefabs } from '../src/grass';
 import { createDeployMap } from '../src/deployMap';
 import { prefabInstance } from '../src/prefabInstance';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
-import { createSignal } from '../../signals/src';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createSignal, scheduler } from '../../signals/src';
 import { PlayerActionPicker } from '../../stategraphs/src/playeractionpicker';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { getActionString } from '../../stategraphs/src/actions';
@@ -44,8 +43,7 @@ async function setup(item: string, ground: THREE.Vector3) {
   const scene = new THREE.Scene(),
     player = new THREE.Group(),
     canvas = new EventTarget();
-  const scheduler = new GameTimeScheduler();
-  bindTestWorld(scheduler);
+  bindTestWorld();
   const inventory = createInventoryStore([]);
   expect((await executeDebugCommand(`c_give("${item}",2)`, inventory)).ok).toBe(true);
   expect(inventory.transfer(inventorySlotAddress(0), inventorySlotAddress(2), 2)).toBe(true);
@@ -70,12 +68,10 @@ async function setup(item: string, ground: THREE.Vector3) {
     scene,
     world,
     inventory,
-    scheduler,
     pointer,
     held: () => inventory.get(cursorSlotAddress())?.count ?? 0,
     dispose: () => {
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -99,9 +95,9 @@ it('a right click walks, plants dug_grass barren at frame six, keeps the stack h
     expect(actor.rightClick()).toBe(true);
     expect(actor.locomotor.locomotor.destination!.toArray()).toEqual([8, 0, 0]);
     actor.locomotor.arrive();
-    actor.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(grasses.exportRecords().map(({ record }) => record)).toEqual([]);
-    actor.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(s.held()).toBe(1);
     const [record] = grasses.exportRecords().map(({ record }) => record);
     expect(record.transform.position).toEqual([8, 0, 0]);
@@ -242,20 +238,20 @@ it('turfs share the DEPLOY path: the raw click is walked to, and a tile lost on 
     dirt = false;
     actor.locomotor.arrive();
     expect(actor.graph.stateName).toBe('doshortaction');
-    actor.graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(setTile).not.toHaveBeenCalled();
     expect(s.held()).toBe(2);
 
     dirt = true;
-    actor.graph.update(1);
+    scheduler.advance(1);
     actor.rightClick();
     actor.locomotor.arrive();
-    actor.graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(setTile).toHaveBeenCalledOnce();
     expect(s.held()).toBe(1);
 
     dirt = false;
-    actor.graph.update(1);
+    scheduler.advance(1);
     expect(actor.rightClick()).toBe(true);
     expect(s.held()).toBe(0);
   } finally {

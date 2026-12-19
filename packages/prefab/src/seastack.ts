@@ -1,6 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_COOLDOWN_SMALL } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -30,10 +29,6 @@ SetSharedLootTable('seastack', [
 ]);
 
 /** What the scene injects into every sea stack. */
-export interface SeastackWorld {
-  scheduler: GameTimeScheduler;
-}
-
 /** seastack.lua fn: the components it adds. */
 export class SeastackInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -88,7 +83,7 @@ export function loadSeastack(inst: SeastackInstance, data: EntityPersistData): v
   UpdateArt(inst);
 }
 
-function fn(world: SeastackWorld): SeastackInstance {
+function fn(): SeastackInstance {
   const inst = new SeastackInstance(SEASTACK_ID, new SpriteState({ name: '1_full', held: true, billboard: true }));
   // SetBank("water_rock01"), SetBuild("water_rock_01") and PlayAnimation("1_full") are the definition's assets and clip.
   inst.AddSoundEmitter();
@@ -141,18 +136,16 @@ function fn(world: SeastackWorld): SeastackInstance {
   inst.OnLoad = loadSeastack;
 
   // MakeHauntableWork: the component and its small cooldown; its haunt callback is not registered.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(HAUNT_COOLDOWN_SMALL);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_SMALL);
 
   return inst;
 }
 
 /** The Prefab seastack.lua returns; the two seastack_spawner_* entities are not ported. */
-export function seastackPrefabs(
-  world: SeastackWorld,
-): Readonly<Record<typeof SEASTACK_ID, PrefabEntityDefinition<SeastackInstance>>> {
+export function seastackPrefabs(): Readonly<Record<typeof SEASTACK_ID, PrefabEntityDefinition<SeastackInstance>>> {
   return {
     [SEASTACK_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: 'water_rock_01.zip',
         buildArchives: SEASTACK_ARCHIVES,

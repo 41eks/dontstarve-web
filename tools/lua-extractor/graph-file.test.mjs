@@ -31,12 +31,14 @@ test('writes the tables of a graph and builds it', () => {
     'EventHandler<Inst, StateName>("wake", inst => {',
     'State<Inst, StateName>({',
     'export type StateName = "idle" | "eat" | "chop";',
-    'export function MyPigStateGraph(inst: Inst, scheduler: GameTimeScheduler)',
-    'new StateGraphInstance<Inst, StateName>(inst, states, actionhandlers, scheduler);',
+    'export function MyPigStateGraph(inst: Inst): StateGraphInstance<Inst, StateName>',
+    'new StateGraphInstance<Inst, StateName>(inst, states, actionhandlers);',
     'sg.listenForEvent(event.name, event.fn);',
     'sg.goToState("idle");',
   ]);
   assert.doesNotMatch(output, /\bTODO<\w/);
+  // Game time is the global scheduler: the graph takes no clock.
+  assert.doesNotMatch(output, /GameTimeScheduler|scheduler/);
 });
 
 test('calls the functions of the file that a graph names as callbacks', () => {

@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { WORLD_SCALE } from '../../prefab/src/tile';
@@ -374,8 +373,8 @@ CommonStates.AddElectrocuteStates(states, { pst: [Time(4 * FRAMES, electrocute_p
 CommonStates.AddInitState(states, 'idle');
 
 /** StateGraph("grassgekko", states, events, "init", actionhandlers), entering init as it is made. */
-export function GrassGekkoStateGraph(inst: GrassGekkoStateInst, scheduler: GameTimeScheduler): GrassGekkoStateGraph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function GrassGekkoStateGraph(inst: GrassGekkoStateInst): GrassGekkoStateGraph {
+  const sg = new StateGraphInstance(inst, states, []);
   for (const event of [
     CommonHandlers.OnSleep<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     CommonHandlers.OnFreeze<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),

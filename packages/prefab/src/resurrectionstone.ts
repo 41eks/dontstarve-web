@@ -3,7 +3,6 @@ import type { TileStateQuery } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
 import { addComponent, removeComponent } from './components';
 import { Cooldown } from '../../componets/src/cooldown';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -24,7 +23,6 @@ const CHANGED_CANT_TAGS = ['FX', 'NOCLICK', 'DECOR', 'INLIMBO', 'playerghost', '
 
 /** What the scene injects into the touch stone. */
 export interface ResurrectionStoneWorld {
-  scheduler: GameTimeScheduler;
   tickingarea?: TileStateQuery;
   worldEvents?: Pick<WorldEventEmitter, 'emit'>;
   spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
@@ -136,7 +134,7 @@ function OnCharged(inst: ResurrectionStoneInstance): void {
 /** prefabs/resurrectionstone.lua OnAnimOver: the charged idle gets its hauntable back. */
 function OnAnimOver(inst: ResurrectionStoneInstance): void {
   if (inst.components.hauntable === undefined && inst.sprite.currentAnimation === clips.idle_activate.name) {
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, inst.world.scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetHauntValue(CONFIG.hauntValue);
     hauntable.SetOnHauntFn((_inst, haunter) => OnHaunt(inst, haunter));
   }
@@ -208,7 +206,6 @@ function fn(world: ResurrectionStoneWorld): ResurrectionStoneInstance {
     new SpriteState({ name: clips[CONFIG.initialClip].name, held: true }),
   );
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.addTag('resurrector');
   inst.addTag('antlion_sinkhole_blocker');
@@ -223,7 +220,7 @@ function fn(world: ResurrectionStoneWorld): ResurrectionStoneInstance {
   addComponent(inst, 'inspectable', Inspectable);
   // MakeHauntableLaunch's launch is not applied: the stone has no inventoryitem to launch. The haunt value and
   // callback are the same.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(HAUNT_INSTANT_REZ);
   hauntable.SetOnHauntFn((_inst, haunter) => OnHaunt(inst, haunter));
 

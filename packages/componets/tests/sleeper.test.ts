@@ -7,19 +7,17 @@ import {
   type WorldContentEnvironment,
   type GetWatchWorldContent,
 } from '../../signals/src';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { Sleeper } from '../src/sleeper';
 
 it('reacts to day/night after effects settle, preserves other checks and cancels a queued effect on disposal', async () => {
-  const cycle = createSignal<WorldPhase>('day'),
-    scheduler = new GameTimeScheduler();
+  const cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<import('three').Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
@@ -87,19 +85,16 @@ it('reacts to day/night after effects settle, preserves other checks and cancels
   scheduler.advance(8);
   expect(sleeper.IsAsleep()).toBe(true);
   expect(PushEvent).toHaveBeenCalledTimes(events);
-  scheduler.dispose();
 });
 
 it('nocturnal sleepers own independent cycle watches and wake at dusk or night', async () => {
-  const scheduler = new GameTimeScheduler(),
-    cycle = createSignal<WorldPhase>('day');
+  const cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<import('three').Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
@@ -149,20 +144,17 @@ it('nocturnal sleepers own independent cycle watches and wake at dusk or night',
     expect(events[0]).toHaveBeenCalledTimes(disposedEvents);
   } finally {
     sleepers.forEach(sleeper => sleeper.dispose());
-    scheduler.dispose();
   }
 });
 
 it('wakes on attack, retests on a new target, drops the target, hibernates and builds diminishing resistance', () => {
-  const scheduler = new GameTimeScheduler(),
-    cycle = createSignal<WorldPhase>('day');
+  const cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<import('three').Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
@@ -232,6 +224,5 @@ it('wakes on attack, retests on a new target, drops the target, hibernates and b
     expect(listeners.size).toBe(0);
   } finally {
     sleeper.dispose();
-    scheduler.dispose();
   }
 });

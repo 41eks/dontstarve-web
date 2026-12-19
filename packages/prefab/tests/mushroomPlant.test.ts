@@ -8,11 +8,11 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { mushroomPlantPrefabs } from '../src/mushroom_plant';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { bindTestWorld, drawn, plantInstance } from '../../../tests/fixtures/worldContentFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -31,8 +31,7 @@ function setup() {
   );
   vi.stubGlobal('window', new EventTarget());
   const inventory = createInventoryStore([]),
-    scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler();
+    scene = new THREE.Scene();
   const ground = new ItemWorldFixture(
     scene,
     new THREE.PerspectiveCamera(),
@@ -42,7 +41,7 @@ function setup() {
     '/dst/data/anim',
     new THREE.Group(),
   );
-  const world = bindTestWorld(scheduler),
+  const world = bindTestWorld(),
     rain = createSignal<'none' | 'rain' | 'snow'>('none');
   const mushrooms = plantManager(mushroomPlantPrefabs, scene, {
     rain,
@@ -55,7 +54,6 @@ function setup() {
   return {
     inventory,
     scene,
-    scheduler,
     world,
     rain,
     ground,
@@ -66,7 +64,6 @@ function setup() {
       ground.dispose();
       inventory.dispose();
       world.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -221,8 +218,7 @@ it('releases the mushroom sprite outside the tickingarea and keeps its pose and 
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   vi.stubGlobal('window', new EventTarget());
-  const scheduler = new GameTimeScheduler(),
-    world = bindTestWorld(scheduler),
+  const world = bindTestWorld(),
     awake = createSignal(true);
   const inventory = createInventoryStore([]);
   const ground = new ItemWorldFixture(
@@ -268,6 +264,5 @@ it('releases the mushroom sprite outside the tickingarea and keeps its pose and 
     ground.dispose();
     inventory.dispose();
     world.unbind();
-    scheduler.dispose();
   }
 }, 20000);

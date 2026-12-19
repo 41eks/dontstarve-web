@@ -18,6 +18,7 @@ import { performPickupAction } from '../../stategraphs/src/pickup';
 import { INVENTORY_RECIPES } from '../../ui/src/categories/shared';
 import { MakePlayerCharacter, playBuild } from '../src/player_common';
 import { PlaySound } from '../src/sound';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -95,12 +96,12 @@ it('plays the Wortox voice in SGwilson talk and stops it at the state timeout', 
   vi.mocked(PlaySound).mockClear();
 
   instance.PushEvent('ontalk', { duration: 2.5 });
-  instance.sg.update(1 / 30);
+  scheduler.advance(1 / 30);
   expect(instance.sg.stateName).toBe('talk');
   expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/characters/wortox/talk_LP', undefined);
   killSound.mockClear();
 
-  instance.sg.update(2);
+  scheduler.advance(2);
   expect(instance.sg.stateName).toBe('idle');
   expect(killSound).toHaveBeenCalledExactlyOnceWith('talk');
 });
@@ -168,7 +169,7 @@ it('crafts into the equipped backpack and plays the product sound when the build
     expect(playBuild(instance, () => inventory.craft(INVENTORY_RECIPES.rope, undefined, handoff))).toBe(true);
     expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/wilson/make_trap', undefined);
     expect(handoff).not.toHaveBeenCalled();
-    instance.sg.update(1);
+    scheduler.advance(1);
 
     expect(inventory.get(first)).toEqual({ itemId: 'cutgrass', count: 1 });
     expect(inventory.get(destination)).toEqual({ itemId: 'rope', count: 1 });

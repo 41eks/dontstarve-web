@@ -1,8 +1,9 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { SpriteResources } from '../../packages/display/src';
 import { ItemEntity, inventorySlotAddress } from '../../packages/inventory/src';
@@ -62,8 +63,7 @@ async function setup() {
   );
   vi.stubGlobal('fetch', fetch);
   const inventory = createPickupInventory();
-  const scheduler = new GameTimeScheduler();
-  const worldContent = bindTestWorld(scheduler, area.query);
+  const worldContent = bindTestWorld(area.query);
   const fx = { spawn: vi.fn() };
   const world = new ItemWorldFixture(
     new Scene(),
@@ -77,7 +77,6 @@ async function setup() {
     { tickingarea: area.query },
     undefined,
     undefined,
-    scheduler,
     fx,
     undefined,
     undefined,
@@ -96,7 +95,6 @@ async function setup() {
     fx,
     inventory,
     registry,
-    scheduler,
     world,
     async command(text: string, save?: () => void) {
       return executeDebugCommand(text, inventory, prefab => registry.spawn(prefab), save);
@@ -281,9 +279,7 @@ it('unwraps a held bundle through SGwilson dolongaction beside the player, and b
   const context = await setup();
   try {
     vi.stubGlobal('window', new EventTarget());
-    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), {
-      scheduler: new GameTimeScheduler(),
-    });
+    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), {});
     const doer = testPlayer({ entity: instance, inventory: context.inventory, position });
     expect((await context.command('c_give("bundle")')).ok).toBe(true);
     const held = context.inventory.getEntity(inventorySlotAddress(0));
@@ -320,9 +316,9 @@ it('unwraps a held bundle through SGwilson dolongaction beside the player, and b
     bundle.components.burnable!.Extinguish();
     expect(bundle.hasTag('unwrappable')).toBe(true);
     bundle.components.burnable!.Ignite();
-    // The item burns on its own clock, as an item outside a world scheduler does.
+    // The burn task runs on the global scheduler.
     for (let t = 0; t <= CONFIG.burnable.burnTime + 1 && !bundle.isRemoved; t += 0.5) {
-      context.world.componentUpdates.update(0.5);
+      scheduler.advance(0.5);
     }
     expect(bundle.isRemoved).toBe(true);
     expect(context.ground('ash')).toHaveLength(1);
@@ -450,8 +446,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
   const stops: (() => void)[] = [];
   try {
     vi.stubGlobal('window', new EventTarget());
-    const scheduler = new GameTimeScheduler();
-    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), {});
     const doer = testPlayer({ entity: instance, inventory: context.inventory, position });
     const interactions = vi.fn();
     context.world.prefabs.register({
@@ -474,7 +469,7 @@ it('bundles with a held bundlewrap through SGwilson: the 2x2 container, the empt
       throw new Error('Expected the test player to hold the inventory');
     }
     const bundler = bindPlayerBundler(instance, context.world.prefabs, stop => stops.push(stop));
-    const talker = addComponent(instance, 'talker', Talker, scheduler);
+    const talker = addComponent(instance, 'talker', Talker);
     const say = vi.spyOn(talker, 'Say');
     expect((await context.command('c_give("bundlewrap", 2)')).ok).toBe(true);
     expect((await context.command('c_give("twigs", 5)')).ok).toBe(true);

@@ -7,7 +7,7 @@ import { advancePlayer, createPlayerPrefab } from '../fixtures/playerVisual';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+
 import { SleepingBag } from '../../packages/componets/src/sleepingbag';
 import { clockstate } from '../../packages/signals/src';
 import {
@@ -38,8 +38,7 @@ it('runs SGwilson tent through the player prefab: refusal, sleeping in a bag, wa
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const scheduler = new GameTimeScheduler();
-  const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+  const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new World(), {});
   const animation = instance;
   const doer = testPlayer({ entity: instance });
   const locomotor = new Locomotor(body);
@@ -59,7 +58,7 @@ it('runs SGwilson tent through the player prefab: refusal, sleeping in a bag, wa
   const click = () => controller.OnControl('PRIMARY', true, { clientX: 0, clientY: 0 });
   const controls = { HideCraftingAndInventory: vi.fn(), ShowCraftingAndInventory: vi.fn() };
   instance.HUD = { Show() {}, Hide() {}, controls };
-  const talker = addComponent(instance, 'talker', Talker, scheduler);
+  const talker = addComponent(instance, 'talker', Talker);
   const sleeper = instance.components.sleepingbaguser!;
   const tent = new PrefabInstance('tent', new SpriteState({ name: 'idle', billboard: true }));
   tent.addTag('tent');

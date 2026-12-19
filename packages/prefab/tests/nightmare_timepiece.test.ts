@@ -20,6 +20,7 @@ import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 const ITEM = 'nightmare_timepiece',
@@ -94,9 +95,9 @@ describe('nightmare_timepiece.lua', () => {
       expect(clip().name).toBe('idle_3');
       expect(image()).toBe('nightmare_timepiece_nightmare.tex');
       expect(status()).toBe('WAXING');
-      s.world.scheduler.advance(clock.remainingTimeInPhase / 2);
+      scheduler.advance(clock.remainingTimeInPhase / 2);
       expect(status()).toBe('STEADY');
-      s.world.scheduler.advance(clock.remainingTimeInPhase * 0.8);
+      scheduler.advance(clock.remainingTimeInPhase * 0.8);
       expect(status()).toBe('WANING');
 
       clock.SetPhase('dawn');
@@ -130,7 +131,7 @@ describe('nightmare_timepiece.lua', () => {
     const entity = inventory.getEntity(SLOT)!;
     const world = createWorldState({ map: testMap(48), elapsedSeconds: 0, systems: {}, prefab: 'cave' });
     try {
-      inventory.entities.bindPerishWorld({ perishClock: world.perishClock, scheduler: world.scheduler });
+      inventory.entities.bindPerishWorld({ perishClock: world.perishClock });
       world.nightmareclock!.SetPhase('wild');
       await flush();
       expect(entity.sprite.sprite.value.clip.name).toBe('idle_3');

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { Crop, type CropInst, type CropProduct } from '../src/crop';
 import { Grower, type GrowerCrop } from '../src/grower';
 import { Witherable } from '../src/witherable';
@@ -43,9 +43,9 @@ class TestPlant implements CropInst, GrowerCrop {
   readonly TheSim = { FindEntities: () => this.lights };
   readonly components: { crop: Crop<TestPlant, TestProduct>; witherable?: Witherable };
 
-  constructor(scheduler: GameTimeScheduler) {
+  constructor() {
     this.components = {
-      crop: new Crop<TestPlant, TestProduct>(this, scheduler, {
+      crop: new Crop<TestPlant, TestProduct>(this, {
         spawn: spawnProduct,
         place: (p, at) => void p.position.copy(at),
       }),
@@ -82,17 +82,15 @@ class TestPlant implements CropInst, GrowerCrop {
 }
 
 describe('crop', () => {
-  let scheduler: GameTimeScheduler;
   let world: World;
 
   beforeEach(() => {
-    scheduler = new GameTimeScheduler();
-    world = bindTestWorld(scheduler);
+    world = bindTestWorld();
   });
   afterEach(() => world.unbind());
 
   it('grows by day every 2 seconds, matures into its product and is harvested into the harvester inventory', () => {
-    const plant = new TestPlant(scheduler);
+    const plant = new TestPlant();
     const crop = plant.components.crop;
     const onmatured = vi.fn();
     crop.SetOnMatureFn(onmatured);
@@ -122,9 +120,9 @@ describe('crop', () => {
   });
 
   it('withers for good after CROP_DARK_WITHER_TIME at night away from light, and yields cut grass', () => {
-    const plant = new TestPlant(scheduler);
+    const plant = new TestPlant();
     const crop = plant.components.crop;
-    plant.components.witherable = new Witherable(plant, undefined, scheduler, () => 20);
+    plant.components.witherable = new Witherable(plant, undefined, () => 20);
     world.cycle.set('night');
 
     crop.StartGrowing('carrot', 100);
@@ -149,7 +147,7 @@ describe('crop', () => {
   });
 
   it('is fertilized by its fertilizer value except in freezing winter, and restores its growth from the save', () => {
-    const plant = new TestPlant(scheduler);
+    const plant = new TestPlant();
     const crop = plant.components.crop;
     crop.StartGrowing('carrot', 1000);
     const poop = { components: { fertilizer: { fertilizervalue: 300 } } };
@@ -167,7 +165,7 @@ describe('crop', () => {
 
     const saved = crop.OnSave();
     expect(saved).toEqual({ prefab: 'carrot', percent: expect.closeTo(0.3), rate: 0.001, matured: false });
-    const loaded = new TestPlant(scheduler);
+    const loaded = new TestPlant();
     loaded.components.crop.OnLoad(saved);
     loaded.components.crop.LoadPostPass();
     expect(loaded.components.crop.task.value).toBeDefined();
@@ -177,12 +175,10 @@ describe('crop', () => {
 });
 
 describe('grower', () => {
-  let scheduler: GameTimeScheduler;
   let world: World;
 
   beforeEach(() => {
-    scheduler = new GameTimeScheduler();
-    world = bindTestWorld(scheduler);
+    world = bindTestWorld();
   });
   afterEach(() => world.unbind());
 
@@ -201,9 +197,9 @@ describe('grower', () => {
       components: {} as { grower?: { RemoveCrop(crop: TestPlant): void } },
     };
     const grower = new Grower<typeof inst, TestPlant, TestProduct>(inst, {
-      spawnCrop: () => new TestPlant(scheduler),
+      spawnCrop: () => new TestPlant(),
       spawnSaveRecord: record => {
-        const plant = new TestPlant(scheduler);
+        const plant = new TestPlant();
         plant.components.crop.OnLoad((record as ReturnType<TestPlant['GetSaveRecord']>).crop);
         return plant;
       },

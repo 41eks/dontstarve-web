@@ -7,7 +7,6 @@ import { Workable } from '../../componets/src/workable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { watchNightmarePhase } from './nightmarePhase';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -34,7 +33,6 @@ export type RuinsStatueId =
   | typeof RUINS_STATUE_HEAD_NOGEM_ID;
 
 export interface RuinsStatueWorld {
-  readonly scheduler: GameTimeScheduler;
   /** Standalone contexts without world content have no nightmare phase. */
   readonly getWatchWorldContent?: GetWatchWorldContent;
   readonly fx?: Pick<WorldFx, 'spawn'>;
@@ -192,7 +190,6 @@ function onload(inst: RuinsStatueInstance, data: EntityPersistData): void {
 /** commonfn(small), then gem() or nogem(). */
 function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVector3): RuinsStatueInstance {
   const inst = new RuinsStatueInstance(prefab, world);
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.setPosition(position.x, 0, position.z);
   for (const tag of ['cavedweller', 'structure', 'statue']) {
@@ -207,7 +204,7 @@ function fn(prefab: RuinsStatueId, world: RuinsStatueWorld, position: ReadonlyVe
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper, () => undefined);
   inst._nightmarephase = watchNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetOnHauntFn(() => false);
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnLoad = onload;

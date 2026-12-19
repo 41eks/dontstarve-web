@@ -1,5 +1,4 @@
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
@@ -32,7 +31,6 @@ export interface FossilStalkerSaveState {
 }
 
 interface FossilStalkerWorld {
-  scheduler?: GameTimeScheduler;
   spawnLoot: LootSpawn;
   fx: Pick<WorldFx, 'collapse'>;
 }
@@ -109,9 +107,6 @@ export function fossilStalkerPrefabs(
   world: FossilStalkerWorld,
 ): Record<typeof FOSSIL_STALKER_ID, PrefabEntityDefinition<FossilStalkerInstance>> {
   const fn: LuaFactory = () => {
-    if (!world.scheduler) {
-      throw new Error('fossil_stalker needs the world scheduler for hauntable');
-    }
     const inst = new FossilStalkerInstance(
       CONFIG.prefab,
       new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: !CONFIG.loop, billboard: true }),
@@ -138,7 +133,7 @@ export function fossilStalkerPrefabs(
     repairable.onrepaired = () => onrepaired(inst);
     repairable.noannounce = CONFIG.repairable.noannounce;
 
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetCooldown(CONFIG.hauntCooldown);
     // MakeHauntableWork's work attempt is commented out (#HAUNTFIX).
     hauntable.SetOnHauntFn(() => false);

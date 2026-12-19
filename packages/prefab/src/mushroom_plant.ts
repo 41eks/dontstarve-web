@@ -176,7 +176,6 @@ function mushcommonfn(
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       onEmpty: () => makeemptyfn(inst),
     },

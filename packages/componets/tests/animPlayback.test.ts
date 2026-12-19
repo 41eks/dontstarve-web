@@ -1,12 +1,10 @@
 import { expect, it } from 'vitest';
 import { AnimPlayback } from '../src/animPlayback';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 
 function setup() {
-  const scheduler = new GameTimeScheduler();
   const events: string[] = [];
   const anim: AnimPlayback = new AnimPlayback(
-    scheduler,
     new Map([
       ['pre', 1],
       ['loop', 2],
@@ -18,11 +16,11 @@ function setup() {
       ['loop', 30],
     ]),
   );
-  return { scheduler, events, anim };
+  return { events, anim };
 }
 
 it('has no clip until the first PlayAnimation, and rejects one without a length', () => {
-  const { scheduler, events, anim } = setup();
+  const { events, anim } = setup();
   expect(anim.animation.value.name).toBe('');
   expect([anim.length, anim.GetCurrentAnimationTime(), anim.GetCurrentAnimationFrame()]).toEqual([0, 0, 0]);
   expect(anim.IsCurrentAnimation('pre')).toBe(false);
@@ -33,7 +31,7 @@ it('has no clip until the first PlayAnimation, and rejects one without a length'
 });
 
 it('plays the queue on the game clock: animover ends each clip and animqueueover the last one', () => {
-  const { scheduler, events, anim } = setup();
+  const { events, anim } = setup();
   anim.PlayAnimation('pre');
   anim.PushAnimation('pst');
   scheduler.advance(0.5);
@@ -46,7 +44,7 @@ it('plays the queue on the game clock: animover ends each clip and animqueueover
 });
 
 it('repeats a loop until a pushed clip follows its current pass, and PlayAnimation replaces clip and queue', () => {
-  const { scheduler, events, anim } = setup();
+  const { events, anim } = setup();
   anim.PlayAnimation('loop', true);
   scheduler.advance(3);
   expect(events).toEqual(['animover loop']);
@@ -61,7 +59,7 @@ it('repeats a loop until a pushed clip follows its current pass, and PlayAnimati
 });
 
 it('keeps the remaining time while paused, and SetTime moves the end of the clip', () => {
-  const { scheduler, events, anim } = setup();
+  const { events, anim } = setup();
   anim.PlayAnimation('loop');
   scheduler.advance(0.5);
   anim.pause();

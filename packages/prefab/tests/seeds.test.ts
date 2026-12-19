@@ -72,6 +72,8 @@ it('renders the original ground seed pose and commits quick eating once at frame
   const { farm, world } = farmSetup(player);
   const instance = playerInst(player),
     store = createPickupInventory();
+  // The player's hunger burns on the game clock its graph shares; paused, only eating moves it.
+  instance.stats.hunger.Pause();
   const seeds = inventoryUse(world, animation.sg, testPlayer({ entity: instance, inventory: store }));
   store.add('seeds', 2);
   const slot = inventorySlotAddress(0),

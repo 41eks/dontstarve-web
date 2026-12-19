@@ -1,6 +1,5 @@
 import { afterEach } from 'vitest';
-import { getBoundWatchWorldContent, WorldContentKey } from '../../packages/signals/src';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { getBoundWatchWorldContent } from '../../packages/signals/src';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import type { PlantPrefabWorld } from '../../packages/prefab/src/worldContext';
 import type { SpriteState } from '@dontstarve-web/display';
@@ -25,26 +24,17 @@ afterEach(() => {
 export function plantManager<Id extends string, Instance extends PrefabInstance<SpriteState, object>>(
   define: (world: PlantPrefabWorld) => Readonly<Record<Id, PrefabEntityDefinition<Instance>>>,
   scene: Scene,
-  options: Omit<PlantPrefabWorld, 'scheduler' | 'fire' | 'getWatchWorldContent'>,
+  options: Omit<PlantPrefabWorld, 'fire' | 'getWatchWorldContent'>,
 ): PrefabEntityManager<Id, Instance> {
   const displays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
   const getWatchWorldContent = getBoundWatchWorldContent();
-  let stopSeason: (() => void) | undefined;
-  const season = getWatchWorldContent?.(WorldContentKey.Season, stop => {
-    stopSeason = stop;
-  });
-  const scheduler = season?.scheduler ?? new GameTimeScheduler();
-  const world = { ...options, scheduler, fire, getWatchWorldContent };
+  const world = { ...options, fire, getWatchWorldContent };
   const manager = prefabManager(displays, '/dst/data/anim', world, define);
   plantFixtures.add(() => {
     manager.dispose();
     displays.dispose();
     fire.dispose();
-    stopSeason?.();
-    if (!season) {
-      scheduler.dispose();
-    }
   });
   return manager;
 }

@@ -3,7 +3,6 @@ import { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
 import { Explosive } from '../../componets/src/explosive';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import type { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -44,7 +43,6 @@ type SlurtleholeChild = ChildSpawnerChild<SlurtleholeInstance>;
 
 /** What the scene injects into every slurtle hole. */
 export interface SlurtleholeWorld {
-  scheduler: GameTimeScheduler;
   /** TheWorld.net's endquake event, which starts the spawner after a quake. */
   worldEvents?: WorldEventEmitter;
   /** SpawnPrefab of the burning mound's fire effect. */
@@ -132,10 +130,8 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
 };
 
 function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
-  const { scheduler } = world;
   const random = world.random ?? Math.random;
   const inst = new SlurtleholeInstance(SLURTLEHOLE_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.initialClip, CONFIG.loop);
   for (const tag of CONFIG.tags) {
@@ -143,9 +139,9 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   }
   inst.minimap.SetIcon(CONFIG.minimapIcon);
 
-  addHiveHealth(inst, world, CONFIG.health);
+  addHiveHealth(inst, CONFIG.health);
 
-  const spawner = addComponent(inst, 'childspawner', ChildSpawner<SlurtleholeInstance, SlurtleholeChild>, scheduler);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<SlurtleholeInstance, SlurtleholeChild>);
   spawner.SetRegenPeriod(CONFIG.tuning.SLURTLEHOLE_REGEN_PERIOD);
   spawner.SetSpawnPeriod(CONFIG.tuning.SLURTLEHOLE_SPAWN_PERIOD);
   const { min, max } = CONFIG.tuning.SLURTLEHOLE_CHILDREN;
@@ -187,7 +183,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   });
   addComponent(inst, 'inspectable', Inspectable);
 
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(CONFIG.burnable.level);
   burnable.SetBurnTime(CONFIG.burnable.time);
   const [x, y, z] = CONFIG.burnable.fxOffset;
@@ -210,7 +206,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   explosive.buildingdamage = CONFIG.explosive.buildingdamage;
   explosive.lightonexplode = CONFIG.explosive.lightonexplode;
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntable.cooldown);
   // MakeHauntableIgnite's #HAUNTFIX leaves the callback returning false.
   hauntable.SetOnHauntFn(() => false);

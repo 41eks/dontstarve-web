@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { cursorSlotAddress, inventorySlotAddress } from '@dontstarve-web/inventory';
 import { EventEmitter } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { createDeployMap } from '../../packages/prefab/src/deployMap';
 import { EvergreenInstance, evergreenPrefabs } from '../../packages/prefab/src/evergreens';
 import { PINECONE_SAPLING_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pinecone_sapling.schema';
@@ -54,9 +54,8 @@ async function setup() {
   const scene = new THREE.Scene();
   const position = new THREE.Vector3(4, 0, 8);
   const camera = new THREE.PerspectiveCamera();
-  const scheduler = new GameTimeScheduler();
   const area = createTestArea();
-  const content = bindTestWorld(scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const fire = FireFxHost.create();
   const itemWorld = new ItemWorldFixture(
     scene,
@@ -70,7 +69,6 @@ async function setup() {
     {},
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -89,7 +87,6 @@ async function setup() {
       point,
     );
   registerPrefabFamily({ prefabs, registry }, pineconeSaplingRegistration, {
-    scheduler,
     fire,
     spawnPrefab: (id, point) => prefabs.spawnAs(EvergreenInstance, id, point),
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -100,7 +97,6 @@ async function setup() {
   register.mockRestore();
   prefabs.register(
     evergreenPrefabs({
-      scheduler,
       fire,
       camera,
       worldEvents: new EventEmitter<WorldEvents>(),
@@ -118,7 +114,6 @@ async function setup() {
     scene,
     position,
     camera,
-    scheduler,
     area,
     prefabs,
     registry,
@@ -137,7 +132,6 @@ async function setup() {
       fire.dispose();
       content.unbind();
       area.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -180,7 +174,7 @@ it('restores the imported pinecone sapling at its tile and restores its art afte
 
     await world.area.visit(new THREE.Vector3());
     expect(inst.status.value).toBe('asleep');
-    world.scheduler.advance(2);
+    scheduler.advance(2);
     expect(inst.components.timer.GetTimeLeft(CONFIG.growth.timer)).toBeCloseTo(
       record.components.saplingTimer!.timers.grow.timeleft - 2,
     );
@@ -232,13 +226,20 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
     expect(picker.getMouseActions(pointer).right).toMatchObject({ action: 'DEPLOY', invobject: held });
     expect(controller.OnControl('SECONDARY', true, pointer)).toBe(true);
     locomotor.update(6, 1 / 30);
-    actor.sg.update(10 / 30);
+    // The deploy commits on a frame of the player's graph, on the same clock as the saplings' growth.
+    let plantedAt: number | undefined;
+    for (let frame = 0; frame < 10; frame++) {
+      scheduler.advance(1 / 30);
+      if (plantedAt === undefined && world.registry.exportRecords()[CONFIG.prefab].length === 2) {
+        plantedAt = scheduler.now;
+      }
+    }
     const afterPlant = world.registry.exportRecords()[CONFIG.prefab];
     expect(afterPlant).toHaveLength(2);
     expect(afterPlant[1].transform.position).toEqual(plantPoint.toArray());
     expect(world.inventory.GetActiveItem()).toBe(held);
     expect(held.components.stackable.stacksize).toBe(2);
-    actor.sg.update(1 / 30);
+    scheduler.advance(1 / 30);
 
     groundPoint.mockReturnValue(dropPoint);
     expect(picker.getMouseActions(pointer).left).toMatchObject({ action: 'DROP', invobject: held });
@@ -246,12 +247,12 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
     expect(controller.bufferedAction?.action).toBe('DROP');
     actor.setPosition(dropPoint.x, 0, dropPoint.z);
     locomotor.update(6, 1 / 30);
-    actor.sg.update(10 / 30);
+    scheduler.advance(10 / 30);
     expect(world.inventory.GetActiveItem()?.id).toBeUndefined();
     expect(held.position.toArray()).toEqual(dropPoint.toArray());
     expect(held.components.stackable.stacksize).toBe(2);
 
-    world.scheduler.advance(30);
+    scheduler.advance(30);
     let json = '';
     expect(
       (
@@ -261,7 +262,7 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
             {
               entities: world.registry.exportRecords(),
               inventory: world.inventory.exportSaved(),
-              elapsedSeconds: world.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: plantPoint.toArray(), rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -270,19 +271,21 @@ it('saves and reloads spawned and cursor-planted pinecone saplings, and drops th
       ).ok,
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG);
-    for (const record of saved.world.entities[CONFIG.prefab]) {
+    // The spawned sapling grew since time 0, the planted one since its deploy.
+    const growing = [scheduler.now, scheduler.now - plantedAt!];
+    saved.world.entities[CONFIG.prefab].forEach((record, index) => {
       const timer = record.components.saplingTimer!.timers.grow;
       expect(timer.initial_time).toBeGreaterThanOrEqual(CONFIG.growth.base - CONFIG.growth.random);
       expect(timer.initial_time).toBeLessThanOrEqual(CONFIG.growth.base + CONFIG.growth.random);
-      expect(timer.timeleft).toBeCloseTo(timer.initial_time - 30);
-    }
+      expect(timer.timeleft).toBeCloseTo(timer.initial_time - growing[index]);
+    });
 
     restored = await setup();
     await restored.registry.restoreAll(saved.world.entities);
     expect(restored.registry.exportRecords()).toEqual(saved.world.entities);
     const planted = restored.sapling(afterPlant[1].id);
     expect(planted.sprite.sprite.value.clip).toMatchObject(idle);
-    restored.scheduler.advance(planted.components.timer.GetTimeLeft(CONFIG.growth.timer)!);
+    scheduler.advance(planted.components.timer.GetTimeLeft(CONFIG.growth.timer)!);
     expect(planted.isRemoved).toBe(true);
     const grown = [...restored.prefabs.instances(CONFIG.growPrefab)].find(tree => tree.position.equals(plantPoint));
     expect(grown).toBeInstanceOf(EvergreenInstance);

@@ -79,9 +79,6 @@ class ArmorSnurtleshell implements ItemRuntimeComponent {
     }
     owner.sg?.goToState('shell_enter');
     this.task?.Cancel();
-    if (!this.inst.worldServices?.scheduler) {
-      return;
-    }
     this.task = this.inst.DoTaskInTime(DROPTARGETS_DELAY, () => this.droptargets());
   }
 

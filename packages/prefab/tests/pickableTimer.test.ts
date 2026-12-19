@@ -1,15 +1,15 @@
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../src/components/gameTimeScheduler';
 import { ComponentTimer } from '../src/components/timer';
 import { Pickable } from '../src/components/pickable';
 import { createEmptyEntity } from '../src/prefabInstance';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 it('publishes timer snapshots only at transitions and executes chained tasks at their actual deadlines', () => {
-  const scheduler = new GameTimeScheduler(20);
+  scheduler.Reset(20);
   const deadlines: number[] = [];
-  const followup = new ComponentTimer(scheduler, () => deadlines.push(scheduler.now));
-  const timer = new ComponentTimer(scheduler, () => {
+  const followup = new ComponentTimer(() => deadlines.push(scheduler.now));
+  const timer = new ComponentTimer(() => {
     deadlines.push(scheduler.now);
     followup.start(2);
   });
@@ -32,13 +32,11 @@ it('publishes timer snapshots only at transitions and executes chained tasks at 
   expect(timer.snapshot.value).toEqual({ status: 'stopped' });
   expect(() => scheduler.advance(-1)).toThrow();
   stop();
-  scheduler.dispose();
 });
 
 it('preserves paused regrowth through restoration and applies spring growth only on scheduling/resume', () => {
-  const scheduler = new GameTimeScheduler();
   let spring = false;
-  const timing = { scheduler, growthDuration: (time: number) => time * (spring ? 0.75 : 1) };
+  const timing = { growthDuration: (time: number) => time * (spring ? 0.75 : 1) };
   const { instance, display } = createEmptyEntity('grass');
   instance.addTag('plant');
   instance.addTag('renewable');
@@ -116,16 +114,21 @@ it('preserves paused regrowth through restoration and applies spring growth only
   scheduler.advance(1440);
   expect(onRegen).toHaveBeenCalledOnce();
   expect(restored.state.phase.value).toBe('removed');
-  scheduler.dispose();
 });
 
 it('restores a barren grass timer saved by pickable.lua and settles it at its deadline', () => {
-  const scheduler = new GameTimeScheduler();
   const onRegen = vi.fn();
   const saved = { picked: true, transplanted: true, cyclesLeft: 0, maxCycles: 20, regrowSeconds: 1059 };
-  const pickable = new Pickable(createEmptyEntity('grass').instance, 'cutgrass', 1440, 1, undefined, onRegen, saved, {
-    scheduler,
-  });
+  const pickable = new Pickable(
+    createEmptyEntity('grass').instance,
+    'cutgrass',
+    1440,
+    1,
+    undefined,
+    onRegen,
+    saved,
+    {},
+  );
   expect(pickable.IsBarren()).toBe(true);
   expect(pickable.canBePicked).toBe(false);
   expect(pickable.exportState()).toEqual(saved);
@@ -134,5 +137,4 @@ it('restores a barren grass timer saved by pickable.lua and settles it at its de
   expect(pickable.cyclesLeft).toBe(0);
   expect(onRegen).toHaveBeenCalledOnce();
   pickable.dispose();
-  scheduler.dispose();
 });

@@ -21,7 +21,7 @@ import { createDeployMap } from '../src/deployMap';
 import { deployActor, landTurf } from './deployActor';
 import { PointerRaycaster } from '../../stategraphs/src/pointerRaycaster';
 import { cursorSlotAddress, inventorySlotAddress } from '../../inventory/src';
-import { createSignal, EventEmitter } from '../../signals/src';
+import { createSignal, EventEmitter, scheduler } from '../../signals/src';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
@@ -30,7 +30,6 @@ import { canDoSceneAction } from '../../../tests/fixtures/sceneActions';
 import type { WorldEvents } from '../src/worldContext';
 import { Combat } from '../../componets/src/combat';
 import { Health } from '../../componets/src/health';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
 import { PERISH_FAST } from '../../componets/src/perishable';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
@@ -74,13 +73,10 @@ function setup(random = () => 0.5) {
     TheCamera: fixedCamera(0),
     renderer: { domElement: canvas } as unknown as THREE.WebGLRenderer,
   };
-  const scheduler = new GameTimeScheduler(),
-    fire = FireFxHost.create('/dst/data/anim'),
+  const fire = FireFxHost.create('/dst/data/anim'),
     displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
-  prefabs.register(
-    flowerPrefabs({ scheduler, fire, random, worldEvents: world.worldEvents, spawnGroundItem: vi.fn() }),
-  );
+  prefabs.register(flowerPrefabs({ fire, random, worldEvents: world.worldEvents, spawnGroundItem: vi.fn() }));
   const flowers = {
     /** SpawnSaveRecord for a saved flower. */
     spawnFromSave: (id: string, animation: FlowerAnimation, position: THREE.Vector3, planted = false) =>
@@ -107,7 +103,6 @@ function setup(random = () => 0.5) {
     );
   return {
     world,
-    scheduler,
     flowers,
     prefabs,
     displays,
@@ -120,7 +115,6 @@ function setup(random = () => 0.5) {
       displays.dispose();
       fire.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -147,19 +141,18 @@ it('buffers planting at frame six, preserves cancelled butterflies and saves the
         spawnPrefab,
       }),
     );
-    const { graph } = actor;
     expect(actor.canDeploy(new THREE.Vector3(-1, 0, 0))).toBe(false);
     expect(actor.deploy(point)).toBe(true);
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     actor.controller.cancel();
-    graph.update(1);
+    scheduler.advance(1);
     expect(spawnPrefab).not.toHaveBeenCalled();
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(2);
     expect(s.flowers.exportRecords()).toEqual([]);
     expect(actor.deploy(point)).toBe(true);
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(2);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(s.inventory.get(cursorSlotAddress())).toMatchObject({ count: 1, freshnessPercent: 0.6 });
     const record = s.flowers.exportRecords()[0];
     expect(record.transform.position).toEqual(point.toArray());
@@ -227,16 +220,16 @@ it('quick-picks petals at frame six, preserves a cancelled flower and reloads th
     s.world.player.position.set(0.5, 0, 0);
     expect(pick()).toBe(true);
     expect(graph.stateName).toBe('doshortaction');
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     controller.cancel();
-    graph.update(1);
+    scheduler.advance(1);
     expect(s.inventory.count('petals')).toBe(0);
     expect(s.flowers.exportRecords()).toHaveLength(1);
     expect(sanity).not.toHaveBeenCalled();
     expect(pick()).toBe(true);
-    graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.inventory.count('petals')).toBe(0);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(s.inventory.count('petals')).toBe(1);
     expect(sanity).toHaveBeenCalledExactlyOnceWith(5);
     expect(killed).toHaveBeenCalledWith({ doer: picker, pos: new THREE.Vector3(2, 0, 0) });
@@ -273,7 +266,6 @@ it('applies rose thorns through combat and respects equipped bramble protection 
   const s = setup();
   // The picker is the player inst, with player_common.lua's health, sanity and combat and its own inventory.
   const picker = testPlayer({ model: withEntity(s.world.player, 'wilson'), inventory: s.inventory });
-  picker.BindScheduler(s.scheduler);
   const health = addComponent(picker, 'health', Health, 150);
   const sanity = vi.spyOn(addComponent(picker, 'sanity', Sanity, 200), 'DoDelta');
   addComponent(picker, 'combat', Combat);
@@ -317,10 +309,8 @@ it('applies rose thorns through combat and respects equipped bramble protection 
 it('perishes harvested petals in discrete batches and preserves freshness and quantity through cursor transfer and reload', async () => {
   const s = setup(),
     restored = setup(),
-    world = createPerishWorld(),
-    restoredWorld = createPerishWorld();
+    world = createPerishWorld();
   s.inventory.entities.bindPerishWorld(world);
-  restored.inventory.entities.bindPerishWorld(restoredWorld);
   const ground = new ItemWorldFixture(
     s.world.scene,
     s.world.camera,
@@ -340,7 +330,6 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
     restored.world.player,
   );
   ground.entities.bindPerishWorld(world);
-  restoredGround.entities.bindPerishWorld(restoredWorld);
   try {
     const flower = await s.flowers.spawnFromSave('flower:petals', 'f1', new THREE.Vector3());
     expect(
@@ -385,7 +374,7 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
             {
               entities: { flower: s.flowers.exportRecords(), ...ground.exportEntities() },
               inventory: s.inventory.exportSaved(),
-              elapsedSeconds: world.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: [0, 0, 0], rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -394,6 +383,10 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
       ).ok,
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG);
+    // Loading the save starts a new world session at its saved time.
+    const restoredWorld = createPerishWorld(undefined, saved.world.elapsedSeconds);
+    restored.inventory.entities.bindPerishWorld(restoredWorld);
+    restoredGround.entities.bindPerishWorld(restoredWorld);
     loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
     const loaded = restored.inventory.getEntity(cursorSlotAddress())!;
@@ -401,6 +394,9 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
     const [record] = ground.exportRecords();
     restoredGround.restoreEntities(saved.world.entities);
     expect(restoredGround.exportRecords()).toEqual(ground.exportRecords());
+    // The saved session ends here: the restored one moves the one game clock past the old world's perish time.
+    ground.dispose();
+    s.dispose();
     restoredWorld.advance(480);
     await vi.waitFor(() => expect(restoredGround.groundStacks()[0].itemId).toBe('spoiled_food'));
     expect(restoredGround.exportRecords()[0]).toMatchObject({ transform: record.transform });
@@ -469,13 +465,12 @@ it('restores natural flowers without changing their planted flag and preserves b
 });
 
 it('uses the live instance in source callbacks and declares type changes without waiting for art', () => {
-  const scheduler = new GameTimeScheduler(),
-    random = vi.fn(() => 0.5);
+  const random = vi.fn(() => 0.5);
   const worldEvents = new EventEmitter<WorldEvents>(),
     killed = vi.fn();
   worldEvents.on('plantkilled', killed);
   const fire = FireFxHost.create('/dst/data/anim');
-  const flower = new FlowerInstance({ scheduler, fire, worldEvents, spawnGroundItem: vi.fn() }, random);
+  const flower = new FlowerInstance({ fire, worldEvents, spawnGroundItem: vi.fn() }, random);
   flower.setPosition(3, 0, 6);
   try {
     expect(flower.sprite.loaded).toBe(false);
@@ -507,7 +502,6 @@ it('uses the live instance in source callbacks and declares type changes without
     flower.OnLoad!(flower, { flower: { animation: 'rose' } });
     // The picker is a player inst with its own health, sanity and combat.
     const picker = testPlayer();
-    picker.BindScheduler(scheduler);
     addComponent(picker, 'health', Health, 150);
     const sanity = vi.spyOn(addComponent(picker, 'sanity', Sanity, 200), 'DoDelta');
     const attack = vi.spyOn(addComponent(picker, 'combat', Combat), 'GetAttacked');
@@ -527,7 +521,6 @@ it('uses the live instance in source callbacks and declares type changes without
   } finally {
     flower.remove();
     fire.dispose();
-    scheduler.dispose();
   }
 });
 

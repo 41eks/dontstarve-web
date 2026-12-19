@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import { isValidInst, type CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { FireDamageDoer } from '../../componets/src/health';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { FRUITDRAGON_CONFIG } from '../../prefab/src/generated/fruitdragon.schema';
@@ -556,8 +555,8 @@ CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
 
 /** StateGraph("fruit_dragon", states, events, "idle", actionhandlers), Lua 407, entering idle as it is made. */
-export function FruitDragonStateGraph(inst: FruitDragonStateInst, scheduler: GameTimeScheduler): FruitDragonStateGraph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function FruitDragonStateGraph(inst: FruitDragonStateInst): FruitDragonStateGraph {
+  const sg = new StateGraphInstance(inst, states, []);
   // Lua 11-55.
   for (const event of [
     CommonHandlers.OnSleep<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),

@@ -2,8 +2,7 @@ import { prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import type { Health } from '../../componets/src/health';
 import { archiveCentipedeHuskPrefabs, ARCHIVE_CENTIPEDE_HUSK_ID } from '../src/archive_centipede';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
@@ -26,14 +25,13 @@ function setup(player = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     inventory = createInventoryStore([]);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(archiveCentipedeHuskPrefabs({ scheduler }));
+  prefabs.register(archiveCentipedeHuskPrefabs());
   const registry = new EntityRegistry([], prefabs, () => player);
   registry.registerPrefabs(PREFAB_DEFINITIONS.archiveCentipedeHusks);
   /** SpawnPrefab with SpawnSaveRecord's position and SetPersistData; the husk's model, as its display draws it. */
@@ -53,7 +51,6 @@ function setup(player = new THREE.Vector3()) {
     );
   return {
     scene,
-    scheduler,
     awake,
     prefabs,
     spawn,
@@ -65,7 +62,6 @@ function setup(player = new THREE.Vector3()) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -105,7 +101,7 @@ it("loads a saved husk with huskfn's clip, tags and components, then plays idle2
     );
 
     // idle2task fires 3–6 s after construction: idle2_full, then PushAnimation("idle_full").
-    s.scheduler.advance(6);
+    scheduler.advance(6);
     expect(inst.sprite.sprite.value).toMatchObject({
       clip: { name: 'idle2_full', loop: false },
       queue: [{ name: 'idle_full', loop: false }],
@@ -114,7 +110,7 @@ it("loads a saved husk with huskfn's clip, tags and components, then plays idle2
     // OnHealthDelta: full → med plays idle_med; StartRegen(1, 1) heals one point a second.
     health(model).DoDelta(-120);
     expect(inst.sprite.sprite.value.clip.name).toBe('idle_med');
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(health(model).currenthealth).toBe(181);
     // Below the bottom threshold the combat component is removed and health is floored at 15%.
     health(model).DoDelta(-170);
@@ -149,7 +145,7 @@ it('releases a husk while its tile sleeps and redraws the declared clip when it 
     expect(inst.sprite.loaded).toBe(false);
     expect(model.parent).toBeNull();
     // idle2 while asleep: nothing is drawn, so idle2_full completes at once and the queued idle_full is the clip.
-    s.scheduler.advance(6);
+    scheduler.advance(6);
     expect(inst.sprite.sprite.value).toMatchObject({ clip: { name: 'idle_full', finished: true }, queue: [] });
     s.awake.set(true);
     await settle();
@@ -204,7 +200,7 @@ it('c_spawn then c_save exports a damaged husk, and the exported save restores i
     // health:OnLoad plays no clip: the reloaded husk shows huskfn's idle_full until idle2 picks the med band.
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'idle_full', loop: false });
     await prefabDisplay(model)!.artLoaded();
-    second.scheduler.advance(6);
+    scheduler.advance(6);
     expect(inst.sprite.sprite.value.clip.name).toBe('idle2_med');
     // Six regen ticks later the record carries the healed value.
     expect(second.registry.exportRecords()[ARCHIVE_CENTIPEDE_HUSK_ID]).toEqual([

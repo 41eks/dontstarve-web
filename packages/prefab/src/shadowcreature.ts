@@ -7,7 +7,6 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { LocoMotor, type LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
@@ -25,6 +24,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
+import { GetTime } from '@dontstarve-web/signals';
 
 export const SHADOWCREATURE_IDS = ['crawlinghorror', 'terrorbeak'] as const;
 export type ShadowCreatureId = (typeof SHADOWCREATURE_IDS)[number];
@@ -51,7 +51,6 @@ interface ShadowCreaturePlayer extends PrefabInstance {
 
 /** TheWorld, AllPlayers and SpawnPrefab as shadowcreature.lua and its brain reach them. */
 export interface ShadowCreatureWorld {
-  scheduler: GameTimeScheduler;
   componentUpdates: ComponentUpdates;
   pathfinder?: LocoMotorPathfinder;
   /** AllPlayers. */
@@ -101,7 +100,7 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
 
   // conventions-allow instance-method: GetTime(), read by the brain and its behaviours.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
@@ -187,7 +186,7 @@ function keeptargetfn(inst: ShadowCreatureInstance, target: ShadowCreaturePlayer
   }
 
   // start deaggro timer when target is becomes sane
-  const t = inst.GetTime();
+  const t = GetTime();
   if (inst._deaggrotime === undefined) {
     inst._deaggrotime = t;
     return true;
@@ -293,16 +292,14 @@ export function OnUpdate(
   if (inst.status.value !== 'active' || inst.components.health.IsDead()) {
     return;
   }
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
 function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureInstance {
   const data = CONFIG.creatures[id];
-  const { scheduler } = world;
   const inst = new ShadowCreatureInstance(id, new SpriteState({ name: data.initialClip, billboard: true }));
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
@@ -312,7 +309,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
     inst.addTag(tag);
   }
 
-  inst.animstate = new AnimPlayback(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(data.initialClip, true);
@@ -337,7 +334,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) =>
     CalcSanityAura(inst, observer as ShadowCreaturePlayer);
 
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(data.health);
   health.nofadeout = true;
 
@@ -358,7 +355,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   inst.ListenForEvent('newcombattarget', (_inst, eventData) => OnNewCombatTarget(inst, eventData));
   inst.ListenForEvent('death', (_inst, eventData) => OnDeath(inst, eventData));
 
-  inst.SetStateGraph(entity => ShadowCreatureStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => ShadowCreatureStateGraph(entity));
   inst.SetBrain(entity => new ShadowCreatureBrain(entity));
 
   inst.persists = false;

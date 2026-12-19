@@ -1,7 +1,6 @@
 import type { LuaFn } from './luaFn';
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { Health } from './health';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import { SourceModifierList } from './sourcemodifierlist';
 
@@ -21,7 +20,7 @@ export class Hunger {
   readonly value = readonlySignal(this.currentState);
   readonly maximum = readonlySignal(this.maximumState);
   readonly percent = createMemo(() => this.currentState.get() / this.maximumState.get());
-  private timer?: ComponentTimer;
+  private readonly timer: ComponentTimer;
   private disposed = false;
   private burning = true;
   hungerrate = 1;
@@ -31,12 +30,16 @@ export class Hunger {
   overridestarvefn?: HungerOverrideStarveFn;
   readonly burnratemodifiers = new SourceModifierList();
 
-  constructor(inst: HungerInst, maximum = 100, scheduler?: GameTimeScheduler) {
+  constructor(inst: HungerInst, maximum = 100) {
     this.inst = inst;
     this.SetMax(maximum);
-    if (scheduler) {
-      this.BindScheduler(scheduler);
-    }
+    this.timer = new ComponentTimer(() => {
+      this.DoDec(1);
+      if (!this.disposed && this.burning) {
+        this.timer.start(1);
+      }
+    });
+    this.timer.start(1);
   }
   get current(): number {
     return this.currentState.value;
@@ -45,19 +48,7 @@ export class Hunger {
     return this.maximumState.value;
   }
   get timerState() {
-    return this.timer?.snapshot;
-  }
-  BindScheduler(scheduler: GameTimeScheduler): void {
-    this.timer?.stop();
-    this.timer = new ComponentTimer(scheduler, () => {
-      this.DoDec(1);
-      if (!this.disposed && this.burning) {
-        this.timer!.start(1);
-      }
-    });
-    if (!this.disposed && this.burning) {
-      this.timer.start(1);
-    }
+    return this.timer.snapshot;
   }
   SetMax(amount: number): void {
     if (finite(amount) <= 0) {
@@ -85,14 +76,14 @@ export class Hunger {
   }
   Pause(): void {
     this.burning = false;
-    this.timer?.stop();
+    this.timer.stop();
   }
   Resume(): void {
     if (this.disposed || this.burning) {
       return;
     }
     this.burning = true;
-    this.timer?.start(1);
+    this.timer.start(1);
   }
   GetPercent(): number {
     return this.current / this.max;
@@ -164,7 +155,7 @@ export class Hunger {
   }
   dispose(): void {
     this.disposed = true;
-    this.timer?.stop();
+    this.timer.stop();
     this.percent.dispose();
     this.burnratemodifiers.Reset();
   }

@@ -1,6 +1,6 @@
 import { createMemo, createSignal, readonlySignal } from '../../signals/src';
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 
 export interface GrowthStage {
   time(): number;
@@ -28,20 +28,17 @@ export class Growable {
   growonly = false;
   private disposed = false;
   private readonly pauseReasons = new Set<string>();
-  private readonly scheduler: GameTimeScheduler;
   readonly stages: readonly GrowthStage[];
   private readonly growthDuration: (seconds: number) => number;
 
   constructor(
     _inst: object,
-    scheduler: GameTimeScheduler,
     stages: readonly GrowthStage[],
     growthDuration: (seconds: number) => number = seconds => seconds,
   ) {
-    this.scheduler = scheduler;
     this.stages = stages;
     this.growthDuration = growthDuration;
-    this.timer = new ComponentTimer(scheduler, () => this.grow(false));
+    this.timer = new ComponentTimer(() => this.grow(false));
     this.growingMemo = createMemo(
       () =>
         this.timer.snapshot.get().status === 'scheduled' ||
@@ -129,7 +126,7 @@ export class Growable {
       return;
     }
     this.timer.pause();
-    this.sleepStarted.set({ since: this.scheduler.now, pausedAt: this.scheduler.now });
+    this.sleepStarted.set({ since: GetTime(), pausedAt: GetTime() });
   }
   OnEntityWake(): void {
     const sleep = this.sleepStarted.value;
@@ -138,8 +135,8 @@ export class Growable {
     }
     // Lua retains targettime while asleep, then LongUpdate subtracts the sleep dt
     // from targettime - GetTime(). Saved sleeptime is restored independently.
-    const dt = this.scheduler.now - sleep.since;
-    let remaining = this.timer.remainingSeconds! - (this.scheduler.now - sleep.pausedAt) - dt;
+    const dt = GetTime() - sleep.since;
+    let remaining = this.timer.remainingSeconds! - (GetTime() - sleep.pausedAt) - dt;
     this.sleepStarted.set(undefined);
     const previousStage = this.GetStage();
     while (dt > 0 && remaining <= 0 && !this.disposed) {
@@ -165,9 +162,9 @@ export class Growable {
       ...(remaining === undefined
         ? {}
         : {
-            time: Math.max(0, Math.floor(remaining - (sleep === undefined ? 0 : this.scheduler.now - sleep.pausedAt))),
+            time: Math.max(0, Math.floor(remaining - (sleep === undefined ? 0 : GetTime() - sleep.pausedAt))),
           }),
-      ...(sleep === undefined ? {} : { sleeptime: Math.max(0, Math.floor(this.scheduler.now - sleep.since)) }),
+      ...(sleep === undefined ? {} : { sleeptime: Math.max(0, Math.floor(GetTime() - sleep.since)) }),
     };
   }
   OnLoad(data: GrowableSave): void {
@@ -178,7 +175,7 @@ export class Growable {
     }
     if (data.sleeptime !== undefined && this.timer.remainingSeconds !== undefined) {
       this.timer.pause();
-      this.sleepStarted.set({ since: this.scheduler.now - data.sleeptime, pausedAt: this.scheduler.now });
+      this.sleepStarted.set({ since: GetTime() - data.sleeptime, pausedAt: GetTime() });
     }
   }
   dispose(): void {

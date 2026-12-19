@@ -78,7 +78,6 @@ const ITEM_CLASSES = new Set(['Equippable']);
 const UNLIKE_ENTITY = new Set(['SleepingBagSleeper', 'UseableItemInst']);
 /** The types of constructor parameters that PrefabWorldContext has a service for. */
 const WORLD_SERVICES = {
-  GameTimeScheduler: 'scheduler',
   GetWatchWorldContent: 'getWatchWorldContent',
   ComponentUpdates: 'componentUpdates',
 };
@@ -590,7 +589,7 @@ export function componentLifecycle(node, { bindingOf, read, hole, world }, file,
     if (given) {
       return given;
     }
-    if ((optional || types.includes('undefined')) && !types.includes('GameTimeScheduler')) {
+    if (optional || types.includes('undefined')) {
       return 'undefined';
     }
     open = true;

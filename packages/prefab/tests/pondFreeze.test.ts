@@ -10,7 +10,7 @@ import { PrefabDisplayGroup } from '../../display/src';
 import { pondPrefabs, POND_ID } from '../src/pond';
 import { COLLISION } from '../../componets/src/physicsState';
 import * as CANNON from 'cannon-es';
-import { GameTimeScheduler } from '../../signals/src';
+import { scheduler } from '../../signals/src';
 import { createWorldState } from '../../../src/worldState';
 
 beforeEach(() => {
@@ -30,11 +30,10 @@ it('freezes above snowlevel 0.02, thaws below it, applies to later ponds and sto
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     scene = new THREE.Scene();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
-  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(scene),
     '/dst/data/anim',
-    { scheduler, getWatchWorldContent: world.getWatchWorldContent },
+    { getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {
@@ -83,11 +82,10 @@ it('sleeps with its tile, keeps freezing while asleep and is drawn at its spawn 
     const memo = createMemo(() => awake.get());
     return Object.assign(memo, { dispose() {} });
   }) as never;
-  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(scene),
     '/dst/data/anim',
-    { scheduler, tickingarea, getWatchWorldContent: world.getWatchWorldContent },
+    { tickingarea, getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {
@@ -123,11 +121,10 @@ it('declares its obstacle physics and map icon, and frozen ice stops blocking ch
   const world = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} }),
     physics = new CANNON.World();
   const snow = { set: (snowlevel: number) => world.weather.OnLoad({ ...world.weather.OnSave(), snowlevel }) };
-  const scheduler = new GameTimeScheduler();
   const ponds = prefabManager(
     new PrefabDisplayGroup(new THREE.Scene()),
     '/dst/data/anim',
-    { scheduler, physics, getWatchWorldContent: world.getWatchWorldContent },
+    { physics, getWatchWorldContent: world.getWatchWorldContent },
     pondPrefabs,
   );
   try {

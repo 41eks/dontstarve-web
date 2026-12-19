@@ -1,3 +1,4 @@
+import { GetTime } from '@dontstarve-web/signals';
 import type { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
@@ -9,7 +10,6 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -53,7 +53,6 @@ export const NIGHTMARECREATURE_ART = {
 
 /** TheWorld, AllPlayers and SpawnPrefab as nightmarecreature.lua and its brain reach them. */
 export interface NightmareCreatureWorld {
-  scheduler: GameTimeScheduler;
   componentUpdates: ComponentUpdates;
   pathfinder?: LocoMotorPathfinder;
   /** TheWorld.state.isnightmaredawn; standalone contexts without world content have no nightmare phase. */
@@ -105,7 +104,7 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
 
   // conventions-allow instance-method: GetTime(), read by the brain and its behaviours.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
@@ -218,15 +217,13 @@ function OnNightmareDawn(inst: NightmareCreatureInstance, dawn: boolean): void {
 /** MakeShadowCreature(data).fn on the master sim, in its order. */
 function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCreatureInstance {
   const data = CONFIG.creatures[id];
-  const { scheduler } = world;
   const inst = new NightmareCreatureInstance(id, new SpriteState({ name: data.initialClip, billboard: true }));
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
   inst.setRotation(0);
 
-  inst.animstate = new AnimPlayback(scheduler, new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(new Map(Object.entries(data.clipSeconds)), name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(data.initialClip, data.initialLoop);
@@ -251,12 +248,12 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   locomotor.walkspeed = dstUnitsToWorld(data.walkspeed);
   inst.sounds = data.sounds;
 
-  inst.SetStateGraph(entity => ShadowCreatureStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => ShadowCreatureStateGraph(entity));
   inst.SetBrain(entity => new NightmareCreatureBrain(entity));
 
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanity.aura;
 
-  addComponent(inst, 'health', Health, undefined, scheduler).SetMaxHealth(data.health);
+  addComponent(inst, 'health', Health).SetMaxHealth(data.health);
 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetDefaultDamage(data.combat.damage);

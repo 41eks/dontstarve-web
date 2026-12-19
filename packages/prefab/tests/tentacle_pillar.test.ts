@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { tentaclePillarPrefabs, TENTACLE_PILLAR_ID, TentaclePillarInstance } from '../src/tentacle_pillar';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData } from '../src/saveRecord';
@@ -28,15 +28,13 @@ const record = (components: EntityPersistData = {}) => ({
 
 function setup() {
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
-  const content = bindTestWorld(scheduler);
+    awake = createSignal(true);
+  const content = bindTestWorld();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
-  prefabs.register(tentaclePillarPrefabs({ scheduler, getWatchWorldContent: content.getWatchWorldContent }));
+  prefabs.register(tentaclePillarPrefabs({ getWatchWorldContent: content.getWatchWorldContent }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.tentaclePillars);
@@ -44,7 +42,6 @@ function setup() {
   return {
     scene,
     awake,
-    scheduler,
     prefabs,
     registry,
     inventory,
@@ -68,7 +65,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
       content.unbind();
     },
   };

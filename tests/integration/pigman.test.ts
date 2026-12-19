@@ -14,7 +14,7 @@ import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler, GetTime } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { SetWerePig, pigmanRegistration, PigmanInstance } from '../../packages/prefab/src/pigman';
 import { PIGMAN_CONFIG as CONFIG } from '../../packages/prefab/src/generated/pigman.schema';
@@ -55,20 +55,17 @@ function setup() {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
 
-  const scheduler = new GameTimeScheduler();
   const active = createSignal(true);
-  const sources = bindTestWorld(scheduler);
+  const sources = bindTestWorld();
   const bag = createPickupInventory();
   const physics = new World();
   const originTile = new TileTracker(() => new Vector3()).tile.value;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
-    scheduler,
     physics,
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
@@ -82,7 +79,6 @@ function setup() {
   return {
     active,
 
-    scheduler,
     physics,
     definition: pigmanRegistration.create(world)[ID],
     prefabs,
@@ -93,7 +89,6 @@ function setup() {
       displays.dispose();
       bag.dispose();
       sources.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -186,7 +181,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
     });
     const fruit = testItem({ itemId: 'carrot', count: 1 });
     try {
-      world.scheduler.advance(input.startTick * dt);
+      scheduler.advance(input.startTick * dt);
       const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
       const { PlayAnimation } = AnimPlayback.prototype;
       const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
@@ -227,9 +222,9 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         if (step.advance) {
           for (let i = 0; i < step.advance; i++) {
             tick++;
-            world.scheduler.advanceTo((input.startTick + tick) * dt);
+            scheduler.advanceTo((input.startTick + tick) * dt);
             if (!input.stategraphOnly) {
-              inst.brain!.tick(inst.GetTime());
+              inst.brain!.tick(GetTime());
               if (operations.some(op => op.tick === tick && op.kind === 'visit' && op.name === 'Wander')) {
                 const nodes = [inst.brain!.bt!.root];
                 for (const current of nodes) {
@@ -332,7 +327,7 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect((await executeDebugCommand('c_give("pig_token", 2)', inventory)).ok).toBe(true);
     inst.components.named.SetName('阿维图斯');
-    world.scheduler.advance(0.1);
+    scheduler.advance(0.1);
     let zip: Uint8Array | undefined;
     expect(
       (
@@ -378,7 +373,7 @@ it('runs c_spawn, name a pig and c_save through the real command and restores th
     expect(reload.registry.exportRecords()).toEqual(entities);
     restored.components.werebeast.SetWere(90);
     expect(restored.GetPersistData().werebeast).toEqual({ time: 90 });
-    reload.scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
     expect(restored.sprite.sprite.value.clip.name).toEqual(CONFIG.clips.transform_pig_were.name);
     await prefabDisplay(restored.transform.model)!.artLoaded();
   } finally {

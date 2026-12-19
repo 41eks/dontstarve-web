@@ -5,7 +5,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Deployable } from '../../componets/src/deployable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
 import { configureBurnableItemEntity } from './burnableItems';
@@ -24,7 +23,6 @@ export const MARBLEBEAN_GROW_TIME = { base: 0.75 * DAY_TIME, random: 0.25 * DAY_
 const GROW = 'grow';
 
 export interface MarbleBeanSaplingWorld {
-  scheduler: GameTimeScheduler;
   /** growtree's SpawnPrefab(inst.growprefab); the shrub's display loads its art. */
   spawnPrefab(prefab: 'marbleshrub_short', position: THREE.Vector3): MarbleShrubInstance;
   /** digup's marblebean; its display loads the art. */
@@ -75,7 +73,7 @@ export class MarbleBeanSaplingInstance extends PrefabInstance {
     this.sprite.playOnce('idle_planted');
     this.addTag('marbleshrub');
 
-    const timer = addComponent(this, 'timer', Timer, world.scheduler, [GROW]);
+    const timer = addComponent(this, 'timer', Timer, [GROW]);
     this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === GROW) {
         this.growtree();

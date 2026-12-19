@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FIREFLIES_LIGHT, FirefliesEntity } from '../src/fireflies';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { createSignal } from '../../signals/src';
 import { DisposeTileStates, GetTileStateAtPoint } from '../../componets/src/tileManager';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
@@ -43,8 +43,7 @@ function assets() {
 function setup(night: boolean) {
   assets();
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  const scheduler = new GameTimeScheduler();
-  const { cycle, playerpositions, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { cycle, playerpositions, getWatchWorldContent, unbind } = bindTestWorld();
   cycle.set(night ? 'night' : 'day');
   playerpositions.set([new THREE.Vector3(40, 0, 0)]);
   const inventory = createPickupInventory();
@@ -60,13 +59,11 @@ function setup(night: boolean) {
     { getWatchWorldContent },
     undefined,
     undefined,
-    scheduler,
   );
   cleanups.push(() => {
     manager.dispose();
     inventory.dispose();
     unbind();
-    scheduler.dispose();
   });
   const model = manager.spawnFromSave(
     'fireflies:a',
@@ -185,9 +182,7 @@ describe('fireflies.lua light, proximity and isnight', () => {
 describe('real fireflies archive and ground transfers', () => {
   it('orients active billboards from the world camera rotation signal only when it changes', async () => {
     assets();
-    const scheduler = new GameTimeScheduler();
-    const { camerarotation, cycle, playerpositions, getWatchWorldContent, tickingarea, unbind } =
-      bindTestWorld(scheduler);
+    const { camerarotation, cycle, playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld();
     cycle.set('night');
     playerpositions.set([new THREE.Vector3(40, 0, 0)]);
     const scene = new THREE.Scene(),
@@ -207,7 +202,6 @@ describe('real fireflies archive and ground transfers', () => {
       { getWatchWorldContent, tickingarea },
       undefined,
       undefined,
-      scheduler,
       undefined,
       undefined,
       undefined,
@@ -216,7 +210,6 @@ describe('real fireflies archive and ground transfers', () => {
       manager.dispose();
       inventory.dispose();
       unbind();
-      scheduler.dispose();
     });
     const definition = { itemId: 'fireflies', count: 1, name: '萤火虫', icon: 'fireflies.tex' };
     const first = await manager.spawnFromSave('fireflies:a', definition, new THREE.Vector3());
@@ -235,10 +228,8 @@ describe('real fireflies archive and ground transfers', () => {
 
   it('keeps resources only in active tiles, disposes departing geometry and restores the same logical entities on return', async () => {
     assets();
-    const scheduler = new GameTimeScheduler();
     const position = createSignal<THREE.Vector3 | undefined>(new THREE.Vector3());
     const { cycle, playerpositions, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(
-      scheduler,
       GetTileStateAtPoint(position),
     );
     cycle.set('night');
@@ -264,7 +255,6 @@ describe('real fireflies archive and ground transfers', () => {
       inventory.dispose();
       unbind();
       DisposeTileStates(position);
-      scheduler.dispose();
     });
     const definition = { itemId: 'fireflies', count: 1, name: '萤火虫', icon: 'fireflies.tex' };
     const near = await manager.spawnFromSave('fireflies:near', definition, new THREE.Vector3(30, 0, 0));
@@ -344,12 +334,10 @@ describe('real fireflies archive and ground transfers', () => {
       entity.components.inventoryitem.OnDropped();
       return false;
     });
-    const scheduler = new GameTimeScheduler();
-    const { cycle, getWatchWorldContent, tickingarea, unbind } = bindTestWorld(scheduler);
+    const { cycle, getWatchWorldContent, tickingarea, unbind } = bindTestWorld();
     cycle.set('night');
     cleanups.push(() => {
       unbind();
-      scheduler.dispose();
     });
     const manager = new ItemWorldFixture(
       scene,

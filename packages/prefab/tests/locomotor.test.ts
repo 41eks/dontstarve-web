@@ -8,10 +8,10 @@ import { createEmptyEntity } from '../src/prefabInstance';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { PhysicsState } from '../../componets/src/physicsState';
 import { Pathfinder, STATUS_CALCULATING } from '../src/pathfinder';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { GroundCreep, GroundCreepEntity } from '../../componets/src/groundcreep';
 import { GetSpeedMultiplier } from '../src/player_common';
 import { TILE_SIZE, WORLD_SCALE } from '../src/tile';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -316,13 +316,10 @@ it('PushAction walks to an obstacle-centred target, buffers it within ARRIVE_STE
 });
 
 it('slows a walker on creep, alerts the triggered dens and itself once, and pushes walkoffcreep when it leaves', () => {
-  const scheduler = new GameTimeScheduler();
   const tile = (col: number) => new THREE.Vector3((col + 0.5) * TILE_SIZE, 0, 0.5 * TILE_SIZE);
-  const creep = new GroundCreep(
-    { cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true },
-    scheduler,
-    () => [{ position: tile(0) }],
-  );
+  const creep = new GroundCreep({ cellRange: () => ({ min: -16, max: 16 }), canHoldCreep: () => true }, () => [
+    { position: tile(0) },
+  ]);
   const den = { position: tile(0), PushEvent: vi.fn() };
   new GroundCreepEntity(den, creep).SetRadius(5 * WORLD_SCALE);
   creep.FastForward();
@@ -366,6 +363,5 @@ it('slows a walker on creep, alerts the triggered dens and itself once, and push
   } finally {
     unbind();
     creep.dispose();
-    scheduler.dispose();
   }
 });

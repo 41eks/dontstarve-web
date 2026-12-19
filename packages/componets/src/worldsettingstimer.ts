@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export interface WorldSettingsTimerEntry {
@@ -25,17 +24,18 @@ export class WorldSettingsTimer<Name extends string = string> {
   private readonly timers = new Map<Name, WorldTimer>();
   private readonly saved = new Map<Name, WorldSettingsTimerEntry>();
 
-  private readonly scheduler?: GameTimeScheduler;
+  readonly inst: object;
 
-  constructor(_inst: object, scheduler?: GameTimeScheduler) {
-    this.scheduler = scheduler;
+  constructor(inst: object) {
+    // Lua 2
+    this.inst = inst;
   }
 
   AddTimer(name: Name, maximum: number, enabled: boolean, finish: () => void): void {
-    if (this.timers.has(name) || !this.scheduler) {
+    if (this.timers.has(name)) {
       throw new Error(`Cannot register world settings timer ${name}`);
     }
-    const timer = new ComponentTimer(this.scheduler, finish);
+    const timer = new ComponentTimer(finish);
     this.timers.set(name, { timer, maximum, enabled });
     const saved = this.saved.get(name);
     if (saved) {

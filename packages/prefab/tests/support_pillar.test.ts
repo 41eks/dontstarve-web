@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -31,12 +31,10 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const walls = new Set<string>(),
     collapses: unknown[] = [],
@@ -44,7 +42,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const key = ({ x, z }: { x: number; z: number }) => `${x},${z}`;
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
   const definitions = supportPillarPrefabs({
-    scheduler,
     fx: { collapse: (size, _position, material) => void collapses.push([size, material]) },
     pathfinder: { AddWall: point => void walls.add(key(point)), RemoveWall: point => void walls.delete(key(point)) },
     spawnGroundItem: ({ itemId, count }) => {
@@ -66,10 +63,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return {
-    scheduler,
     walls,
     collapses,
     loot,
@@ -108,7 +103,7 @@ afterEach(() => {
 });
 
 it('loads a saved pillar with the clip, tags, bank and component values MakePillar fn and OnLoad declare', async () => {
-  const { scheduler, walls, collapses, loot, prefabs, spawn, records, definitions, requested, dispose } = setup();
+  const { walls, collapses, loot, prefabs, spawn, records, definitions, requested, dispose } = setup();
   try {
     const saved = importedRecord('dst_04E26ADB66396E8D_support_pillar_id_102571', [4, 0, -8], 40, 9);
     const inst = spawn(saved);

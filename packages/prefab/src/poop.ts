@@ -64,7 +64,6 @@ export class PoopFlies {
     this.controller = new FliesController(
       this.fliesInstance,
       this.inst.transform.position,
-      this.world.scheduler,
       this.world.firefliesWorld.getWatchWorldContent,
     );
     this.swarming.set(true);

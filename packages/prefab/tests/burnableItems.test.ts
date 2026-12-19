@@ -30,6 +30,7 @@ import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { prefabInstance } from '../src/prefabInstance';
 import type { ReadonlyVector3 } from '../src/transform';
+import { scheduler } from '@dontstarve-web/signals';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -177,10 +178,12 @@ it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
   try {
     for (const item of [land, ocean]) {
       configureBurnableItemEntity(item);
+      // The propagator runs on the world clock and asks TheSim for neighbours to heat: these items have none.
+      item.BindSim({ FindEntities: () => [] });
       const controller = item.getComponent<BurnableItemController>('burnable_item')!;
       controller.bind({ spawnGroundItem, map });
       controller.burnable.Ignite();
-      controller.OnUpdate(15);
+      scheduler.advance(15);
       expect(item.isRemoved).toBe(true);
       expect(controller.burnt.value).toBe(true);
     }
@@ -347,7 +350,6 @@ it('lets the fire staff ignite restored twigs, beefalo wool and charcoal on proj
     const staff = restored.inventory.FindItem(item => item.prefab === 'firestaff')!;
     const doer = pickupDoer(restored.player, restored.inventory);
     expect(restored.inventory.EquipFromInventory(staff)).toBe(true);
-    doer.BindScheduler(restored.manager.scheduler);
     addComponent(doer, 'combat', Combat);
 
     expect(targets.map(target => target.prefab)).toEqual(expect.arrayContaining(items));

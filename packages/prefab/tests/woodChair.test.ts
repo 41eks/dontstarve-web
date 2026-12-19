@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { WOOD_CHAIR_BACK_ID, WoodChairBackInstance, WoodChairInstance } from '../src/furniture_chairs';
@@ -51,7 +51,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create();
   const world = {
     scene,
@@ -62,7 +61,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
@@ -90,7 +88,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
     placement,
     scene,
     awake,
-    scheduler,
     prefabs,
     registry,
     chair,
@@ -294,7 +291,7 @@ it(`keeps a c_spawn ${ID} through c_save and a reload, and refuses c_give`, asyn
     // The back stands where the chair stands: under its transform, with no position of its own.
     expect(restored.back!.transform.model.parent).toBe(restored.transform.model);
     // ApplyPostPassRotation's DoTaskInTime(0) sets the same heading again.
-    second.scheduler.advance(0);
+    scheduler.advance(0);
     expect(restored.transform.rotation).toBeCloseTo(90, 9);
     expect(second.registry.exportRecords()[ID]).toEqual(records);
   } finally {

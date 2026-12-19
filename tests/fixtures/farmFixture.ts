@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import {
   farmPrefabs,
   FARM_DECOR_IDS,
@@ -31,13 +31,11 @@ export function farmFixture(
     fx?: FarmWorld['fx'];
   } = {},
 ) {
-  const scheduler = new GameTimeScheduler(),
-    displays = new PrefabDisplayGroup(scene);
-  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { scheduler });
+  const displays = new PrefabDisplayGroup(scene);
+  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
   const map = createFarmMap({ turf, entities: prefabs });
   prefabs.register(
     farmPrefabs({
-      scheduler,
       map,
       fx: options.fx,
       random: options.random,
@@ -48,7 +46,6 @@ export function farmFixture(
   );
   const records = (ids: readonly string[]) => prefabs.exportRecords().filter(({ prefabId }) => ids.includes(prefabId));
   return {
-    scheduler,
     displays,
     prefabs,
     map,
@@ -85,7 +82,6 @@ export function farmFixture(
       map.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }

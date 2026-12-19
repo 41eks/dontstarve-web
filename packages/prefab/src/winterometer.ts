@@ -75,9 +75,9 @@ export class WinterometerInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext, position: ReadonlyVector3) {
     super(WINTEROMETER_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A winterometer needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A winterometer needs the world's fire effects");
     }
     this.BindWorld(world);
     // The first reading in fn is taken where the meter stands.
@@ -113,7 +113,7 @@ export class WinterometerInstance extends PrefabInstance {
           burn.dispose();
         },
       },
-      { fire, scheduler },
+      { fire },
     );
     this.onRemove(() => burn.dispose());
     DoCheckTemp(this);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { reedsPrefabs, REEDS_ID, REEDS_REGROW_TIME, ReedsInstance } from '../src/reeds';
 import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -26,15 +26,13 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const fire = FireFxHost.create('/dst/data/anim');
-  const definitions = reedsPrefabs({ scheduler, fire, spawnGroundItem: () => undefined });
+  const definitions = reedsPrefabs({ fire, spawnGroundItem: () => undefined });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.reeds);
@@ -49,9 +47,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
     fire.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
 }
 /** The imported default save's reeds, as the game's save reader parses them. */
 async function importedReeds(): Promise<EntitySaveRecord[]> {
@@ -142,7 +139,7 @@ it('rebuilds the declared clip and appearance after tile sleep', async () => {
 });
 
 it('picks into picking and regrows into the looping idle', () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'pick-reeds', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });

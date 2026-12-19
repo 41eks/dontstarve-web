@@ -13,7 +13,7 @@ import {
   inverseSquareAttenuation,
   SOUND_MAX_DISTANCE,
 } from '../../packages/prefab/src/sound';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import { createSignal } from '../../packages/signals/src/signal';
 import { SoundPresentationScheduler } from '../../packages/sound/src';
@@ -183,12 +183,7 @@ describe('dwarf star source sounds', () => {
 
   it('attenuates independent stars as the player moves and releases their gains', async () => {
     const s = await setup();
-    const manager = prefabManager(
-      new PrefabDisplayGroup(new THREE.Scene()),
-      '/dst/data/anim',
-      { scheduler: new GameTimeScheduler() },
-      staffLightPrefabs,
-    );
+    const manager = prefabManager(new PrefabDisplayGroup(new THREE.Scene()), '/dst/data/anim', {}, staffLightPrefabs);
     // The scene decodes every event before it starts, so a star's loop begins when it is spawned.
     await PrewarmSounds();
     UpdateSoundListener(new THREE.Vector3());
@@ -401,8 +396,7 @@ describe('dwarf star source sounds', () => {
     expect(s.gains[2].gain.value).toBe(1);
     beam.stop();
     expect(s.sources.every(source => source.stop.mock.calls.length === 1)).toBe(true);
-    const scheduler = new GameTimeScheduler(),
-      music = new DynamicMusic(scheduler, path => PlaySound(path));
+    const music = new DynamicMusic(path => PlaySound(path));
     music.TriggerMoonbase(1);
     const deadline = music.timer.value;
     scheduler.advance(5);
@@ -417,7 +411,6 @@ describe('dwarf star source sounds', () => {
     expect(s.sources[3].stop).toHaveBeenCalledOnce();
     expect(music.timer.value.status).toBe('expired');
     music.dispose();
-    scheduler.dispose();
   });
 
   it('does not start or retain sounds if disposed during loading', async () => {
@@ -445,30 +438,28 @@ it('selects registered waterfall sounds by player position and releases them on 
   const s = await setup();
   await PreloadSounds('grotto/common/waterfall_LP');
   const playerPosition = createSignal<readonly THREE.Vector3[]>([new THREE.Vector3()]);
-  const gameTime = new GameTimeScheduler();
-  const presentation = new SoundPresentationScheduler(playerPosition, gameTime);
+  const presentation = new SoundPresentationScheduler(playerPosition);
   try {
     const removePool = presentation.registerWaterfallPool(new THREE.Vector3(), 2, false);
-    gameTime.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.sources).toHaveLength(2);
     expect(s.sources.every(source => source.loop)).toBe(true);
     expect(s.gains[0].gain.value).toBeCloseTo(0.8 * 0.7 * WATERFALL);
 
     playerPosition.set([new THREE.Vector3(1000, 0, 0)]);
     expect(s.gains[0].gain.value).toBe(0);
-    gameTime.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.sources.every(source => source.stop.mock.calls.length === 1)).toBe(true);
 
     playerPosition.set([new THREE.Vector3()]);
-    gameTime.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.sources).toHaveLength(4);
     removePool();
     expect(s.sources.slice(2).every(source => source.stop.mock.calls.length === 1)).toBe(true);
-    gameTime.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.sources).toHaveLength(4);
   } finally {
     presentation.dispose();
-    gameTime.dispose();
   }
 });
 
@@ -476,23 +467,21 @@ it('keeps three waterfall emitters and moves one through a volume fade as the ne
   const s = await setup();
   await PreloadSounds('grotto/common/waterfall_LP');
   const playerPosition = createSignal<readonly THREE.Vector3[]>([new THREE.Vector3()]);
-  const gameTime = new GameTimeScheduler();
-  const presentation = new SoundPresentationScheduler(playerPosition, gameTime);
+  const presentation = new SoundPresentationScheduler(playerPosition);
   try {
     for (const x of [0, 10, 20, 30]) {
       presentation.registerWaterfallPool(new THREE.Vector3(x, 0, 0), 2, false);
     }
-    gameTime.advance(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.sources).toHaveLength(6);
     playerPosition.set([new THREE.Vector3(30, 0, 0)]);
-    gameTime.advance(5 / 30);
-    gameTime.advance(0.4);
+    scheduler.advance(5 / 30);
+    scheduler.advance(0.4);
     expect(s.sources).toHaveLength(6);
     expect(s.sources.every(source => source.stop.mock.calls.length === 0)).toBe(true);
     expect(s.gains[2].gain.value).toBeCloseTo(0.8 * 0.7 * WATERFALL);
   } finally {
     presentation.dispose();
-    gameTime.dispose();
   }
 });
 

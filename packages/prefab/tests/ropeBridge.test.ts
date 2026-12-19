@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { FACING } from '../../animation/src/facing';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { RopeBridgeManager } from '../../componets/src/ropebridgemanager';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import {
@@ -96,13 +95,11 @@ it('spawns rope_bridge_fx for each saved bridge tile as ropebridgemanager OnLoad
   const save = caveWithBridges();
   const map = new TurfMap(save.world.map.generator.options.size, save.world.map.tiles, save.world.map.defaultTileId);
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const cameraFacing = createSignal<number>(FACING.DOWN);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   prefabs.register(ropeBridgePrefabs({ cameraFacing, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
   const manager = new RopeBridgeManager(
@@ -193,7 +190,6 @@ it('spawns rope_bridge_fx for each saved bridge tile as ropebridgemanager OnLoad
   } finally {
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
     map.dispose();
   }
 });

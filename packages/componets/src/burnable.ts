@@ -3,7 +3,6 @@ import type { LuaFn } from './luaFn';
 import type { Vector3 } from 'three';
 import type { WorkInst } from './workable';
 import type { DerivedTags } from './derivedTags';
-import { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { Propagator } from './propagator';
 import type { FireFX } from './firefx';
@@ -254,8 +253,6 @@ export class Burnable implements DerivedTags {
   private spawnfx?: (data: BurnFXData) => BurnFX | undefined;
   /** SpawnPrefab("smoke_plant"); `data` is the only burn fx entry when that one follows a symbol, as the smoke then does. */
   private spawnsmoke?: (data?: BurnFXData) => BurnSmoke | undefined;
-  private readonly scheduler: GameTimeScheduler;
-  private readonly ownsScheduler: boolean;
   /** Lua `self.task`: DoneBurning after the burn time. */
   private readonly task: ComponentTimer;
   /** Lua `self.smolder_task`: the next SmolderUpdate. */
@@ -268,17 +265,15 @@ export class Burnable implements DerivedTags {
   readonly timer;
   readonly phase;
 
-  constructor(inst: BurnableInst, scheduler?: GameTimeScheduler) {
-    this.scheduler = scheduler ?? new GameTimeScheduler();
-    this.ownsScheduler = !scheduler;
-    this.task = new ComponentTimer(this.scheduler, () => DoneBurning(this.inst, this));
-    this.smolder_task = new ComponentTimer(this.scheduler, () => {
+  constructor(inst: BurnableInst) {
+    this.task = new ComponentTimer(() => DoneBurning(this.inst, this));
+    this.smolder_task = new ComponentTimer(() => {
       // DoPeriodicTask: the next tick is due whatever this one does; StopSmoldering cancels it.
       this.smolder_task.start(SMOLDER_TICK_TIME);
       SmolderUpdate(this.inst, this);
     });
     this.smolderTimer = this.smolder_task.snapshot;
-    this.erosion = new ComponentTimer(this.scheduler, () => OnHealthErodeAway(inst));
+    this.erosion = new ComponentTimer(() => OnHealthErodeAway(inst));
     this.erosionTimer = this.erosion.snapshot;
     this.timer = this.task.snapshot;
     this.phaseMemo = createMemo(() => {
@@ -936,16 +931,6 @@ export class Burnable implements DerivedTags {
     this.OnRemoveFromEntity();
   }
 
-  /** Advance the burnable's own scheduler, when it was made without the scene's. */
-  Update(dt: number): void {
-    if (this.removedState.value || !Number.isFinite(dt) || dt <= 0) {
-      return;
-    }
-    if (this.ownsScheduler) {
-      this.scheduler.advance(dt);
-    }
-  }
-
   /** StartUpdatingComponent of each fx child's firefx. */
   UpdateFX(dt: number): void {
     for (const fx of this.fxchildren) {
@@ -953,7 +938,7 @@ export class Burnable implements DerivedTags {
     }
   }
 
-  /** Stops the timers and releases the spawners, the memos and an owned scheduler. */
+  /** Stops the timers and releases the spawners and the memos. */
   private release(): void {
     if (this.removedState.value) {
       return;
@@ -968,8 +953,5 @@ export class Burnable implements DerivedTags {
     this.spawnsmoke = undefined;
     this.phaseMemo.dispose();
     this.derivedTagsMemo.dispose();
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
   }
 }

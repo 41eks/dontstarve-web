@@ -8,7 +8,6 @@ import { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
 import { Combat } from '../../componets/src/combat';
 import { Freezable } from '../../componets/src/freezable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Growable, type GrowthStage } from '../../componets/src/growable';
 import { Hauntable, HAUNT_COOLDOWN_MEDIUM } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
@@ -60,7 +59,6 @@ const UNIT = TILE_SIZE / 4;
 
 /** What the scene injects into every spider den. */
 export interface SpiderdenWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   /** TheWorld.GroundCreep, which the den's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
@@ -340,7 +338,6 @@ function growthStages(inst: SpiderdenInstance): readonly GrowthStage[] {
 
 function fn(world: SpiderdenWorld): SpiderdenInstance {
   const inst = new SpiderdenInstance(SPIDERDEN_ID, new SpriteState({ name: 'cocoon_small', billboard: true }));
-  inst.BindScheduler(world.scheduler);
   const season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop))?.value.season;
   inst.springSeason = season === 'spring';
   inst.AddSoundEmitter();
@@ -367,13 +364,12 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
 
   inst.scrapbook_anim = 'cocoon_large';
 
-  addComponent(inst, 'health', Health, undefined, world.scheduler).SetMaxHealth(200);
+  addComponent(inst, 'health', Health, undefined).SetMaxHealth(200);
 
   const childspawner = addComponent(
     inst,
     'childspawner',
     ChildSpawner<SpiderdenInstance, ChildSpawnerChild<SpiderdenInstance>>,
-    world.scheduler,
   );
   childspawner.childname = 'spider';
   childspawner.SetRegenPeriod(SPIDERDEN_REGEN_TIME);
@@ -396,7 +392,7 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
   );
 
   // MakeMediumBurnable(inst), without its fx and callbacks.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(3);
   burnable.SetBurnTime(20);
 
@@ -419,11 +415,10 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
     'medium',
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     UNIT,
-    world.scheduler,
     world.getWatchWorldContent,
   );
 
-  const growable = addComponent(inst, 'growable', Growable, world.scheduler, growthStages(inst), seconds =>
+  const growable = addComponent(inst, 'growable', Growable, growthStages(inst), seconds =>
     inst.springSeason ? seconds * SPRING_GROWTH_MODIFIER : seconds,
   );
   growable.springgrowth = true;
@@ -432,9 +427,9 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  addComponent(inst, 'workable', Workable<SpiderdenInstance>, () => world.scheduler.now).SetWorkAction(undefined);
+  addComponent(inst, 'workable', Workable<SpiderdenInstance>).SetWorkAction(undefined);
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
 
   const shaveable = addComponent(inst, 'shaveable', Shaveable<SpiderdenInstance>, (prefab, position, fling) =>
     world.spawnGroundItem?.({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, position, { fling }),

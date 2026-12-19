@@ -1,12 +1,11 @@
 import type { PrefabDisplay, SpriteResources, SpriteState } from '@dontstarve-web/display';
 import { createArchiveEntity, type EntityTask, type PrefabInstance } from './prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { animationLengths } from './animationTimings';
 import { PlaySound, type SoundHandle } from './sound';
 import { polarLight } from './stafflight';
 import { SPRITE_SCALE } from '@dontstarve-web/animation/units';
-import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { createSignal, readonlySignal, GetTime } from '@dontstarve-web/signals';
 
 interface Fx {
   readonly key: string;
@@ -57,16 +56,11 @@ export class MoonbaseEffects {
   private lightstarttask?: EntityTask;
   private lightstoptask?: EntityTask;
   private readonly owner: PrefabInstance;
-  private readonly scheduler: GameTimeScheduler;
   /** The world's shared sources: moonbase_fx for the beam and pulse, star_cold for the staff's cold light. */
   private readonly sprites: SpriteResources;
-  constructor(owner: PrefabInstance, scheduler: GameTimeScheduler, sprites: SpriteResources) {
+  constructor(owner: PrefabInstance, sprites: SpriteResources) {
     this.owner = owner;
-    this.scheduler = scheduler;
     this.sprites = sprites;
-    if (!owner.worldServices?.scheduler) {
-      owner.BindScheduler(scheduler);
-    }
   }
   private create(prefab: string, clip: string, sortLayer: number, cold = false): Fx {
     const source = cold ? coldSource(this.sprites) : beamSource(this.sprites);
@@ -82,10 +76,7 @@ export class MoonbaseEffects {
       },
       this.owner.status,
     );
-    instance.BindScheduler(this.scheduler);
-    const animstate = new AnimPlayback(this.scheduler, cold ? COLD_LENGTHS : BEAM_LENGTHS, event =>
-      instance.PushEvent(event),
-    );
+    const animstate = new AnimPlayback(cold ? COLD_LENGTHS : BEAM_LENGTHS, event => instance.PushEvent(event));
     instance.AnimState.BindPlayback(animstate);
     instance.onRemove(() => animstate.dispose());
     const fx: Fx = {
@@ -93,7 +84,7 @@ export class MoonbaseEffects {
       instance,
       display,
       animation: instance.sprite,
-      createdAt: this.scheduler.now,
+      createdAt: GetTime(),
     };
     this.effects.add(fx);
     this.owner.sprite.attachFx(fx.key, { sprite: instance.sprite, display, active: SHOWN, sortLayer });
@@ -234,7 +225,7 @@ export class MoonbaseEffects {
       cold.instance.AnimState.PlayAnimation(COLD_IDLES[Math.floor(Math.random() * COLD_IDLES.length)]),
     );
     // DoPeriodicTask(.1, pulse_light): the light is first enabled by the first pulse, a period after spawning.
-    cold.instance.DoPeriodicTask(PULSE_PERIOD, inst => inst.light.set(polarLight(this.scheduler.now - cold.createdAt)));
+    cold.instance.DoPeriodicTask(PULSE_PERIOD, inst => inst.light.set(polarLight(GetTime() - cold.createdAt)));
     this.coldSound = PlaySound('dontstarve/common/staff_coldlight_LP', this.owner.position);
   }
   hideCold(): void {

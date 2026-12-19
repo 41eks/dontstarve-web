@@ -5,7 +5,6 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { archivePropsPrefabs } from '../../packages/prefab/src/archive_props';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { prewarmScenePasses, renderSceneWithPasses } from '../../packages/animation/src/sceneRenderPass';
 import { DisposeSounds } from '../../packages/prefab/src/sound';
@@ -16,8 +15,7 @@ export async function checkArchiveStatueInstancing() {
   renderer.setSize(128, 128);
   const camera = new THREE.OrthographicCamera(-30, 30, 30, -30, 0.1, 100);
   camera.position.z = 40;
-  const scheduler = new GameTimeScheduler(),
-    world = bindTestWorld(scheduler),
+  const world = bindTestWorld(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const manager = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -25,7 +23,6 @@ export async function checkArchiveStatueInstancing() {
   });
   manager.register(
     archivePropsPrefabs({
-      scheduler,
       spawnGroundItem: () => undefined,
       fx: { collapse: () => {} },
       spawnPrefab: (id, position) => manager.spawn(id, position),
@@ -82,7 +79,6 @@ export async function checkArchiveStatueInstancing() {
     displays.dispose();
     await tick();
     world.unbind();
-    scheduler.dispose();
     DisposeSounds();
     renderer.dispose();
   }

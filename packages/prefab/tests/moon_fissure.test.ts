@@ -10,7 +10,6 @@ import {
   type WorldMoonState,
   type WorldPhase,
 } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { moonFissurePrefabs, MOON_FISSURE_FX_ID, MOON_FISSURE_ID, MoonFissureInstance } from '../src/moon_fissure';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -22,6 +21,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup(phase: WorldMoonPhase = 'new', playerPosition = new THREE.Vector3()) {
@@ -31,18 +31,15 @@ function setup(phase: WorldMoonPhase = 'new', playerPosition = new THREE.Vector3
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const moon = createSignal<WorldMoonState>({ phase, waxing: true });
   const cycle = createSignal<WorldPhase>('night');
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   // TheWorld.state.moonphase / isnight, as the world's Moon and Cycle content.
   const definitions = moonFissurePrefabs({
-    scheduler,
     getWatchWorldContent: ((key: WorldContentKey) => (key === WorldContentKey.Moon ? moon : cycle)) as never,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
@@ -59,9 +56,8 @@ function setup(phase: WorldMoonPhase = 'new', playerPosition = new THREE.Vector3
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, scheduler, moon, cycle, prefabs, registry, definitions, spawn, records, requested, dispose };
+  return { scene, awake, moon, cycle, prefabs, registry, definitions, spawn, records, requested, dispose };
 }
 const record = (id: string, x: number): EntitySaveRecord => ({
   id,
@@ -211,7 +207,7 @@ it('keeps a c_spawn fissure through c_save and a reload, and rejects c_give', as
 });
 
 it('watches the moon phase and re-dresses the light after a transition', async () => {
-  const { scheduler, moon, spawn, dispose } = setup('new');
+  const { moon, spawn, dispose } = setup('new');
   try {
     const inst = spawn(record('watching-fissure', 1));
     expect(inst._level).toBe(1);
@@ -229,7 +225,7 @@ it('watches the moon phase and re-dresses the light after a transition', async (
 });
 
 it('dims the light colour by the ambient brightness during the day', async () => {
-  const { scheduler, cycle, spawn, dispose } = setup('half');
+  const { cycle, spawn, dispose } = setup('half');
   try {
     const inst = spawn(record('day-fissure', 1));
     const night = inst.light.peek()!.colour;
@@ -245,7 +241,7 @@ it('dims the light colour by the ambient brightness during the day', async () =>
 });
 
 it('spawns the moon_fissure_fx child and dresses its glow layers by the phase', async () => {
-  const { scheduler, moon, spawn, dispose } = setup('new');
+  const { moon, spawn, dispose } = setup('new');
   try {
     const inst = spawn(record('fissure-with-fx', 1));
     const fx = inst.fx;

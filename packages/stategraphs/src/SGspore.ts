@@ -1,5 +1,4 @@
 import type { EventData } from '../../componets/src/entityEvents';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { MOONSTORM_SPARK_CONFIG as CONFIG } from '../../prefab/src/generated/moonstorm_spark.schema';
@@ -127,8 +126,8 @@ const states: State[] = [
 ];
 
 /** StateGraph("spore", states, events, "takeoff"). */
-export function SporeStateGraph(inst: SporeStateInst, scheduler: GameTimeScheduler): SG {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function SporeStateGraph(inst: SporeStateInst): SG {
+  const sg = new StateGraphInstance(inst, states, []);
   // The graph's locomote handler: entering moving when the locomotor starts, back to idle when it stops.
   sg.listenForEvent('locomote', inst => {
     if (!inst.sg.hasStateTag('busy')) {

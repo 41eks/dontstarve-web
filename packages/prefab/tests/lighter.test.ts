@@ -24,6 +24,7 @@ import { prefabInstance } from '../src/prefabInstance';
 import { addComponent } from '../src/components';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -49,21 +50,18 @@ it('spreads source heat to nearby combustible structures through smoldering befo
   let smoldered = false;
   try {
     for (let step = 0; step < 80 && !target.components.burnable!.IsBurning(); step++) {
-      source.components.propagator!.Update(0.5);
-      target.components.propagator!.Update(0.5);
+      scheduler.advance(0.5);
       smoldered ||= target.hasTag('smolder');
-      target.components.burnable!.Update(0.5);
     }
     expect(smoldered).toBe(true);
     expect(target.components.burnable!.IsBurning()).toBe(true);
     expect(target.hasTag('smolder')).toBe(false);
     source.components.burnable!.Extinguish();
     // Ignite's StopSmoldering cleared the heat; what it takes up afterwards decays.
-    target.components.propagator!.Update(0.5);
+    scheduler.advance(0.5);
     target.components.propagator!.AddHeat(5);
     const before = target.components.propagator!.currentheat.value;
-    source.components.propagator!.Update(2);
-    target.components.propagator!.Update(2);
+    scheduler.advance(2);
     expect(target.components.propagator!.currentheat.value).toBeLessThan(before);
   } finally {
     for (const inst of [source, target]) {
@@ -125,20 +123,20 @@ it('walks to the foot, cancels on unequip and commits LIGHT once at frame 13 wit
     controller.update();
     expect(graph.stateName).toBe('catchonfire');
     expect(graph.hasStateTag('igniting')).toBe(true);
-    graph.update(12 / 30);
+    scheduler.advance(12 / 30);
     expect(burnable.IsBurning()).toBe(false);
     hand.set(null);
-    graph.update(2);
+    scheduler.advance(2);
     expect(burnable.IsBurning()).toBe(false);
     expect(started).not.toHaveBeenCalled();
     hand.set(equipment);
     controller.request(target);
     controller.update();
-    graph.update(12 / 30);
+    scheduler.advance(12 / 30);
     expect(burnable.IsBurning()).toBe(false);
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(burnable.IsBurning()).toBe(true);
-    graph.update(3);
+    scheduler.advance(3);
     expect(started).toHaveBeenCalledTimes(1);
     expect(torch.components.fueled!.currentfuel).toBe(30);
     expect(target.hasTag('fire')).toBe(true);

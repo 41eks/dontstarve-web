@@ -42,10 +42,9 @@ import { catalogLootSpawner } from './services';
 
 export function registerStalagmites(
   target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, stalagmiteRegistration, {
-    scheduler: worldState.scheduler,
     spawnLoot: (id, position) => {
       const definition = GROUND_ART_DEFINITIONS[id];
       return definition
@@ -58,17 +57,14 @@ export function registerStalagmites(
 export function registerFossilStalkers(
   target: ScenePrefabTarget,
   {
-    worldState,
     groundItems,
     worldFx,
   }: {
-    worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'scheduler'>;
     groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
     worldFx: Pick<ScenePrefabInputs<'worldFx'>['worldFx'], 'collapse'>;
   },
 ) {
   registerPrefabFamily(target, fossilStalkerRegistration, {
-    scheduler: worldState.scheduler,
     spawnLoot: groundLootSpawner(groundItems),
     fx: worldFx,
   });
@@ -85,7 +81,7 @@ export function registerStatues(
     groundItems,
     turfMap,
   }: {
-    worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'scheduler' | 'getWatchWorldContent'>;
+    worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'getWatchWorldContent'>;
     groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
     turfMap: Pick<ScenePrefabInputs<'turfMap'>['turfMap'], 'getTileAtWorld'>;
   },
@@ -93,10 +89,9 @@ export function registerStatues(
   const { prefabs } = target;
   const spawnLoot: LootSpawn = (id, position) =>
     GROUND_ART_DEFINITIONS[id] ? groundLootSpawner(groundItems)(id, position) : undefined;
-  registerPrefabFamily(target, statueMarbleRegistration, { scheduler: worldState.scheduler, spawnLoot });
-  registerPrefabFamily(target, statueMaxwellRegistration, { scheduler: worldState.scheduler, spawnLoot });
+  registerPrefabFamily(target, statueMarbleRegistration, { spawnLoot });
+  registerPrefabFamily(target, statueMaxwellRegistration, { spawnLoot });
   registerPrefabFamily(target, sculptureRegistration, {
-    scheduler: worldState.scheduler,
     spawnLoot,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: (id, position) => (prefabs.has(id) ? prefabs.spawn(id, position) : undefined),
@@ -106,18 +101,16 @@ export function registerStatues(
 
 export function registerRocks(
   target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   const spawnGroundItem: SpawnGroundItem = (definition, position, options) =>
     groundItems.spawnGroundItem(definition, position, options);
   registerPrefabFamily(target, rockRegistration, {
-    scheduler: worldState.scheduler,
     spawnGroundItem,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
   registerPrefabFamily(target, petrifiedTreeRegistration, {
-    scheduler: worldState.scheduler,
     spawnGroundItem,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
@@ -127,10 +120,9 @@ export function registerRocks(
 
 export function registerMoonglassRocks(
   target: ScenePrefabTarget,
-  { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
+  { groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, moonglassRockRegistration, {
-    scheduler: worldState.scheduler,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
@@ -165,7 +157,6 @@ export function registerGrottoPools(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, grottoPoolRegistration, {
-    scheduler: worldState.scheduler,
     registerWaterfallPool: (position, radius, large) =>
       worldState.soundPresentation.registerWaterfallPool(position, radius, large),
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -175,10 +166,9 @@ export function registerGrottoPools(
   });
 }
 
-export function registerLavaPonds(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
+export function registerLavaPonds(target: ScenePrefabTarget) {
   const { prefabs } = target;
   registerPrefabFamily(target, lavaPondRegistration, {
-    scheduler: worldState.scheduler,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   });
 }
@@ -188,7 +178,6 @@ export function registerHotsprings(
   { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, hotspringRegistration, {
-    scheduler: worldState.scheduler,
     fx: worldFx,
     spawnGroundItem: groundItems.spawnGroundItem,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -197,7 +186,6 @@ export function registerHotsprings(
 
 export function registerWormholes(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, wormholeRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
 }
@@ -209,7 +197,6 @@ export function registerPortals(
   const { prefabs } = target;
   registerPrefabFamily(target, portalRegistration, {
     worldEvents,
-    scheduler: worldState.scheduler,
     portalRez: worldState.portalRez,
     isCave,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
@@ -221,7 +208,6 @@ export function registerDaywalkerPillars(
   { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, daywalkerPillarRegistration, {
-    scheduler: worldState.scheduler,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (id, position) => target.prefabs.spawn(id, position),
@@ -233,7 +219,6 @@ export function registerResurrectionStones(
   { worldState, worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, resurrectionStoneRegistration, {
-    scheduler: worldState.scheduler,
     tickingarea: worldState.tickingarea,
     worldEvents,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -242,11 +227,10 @@ export function registerResurrectionStones(
 
 export function registerNightmareGrowths(
   target: ScenePrefabTarget,
-  { worldState, worldFx }: ScenePrefabInputs<'worldState' | 'worldFx'>,
+  { worldFx }: ScenePrefabInputs<'worldState' | 'worldFx'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, nightmareGrowthRegistration, {
-    scheduler: worldState.scheduler,
     fx: worldFx,
     spawnPrefab: (prefab, position) => prefabs.spawnAs(NightmareGrowthCrackInstance, prefab, position),
   });
@@ -255,7 +239,6 @@ export function registerNightmareGrowths(
 export function registerMoonFissures(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   const { prefabs } = target;
   registerPrefabFamily(target, moonFissureRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
   });
@@ -263,10 +246,9 @@ export function registerMoonFissures(target: ScenePrefabTarget, { worldState }: 
 
 export function registerMoonAltars(
   target: ScenePrefabTarget,
-  { worldState, worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
+  { worldEvents, groundItems }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, moonAltarRegistration, {
-    scheduler: worldState.scheduler,
     worldEvents,
     spawnPrefab: (id, position) => target.prefabs.spawn(id, position),
     spawnLoot: groundLootSpawner(groundItems),
@@ -275,7 +257,6 @@ export function registerMoonAltars(
 
 export function registerWatertreePillars(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, watertreePillarRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
 }
@@ -286,7 +267,6 @@ export function registerOceanTreePillars(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, oceanTreePillarRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
@@ -295,23 +275,16 @@ export function registerOceanTreePillars(
 
 export function registerMastMalbatross(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, mastMalbatrossRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
 }
 
 export function registerSupportPillars(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    worldFx,
-    groundItems,
-    pathfinder,
-  }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'pathfinder'>,
+  { worldFx, groundItems, pathfinder }: ScenePrefabInputs<'worldFx' | 'groundItems' | 'pathfinder'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, supportPillarRegistration, {
-    scheduler: worldState.scheduler,
     fx: worldFx,
     pathfinder,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -321,11 +294,10 @@ export function registerSupportPillars(
 
 export function registerNightmareRocks(
   target: ScenePrefabTarget,
-  { worldState, playerInstance, pathfinder }: ScenePrefabInputs<'worldState' | 'playerInstance' | 'pathfinder'>,
+  { playerInstance, pathfinder }: ScenePrefabInputs<'worldState' | 'playerInstance' | 'pathfinder'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, nightmareRockRegistration, {
-    scheduler: worldState.scheduler,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     getPlayers: () => [playerInstance],
     pathfinder,
@@ -338,7 +310,6 @@ export function registerPonds(
 ) {
   const { registry } = target;
   registerPrefabFamily(target, pondRegistration, {
-    scheduler: worldState.scheduler,
     tickingarea: worldState.tickingarea,
     getWatchWorldContent: worldState.getWatchWorldContent,
     physics: world,

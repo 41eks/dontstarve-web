@@ -146,11 +146,8 @@ function depleted(inst: MoonstormSparkInstance): void {
  */
 function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   const inst = world.newItem(MOONSTORM_SPARK_ID, (...item) => new MoonstormSparkInstance(...item));
-  inst.BindScheduler(world.scheduler);
   inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name });
-  inst.animstate = new AnimPlayback(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
-    inst.PushEvent(event),
-  );
+  inst.animstate = new AnimPlayback(new Map(Object.entries(CONFIG.clipSeconds)), event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.AddSoundEmitter();
@@ -174,7 +171,7 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
     'perishable',
     Perishable,
     readonlySignal(wet),
-    world.perishClock === undefined ? undefined : { perishClock: world.perishClock, scheduler: world.scheduler },
+    world.perishClock === undefined ? undefined : { perishClock: world.perishClock },
   );
   perishable.SetPerishTime(CONFIG.perish.time);
   perishable.StartPerishing();
@@ -186,7 +183,7 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   );
   electricattacks.AddSource(inst);
 
-  inst.SetStateGraph(entity => SporeStateGraph(entity, world.scheduler));
+  inst.SetStateGraph(entity => SporeStateGraph(entity));
   inst.sparktask = inst.DoTaskInTime(
     CONFIG.timing.sparkDelay.base + Math.random() * CONFIG.timing.sparkDelay.variance,
     () => dospark(inst),

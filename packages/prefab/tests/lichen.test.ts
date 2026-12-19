@@ -15,7 +15,6 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { lichenPrefabs, LICHEN_ID } from '../src/lichen';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { bindTestWorld, tickWorld, plantInstance } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
 afterEach(() => {
@@ -31,9 +30,8 @@ function setup(player = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const loot: string[] = [];
   const lichens = plantManager(lichenPrefabs, scene, {
     tickingarea: () => createMemo(() => awake.get()),
@@ -52,7 +50,7 @@ function setup(player = new THREE.Vector3()) {
       }).transform.model,
     debugSpawn: () => lichens.spawn('lichen', player.clone()).transform.model,
     exportRecords: () => lichens.exportRecords(),
-    update: (dt, quaternion) => tickWorld(scheduler, prefabDisplays(lichens), dt, quaternion),
+    update: (dt, quaternion) => tickWorld(prefabDisplays(lichens), dt, quaternion),
     renderEntities: () => lichens.renderEntities,
     dispose: () => lichens.dispose(),
   });
@@ -70,7 +68,6 @@ function setup(player = new THREE.Vector3()) {
     );
   return {
     scene,
-    scheduler,
     awake,
     lichens,
     registry,
@@ -81,7 +78,6 @@ function setup(player = new THREE.Vector3()) {
       registry.dispose();
       inventory.dispose();
       world.unbind();
-      scheduler.dispose();
     },
   };
 }

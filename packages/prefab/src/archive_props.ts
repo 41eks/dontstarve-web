@@ -7,7 +7,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlySignal } from '@dontstarve-web/signals';
 import { SetEightFaced } from './eightFaced';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -58,8 +57,6 @@ export interface ArchivePropSaveState {
 }
 
 export interface ArchivePropsWorld {
-  /** worldgenitemfn's DoTaskInTime(0). */
-  scheduler: GameTimeScheduler;
   /** FACING_* bit that the camera heading gives an eight-faced inst with rotation 0. */
   cameraFacing?: ReadonlySignal<number>;
   /** lootdropper:SpawnLootPrefab when a statue is mined out; the loot's display loads its art. */
@@ -254,10 +251,9 @@ function ambientfn(): PrefabInstance {
 }
 
 /** worldgenitemfn: a bare Transform that removes itself at the next tick. */
-function worldgenitemfn(prefab: 'rubble1' | 'rubble2', scheduler: ArchivePropsWorld['scheduler']): PrefabInstance {
+function worldgenitemfn(prefab: 'rubble1' | 'rubble2'): PrefabInstance {
   const inst = new PrefabInstance(prefab, new SpriteState({ name: '' }));
   inst.persists = false;
-  inst.BindScheduler(scheduler);
   inst.DoTaskInTime(0, inst => inst.remove());
   return inst;
 }
@@ -311,8 +307,8 @@ export function archivePropsPrefabs(
       assets: archive('archive_switch_ground_small', 'archive_switch_ground_small'),
     },
     [ARCHIVE_AMBIENT_SFX_ID]: { fn: ambientfn },
-    rubble1: { fn: () => worldgenitemfn('rubble1', world.scheduler), alwaysActive: true },
-    rubble2: { fn: () => worldgenitemfn('rubble2', world.scheduler), alwaysActive: true },
+    rubble1: { fn: () => worldgenitemfn('rubble1'), alwaysActive: true },
+    rubble2: { fn: () => worldgenitemfn('rubble2'), alwaysActive: true },
   };
 }
 

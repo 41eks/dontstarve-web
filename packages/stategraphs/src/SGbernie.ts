@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
 export type BernieStateName = 'idle' | 'idle_nodir' | 'activate' | 'deactivate';
@@ -105,18 +104,10 @@ const bernieBigStates: StateDefinition<BernieStateInst, BernieBigStateName>[] = 
 ];
 
 /** SetStateGraph("SGbernie") / SetStateGraph("SGberniebig"): both start in `activate`. */
-export function createBernieStateGraph(
-  inst: BernieStateInst,
-  big: false,
-  scheduler: GameTimeScheduler,
-): Graph<BernieStateName>;
-export function createBernieStateGraph(
-  inst: BernieStateInst,
-  big: true,
-  scheduler: GameTimeScheduler,
-): Graph<BernieBigStateName>;
-export function createBernieStateGraph(inst: BernieStateInst, big: boolean, scheduler: GameTimeScheduler) {
-  const sg = new StateGraphInstance(inst, big ? bernieBigStates : bernieStates, [], scheduler);
+export function createBernieStateGraph(inst: BernieStateInst, big: false): Graph<BernieStateName>;
+export function createBernieStateGraph(inst: BernieStateInst, big: true): Graph<BernieBigStateName>;
+export function createBernieStateGraph(inst: BernieStateInst, big: boolean) {
+  const sg = new StateGraphInstance(inst, big ? bernieBigStates : bernieStates, []);
   sg.goToState('activate');
   return sg;
 }

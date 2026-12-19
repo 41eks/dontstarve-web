@@ -22,7 +22,7 @@ export class WereBeast<I extends PrefabInstance> {
     if (isfullmoon === this.IsInWereState()) {
       if (isfullmoon) {
         const time = remaining() + Math.max(0, 1 + 4 * (Math.random() - 0.5));
-        if (time > GetTaskRemaining(this._reverttask, this.inst.GetTime())) {
+        if (time > GetTaskRemaining(this._reverttask)) {
           this._reverttask?.Cancel();
           this._reverttask = this.inst.DoTaskInTime(time, () => OnRevert(this.inst, this));
         }
@@ -84,7 +84,7 @@ export class WereBeast<I extends PrefabInstance> {
     if (this._task) {
       return this.full ? { time: Math.floor(this.weretime) } : undefined;
     }
-    const time = Math.floor(GetTaskRemaining(this._reverttask, this.inst.GetTime()));
+    const time = Math.floor(GetTaskRemaining(this._reverttask));
     return time > 0 ? { time } : undefined;
   }
   OnLoad(data: { time: number }) {

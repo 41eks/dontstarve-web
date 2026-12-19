@@ -6,26 +6,25 @@ import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixt
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import { addComponent, removeComponent } from '../../prefab/src/components';
 import { bindWorldContent, createSignal } from '../../signals/src';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { Burnable } from '../src/burnable';
 import { Propagator } from '../src/propagator';
 import { Health } from '../src/health';
 
 afterEach(() => vi.restoreAllMocks());
 function setup() {
-  const scheduler = new GameTimeScheduler();
   const inst = prefabInstance(withEntity(new Group(), 'log'))!;
-  const burn = addComponent(inst, 'burnable', Burnable, scheduler);
-  const prop = addComponent(inst, 'propagator', Propagator, 'small', () => [], 1, scheduler, undefined, {
+  const burn = addComponent(inst, 'burnable', Burnable);
+  const prop = addComponent(inst, 'propagator', Propagator, 'small', () => [], 1, undefined, {
     flashpoint: 10,
   });
-  return { inst, burn, prop, scheduler };
+  return { inst, burn, prop };
 }
 
 it('replaces heat delays and lets rain put out the first smolder tick without starting a fire', () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
-  const { inst, burn, prop, scheduler } = setup();
-  const unbind = bindWorldContent({ ...createTestWorldSources(scheduler), rainRate: createSignal(0.5) });
+  const { inst, burn, prop } = setup();
+  const unbind = bindWorldContent({ ...createTestWorldSources(), rainRate: createSignal(0.5) });
   try {
     const start = vi.fn(),
       stop = vi.fn();
@@ -50,14 +49,13 @@ it('replaces heat delays and lets rain put out the first smolder tick without st
     expect(prop.delay.value.status).toBe('stopped');
   } finally {
     unbind();
-    scheduler.dispose();
   }
 });
 
 it('applies creature duration and damage, suppresses the flash callback, then clears control on stoking', () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  const { inst, burn, scheduler } = setup();
-  const health = addComponent(inst, 'health', Health, 100, scheduler);
+  const { inst, burn } = setup();
+  const health = addComponent(inst, 'health', Health, 100);
   const target = setup();
   const flash = vi.fn();
   target.prop.SetOnFlashPoint(flash);
@@ -85,12 +83,10 @@ it('applies creature duration and damage, suppresses the flash callback, then cl
   expect(burn.IsBurning()).toBe(false);
   inst.remove();
   target.inst.remove();
-  target.scheduler.dispose();
-  scheduler.dispose();
 });
 
 it('charges only the first available smothering cost and cancels pending ignition', () => {
-  const { burn, inst, scheduler } = setup();
+  const { burn, inst } = setup();
   const Use = vi.fn(),
     Get = vi.fn();
   burn.StartWildfire();
@@ -101,21 +97,19 @@ it('charges only the first available smothering cost and cancels pending ignitio
   scheduler.advance(40);
   expect(burn.IsBurning()).toBe(false);
   inst.remove();
-  scheduler.dispose();
 });
 
 it('removes hail after the prefab callback even when onburnt is called directly on load', () => {
-  const { inst, burn, scheduler } = setup();
-  const hail = addComponent(inst, 'lunarhailbuildup', LunarHailBuildup, scheduler, 4.5, 1 / 480);
+  const { inst, burn } = setup();
+  const hail = addComponent(inst, 'lunarhailbuildup', LunarHailBuildup, 4.5, 1 / 480);
   burn.SetOnBurntFn(() => expect(inst.components.lunarhailbuildup).toBe(hail));
   burn.onburnt?.(inst);
   expect(inst.components.lunarhailbuildup).toBeUndefined();
   inst.remove();
-  scheduler.dispose();
 });
 
 it('derives its tags from the fire, canlight and ignorefuel, and takes them along on removal', () => {
-  const { inst, burn, scheduler } = setup();
+  const { inst, burn } = setup();
   const tags = () =>
     ['fire', 'canlight', 'nolight', 'smolder', 'burnableignorefuel', 'stokeablefire'].filter(tag => inst.hasTag(tag));
   try {
@@ -135,6 +129,5 @@ it('derives its tags from the fire, canlight and ignorefuel, and takes them alon
     removeComponent(inst, 'burnable');
     expect(tags()).toEqual([]);
   } finally {
-    scheduler.dispose();
   }
 });

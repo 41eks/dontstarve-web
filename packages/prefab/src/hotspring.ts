@@ -3,7 +3,6 @@ import { createEffect, createMemo, WorldContentKey } from '@dontstarve-web/signa
 import type { GetWatchWorldContent, ReadonlySignal, WorldContentSignal, WorldMoonState } from '@dontstarve-web/signals';
 import { BathBombable } from '../../componets/src/bathbombable';
 import { BathingPool } from '../../componets/src/bathingpool';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Heater } from '../../componets/src/heater';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -62,7 +61,6 @@ export interface HotspringSaveState {
 }
 
 export interface HotspringWorld {
-  scheduler: GameTimeScheduler;
   /** SpawnPrefab for fx.lua's crater_steam_fx1..4 and slow_steam_fx1..5. */
   fx: Pick<WorldFx, 'spawn'>;
   spawnGroundItem: SpawnGroundItem;
@@ -381,7 +379,6 @@ export function hotspringPrefabs(
 ): Readonly<Record<typeof HOTSPRING_ID, PrefabEntityDefinition<HotspringInstance>>> {
   const fn: Hotspring = () => {
     const inst = new HotspringInstance(world);
-    inst.BindScheduler(world.scheduler);
     inst.AddSoundEmitter();
     for (const tag of CONFIG.tags) {
       inst.addTag(tag);

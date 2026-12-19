@@ -1,5 +1,4 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
@@ -35,7 +34,6 @@ export interface StatueMaxwellSaveState {
 }
 
 export interface StatueMaxwellWorld {
-  readonly scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the formal sketch) spawn nothing. */
   readonly spawnLoot: LootSpawn;
 }
@@ -128,14 +126,10 @@ const OnLoad: OnLoadSignature = (inst, data) => {
 
 /** fn. It takes the world and the sprite resources: the display reads the vine override build from the archive cache. */
 function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellInstance {
-  if (!world.scheduler) {
-    throw new Error('statuemaxwell needs the world scheduler for its charlie test and hauntable');
-  }
   const inst = new StatueMaxwellInstance(
     STATUEMAXWELL_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   // MakeObstaclePhysics(inst, .66) adds blocker after maxwell and statue; the definition's physics builds the body.
@@ -159,7 +153,7 @@ function fn(world: StatueMaxwellWorld, sprites: SpriteResources): StatueMaxwellI
   inst.OnSave = OnSave;
 
   // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so the haunt returns false.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false);
 

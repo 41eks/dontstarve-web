@@ -4,7 +4,6 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
 import { PlayerProx } from '../../componets/src/playerprox';
@@ -55,7 +54,6 @@ export interface OceanTreePillarSaveState {
 }
 
 export interface OceanTreePillarWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   /** LootDropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
@@ -139,7 +137,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   addComponent(inst, 'lightningblocker', LightningBlocker);
 
   // MakeLargeBurnable(inst) and MakeMediumPropagator(inst), without their callbacks and fx.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(LARGE_BURNABLE_DEFAULT_TIME);
   addComponent(
@@ -149,7 +147,6 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
     'medium',
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
-    world.scheduler,
     world.getWatchWorldContent,
   );
   burnable.SetFXLevel(6);

@@ -13,6 +13,7 @@ import { BUTTERFLY_PERISH_TIME } from '../src/butterfly';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '@dontstarve-web/signals';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -29,12 +30,11 @@ it('settles captured butterflies every ten seconds and preserves freshness throu
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
-  const world = createPerishWorld(),
-    restoredWorld = createPerishWorld();
+  const world = createPerishWorld();
   const inventory = createInventoryStore([]),
     restored = createInventoryStore([]);
   inventory.entities.bindPerishWorld(world);
-  restored.entities.bindPerishWorld(restoredWorld);
+  restored.entities.bindPerishWorld(world);
   const scene = new THREE.Scene(),
     player = new THREE.Group();
   const ground = new ItemWorldFixture(
@@ -85,7 +85,7 @@ it('settles captured butterflies every ten seconds and preserves freshness throu
             {
               entities: {},
               inventory: inventory.exportSaved(),
-              elapsedSeconds: world.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: [0, 0, 0], rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -136,7 +136,7 @@ it('settles captured butterflies every ten seconds and preserves freshness throu
             {
               entities: { butter: [butter] },
               inventory: inventory.exportSaved(),
-              elapsedSeconds: world.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: [0, 0, 0], rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -202,7 +202,7 @@ it('starves an entire stack into independently rolled loot after removing the bu
             {
               entities: {},
               inventory: inventory.exportSaved(),
-              elapsedSeconds: world.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: [0, 0, 0], rotationY: 0 },
             },
             SAVE_CATALOG,

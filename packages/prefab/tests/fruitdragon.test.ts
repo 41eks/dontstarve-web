@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo } from '@dontstarve-web/signals';
+import { createMemo, scheduler } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -10,7 +10,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { FRUITDRAGON_CONFIG as CONFIG } from '../src/generated/fruitdragon.schema';
 import { FRUITDRAGON_ID as ID, FruitDragonInstance, fruitDragonPrefabs } from '../src/fruitdragon';
@@ -37,16 +36,14 @@ function setup(position: Vector3) {
   const unbindGrid = BindTileMapSize(8192);
   const tile = new TileTracker(() => position).tile.value;
   const displays = new PrefabDisplayGroup(new Scene());
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const spawnLoot = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile),
   });
   prefabs.register(
     fruitDragonPrefabs({
-      scheduler,
       componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
@@ -55,7 +52,6 @@ function setup(position: Vector3) {
   );
   prefabs.register(
     grassGekkoPrefabs({
-      scheduler,
       componentUpdates,
       getWatchWorldContent: world.getWatchWorldContent,
       getPlayers: () => [],
@@ -64,7 +60,7 @@ function setup(position: Vector3) {
       spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),
     }),
   );
-  prefabs.register(herdPrefabs({ scheduler }));
+  prefabs.register(herdPrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fruitDragons);
   const dragon = (at: Vector3) => {
@@ -77,7 +73,6 @@ function setup(position: Vector3) {
   return {
     registry,
     prefabs,
-    scheduler,
     cycle: world.cycle,
     spawnLoot,
     dragon,
@@ -100,7 +95,6 @@ function setup(position: Vector3) {
       displays.dispose();
       componentUpdates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -139,7 +133,7 @@ it('spawns with c_spawn, refuses c_give, and c_save keeps a ripe dragon ripe', a
           entities: { [ID]: first.registry.exportRecords()[ID] },
           inventory: inventory.exportSaved(),
           playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
-          elapsedSeconds: first.scheduler.now,
+          elapsedSeconds: scheduler.now,
         },
         SAVE_CATALOG,
       );

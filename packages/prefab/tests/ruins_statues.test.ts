@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import {
   ruinsStatuePrefabs,
   RUINS_STATUE_HEAD_ID,
@@ -39,13 +38,12 @@ function setup(player = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(ruinsStatuePrefabs({ scheduler }));
+  prefabs.register(ruinsStatuePrefabs({}));
   const registry = new EntityRegistry([], prefabs, () => player.clone()),
     inventory = createInventoryStore([]);
   for (const definition of Object.values(DEFINITIONS)) {
@@ -77,7 +75,6 @@ function setup(player = new THREE.Vector3()) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

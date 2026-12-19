@@ -1,5 +1,5 @@
 import type { LuaFn } from './luaFn';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export type MultColour = readonly [number, number, number, number];
@@ -9,7 +9,6 @@ export interface ColourTween {
   readonly to: MultColour;
   readonly start: number;
   readonly duration: number;
-  readonly now: () => number;
 }
 
 interface ColourTweenerInst {
@@ -21,8 +20,8 @@ interface ColourTweenerInst {
   };
 }
 
-export function sampleColourTween({ from, to, start, duration, now }: ColourTween): MultColour {
-  const progress = Math.max(0, Math.min(1, (now() - start) / duration));
+export function sampleColourTween({ from, to, start, duration }: ColourTween): MultColour {
+  const progress = Math.max(0, Math.min(1, (GetTime() - start) / duration));
   return [
     from[0] + (to[0] - from[0]) * progress,
     from[1] + (to[1] - from[1]) * progress,
@@ -38,11 +37,9 @@ export class ColourTweener<Inst extends ColourTweenerInst = ColourTweenerInst> {
   readonly timerState;
 
   private readonly inst: Inst;
-  private readonly scheduler: GameTimeScheduler;
-  constructor(inst: Inst, scheduler: GameTimeScheduler) {
+  constructor(inst: Inst) {
     this.inst = inst;
-    this.scheduler = scheduler;
-    this.timer = new ComponentTimer(scheduler, () => this.EndTween());
+    this.timer = new ComponentTimer(() => this.EndTween());
     this.timerState = this.timer.snapshot;
   }
 
@@ -54,9 +51,8 @@ export class ColourTweener<Inst extends ColourTweenerInst = ColourTweenerInst> {
     const tween: ColourTween = {
       from: this.tween && this.tween.duration > 0 ? sampleColourTween(this.tween) : this.inst.sprite.getMultColour(),
       to: colour,
-      start: this.scheduler.now,
+      start: GetTime(),
       duration: time,
-      now: () => this.scheduler.now,
     };
     this.tween = tween;
     this.callback = callback;

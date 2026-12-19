@@ -50,7 +50,6 @@ function setup() {
     undefined,
     undefined,
     undefined,
-    undefined,
     map,
   );
   const spawn = (itemId: 'log' | 'rocks', x: number, fling = false) =>

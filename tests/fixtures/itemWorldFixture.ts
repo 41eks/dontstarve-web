@@ -9,7 +9,7 @@ import {
   type ItemEntityRegistry,
 } from '../../packages/inventory/src';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { LootLaunch } from '../../packages/componets/src/inventoryphysics';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
 import { GROUND_ART_DEFINITIONS, GroundItemAssets } from '../../packages/prefab/src/groundItems';
@@ -35,10 +35,8 @@ export class ItemWorldFixture {
   readonly prefabs: PrefabEntityManager<string, PrefabInstance>;
   readonly displays: PrefabDisplayGroup;
   readonly componentUpdates = new ComponentUpdates();
-  readonly scheduler: GameTimeScheduler;
   readonly world: ItemPrefabWorld;
   private readonly inventory: InventoryStore;
-  private readonly ownsScheduler: boolean;
   private readonly sprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
   private readonly stopAsh?: () => void;
 
@@ -54,7 +52,6 @@ export class ItemWorldFixture {
     firefliesWorld: ItemPrefabWorld['firefliesWorld'] = {},
     bernieWorld?: ItemPrefabWorld['bernieWorld'],
     _entities?: ItemEntityRegistry,
-    scheduler?: GameTimeScheduler,
     fx?: ItemPrefabWorld['fx'],
     moleWorld?: ItemPrefabWorld['moleWorld'],
     worldEvents?: WorldEventEmitter,
@@ -67,14 +64,11 @@ export class ItemWorldFixture {
     rabbitWorld?: ItemPrefabWorld['rabbitWorld'],
   ) {
     this.inventory = inventory;
-    this.ownsScheduler = !scheduler;
-    this.scheduler = scheduler ?? new GameTimeScheduler();
     this.displays = new PrefabDisplayGroup(scene);
     // The scene has one ticking area: the manager's tile activity and the fireflies' world read the same one.
     this.prefabs = new PrefabEntityManager(this.displays, animationBaseUrl, {
       tickingarea: tickingarea ?? firefliesWorld.tickingarea,
       physics,
-      scheduler: this.scheduler,
       iconArchiveUrl: archiveUrl,
     });
     function newItem(prefab: string): ItemEntity;
@@ -95,7 +89,6 @@ export class ItemWorldFixture {
       dropItem: (entity, position, randomdir, speedmult) => inventory.DropItem(entity, position, randomdir, speedmult),
       sprites: this.sprites,
       animationBaseUrl,
-      scheduler: this.scheduler,
       componentUpdates: this.componentUpdates,
       map,
       physics,
@@ -267,8 +260,8 @@ export class ItemWorldFixture {
 
   /** A scene frame: game time and components, the camera published as the scene does, then the displays. */
   update(dt: number, cameraQuaternion?: THREE.Quaternion): void {
-    if (this.ownsScheduler && dt > 0) {
-      this.scheduler.advance(dt);
+    if (dt > 0) {
+      scheduler.advance(dt);
     }
     this.componentUpdates.update(dt);
     if (cameraQuaternion) {
@@ -289,9 +282,6 @@ export class ItemWorldFixture {
     this.displays.dispose();
     this.sprites.dispose();
     this.componentUpdates.dispose();
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
   }
 }
 

@@ -207,7 +207,6 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     ROCK_AVOCADO_BUSH_ID,
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }),
   );
-  inst.BindScheduler(world.scheduler);
   inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name);
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   // MakeSmallObstaclePhysics(inst, .1) is the prefab's `physics`; it adds the blocker tag.
@@ -250,7 +249,6 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration,
       maxCycles: CONFIG.pickable.maxCycles,
       onEmpty: () => makeemptyfn(inst),
@@ -265,21 +263,18 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     'witherable',
     Witherable,
     pickable,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );
 
-  const growable = addComponent(inst, 'growable', Growable, world.scheduler, growth_stages(inst), growthDuration);
+  const growable = addComponent(inst, 'growable', Growable, growth_stages(inst), growthDuration);
   growable.loopstages = true;
   growable.springgrowth = true;
   growable.magicgrowable = true;
   growable.SetStage(1 + Math.floor(Math.random() * 4));
   growable.StartGrowing();
 
-  addComponent(inst, 'simplemagicgrower', SimpleMagicGrower, growable, world.scheduler).SetLastStage(
-    CONFIG.grower.lastStage,
-  );
+  addComponent(inst, 'simplemagicgrower', SimpleMagicGrower, growable).SetLastStage(CONFIG.grower.lastStage);
 
   inst.OnSave = (_inst, data) => on_save(inst, data);
   inst.OnLoad = (_inst, data) => on_load(inst, data, world);

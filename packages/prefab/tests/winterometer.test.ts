@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WINTEROMETER_ID } from '../src/winterometer';
 import { prefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { GetTemperatureAtXZ } from '../../componets/src/temperatureoverrider';
 import type { SpriteState } from '../../display/src';
 import type { WorldContext } from '../src/worldContext';
@@ -29,25 +29,23 @@ async function createPlacement(temperature: { value: number }) {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
-  const scheduler = new GameTimeScheduler();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getLocalTemperature: (x: number, z: number) => GetTemperatureAtXZ(() => temperature.value, x, z),
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
-  return { placement, scheduler };
+  return { placement };
 }
 
 const spyPercent = (model: THREE.Object3D) => vi.spyOn(prefabInstance(model)!.sprite as SpriteState, 'setPercent');
 
 it('reads the local temperature once per second, clamped to 0..OVERHEAT_TEMP, and stops after being burnt', async () => {
   const temperature = { value: 35 };
-  const { placement, scheduler } = await createPlacement(temperature);
+  const { placement } = await createPlacement(temperature);
   try {
     placement.spawn(WINTEROMETER_ID);
     const model = workTargets('HAMMER')[0].display.model;
@@ -79,7 +77,7 @@ it('reads the local temperature once per second, clamped to 0..OVERHEAT_TEMP, an
 
 it('cancels the check while the hit clip plays and restarts it when the clip ends', async () => {
   const temperature = { value: 70 };
-  const { placement, scheduler } = await createPlacement(temperature);
+  const { placement } = await createPlacement(temperature);
   try {
     placement.spawn(WINTEROMETER_ID);
     const [hammerTarget] = workTargets('HAMMER'),
@@ -106,7 +104,7 @@ it('cancels the check while the hit clip plays and restarts it when the clip end
 
 it('keeps its skin through c_save, restores the reading, and saves only the burnt state of a burnt one', async () => {
   const temperature = { value: 35 };
-  const { placement, scheduler } = await createPlacement(temperature);
+  const { placement } = await createPlacement(temperature);
   try {
     await placement.spawn(WINTEROMETER_ID);
     expect(reskinEntity(reskinTargetOf(prefabInstance(workTargets('HAMMER')[0].model))!)).toBe(true);

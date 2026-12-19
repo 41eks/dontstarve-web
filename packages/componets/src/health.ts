@@ -9,7 +9,7 @@ import {
   type ReadonlySignal,
   type Signal,
 } from '../../signals/src';
-import type { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
+import { GetTime, scheduler } from '../../signals/src/gameTimeScheduler';
 
 export interface HealthSaveData {
   health: number;
@@ -50,8 +50,6 @@ export interface HealthInst {
   PushEvent?(name: string, data: unknown): void;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly is_teleporting?: boolean;
-  /** GetTime(), for DoFireDamage's timing. */
-  GetTime?(): number;
   /** The entity's task, cancelled with it: what stands in for StartUpdatingComponent while taking fire damage. */
   DoTaskInTime?(time: number, fn: () => void): { Cancel(): void };
   readonly prefab?: string;
@@ -128,14 +126,11 @@ export class Health {
     ]
   >;
   readonly inst: HealthInst;
-  /** inst:DoPeriodicTask for StartRegen; absent for health that never regenerates. */
-  private readonly scheduler?: GameTimeScheduler;
   /** health.lua self.regen: the amount, period and periodic task of StartRegen. */
   regen?: { amount: number; period: number; task?: () => void };
 
-  constructor(inst: HealthInst, maxhealth = 100, scheduler?: GameTimeScheduler) {
+  constructor(inst: HealthInst, maxhealth = 100) {
     this.inst = inst;
-    this.scheduler = scheduler;
     this.maximumState = createSignal(maximum(maxhealth));
     this.currentState = createSignal(this.maximumState.value);
     this.maximum = readonlySignal(this.maximumState);
@@ -268,7 +263,7 @@ export class Health {
     //V2C: "not instant" generally means that we are burning or being set on fire at the same time
     const mult = this.GetFireDamageScale();
     if (!this.IsInvincible() && (!instant || mult > 0)) {
-      const time = this.GetTime();
+      const time = GetTime();
       if (!this.takingfiredamage) {
         this.takingfiredamage = true;
         this.takingfiredamagestarttime = time;
@@ -318,7 +313,7 @@ export class Health {
   }
 
   OnUpdate(_dt?: number): void {
-    const time = this.GetTime();
+    const time = GetTime();
 
     if (time - this.lastfiredamagetime! > FIRE_TIMEOUT) {
       this.takingfiredamage = false;
@@ -331,15 +326,6 @@ export class Health {
     } else {
       this.ScheduleFireUpdate(this.lastfiredamagetime! + FIRE_TIMEOUT + FRAMES - time);
     }
-  }
-
-  /** GetTime(): the entity's, or the scheduler's for health on a plain inst. */
-  private GetTime(): number {
-    const time = this.inst.GetTime?.() ?? this.scheduler?.now;
-    if (time === undefined) {
-      throw new Error('Health fire damage needs the entity time or a scheduler');
-    }
-    return time;
   }
 
   /**
@@ -359,11 +345,9 @@ export class Health {
     this.StopUpdatingComponent();
     if (this.inst.DoTaskInTime !== undefined) {
       this.fireUpdateTask = this.inst.DoTaskInTime(delay, () => this.OnUpdate());
-    } else if (this.scheduler !== undefined) {
-      const cancel = this.scheduler.schedule(delay, () => this.OnUpdate());
-      this.fireUpdateTask = { Cancel: cancel };
     } else {
-      throw new Error('Health fire damage needs the entity tasks or a scheduler');
+      const cancel = scheduler.schedule(delay, () => this.OnUpdate());
+      this.fireUpdateTask = { Cancel: cancel };
     }
   }
 
@@ -409,9 +393,6 @@ export class Health {
 
   /** health.lua StartRegen: DoDelta(amount, true, "regen") every `period` seconds while not dead. */
   StartRegen(amount: number, period: number, interruptcurrentregen?: boolean): void {
-    if (!this.scheduler) {
-      throw new Error('Health regen needs a scheduler');
-    }
     if (interruptcurrentregen !== false) {
       this.StopRegen();
     }
@@ -421,7 +402,6 @@ export class Health {
     if (regen.task) {
       return;
     }
-    const scheduler = this.scheduler;
     const tick = () => {
       regen.task = scheduler.schedule(regen.period, tick);
       if (!this.IsDead()) {

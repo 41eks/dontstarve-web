@@ -9,7 +9,6 @@ import { Deployable } from '../../componets/src/deployable';
 import { Timer } from '../../componets/src/timer';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { FarmPlantWorld } from '../../componets/src/farmplantable';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
@@ -104,7 +103,6 @@ export interface FarmSoilMap {
   Terraform(point: THREE.Vector3): boolean;
 }
 export interface FarmWorld extends Partial<Pick<FarmPlantWorld, 'worldEvents'>> {
-  scheduler: GameTimeScheduler;
   map: FarmSoilMap;
   /** SpawnPrefab for the farm prefabs one another spawns. */
   spawnPrefab(prefab: string, position: THREE.Vector3): PrefabInstance;
@@ -345,8 +343,6 @@ function OnLoadPostPass(plow: FarmPlowInstance, _newents: NewEnts, data: EntityP
 
 function main_fn(world: FarmWorld): FarmPlowInstance {
   const inst = new FarmPlowInstance(world);
-  // startup_task is scheduled here, before the manager would bind the world's scheduler.
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // SetDeploySmartRadius(1): matches the art; the item snaps to tiles with CUSTOM spacing.
   inst.deploySmartRadius = 1 * FARM_SCALE;
@@ -356,7 +352,7 @@ function main_fn(world: FarmWorld): FarmPlowInstance {
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(1);
   workable.SetOnFinishCallback(onhammered);
-  addComponent(inst, 'timer', Timer, world.scheduler);
+  addComponent(inst, 'timer', Timer);
   // MakeMediumBurnable / MakeLargePropagator are not ported for the plow.
   inst.startup_task = inst.DoTaskInTime(0, StartUp);
   inst.ListenForEvent('timerdone', timerdone);
@@ -457,7 +453,6 @@ function soil_fn(world: FarmWorld): FarmSoilInstance {
   inst.deploySmartRadius = 0.5 * FARM_SCALE;
   // farmplantable:Plant's SpawnPrefab("farm_plant_*") replaces this soil.
   inst.BindWorld({
-    scheduler: world.scheduler,
     worldEvents: world.worldEvents as never,
     spawnFarmPlant: (prefab: string, position: THREE.Vector3) => {
       const plant = world.spawnPrefab(prefab, position);

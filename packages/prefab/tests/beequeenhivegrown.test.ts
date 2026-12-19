@@ -4,10 +4,9 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { beeQueenHivePrefabs, BEEQUEENHIVEGROWN_ID, type BeeQueenHiveInstance } from '../src/beequeenhivegrown';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -32,7 +31,6 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function setup(spawnAt = new THREE.Vector3(2, 0, 3)) {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true),
     physics = new CANNON.World();
   const displays = new PrefabDisplayGroup(scene),
@@ -41,7 +39,7 @@ function setup(spawnAt = new THREE.Vector3(2, 0, 3)) {
     tickingarea: () => createMemo(() => awake.get()),
     physics,
   });
-  prefabs.register(beeQueenHivePrefabs({ scheduler }));
+  prefabs.register(beeQueenHivePrefabs());
   const registry = new EntityRegistry([], prefabs, () => spawnAt);
   registry.registerPrefabs(PREFAB_DEFINITIONS.beeQueenHives);
   const spawn = async () => {
@@ -73,7 +71,6 @@ function setup(spawnAt = new THREE.Vector3(2, 0, 3)) {
   };
   return {
     scene,
-    scheduler,
     awake,
     displays,
     prefabs,
@@ -85,7 +82,6 @@ function setup(spawnAt = new THREE.Vector3(2, 0, 3)) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -136,9 +132,9 @@ it('declares the Lua large_hit then nonlooping large sequence on a hammer hit an
     expect(honey(2)).toMatchObject({ hidden: false });
     expect(honey(3)).toMatchObject({ hidden: true });
     // The saved hiveregen timer resumes: one work back after its 120s, then one per segment.
-    restored.scheduler.advance(120);
+    scheduler.advance(120);
     expect(hive.components.workable.GetWorkLeft()).toBe(15);
-    restored.scheduler.advance(30);
+    scheduler.advance(30);
     expect(hive.components.workable.GetWorkLeft()).toBe(16);
   } finally {
     restored.dispose();

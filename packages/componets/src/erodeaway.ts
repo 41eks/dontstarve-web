@@ -1,5 +1,5 @@
 import { createMemo } from '../../signals/src';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime, scheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 /** simutil.lua ErodeAway: interpolate erosion for one game second, then remove through the scheduler. */
@@ -9,7 +9,6 @@ export class ErodeAway {
   readonly delay;
   readonly timer;
   readonly active;
-  private readonly scheduler: GameTimeScheduler;
   private readonly setErosion: (amount: number) => void;
   private readonly tickTime?: number;
   private stopTick?: () => void;
@@ -18,17 +17,11 @@ export class ErodeAway {
    * With `tickTime`, the erosion advances on the scheduler as ErodeAway's thread does, yielding once per
    * TheSim:GetTickTime(); without it, the owner samples `update()` itself.
    */
-  constructor(
-    scheduler: GameTimeScheduler,
-    setErosion: (amount: number) => void,
-    remove: () => void,
-    tickTime?: number,
-  ) {
-    this.scheduler = scheduler;
+  constructor(setErosion: (amount: number) => void, remove: () => void, tickTime?: number) {
     this.setErosion = setErosion;
     this.tickTime = tickTime;
-    this.erodeTask = new ComponentTimer(scheduler, remove);
-    this.delayTask = new ComponentTimer(scheduler, () => {
+    this.erodeTask = new ComponentTimer(remove);
+    this.delayTask = new ComponentTimer(() => {
       this.erodeTask.start(1);
       if (this.tickTime) {
         this.tick();
@@ -47,7 +40,7 @@ export class ErodeAway {
   update(): void {
     const timer = this.timer.value;
     if (timer.status === 'scheduled') {
-      this.setErosion(Math.max(0, Math.min(1, 1 - (timer.endTime - this.scheduler.now))));
+      this.setErosion(Math.max(0, Math.min(1, 1 - (timer.endTime - GetTime()))));
     }
   }
 
@@ -57,7 +50,7 @@ export class ErodeAway {
       return;
     }
     this.update();
-    this.stopTick = this.scheduler.schedule(this.tickTime!, () => this.tick());
+    this.stopTick = scheduler.schedule(this.tickTime!, () => this.tick());
   }
 
   dispose(): void {

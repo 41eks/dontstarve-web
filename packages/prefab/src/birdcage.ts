@@ -143,10 +143,6 @@ export class BirdcageInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext, art?: AnimStateArt) {
     super(BIRDCAGE_ID, new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }));
-    const { scheduler } = world;
-    if (!scheduler) {
-      throw new Error("A birdcage needs the world's scheduler");
-    }
     this.BindWorld(world);
     this.sprite.declareAnimState('bird', this.birdAnimState.json, art);
     for (const tag of CONFIG.tags) {
@@ -240,9 +236,9 @@ function DoPlaySound(inst: BirdcageInstance, soundname: SoundEventPath | undefin
 
 /** The world's perish clock reaches a bird or item the cage now holds. */
 function BindPerishWorld(inst: BirdcageInstance, item: ItemEntity): void {
-  const { perishClock, scheduler } = inst.worldServices ?? {};
-  if (perishClock && scheduler) {
-    item.components.perishable.BindWorld({ perishClock, scheduler });
+  const perishClock = inst.worldServices?.perishClock;
+  if (perishClock) {
+    item.components.perishable.BindWorld({ perishClock });
   }
 }
 

@@ -65,9 +65,6 @@ export class TentInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext) {
     super(TENT_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
-    if (!world.scheduler) {
-      throw new Error('A tent needs the world scheduler');
-    }
     this.BindWorld(world);
     MakeBuildingPersist(this);
     for (const tag of ['tent', 'structure']) {

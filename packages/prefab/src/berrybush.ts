@@ -172,7 +172,6 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
     undefined,
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       getRegenTime: berrybushRegrowTime,
       maxCycles: 4 + Math.floor(Math.random() * 2),
@@ -189,7 +188,6 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
     'witherable',
     Witherable,
     pickable,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );

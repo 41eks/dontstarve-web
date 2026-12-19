@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { withEntity } from '../fixtures/entityFixture';
 import { pickupDoer } from '../fixtures/playerDoer';
 import { readFile } from 'node:fs/promises';
@@ -64,7 +65,6 @@ function setup() {
     inventory,
     '/dst/data/anim',
     player,
-    undefined,
     undefined,
     undefined,
     undefined,
@@ -584,7 +584,7 @@ describe('trap', () => {
       armed.components.finiteuses.setUses(3);
       full.components.trap.OnLoad({ sprung: true, loot: ['rabbit'] });
       full.components.timer.StartTimer('foodspoil', 4);
-      source.manager.scheduler.advance(0.1);
+      scheduler.advance(0.1);
 
       let json = '';
       expect(
@@ -606,7 +606,7 @@ describe('trap', () => {
       const save = deserializeSave(json, SAVE_CATALOG);
       await loaded.restoreAll(save.world.entities);
       loadSavedInventory(restored.inventory, save, SAVE_CATALOG.recipes);
-      restored.manager.scheduler.advance(1 / 30);
+      scheduler.advance(1 / 30);
       const restoredArmed = trapAt(restored.manager, armed.id);
       const restoredFull = trapAt(restored.manager, full.id);
       const restoredHeld = restored.inventory.getEntity(inventorySlotAddress(0));
@@ -631,7 +631,7 @@ describe('trap', () => {
       expect(restoredArmed.sprite.loaded).toBe(true);
 
       const current = restoredFull.sprite.sprite.value.clip;
-      restored.manager.scheduler.advance(TRAP_CONFIG.clipSeconds.trap_loop);
+      scheduler.advance(TRAP_CONFIG.clipSeconds.trap_loop);
       expect(restoredFull.sg?.stateName).toBe('full');
       expect(restoredFull.sprite.sprite.value.clip).not.toBe(current);
       const check = createBufferedAction('CHECKTRAP', {
@@ -639,7 +639,7 @@ describe('trap', () => {
         target: restoredFull,
       });
       expect(check.do()).toBe(true);
-      restored.manager.scheduler.advance(1 / 30);
+      scheduler.advance(1 / 30);
       expect(restoredFull.sg?.stateName).toBe('idle');
       expect(restoredFull.components.finiteuses.GetUses()).toBe(7);
       expect(check.do()).toBe(false);
@@ -711,7 +711,7 @@ describe('trap', () => {
       const trap = manager.prefabs.spawnAs(TrapItem, 'trap', position);
       const graph = trap.sg!;
       const component = trap.components.trap;
-      const { scheduler } = manager;
+      const {} = manager;
       trap.setActive(!recording.scenario.asleep);
       expect(trap.IsAsleep()).toBe(recording.scenario.asleep === true);
       const states = [{ name: graph.stateName, tick: 0 }];

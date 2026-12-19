@@ -4,7 +4,6 @@ import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { vi } from 'vitest';
 import type { TileStateQuery } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import {
   PrefabEntityManager,
   type PrefabEntityDefinition,
@@ -21,17 +20,13 @@ export function treeWorld<Extra extends object>(
     world: ReturnType<typeof services> & Extra,
   ) => Readonly<Record<string, PrefabEntityDefinition<PrefabInstance>>>,
   extra: Extra,
-  {
-    scheduler = new GameTimeScheduler(),
-    scene = new THREE.Scene(),
-    physics = new CANNON.World(),
-  }: { scheduler?: GameTimeScheduler; scene?: THREE.Scene; physics?: CANNON.World } = {},
+  { scene = new THREE.Scene(), physics = new CANNON.World() }: { scene?: THREE.Scene; physics?: CANNON.World } = {},
 ) {
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
-  const world = { ...services(prefabs, scheduler), ...extra };
+  const world = { ...services(prefabs), ...extra };
   prefabs.register(define(world));
-  prefabs.register(worldFxPrefabs({ scheduler }));
+  prefabs.register(worldFxPrefabs());
   let disposed = false;
   return {
     ...world,
@@ -52,9 +47,8 @@ export function treeWorld<Extra extends object>(
   };
 }
 
-function services(prefabs: PrefabEntityManager<string, PrefabInstance>, scheduler: GameTimeScheduler) {
+function services(prefabs: PrefabEntityManager<string, PrefabInstance>) {
   return {
-    scheduler,
     fire: FireFxHost.create('/dst/data/anim'),
     camera: new THREE.PerspectiveCamera(),
     worldEvents: new EventEmitter<WorldEvents>(),

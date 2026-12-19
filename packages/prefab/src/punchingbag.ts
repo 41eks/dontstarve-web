@@ -2,7 +2,6 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -274,13 +273,12 @@ function MakePunchingBag(
 ): { basefn: BaseFn; defaultfn: DefaultFn } {
   /** Lua 160-266. lunarfn and shadowfn, which pass a build and tags, are other prefabs and not ported. */
   const basefn: BaseFn = (build, tags) => {
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A punchingbag needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A punchingbag needs the world's fire effects");
     }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']>; scheduler: GameTimeScheduler } = {
+    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
       fire,
-      scheduler,
     };
     // Lua 161
     build = build ?? CONFIG.build;
@@ -294,8 +292,7 @@ function MakePunchingBag(
       new SpriteState({ name: CONFIG.idleAnimation, held: true, billboard: true }),
     );
     inst.BindWorld(world);
-    inst.BindScheduler(scheduler);
-    const playback = new AnimPlayback(scheduler, CLIP_LENGTHS, () => {}, CLIP_FRAME_RATES);
+    const playback = new AnimPlayback(CLIP_LENGTHS, () => {}, CLIP_FRAME_RATES);
     inst.AnimState.BindPlayback(playback);
     inst.onRemove(() => playback.dispose());
     inst.AnimState.PlayAnimation(CONFIG.idleAnimation);
@@ -326,16 +323,11 @@ function MakePunchingBag(
     // Lua 203-204
     addComponent(inst, 'combat', Combat).hiteffectsymbol = CONFIG.combat.hiteffectsymbol;
     // Lua 207
-    addComponent(
-      inst,
-      'debuffable',
-      Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>,
-      debuffSpawner(inst, scheduler),
-    );
+    addComponent(inst, 'debuffable', Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>, debuffSpawner(inst));
     // Not ported (Lua 210-211): AddComponent("colouradder") / ("bloomer"); the tint and bloom stacks are not ported.
 
     // Lua 214-217
-    const health = addComponent(inst, 'health', Health, undefined, scheduler);
+    const health = addComponent(inst, 'health', Health, undefined);
     health.SetMaxHealth(CONFIG.health.max);
     health.SetMinHealth(CONFIG.health.min);
     health.StartRegen(CONFIG.health.regen.amount, CONFIG.health.regen.period);

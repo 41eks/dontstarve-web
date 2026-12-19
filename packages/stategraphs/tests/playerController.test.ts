@@ -26,7 +26,6 @@ import { PointerRaycaster } from '../src/pointerRaycaster';
 import { collectEquippedItemActions } from '../src/componentactions';
 import { PlayerActionFilter, getActionString, isGhostValidAction } from '../src/actions';
 import { Hauntable } from '../../componets/src/hauntable';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { ActionWorldContext } from '../src/actionContext';
 import type { PlayerActionEvents } from '../src/actionEvents';
 import { equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src';
@@ -371,13 +370,12 @@ describe('PlayerController', () => {
 describe('PlayerController scene actions', () => {
   it('keeps ghost-exclusive HAUNT from the living, offers it to a ghost and walks to its mindistance', () => {
     const s = setup('pickaxe');
-    const scheduler = new GameTimeScheduler();
     try {
       s.hand.set(null);
       const { instance, display } = createEmptyEntity('pighouse');
       display.mount(s.world.scene);
       instance.setPosition(10, 0, 0);
-      const hauntable = new Hauntable(instance, scheduler);
+      const hauntable = new Hauntable(instance);
       const haunted = vi.fn(() => true);
       hauntable.SetOnHauntFn(haunted);
       instance.components.hauntable = hauntable;
@@ -407,7 +405,6 @@ describe('PlayerController scene actions', () => {
       instance.remove();
     } finally {
       s.dispose();
-      scheduler.dispose();
     }
   });
 });
@@ -648,7 +645,6 @@ describe('PlayerController with the Wilson stategraph', () => {
     const ForcePrecipitation = vi.fn();
     const bookWorld = {
       root: world.scene,
-      scheduler: new GameTimeScheduler(),
       getWatchWorldContent: () => {
         throw new Error('unused');
       },

@@ -1,7 +1,6 @@
 import { SpriteState, type AcidGlobsJson, type SpriteResources } from '@dontstarve-web/display';
 import { createRenderEffect, untrack } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance } from './prefabInstance';
 
@@ -48,12 +47,7 @@ function EndlessShow(inst: AcidSmokeEndless): void {
  * acidraindrop.lua endlessfn, as mushtree.lua MakeAcidSmokeForSymbol spawns it: a non-networked, nonpersistent FX that
  * follows `symbol` on `owner`, starts hidden, and is removed with the owner. It declares plain clips and no display.
  */
-function spawnAcidSmokeEndless(
-  owner: PrefabInstance,
-  symbol: string,
-  sprites: SpriteResources,
-  scheduler: GameTimeScheduler,
-): AcidSmokeEndless {
+function spawnAcidSmokeEndless(owner: PrefabInstance, symbol: string, sprites: SpriteResources): AcidSmokeEndless {
   const instance = new PrefabInstance(
     ACIDSMOKE_ENDLESS_ID,
     // It only plays clips, so the owner's display draws it without a display of its own.
@@ -72,8 +66,7 @@ function spawnAcidSmokeEndless(
   );
   instance.addTag('FX');
   instance.persists = false;
-  instance.BindScheduler(scheduler);
-  const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
+  const animstate = new AnimPlayback(LENGTHS, event => instance.PushEvent(event));
   instance.AnimState.BindPlayback(animstate);
   const inst: AcidSmokeEndless = { instance };
   RestartFx(inst);
@@ -95,9 +88,8 @@ export function MakeAcidSmokes(
   owner: PrefabInstance,
   globs: AcidGlobsJson,
   sprites: SpriteResources,
-  scheduler: GameTimeScheduler,
 ): readonly AcidSmokeEndless[] {
-  const smokes = [1, 2, 3].map(index => spawnAcidSmokeEndless(owner, `swap_acidglob${index}`, sprites, scheduler));
+  const smokes = [1, 2, 3].map(index => spawnAcidSmokeEndless(owner, `swap_acidglob${index}`, sprites));
   // CLIENT_OnSmokeNumberDirty, on each change of the smoke number.
   let smokeNumber = globs.smokeNumber.value;
   owner.onRemove(

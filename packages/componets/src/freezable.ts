@@ -1,6 +1,5 @@
 import { createSignal, readonlySignal } from '../../signals/src';
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
 
 export type FreezableState = 'NORMAL' | 'FROZEN' | 'THAWING';
@@ -74,12 +73,12 @@ export class Freezable {
   private readonly spawnfx?: SpawnShatterFX;
   private readonly stopAttacked: () => void;
 
-  constructor(inst: FreezableInst, scheduler: GameTimeScheduler, spawnfx?: SpawnShatterFX) {
+  constructor(inst: FreezableInst, spawnfx?: SpawnShatterFX) {
     this.inst = inst;
     this.spawnfx = spawnfx;
-    this.wearofftask = new ComponentTimer(scheduler, () => this.WearOff());
+    this.wearofftask = new ComponentTimer(() => this.WearOff());
     // DoPeriodicTask(30, DecayExtraResist): re-armed after each run while it is not cancelled.
-    this.diminishingtask = new ComponentTimer(scheduler, () => {
+    this.diminishingtask = new ComponentTimer(() => {
       this.diminishingtask.start(30);
       this.DecayExtraResist();
     });

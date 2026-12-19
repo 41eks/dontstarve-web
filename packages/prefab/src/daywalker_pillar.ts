@@ -6,7 +6,7 @@ import { EntityTracker } from '../../componets/src/entitytracker';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable, type ChanceLootTable } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { DAYWALKER_PILLAR_CONFIG as CONFIG } from './generated/daywalker_pillar.schema';
 import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
@@ -21,7 +21,6 @@ SetSharedLootTable(CONFIG.loot.table, CONFIG.loot.entries as unknown as ChanceLo
 
 /** What the scene injects into the pillar. */
 export interface DaywalkerPillarWorld {
-  scheduler: GameTimeScheduler;
   tickingarea?: TileStateQuery;
   spawnGroundItem: import('./groundPrefab').SpawnGroundItem;
   spawnPrefab?: (prefab: string, position: Vector3) => PrefabInstance | undefined;
@@ -90,7 +89,7 @@ function IsResonating(inst: DaywalkerPillarInstance): boolean {
 /** SpawnChains: the chain bracket and links. Not ported: the chain child entities and the update looper. */
 function SpawnChains(inst: DaywalkerPillarInstance): void {
   if (inst.enablechains) {
-    inst.t = inst.GetTime();
+    inst.t = GetTime();
     inst.vibratetime = 0;
     inst.vibrateamp = 0;
     inst.vibratespike = false;
@@ -478,7 +477,6 @@ function fn(world: DaywalkerPillarWorld, sprites: SpriteResources): DaywalkerPil
   );
   inst.world = world;
   inst.sprites = sprites;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);

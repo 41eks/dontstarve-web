@@ -6,7 +6,6 @@ import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/
 import { dragonflyPrefabs, DRAGONFLY_ID } from '../src/dragonfly';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 
@@ -33,29 +32,25 @@ const setup = () => {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
-  const sources = createTestWorldSources(scheduler);
+  const sources = createTestWorldSources();
   const displays = new PrefabDisplayGroup(scene);
   const dragonflies = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
   dragonflies.register(
     dragonflyPrefabs({
-      scheduler,
       getWatchWorldContent: (key, register) => getWatchWorldContent(key, register, sources),
     }),
   );
   return {
     scene,
-    scheduler,
     awake,
     dragonflies,
     spawn: () => dragonflies.restore(DRAGONFLY_ID, record).transform.model,
     dispose: () => {
       dragonflies.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 };

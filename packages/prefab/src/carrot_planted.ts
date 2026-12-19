@@ -41,7 +41,6 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true, held: true }),
   );
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
@@ -59,7 +58,7 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
     undefined,
     undefined,
     undefined,
-    { scheduler: world.scheduler, onRemove: () => inst.remove() },
+    { onRemove: () => inst.remove() },
   );
   pickable.picksound = CONFIG.pickable.picksound;
   pickable.remove_when_picked = CONFIG.pickable.removeWhenPicked;
@@ -82,7 +81,7 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
   );
   inst.onRemove(() => burn.dispose());
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(CONFIG.hauntable.hauntValue);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntable.hauntValue);
   return inst;
 }
 

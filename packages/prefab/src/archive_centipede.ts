@@ -6,7 +6,6 @@ import { Combat } from '../../componets/src/combat';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { type EntityPersistData, structureHealth } from './saveRecord';
 import { PlaySound } from './sound';
@@ -19,10 +18,6 @@ const LOW_THRESHOLD_DOWN = 0.33;
 const MED_THRESHOLD_UP = 0.66;
 const LOW_THRESHOLD_UP = 0.33;
 const BOTTOM_THRESHOLD = 0.2;
-
-export interface ArchiveCentipedeHuskWorld {
-  scheduler: GameTimeScheduler;
-}
 
 /**
  * archive_centipede.lua huskfn: the archive_centipede bank and build, a health bar whose percentage picks the idle
@@ -40,21 +35,19 @@ export class ArchiveCentipedeHuskInstance extends PrefabInstance {
   /** inst.idle2task. */
   idle2task?: EntityTask;
 
-  constructor(world: ArchiveCentipedeHuskWorld) {
+  constructor() {
     super(ARCHIVE_CENTIPEDE_HUSK_ID, new SpriteState({ name: 'idle_full', billboard: true }));
-    this.BindScheduler(world.scheduler);
     // PlayAnimation("idle_full") without a loop argument.
     this.sprite.playOnce('idle_full');
-    const { scheduler } = world;
     for (const tag of ['security_powerpoint', 'mech', 'electricdamageimmune']) {
       this.addTag(tag);
     }
 
-    const health = addComponent(this, 'health', Health, ARCHIVE_CENTIPEDE_HUSK_HEALTH, scheduler);
+    const health = addComponent(this, 'health', Health, ARCHIVE_CENTIPEDE_HUSK_HEALTH);
     health.ondelta = (_inst, oldpercent, newpercent) => this.OnHealthDelta(oldpercent, newpercent);
     health.StartRegen(1, 1);
     health.nofadeout = true;
-    const hauntable = addComponent(this, 'hauntable', Hauntable, scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so a haunt does nothing.
     hauntable.SetOnHauntFn(() => false);
     addComponent(this, 'lootdropper', LootDropper, () => undefined);
@@ -175,12 +168,12 @@ export class ArchiveCentipedeHuskInstance extends PrefabInstance {
 }
 
 /** The Prefab archive_centipede.lua returns for the husk. */
-export function archiveCentipedeHuskPrefabs(
-  world: ArchiveCentipedeHuskWorld,
-): Readonly<Record<typeof ARCHIVE_CENTIPEDE_HUSK_ID, PrefabEntityDefinition<ArchiveCentipedeHuskInstance>>> {
+export function archiveCentipedeHuskPrefabs(): Readonly<
+  Record<typeof ARCHIVE_CENTIPEDE_HUSK_ID, PrefabEntityDefinition<ArchiveCentipedeHuskInstance>>
+> {
   return {
     [ARCHIVE_CENTIPEDE_HUSK_ID]: {
-      fn: () => new ArchiveCentipedeHuskInstance(world),
+      fn: () => new ArchiveCentipedeHuskInstance(),
       // huskfn: SetBank("archive_centipede"), SetBuild("archive_centipede_build"); every husk clip is in archive_centipede.zip.
       assets: {
         animationArchive: 'archive_centipede.zip',

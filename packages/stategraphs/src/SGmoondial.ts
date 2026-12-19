@@ -1,5 +1,4 @@
 import type { ReadonlySignal, WorldMoonState } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { MOONDIAL_CONFIG } from '../../prefab/src/generated/moondial.schema';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -81,8 +80,8 @@ const states = [
   }),
 ];
 
-export function MoondialStateGraph(inst: MoondialStateInst, scheduler: GameTimeScheduler) {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function MoondialStateGraph(inst: MoondialStateInst) {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.listenForEvent('worked', inst => inst.sg.goToState('hit'));
   sg.listenForEvent('onbuilt', inst => inst.sg.goToState('placed'));
   sg.goToState('idle');

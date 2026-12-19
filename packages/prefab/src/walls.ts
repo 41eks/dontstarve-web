@@ -241,7 +241,7 @@ function onburnt(inst: WallInstance): void {
 function makeBurnable(
   inst: WallInstance,
   spec: Extract<WallData, { readonly burnable: unknown }>['burnable'],
-  { fire, scheduler }: PrefabWorldContext,
+  { fire }: PrefabWorldContext,
 ): void {
   if (!fire) {
     throw new Error(`${inst.prefab} needs the world's fire effects`);
@@ -263,7 +263,7 @@ function makeBurnable(
       },
       onBurnt: () => onburnt(inst),
     },
-    { fire, scheduler },
+    { fire },
   );
   burn.burnable.flammability = spec.flammability;
   inst.onRemove(() => burn.dispose());
@@ -341,11 +341,9 @@ function MakeWallType(
     repairable.onrepaired = () => onrepaired(inst);
     repairable.testvalidrepairfn = () => ValidRepairFn(inst);
     // MakeHauntableWork: its work attempt is commented out, so the haunt returns false.
-    if (world.scheduler) {
-      const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
-      hauntable.SetCooldown(data.hauntCooldown);
-      hauntable.SetOnHauntFn(() => false);
-    }
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
+    hauntable.SetCooldown(data.hauntCooldown);
+    hauntable.SetOnHauntFn(() => false);
     inst.onRemove(() => {
       combat.onhitfn = undefined;
     });

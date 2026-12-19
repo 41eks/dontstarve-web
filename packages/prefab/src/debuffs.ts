@@ -11,30 +11,24 @@ import {
   healingsalveFumarolebuff,
 } from './healingsalve_buffs';
 
-/** A debuffable entity\x27s debuffable, holding buff entities whose records the save keeps. */
+/** A debuffable entity's debuffable, holding buff entities whose records the save keeps. */
 export type EntityDebuffable = Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>;
 
-/** The buff prefabs SpawnPrefab makes for a debuffable: the ported ones, on the inst\x27s world scheduler. */
-const DEBUFF_PREFABS: Readonly<
-  Record<string, (scheduler: import('../../componets/src/gameTimeScheduler').GameTimeScheduler) => PrefabInstance>
-> = {
+/** The buff prefabs SpawnPrefab makes for a debuffable: the ported ones. */
+const DEBUFF_PREFABS: Readonly<Record<string, () => PrefabInstance>> = {
   [TILLWEEDSALVE_BUFF_ID]: tillweedsalveBuff,
   [HEALINGSALVE_ACIDBUFF_ID]: healingsalveAcidbuff,
   [HEALINGSALVE_FUMAROLEBUFF_ID]: healingsalveFumarolebuff,
 };
 
-/** SpawnPrefab and SpawnSaveRecord of the buff prefabs, in the inst\x27s own world. */
-export function debuffSpawner(
-  inst: PrefabInstance,
-  worldScheduler?: import('../../componets/src/gameTimeScheduler').GameTimeScheduler,
-): DebuffSpawner<PrefabInstance, HeldEntityRecord> {
+/** SpawnPrefab and SpawnSaveRecord of the buff prefabs, in the inst's own world. */
+export function debuffSpawner(inst: PrefabInstance): DebuffSpawner<PrefabInstance, HeldEntityRecord> {
   const spawn = (prefab: string): PrefabInstance | undefined => {
-    const scheduler = inst.worldServices?.scheduler ?? worldScheduler;
     const fn = DEBUFF_PREFABS[prefab];
-    if (!scheduler || !fn) {
+    if (!fn) {
       throw new Error(`${inst.prefab} cannot spawn the debuff ${prefab}`);
     }
-    return fn(scheduler);
+    return fn();
   };
   return {
     SpawnPrefab: spawn,

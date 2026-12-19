@@ -3,7 +3,6 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Herd, type HerdMemberEntity } from '../../componets/src/herd';
 import type { HerdSpawn } from '../../componets/src/herdmember';
 import { addComponent } from './components';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 
@@ -18,7 +17,6 @@ const BEEFALOHERD_RANGE = 40;
 const LIGHTNINGGOATHERD_MAX_SIZE = 6;
 
 export interface HerdWorld {
-  scheduler: GameTimeScheduler;
   /** math.random. */
   random?: () => number;
 }
@@ -29,7 +27,6 @@ export class HerdInstance extends PrefabInstance {
 
   constructor(prefab: HerdPrefabId, world: HerdWorld, position: ReadonlyVector3) {
     super(prefab, new SpriteState({ name: '', billboard: false }));
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     this.addTag('herd');
     //V2C: Don't use CLASSIFIED because herds use FindEntities on "herd" tag

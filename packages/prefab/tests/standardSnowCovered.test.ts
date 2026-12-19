@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_LARGE, LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { PrefabInstance } from '../src/prefabInstance';
 import {
@@ -10,13 +9,8 @@ import {
   SetLunarHailBuildupAmountLarge,
 } from '../src/standardcomponents';
 
-it('MakeSnowCovered adds the lunar hail buildup on the bound scheduler, which the amount setters and removal reach', () => {
-  const scheduler = new GameTimeScheduler();
+it('MakeSnowCovered adds the lunar hail buildup, which the amount setters and removal reach', () => {
   const inst = new PrefabInstance('snowy', new SpriteState({ name: 'idle' }));
-  // Without a world the buildup has no scheduler to decay on.
-  expect(() => MakeSnowCovered(inst)).toThrow('snowy has no world scheduler');
-
-  inst.BindScheduler(scheduler);
   MakeSnowCoveredPristine(inst);
   MakeSnowCovered(inst);
   expect(inst.hasTag('SnowCovered')).toBe(true);
@@ -34,5 +28,4 @@ it('MakeSnowCovered adds the lunar hail buildup on the bound scheduler, which th
   expect(inst.components.lunarhailbuildup).toBeUndefined();
   // The setters check for the component, as the source's do.
   SetLunarHailBuildupAmountLarge(inst);
-  scheduler.dispose();
 });

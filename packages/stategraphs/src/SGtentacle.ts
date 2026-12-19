@@ -1,7 +1,6 @@
 import type { Combat } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { Freezable } from '../../componets/src/freezable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { Health } from '../../componets/src/health';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { TENTACLE_CONFIG as CONFIG } from '../../prefab/src/generated/tentacle.schema';
@@ -298,8 +297,8 @@ const states: State[] = [
 ];
 
 /** StateGraph("tentacle", states, events, "init"). */
-export function TentacleStateGraph(inst: TentacleStateInst, scheduler: GameTimeScheduler): SG {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function TentacleStateGraph(inst: TentacleStateInst): SG {
+  const sg = new StateGraphInstance(inst, states, []);
   // CommonHandlers.OnFreeze.
   sg.listenForEvent('freeze', inst => {
     if (!inst.components.health.IsDead()) {

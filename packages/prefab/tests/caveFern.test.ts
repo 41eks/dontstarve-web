@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { caveFernPrefabs } from '../src/cave_fern';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { bindTestWorld, tickWorld, plantInstance } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createMemo, createSignal } from '../../signals/src';
 import { SpriteState } from '@dontstarve-web/display';
 import { workTargets } from '../../../tests/fixtures/workTargets';
@@ -28,9 +27,8 @@ it('preserves cave fern poses and components across residency, then picks foliag
   vi.stubGlobal('window', new EventTarget());
 
   const scene = new THREE.Scene();
-  const scheduler = new GameTimeScheduler();
   const awake = createSignal(true);
-  const { camerarotation } = bindTestWorld(scheduler);
+  const { camerarotation } = bindTestWorld();
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.8);
   camerarotation.set(rotation);
   const ferns = plantManager(caveFernPrefabs, scene, {
@@ -112,7 +110,7 @@ it('preserves cave fern poses and components across residency, then picks foliag
     }),
   ).toBe(true);
   expect(given).toEqual(['foliage', 'cutgrass']);
-  tickWorld(scheduler, prefabDisplays(ferns), 1 / 30, new THREE.Quaternion());
+  tickWorld(prefabDisplays(ferns), 1 / 30, new THREE.Quaternion());
   // remove_when_picked: nothing remains to save or render but the restored fern.
   expect(ferns.exportRecords().map(({ record }) => record.id)).toEqual(['restored']);
   // The display leaves the scene in its effect.

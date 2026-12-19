@@ -8,7 +8,6 @@ import {
   OnAttacked,
 } from '../../prefab/src/mole';
 import { ActionHandler, EventHandler, FRAMES, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 
 export type MoleState =
   | 'idle'
@@ -322,18 +321,13 @@ const states: StateDefinition<Mole, MoleState>[] = [
 ];
 /** SGmole.lua; state timers and timelines run on active game time. */
 export class MoleStateGraph extends StateGraphInstance<Mole, MoleState> {
-  constructor(inst: Mole, scheduler: GameTimeScheduler) {
-    super(
-      inst,
-      states,
-      [
-        ActionHandler('GOHOME', 'gohome'),
-        ActionHandler('STEALMOLEBAIT', inst => (inst.isunder ? 'steal_pre_under' : 'steal_pre_above')),
-        ActionHandler('MAKEMOLEHILL', 'make_molehill'),
-        ActionHandler('MOLEPEEK', 'peek'),
-      ],
-      scheduler,
-    );
+  constructor(inst: Mole) {
+    super(inst, states, [
+      ActionHandler('GOHOME', 'gohome'),
+      ActionHandler('STEALMOLEBAIT', inst => (inst.isunder ? 'steal_pre_under' : 'steal_pre_above')),
+      ActionHandler('MAKEMOLEHILL', 'make_molehill'),
+      ActionHandler('MOLEPEEK', 'peek'),
+    ]);
     this.listenForEvent('locomote', inst => {
       if (!inst.sg.hasStateTag('idle') && !inst.sg.hasStateTag('moving')) {
         return;

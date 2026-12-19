@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
 import { FOODTYPE } from '../../../componets/src/eater';
-import type { GameTimeScheduler } from '../../../componets/src/gameTimeScheduler';
 import { Timer } from '../../../componets/src/timer';
 import { addComponent } from '../components';
 import type { EntityTask, NewEnts, PrefabInstance } from '../prefabInstance';
@@ -100,9 +99,9 @@ export class Trap {
   private readonly stops: readonly (() => void)[];
   private readonly options: Omit<TrapOptions, 'period'>;
 
-  constructor(inst: ItemEntity, scheduler: GameTimeScheduler, options: TrapOptions) {
+  constructor(inst: ItemEntity, options: TrapOptions) {
     if (!inst.components.timer) {
-      addComponent(inst, 'timer', Timer, scheduler);
+      addComponent(inst, 'timer', Timer);
     }
     this.inst = inst as TrapHost;
     const { period, ...detection } = options;

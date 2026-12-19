@@ -297,7 +297,7 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
     () => onpickedfn(inst),
     () => onregenfn(inst),
     undefined,
-    { scheduler: world.scheduler, onEmpty: () => makeemptyfn(inst) },
+    { onEmpty: () => makeemptyfn(inst) },
   );
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
   pickable.SetUp('cave_banana', CAVE_BANANA_GROW_TIME);
@@ -400,7 +400,6 @@ function stump_fn(world: CaveBananaTreeWorld): CaveBananaStumpInstance {
   );
   inst.world = world;
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
 
   // Lua 216
   inst.addTag('plant');
@@ -497,7 +496,6 @@ function burnt_fn(world: CaveBananaTreeWorld): CaveBananaBurntInstance {
   );
   inst.world = world;
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
 
   // Lua 283
   inst.addTag('plant');

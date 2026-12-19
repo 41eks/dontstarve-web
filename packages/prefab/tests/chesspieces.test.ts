@@ -5,7 +5,6 @@ import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { chesspiecePrefabs, CHESSPIECE_MALBATROSS_MARBLE_ID, ChesspieceInstance } from '../src/chesspieces';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -28,7 +27,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     dropped: string[] = [];
@@ -37,7 +35,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   prefabs.register(
     chesspiecePrefabs({
-      scheduler,
       spawnGroundItem: definition => {
         dropped.push(definition.itemId);
         return undefined;
@@ -55,7 +52,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return { scene, awake, displays, pieces, prefabs, registry, dropped, dispose };
 }

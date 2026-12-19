@@ -80,7 +80,6 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.AddSoundEmitter();
-  inst.BindScheduler(world.scheduler);
   // Transform:SetTwoFaced(): the art has two facings, chosen by rotation and camera heading.
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
@@ -102,7 +101,6 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       onEmpty: () => makeemptyfn(inst),
     },
   );
@@ -128,7 +126,7 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
   );
   inst.onRemove(() => burn.dispose());
   // MakeHauntableIgnite(inst), without SetOnHauntFn (a released no-op that returns false).
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(CONFIG.hauntable.cooldown);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(CONFIG.hauntable.cooldown);
 
   return inst;
 }

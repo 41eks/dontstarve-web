@@ -12,7 +12,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { LootDropper, SetSharedLootTable, type ChanceLootTable } from '../../componets/src/lootdropper';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -131,7 +130,6 @@ export function rockArchives(prefab: RockPrefabId) {
 }
 
 export interface RockWorld {
-  scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab when the rock is mined out; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
   /** SpawnPrefab for the shell's moonrock seed and the petrified trees' collapse FX. */
@@ -158,7 +156,6 @@ export class RockInstance extends PrefabInstance {
     const [initial, ...queued] = typeof anim === 'string' ? [anim] : anim;
     super(prefab, new SpriteState({ name: initial!, billboard: true }));
     this.rockWorld = world;
-    this.BindScheduler(world.scheduler);
     this.sprite.playOnce(initial!); // PlayAnimation(anim), never looping.
     this.scrapbook_anim = initial;
     for (const next of queued) {
@@ -225,7 +222,6 @@ export class RockMoonShellInstance extends RockInstance {
     this.components.lootdropper.SetChanceLootTable('rock_moon_shell');
     this.doNotRemoveOnWorkDone = true;
     this.erode = new ErodeAway(
-      world.scheduler,
       amount => this.sprite.setErosion(amount),
       () => this.remove(),
       FRAMES,

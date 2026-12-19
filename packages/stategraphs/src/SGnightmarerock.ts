@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, State, StateGraphInstance } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { Vector3Like } from 'three';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
@@ -104,8 +103,8 @@ const states: StateDefinition<NightmareRockStateInst, NightmareRockStateName>[] 
 
 /** stategraphs/SGnightmarerock.lua, initial state `idle`. */
 export class NightmareRockStateGraph extends StateGraphInstance<NightmareRockStateInst, NightmareRockStateName> {
-  constructor(inst: NightmareRockStateInst, scheduler: GameTimeScheduler) {
-    super(inst, states, [], scheduler);
+  constructor(inst: NightmareRockStateInst) {
+    super(inst, states, []);
     this.goToState('idle');
   }
 }

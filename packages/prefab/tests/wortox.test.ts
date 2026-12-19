@@ -5,7 +5,7 @@ import { Health } from '../../componets/src/health';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Wortox } from '../src/wortox';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { Object3D, PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from 'three';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
@@ -21,9 +21,8 @@ afterEach(() => {
 });
 
 it('allows empty-inventory hops and settles one soul after two hops or five game seconds', () => {
-  const scheduler = new GameTimeScheduler(),
-    inventory = { ConsumeByName: vi.fn() };
-  const wortox = new Wortox(scheduler, inventory);
+  const inventory = { ConsumeByName: vi.fn() };
+  const wortox = new Wortox(inventory);
   expect(wortox.TryToPortalHop()).toBe(true);
   expect(wortox.freeHops.value).toBe(1);
   expect(wortox.soulHopCost.value).toBe(0);
@@ -50,7 +49,7 @@ it('allows empty-inventory hops and settles one soul after two hops or five game
 it('commits BLINK after the pre-animation, teleports after 11 frames and restores collision and invincibility', () => {
   const point = new Vector3(12, 0, 24),
     position = new Vector3();
-  const state = new Wortox(new GameTimeScheduler(), { ConsumeByName: vi.fn() });
+  const state = new Wortox({ ConsumeByName: vi.fn() });
   let collisions = true,
     tint = 0;
   // The player inst: its health's invincibility and the soul hop host the application binds.
@@ -77,15 +76,15 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
   const execute = vi.fn(() => graph.beginPortalJump(point));
   const action: PlayerAction<'BLINK'> = new BufferedAction('BLINK', execute, () => true, { pos: point });
   expect(graph.pushBufferedAction(action)).toBe(true);
-  graph.update(0.19);
+  scheduler.advance(0.19);
   expect(execute).not.toHaveBeenCalled();
-  graph.update(0.01);
+  scheduler.advance(0.01);
   expect(execute).toHaveBeenCalledOnce();
   expect(graph.stateName).toBe('portal_jumpin');
-  graph.update(4 / 30);
+  scheduler.advance(4 / 30);
   expect(health.invincible).toBe(true);
   expect(position.lengthSq()).toBe(0);
-  graph.update(7 / 30);
+  scheduler.advance(7 / 30);
   expect(graph.stateName).toBe('portal_jumpout');
   expect(position).toEqual(point);
   expect(collisions).toBe(false);
@@ -93,9 +92,9 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
   graph.requestOneShot('item_out');
   graph.pushEvent('unequip');
   expect(graph.stateName).toBe('portal_jumpout');
-  graph.update(7 / 30);
+  scheduler.advance(7 / 30);
   expect(health.invincible).toBe(false);
-  graph.update(1 / 30);
+  scheduler.advance(1 / 30);
   expect(collisions).toBe(true);
   expect(tint).toBe(0);
   graph.cancelAction('BLINK');
@@ -105,7 +104,7 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
   const cancelled = vi.fn(() => graph.beginPortalJump(point));
   graph.pushBufferedAction(new BufferedAction('BLINK', cancelled, () => valid, { pos: point }));
   valid = false;
-  graph.update(0.2);
+  scheduler.advance(0.2);
   expect(cancelled).not.toHaveBeenCalled();
   expect(graph.stateName).toBe('idle');
   graph.pushBufferedAction(
@@ -116,7 +115,7 @@ it('commits BLINK after the pre-animation, teleports after 11 frames and restore
       { pos: point },
     ),
   );
-  graph.update(0.2 + 4 / 30);
+  scheduler.advance(0.2 + 4 / 30);
   expect(health.invincible).toBe(true);
   graph.goToState('death');
   expect(health.invincible).toBe(false);
@@ -194,26 +193,26 @@ it('accepts the map right click during map pause, revalidates before commit and 
     locomotor.update(16, 1 / 30);
     expect(graph.getBufferedAction()?.action).toBe('BLINK_MAP');
     valid = false;
-    graph.update(0.2);
+    scheduler.advance(0.2);
     expect(graph.stateName).toBe('idle');
     expect(teleport).not.toHaveBeenCalled();
     valid = true;
     expect(controller.OnMapAction(point)).toBe(true);
     locomotor.update(16, 1 / 30);
     expect(controller.OnMapAction(point)).toBe(false);
-    graph.update(0.2);
+    scheduler.advance(0.2);
     expect(graph.stateName).toBe('portal_jumpin');
     expect(tryToPortalHop).not.toHaveBeenCalled();
     expect(goToPoint).not.toHaveBeenCalled();
     expect(inst.CanBlinkTo).not.toHaveBeenCalled();
     expect(inst.checkingmapactions).toBeUndefined();
-    graph.update(11 / 30);
+    scheduler.advance(11 / 30);
     expect(teleport).toHaveBeenCalledExactlyOnceWith(point);
     expect(snapCamera).toHaveReturnedWith(point);
     graph.requestOneShot('item_out');
     graph.pushEvent('unequip');
     expect(graph.stateName).toBe('portal_jumpout');
-    graph.update(14 / 30);
+    scheduler.advance(14 / 30);
     expect(graph.stateName).toBe('idle');
     controller.dispose();
     expect(controller.OnMapAction(point)).toBe(false);

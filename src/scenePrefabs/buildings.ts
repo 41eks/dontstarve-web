@@ -55,7 +55,6 @@ export function registerBuildings(
       physics: world,
       pathfinder,
       groundMap: turfMap,
-      scheduler: worldState.scheduler,
       fire: prefabFire,
       weather: worldState.weather,
       dynamicMusic,
@@ -112,11 +111,10 @@ export function registerBuildings(
 
 export function registerArchiveProps(
   target: ScenePrefabTarget,
-  { worldState, worldFx, groundItems, view }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'view'>,
+  { worldFx, groundItems, view }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems' | 'view'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, archivePropsRegistration, {
-    scheduler: worldState.scheduler,
     cameraFacing: view.cameraFacing,
     spawnGroundItem: groundItems.spawnGroundItem,
     fx: worldFx,
@@ -150,7 +148,6 @@ export function registerPigKings(
 ) {
   registerPrefabFamily(target, pigKingRegistration, {
     TheCamera: followCamera,
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     dropLoot: (items, position, launch) => {
       groundItems.flingLoot(
@@ -164,15 +161,9 @@ export function registerPigKings(
 
 export function registerAtriumFence(
   target: ScenePrefabTarget,
-  {
-    worldState,
-    worldEvents,
-    world,
-    playerInstance,
-  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'world' | 'playerInstance'>,
+  { worldEvents, world, playerInstance }: ScenePrefabInputs<'worldEvents' | 'world' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, atriumFenceRegistration, {
-    scheduler: worldState.scheduler,
     worldEvents,
     physics: world,
     getPlayers: () => [playerInstance],
@@ -181,11 +172,10 @@ export function registerAtriumFence(
 
 export function registerAtriumGate(
   target: ScenePrefabTarget,
-  { worldState, worldEvents, pathfinder }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder'>,
+  { worldEvents, pathfinder }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
-    scheduler: worldState.scheduler,
     worldEvents,
     pathfinder,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
@@ -194,7 +184,7 @@ export function registerAtriumGate(
 
 export function registerRuinsRelics(
   target: ScenePrefabTarget,
-  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, ruinsRelicRegistration, {
     fx: worldFx,
@@ -203,17 +193,15 @@ export function registerRuinsRelics(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
         position,
       ),
-    scheduler: worldState.scheduler,
   });
 }
 
 export function registerChessJunk(
   target: ScenePrefabTarget,
-  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, chessJunkRegistration, {
     fx: worldFx,
-    scheduler: worldState.scheduler,
     dropLoot: (items, position) =>
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -224,11 +212,10 @@ export function registerChessJunk(
 
 export function registerChesspieces(
   target: ScenePrefabTarget,
-  { worldState, worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
+  { worldFx, groundItems }: ScenePrefabInputs<'worldState' | 'worldFx' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, chesspieceRegistration, {
     fx: worldFx,
-    scheduler: worldState.scheduler,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
 }

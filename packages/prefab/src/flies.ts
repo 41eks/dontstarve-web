@@ -1,7 +1,6 @@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import type { EntityTask, PrefabInstance } from './prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { PlaySound, type SoundHandle } from './sound';
 import { WORLD_SCALE } from './standardcomponents';
@@ -26,7 +25,6 @@ export class FliesController {
   constructor(
     instance: PrefabInstance<ArchiveSpriteCommands>,
     position: ReadonlyVector3,
-    scheduler: GameTimeScheduler,
     getWatchWorldContent?: GetWatchWorldContent,
   ) {
     const sprite = (this.sprite = instance.sprite);
@@ -52,7 +50,6 @@ export class FliesController {
     });
     this.swarm();
     // DoTaskInTime(0, OnInit)
-    instance.BindScheduler(scheduler);
     this.init = instance.DoTaskInTime(0, () => {
       this.playerprox.ForceUpdate();
       if (!this.asleep && !this.playerprox.IsPlayerClose()) {

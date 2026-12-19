@@ -1,5 +1,4 @@
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 
 interface MusicHandle {
   stop(): void;
@@ -16,9 +15,9 @@ export class DynamicMusic {
   private readonly expiry: ComponentTimer;
   readonly timer;
   private readonly play: (path: (typeof MOONBASE_MUSIC)[number]) => MusicHandle;
-  constructor(scheduler: GameTimeScheduler, play: DynamicMusic['play']) {
+  constructor(play: DynamicMusic['play']) {
     this.play = play;
-    this.expiry = new ComponentTimer(scheduler, () => this.stop());
+    this.expiry = new ComponentTimer(() => this.stop());
     this.timer = this.expiry.snapshot;
   }
   TriggerMoonbase(level: 1 | 2): void {

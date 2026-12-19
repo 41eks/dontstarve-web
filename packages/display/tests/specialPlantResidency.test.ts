@@ -13,7 +13,7 @@ import { marbleShrubWorld } from '../../../tests/fixtures/marbleShrubFixture';
 import { rockAvocadoSaplingPrefabs, ROCK_AVOCADO_SAPLING_ID } from '../../prefab/src/rock_avocado_fruit_sprout_sapling';
 import { FireFxHost } from '../../prefab/src/treeFire';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import type { GroundItemDefinition } from '../../prefab/src/groundPrefab';
 import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixture';
@@ -52,11 +52,10 @@ function meshes(model: THREE.Object3D): THREE.Mesh[] {
 }
 function environment() {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     physics = new CANNON.World();
   const awake = createSignal(true);
   const tickingarea = () => createMemo(() => awake.get());
-  const sources = bindTestWorld(scheduler, tickingarea);
+  const sources = bindTestWorld(tickingarea);
   const spawned = vi.fn();
   const spawnGroundItem = (definition: GroundItemDefinition, point: ReadonlyVector3) => {
     const entity = testItem({ itemId: definition.itemId, count: definition.count });
@@ -67,7 +66,6 @@ function environment() {
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.6);
   return {
     scene,
-    scheduler,
     physics,
     awake,
     tickingarea,
@@ -77,7 +75,6 @@ function environment() {
     rotation,
     dispose: () => {
       sources.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -89,7 +86,7 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
   const flowers = prefabManager(
     displays,
     '/dst/data/anim',
-    { scheduler: env.scheduler, tickingarea: env.tickingarea, fire, spawnGroundItem: env.spawnGroundItem },
+    { tickingarea: env.tickingarea, fire, spawnGroundItem: env.spawnGroundItem },
     flowerPrefabs,
   );
   try {
@@ -128,7 +125,7 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
     env.awake.set(false);
     await settle();
     expect(displays.renderEntities).toEqual([]);
-    env.scheduler.advance(10);
+    scheduler.advance(10);
     await settle();
     expect(env.spawned).toHaveBeenCalledWith('ash', new THREE.Vector3(12, 0, 24));
     expect(flowers.exportRecords()).toEqual([]);
@@ -148,7 +145,6 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
 it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the mined removal deadline', async () => {
   const env = environment();
   const shrubWorld = {
-    scheduler: env.scheduler,
     getWatchWorldContent: env.sources.getWatchWorldContent,
     spawnGroundItem: env.spawnGroundItem,
   };
@@ -164,7 +160,7 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
     expect(beanSprite.loaded).toBe(false);
     const savedBean = saplings.exportRecords()[0];
     expect(savedBean.components.saplingTimer!.timers.grow.timeleft).toBe(225);
-    env.scheduler.advance(225);
+    scheduler.advance(225);
     await settle();
     expect(saplings.exportRecords()).toEqual([]);
     expect(bean.isRemoved).toBe(true);
@@ -173,7 +169,7 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
     expect(sprite.loaded).toBe(false);
     expect(shrubs.exportRecords()[0].components.marbleShrub).toEqual({ shapenumber: 2, color: 0.75 });
     expect(env.physics.bodies).toHaveLength(1);
-    env.scheduler.advance(1400);
+    scheduler.advance(1400);
     await settle();
     // growable sleeps with the entity: the record keeps the stage and the sleep that its OnEntityWake settles.
     expect(shrubs.exportRecords()[0].components.growable).toEqual({ stage: 1, time: 1300, sleeptime: 1400 });
@@ -214,9 +210,9 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
     const bank = await loadAnim('marbleshrub.zip', '/dst/data/anim');
     const clip = bank.animations.find(clip => clip.name === 'mined_normal')!;
     const seconds = clip.frames.length / clip.frameRate;
-    env.scheduler.advance(seconds - 0.001);
+    scheduler.advance(seconds - 0.001);
     expect(prefabInstance(shrub)!.isRemoved).toBe(false);
-    env.scheduler.advance(0.001);
+    scheduler.advance(0.001);
     expect(prefabInstance(shrub)!.isRemoved).toBe(true);
     expect(shrubs.exportRecords()).toEqual([]);
     expect(env.physics.bodies).toHaveLength(0);
@@ -242,7 +238,6 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
     displays,
     '/dst/data/anim',
     {
-      scheduler: env.scheduler,
       tickingarea: env.tickingarea,
       fire,
       spawnPrefab: (id: string, position: ReadonlyVector3) => bushes.spawn(id, position as THREE.Vector3),
@@ -258,14 +253,14 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
     env.awake.set(false);
     await settle();
     expect(sprite.loaded).toBe(false);
-    env.scheduler.advance(400);
+    scheduler.advance(400);
     expect(sprouts.exportRecords()[0].record.components.saplingTimer!.timers.grow.timeleft).toBe(1100);
-    env.scheduler.advance(1100);
+    scheduler.advance(1100);
     const completion = sprout.seedGrowth!,
       endTime = completion.NextTime();
     expect(endTime).toBeDefined();
     expect(spawnBush).not.toHaveBeenCalled();
-    env.scheduler.advanceTo(endTime!);
+    scheduler.advanceTo(endTime!);
     expect(spawnBush).toHaveBeenCalledExactlyOnceWith(new THREE.Vector3(12, 0, 24));
     expect(sprouts.exportRecords()).toEqual([]);
     expect(completion.NextTime()).toBeUndefined();
@@ -275,7 +270,7 @@ it('keeps a sprout completion task alive without visual reload and cancels a sec
     expect(second.sprite.loaded).toBe(false);
     expect(workTargets('DIG')[0].work()).toBe(true);
     env.awake.set(true);
-    env.scheduler.advance(2000);
+    scheduler.advance(2000);
     await settle();
     expect(spawnBush).toHaveBeenCalledOnce();
     expect(meshes(second.transform.model)).toEqual([]);

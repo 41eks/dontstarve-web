@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { vi } from 'vitest';
 import type { BufferedAction } from '../../packages/stategraphs/src/bufferedaction';
 import { wilsonPlayer } from './wilsonPlayer';
@@ -26,7 +27,7 @@ export function bufferingStategraph() {
     /** Plays the state out until the player is idle again. */
     finish() {
       for (let i = 0; i < 300 && graph.stateName !== 'idle'; i++) {
-        graph.update(1 / 30);
+        scheduler.advance(1 / 30);
       }
     },
   };

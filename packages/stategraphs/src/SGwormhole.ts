@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
@@ -66,8 +65,8 @@ const states: Definition[] = [
 ];
 
 /** stategraphs/SGwormhole.lua, initial state `idle`. */
-export function WormholeStateGraph(inst: WormholeStateInst, scheduler: GameTimeScheduler): Graph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function WormholeStateGraph(inst: WormholeStateInst): Graph {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.goToState('idle');
   return sg;
 }

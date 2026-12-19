@@ -1,6 +1,6 @@
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { createEmptyEntity } from '../../prefab/src/prefabInstance';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ItemEntity, type InventoryStack } from '../../inventory/src';
 import { Inventory } from '../src/inventory';
 import { Occupiable } from '../src/occupiable';
@@ -9,7 +9,6 @@ import { Trader } from '../src/trader';
 import { PERISH_CAGE_MULT, PERISH_FAST } from '../src/perishable';
 import { BIRD_PERISH_TIME, configureBirdEntity } from '../../prefab/src/birds';
 import { BirdcageInstance, birdcageAcceptsItem, digestedFoodProduct } from '../../prefab/src/birdcage';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import type { WorldContext } from '../../prefab/src/worldContext';
 import { batch } from '../../signals/src';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
@@ -20,8 +19,13 @@ import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
 import { createInventoryStore, testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
 import type { HeldEntityRecord } from '../../prefab/src/saveRecord';
 
+/** The test's one world session, which every bird perishes in. */
+let perishWorld: ReturnType<typeof createPerishWorld>;
+beforeEach(() => {
+  perishWorld = createPerishWorld();
+});
+
 function createBird(prefab = 'canary') {
-  const perishWorld = createPerishWorld();
   const bird = Object.assign(testItem({ itemId: prefab, count: 1 }, perishWorld), { perishWorld });
   bird.configure({ perishTime: BIRD_PERISH_TIME, configureEntity: configureBirdEntity });
   return bird;
@@ -43,10 +47,9 @@ const settle = (bird: ReturnType<typeof createBird>, seconds: number) => {
 
 describe('caged birds', () => {
   it('subscribes to sleeper state for status and animation, stops idle tasks and detaches removed sleepers', async () => {
-    const scheduler = new GameTimeScheduler();
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.9);
-    const { cycle, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
-    const instance = new BirdcageInstance({ scheduler, getWatchWorldContent } as unknown as WorldContext);
+    const { cycle, getWatchWorldContent, unbind } = bindTestWorld();
+    const instance = new BirdcageInstance({ getWatchWorldContent } as unknown as WorldContext);
     instance.entityId = 'birdcage:test';
     const playOnce = vi.spyOn(instance.sprite, 'playOnce');
     const { components } = instance;
@@ -64,7 +67,7 @@ describe('caged birds', () => {
       queue: [{ name: 'sleep_loop', loop: true }],
     });
     const calls = playOnce.mock.calls.length;
-    scheduler.advance(6);
+    perishWorld.advance(6);
     expect(playOnce).toHaveBeenCalledTimes(calls);
 
     sleeper.StartTesting();
@@ -75,7 +78,7 @@ describe('caged birds', () => {
       clip: { name: 'sleep_pst', loop: false },
       queue: [{ name: 'idle_bird', loop: true }],
     });
-    scheduler.advance(6);
+    perishWorld.advance(6);
     expect(playOnce).toHaveBeenLastCalledWith('hop');
 
     bird.components.perishable.SetPercent(0.2);
@@ -84,7 +87,7 @@ describe('caged birds', () => {
     expect(sleeper.IsAsleep()).toBe(false);
     expect(status()).toBe('STARVING');
     bird.components.perishable.SetPercent(1);
-    scheduler.advance(4.4);
+    perishWorld.advance(4.4);
     expect(status()).toBe('SLEEPING');
 
     sleeper.GoToSleep();
@@ -95,7 +98,7 @@ describe('caged birds', () => {
     cycle.set('day');
     await new Promise(resolve => setTimeout(resolve, 0));
     sleeper.WakeUp();
-    scheduler.advance(12);
+    perishWorld.advance(12);
     expect(playOnce).not.toHaveBeenCalled();
     components.occupiable!.Occupy(bird);
     components.sleeper!.GoToSleep();
@@ -106,19 +109,16 @@ describe('caged birds', () => {
     cycle.set('night');
     await new Promise(resolve => setTimeout(resolve, 0));
     removedSleeper.WakeUp();
-    scheduler.advance(12);
+    perishWorld.advance(12);
     expect(playOnce).not.toHaveBeenCalled();
     bird.destroy();
     unbind();
-    scheduler.dispose();
     random.mockRestore();
   });
 
   it('keeps the starved bird meat in its inventory slot, replaces it when it rots and drops it from a failed take', () => {
-    const scheduler = new GameTimeScheduler();
     const dropItem = vi.fn();
     const world = {
-      scheduler,
       dropItem,
       spawnItem: (state: InventoryStack) => testItem(state),
       restoreItem: (record: HeldEntityRecord) => testSavedItem(record.prefab, record),
@@ -156,7 +156,7 @@ describe('caged birds', () => {
     meat.PushEvent('perished');
     expect(meat.components.inventoryitem.slot!.replace('spoiled_food')).toBe(true);
     expect(meat.isRemoved).toBe(true);
-    scheduler.advance(0.1);
+    perishWorld.advance(0.1);
     const spoiled = components.inventory.GetItemInSlot(1)!;
     expect(spoiled.prefab).toBe('spoiled_food');
     expect(components.shelf.itemonshelf.value).toBe(spoiled);
@@ -169,7 +169,6 @@ describe('caged birds', () => {
     expect(instance.CAGE_STATE).toBe('_empty');
     expect(components.occupiable).toBeDefined();
     instance.remove();
-    scheduler.dispose();
   });
 
   it('leaves a perished item in a creature inventory that was given no spawner', () => {
@@ -194,8 +193,7 @@ describe('caged birds', () => {
 
   it('stores the cursor-held bird itself through USEITEM.occupier and ACTIONS.STORE at the short-action frame', () => {
     vi.stubGlobal('window', new EventTarget());
-    const scheduler = new GameTimeScheduler();
-    const instance = new BirdcageInstance({ scheduler } as unknown as WorldContext);
+    const instance = new BirdcageInstance({} as unknown as WorldContext);
     const inventory = createInventoryStore([]);
     const graph = wilsonPlayer(() => 1).sg;
     const world = {
@@ -216,9 +214,9 @@ describe('caged birds', () => {
       expect(use.useOn(instance)).toBe(true);
       expect(use.controller.bufferedAction?.action).toBe('STORE');
       use.arrive();
-      graph.update(5 / 30);
+      perishWorld.advance(5 / 30);
       expect(inventory.GetActiveItem()).toBe(bird);
-      graph.update(1 / 30);
+      perishWorld.advance(1 / 30);
       expect(inventory.GetActiveItem()).toBeNull();
       expect(instance.components.occupiable!.GetOccupant()).toBe(bird);
       expect(bird.isRemoved).toBe(false);
@@ -228,7 +226,6 @@ describe('caged birds', () => {
       graph.dispose();
       instance.remove();
       inventory.dispose();
-      scheduler.dispose();
       vi.unstubAllGlobals();
     }
   });

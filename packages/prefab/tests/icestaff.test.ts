@@ -5,7 +5,6 @@ import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatOwner } from '../../componets/src/combat';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { FREEZE_COLOUR } from '../../componets/src/freezable';
 import { ICE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -20,6 +19,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', async importOriginal => ({
   ...(await importOriginal<object>()),
@@ -38,24 +38,22 @@ function setup() {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const inventory = createInventoryStore([{ slot_index: 0, id: 'icestaff', num: 1 }]);
-  const scheduler = new GameTimeScheduler(),
-    componentUpdates = new ComponentUpdates();
+  const componentUpdates = new ComponentUpdates();
   const fx = { spawn: vi.fn(), shatter: vi.fn() };
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(
     displays,
     '/dst/data/anim',
-    { scheduler },
+    {},
     {
       ...staffProjectilePrefabs({ fx, componentUpdates }),
-      ...beehivePrefabs({ scheduler, fx }),
+      ...beehivePrefabs({ fx }),
     },
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
   // The player holds the staff in its hand, where combat:GetWeapon finds it.
   const attacker: CombatOwner = {
-    GetTime: () => scheduler.now,
     getPosition: () => new THREE.Vector3(0, 0, 0),
     getPhysicsRadius: () => 0.5,
     hasTag: tag => tag === 'player',
@@ -87,7 +85,6 @@ function setup() {
     hive,
     prefabs,
     fx,
-    scheduler,
     shoot,
     tint,
     override,
@@ -95,7 +92,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       componentUpdates.dispose();
-      scheduler.dispose();
       inventory.dispose();
     },
   };
@@ -132,9 +128,9 @@ it('is a ranged extinguisher weapon whose ice projectile freezes a beehive on it
 
     // freezable: thaw after wearofftime, unfreeze after the same again; Unfreeze shatters and clears the tint.
     s.fx.shatter.mockClear();
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect([freezable.state.value, s.hive.sprite.sprite.value.clip?.name]).toEqual(['THAWING', 'frozen_loop_pst']);
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect([freezable.state.value, s.hive.sprite.sprite.value.clip?.name]).toEqual(['NORMAL', 'cocoon_small']);
     expect(s.override()).toMatchObject({ archive: undefined });
     expect(s.tint()).toEqual([0, 0, 0]);
@@ -149,7 +145,7 @@ it('breaks the ice on any attack, wears coldness off point by point, and extingu
   try {
     const freezable = s.hive.components.freezable;
     freezable.AddColdness(1);
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     expect([freezable.coldness.value, s.tint()]).toEqual([0, [0, 0, 0]]);
     freezable.AddColdness(2);
     expect(freezable.IsFrozen()).toBe(true);

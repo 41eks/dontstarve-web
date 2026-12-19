@@ -13,7 +13,6 @@ import { Sleeper } from '../../componets/src/sleeper';
 import { Freezable } from '../../componets/src/freezable';
 import { Propagator } from '../../componets/src/propagator';
 import { Timer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import {
   DamageTracker,
   ExplosiveResist,
@@ -49,7 +48,6 @@ export interface DragonflySaveState {
   explosiveresist?: { resistance: number };
 }
 export interface DragonflyWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent: GetWatchWorldContent;
   spawnGroundItem?: SpawnGroundItem;
 }
@@ -120,7 +118,7 @@ export class DragonflyInstance extends PrefabInstance {
     const health = addComponent(this, 'health', Health, 27500);
     health.fire_damage_scale = 0; // Take no damage from fire
     const knownlocations = addComponent(this, 'knownlocations', KnownLocations);
-    const timer = addComponent(this, 'timer', Timer, world.scheduler, ['groundpound_cd']);
+    const timer = addComponent(this, 'timer', Timer, ['groundpound_cd']);
     const combat = addComponent(this, 'combat', Combat);
     combat.SetDefaultDamage(150);
     combat.SetAttackPeriod(4);
@@ -135,20 +133,12 @@ export class DragonflyInstance extends PrefabInstance {
     sleeper.sleeptestfn = () => false;
     sleeper.waketestfn = () => true;
     sleeper.diminishingreturns = true;
-    addComponent(this, 'freezable', Freezable, world.scheduler).resistance = 8;
-    addComponent(
-      this,
-      'propagator',
-      Propagator,
-      'large',
-      () => [],
-      WORLD_SCALE,
-      world.scheduler,
-      world.getWatchWorldContent,
-    ).decayrate = 0;
+    addComponent(this, 'freezable', Freezable).resistance = 8;
+    addComponent(this, 'propagator', Propagator, 'large', () => [], WORLD_SCALE, world.getWatchWorldContent).decayrate =
+      0;
     const damagetracker = addComponent(this, 'damagetracker', DamageTracker<DragonflyInstance>);
     damagetracker.damage_threshold_fn = DoBreakOff;
-    const explosiveresist = addComponent(this, 'explosiveresist', ExplosiveResist, world.scheduler);
+    const explosiveresist = addComponent(this, 'explosiveresist', ExplosiveResist);
     addComponent(this, 'groundpounder', GroundPounder);
     addComponent(this, 'grouptargeter', GroupTargeter);
     const healthtrigger = addComponent(this, 'healthtrigger', HealthTrigger<DragonflyInstance>);
@@ -158,8 +148,8 @@ export class DragonflyInstance extends PrefabInstance {
     addComponent(this, 'inspectable', Inspectable);
     addComponent(this, 'moisture', Moisture);
     addComponent(this, 'rampingspawner', RampingSpawner);
-    addComponent(this, 'stuckdetection', StuckDetection, world.scheduler, WORLD_SCALE).SetTimeToStuck(2);
-    const stunnable = addComponent(this, 'stunnable', Stunnable, world.scheduler);
+    addComponent(this, 'stuckdetection', StuckDetection, WORLD_SCALE).SetTimeToStuck(2);
+    const stunnable = addComponent(this, 'stunnable', Stunnable);
     stunnable.stun_threshold = 1250;
     stunnable.stun_resist = 250;
     // SetStateGraph("SGdragonfly") and SetBrain(brain): constructor signatures only.

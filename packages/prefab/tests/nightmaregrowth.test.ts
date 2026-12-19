@@ -3,7 +3,6 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import {
   nightmareGrowthPrefabs,
   NightmareGrowthCrackInstance,
@@ -23,6 +22,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -38,7 +38,6 @@ afterEach(() => {
 
 function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     physics = new CANNON.World(),
     inventory = createInventoryStore([]);
   const collapses: unknown[] = [];
@@ -46,7 +45,6 @@ function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics, tickingarea });
   prefabs.register(
     nightmareGrowthPrefabs({
-      scheduler,
       random,
       fx: { collapse: (size, position) => void collapses.push([size, position.x, position.z]) },
       spawnPrefab: (prefab, position) => prefabs.spawnAs(NightmareGrowthCrackInstance, prefab, position),
@@ -79,7 +77,6 @@ function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
   const crackOf = (growth: NightmareGrowthInstance) => growth._crack;
   return {
     scene,
-    scheduler,
     inventory,
     prefabs,
     registry,
@@ -91,7 +88,6 @@ function setup(random = () => 0.25, tickingarea?: TileStateQuery) {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -125,7 +121,7 @@ it('c_spawn draws the growth and spawns its nonpersistent ground crack next fram
     expect(growth.physicsBody).toBeDefined();
     // DoTaskInTime(0, SpawnCrack).
     expect(s.crackOf(growth)).toBeUndefined();
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     expect([workable.GetWorkLeft(), s.collapses]).toEqual([0, [['small', 9 + 3 * WORLD_SCALE, -6]]]);
     const crack = s.crackOf(growth)!;
     expect(crack.prefab).toBe('nightmaregrowth_crack');
@@ -167,7 +163,7 @@ it('c_spawn draws the growth and spawns its nonpersistent ground crack next fram
       crackRotation: 90,
       storyprogress: 1,
     });
-    restored.scheduler.advance(0);
+    scheduler.advance(0);
     expect(restored.crackOf(growth)!.GetRotation()).toBe(90);
     expect(restored.prefabs.exportRecords()).toHaveLength(1);
   } finally {
@@ -191,7 +187,7 @@ it('loads without a rotation, and tile sleep keeps the clips, the crack and the 
     await s.registry.restoreAll({ nightmaregrowth: [record] });
     const growth = s.prefabs.get('growth') as NightmareGrowthInstance;
     expect(growth.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false }, billboard: true });
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     const crack = s.crackOf(growth)!;
     expect(crack.GetRotation()).toBe(180);
     awake.set(false);

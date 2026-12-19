@@ -1,5 +1,4 @@
 import { PrefabInstance } from '../../prefab/src/prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { PigmanInstance as Inst } from '../../prefab/src/pigman';
 import { PIGMAN_CONFIG as CONFIG } from '../../prefab/src/generated/pigman.schema';
@@ -53,7 +52,7 @@ const clips = CONFIG.clips;
 const go_to_idle = luaFunction('go_to_idle', (inst: Inst) => inst.sg.goToState('idle'));
 const done = { name: 'animover', fn: go_to_idle };
 // Lua 56-90, 175-199 and 287-299
-export function PigStateGraph(inst: Inst, scheduler: GameTimeScheduler, were = false): PigmanGraph {
+export function PigStateGraph(inst: Inst, were = false): PigmanGraph {
   const states: State[] = [];
   if (!were) {
     // Lua 122-136, 202-220, 266-285, 303-315
@@ -352,25 +351,20 @@ export function PigStateGraph(inst: Inst, scheduler: GameTimeScheduler, were = f
   CommonStates.AddFrozenStates(states);
   CommonStates.AddElectrocuteStates(states);
   CommonStates.AddInitState(states, 'idle');
-  const sg = new StateGraphInstance<Inst, Name>(
-    inst,
-    states,
-    [
-      ...(were ? ['PICKUP'] : ['PICKUP', 'EQUIP', 'ADDFUEL', 'TAKEITEM', 'UNPIN']).map(action =>
-        ActionHandler<Inst, Name>(action, 'pickup'),
-      ),
-      ActionHandler('EAT', 'eat'),
-      ...(were
-        ? []
-        : [
-            ActionHandler<Inst, Name>('GOHOME', 'gohome'),
-            ActionHandler<Inst, Name>('CHOP', 'chop'),
-            ActionHandler<Inst, Name>('DROP', 'dropitem'),
-            ActionHandler<Inst, Name>('MARK', 'dropitem'),
-          ]),
-    ],
-    scheduler,
-  );
+  const sg = new StateGraphInstance<Inst, Name>(inst, states, [
+    ...(were ? ['PICKUP'] : ['PICKUP', 'EQUIP', 'ADDFUEL', 'TAKEITEM', 'UNPIN']).map(action =>
+      ActionHandler<Inst, Name>(action, 'pickup'),
+    ),
+    ActionHandler('EAT', 'eat'),
+    ...(were
+      ? []
+      : [
+          ActionHandler<Inst, Name>('GOHOME', 'gohome'),
+          ActionHandler<Inst, Name>('CHOP', 'chop'),
+          ActionHandler<Inst, Name>('DROP', 'dropitem'),
+          ActionHandler<Inst, Name>('MARK', 'dropitem'),
+        ]),
+  ]);
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(true, true),
     CommonHandlers.OnFreeze<Inst, Name, DefaultStateGraphSpec>(),

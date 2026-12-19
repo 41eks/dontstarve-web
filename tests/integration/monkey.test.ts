@@ -11,7 +11,7 @@ import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler, GetTime } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { monkeyRegistration, MonkeyInstance } from '../../packages/prefab/src/monkey';
 import { MONKEY_CONFIG as CONFIG } from '../../packages/prefab/src/generated/monkey.schema';
@@ -52,20 +52,17 @@ function setup() {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
 
-  const scheduler = new GameTimeScheduler();
   const active = createSignal(true);
-  const sources = bindTestWorld(scheduler);
+  const sources = bindTestWorld();
   const bag = createPickupInventory();
   const physics = new World();
   const originTile = new TileTracker(() => new Vector3()).tile.value;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
-    scheduler,
     physics,
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
     dropItem: vi.fn(),
     spawnItem: bag.entities.create.bind(bag.entities),
@@ -79,7 +76,6 @@ function setup() {
   return {
     active,
 
-    scheduler,
     physics,
     definition: monkeyRegistration.create(world)[ID],
     prefabs,
@@ -90,7 +86,6 @@ function setup() {
       displays.dispose();
       bag.dispose();
       sources.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -181,7 +176,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
     });
     const fruit = testItem({ itemId: 'cave_banana', count: 1 });
     try {
-      world.scheduler.advance(input.startTick * dt);
+      scheduler.advance(input.startTick * dt);
       const transition = vi.spyOn(StateGraphInstance.prototype, 'goToState');
       const { PlayAnimation } = AnimPlayback.prototype;
       const play = vi.spyOn(AnimPlayback.prototype, 'PlayAnimation').mockImplementation(function (
@@ -211,9 +206,9 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
         if (step.advance) {
           for (let i = 0; i < step.advance; i++) {
             tick++;
-            world.scheduler.advance(dt);
+            scheduler.advance(dt);
             if (!input.stategraphOnly) {
-              inst.brain!.tick(inst.GetTime());
+              inst.brain!.tick(GetTime());
               if (operations.some(op => op.tick === tick && op.kind === 'visit' && op.name === 'Wander')) {
                 const node = inst.brain!.bt!.root.children?.at(-1);
                 visits.push(node?.lastresult ?? '');
@@ -300,7 +295,7 @@ it('runs c_spawn, force nightmare and c_save through the real command and restor
     const inst = getMonkey([...world.prefabs.instances(ID)][0]);
     await prefabDisplay(inst.transform.model)!.artLoaded();
     inst.PushEvent('ms_forcenightmarestate', { duration: 90 });
-    world.scheduler.advance(40);
+    scheduler.advance(40);
     let zip: Uint8Array | undefined;
     expect(
       (

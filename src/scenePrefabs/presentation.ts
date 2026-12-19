@@ -111,16 +111,12 @@ export function registerOceanWaves(
 
 export function registerStaffLights(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
   registerPrefabFamily(target, staffLightRegistration, {
-    scheduler: worldState.scheduler,
     tickingarea: worldState.tickingarea,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
 }
 
 /** No renderEntities: these prefabs have nothing to draw, only a light their displays list. */
-export function registerStaffCastingLights(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  registerPrefabFamily(target, staffCastingLightRegistration, {
-    scheduler: worldState.scheduler,
-    tickingarea: worldState.tickingarea,
-  });
+export function registerStaffCastingLights(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, staffCastingLightRegistration);
 }

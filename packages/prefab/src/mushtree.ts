@@ -14,11 +14,11 @@ import {
   type WorldContentSignal,
   type SeasonState,
   type TileStateQuery,
+  GetTime,
 } from '@dontstarve-web/signals';
 import { Growable, type GrowableSave } from '../../componets/src/growable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { AcidInfusible, type AcidInfusibleInst } from '../../componets/src/acidinfusible';
@@ -145,7 +145,6 @@ export function isMushtreeSpawnId(value: string): value is MushtreeSpawnId {
 
 export interface MushtreeWorld {
   handEquipment?: ReadonlySignal<HandEquipment | null>;
-  scheduler: GameTimeScheduler;
   /** The world's fire art owner; it updates the fires it spawns. */
   fire: FireFxHost;
   /** Season is watched per tree through its transform's activity, so trees outside the tickingarea stop following it. */
@@ -202,10 +201,9 @@ export class MushtreeInstance extends PrefabInstance {
     super(prefab, new SpriteState({ name: 'idle_loop', billboard: true }));
     this.data = TREES[prefab];
     this.world = world;
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     const { data } = this;
-    addComponent(this, 'timer', Timer, world.scheduler, ['decay', 'acidvisualsupdate']);
+    addComponent(this, 'timer', Timer, ['decay', 'acidvisualsupdate']);
     this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === 'decay') {
         this.remove();
@@ -219,7 +217,7 @@ export class MushtreeInstance extends PrefabInstance {
     const globs = { smokeNumber: readonlySignal(this._smoke_number), bloomed: readonlySignal(this._bloomed) };
     this.sprite.setAcidGlobs(globs);
     if (world.sprites) {
-      MakeAcidSmokes(this, globs, world.sprites, world.scheduler);
+      MakeAcidSmokes(this, globs, world.sprites);
     }
     const colour = 0.5 + Math.random() * 0.5;
     this.sprite.setColour([colour, colour, colour]);
@@ -257,13 +255,7 @@ export class MushtreeInstance extends PrefabInstance {
     this.components.lootdropper.SetLoot(data.loot);
     this.watchSeason();
     this.bindBurn();
-    const acidinfusible = addComponent(
-      this,
-      'acidinfusible',
-      AcidInfusible,
-      world.scheduler,
-      world.getWatchWorldContent,
-    );
+    const acidinfusible = addComponent(this, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
     acidinfusible.SetFXLevel();
     acidinfusible.SetOnInfuseFn(OnAcidInfused);
     acidinfusible.SetOnUninfuseFn(OnAcidUninfused);
@@ -362,7 +354,6 @@ export class MushtreeInstance extends PrefabInstance {
       this,
       'growable',
       Growable,
-      this.world.scheduler,
       STAGE_SCALE.map((scale, index) => ({
         time: () => MUSHTREE_GROWTH_TIME[index].base + (Math.random() * 2 - 1) * MUSHTREE_GROWTH_TIME[index].random,
         fn: () => this.setScale(scale),
@@ -553,10 +544,10 @@ export class MushtreeInstance extends PrefabInstance {
 /** get_acid_perish_time: how long the tree has been acid covered, or how long its recovery still has. */
 function get_acid_perish_time(inst: MushtreeInstance): number {
   if (inst._acid_reset_task) {
-    return GetTaskRemaining(inst._acid_reset_task, inst.GetTime());
+    return GetTaskRemaining(inst._acid_reset_task);
   }
   const last_acid_start_time = inst._last_acid_start_time ?? inst._acid_initialize_task?.NextTime();
-  return last_acid_start_time === undefined ? 0 : inst.GetTime() - last_acid_start_time;
+  return last_acid_start_time === undefined ? 0 : GetTime() - last_acid_start_time;
 }
 
 /**
@@ -591,7 +582,7 @@ function acid_initialize(inst: MushtreeInstance): void {
   inst._acid_initialize_task = undefined;
   inst._acid_reset_task?.Cancel();
   inst._acid_reset_task = undefined;
-  inst._last_acid_start_time = inst.GetTime();
+  inst._last_acid_start_time = GetTime();
   const { timer } = inst.components;
   if (!timer.TimerExists('acidvisualsupdate')) {
     timer.StartTimer('acidvisualsupdate', 0.5 + 4.5 * Math.random());
@@ -621,7 +612,7 @@ function OnAcidUninfused(inst: AcidInfusibleInst): void {
   if (!(inst instanceof MushtreeInstance)) {
     return;
   }
-  const acidrain_time_passed = inst.GetTime() - (inst._last_acid_start_time ?? 0);
+  const acidrain_time_passed = GetTime() - (inst._last_acid_start_time ?? 0);
   inst._acid_reset_task = inst.DoTaskInTime(acidrain_time_passed, acid_reset);
 }
 
@@ -684,22 +675,15 @@ function onload(inst: MushtreeInstance, data: MushtreeComponents): void {
 class MushtreeBurntFxInstance extends PrefabInstance {
   private readonly animstate: AnimPlayback;
 
-  constructor(
-    prefab: MushtreeBurntFxId,
-    data: TreeData,
-    bloom: boolean,
-    scheduler: GameTimeScheduler,
-    position: ReadonlyVector3,
-  ) {
+  constructor(prefab: MushtreeBurntFxId, data: TreeData, bloom: boolean, position: ReadonlyVector3) {
     super(prefab, new SpriteState({ name: 'chop_burnt', billboard: true }));
-    this.BindScheduler(scheduler);
     this.setPosition(position.x, 0, position.z);
     this.persists = false;
     this.addTag('FX');
     this.sprite.setBuildArchive(data.buildArchives[bloom ? 1 : 0]);
     const clip = animationTiming(data.animationArchive, 'chop_burnt'),
       duration = clip.frames / clip.frameRate;
-    this.animstate = new AnimPlayback(scheduler, new Map([['chop_burnt', duration]]), event => {
+    this.animstate = new AnimPlayback(new Map([['chop_burnt', duration]]), event => {
       if (event === 'animover') {
         this.remove();
       }
@@ -749,7 +733,7 @@ export function mushtreePrefabs(
     for (const bloom of data.buildArchives.length > 1 ? [false, true] : [false]) {
       const fx = `${id}${bloom ? '_bloom' : ''}_burntfx` as const;
       prefabs[fx] = {
-        fn: position => new MushtreeBurntFxInstance(fx, data, bloom, world.scheduler, position),
+        fn: position => new MushtreeBurntFxInstance(fx, data, bloom, position),
         assets: assetsOf(data),
         assetOptions: ASSET_OPTIONS,
         targetable: false,

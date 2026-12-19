@@ -6,7 +6,7 @@ import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { bullkelpPlantRegistration, BullkelpPlantInstance } from '../../packages/prefab/src/bullkelp_plant';
 import { BULLKELP_PLANT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/bullkelp_plant.schema';
@@ -45,19 +45,16 @@ function setup() {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
   const fire = FireFxHost.create();
-  const scheduler = new GameTimeScheduler();
   const active = createSignal(true);
   const ground = createSignal(false);
   const physics = new World();
   const originTile = new TileTracker(() => new Vector3()).tile.value;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
-    scheduler,
     physics,
     tickingarea: tile => createMemo(() => active.get() && tile.get() !== originTile),
   });
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
-    scheduler,
     fire,
     map: { isVisualGroundAtPoint: () => ground.value, isOceanAtPoint: () => !ground.value },
     spawnGroundItem: vi.fn(() => undefined),
@@ -67,7 +64,6 @@ function setup() {
     active,
     ground,
     spawnGroundItem: world.spawnGroundItem,
-    scheduler,
     physics,
     definition: bullkelpPlantRegistration.create(world)[ID],
     prefabs,
@@ -77,7 +73,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       fire.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -213,7 +208,7 @@ it('restores the picked loop and ripple after the plant and its leaf sleep by ti
     expect(inst.sprite.sprite.value.appearance).toEqual(appearance);
     expect(world.registry.exportRecords()).toEqual({ [ID]: [saved] });
 
-    world.scheduler.advance(513);
+    scheduler.advance(513);
     for (const entity of [inst, underwater]) {
       expect(entity.sprite.sprite.value.clip).toMatchObject({ name: 'grow', loop: false });
       expect(entity.sprite.sprite.value.queue).toEqual([{ name: 'idle', loop: true }]);
@@ -223,7 +218,7 @@ it('restores the picked loop and ripple after the plant and its leaf sleep by ti
     world.ground.set(true);
     inst.physicsBody!.dispatchEvent({ type: 'collide', body: new Body() });
     expect([inst.status.value, underwater.status.value]).toEqual(['active', 'active']);
-    world.scheduler.advance(CONFIG.beach.delay.min + CONFIG.beach.delay.span);
+    scheduler.advance(CONFIG.beach.delay.min + CONFIG.beach.delay.span);
     expect(world.spawnGroundItem).toHaveBeenCalledWith(
       expect.objectContaining({ itemId: CONFIG.pickable.product, count: 1 }),
       spawnPosition,
@@ -252,7 +247,7 @@ it('runs c_spawn, harvest and c_save through the real command and restores the e
       expect(entity.sprite.sprite.value.clip).toMatchObject({ name: 'picking', loop: false });
       expect(entity.sprite.sprite.value.queue).toEqual([{ name: 'picked', loop: true }]);
     }
-    world.scheduler.advance(40);
+    scheduler.advance(40);
 
     let zip: Uint8Array | undefined;
     expect(

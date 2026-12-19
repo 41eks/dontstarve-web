@@ -5,7 +5,7 @@ import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import type { AnimStateJson } from '@dontstarve-web/animation/animState';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 import { collectSceneActions, collectUseItemActions } from '../../stategraphs/src/componentactions';
@@ -52,7 +52,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create(),
     // The player's inventory, which also makes every item inst of this world (SpawnPrefab / SpawnSaveRecord).
     inventory = createInventoryStore();
@@ -74,7 +73,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
@@ -112,7 +110,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   return {
     scene,
     awake,
-    scheduler,
     inventory,
     player,
     prefabs,
@@ -276,7 +273,7 @@ it('keeps the declared idle, layers, facing and worn hat through a tile sleep, a
 it(`gives, swaps and keeps a c_spawn ${ID} through c_save and a reload, and refuses c_give`, async () => {
   const first = setup(new THREE.Vector3(3, 0, -6)),
     second = setup();
-  const { inventory, player, scheduler } = first;
+  const { inventory, player } = first;
   try {
     expect((await executeDebugCommand(`c_spawn("${ID}")`, inventory, prefab => first.registry.spawn(prefab))).ok).toBe(
       true,
@@ -357,7 +354,7 @@ it(`gives, swaps and keeps a c_spawn ${ID} through c_save and a reload, and refu
     expect(restored.sprite.sprite.value.facingRotation).toBeCloseTo(90, 9);
     expect(restored.components.inventory.GetEquippedItem('head')!.prefab).toBe('flowerhat');
     // ApplyPostPassRotation's DoTaskInTime(0) sets the same heading again.
-    second.scheduler.advance(0);
+    scheduler.advance(0);
     expect(restored.transform.rotation).toBeCloseTo(90, 9);
     expect(second.registry.exportRecords()[ID]).toEqual(records);
 

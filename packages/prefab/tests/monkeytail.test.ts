@@ -13,7 +13,6 @@ import { deployActor, landTurf } from './deployActor';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { inventorySlotAddress, cursorSlotAddress } from '../../inventory/src';
 import { createSignal } from '../../signals/src';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { activeItemUse } from '../../../tests/fixtures/inventoryUseFixture';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -28,6 +27,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { prefabInstance } from '../src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -49,7 +49,6 @@ function setup() {
     player = new THREE.Group();
   const camera = new THREE.PerspectiveCamera(),
     renderer = { domElement: new EventTarget() } as THREE.WebGLRenderer;
-  const scheduler = new GameTimeScheduler();
   const ground = new ItemWorldFixture(
     scene,
     camera,
@@ -59,7 +58,7 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const { season } = bindTestWorld(scheduler);
+  const { season } = bindTestWorld();
   const rain = createSignal<'none' | 'rain' | 'snow'>('none');
   let temperature = 20;
   const monkeytails = plantManager(monkeytailPrefabs, scene, {
@@ -106,7 +105,6 @@ function setup() {
     registry,
     season,
     rain,
-    scheduler,
     save,
     advance,
     setTemperature: (value: number) => {
@@ -124,7 +122,6 @@ function setup() {
     dispose: () => {
       registry.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -243,16 +240,16 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     );
     expect(deployment.canDeploy(new THREE.Vector3(-1, 0, 0))).toBe(false);
     expect(deployment.deploy(new THREE.Vector3(2, 0, 0))).toBe(true);
-    a.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     deployment.controller.cancel();
-    a.graph.update(1);
+    scheduler.advance(1);
     expect(spawnPrefab).not.toHaveBeenCalled();
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(2);
     expect(s.monkeytails.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(deployment.deploy(new THREE.Vector3(2, 0, 0))).toBe(true);
-    a.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(2);
-    a.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(1);
     const target = workTargets('DIG', s.scene)[0],
       pickable = plantInstance(target.model).components.pickable;
@@ -261,21 +258,21 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     expect(plantInstance(target.model).sprite.currentAnimation).toBe('idle_dead');
     expect(deployment.canDeploy(new THREE.Vector3(4, 0, 0))).toBe(false);
     expect(deployment.canDeploy(new THREE.Vector3(5, 0, 0))).toBe(true);
-    a.graph.update(1);
+    scheduler.advance(1);
     expect(s.inventory.transfer(cursorSlotAddress(), inventorySlotAddress(0), 1)).toBe(true);
     expect(s.inventory.transfer(inventorySlotAddress(1), cursorSlotAddress(), 2)).toBe(true);
     fertilizing = activeItemUse(s.world, a.animation.stategraph, s.inventory);
     expect(fertilizing.actions(target.entity!)).toEqual(['FERTILIZE']);
     expect(fertilizing.useOn(target.entity!)).toBe(true);
     fertilizing.arrive();
-    a.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     fertilizing.controller.cancel();
-    a.graph.update(1);
+    scheduler.advance(1);
     expect(pickable.IsBarren()).toBe(true);
     expect(s.inventory.count('poop')).toBe(2);
     expect(fertilizing.useOn(target.entity!)).toBe(true);
     fertilizing.arrive();
-    a.graph.update(6 / 30);
+    scheduler.advance(6 / 30);
     expect(s.inventory.count('poop')).toBe(1);
     expect(pickable.IsBarren()).toBe(false);
     expect(pickable.remainingSeconds).toBe(MONKEYTAIL_REGROW_TIME);

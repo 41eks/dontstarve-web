@@ -40,7 +40,6 @@ function setup() {
   const sanity = vi.fn();
   // The player holds the staff in its hand, where combat:GetWeapon finds it.
   const attacker: CombatOwner = {
-    GetTime: () => 0,
     getPosition: () => new THREE.Vector3(0, 0, 0),
     getPhysicsRadius: () => 0.5,
     hasTag: tag => tag === 'player',

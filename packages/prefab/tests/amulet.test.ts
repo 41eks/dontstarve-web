@@ -30,6 +30,8 @@ function wornAmulet(health: number, hunger: number) {
   };
   stats.health.SetCurrentHealth(health);
   stats.hunger.SetCurrent(hunger);
+  // hunger.lua burns 1 per second by default on the game clock; paused, only the amulet moves it.
+  stats.hunger.Pause();
   const graph = player.sg;
   const sprite = new SpriteState({ name: 'idle' }),
     assets = new GroundItemAssets();

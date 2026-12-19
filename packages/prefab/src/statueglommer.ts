@@ -7,7 +7,6 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Leader, PointOfInterest } from '../../componets/src/statueglommerSignatures';
 import { Pickable } from './components/pickable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { PlaySound } from './sound';
@@ -16,10 +15,6 @@ import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 export const STATUEGLOMMER_ID = 'statueglommer' as const;
 /** TUNING.ROCKS_MINE. */
 export const STATUEGLOMMER_WORK = 6;
-
-export interface StatueGlommerWorld {
-  scheduler: GameTimeScheduler;
-}
 
 SetSharedLootTable('statueglommer', [
   ['marble', 1],
@@ -124,7 +119,7 @@ function OnLoadWorked(inst: StatueGlommerInstance): void {
  * handoff and the leader's OnLoseChild are not ported: no full moon grows the flower here. OnInit's first RemoveGland
  * empties a new statue's shelf, so the flower symbol starts hidden.
  */
-function fn(world: StatueGlommerWorld): StatueGlommerInstance {
+function fn(): StatueGlommerInstance {
   const inst = new StatueGlommerInstance(
     STATUEGLOMMER_ID,
     new SpriteState({ name: 'full', held: true, billboard: true }),
@@ -140,18 +135,9 @@ function fn(world: StatueGlommerWorld): StatueGlommerInstance {
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'leader', Leader);
   // A new pickable has canbepicked nil: the shelf is empty until a full moon or a saved full record.
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'glommerflower',
-    undefined,
-    1,
-    undefined,
-    undefined,
-    { picked: true },
-    { scheduler: world.scheduler },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable, 'glommerflower', undefined, 1, undefined, undefined, {
+    picked: true,
+  });
   pickable.savesCanInteractWith = true;
   pickable.makefullfn = () => OnMakeFull(inst);
   const workable = addComponent(inst, 'workable', Workable);
@@ -165,19 +151,19 @@ function fn(world: StatueGlommerWorld): StatueGlommerInstance {
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
   inst.spawned = false;
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   // MakeHauntableWork's active Lua branch returns false (its work attempt is commented out).
   hauntable.SetOnHauntFn(() => false);
   return inst;
 }
 
 /** The Prefab statueglommer.lua returns. */
-export function statueGlommerPrefabs(
-  world: StatueGlommerWorld,
-): Readonly<Record<typeof STATUEGLOMMER_ID, PrefabEntityDefinition<StatueGlommerInstance>>> {
+export function statueGlommerPrefabs(): Readonly<
+  Record<typeof STATUEGLOMMER_ID, PrefabEntityDefinition<StatueGlommerInstance>>
+> {
   return {
     [STATUEGLOMMER_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: 'glommer_statue.zip',
         buildArchives: ['glommer_statue.zip', 'glommer_swap_flower.zip'],

@@ -8,7 +8,7 @@ import {
   type ReadonlySignal,
 } from '../../signals/src';
 import type { PerishClock, PerishTick } from './worldperishclock';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import { ComponentTimer, type TimerSnapshot } from './timer';
 
 // tuning.lua (perish_warp = 1).
@@ -68,7 +68,6 @@ export interface PerishableSlot {
 /** The world owns temperature integration; entities only sample cumulative ticks. */
 export interface PerishWorld {
   readonly perishClock: PerishClock;
-  readonly scheduler: GameTimeScheduler;
   /** SpawnPrefab of onperishreplacement; without it a perished inst outside any holder stays where it is. */
   SpawnPrefab?(prefab: string): PerishReplacement | undefined;
 }
@@ -308,7 +307,7 @@ export class Perishable {
     if (this.disposed || this.inst.isRemoved || !this.world) {
       return;
     }
-    this.Update(this.world.perishClock.GetTick(Math.max(this.lastTick.time, this.world.scheduler.now)));
+    this.Update(this.world.perishClock.GetTick(Math.max(this.lastTick.time, GetTime())));
   }
 
   /** Normal settlement, wake-up and future morning snapshots all consume the same prefix difference. */
@@ -399,11 +398,6 @@ export class Perishable {
     this.inst.remove?.();
   }
 
-  /** The bound world's game-time scheduler, for components that share the item's world. */
-  get scheduler(): GameTimeScheduler | undefined {
-    return this.world?.scheduler;
-  }
-
   dispose(): void {
     if (this.disposed) {
       return;
@@ -420,11 +414,7 @@ export class Perishable {
 
   /** Bind at creation/restoration, before the first world frame; preserve state when changing worlds. */
   BindWorld(world: PerishWorld): void {
-    if (
-      this.disposed ||
-      this.inst.isRemoved ||
-      (world.perishClock === this.world?.perishClock && world.scheduler === this.world.scheduler)
-    ) {
+    if (this.disposed || this.inst.isRemoved || world.perishClock === this.world?.perishClock) {
       return;
     }
     this.flush();
@@ -434,11 +424,11 @@ export class Perishable {
     const remaining = this.updateTask?.remainingSeconds ?? UPDATE_PERIOD;
     this.updateTask?.stop();
     this.world = world;
-    this.lastTick = world.perishClock.GetTick(world.scheduler.now);
-    const task = new ComponentTimer(world.scheduler, () => {
+    this.lastTick = world.perishClock.GetTick(GetTime());
+    const task = new ComponentTimer(() => {
       // Callbacks sample their deadline, including transfers and removals during a long-frame catch-up.
-      if (world.scheduler.now >= this.lastTick.time) {
-        this.Update(world.perishClock.GetTick(world.scheduler.now));
+      if (GetTime() >= this.lastTick.time) {
+        this.Update(world.perishClock.GetTick(GetTime()));
       }
       if (!this.disposed && !this.inst.isRemoved && this.updateTask === task && this.IsPerishing()) {
         task.start(UPDATE_PERIOD);

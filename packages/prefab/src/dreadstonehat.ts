@@ -52,8 +52,7 @@ function dreadstone_doregen(inst: DreadstoneHatEntity, owner: EquipmentOwner): v
 }
 
 function dreadstone_startregen(inst: DreadstoneHatEntity, owner: EquipmentOwner): void {
-  // An item outside a world has no game time to regenerate on; it starts again on equip once adopted.
-  if (inst.regentask || !inst.worldServices?.scheduler) {
+  if (inst.regentask) {
     return;
   }
   inst.regentask = inst.DoPeriodicTask(ARMOR_DREADSTONE_REGEN_PERIOD, inst => dreadstone_doregen(inst, owner));

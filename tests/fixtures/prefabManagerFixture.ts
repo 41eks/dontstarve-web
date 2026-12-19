@@ -1,6 +1,5 @@
 import type { PrefabDisplayGroup } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
 import type { World } from 'cannon-es';
 import {
   PrefabEntityManager,
@@ -19,18 +18,18 @@ export function prefabDisplays(manager: object): PrefabDisplayGroup {
   return displays;
 }
 
+/** What the manager itself reads of a test world; the prefabs read the rest. */
+type ManagerWorld = { tickingarea?: TileStateQuery; physics?: World };
+
 /** An isolated world in a test owns one generic manager, populated with source prefab declarations. */
-export function prefabManager<
-  Environment extends { scheduler: GameTimeScheduler; tickingarea?: TileStateQuery; physics?: World },
-  Id extends string,
-  Instance extends PrefabInstance,
->(
+export function prefabManager<Environment extends object, Id extends string, Instance extends PrefabInstance>(
   displays: PrefabDisplayGroup,
   baseUrl: string | undefined,
   world: Environment,
   define: (world: Environment) => Readonly<Record<Id, PrefabEntityDefinition<Instance>>>,
 ) {
-  const manager = new PrefabEntityManager<Id, Instance>(displays, baseUrl, world, define(world));
+  const { tickingarea, physics }: ManagerWorld = world;
+  const manager = new PrefabEntityManager<Id, Instance>(displays, baseUrl, { tickingarea, physics }, define(world));
   displayGroups.set(manager, displays);
   return manager;
 }

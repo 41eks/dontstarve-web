@@ -1,7 +1,6 @@
 import { AnimationPlayback, type PlaybackClip } from '../../animation/src/animationPlayback';
 import { createSignal, readonlySignal } from '../../signals/src';
 import { ComponentTimer } from './timer';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 
 /**
  * The clip queue of the engine's AnimState on the game clock: which clip plays, and its animover and animqueueover,
@@ -21,14 +20,13 @@ export class AnimPlayback {
   private readonly frameRates?: ReadonlyMap<string, number>;
 
   constructor(
-    scheduler: GameTimeScheduler,
     lengths: ReadonlyMap<string, number>,
     event: (name: string) => void,
     frameRates?: ReadonlyMap<string, number>,
   ) {
     this.lengths = lengths;
     this.frameRates = frameRates;
-    this.task = new ComponentTimer(scheduler, () => {
+    this.task = new ComponentTimer(() => {
       const complete = this.completeTask;
       this.completeTask = undefined;
       complete?.();

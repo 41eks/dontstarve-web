@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Combat } from '../../packages/componets/src/combat';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { Sanity } from '../../packages/componets/src/sanity';
 import { addComponent } from '../../packages/prefab/src/components';
@@ -47,9 +47,8 @@ async function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
   );
   const inventory = createInventoryStore();
-  const scheduler = new GameTimeScheduler();
   const area = createTestArea();
-  const content = bindTestWorld(scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const itemWorld = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -62,7 +61,6 @@ async function setup() {
     {},
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -75,15 +73,13 @@ async function setup() {
   const componentUpdates = new ComponentUpdates();
   // The player stands beside the light, inside the creatures' targeting range; it is sane.
   const player = testPlayer({ inventory, position: position.clone().add(new THREE.Vector3(2, 0, 0)) });
-  player.BindScheduler(scheduler);
-  const health = addComponent(player, 'health', Health, undefined, scheduler);
+  const health = addComponent(player, 'health', Health);
   health.SetMaxHealth(150);
   addComponent(player, 'combat', Combat);
   addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   const isPassableAtPoint = () => true;
   registerPrefabFamily({ prefabs, registry }, nightmareCreatureRegistration, {
-    scheduler,
     componentUpdates,
     getWatchWorldContent: content.getWatchWorldContent,
     // The test player draws through archive sprite commands; the creatures only read its tags, position and components.
@@ -95,7 +91,6 @@ async function setup() {
     },
   });
   registerPrefabFamily({ prefabs, registry }, nightmareLightRegistration, {
-    scheduler,
     getWatchWorldContent: content.getWatchWorldContent,
     isPassableAtPoint,
     spawnChild: (prefab, point) => prefabs.spawnAs(NightmareCreatureInstance, prefab, point),
@@ -105,7 +100,6 @@ async function setup() {
   await area.visit(position);
   return {
     inventory,
-    scheduler,
     content,
     prefabs,
     registry,
@@ -157,7 +151,6 @@ async function setup() {
       componentUpdates.dispose();
       content.unbind();
       area.dispose();
-      scheduler.dispose();
     },
   };
 }

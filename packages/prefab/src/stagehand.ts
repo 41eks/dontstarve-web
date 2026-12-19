@@ -1,6 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import {
+  GetTime,
   createRenderEffect,
   untrack,
   WorldContentKey,
@@ -39,10 +40,7 @@ import type { PrefabWorldContext } from './worldContext';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
-type StagehandWorld = Pick<
-  PrefabWorldContext,
-  'scheduler' | 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'
-> & {
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'> & {
   componentUpdates?: ComponentUpdates;
   getLightLevel(position: Vector3): number;
   spawnLoot: LootSpawn;
@@ -82,7 +80,7 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
 
   // conventions-allow instance-method: GetTime(), read by the entity's brain.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the entity's brain.
@@ -149,15 +147,15 @@ function OnUpdate(inst: StagehandInstance, dt: number): void {
   ) {
     inst.setPosition(body.position.x, 0, body.position.z);
   }
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
 /** The factory receives the world and position from the shared manager. */
 function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<StagehandConstructor> {
-  const { scheduler, fire } = world;
-  if (!scheduler || !fire) {
-    throw new Error('Stagehand needs the world scheduler and fire effects');
+  const { fire } = world;
+  if (!fire) {
+    throw new Error('Stagehand needs the world fire effects');
   }
 
   const inst = new StagehandInstance(
@@ -165,7 +163,6 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
   inst.setRotation(0);
   inst.physics.SetFriction(CONFIG.physics.friction);
@@ -175,7 +172,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   if (world.physics) {
     inst.bindPhysics(world.physics);
   }
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
@@ -195,10 +192,9 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
     CONFIG.propagator,
     range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
-    scheduler,
     world.getWatchWorldContent,
   );
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.
 
@@ -206,7 +202,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   MakeSnowCovered(inst);
   SetLunarHailBuildupAmountSmall(inst);
 
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(CONFIG.burnable.fxLevel);
   burnable.SetBurnTime(CONFIG.burnable.burnTime);
   burnable.AddBurnFX(CONFIG.burnable.fxPrefab, CONFIG.burnable.offset, CONFIG.burnable.followSymbol);
@@ -233,7 +229,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
   inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
 
-  inst.SetStateGraph(entity => StagehandStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => StagehandStateGraph(entity));
   inst.SetBrain(entity => new StagehandBrain(entity));
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);

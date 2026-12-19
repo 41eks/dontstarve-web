@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import {
   CaveBananaBurntInstance,
   CaveBananaStumpInstance,
@@ -49,9 +49,8 @@ async function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
   );
   const inventory = createInventoryStore();
-  const scheduler = new GameTimeScheduler();
   const area = createTestArea();
-  const content = bindTestWorld(scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const fire = FireFxHost.create();
   const itemWorld = new ItemWorldFixture(
     new THREE.Scene(),
@@ -65,7 +64,6 @@ async function setup() {
     {},
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -76,7 +74,6 @@ async function setup() {
   const { prefabs } = itemWorld;
   const registry = new EntityRegistry([], prefabs, () => position);
   registerPrefabFamily({ prefabs, registry }, caveBananaTreeRegistration, {
-    scheduler,
     fire,
     getWatchWorldContent: content.getWatchWorldContent,
     spawnGroundItem: (definition, point, options) => itemWorld.spawnGroundItem(definition, point, options),
@@ -94,7 +91,6 @@ async function setup() {
     return inst;
   };
   return {
-    scheduler,
     prefabs,
     registry,
     doer,
@@ -140,7 +136,6 @@ async function setup() {
       fire.dispose();
       content.unbind();
       area.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -167,7 +162,7 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     expect(pickable.canBePicked).toBe(false);
 
     // c_save keeps the picked tree's regrow task; the reloaded tree regrows on time.
-    world.scheduler.advance(CAVE_BANANA_GROW_TIME / 2);
+    scheduler.advance(CAVE_BANANA_GROW_TIME / 2);
     const saved = await world.save();
     const [record] = saved.world.entities.cave_banana_tree;
     expect(record.components.pickable).toMatchObject({ picked: true });
@@ -176,10 +171,10 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     await restored.registry.restoreAll({ cave_banana_tree: saved.world.entities.cave_banana_tree });
     const reloaded = restored.tree();
     expect(reloaded.components.pickable.canBePicked).toBe(false);
-    restored.scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
+    scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
     expect(reloaded.components.pickable.canBePicked).toBe(true);
 
-    world.scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
+    scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
     expect(pickable.canBePicked).toBe(true);
     expect(tree.sprite.currentAnimation).toBe('idle_loop');
     expect(bananaHidden(tree)).toBe(false);
@@ -231,7 +226,7 @@ it('burns a picked tree into a burnt tree without a banana, chops it for charcoa
     expect(record.components).toMatchObject({ burnt: true, no_banana: true });
 
     // MakeMediumBurnable's 20 s: tree_burnt replaces the tree with a burnt tree that remembers the missing banana.
-    world.scheduler.advance(21);
+    scheduler.advance(21);
     expect(tree.isRemoved).toBe(true);
     const burnt = world.burnt();
     expect(burnt.no_banana).toBe(true);
@@ -246,7 +241,7 @@ it('burns a picked tree into a burnt tree without a banana, chops it for charcoa
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/forest/treeCrumble', expect.anything());
     expect(burnt.persists).toBe(false);
     expect(world.ground()).toMatchObject({ charcoal: 1 });
-    world.scheduler.advance(50 / 30);
+    scheduler.advance(50 / 30);
     expect(burnt.isRemoved).toBe(true);
 
     // tree_onload of the tree saved while burning: it burns out at once into a burnt tree without a banana.

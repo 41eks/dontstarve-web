@@ -1,11 +1,7 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { prefabDisplay } from '@dontstarve-web/display';
 import * as CANNON from 'cannon-es';
-import {
-  updatePlayer,
-  playerInst,
-  type PlayerInstance,
-  type PlayerPrefabOptions,
-} from '../../packages/prefab/src/player_common';
+import { playerInst, type PlayerInstance, type PlayerPrefabOptions } from '../../packages/prefab/src/player_common';
 import { wortox } from '../../packages/prefab/src/wortox';
 import type { PlayerFacing } from '../../packages/animation/src/facing';
 import { PLAYER_FACING_VALUES } from '../../packages/animation/src/facing';
@@ -44,7 +40,7 @@ export function registerPlayer(model: NonNullable<Parameters<typeof prefabInstan
   displays.set(instance, prefabDisplay(model)!);
 }
 export function advancePlayer(player: PlayerInstance, dt: number): void {
-  updatePlayer(player, dt);
+  scheduler.advance(dt);
   displays.get(player)!.update(dt);
 }
 export function facePlayer(player: PlayerInstance, facing: PlayerFacing, mirrored = false): void {

@@ -29,18 +29,24 @@ test('a component is added and removed with the functions of components.ts', () 
 
 test('a constructor argument that the Lua does not have is a hole of its type', () => {
   const output = scaffold('inst:AddComponent("health") inst:AddComponent("lootdropper") inst:AddComponent("pickable")');
-  assert.match(output, /\/\/ API map: TS constructs Health\(inst, maxhealth\?, scheduler\?\)\./);
-  assert.match(output, /addComponent\(inst, "health", Health, undefined, world\.scheduler\);/);
+  assert.match(output, /\/\/ API map: TS constructs Health\(inst, maxhealth\?\)\./);
+  assert.match(output, /addComponent\(inst, "health", Health\);/);
   assert.match(scaffold('inst:AddComponent("herdmember")'), /"herdmember", HerdMember, TODO<HerdSpawn>\(\d+\)\);/);
   assert.match(output, /addComponent\(inst, "pickable", Pickable, undefined, undefined\);/);
 });
 
-test('the functions that make an entity take the world, whose scheduler the components get', () => {
-  const add = 'local function shared(big) local inst = CreateEntity() inst:AddComponent("timer") return inst end';
+test('the functions that make an entity take the world, whose services the components get', () => {
+  const add = 'local function shared(big) local inst = CreateEntity() inst:AddComponent("sleeper") return inst end';
   const output = scaffold('', `${add} local function other() return shared(true) end`);
-  assert.match(output, /type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'scheduler'>>;/);
+  assert.match(
+    output,
+    /type PrefabWorld = PrefabWorldContext & Required<Pick<PrefabWorldContext, 'getWatchWorldContent'>>;/,
+  );
   assert.match(output, /function shared(?:<\w+>)?\(world: PrefabWorld, big/);
-  assert.match(output, /addComponent\(inst, "timer", Timer, world\.scheduler\);/);
+  assert.match(
+    output,
+    /addComponent\(inst, "sleeper", Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/,
+  );
   assert.match(output, /function other\(world: PrefabWorld\)[^]*return shared\(world, true\);/);
   // Whoever calls a field passes the Lua arguments only.
   assert.match(
@@ -50,7 +56,7 @@ test('the functions that make an entity take the world, whose scheduler the comp
   assert.match(
     scaffold(
       '',
-      'local function make() return function() local inst = CreateEntity() inst:AddComponent("timer") return inst end end',
+      'local function make() return function() local inst = CreateEntity() inst:AddComponent("sleeper") return inst end end',
     ),
     /= \(world: PrefabWorld\): PrefabInstance =>/,
   );
@@ -82,33 +88,36 @@ test('an item has its own way to add the components that it follows', () => {
   assert.match(output, /\n\s*inst\.AddFueled\(\);/);
   assert.match(output, /\n\s*inst\.components\.perishable\.StartPerishing\(\);/);
   assert.doesNotMatch(output, /addComponent\(inst, "(?:perishable|fueled)"/);
-  // Any other entity gets the component itself.
-  assert.match(scaffold('inst:AddComponent("fueled")'), /addComponent\(inst, "fueled", Fueled, world\.scheduler\);/);
+  // Any other entity gets the component itself; it keeps game time on the global scheduler.
+  assert.match(scaffold('inst:AddComponent("fueled")'), /addComponent\(inst, "fueled", Fueled\);/);
 });
 
-test('a callback takes the scheduler from the world of its entity', () => {
+test('a callback takes a world service from the world of its entity', () => {
   const output = scaffold(
     'inst:AddComponent("combat") inst:ListenForEvent("attacked", OnAttacked)',
-    'local function OnAttacked(inst) inst:AddComponent("health") inst:AddComponent("timer") end',
+    'local function OnAttacked(inst) inst:AddComponent("playerprox") inst:AddComponent("sleeper") end',
   );
-  assert.match(output, /Health, undefined, inst\.worldServices\?\.scheduler\);/);
-  assert.match(output, /Timer, inst\.worldServices!\.scheduler!\);/);
+  assert.match(output, /PlayerProx, inst\.worldServices\?\.getWatchWorldContent\);/);
+  assert.match(output, /Sleeper, inst\.worldServices!\.getWatchWorldContent!, undefined, WORLD_SCALE\);/);
   // The fn binds it when it makes the entity, unless the Lua has the name.
   assert.doesNotMatch(output, /BindWorld/);
 });
 
 test('a function that has a name `world` of its own keeps the hole', () => {
-  const output = scaffold('local world = TheWorld inst:AddComponent("timer")');
-  assert.match(output, /addComponent\(inst, "timer", Timer, TODO<GameTimeScheduler>\(\d+\)\);/);
+  const output = scaffold('local world = TheWorld inst:AddComponent("sleeper")');
+  assert.match(
+    output,
+    /"sleeper", Sleeper, TODO<ConstructorParameters<typeof Sleeper>\[1\]>\(\d+\), undefined, WORLD_SCALE\);/,
+  );
   assert.doesNotMatch(output, /PrefabWorld\b/);
   assert.match(output, /let inst = CreateEntity\(\) as NewthingInstance;/);
-  const inner = scaffold('inst:AddComponent("timer") inst.onworld = function(world) end');
-  assert.match(inner, /Timer, world\.scheduler\);/);
+  const inner = scaffold('inst:AddComponent("sleeper") inst.onworld = function(world) end');
+  assert.match(inner, /Sleeper, world\.getWatchWorldContent, undefined, WORLD_SCALE\);/);
 });
 
 test('a local holds the component, whose members are then code', () => {
   const output = scaffold('local health = inst:AddComponent("health") health:SetMaxHealth(5)');
-  assert.match(output, /let health = addComponent\(inst, "health", Health,/);
+  assert.match(output, /let health = addComponent\(inst, "health", Health\);/);
   assert.match(output, /\n\s*health\.SetMaxHealth\(5\);/);
 });
 

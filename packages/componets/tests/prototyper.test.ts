@@ -8,7 +8,7 @@ import { testEnts } from '../../../tests/fixtures/entsFixture';
 import { WORLD_SCALE } from '../../prefab/src/standardcomponents';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 function setup() {
@@ -39,8 +39,7 @@ function setup() {
 }
 
 it('reacts to position, station creation/removal, tags and technology without frame updates', async () => {
-  const scheduler = new GameTimeScheduler(),
-    world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const { station, builder, player } = setup();
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   const publish = () => world.playerpositions.set([player.getPosition().clone()]);
@@ -82,7 +81,6 @@ it('reacts to position, station creation/removal, tags and technology without fr
     near.prototyper.OnRemoveFromEntity();
     other?.prototyper.OnRemoveFromEntity();
     world.unbind();
-    scheduler.dispose();
   }
 });
 

@@ -1,6 +1,6 @@
 # Application layer instructions
 
-适用于应用层 `src`：构造世界，注入 scheduler、世界信号、库存和查询接口，连接输入／UI／存档，注册控制器与显式释放。不在这里增加 prefab 专用规则、备用控制器或资源加载流程。
+适用于应用层 `src`：构造世界，在会话开始时重置全局 scheduler，注入世界信号、库存和查询接口，连接输入／UI／存档，注册控制器与显式释放。不在这里增加 prefab 专用规则、备用控制器或资源加载流程。
 
 ## World time and temperature
 

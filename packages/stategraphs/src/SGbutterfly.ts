@@ -1,7 +1,6 @@
 import { type ButterflyEntity, BUTTERFLY_ANIMATION_LENGTHS } from '../../prefab/src/butterfly';
 import { ActionHandler, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
 
 export type ButterflyStateName = 'moving' | 'death' | 'idle' | 'land' | 'land_idle' | 'pollinate' | 'takeoff';
 
@@ -131,8 +130,8 @@ const actionHandlers: StateActionHandler<ButterflyEntity, ButterflyStateName>[] 
 
 /** stategraphs/SGbutterfly.lua, initial state `takeoff`. */
 export class ButterflyStateGraph extends StateGraphInstance<ButterflyEntity, ButterflyStateName> {
-  constructor(inst: ButterflyEntity, scheduler: GameTimeScheduler, initialState: ButterflyStateName = 'takeoff') {
-    super(inst, states, actionHandlers, scheduler);
+  constructor(inst: ButterflyEntity, initialState: ButterflyStateName = 'takeoff') {
+    super(inst, states, actionHandlers);
     this.listenForEvent('locomote', inst => {
       if (!inst.sg.hasStateTag('busy')) {
         const isMoving = inst.sg.hasStateTag('moving');

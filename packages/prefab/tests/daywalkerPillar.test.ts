@@ -2,8 +2,7 @@ import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { DAYWALKER_PILLAR_ID, daywalkerPillarPrefabs, DaywalkerPillarInstance } from '../src/daywalker_pillar';
 import type { SpawnGroundItem } from '../src/groundPrefab';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
@@ -16,17 +15,14 @@ import { deserializeSave } from '../../../src/save/deserialize';
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 function setup() {
   vi.stubGlobal('window', new EventTarget());
-  const scheduler = new GameTimeScheduler(),
-    awake = createSignal(true);
+  const awake = createSignal(true);
   const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const spawnGroundItem = vi.fn<SpawnGroundItem>();
   prefabs.register(
     daywalkerPillarPrefabs({
-      scheduler,
       spawnGroundItem,
       spawnPrefab: () => undefined,
     }),
@@ -36,13 +32,11 @@ function setup() {
   return {
     prefabs,
     registry,
-    scheduler,
     spawnGroundItem,
     dispose: () => {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -79,7 +73,7 @@ it('works down its three levels, drops marble and falls when finished', () => {
   const sinkhole = entityOf(new THREE.Group(), 'daywalker_sinkhole');
   try {
     const inst = s.prefabs.spawn(DAYWALKER_PILLAR_ID, new THREE.Vector3()) as DaywalkerPillarInstance;
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(inst.listTags()).toEqual(expect.arrayContaining(['daywalker_pillar', 'event_trigger', 'regrowth_blocker']));
     expect(inst.minimap.icon).toBe('daywalker_pillar.png');
     expect(inst.minimap.priority).toBe(4);

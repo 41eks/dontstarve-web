@@ -1,3 +1,4 @@
+import { GetTime } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
 import type { Tool } from './tool';
 import { NO_TAGS, type DerivedTags } from './derivedTags';
@@ -83,9 +84,7 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
   lastworker?: Worker;
 
   private readonly inst: Inst;
-  private readonly now?: () => number;
-  constructor(inst: Inst, now?: () => number) {
-    this.now = now;
+  constructor(inst: Inst) {
     this.inst = inst;
     this.canBeWorkedMemo = createMemo(() =>
       canWork(this.disposedState.get(), inst.removal.get(), this.enabledState.get(), this.workleftState.get()),
@@ -162,9 +161,7 @@ export class Workable<Inst extends WorkableInst = WorkableInst> implements Deriv
     if (!this.CanBeWorked()) {
       return false;
     }
-    if (this.now) {
-      this.lastworktimeState.set(this.now());
-    }
+    this.lastworktimeState.set(GetTime());
     this.lastworker = worker;
     if (this.ShouldRecoil(worker, tool)) {
       numworks = 0;

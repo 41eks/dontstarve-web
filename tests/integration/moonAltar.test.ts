@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -74,10 +75,10 @@ async function setup() {
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);
   const spawnPrefab = (prefab: string, at: ReadonlyVector3 = position) => world.prefabs.spawn(prefab, at);
   const spawnLoot = vi.fn(groundLootSpawner(world));
-  world.prefabs.register(moonAltarPrefabs({ scheduler: world.scheduler, worldEvents: events, spawnPrefab, spawnLoot }));
+  world.prefabs.register(moonAltarPrefabs({ worldEvents: events, spawnPrefab, spawnLoot }));
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonAltars);
-  world.prefabs.register(moonFissurePrefabs({ scheduler: world.scheduler, spawnPrefab }));
-  world.prefabs.register({ collapse_small: worldFxPrefabs(world).collapse_small });
+  world.prefabs.register(moonFissurePrefabs({ spawnPrefab }));
+  world.prefabs.register({ collapse_small: worldFxPrefabs().collapse_small });
   const doer: PlayerActionDoer = {
     position,
     getPosition: () => position,
@@ -174,12 +175,12 @@ it('matches the Lua assembly callback trace through real repair, prototyper and 
     workable.SetWorkLeft(3);
     const prototype = inst.components.prototyper!;
     const viewer = new PrefabInstance('wilson', new SpriteState({ name: '' }));
-    context.world.scheduler.advance(0.1);
+    scheduler.advance(0.1);
     prototype.TurnOn(viewer);
     const delay = lua.find(op => op.name === 'DoTaskInTime' && op.source.line === 120)!.args[0] as number;
-    context.world.scheduler.advance(delay - 0.001);
+    scheduler.advance(delay - 0.001);
     expect(sounds.mock.calls).toHaveLength(2);
-    context.world.scheduler.advance(0.001);
+    scheduler.advance(0.001);
     expect(sounds.mock.calls.at(-1)).toEqual(['hookline_2/common/moon_alter/idol/LP', 'prototyper_loop']);
     prototype.Activate(viewer, { name: 'glasscutter' });
     workable.WorkedBy(context.doer);
@@ -254,7 +255,6 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     context.events.emit('calling_moon_relics', { caller });
     expect(caller.RegisterDevice).toHaveBeenCalledWith(inst);
     const actor = new PrefabInstance('wilson', new SpriteState({ name: '' }));
-    actor.BindScheduler(context.world.scheduler);
     const health = addComponent(actor, 'health', Health, 100);
     const combat = addComponent(actor, 'combat', Combat);
     const attack = vi.spyOn(combat, 'GetAttacked');
@@ -282,7 +282,7 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
         '/dst/data/anim/shock_fx.zip',
       ]),
     );
-    context.world.scheduler.advance(2);
+    scheduler.advance(2);
     expect(inst.sprite.fx.value.size).toBe(0);
     inst.components.workable.WorkedBy({ components: { combat, inventory: { IsInsulated: () => true } } });
     expect(health.current.value).toBe(90);

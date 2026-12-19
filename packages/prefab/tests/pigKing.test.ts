@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { pigKingPrefabs, PIGKING_ID, PigKingInstance } from '../src/pigking';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -19,6 +18,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { CLUSTER_SAVE_ZIP_TIMEOUT } from '../../../tests/fixtures/importedSave';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -39,15 +39,13 @@ afterEach(() => {
 
 function setup() {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     physics = new CANNON.World();
-  const world = bindTestWorld(scheduler),
+  const world = bindTestWorld(),
     displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
   prefabs.register(
     pigKingPrefabs({
       TheCamera: fixedCamera(45),
-      scheduler,
       getWatchWorldContent: world.getWatchWorldContent,
       dropLoot: vi.fn(),
     }),
@@ -58,7 +56,6 @@ function setup() {
   const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
   return {
     scene,
-    scheduler,
     physics,
     world,
     prefabs,
@@ -85,7 +82,6 @@ function setup() {
       displays.dispose();
       inventory.dispose();
       world.unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -185,9 +181,9 @@ it('ends its clips on game time while its art never loads', () => {
   try {
     // unimpressed is 56 frames; its animover returns SGpigking to idle.
     king.sg.goToState('unimpressed');
-    s.scheduler.advance(55.5 / 30);
+    scheduler.advance(55.5 / 30);
     expect(king.sg.stateName).toBe('unimpressed');
-    s.scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
     expect(king.sg.stateName).toBe('idle');
     expect(king.sprite.loaded).toBe(false);
   } finally {

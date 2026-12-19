@@ -95,9 +95,9 @@ function regular_OnBurnt(inst: TreasureChestInstance): void {
 export class TreasureChestInstance extends PrefabInstance {
   constructor(world: PrefabWorldContext) {
     super(TREASURE_CHEST_ID, new SpriteState({ name: 'closed', held: true, billboard: true }));
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A treasurechest needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A treasurechest needs the world's fire effects");
     }
     this.BindWorld(world);
     MakeBuildingPersist(this);

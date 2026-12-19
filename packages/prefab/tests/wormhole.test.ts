@@ -21,7 +21,7 @@ import type { EntitySaveRecord } from '../src/saveRecord';
 import { loadSpriteSkinArchive } from '../../animation/src/animationAssets';
 import { isMouseTarget } from '../../stategraphs/src/mouseTargets';
 import { bindTestWorld, publishTestCamera } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { addComponent } from '../src/components';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -67,13 +67,12 @@ async function stubWormholeAssets() {
 }
 
 function setup() {
-  const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler();
+  const scene = new THREE.Scene();
   // The wormhole's display turns itself to the world's camera rotation; playerprox follows its player positions.
-  const content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const displays = new PrefabDisplayGroup(scene);
-  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { scheduler });
-  prefabs.register(wormholePrefabs({ scheduler, getWatchWorldContent: content.getWatchWorldContent }));
+  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
+  prefabs.register(wormholePrefabs({ getWatchWorldContent: content.getWatchWorldContent }));
   const spawn = (position: THREE.Vector3, record?: EntitySaveRecord) =>
     prefabs.spawnAs(WormholeInstance, WORMHOLE_ID, position, record);
   /** A wormhole at `position` and its pair at `exit`, each the other's target, as world generation links them. */
@@ -102,9 +101,8 @@ function setup() {
     prefabs.dispose();
     displays.dispose();
     content.unbind();
-    scheduler.dispose();
   };
-  return { scene, content, displays, prefabs, scheduler, spawn, spawnPair, playerAt, step, dispose };
+  return { scene, content, displays, prefabs, spawn, spawnPair, playerAt, step, dispose };
 }
 
 it('opens and closes with source distance hysteresis and frame-specific layering, including interrupted transitions', async () => {
@@ -312,20 +310,14 @@ it('jumps the player into a linked wormhole and out of its pair on the source ti
       inst.SnapCamera = vi.fn();
     },
   );
-  player.BindScheduler(s.scheduler);
   player.setPosition(2 * WORLD_SCALE, 0, 0);
   const doer = testPlayer({ model: player.transform.model });
   const sanity = addSanity(player);
   const events: string[] = [];
   player.ListenForEvent('wormholetravel', () => events.push('wormholetravel'));
   player.ListenForEvent('wormholespit', () => events.push('wormholespit'));
-  /** The player's stategraph and the world's game time advance together, a frame at a time. */
-  const frames = (n: number) => {
-    for (let i = 0; i < n; i++) {
-      player.sg.update(1 / 30);
-      s.step(1);
-    }
-  };
+  /** The player's stategraph runs on the world's game time, a frame at a time. */
+  const frames = (n: number) => s.step(n);
   try {
     await s.playerAt(2 * WORLD_SCALE);
     expect(entrance.sg.stateName).toBe('opening');
@@ -363,9 +355,9 @@ it('jumps the player into a linked wormhole and out of its pair on the source ti
     expect(entrance.components.teleporter.IsBusy()).toBe(false);
     expect(exit.components.teleporter.IsBusy()).toBe(true);
 
-    // Activate ran on frame 30's stategraph update, before game time reached it: the exit's tasks count from frame 29.
-    // travelcameratime: the camera snaps to the exit and the screen fades back in.
-    frames(88);
+    // Activate ran on frame 30's stategraph update, after that tick's tasks as update.lua runs them: the exit's tasks
+    // count from frame 30. travelcameratime: the camera snaps to the exit and the screen fades back in.
+    frames(89);
     expect(player.SnapCamera).not.toHaveBeenCalled();
     frames(1);
     expect(player.SnapCamera).toHaveBeenCalledOnce();
@@ -406,14 +398,13 @@ it('lands the player back out of the entrance when it is unlinked mid-jump', asy
   await s.playerAt(100);
   const [entrance] = s.spawnPair(new THREE.Vector3());
   const player = wilsonPlayer(name => (JUMP_FRAMES[name] ?? 30) / 30);
-  player.BindScheduler(s.scheduler);
   const doer = testPlayer({ model: player.transform.model });
   try {
     expect(player.sg.pushBufferedAction(createBufferedAction('JUMPIN', { doer, target: entrance }))).toBe(true);
-    player.sg.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(player.sg.stateName).toBe('jumpin');
     entrance.components.teleporter.Target(undefined);
-    player.sg.update(25 / 30);
+    scheduler.advance(25 / 30);
     // Activate fails: jumpout where the player stands, and the teleportee is released.
     expect(player.sg.stateName).toBe('jumpout');
     expect(player.IsVisible()).toBe(true);

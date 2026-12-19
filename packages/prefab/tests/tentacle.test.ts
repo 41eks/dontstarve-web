@@ -8,7 +8,7 @@ import { Combat } from '../../componets/src/combat';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Health } from '../../componets/src/health';
 import { addComponent } from '../src/components';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { tentaclePrefabs, TENTACLE_ID, TentacleInstance } from '../src/tentacle';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -30,15 +30,13 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const updates = new ComponentUpdates();
-  const definitions = tentaclePrefabs({ scheduler, spawnGroundItem: () => undefined, componentUpdates: updates });
+  const definitions = tentaclePrefabs({ spawnGroundItem: () => undefined, componentUpdates: updates });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.tentacles);
@@ -53,9 +51,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
     updates.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, updates, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, updates, dispose };
 }
 /** The imported default save's tentacles, as the game's save reader parses them. */
 async function importedTentacles(): Promise<EntitySaveRecord[]> {
@@ -197,7 +194,7 @@ class Creature extends PrefabInstance<SpriteState, { health?: Health; combat?: C
 
 it('retargets a character found by the _combat and _health replica tags, and emerges to attack', async () => {
   const [record] = (await importedTentacles()) as [EntitySaveRecord];
-  const { spawn, prefabs, scheduler, updates, dispose } = setup();
+  const { spawn, prefabs, updates, dispose } = setup();
   try {
     const inst = spawn(record);
     // A creature whose combat and health come from addComponent alone: EntityScript:ReplicateComponent tags them.
@@ -225,12 +222,11 @@ it('retargets a character found by the _combat and _health replica tags, and eme
 
 it('drops a target that walks past TENTACLE_STOPATTACK_DIST and retracts through attack_post to idle', async () => {
   const [record] = (await importedTentacles()) as [EntitySaveRecord];
-  const { spawn, prefabs, scheduler, updates, dispose } = setup();
+  const { spawn, prefabs, updates, dispose } = setup();
   try {
     const inst = spawn(record);
     const creature = new Creature('pigman', new SpriteState({ name: 'idle_loop' }));
     prefabs.track(creature);
-    creature.BindScheduler(scheduler);
     creature.addTag('character');
     creature.setPosition(inst.position.x + dstUnitsToWorld(3), 0, inst.position.z);
     addComponent(creature, 'health', Health);

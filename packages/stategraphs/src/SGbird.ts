@@ -3,7 +3,6 @@ import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Sleeper } from '../../componets/src/sleeper';
 import type { Health } from '../../componets/src/health';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { EventData } from '../../componets/src/entityEvents';
 import { CANARY_CONFIG as CONFIG } from '../../prefab/src/generated/canary.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -459,8 +458,8 @@ const states: State[] = [
 ];
 
 /** StateGraph("bird", states, events, "init", actionhandlers). EAT's lunar_eat is the lunar birds' state. */
-export function BirdStateGraph(inst: BirdStateInst, scheduler: GameTimeScheduler): SG {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function BirdStateGraph(inst: BirdStateInst): SG {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.listenForEvent('gotosleep', inst => {
     if (!inst.components.health.IsDead()) {
       inst.sg.goToState(height(inst) > 1 ? 'fall' : inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');

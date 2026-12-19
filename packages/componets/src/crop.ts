@@ -10,7 +10,6 @@ import {
   type WorldContentValues,
 } from '../../signals/src';
 import type { DerivedTags } from './derivedTags';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer, type TimerSnapshot } from './timer';
 
@@ -149,12 +148,10 @@ export class Crop<
   readonly task: ReadonlySignal<ReadonlySignal<TimerSnapshot> | undefined>;
   private readonly taskState = createSignal<ReadonlySignal<TimerSnapshot> | undefined>(undefined);
   private growTimer?: ComponentTimer;
-  private readonly scheduler: GameTimeScheduler;
   private readonly world: CropWorld<Product>;
 
-  constructor(inst: Inst, scheduler: GameTimeScheduler, world: CropWorld<Product>) {
+  constructor(inst: Inst, world: CropWorld<Product>) {
     this.inst = inst;
-    this.scheduler = scheduler;
     this.world = world;
     this.derivedTags = readonlySignal(createMemo(() => (this.maturedState.get() ? READY_TAGS : NOT_READY_TAGS)));
     this.task = readonlySignal(this.taskState);
@@ -411,7 +408,7 @@ export class Crop<
   /** `self.task = self.inst:DoPeriodicTask(dt, _DoGrow, nil, self, dt)`, cancelling the previous task. */
   private startTask(): void {
     this.cancelTask();
-    const timer = new ComponentTimer(this.scheduler, () => {
+    const timer = new ComponentTimer(() => {
       if (this.growTimer !== timer || this.inst.isRemoved) {
         return;
       }

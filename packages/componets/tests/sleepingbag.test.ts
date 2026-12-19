@@ -1,20 +1,18 @@
 import { expect, it, vi } from 'vitest';
 import { FiniteUses } from '../src/finiteuses';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { SleepingBag } from '../src/sleepingbag';
 import { SleepingBagUser } from '../src/sleepingbaguser';
 import { createSignal, type WorldPhase } from '../../signals/src';
 
 function setup(hunger = 100) {
-  const scheduler = new GameTimeScheduler(),
-    phase = createSignal<WorldPhase>('night');
+  const phase = createSignal<WorldPhase>('night');
   const stats = { hunger, sanity: 50, health: 50 };
   const tags = new Set<string>();
   const goToWakeup = vi.fn();
   const user = new SleepingBagUser(
     {},
     {
-      scheduler,
       phase,
       hunger: {
         DoDelta: delta => {
@@ -38,11 +36,11 @@ function setup(hunger = 100) {
   );
   const bag = new SleepingBag({ addTag: tag => tags.add(tag), removeTag: tag => tags.delete(tag) });
   bag.health_tick = 2;
-  return { scheduler, phase, stats, tags, goToWakeup, user, bag };
+  return { phase, stats, tags, goToWakeup, user, bag };
 }
 
 it('sleeps through once-per-second ticks and wakes when the phase leaves the bed phase, calling onwake once', () => {
-  const { scheduler, phase, stats, tags, goToWakeup, user, bag } = setup();
+  const { phase, stats, tags, goToWakeup, user, bag } = setup();
   const onwake = vi.fn();
   bag.onwake = onwake;
   bag.DoSleep(user);
@@ -68,7 +66,7 @@ it('sleeps through once-per-second ticks and wakes when the phase leaves the bed
 it('wakes a starving sleeper, skips the wakeup state when interrupted, and wakes the sleeper when the bed is removed', () => {
   const starving = setup(2);
   starving.bag.DoSleep(starving.user);
-  starving.scheduler.advance(2);
+  scheduler.advance(2);
   // Hunger reached zero on the second tick: that tick still skips healing, then the sleeper is woken.
   expect(starving.stats).toMatchObject({ hunger: 0, health: 52 });
   expect(starving.bag.InUse()).toBe(false);

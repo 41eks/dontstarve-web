@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { DamageTracker } from '../src/damagetracker';
 import type { EventListening } from '../src/entityEvents';
 import { ExplosiveResist } from '../src/explosiveresist';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { HealthTrigger } from '../src/healthtrigger';
 import { Stunnable } from '../src/stunnable';
 
@@ -36,10 +36,9 @@ it('runs health thresholds in crossing order and counts absolute changes only wh
 });
 
 it('settles stuns and explosive resistance on game time and cancels pending stun events on removal', () => {
-  const scheduler = new GameTimeScheduler();
   const inst = { ListenForEvent: vi.fn(() => () => undefined), PushEvent: vi.fn() };
-  const stunnable = new Stunnable(inst, scheduler);
-  const resist = new ExplosiveResist(inst, scheduler);
+  const stunnable = new Stunnable(inst);
+  const resist = new ExplosiveResist(inst);
   stunnable.TakeDamage(-600);
   scheduler.advance(1);
   stunnable.TakeDamage(-400);

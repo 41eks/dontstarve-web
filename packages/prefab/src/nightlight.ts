@@ -119,9 +119,9 @@ const OnHaunt: OnHauntFn = inst => {
 
 /** nightlight.lua fn. The world's nightlightmanager (ms_registernightlight) is not ported. */
 function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightInstance {
-  const { fire, scheduler } = world;
-  if (!fire || !scheduler) {
-    throw new Error("A nightlight needs the world's fire effects and scheduler");
+  const { fire } = world;
+  if (!fire) {
+    throw new Error("A nightlight needs the world's fire effects");
   }
   const inst = new NightLightInstance(
     NIGHT_LIGHT_ID,
@@ -139,8 +139,8 @@ function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightIns
   MakeBuildingPersist(inst);
 
   // Before the burnable, which burns no longer than its fuel: removal settles the fuel first.
-  const fueled = addComponent(inst, 'fueled', Fueled<NightLightInstance>, scheduler);
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const fueled = addComponent(inst, 'fueled', Fueled<NightLightInstance>);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   const [x, y, z] = CONFIG.burnable.offset;
   burnable.SetFXSpawner(data => fire.spawnNightlightFlame(inst, data));
   burnable.AddBurnFX(
@@ -172,7 +172,7 @@ function fn(world: PrefabWorldContext, position: ReadonlyVector3): NightLightIns
   fueled.SetSectionCallback(onfuelchange);
   fueled.InitializeFuelLevel(CONFIG.fueled.start);
 
-  addComponent(inst, 'hauntable', Hauntable, scheduler).SetOnHauntFn((_inst, haunter) => OnHaunt(inst, haunter));
+  addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn((_inst, haunter) => OnHaunt(inst, haunter));
   addComponent(inst, 'inspectable', Inspectable);
   inst.ListenForEvent('onbuilt', () => onbuilt(inst));
   return inst;

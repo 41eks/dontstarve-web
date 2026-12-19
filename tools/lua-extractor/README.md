@@ -587,15 +587,16 @@ with the imports of both.
 - An argument that the TS constructor takes and the Lua does not have, such as a spawn function, is a hole
   of its type, and the `// API map:` line above names the constructor's parameters. One that may be `undefined` is not a
   hole.
-- A scheduler is `world.scheduler` in a function that makes an entity and returns it. Such a function takes
-  `world: PrefabWorld` before its Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in
-  the ports, and `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab`
-  in these functions uses `world` too. In any other function the scheduler is that of `inst.worldServices`, which
-  `CreateEntity(world)` binds. An entity that such a function makes gets the world of the one it knows:
-  `CreateEntity(inst.worldServices)`. A function with a Lua name `world`, or that the Lua stores in a field, takes no
-  `world` and keeps the hole.
-- `world.getWatchWorldContent` and `world.componentUpdates` are written like the scheduler, also for a parameter that its
-  class leaves optional. `PrefabWorld` requires the services that the code uses, so a world without them is a type error.
+- Game time is not a service: the global `scheduler` and `GetTime()` of `packages/signals` are what Lua's globals are,
+  and no constructor takes them.
+- A world service (`getWatchWorldContent`, `componentUpdates`) is `world.<service>` in a function that makes an entity and
+  returns it, also for a parameter that its class leaves optional. Such a function takes `world: PrefabWorld` before its
+  Lua parameters when its code or a function that it calls reads it, as `fn(world)` does in the ports, and
+  `common(false)` is then `common(world, false)`. The scaffold declares `PrefabWorld`, and `SpawnPrefab` in these
+  functions uses `world` too. `PrefabWorld` requires the services that the code uses, so a world without them is a type
+  error. In any other function the service is that of `inst.worldServices`, which `CreateEntity(world)` binds. An entity
+  that such a function makes gets the world of the one it knows: `CreateEntity(inst.worldServices)`. A function with a
+  Lua name `world`, or that the Lua stores in a field, takes no `world` and keeps the hole.
 - `LootDropper` gets `instLootSpawner(inst)`, which spawns in the world that the entity is in when it drops loot. A
   `unitsPerMeter`, `unitScale` or `worldScale` is `WORLD_SCALE`.
 - `Equippable` starts with `'hand'`, as the Lua constructor does; `equipslot = 'body';` follows where the Lua sets it.
@@ -919,8 +920,9 @@ A `stategraphs/` file without `#<selector>` prints one TS module for the whole g
   `packages/stategraphs/src/commonstates.ts`. `common-states.mjs` reads their parameters there: a Lua argument or table
   key that the port does not take is a `// Not ported:` comment with its Lua, and one it cannot write is a hole. A builder without a
   port is a hole that names its selector.
-- `return StateGraph("pig", …)` becomes `PigStateGraph(inst, scheduler)`, which builds the `StateGraphInstance`, listens
-  for the events and enters the default state.
+- `return StateGraph("pig", …)` becomes `PigStateGraph(inst)`, which builds the `StateGraphInstance`, listens
+  for the events and enters the default state. Its timeline and timeouts run on the global `scheduler`, as the Lua
+  graph runs on the global `SGManager`.
 - `StateName` lists every state that the file names and those that its builders add. `Inst` is a placeholder for the
   class of the prefab. Requires, constants and loops are listed at the top as Lua to port by hand.
 

@@ -4,7 +4,6 @@ import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { addComponent } from './components';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -213,15 +212,11 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
   );
   // MakeObstaclePhysics(inst, 1) is the definition's physics: it adds the blocker tag and the capsule.
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.addTag('cavedweller');
 
-  const Spawner: new (
-    home: MonkeyBarrelInstance,
-    scheduler: GameTimeScheduler,
-  ) => ChildSpawner<MonkeyBarrelInstance, MonkeyChild> = ChildSpawner;
-  const childspawner = addComponent(inst, 'childspawner', Spawner, world.scheduler);
+  const Spawner: new (home: MonkeyBarrelInstance) => ChildSpawner<MonkeyBarrelInstance, MonkeyChild> = ChildSpawner;
+  const childspawner = addComponent(inst, 'childspawner', Spawner);
   childspawner.SetRegenPeriod(CONFIG.childspawner.regenPeriod);
   childspawner.SetSpawnPeriod(CONFIG.childspawner.spawnPeriod);
   const maxChildren: number = CONFIG.childspawner.maxChildren;
@@ -292,7 +287,7 @@ function fn(world: MonkeyBarrelWorld): MonkeyBarrelInstance {
   inst.onRemove(() => burn.dispose());
   inst.ListenForEvent('onignite', () => OnIgniteFn(inst));
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(CONFIG.hauntable.hauntValue);
   hauntable.SetOnHauntFn(() => OnHaunt(inst));
 

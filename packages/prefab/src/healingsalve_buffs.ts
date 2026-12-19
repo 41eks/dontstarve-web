@@ -1,6 +1,5 @@
 import { IsEntityDead } from '../../componets/src/componentutil';
 import { Debuff } from '../../componets/src/debuff';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SourceModifierList } from '../../componets/src/sourcemodifierlist';
 import { GetString } from '../../componets/src/stringutil';
 import { SpriteState } from '@dontstarve-web/display';
@@ -11,7 +10,7 @@ import type { EntityPersistData } from './saveRecord';
 export const HEALINGSALVE_ACIDBUFF_ID = 'healingsalve_acidbuff' as const;
 export const HEALINGSALVE_FUMAROLEBUFF_ID = 'healingsalve_fumarolebuff' as const;
 
-/** tuning.lua HEALINGSALVE_ACIDBUFF_DURATION (total_day_time / 2): every salve buff\x27s buff_OnExtended reads it. */
+/** tuning.lua HEALINGSALVE_ACIDBUFF_DURATION (total_day_time / 2): every salve buff's buff_OnExtended reads it. */
 export const HEALINGSALVE_ACIDBUFF_DURATION = 480 / 2;
 /**
  * tuning.lua HEALINGSALVE_FUMAROLEBUFF_DURATION (seg_time * 4): MakeHealingSalveBuff keeps it as data.duration but
@@ -46,7 +45,7 @@ function buff_Expire(inst: HealingSalveBuffInstance): void {
 
 function buff_OnSave(inst: HealingSalveBuffInstance, data: EntityPersistData): void {
   if (inst.task !== undefined) {
-    data.remaining = GetTaskRemaining(inst.task, inst.GetTime());
+    data.remaining = GetTaskRemaining(inst.task);
   }
 }
 
@@ -64,10 +63,7 @@ function buff_OnLoad(inst: HealingSalveBuffInstance, data: EntityPersistData | u
   }
 }
 
-function MakeHealingSalveBuff(
-  name: string,
-  data: SalveBuffData,
-): (scheduler: GameTimeScheduler) => HealingSalveBuffInstance {
+function MakeHealingSalveBuff(name: string, data: SalveBuffData): () => HealingSalveBuffInstance {
   function buff_OnAttached(inst: HealingSalveBuffInstance, target: SalveBuffTarget): void {
     inst.entityParent = target;
     inst.setPosition(0, 0, 0);
@@ -95,10 +91,9 @@ function MakeHealingSalveBuff(
     inst.task = inst.DoTaskInTime(HEALINGSALVE_ACIDBUFF_DURATION, buff_Expire);
   }
 
-  /** bufffn, on its target\x27s world scheduler (the non-networked entity is never drawn). */
-  return scheduler => {
+  /** bufffn (the non-networked entity is never drawn). */
+  return () => {
     const inst = new HealingSalveBuffInstance(name, new SpriteState({ name: '', billboard: false }));
-    inst.BindWorld({ scheduler });
     inst.Hide();
     inst.persists = false;
 

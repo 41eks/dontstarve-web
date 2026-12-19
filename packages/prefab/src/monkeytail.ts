@@ -104,7 +104,6 @@ function fn(world: PlantPrefabWorld): MonkeytailInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       maxCycles: 5 + Math.floor(Math.random() * 3),
       onEmpty: () => makeemptyfn(inst),
@@ -119,7 +118,6 @@ function fn(world: PlantPrefabWorld): MonkeytailInstance {
     'witherable',
     Witherable,
     pickable,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );

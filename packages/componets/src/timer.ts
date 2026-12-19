@@ -1,5 +1,5 @@
 import { batch, createSignal, readonlySignal } from '../../signals/src/signal.ts';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { scheduler } from './gameTimeScheduler';
 
 export type TimerSnapshot =
   | { readonly status: 'stopped' }
@@ -13,36 +13,19 @@ export class ComponentTimer {
   readonly snapshot = readonlySignal(this.state);
   private cancelTask?: () => void;
 
-  private scheduler: GameTimeScheduler;
   private readonly onDone?: () => void;
 
-  constructor(scheduler: GameTimeScheduler, onDone?: () => void) {
-    this.scheduler = scheduler;
+  constructor(onDone?: () => void) {
     this.onDone = onDone;
   }
 
   get remainingSeconds(): number | undefined {
     const timer = this.state.value;
     return timer.status === 'scheduled'
-      ? Math.max(0, timer.endTime - this.scheduler.now)
+      ? Math.max(0, timer.endTime - scheduler.now)
       : timer.status === 'paused'
         ? timer.remainingSeconds
         : undefined;
-  }
-
-  /** Moving an inst to a world preserves its remaining task time. */
-  BindScheduler(scheduler: GameTimeScheduler): void {
-    if (scheduler === this.scheduler) {
-      return;
-    }
-    const running = this.state.value.status === 'scheduled',
-      remaining = this.remainingSeconds;
-    this.cancelTask?.();
-    this.cancelTask = undefined;
-    this.scheduler = scheduler;
-    if (running) {
-      this.start(remaining!);
-    }
   }
 
   start(seconds: number): void {
@@ -50,14 +33,14 @@ export class ComponentTimer {
       throw new RangeError('Invalid timer duration');
     }
     this.cancelTask?.();
-    this.cancelTask = this.scheduler.schedule(seconds, () => {
+    this.cancelTask = scheduler.schedule(seconds, () => {
       this.cancelTask = undefined;
       batch(() => {
         this.state.set(Object.freeze({ status: 'expired' }));
         this.onDone?.();
       });
     });
-    this.state.set(Object.freeze({ status: 'scheduled', endTime: this.scheduler.now + seconds }));
+    this.state.set(Object.freeze({ status: 'scheduled', endTime: scheduler.now + seconds }));
   }
 
   pause(): void {
@@ -105,12 +88,10 @@ export interface TimerInst {
 export class Timer {
   private readonly timers = new Map<string, { timer: ComponentTimer; initialTime: number }>();
   private readonly inst: TimerInst;
-  private readonly scheduler: GameTimeScheduler;
   private disposed = false;
   /** `names` are timers whose snapshots are read before they first start. */
-  constructor(inst: TimerInst, scheduler: GameTimeScheduler, names: readonly string[] = []) {
+  constructor(inst: TimerInst, names: readonly string[] = []) {
     this.inst = inst;
-    this.scheduler = scheduler;
     for (const name of names) {
       this.ensure(name);
     }
@@ -120,7 +101,7 @@ export class Timer {
     if (!entry) {
       // OnTimerDone: inst:PushEvent("timerdone", { name = name }).
       entry = {
-        timer: new ComponentTimer(this.scheduler, () => this.inst.PushEvent('timerdone', { name })),
+        timer: new ComponentTimer(() => this.inst.PushEvent('timerdone', { name })),
         initialTime: 0,
       };
       this.timers.set(name, entry);

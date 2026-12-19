@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { smallHash } from '@dontstarve-web/animation/animationAssets';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { inventorySlotAddress } from '../../inventory/src';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 import { collectUseItemActions } from '../../stategraphs/src/componentactions';
@@ -36,7 +36,6 @@ function setup() {
   const playerPosition = new THREE.Vector3(3, 0, -6);
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const player = {
@@ -57,7 +56,6 @@ function setup() {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     itemEntities: inventory.entities,
@@ -93,7 +91,6 @@ function setup() {
     return insts as PunchingBagInstance[];
   };
   return {
-    scheduler,
     inventory,
     player,
     registry,
@@ -135,7 +132,7 @@ afterEach(() => {
 it(`shows the damage of each hit on a c_spawn ${ID}, wears what it is given, and keeps it through c_save`, async () => {
   const first = setup(),
     second = setup();
-  const { inventory, player, scheduler } = first;
+  const { inventory, player } = first;
   try {
     expect((await executeDebugCommand(`c_spawn("${ID}")`, inventory, prefab => first.registry.spawn(prefab))).ok).toBe(
       true,
@@ -246,7 +243,7 @@ it(`burns ${ID} down: on_burnt drops its equipment and removes trader, combat an
     await first.registry.spawn(ID);
     const [bag] = first.bags();
     bag.components.burnable!.Ignite();
-    first.scheduler.advance(CONFIG.burnfx.burnTime + 1);
+    scheduler.advance(CONFIG.burnfx.burnTime + 1);
     expect(bag.hasTag('burnt')).toBe(true);
     expect(bag.components.trader).toBeUndefined();
     expect(bag.components.combat).toBeUndefined();

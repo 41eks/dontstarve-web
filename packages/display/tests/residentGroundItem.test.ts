@@ -55,7 +55,6 @@ function itemWorld(tile: ReturnType<typeof createSignal<boolean>>, inventory = c
     undefined,
     undefined,
     undefined,
-    undefined,
     () => Object.assign(tile, { dispose() {} }) as never,
   );
   return {

@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import {
   bulbPlantPrefabs,
   bulbPlantRegrowTime,
@@ -41,7 +40,6 @@ afterEach(() => {
 
 function setup() {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true),
     inventory = createInventoryStore([]);
   let light = 1;
@@ -50,7 +48,7 @@ function setup() {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(bulbPlantPrefabs({ scheduler, getLightLevel }));
+  prefabs.register(bulbPlantPrefabs({ getLightLevel }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(1, 0, 2));
   registry.registerPrefabs(PREFAB_DEFINITIONS.bulbPlants);
   const template = deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG);
@@ -69,7 +67,6 @@ function setup() {
     prefabs.spawnAs(BulbPlantInstance, id, new THREE.Vector3(1, 0, 2), saved);
   return {
     scene,
-    scheduler,
     awake,
     inventory,
     prefabs,
@@ -90,7 +87,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -100,22 +96,22 @@ describe('flower_cave source light cycle', () => {
     const s = setup();
     try {
       const plant = s.spawn('flower_cave');
-      s.scheduler.advance(0.9);
+      scheduler.advance(0.9);
       expect(plant.light_state).toBe('CHARGED');
-      s.scheduler.advance(0.2);
+      scheduler.advance(0.2);
       expect(plant.light_state).toBe('ON');
       // recharge, then the idle loop (without art the display finishes the one-shot clip at once).
       expect(s.clip(plant)).toMatchObject({ name: 'idle', loop: true });
       // OnLightDirty's periodic task tweens the light to its steady value.
-      s.scheduler.advance(3.9);
+      scheduler.advance(3.9);
       expect(plant.light.peek()).toEqual(BULB_PLANT_LIGHT);
-      s.scheduler.advance(90);
+      scheduler.advance(90);
       expect(plant.light_state).toBe('RECHARGING');
       expect(s.clip(plant)).toMatchObject({ name: 'withered', loop: false });
-      s.scheduler.advance(4);
+      scheduler.advance(4);
       expect(plant.light.peek()).toBeUndefined();
       s.setLight(0);
-      s.scheduler.advance(110);
+      scheduler.advance(110);
       expect(plant.light_state).toBe('CHARGED');
       expect(s.clip(plant)).toMatchObject({ name: 'off', loop: false });
       expect(plant.GetPersistData()).toEqual({ bulbPlant: { variant: 'single', lightState: 'CHARGED' } });
@@ -129,25 +125,25 @@ describe('flower_cave source light cycle', () => {
     try {
       const plant = s.spawn('flower_cave');
       s.setLight(0);
-      s.scheduler.advance(2);
+      scheduler.advance(2);
       s.setLight(0.06);
-      s.scheduler.advance(1);
+      scheduler.advance(1);
       expect(plant.light_state).toBe('CHARGED');
       s.setLight(0.075);
-      s.scheduler.advance(4);
+      scheduler.advance(4);
       expect(plant.light_state).toBe('ON');
       s.setLight(0);
-      s.scheduler.advance(1);
+      scheduler.advance(1);
       expect(plant.light_state).toBe('ON');
       s.awake.set(false);
       await turn();
       const sampled = s.getLightLevel.mock.calls.length;
-      s.scheduler.advance(5);
+      scheduler.advance(5);
       expect(s.getLightLevel.mock.calls.length).toBe(sampled);
       s.awake.set(true);
       await turn();
       // The LightWatcher starts 'in light' again and samples on its period.
-      s.scheduler.advance(BULB_PLANT_LIGHT_SAMPLE_INTERVAL);
+      scheduler.advance(BULB_PLANT_LIGHT_SAMPLE_INTERVAL);
       expect(s.getLightLevel.mock.calls.length).toBeGreaterThan(sampled);
     } finally {
       s.dispose();
@@ -161,19 +157,19 @@ describe('flower_cave OnWake', () => {
     try {
       s.setLight(0);
       const plant = s.spawn('flower_cave');
-      s.scheduler.advance(2);
+      scheduler.advance(2);
       expect(plant.light_state).toBe('CHARGED');
       s.awake.set(false);
       await turn();
       s.setLight(1);
-      s.scheduler.advance(5);
+      scheduler.advance(5);
       expect(plant.light_state).toBe('CHARGED');
       s.awake.set(true);
       await turn();
       // Sampling the light does not count as entering it: inst.OnEntityWake's TurnOnInLight does.
-      s.scheduler.advance(0.9);
+      scheduler.advance(0.9);
       expect(plant.light_state).toBe('CHARGED');
-      s.scheduler.advance(0.2);
+      scheduler.advance(0.2);
       expect(plant.light_state).toBe('ON');
     } finally {
       s.dispose();
@@ -187,7 +183,7 @@ describe('flower_cave harvesting and regrowth', () => {
     try {
       const plant = s.spawn('flower_cave_double'),
         { pickable } = plant.components;
-      s.scheduler.advance(5);
+      scheduler.advance(5);
       expect([plant.hasTag('plant'), plant.hasTag('pickable')]).toEqual([true, true]);
       const full = vi.fn(() => false);
       expect(pickable.pick({ giveItem: full })).toBe(false);
@@ -203,9 +199,9 @@ describe('flower_cave harvesting and regrowth', () => {
         bulbPlant: { variant: 'double', lightState: 'RECHARGING', picked: true, regrowSeconds: 2160 },
       });
 
-      s.scheduler.advance(2160 - 0.25);
+      scheduler.advance(2160 - 0.25);
       expect(pickable.canBePicked).toBe(false);
-      s.scheduler.advance(0.25);
+      scheduler.advance(0.25);
       expect(pickable.canBePicked).toBe(true);
       expect(s.clip(plant)).toMatchObject({ name: 'idle', loop: true });
       expect(plant.GetPersistData()).toEqual({
@@ -241,7 +237,7 @@ describe('flower_cave spawning, art and saving', () => {
       expect(s.clip(lit)).toMatchObject({ name: 'idle', loop: true });
       expect(lit.light.peek()).toEqual(BULB_PLANT_LIGHT);
       expect(lit.minimap.icon).toBe('bulb_plant.png');
-      s.scheduler.advance(10);
+      scheduler.advance(10);
       expect([single, double, triple].map(plant => plant.light.peek()?.radius)).toEqual([9, 13.5, 13.5]);
 
       expect(lit.components.pickable.pick({ giveItem: () => true })).toBe(true);
@@ -269,7 +265,7 @@ describe('flower_cave spawning, art and saving', () => {
         undefined,
       ]);
       expect(s.clip(picked)).toMatchObject({ name: 'picked', finished: true });
-      restored.scheduler.advance(bulbPlantRegrowTime('springy'));
+      scheduler.advance(bulbPlantRegrowTime('springy'));
       expect(picked.components.pickable.canBePicked).toBe(true);
       picked.remove();
       expect(picked.light.peek()).toBeUndefined();

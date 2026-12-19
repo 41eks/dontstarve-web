@@ -2,7 +2,6 @@ import { SpriteState, prefabDisplay, type SpriteResources } from '@dontstarve-we
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Grower } from '../../componets/src/grower';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -56,7 +55,6 @@ export const FARMPLOT_ARCHIVES = [
 
 /** What a farm plot reaches in its world: SpawnPrefab of its crops and products, and SpawnSaveRecord of its crops. */
 export interface FarmPlotWorld extends Partial<PrefabWorldContext> {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   /** SpawnSaveRecord of a world entity's record. */
@@ -204,7 +202,6 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
   // SetBank / SetBuild("farmplot"), PlayAnimation("full").
   const inst = new FarmPlotInstance(prefab, new SpriteState({ name: clips[CONFIG.initialClip].name, held: true }));
   inst.BindWorld(world);
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
@@ -288,7 +285,7 @@ function plot(prefab: FarmPlotId, world: FarmPlotWorld, sprites: SpriteResources
 
   addComponent(inst, 'savedrotation', SavedRotation);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntable.cooldown);
   hauntable.SetOnHauntFn(() => OnHaunt(inst));
 

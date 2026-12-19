@@ -105,7 +105,6 @@ function fn(world: PlantPrefabWorld): GrassInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       maxCycles: GRASS_CYCLES,
       onEmpty: () => makeemptyfn(inst),
@@ -120,7 +119,6 @@ function fn(world: PlantPrefabWorld): GrassInstance {
     'witherable',
     Witherable,
     pickable,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );

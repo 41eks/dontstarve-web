@@ -1,5 +1,5 @@
+import { GetTime } from '../../signals/src/gameTimeScheduler';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { CarratInstance as Inst } from '../../prefab/src/carrat';
 import { CARRAT_CONFIG as CONFIG } from '../../prefab/src/generated/carrat.schema';
@@ -131,10 +131,7 @@ const states: StateDefinition<Inst, Name>[] = [
       inst.sg.setTimeout(1 + inst.random());
     },
     ontimeout(inst) {
-      if (
-        Number(inst.sg.mem.emerge_time ?? 0) + CONFIG.tuning.EMERGED_TIME_LIMIT < inst.GetTime() &&
-        !beefalotest(inst)
-      ) {
+      if (Number(inst.sg.mem.emerge_time ?? 0) + CONFIG.tuning.EMERGED_TIME_LIMIT < GetTime() && !beefalotest(inst)) {
         inst.sg.goToState('submerge');
       } else if (inst.random() > 0.55) {
         inst.sg.goToState('idle2');
@@ -195,7 +192,7 @@ const states: StateDefinition<Inst, Name>[] = [
     onenter(inst) {
       inst.physics.SetActive(false);
       inst.AnimState.PlayAnimation(clips.emerge_fast.name, false);
-      inst.sg.mem.emerge_time = inst.GetTime();
+      inst.sg.mem.emerge_time = GetTime();
     },
     events: [
       {
@@ -654,18 +651,13 @@ CommonStates.AddRunStates(states, {
   endtimeline: [step(0)],
 });
 // Not ported (Lua 937-938): drownable and void rescue services.
-export function CarratStateGraph(inst: Inst, scheduler: GameTimeScheduler): CarratGraph {
-  const sg = new StateGraphInstance<Inst, Name>(
-    inst,
-    states,
-    [
-      ActionHandler('EAT', 'eat'),
-      ActionHandler('GOHOME', 'gohome'),
-      ActionHandler('PICKUP', 'pickup'),
-      ActionHandler('DROP', 'pickup'),
-    ],
-    scheduler,
-  );
+export function CarratStateGraph(inst: Inst): CarratGraph {
+  const sg = new StateGraphInstance<Inst, Name>(inst, states, [
+    ActionHandler('EAT', 'eat'),
+    ActionHandler('GOHOME', 'gohome'),
+    ActionHandler('PICKUP', 'pickup'),
+    ActionHandler('DROP', 'pickup'),
+  ]);
   for (const event of [
     CommonHandlers.OnSleepEx<Inst, Name, DefaultStateGraphSpec>(),
     CommonHandlers.OnWakeEx<Inst, Name, DefaultStateGraphSpec>(),

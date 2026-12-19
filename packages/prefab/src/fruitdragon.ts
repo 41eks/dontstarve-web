@@ -41,6 +41,7 @@ import { MakeCharacterPhysics, MakeHauntablePanicAndIgnite, MakeSmallFreezableCh
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
@@ -51,7 +52,7 @@ export const FRUITDRAGON_ID = CONFIG.prefab;
  */
 
 /** TheWorld and SpawnPrefab as fruitdragon.lua and its brain reach them. */
-export type FruitDragonWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+export type FruitDragonWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
     getWatchWorldContent: GetWatchWorldContent;
     componentUpdates?: ComponentUpdates;
@@ -129,7 +130,7 @@ export class FruitDragonInstance extends PrefabInstance implements FruitDragonSt
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random(), read by the brain and the stategraph.
@@ -345,7 +346,7 @@ const GetRemainingTimeAwake = luaFunction('GetRemainingTimeAwake', (inst: FruitD
     (tuning.AWAKE_TIME_MIN + inst.sleep_variance * tuning.AWAKE_TIME_VAR) *
     (inst._is_ripe ? tuning.AWAKE_TIME_RIPE_MOD : 1) *
     (inst.components.entitytracker.GetEntity('home') === undefined ? tuning.AWAKE_TIME_HOMELESS_MOD : 1);
-  return max_awake_time - (inst.GetTime() - inst._wakeup_time);
+  return max_awake_time - (GetTime() - inst._wakeup_time);
 });
 
 /** Lua 163-166. */
@@ -354,18 +355,18 @@ const GetRemainingNapTime = luaFunction('GetRemainingNapTime', (inst: FruitDrago
     (tuning.NAP_TIME_MIN + inst.sleep_variance * tuning.NAP_TIME_VAR) *
     (inst._is_ripe ? tuning.NAP_TIME_RIPE_MOD : 1) *
     (inst.components.entitytracker.GetEntity('home') ? tuning.NAP_TIME_HOMELESS_MOD : 1);
-  return max_awake_time - (inst.GetTime() - inst._nap_time);
+  return max_awake_time - (GetTime() - inst._nap_time);
 });
 
 /** Lua 168-171. */
 const StartNextNapTimer = luaFunction('StartNextNapTimer', (inst: FruitDragonInstance): void => {
-  inst._wakeup_time = inst.GetTime();
+  inst._wakeup_time = GetTime();
   inst.sleep_variance = inst.random();
 });
 
 /** Lua 173-176. */
 const StartNappingTimer = luaFunction('StartNappingTimer', (inst: FruitDragonInstance): void => {
-  inst._nap_time = inst.GetTime();
+  inst._nap_time = GetTime();
   inst.sleep_variance = inst.random();
 });
 
@@ -525,7 +526,7 @@ const OnEntitySleep = luaFunction('OnEntitySleep', (inst: FruitDragonInstance): 
     inst._findnewhometask = undefined;
   }
 
-  inst._entitysleeptime = inst.GetTime();
+  inst._entitysleeptime = GetTime();
 });
 
 /** Lua 311-342. */
@@ -534,7 +535,7 @@ const OnEntityWake = luaFunction('OnEntityWake', (inst: FruitDragonInstance): vo
     return;
   }
 
-  const dt = inst.GetTime() - inst._entitysleeptime;
+  const dt = GetTime() - inst._entitysleeptime;
   if (dt > 1) {
     if (inst.components.entitytracker.GetEntity('home') === undefined) {
       FindNewHome(inst);
@@ -609,23 +610,18 @@ function OnUpdate(inst: FruitDragonInstance, dt: number): void {
   if (inst.status.value !== 'active' || inst.components.health.IsDead()) {
     return;
   }
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 
 /** Lua 374-490: fn on the master sim, in its order. */
 function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { readonly archives: unknown }) {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error('fruitdragon needs the world scheduler');
-  }
   const inst = new FruitDragonInstance(
     FRUITDRAGON_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     groundMap: world.groundMap,
@@ -641,7 +637,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   // Lua 387: MakeCharacterPhysics is the definition's physics. Lua 389-391: SetBank / SetBuild are the definition's
   // assets; the build and symbols AnimState declares are drawn from inst.AnimState.
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
@@ -660,14 +656,14 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   // Lua 411-414.
   inst.sounds = CONFIG.sounds;
   inst._sleep_interrupted = true;
-  inst._wakeup_time = inst.GetTime();
+  inst._wakeup_time = GetTime();
   inst._nap_time = -Infinity;
 
-  addComponent(inst, 'timer', Timer, scheduler);
+  addComponent(inst, 'timer', Timer);
 
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => GetStatus(inst);
 
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(tuning.HEALTH);
   health.fire_damage_scale = 0;
 
@@ -714,7 +710,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   inst.MakeUnripe = force => MakeUnripe(inst, force);
 
   inst.SetBrain(entity => new FruitDragonBrain(entity));
-  inst.SetStateGraph(entity => FruitDragonStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => FruitDragonStateGraph(entity));
   inst.sg.mem.burn_on_electrocute = true; //it's plant-based. will have the short stun, but won't actually burn though.
 
   // Lua 469: MakeHauntablePanicAndIgnite(inst)
@@ -741,7 +737,6 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   // health.lua SetVal: a dead fruit dragon erodes away after two seconds.
   const erosion = new ErodeAway(
-    scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,

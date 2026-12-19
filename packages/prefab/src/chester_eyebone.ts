@@ -12,6 +12,7 @@ import { bindItemWorld, type ItemPrefabDefinition } from './groundItems';
 import { ChesterInstance } from './chester';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 
 export const CHESTER_EYEBONE_ID = CONFIG.prefab;
 /** The inventory atlas and the base entry of the eyebone art. */
@@ -235,7 +236,7 @@ function RespawnChester(inst: ChesterEyeboneInstance): void {
 function StartRespawn(inst: ChesterEyeboneInstance, time = 0): void {
   StopRespawn(inst);
   inst.respawntask = inst.DoTaskInTime(time, () => RespawnChester(inst));
-  inst.respawntime = inst.GetTime() + time;
+  inst.respawntime = GetTime() + time;
   CloseEye(inst);
 }
 
@@ -245,7 +246,7 @@ function FixChester(inst: ChesterEyeboneInstance): void {
   if (!RebindChester(inst)) {
     CloseEye(inst);
     if (inst.components.inventoryitem.owner !== null) {
-      const remaining = inst.respawntime === undefined ? 0 : Math.max(0, inst.respawntime - inst.GetTime());
+      const remaining = inst.respawntime === undefined ? 0 : Math.max(0, inst.respawntime - GetTime());
       StartRespawn(inst, remaining);
     }
   }
@@ -262,7 +263,7 @@ function OnPutInInventory(inst: ChesterEyeboneInstance): void {
 function OnSave(inst: ChesterEyeboneInstance, data: EntityPersistData): void {
   data.EyeboneState = inst.EyeboneState;
   if (inst.respawntime !== undefined) {
-    const time = inst.GetTime();
+    const time = GetTime();
     if (inst.respawntime > time) {
       data.respawntimeremaining = inst.respawntime - time;
     }
@@ -280,7 +281,7 @@ function OnLoad(inst: ChesterEyeboneInstance, data: EntityPersistData): void {
     MorphSnowEyebone(inst);
   }
   if (data.respawntimeremaining !== undefined) {
-    inst.respawntime = data.respawntimeremaining + inst.GetTime();
+    inst.respawntime = data.respawntimeremaining + GetTime();
   } else {
     OpenEye(inst);
   }

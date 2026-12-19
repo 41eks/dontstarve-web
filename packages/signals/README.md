@@ -32,22 +32,23 @@ class SeasonObserver {
 
 本地 signal 应保持为所属 class 的私有输入；消费者一旦读取它，就归这个 class 生命周期管理，停止时整个 effect 会被清理。不要把同一个本地 signal 交给生命周期独立的其他 class；其他 class 应分别从世界 signal 创建自己的本地 signal。普通 JavaScript class 没有自动析构回调，仍由实体移除／场景销毁调用 class 的 `dispose()`。`DeciduousTreeLeaves` 只保存本地 signal 的统一清理函数，季节回调继续用普通 `createEffect`，季节转换、初始化／读档和调试命令行为不变。
 
-`WorldContentKey` 统一定义 `Cycle`、`Season`、`Temperature`、`Wind`、`PerishClock` 与 `SnowLevel`；`Cycle` 是世界从 `clock.phase` 纯派生的 `'day' | 'dusk' | 'night'`，不另存可写阶段。`WorldContentContext` 定义世界来源、共享调度器和 `getWatchWorldContent` 契约，应用的 `WorldState` 与 prefab 的 `WorldContext` 共用它，prefab 不再重复定义昼夜、季节信号的类型。`WorldContext` 另补充场景、相机和物理接口。
+`WorldContentKey` 统一定义 `Cycle`、`Season`、`Temperature`、`Wind`、`PerishClock` 与 `SnowLevel`；`Cycle` 是世界从 `clock.phase` 纯派生的 `'day' | 'dusk' | 'night'`，不另存可写阶段。`WorldContentContext` 定义世界来源和 `getWatchWorldContent` 契约，应用的 `WorldState` 与 prefab 的 `WorldContext` 共用它，prefab 不再重复定义昼夜、季节信号的类型。`WorldContext` 另补充场景、相机和物理接口。
 
-世界提供绑定自身原始来源的 `getWatchWorldContent(key, registerCleanup)` 函数，内部调用 `watchSignal`，返回保留 `get()`／`set()`／`value` 的本地 signal，并附带只读的 `scheduler` 引用。同一世界的 所有世界内容键以及不同消费者取得的 scheduler 都是同一实例。Mole 将同一个函数直接传给 Sleeper；函数没有绑定 Mole 的清理列表，Sleeper 用自己的清理注册创建私有 `cycle`，移除时独立释放。Sleeper 的测试回调接收阶段值 `(inst, cycle)`，无需暴露或转交组件的本地 signal。
+世界提供绑定自身原始来源的 `getWatchWorldContent(key, registerCleanup)` 函数，内部调用 `watchSignal`，返回保留 `get()`／`set()`／`value` 的本地 signal。游戏时间不随世界内容传递，组件直接使用全局 `scheduler`。Mole 将同一个函数直接传给 Sleeper；函数没有绑定 Mole 的清理列表，Sleeper 用自己的清理注册创建私有 `cycle`，移除时独立释放。Sleeper 的测试回调接收阶段值 `(inst, cycle)`，无需暴露或转交组件的本地 signal。
 `getWatchWorldContent(key, registerCleanup, { tile })` 可选传入实体私有的 `TileTracker.tile`：对应 tickingarea memo 为 `false` 时，本地 signal 不读取全局源（不订阅），保留最后一次同步的值；变回 `true` 时重新订阅并立即同步。tile 的刷新由实体自己负责（位置赋值后调 `tracker.moved()`，累计 60 次刷新一次）。tile 在网格外或世界未提供 tickingarea 时不门控；清理时一并释放该 memo，所以 tile signal 只能给一个消费者使用。萤火虫是当前的使用者。
 
 ```ts
 // Sleeper 内部；getWatchWorldContent 是世界注入的函数。
 this.cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => this.cleanups.push(stop));
-const { scheduler } = this.cycle; // 和世界、Mole、Molehill 共用同一个实例
-this.test = new ComponentTimer(scheduler, () => this.runTest());
+this.test = new ComponentTimer(() => this.runTest()); // 计时在全局 scheduler 上
 createEffect(() => this.runTest(this.cycle.get()));
 ```
 
-包导出的同名函数也可通过 `bindWorldContent(sources)` 解析当前世界，或用第三个参数显式指定包含 `scheduler` 的世界来源。应用注入的函数始终绑定所属世界；旧世界的清理不会解除新世界的绑定。组件释放只停止自身的监听和 timer，不释放 scheduler；世界状态负责创建、恢复游戏时间起点和销毁该实例。`GameTimeScheduler` 的实现位于本包，原 `componets/src/gameTimeScheduler.ts` 路径保留重新导出，类身份及调度行为一致。
+包导出的同名函数也可通过 `bindWorldContent(sources)` 解析当前世界，或用第三个参数显式指定世界来源。应用注入的函数始终绑定所属世界；旧世界的清理不会解除新世界的绑定。组件释放只停止自身的监听和 timer。
 
-`GameTimeScheduler` 使用带任务索引的最小堆：注册、取消及取出到期任务为 `O(log N)`，无到期任务时推进时间为 `O(1)`，不扫描等待中的任务。任务先按截止时间、再按登记顺序排序，同一截止时间保持 FIFO；长帧追赶时，回调读取到自己的实际截止时间，回调新建的到期任务继续在同一次推进中执行。取消立即从堆中移除任务并释放回调，不积累取消标记；执行、取消或销毁后的旧取消句柄重复调用无副作用。组件 timer 的暂停、恢复、到期及保存规则、普通 effect 的微任务调度均保持原有语义。
+游戏时间只有一个时钟：本包导出全局 `scheduler` 和 `GetTime()`，对应 Lua 的 `scheduler = Scheduler()`（scheduler.lua 324）与 `GetTime()`（mainfunctions.lua 565）；类本身不导出为值，不能另建时钟。`componets/src/gameTimeScheduler.ts` 重新导出同一对象。`scheduler.Reset(time)` 开始新的世界会话：丢弃全部挂起任务，把时间设为 `time`，并重置挂在 `tickUpdate` 上的全局 `SGManager`；应用在 `createWorldState` 中按存档的 `elapsedSeconds` 调用，测试由 `tests/fixtures/resetScheduler.ts` 在每个用例前调用。推进中若回调触发 `Reset`，本次推进在新会话的时间处停止。
+
+`GameTimeScheduler` 使用带任务索引的最小堆：注册、取消及取出到期任务为 `O(log N)`，无到期任务时推进时间为 `O(1)`，不扫描等待中的任务。任务先按截止时间、再按登记顺序排序，同一截止时间保持 FIFO；长帧追赶时，回调读取到自己的实际截止时间，回调新建的到期任务继续在同一次推进中执行。取消立即从堆中移除任务并释放回调，不积累取消标记；执行、取消或重置后的旧取消句柄重复调用无副作用。组件 timer 的暂停、恢复、到期及保存规则、普通 effect 的微任务调度均保持原有语义。
 
 世界温度 signal 由 `packages/componets/src/worldtemperature.ts` 的 `WorldTemperature` 组件创建、计算和释放，保持 Lua 的职责边界；组件管理季节项、昼夜项、噪声时间、温度修正和存档，对共享昼夜、季节输入分别创建私有 `watchSignal`。世界初始化完成恢复后，把该温度 signal 的只读视图注入 `WorldContentEnvironment.temperature`，与 Cycle、Season 和共享 scheduler 一起绑定。`worldContent.ts` 只定义 Temperature 的类型、解析枚举键并创建私有监听，不计算或复制温度。消费方使用 `getWatchWorldContent(WorldContentKey.Temperature, registerCleanup)`；60 帧结算、部分结算和保存／恢复沿用现有行为。
 

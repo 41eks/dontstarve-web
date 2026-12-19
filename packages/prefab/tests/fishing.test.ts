@@ -21,7 +21,7 @@ import { playerInst, createPlayer } from '../../../tests/fixtures/playerVisual';
 import { pondPrefabs, POND_ID } from '../src/pond';
 import { prefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup } from '../../display/src';
-import { createEquipmentExistenceState, GameTimeScheduler } from '../../signals/src';
+import { createEquipmentExistenceState, scheduler } from '../../signals/src';
 import type { ActionWorldContext } from '../../stategraphs/src/actionContext';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { inventorySlotAddress } from '../../inventory/src';
@@ -50,9 +50,8 @@ afterEach(() => {
 });
 
 it('hooks, releases and removes fish, respawns them on game time and saves the remaining count', () => {
-  const scheduler = new GameTimeScheduler(),
-    tags = new Set<string>();
-  const fishable = new Fishable({ addTag: tag => tags.add(tag), removeTag: tag => tags.delete(tag) }, scheduler);
+  const tags = new Set<string>();
+  const fishable = new Fishable({ addTag: tag => tags.add(tag), removeTag: tag => tags.delete(tag) });
   fishable.AddFish('pondfish', 'fish01');
   fishable.SetRespawnTime(160);
   expect(tags.has('fishable')).toBe(true);
@@ -72,7 +71,7 @@ it('hooks, releases and removes fish, respawns them on game time and saves the r
   expect(tags.has('fishable')).toBe(false);
   fishable.Unfreeze();
   expect(tags.has('fishable')).toBe(true);
-  const restored = new Fishable({ addTag() {}, removeTag() {} }, scheduler);
+  const restored = new Fishable({ addTag() {}, removeTag() {} });
   restored.SetRespawnTime(160);
   restored.OnLoad({ fish: 7 });
   scheduler.advance(160);
@@ -83,7 +82,6 @@ it('hooks, releases and removes fish, respawns them on game time and saves the r
 });
 
 it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a strained rod is lost', async () => {
-  const scheduler = new GameTimeScheduler();
   const player = await createPlayer('/dst/data/anim');
   player.position.set(0, 0, 20);
   const animation = playerInst(player);
@@ -96,7 +94,7 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
   } as unknown as ActionWorldContext;
-  const ponds = prefabManager(new PrefabDisplayGroup(world.scene), '/dst/data/anim', { scheduler }, pondPrefabs);
+  const ponds = prefabManager(new PrefabDisplayGroup(world.scene), '/dst/data/anim', {}, pondPrefabs);
   const spawned = ponds.spawn(POND_ID, new THREE.Vector3());
   const pond = world.scene.children.find(child => prefabInstance(child) === spawned)!;
   const landed: { prefab: string; position: THREE.Vector3 }[] = [];
@@ -106,7 +104,6 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     const entity = testItem({ itemId: 'fishingrod', count: 1 });
     entity.BindWorld({
       ...entity.worldServices,
-      scheduler,
       componentUpdates: updates,
       dropLoot: (items, position) =>
         landed.push({ prefab: items[0].itemId, position: new THREE.Vector3().copy(position) }),
@@ -219,9 +216,8 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     expect(controller.request(pondEntity())).toBe(true);
     controller.update(0);
     advanceUntil(() => animation.sg.stateName === 'fishing');
-    scheduler.advance(40); // nibble: 4 + (1 - .9) * 36 s
-    advancePlayer(animation, 1 / 30);
-    expect(animation.sg.stateName).toBe('fishing_nibble');
+    // nibble: 4 + (1 - .9) * 36 s on the one game clock, which also runs the player's graph.
+    advanceUntil(() => animation.sg.stateName === 'fishing_nibble');
     controller.request(pondEntity());
     advancePlayer(animation, 1 / 30);
     expect(fishable().fishleft).toBe(8);
@@ -248,18 +244,16 @@ it('casts at a pond, waits for a bite, hooks, reels and lands a pondfish; a stra
     tool.destroy();
     ponds.dispose();
     updates.dispose();
-    scheduler.dispose();
   }
 });
 
 it('lands the fish and notifies the fisherman when the rod spends its last use', () => {
-  const scheduler = new GameTimeScheduler();
   const entity = testItem({ itemId: 'fishingrod', count: 1, remainingUses: 1 });
   const dropLoot = vi.fn();
-  entity.BindWorld({ ...entity.worldServices, scheduler, dropLoot });
+  entity.BindWorld({ ...entity.worldServices, dropLoot });
   configureFishingRodEntity(entity);
   const rod = entity.components.fishingrod!;
-  const fishable = new Fishable({ addTag() {}, removeTag() {} }, scheduler);
+  const fishable = new Fishable({ addTag() {}, removeTag() {} });
   fishable.AddFish('pondfish', 'fish01');
   const fisherman = { PushEvent: vi.fn(), getPosition: () => new THREE.Vector3(3, 0, 0) };
   try {
@@ -277,18 +271,16 @@ it('lands the fish and notifies the fisherman when the rod spends its last use',
   } finally {
     entity.destroy();
     fishable.OnRemoveFromEntity();
-    scheduler.dispose();
   }
 });
 
 it('gives a fishing rod with c_give and saves worn rods and pond fish through c_save', async () => {
-  const scheduler = new GameTimeScheduler(),
-    scene = new THREE.Scene();
+  const scene = new THREE.Scene();
   const inventory = createPickupInventory(),
     restoredInventory = createPickupInventory();
   const displays = new PrefabDisplayGroup(scene);
-  const ponds = prefabManager(displays, '/dst/data/anim', { scheduler }, pondPrefabs),
-    restored = prefabManager(displays, '/dst/data/anim', { scheduler }, pondPrefabs);
+  const ponds = prefabManager(displays, '/dst/data/anim', {}, pondPrefabs),
+    restored = prefabManager(displays, '/dst/data/anim', {}, pondPrefabs);
   try {
     expect((await executeDebugCommand('c_give("fishingrod")', inventory)).ok).toBe(true);
     const rod = inventory.getEntity(inventorySlotAddress(0))!;
@@ -334,6 +326,5 @@ it('gives a fishing rod with c_give and saves worn rods and pond fish through c_
     restored.dispose();
     inventory.dispose();
     restoredInventory.dispose();
-    scheduler.dispose();
   }
 });

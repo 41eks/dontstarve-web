@@ -144,7 +144,7 @@ export function registerScenePrefabs(
   const buildingPlacement = registerBuildings(target, services);
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
-  registerPrefabFamily(target, worldFxRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, worldFxRegistration);
   registerPrefabFamily(target, staffProjectileRegistration, {
     fx: services.worldFx,
     componentUpdates: services.worldState.componentUpdates,
@@ -163,7 +163,7 @@ export function registerScenePrefabs(
   );
   registerBundleContainer(target, services);
   registerStaffLights(target, services);
-  registerStaffCastingLights(target, services);
+  registerStaffCastingLights(target);
   registerBulbPlants(target, services);
   registerStalagmites(target, services);
   registerFossilStalkers(target, services);
@@ -175,9 +175,8 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, atriumPillarRegistration);
   registerPrefabFamily(target, archivePillarRegistration);
   registerVaultPillars(target);
-  registerPrefabFamily(target, monkeyPillarRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, monkeyPillarRegistration);
   registerPrefabFamily(target, tentaclePillarRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
   });
   registerCaveEntrances(target, services);
@@ -189,7 +188,7 @@ export function registerScenePrefabs(
   registerArchiveProps(target, services);
   registerSkeletons(target, services);
   registerHoundbones(target, services);
-  registerBeeQueenHives(target, services);
+  registerBeeQueenHives(target);
   registerDragonflies(target, services);
   registerDragonflySpawners(target, services);
   registerMarbleBeanSaplings(target, services);
@@ -207,27 +206,18 @@ export function registerScenePrefabs(
   registerCacti(target, services);
   registerPlantNormal(target, services);
   registerFarmPlots(target, services);
-  registerLavaPonds(target, services);
+  registerLavaPonds(target);
   registerTumbleweeds(target, services);
   registerHotsprings(target, services);
   registerWormholes(target, services);
-  registerPrefabFamily(target, telebaseRegistration, {
-    scheduler: services.worldState.scheduler,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
-  });
-  registerPrefabFamily(target, trapStarfishRegistration, {
-    scheduler: services.worldState.scheduler,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
-  });
-  registerPrefabFamily(target, boatRegistration, {
-    scheduler: services.worldState.scheduler,
-    spawnGroundItem: services.groundItems.spawnGroundItem,
-  });
+  registerPrefabFamily(target, telebaseRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
+  registerPrefabFamily(target, trapStarfishRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
+  registerPrefabFamily(target, boatRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
   registerPortals(target, services);
   registerResurrectionStones(target, services);
   registerDaywalkerPillars(target, services);
   registerNightmareGrowths(target, services);
-  registerPrefabFamily(target, herdRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, herdRegistration, {});
   registerBeefalos(target, services);
   registerChestCompanions(target, services);
   registerLightningGoats(target, services);
@@ -246,53 +236,46 @@ export function registerScenePrefabs(
   registerMoonTrees(target, services);
   registerPigKings(target, services);
   registerPrefabFamily(target, bernieRegistration, bernieWorld);
-  registerPrefabFamily(target, statueGlommerRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, statueGlommerRegistration);
   registerMoonFissures(target, services);
   registerMoonAltars(target, services);
   registerWatertreePillars(target, services);
   registerOceanTrees(target, services);
   registerOceanTreePillars(target, services);
   registerPrefabFamily(target, bullkelpPlantRegistration, {
-    scheduler: services.worldState.scheduler,
     fire: services.prefabFire,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     map: services.turfMap,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, oceanVineRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
   });
   registerPrefabFamily(target, reedsRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, wormlightPlantRegistration, {
-    scheduler: services.worldState.scheduler,
     fire: services.prefabFire,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     cameraHeading: services.view.cameraHeading,
   });
   registerPrefabFamily(target, catcoondenRegistration, {
-    scheduler: services.worldState.scheduler,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
     restoreItem: record => services.inventory.entities.restore(record),
   });
   registerPrefabFamily(target, tentacleRegistration, {
-    scheduler: services.worldState.scheduler,
     componentUpdates: services.worldState.componentUpdates,
     fx: services.worldFx,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerMastMalbatross(target, services);
   registerSupportPillars(target, services);
-  registerPrefabFamily(target, oasislakeRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, oasislakeRegistration);
   registerPrefabFamily(target, beehiveRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
     fire: services.prefabFire,
@@ -300,24 +283,18 @@ export function registerScenePrefabs(
     isOcean: position => services.turfMap.isOceanAtWorld(position),
   });
   registerPrefabFamily(target, slurtleholeRegistration, {
-    scheduler: services.worldState.scheduler,
     worldEvents: services.worldEvents,
     fire: services.prefabFire,
   });
-  registerPrefabFamily(target, shadowForgeRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, shadowForgeRegistration);
   registerPrefabFamily(target, spiderdenRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     groundCreep: services.groundCreep,
     spawnGroundItem: services.groundItems.spawnGroundItem,
   });
-  registerPrefabFamily(target, dropperwebRegistration, {
-    scheduler: services.worldState.scheduler,
-    groundCreep: services.groundCreep,
-  });
-  registerPrefabFamily(target, seastackRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, dropperwebRegistration, { groundCreep: services.groundCreep });
+  registerPrefabFamily(target, seastackRegistration);
   registerPrefabFamily(target, wasphiveRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
@@ -327,26 +304,21 @@ export function registerScenePrefabs(
   registerAtriumFence(target, services);
   registerAtriumGate(target, services);
   registerPrefabFamily(target, ruinsStatueRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
   });
   registerRuinsRelics(target, services);
   registerPrefabFamily(target, atriumStatueRegistration, {
-    scheduler: services.worldState.scheduler,
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fx: services.worldFx,
   });
   registerNightmareLights(target, services);
-  registerPrefabFamily(target, fissureRegistration, {
-    scheduler: services.worldState.scheduler,
-    getWatchWorldContent: services.worldState.getWatchWorldContent,
-  });
+  registerPrefabFamily(target, fissureRegistration, { getWatchWorldContent: services.worldState.getWatchWorldContent });
   registerPrefabFamily(target, atriumOvergrowthRegistration);
-  registerPrefabFamily(target, atriumRubbleRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, atriumRubbleRegistration);
   registerChessJunk(target, services);
   registerChesspieces(target, services);
-  registerPrefabFamily(target, archiveCentipedeHuskRegistration, { scheduler: services.worldState.scheduler });
+  registerPrefabFamily(target, archiveCentipedeHuskRegistration);
   registerMarshPlants(target, services);
   registerPonds(target, services);
   registerNightmareRocks(target, services);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { POND_MOS_ID, pondPrefabs, PondInstance } from '../src/pond';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -27,16 +27,13 @@ function setup(playerPosition = new THREE.Vector3()) {
   );
   const worldState = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const plants: PrefabInstance[] = [];
   const definitions = pondPrefabs({
-    scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     // marsh_plant is another prefab family; the pond test only checks the child offsets and parenting.
     spawnPrefab: (prefab: string, position: THREE.Vector3) => {
@@ -58,10 +55,9 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
     worldState.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, scheduler, plants, snow, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, plants, snow, dispose };
 }
 /** The imported default save's mosquito ponds, as the game's save reader parses them. */
 async function importedPonds(): Promise<EntitySaveRecord[]> {
@@ -82,7 +78,7 @@ it('loads the imported pond records with the mosquito spawner, timers and plants
   expect(ponds).toHaveLength(15);
   const children = ponds.map(record => record.components.childspawner?.childreninside);
   expect(new Set(children)).toEqual(new Set([3, 4]));
-  const { spawn, definitions, plants, scheduler, dispose } = setup();
+  const { spawn, definitions, plants, dispose } = setup();
   try {
     const inst = spawn(ponds[0]!);
     expect(clip(inst)).toMatchObject({ name: 'idle_mos', loop: true });
@@ -139,7 +135,7 @@ it('rebuilds the idle_mos clip after tile sleep', async () => {
 });
 
 it('freezes on snow and thaws back to idle_mos', async () => {
-  const { spawn, scheduler, snow, dispose } = setup();
+  const { spawn, snow, dispose } = setup();
   try {
     const inst = spawn({ id: 'frozen-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
@@ -170,7 +166,7 @@ it('keeps a c_spawn pond through c_save and a reload, and rejects c_give', async
       (await executeDebugCommand('c_spawn("pond_mos")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("pond_mos")', inventory)).ok).toBe(false);
-    first.scheduler.advance(0);
+    scheduler.advance(0);
     const before = first.registry.exportRecords();
     expect(before.pond_mos).toHaveLength(1);
     expect(before.pond_mos![0]!.components).toMatchObject({

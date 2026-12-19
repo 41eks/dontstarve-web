@@ -105,7 +105,6 @@ function OnEntityWake(inst: CactusInstance): void {
  */
 function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
   const inst = new CactusInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
-  inst.BindScheduler(world.scheduler);
   inst.world = world;
   inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
   inst.addTag('plant');
@@ -124,7 +123,6 @@ function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       onEmpty: () => makeemptyfn(inst),
       onTransplant: () => ontransplantfn(inst),

@@ -1,17 +1,15 @@
 import { Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { GroundCreep, GroundCreepEntity } from '../src/groundcreep';
 import { TILE_SIZE, WORLD_SCALE } from '../../prefab/src/tile';
 
 const cellCentre = (col: number, row: number) => new Vector3((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE);
 
 function setup(blocked: ReadonlySet<string> = new Set()) {
-  const scheduler = new GameTimeScheduler();
   const player = { position: cellCentre(0, 0) };
   const creep = new GroundCreep(
     { cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: (col, row) => !blocked.has(`${col},${row}`) },
-    scheduler,
     () => [player],
   );
   const source = (col: number, row: number, radius: number) => {
@@ -30,7 +28,7 @@ function setup(blocked: ReadonlySet<string> = new Set()) {
     }
     return cells;
   };
-  return { scheduler, creep, source, covered, dispose: () => (creep.dispose(), scheduler.dispose()) };
+  return { creep, source, covered, dispose: () => creep.dispose() };
 }
 
 let current: ReturnType<typeof setup> | undefined;
@@ -41,7 +39,7 @@ describe('GroundCreep', () => {
     const s = (current = setup());
     s.source(0, 0, 9);
     s.creep.FastForward();
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     // spiderden stage 2: 9 units is 2.25 tiles, so the tiles at (±2, ±1) are in and (±2, ±2) are out.
     expect(s.covered()).toHaveLength(21);
     expect(s.creep.IsCreepAtCell(2, 1)).toBe(true);
@@ -55,21 +53,21 @@ describe('GroundCreep', () => {
   it('grows from the seeded tile one ring per update, then recedes from its bare edges after SetRadius(0)', () => {
     const s = (current = setup());
     const den = s.source(0, 0, 9);
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(s.covered()).toEqual(['0,0']);
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(s.covered()).toHaveLength(9);
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect(s.covered()).toHaveLength(21);
 
     den.SetRadius(0);
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     const receding = s.covered();
     // The outer tiles, with more than 2 bare neighbours, go first; the inner ring and centre are still there.
     expect(receding.length).toBeGreaterThan(0);
     expect(receding.length).toBeLessThan(21);
     expect(receding).toContain('0,0');
-    s.scheduler.advance(5);
+    scheduler.advance(5);
     expect(s.covered()).toEqual([]);
   });
 
@@ -79,7 +77,7 @@ describe('GroundCreep', () => {
     // 200 units from the player: only SetRadius's own seed is placed.
     s.source(50, 50, 9);
     s.creep.FastForward();
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     expect(s.creep.IsCreepAtCell(1, 0)).toBe(false);
     // The near den's 21 tiles less the blocked one, plus the far den's seed alone.
     expect(s.covered()).toHaveLength(21);

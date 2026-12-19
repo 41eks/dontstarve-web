@@ -2,7 +2,7 @@ import { Group, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Burnable } from '../../componets/src/burnable';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { Sleeper } from '../../componets/src/sleeper';
@@ -23,12 +23,11 @@ afterEach(() => {
 });
 
 it('launches both item variants, applies the source cooldown, and reports success only for LaunchAndPerish', () => {
-  const scheduler = new GameTimeScheduler();
   const updates = new ComponentUpdates();
   const ignite = testItem({ itemId: 'gunpowder', count: 1 });
   const perish = testItem({ itemId: 'rock_avocado_fruit_ripe', count: 1 });
   const igniteBody = addComponent(ignite, 'inventoryphysics', InventoryPhysics, updates, WORLD_SCALE);
-  const burnable = addComponent(ignite, 'burnable', Burnable, scheduler);
+  const burnable = addComponent(ignite, 'burnable', Burnable);
   const perishBody = addComponent(perish, 'inventoryphysics', InventoryPhysics, updates, WORLD_SCALE);
   ignite.components.inventoryitem.SetLanded(true, false);
   perish.components.inventoryitem.SetLanded(true, false);
@@ -39,8 +38,6 @@ it('launches both item variants, applies the source cooldown, and reports succes
     PushEvent: vi.fn(),
     getPosition: () => new Vector3(2, 0, 0),
   };
-  ignite.BindScheduler(scheduler);
-  perish.BindScheduler(scheduler);
   const roll = vi.spyOn(Math, 'random').mockReturnValue(0.5);
   try {
     MakeHauntableLaunchAndIgnite(ignite, undefined, undefined, undefined, 4, HAUNT_INSTANT_REZ);
@@ -75,17 +72,14 @@ it('launches both item variants, applies the source cooldown, and reports succes
     ignite.destroy();
     perish.destroy();
     updates.dispose();
-    scheduler.dispose();
   }
 });
 
 it('wakes the sleeper before rolling for panic and keeps the combo panic on its own timer', () => {
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const inst = entityOf(new Group(), 'rabbit');
   const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent);
   sleeper.SetWakeTest(() => false);
-  inst.BindScheduler(scheduler);
   const ghost = { hasTag: () => true, PushEvent: vi.fn() };
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   try {
@@ -111,6 +105,5 @@ it('wakes the sleeper before rolling for panic and keeps the combo panic on its 
   } finally {
     inst.remove();
     world.unbind();
-    scheduler.dispose();
   }
 });

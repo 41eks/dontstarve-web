@@ -7,7 +7,6 @@ import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { Freezable } from '../../componets/src/freezable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -20,6 +19,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeLargeFreezableCharacter, type FreezableWorld } from './standardcomponents';
+import { GetTime } from '@dontstarve-web/signals';
 
 export const TENTACLE_ID = CONFIG.prefab;
 export const TENTACLE_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -33,7 +33,6 @@ const RETARGET_MUST_TAGS = ['_combat', '_health'];
 const RETARGET_CANT_TAGS = ['prey'];
 
 export interface TentacleWorld extends FreezableWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab of the loot items; absent draws no loot, as tentacle_pillar's port. */
   spawnGroundItem?: SpawnGroundItem;
@@ -118,10 +117,10 @@ function OnAttacked(inst: TentacleInstance, data: EventData<'attacked'>): void {
   } else if (current_target === data.attacker) {
     // Already targeting our attacker, just update the time.
     inst._last_attacker = current_target;
-    inst._last_attacked_time = inst.GetTime();
+    inst._last_attacked_time = GetTime();
     return;
   }
-  const time = inst.GetTime();
+  const time = GetTime();
   if (
     inst._last_attacker === current_target &&
     inst._last_attacked_time !== undefined &&
@@ -149,7 +148,7 @@ function fn(world: TentacleWorld): TentacleInstance {
     TENTACLE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
-  inst.BindWorld({ scheduler: world.scheduler, fx: world.fx });
+  inst.BindWorld({ fx: world.fx });
   inst.AddSoundEmitter();
   // Physics:SetCylinder(0.25, 2) is the prefab's `physics` declaration.
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
@@ -158,13 +157,13 @@ function fn(world: TentacleWorld): TentacleInstance {
     inst.addTag(tag);
   }
 
-  inst.animstate = new AnimPlayback(world.scheduler, TENTACLE_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(TENTACLE_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name);
   inst._last_attacker = undefined;
   inst._last_attacked_time = undefined;
 
-  const health = addComponent(inst, 'health', Health, undefined, world.scheduler);
+  const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(CONFIG.health);
 
   const combat = addComponent(inst, 'combat', Combat);
@@ -188,12 +187,12 @@ function fn(world: TentacleWorld): TentacleInstance {
     world.spawnGroundItem ? groundLootSpawner({ spawnGroundItem: world.spawnGroundItem }) : () => undefined,
   ).SetChanceLootTable(CONFIG.loot.table);
 
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.scheduler);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible);
   acidinfusible.SetFXLevel(CONFIG.acidinfusible.fxLevel);
   acidinfusible.SetMultipliers(CONFIG.acidinfusible.multipliers);
 
   inst.DropDeathLoot = DropDeathLoot;
-  inst.SetStateGraph(entity => TentacleStateGraph(entity, world.scheduler));
+  inst.SetStateGraph(entity => TentacleStateGraph(entity));
 
   inst.ListenForEvent('attacked', OnAttacked);
 

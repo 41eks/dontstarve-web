@@ -408,16 +408,13 @@ function ItemLose(inst: BookstationInstance): void {
 
 /** Lua 200-277: `local function fn`. `world` is TheWorld, a global in the Lua. */
 function fn(world: PrefabWorldContext, sprites: SpriteResources): BookstationInstance {
-  if (!world.scheduler) {
-    throw new Error('A bookstation needs a game scheduler');
-  }
   // Lua 201: local inst = CreateEntity()
   const inst = new BookstationInstance(BOOKSTATION_ID, new SpriteState({ name: '', none: true, billboard: true }));
   inst.BindWorld(world);
   // Lua 203: inst.entity:AddTransform() is part of PrefabInstance construction.
   // Lua 204: inst.entity:AddAnimState()
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  const playback = new AnimPlayback(world.scheduler, CLIP_LENGTHS, event => inst.PushEvent(event));
+  const playback = new AnimPlayback(CLIP_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
   // Lua 205: inst.entity:AddMiniMapEntity() is provided by PrefabInstance.
@@ -491,7 +488,7 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): BookstationIns
   // Lua 258: inst.components.workable:SetOnWorkCallback(onhit)
   inst.components.workable!.SetOnWorkCallback(onhit);
   // Lua 260: inst:AddComponent("hauntable")
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  addComponent(inst, 'hauntable', Hauntable);
   // Lua 261: inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
   inst.components.hauntable!.SetHauntValue(HAUNT_TINY);
   // Lua 263: MakeSnowCovered(inst)

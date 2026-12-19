@@ -1,6 +1,5 @@
 import { SpriteState, prefabDisplay, type SpriteResources } from '@dontstarve-web/display';
 import { createRenderEffect, createSignal, readonlySignal } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -213,18 +212,17 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
   };
 
   const fn: Fn = () => {
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A wood_chair needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A wood_chair needs the world's fire effects");
     }
-    const burnEnvironment: { fire: FireFxHost; scheduler: GameTimeScheduler } = { fire, scheduler };
+    const burnEnvironment: { fire: FireFxHost } = { fire };
     // AnimState:PlayAnimation("idle"), not looping; SetBank / SetBuild come from the definition's assets.
     const inst = new WoodChairInstance(
       WOOD_CHAIR_ID,
       new SpriteState({ name: CONFIG.idleAnimation, held: true, billboard: true }),
     );
     inst.BindWorld(world);
-    inst.BindScheduler(scheduler);
     inst.AddSoundEmitter();
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
     // MakeObstaclePhysics(inst, 0.25): the definition's physics builds the body; its blocker tag is the first below.
@@ -274,7 +272,7 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
     inst.ListenForEvent('onbuilt', (_inst, data) => OnBuilt(inst, data));
 
     // MakeHauntableWork(inst): its work callback is commented out in Lua, so the haunt returns false.
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetCooldown(CONFIG.hauntable.cooldown);
     hauntable.SetOnHauntFn(() => false);
 

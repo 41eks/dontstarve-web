@@ -9,7 +9,6 @@ import { BoatRing, BoatRingData } from '../../componets/src/boatring';
 import { BoatDrifter, BoatTrail, HealthSyncer, Reticule } from '../../componets/src/boatSignatures';
 import { Deployable, type DeployMap } from '../../componets/src/deployable';
 import { Fuel } from '../../componets/src/fuel';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Hull } from '../../componets/src/hull';
@@ -64,7 +63,6 @@ const WORLD_BACKGROUND_MESH_ORDER = -0.4;
 const SHOWN = readonlySignal(createSignal(true));
 
 export interface BoatWorld {
-  readonly scheduler: GameTimeScheduler;
   /** sinkloot's SpawnFragment("boards"). */
   readonly spawnGroundItem: SpawnGroundItem;
 }
@@ -189,7 +187,7 @@ function boatlip(owner: BoatInstance, sprites: SpriteResources) {
 }
 
 /** walkingplank.lua MakeWalkingPlank("walkingplank", "boat_plank_build")'s fn. */
-function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteResources) {
+function walkingplank(owner: BoatInstance, sprites: SpriteResources) {
   const plank = CONFIG.plank;
   const source = sprites.archive({
     animationArchive: plank.archive,
@@ -199,15 +197,14 @@ function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteReso
   const first = plank.clips[plank.states.retracted.clip].name;
   const instance = new WalkingPlankInstance(plank.prefab, new SpriteState({ name: first }), undefined, owner.status);
   return createArchiveEntity(plank.prefab, source, { name: first, instance }, plank.prefab, inst => {
-    inst.BindScheduler(world.scheduler);
     inst.AddSoundEmitter();
-    inst.animstate = new AnimPlayback(world.scheduler, PLANK_LENGTHS, event => inst.PushEvent(event));
+    inst.animstate = new AnimPlayback(PLANK_LENGTHS, event => inst.PushEvent(event));
     inst.AnimState.BindPlayback(inst.animstate);
     inst.onRemove(() => inst.animstate.dispose());
     for (const tag of plank.tags) {
       inst.addTag(tag);
     }
-    inst.SetStateGraph(inst => WalkingPlankStateGraph(inst, world.scheduler));
+    inst.SetStateGraph(inst => WalkingPlankStateGraph(inst));
     // prefabskin.lua walkingplank_init_fn: SetSkin(build_name, "boat_plank_build"), applied by TheSim:ReskinEntity.
     inst.sprite.setSkinSource({ art: sprites.archives, archives: plank.skins });
     SetGroundLayering(inst, plank);
@@ -216,7 +213,7 @@ function walkingplank(owner: BoatInstance, world: BoatWorld, sprites: SpriteReso
     addComponent(inst, 'lootdropper', LootDropper, () => undefined);
     addComponent(inst, 'inspectable', Inspectable);
     // walkingplank: Extend / Retract / Mount / AbandonShip are not ported.
-    addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(plank.hauntValue);
+    addComponent(inst, 'hauntable', Hauntable).SetHauntValue(plank.hauntValue);
   });
 }
 
@@ -251,10 +248,9 @@ function SpawnFragment(world: BoatWorld, lp: THREE.Vector3, offset_x: number, of
 function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: WalkablePlatformManager): ReturnType<WoodFn> {
   const idle = CONFIG.clips[CONFIG.states.idle.clip].name;
   const inst = new BoatInstance(CONFIG.prefab, new SpriteState({ name: idle }));
-  inst.BindScheduler(world.scheduler);
   // create_common_pre: SetBank / SetBuild are the definition's assets, MiniMapEntity:SetIcon its minimapIcon.
   inst.AddSoundEmitter();
-  inst.animstate = new AnimPlayback(world.scheduler, BOAT_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(BOAT_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   for (const tag of CONFIG.tags) {
@@ -295,7 +291,7 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: Walkable
   });
   inst.onRemove(() => inst.sprite.detachFx(CONFIG.lip.prefab));
 
-  const plank = walkingplank(inst, world, sprites);
+  const plank = walkingplank(inst, sprites);
   const [plankX, plankZ] = CONFIG.plank.offset;
   hull.AttachEntityToBoat(plank.instance, plankX, plankZ, true);
   hull.SetPlank(plank.instance);
@@ -315,14 +311,14 @@ function wood_fn(world: BoatWorld, sprites: SpriteResources, platforms: Walkable
   addComponent(inst, 'boatphysics', BoatPhysics);
   addComponent(inst, 'boatdrifter', BoatDrifter);
   addComponent(inst, 'savedrotation', SavedRotation);
-  const health = addComponent(inst, 'health', Health, CONFIG.maxHealth, world.scheduler);
+  const health = addComponent(inst, 'health', Health, CONFIG.maxHealth);
   health.SetMaxHealth(CONFIG.maxHealth);
   health.nofadeout = CONFIG.nofadeout;
   // repairable (repairmaterial = MATERIALS.WOOD) comes before health in the source; Repairable binds the health it
   // repairs when constructed, so it is added once health exists.
   addComponent(inst, 'repairable', Repairable, undefined, CONFIG.repairMaterial);
 
-  inst.SetStateGraph(inst => BoatStateGraph(inst, world.scheduler));
+  inst.SetStateGraph(inst => BoatStateGraph(inst));
   inst.sinkloot = empty_loot_function;
   inst.OnLoadPostPass = OnLoadPostPass;
 

@@ -140,7 +140,6 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
   // The manager will set the initial tile activity after it places the plant.
   inst.setActive(false);
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.loop);
@@ -181,7 +180,6 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       onEmpty: () => makeemptyfn(inst),
     },
@@ -210,7 +208,7 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
     },
     world,
   );
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   // standardcomponents.lua MakeHauntableIgnite: HAUNTFIX leaves the callback returning false.
   hauntable.SetOnHauntFn(() => false);

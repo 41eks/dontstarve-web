@@ -1,3 +1,4 @@
+import { GetTime } from './gameTimeScheduler';
 import type { LuaFn } from './luaFn';
 import type { Health } from './health';
 import type { Edible } from './edible';
@@ -53,22 +54,20 @@ export class Eater {
   private diet: readonly string[] = [];
   private oneat?: EaterOnEatFn;
   private lasteattime?: number;
-  private readonly clock?: () => number;
-  constructor(inst: EaterInstance, clock?: () => number) {
-    this.clock = clock;
+  constructor(inst: EaterInstance) {
     this.inst = inst;
     this.SetDiet(['OMNI']);
   }
   TimeSinceLastEating() {
-    return this.lasteattime !== undefined && this.clock ? this.clock() - this.lasteattime : undefined;
+    return this.lasteattime !== undefined ? GetTime() - this.lasteattime : undefined;
   }
   OnSave() {
     const time_since_eat = this.TimeSinceLastEating();
     return time_since_eat === undefined ? undefined : { time_since_eat };
   }
   OnLoad(data: { time_since_eat: number }) {
-    if (this.clock && data?.time_since_eat !== undefined) {
-      this.lasteattime = this.clock() - data.time_since_eat;
+    if (data?.time_since_eat !== undefined) {
+      this.lasteattime = GetTime() - data.time_since_eat;
     }
   }
   private strongstomach = false;
@@ -127,7 +126,7 @@ export class Eater {
     this.oneat?.(this.inst, food, feeder);
     edible.OnEaten(this.inst);
     edible.HandleEatRemove();
-    this.lasteattime = this.clock?.();
+    this.lasteattime = GetTime();
     return true;
   }
   dispose(): void {

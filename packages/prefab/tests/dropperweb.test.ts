@@ -1,7 +1,7 @@
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { GroundCreep } from '../../componets/src/groundcreep';
 import { DROPPERWEB_ID, DropperwebInstance, dropperwebPrefabs } from '../src/dropperweb';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -19,15 +19,12 @@ const AT = new THREE.Vector3(2.5 * TILE_SIZE, 0, 2.5 * TILE_SIZE);
 
 function setup() {
   vi.stubGlobal('window', new EventTarget());
-  const scheduler = new GameTimeScheduler();
-  const groundCreep = new GroundCreep(
-    { cellRange: () => ({ min: -32, max: 32 }), canHoldCreep: () => true },
-    scheduler,
-    () => [{ position: AT }],
-  );
+  const groundCreep = new GroundCreep({ cellRange: () => ({ min: -32, max: 32 }), canHoldCreep: () => true }, () => [
+    { position: AT },
+  ]);
   const displays = new PrefabDisplayGroup(new THREE.Scene());
-  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { scheduler });
-  prefabs.register(dropperwebPrefabs({ scheduler, groundCreep, random: () => 0.99 }));
+  const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
+  prefabs.register(dropperwebPrefabs({ groundCreep, random: () => 0.99 }));
   const registry = new EntityRegistry([], prefabs, () => AT);
   registry.registerPrefabs(PREFAB_DEFINITIONS.dropperwebs);
   const webs = () => [...prefabs.instances(DROPPERWEB_ID)] as DropperwebInstance[];
@@ -36,7 +33,6 @@ function setup() {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return { scheduler, groundCreep, prefabs, registry, webs, dispose };
 }

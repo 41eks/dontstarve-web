@@ -9,7 +9,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { berrybushPrefabs, BERRYBUSH_MAX_REGROW_TIME } from '../src/berrybush';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { inventorySlotAddress } from '../../inventory/src';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -44,7 +44,6 @@ function setup() {
     scene = new THREE.Scene(),
     player = new THREE.Group(),
     physics = new CANNON.World();
-  const scheduler = new GameTimeScheduler();
   const ground = new ItemWorldFixture(
     scene,
     new THREE.PerspectiveCamera(),
@@ -54,7 +53,7 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const { season, snowLevel } = bindTestWorld(scheduler);
+  const { season, snowLevel } = bindTestWorld();
   const bushes = plantManager(berrybushPrefabs, scene, {
     physics,
     spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
@@ -90,7 +89,6 @@ function setup() {
     inventory,
     scene,
     physics,
-    scheduler,
     season,
     snowLevel,
     ground,
@@ -102,7 +100,6 @@ function setup() {
     dispose: () => {
       registry.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

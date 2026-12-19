@@ -23,7 +23,6 @@ export const prefabs = new PrefabEntityManager<string, PrefabInstance>(
   {
     tickingarea: worldState.tickingarea,
     physics: world,
-    scheduler: worldState.scheduler,
     iconArchiveUrl: `${import.meta.env.BASE_URL}dst/data/databundles/images.zip`,
   },
 );

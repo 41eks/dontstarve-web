@@ -40,10 +40,10 @@ it('builds on a boat deck inside its no-build border, and the sinking boat destr
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
   const buildings = wallsFixture(world);
-  const content = bindTestWorld(buildings.scheduler);
+  const content = bindTestWorld();
   const { prefabs } = buildings;
   try {
-    prefabs.register(boatPrefabs({ scheduler: buildings.scheduler, spawnGroundItem: () => undefined }));
+    prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined }));
     // Land west of x = 0, ocean from col 0 east.
     const tiles: TurfTileSave[] = Array.from({ length: 400 }, (_, i) => ({
       col: Math.floor(i / 20),

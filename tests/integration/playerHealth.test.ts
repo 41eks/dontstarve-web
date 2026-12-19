@@ -5,7 +5,7 @@ import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { inventorySlotAddress } from '../../packages/inventory/src';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { wilson } from '../../packages/prefab/src/wilson';
 import { createPlayerPrefab, playerEnts, registerPlayer } from '../fixtures/playerVisual';
@@ -27,9 +27,8 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const scheduler = new GameTimeScheduler(),
-    inventory = createPickupInventory();
-  const prefab = wilson('/dst/data/anim', new World(), { scheduler });
+  const inventory = createPickupInventory();
+  const prefab = wilson('/dst/data/anim', new World(), {});
   registerPlayer(prefab.model);
   await prefab.display.artLoaded();
   const { model: player, instance, physics, display } = prefab;
@@ -161,7 +160,6 @@ it('eats eight red caps, dies through component events, becomes a ghost and save
     inventory.dispose();
     instance.remove();
     display.dispose();
-    scheduler.dispose();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   }
@@ -173,9 +171,8 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const scheduler = new GameTimeScheduler(),
-    inventory = createPickupInventory();
-  const { model: player, instance, display } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+  const inventory = createPickupInventory();
+  const { model: player, instance, display } = await createPlayerPrefab('/dst/data/anim', new World(), {});
   player.position.set(0, 0, 0);
   instance.components.inventory = inventory;
   const hud = { Show: vi.fn(), Hide: vi.fn() };
@@ -206,7 +203,10 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     const source = amulet;
     vi.spyOn(source, 'PushEvent');
     instance.PushEvent('respawnfromghost', { source });
-    scheduler.advance(3);
+    // The graph runs on the same clock as the rez delay: stop on the frame it enters amulet_rebirth.
+    for (let frame = 0; frame < 90 && instance.sg.stateName !== 'amulet_rebirth'; frame++) {
+      scheduler.advance(1 / 30);
+    }
     // DoActualRez wore that amulet inst, returning the worn one; amulet_rebirth consumed it on entering.
     expect(inventory.FindItem(item => item === worn)).toBe(worn);
     expect(source.PushEvent).toHaveBeenCalledWith('activateresurrection', player);
@@ -238,7 +238,6 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     inventory.dispose();
     instance.remove();
     display.dispose();
-    scheduler.dispose();
     vi.unstubAllGlobals();
   }
 });
@@ -249,8 +248,7 @@ it('round-trips a Wortox ghost and its soul counters through the player callback
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
   );
-  const scheduler = new GameTimeScheduler();
-  const create = () => createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+  const create = () => createPlayerPrefab('/dst/data/anim', new World(), {});
   const original = await create();
   const restored = await create();
   try {
@@ -296,7 +294,6 @@ it('round-trips a Wortox ghost and its soul counters through the player callback
       instance.remove();
       display.dispose();
     }
-    scheduler.dispose();
     vi.unstubAllGlobals();
   }
 });

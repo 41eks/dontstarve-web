@@ -1,3 +1,4 @@
+import { GetTime } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
@@ -93,11 +94,11 @@ class LightningRod {
 
   private armDay(): void {
     const world = this.inst.worldServices;
-    if (!this.charged || !world?.scheduler || !world.secondsUntilNextDay) {
+    if (!this.charged || !world?.secondsUntilNextDay) {
       return;
     }
     this.daytask?.Cancel();
-    this.daytask = this.inst.DoTaskInTime(world.secondsUntilNextDay(world.scheduler.now), () => {
+    this.daytask = this.inst.DoTaskInTime(world.secondsUntilNextDay(GetTime()), () => {
       this.daytask = undefined;
       this.ondaycomplete();
       this.armDay();
@@ -112,9 +113,7 @@ class LightningRod {
     PlaySound(ZAP_SOUND, this.inst.position);
     this.inst.worldServices?.fx?.spawn('lightning_rod_fx', this.inst.position);
     this.zaptask?.Cancel();
-    if (this.inst.worldServices?.scheduler) {
-      this.zaptask = this.inst.DoTaskInTime(10 + Math.floor(Math.random() * 31), () => this.dozap());
-    }
+    this.zaptask = this.inst.DoTaskInTime(10 + Math.floor(Math.random() * 31), () => this.dozap());
   }
 
   discharge(): void {

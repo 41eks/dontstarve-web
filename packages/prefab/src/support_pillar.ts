@@ -2,7 +2,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
 import { ConstructionSite, CONSTRUCTION_PLANS } from '../../componets/src/constructionsite';
 import { ErodeAway } from '../../componets/src/erodeaway';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { getRecipe } from '../../componets/src/recipes';
@@ -56,7 +55,6 @@ export interface SupportPillarSaveState {
 }
 
 export interface SupportPillarWorld {
-  scheduler: GameTimeScheduler;
   fx: Pick<WorldFx, 'collapse'>;
   pathfinder?: Pick<Pathfinder, 'AddWall' | 'RemoveWall'>;
   spawnGroundItem: SpawnGroundItem;
@@ -110,7 +108,6 @@ function PushDebrisFX(inst: SupportPillarInstance, clip: DebrisClip): void {
     fx.sprite.setFacingRotation(0);
     fx.AnimState.PlayAnimation(clip);
     const erode = new ErodeAway(
-      inst.world.scheduler,
       amount => fx.sprite.setErosion(amount),
       () => fx.remove(),
       FRAMES,
@@ -296,7 +293,6 @@ function fn(world: SupportPillarWorld): SupportPillarInstance {
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
   );
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   // Transform:SetEightFaced, at rotation 0.

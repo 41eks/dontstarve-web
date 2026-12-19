@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createMemo, createSignal, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { prewarmScenePasses, renderSceneWithPasses } from '@dontstarve-web/animation/sceneRenderPass';
 import { mouseTargets } from '../../packages/prefab/src/mouseTargets';
 import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
@@ -12,10 +12,9 @@ import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
 import { PlayerActionPicker } from '../../packages/stategraphs/src/playeractionpicker';
 
 export async function checkFirefliesInstances() {
-  const scheduler = new GameTimeScheduler(),
-    awake = createSignal(true);
+  const awake = createSignal(true);
   const area = createMemo(() => awake.get());
-  const { cycle, getWatchWorldContent, unbind } = bindTestWorld(scheduler, () => area);
+  const { cycle, getWatchWorldContent, unbind } = bindTestWorld(() => area);
   cycle.set('night');
   // The swarms are SpawnSaveRecord'd into an item world on this scene, its tiles awake while `awake` is.
   const scene = new THREE.Scene(),
@@ -32,7 +31,6 @@ export async function checkFirefliesInstances() {
     { getWatchWorldContent },
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -213,7 +211,6 @@ export async function checkFirefliesInstances() {
     renderer.domElement.remove();
     unbind();
     area.dispose();
-    scheduler.dispose();
     target.dispose();
     lighting.dispose();
     renderer.dispose();

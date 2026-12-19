@@ -4,6 +4,7 @@ import { prefabDisplay } from '../../display/src/prefabDisplay';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import type { WallId } from '../src/walls';
 import { wallsFixture } from '../../../tests/fixtures/wallsFixture';
 import { WALL_SKIN_ARCHIVES, wallWorldSkin } from '../src/wallSkins';
@@ -16,7 +17,6 @@ import { setSpriteEntityRenderOrder } from '../../animation/src/renderOrder';
 import { InstancedArchiveSprites } from '../../animation/src/instancedArchiveSprites';
 import { createSignal } from '@dontstarve-web/signals';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { reskinEntity } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -66,8 +66,7 @@ it.each(['wall_stone', 'wall_dreadstone'] as WallId[])(
   'switches %s between default and representative skins while preserving facings, identity, health and saves',
   async prefabId => {
     const { world, placement } = setup();
-    const scheduler = new GameTimeScheduler(),
-      content = bindTestWorld(scheduler);
+    const content = bindTestWorld();
     content.camerarotation.set(world.camera.quaternion.clone());
     const health = { current: 123, maximum: 400 };
     const model = await placement.spawnFromSave(prefabId, {
@@ -158,7 +157,6 @@ it.each(['wall_stone', 'wall_dreadstone'] as WallId[])(
       stopSkin();
       placement.dispose();
       content.unbind();
-      scheduler.dispose();
     }
     expect(world.scene.children).toHaveLength(0);
   },
@@ -204,7 +202,7 @@ it('maps every inventory wall skin to the correct world build and consumes the s
       expect(actor.rightClick()).toBe(true);
       expect(actor.controller.bufferedAction?.invobject).toBe(held);
       actor.locomotor.arrive();
-      actor.graph.update(1);
+      scheduler.advance(1);
     };
     clickAndCommit();
     expect(placement.exportRecords()).toEqual([]);

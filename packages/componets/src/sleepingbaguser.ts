@@ -1,11 +1,9 @@
 import type { LuaFn } from './luaFn';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { SleepingBag, SleepingBagSleeper } from './sleepingbag';
 import { createRenderEffect, untrack, type ReadonlySignal, type WorldPhase } from '../../signals/src';
 
 export interface SleepingBagUserOptions {
-  scheduler: GameTimeScheduler;
   /** TheWorld.state.phase, which WatchWorldState("phase") observes. */
   phase: ReadonlySignal<WorldPhase>;
   hunger?: { DoDelta(delta: number, overtime?: boolean, ignoreInvincible?: boolean): void; IsStarving(): boolean };
@@ -37,7 +35,7 @@ export class SleepingBagUser<Inst extends object = object> implements SleepingBa
   constructor(inst: Inst, options: SleepingBagUserOptions) {
     this.inst = inst;
     this.options = options;
-    this.tick = new ComponentTimer(options.scheduler, () => {
+    this.tick = new ComponentTimer(() => {
       this.SleepTick();
       // A tick may have woken the sleeper, which stops the task.
       if (this.bed) {

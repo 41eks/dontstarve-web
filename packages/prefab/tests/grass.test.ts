@@ -10,7 +10,6 @@ import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { grassPrefabs, GRASS_ID } from '../src/grass';
 import { bindTestWorld, tickWorld, drawn, plantInstance } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -27,8 +26,7 @@ it('spawns grass through the debug command using its source bank and build, then
   vi.stubGlobal('window', new EventTarget());
 
   const scene = new THREE.Scene();
-  const scheduler = new GameTimeScheduler();
-  const { season } = bindTestWorld(scheduler);
+  const { season } = bindTestWorld();
   const grasses = plantManager(grassPrefabs, scene, {
     spawnGroundItem: () => undefined,
   });
@@ -43,7 +41,7 @@ it('spawns grass through the debug command using its source bank and build, then
       ),
     debugSpawn: () => drawn(grasses.spawn('grass', new THREE.Vector3(4, 0, -6)).transform.model),
     exportRecords: () => grasses.exportRecords(),
-    update: (dt, quaternion) => tickWorld(scheduler, prefabDisplays(grasses), dt, quaternion),
+    update: (dt, quaternion) => tickWorld(prefabDisplays(grasses), dt, quaternion),
     renderEntities: () => grasses.renderEntities,
     dispose: () => grasses.dispose(),
   });
@@ -73,7 +71,7 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(mesh).toBeDefined();
   expect(mesh!.geometry.getAttribute('position').count).toBeGreaterThan(4);
 
-  tickWorld(scheduler, prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
+  tickWorld(prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
   expect(model.quaternion.x).toBe(0);
   expect([...grasses.renderEntities]).toEqual([{ object: model, footPosition: model.position, cameraDepth: 0 }]);
 
@@ -86,7 +84,7 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(pickable.pick({ giveItem: (id: string, count: number) => id === 'cutgrass' && count === 1 })).toBe(true);
   expect(controller.currentAnimation).toBe('picking');
   for (let i = 0; i < 60; i++) {
-    tickWorld(scheduler, prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
+    tickWorld(prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
   }
   expect(controller.currentAnimation).toBe('picked');
   const pickedRecord = grasses.exportRecords().map(({ record }) => record)[0];
@@ -96,11 +94,11 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(plantInstance(pickedRestored).sprite.currentAnimation).toBe('picked');
   expect(plantInstance(pickedRestored).components.pickable.state.phase.value).toBe('picked');
   expect(plantInstance(pickedRestored).components.pickable.remainingSeconds).toBeCloseTo(1438);
-  tickWorld(scheduler, prefabDisplays(grasses), pickable.remainingSeconds!, new THREE.Quaternion());
+  tickWorld(prefabDisplays(grasses), pickable.remainingSeconds!, new THREE.Quaternion());
   expect(controller.currentAnimation).toBe('grow');
   expect(pickable.state.phase.value).toBe('ready');
   for (let i = 0; i < 60; i++) {
-    tickWorld(scheduler, prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
+    tickWorld(prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
   }
   expect(controller.currentAnimation).toBe('idle');
 
@@ -117,7 +115,7 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(pickable.pick({ giveItem: () => true })).toBe(true);
   expect(pickable.exportState()).toEqual({ picked: true, paused: true });
   expect(pickable.state.timer.value).toEqual({ status: 'stopped' });
-  tickWorld(scheduler, prefabDisplays(grasses), 500, new THREE.Quaternion());
+  tickWorld(prefabDisplays(grasses), 500, new THREE.Quaternion());
   expect(pickable.canBePicked).toBe(false);
   season.set({ season: 'spring', progress: 0 });
   expect(pickable.remainingSeconds).toBe(1080);
@@ -127,7 +125,7 @@ it('spawns grass through the debug command using its source bank and build, then
   await new Promise(resolve => setTimeout(resolve, 0));
   expect(model.parent).toBeNull();
   season.set({ season: 'winter', progress: 0 });
-  tickWorld(scheduler, prefabDisplays(grasses), 1080, new THREE.Quaternion());
+  tickWorld(prefabDisplays(grasses), 1080, new THREE.Quaternion());
   expect(pickable.state.phase.value).toBe('removed');
 
   registry.dispose();

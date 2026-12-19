@@ -5,7 +5,7 @@ import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { createSignal, type HandEquipment } from '@dontstarve-web/signals';
 import { wallsFixture } from '../../../tests/fixtures/wallsFixture';
 import { WALL_PHYSICS_RADIUS } from '../src/walls';
@@ -64,11 +64,10 @@ function setup(dropLoot?: WorldContext['dropLoot']) {
 
 /**
  * A player entity at `position` with player_common.lua's combat: UNARMED_DAMAGE, its attack period and range. Its
- * combat reads GetTime() from `scheduler` and attacks with the `weapon` it holds.
+ * combat reads the global GetTime() and attacks with the `weapon` it holds.
  */
-function attacker(position: THREE.Vector3, scheduler: GameTimeScheduler, weapon?: ItemEntity) {
+function attacker(position: THREE.Vector3, weapon?: ItemEntity) {
   const inst = testPlayer({ position: { x: position.x, y: 0, z: position.z } });
-  inst.BindScheduler(scheduler);
   if (weapon) {
     expect(inst.components.inventory.Equip(weapon)).toBe(true);
   }
@@ -167,8 +166,7 @@ it('gives walls source health, player damage reduction, health poses, weapon wea
     const hammer = testItem({ itemId: 'hammer', count: 1 });
     hammer.components.finiteuses.setMaxUses(75);
     configureEquipmentEntity(hammer);
-    const scheduler = new GameTimeScheduler();
-    const player = attacker(new THREE.Vector3(3 + UNIT, 0, -6), scheduler, hammer);
+    const player = attacker(new THREE.Vector3(3 + UNIT, 0, -6), hammer);
     expect(player.combat.CanTarget(stoneTarget.inst)).toBe(true);
     player.combat.DoAttack(stoneTarget.inst);
     expect(stoneTarget.inst.components.health!.currenthealth).toBe(200 - 17);
@@ -181,7 +179,7 @@ it('gives walls source health, player damage reduction, health poses, weapon wea
     // Moonrock walls absorb 25% of player damage; out-of-range attacks miss.
     player.combat.DoAttack(moonrockTarget.inst);
     expect(moonrockTarget.inst.components.health!.currenthealth).toBe(300 - 17 * 0.75);
-    const far = attacker(new THREE.Vector3(40, 0, 40), scheduler);
+    const far = attacker(new THREE.Vector3(40, 0, 40));
     const missed = vi.fn();
     far.inst.ListenForEvent('onmissother', missed);
     far.combat.DoAttack(stoneTarget.inst);
@@ -234,11 +232,9 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
   (world as { player: THREE.Object3D }).player = player;
   player.position.set(3 + 6 * UNIT, 0, -6);
   // player_common.lua's combat on the player inst, which DoAttackButton searches the walls' world around; its
-  // cooldown reads GetTime() from the player's scheduler.
-  const scheduler = new GameTimeScheduler();
+  // cooldown reads GetTime() from the game clock.
   // combat.lua starts laststartattacktime at 0: the clock is past the first attack period, as in a running world.
   scheduler.advance(1);
-  animation.BindScheduler(scheduler);
   const combat = addComponent(animation, 'combat', Combat);
   combat.SetDefaultDamage(10);
   combat.SetAttackPeriod(0.4);
@@ -264,7 +260,6 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
   };
   const step = (frames: number) => {
     for (let frame = 0; frame < frames; frame++) {
-      scheduler.advance(1 / 30);
       advancePlayer(animation, 1 / 30);
       controller.update();
     }

@@ -5,7 +5,6 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { StalagmiteInstance, stalagmitePrefabs, type StalagmiteId } from '../src/stalagmite';
 import { prefabInstance } from '../src/prefabInstance';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
@@ -34,9 +33,8 @@ function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
-  const world = { scheduler, tickingarea: () => createMemo(() => awake.get()), spawnLoot: () => undefined };
+    awake = createSignal(true);
+  const world = { tickingarea: () => createMemo(() => awake.get()), spawnLoot: () => undefined };
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = prefabManager(displays, '/dst/data/anim', world, stalagmitePrefabs);
   const registry = new EntityRegistry([], prefabs as never, () => new THREE.Vector3(12, 0, -6)),
@@ -72,7 +70,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

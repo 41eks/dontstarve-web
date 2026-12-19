@@ -2,7 +2,6 @@ import { expect, it, vi } from 'vitest';
 import { createSignal } from '../../signals/src';
 import { Eater, type EaterFood } from '../src/eater';
 import { Edible } from '../src/edible';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
 import { Hauntable } from '../src/hauntable';
 import { SleepingBagUser } from '../src/sleepingbaguser';
 import { Workable } from '../src/workable';
@@ -50,7 +49,6 @@ it('passes callbacks the inst first and the rest of the Lua arguments in source 
   const sleeperInst = {},
     cansleep = vi.fn(() => [false, 'TIRED'] as const);
   const sleeper = new SleepingBagUser(sleeperInst, {
-    scheduler: new GameTimeScheduler(),
     phase: createSignal<'day' | 'dusk' | 'night'>('night'),
     goToWakeup: () => {},
   });
@@ -61,7 +59,7 @@ it('passes callbacks the inst first and the rest of the Lua arguments in source 
 
 it('treats a cleared hauntable onhaunt as Lua nil: only the haunted event fires', () => {
   const inst = tagged(),
-    hauntable = new Hauntable(inst, new GameTimeScheduler());
+    hauntable = new Hauntable(inst);
   const doer = { hasTag: () => false, PushEvent: vi.fn() };
   hauntable.SetOnHauntFn(undefined);
   hauntable.DoHaunt(doer);
@@ -71,6 +69,6 @@ it('treats a cleared hauntable onhaunt as Lua nil: only the haunted event fires'
 
   // The default DefaultOnHauntFn still haunts.
   const defaulted = tagged();
-  new Hauntable(defaulted, new GameTimeScheduler()).DoHaunt(doer);
+  new Hauntable(defaulted).DoHaunt(doer);
   expect(defaulted.tags.has('haunted')).toBe(true);
 });

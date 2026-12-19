@@ -7,7 +7,6 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { MOONDIAL_ID, MoondialInstance } from '../src/moondial';
 import { animationLengths } from '../src/animationTimings';
 import { FRAMES } from '../../stategraphs/src/stategraph';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { displayLightOverride } from '../../display/src/displaySprites';
 import { smallHash } from '../../animation/src/animationAssets';
 import type { WorldContext } from '../src/worldContext';
@@ -16,6 +15,7 @@ import { getDstClock, TUNING } from '../../../src/tuning';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -30,28 +30,24 @@ async function createPlacement() {
   );
   const stop = vi.fn();
   const play = vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop, isPlaying: () => true, setVolume: vi.fn() });
-  const scheduler = new GameTimeScheduler();
-  const { moon, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { moon, getWatchWorldContent, unbind } = bindTestWorld();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getWatchWorldContent,
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
   return {
     placement,
-    scheduler,
     moon,
     play,
     stop,
     dispose: () => {
       placement.dispose();
       unbind();
-      scheduler.dispose();
     },
   };
 }
@@ -97,7 +93,7 @@ it('keeps phase look and playback through reskin and records only its skin', asy
 });
 
 it('runs the placed timeline and returns to idle without advancing the display', async () => {
-  const { placement, scheduler, play, dispose } = await createPlacement();
+  const { placement, play, dispose } = await createPlacement();
   try {
     const inst = placement.prefabs.spawnAs(MoondialInstance, MOONDIAL_ID, new THREE.Vector3());
     expect(inst.components.inspectable?.GetStatus()).toBe('GENERIC');

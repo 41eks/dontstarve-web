@@ -18,7 +18,6 @@ import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerTimerName } from
 import { AcidLevel } from '../../componets/src/acidlevel';
 import { Fishable } from '../../componets/src/fishable';
 import { LootDropper } from '../../componets/src/lootdropper';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { SlipperyFeetTarget } from '../../componets/src/slipperyfeettarget';
@@ -68,7 +67,6 @@ function SlipperyRate(_inst: PondInstance, target: unknown): number {
 
 /** What the scene injects into every pond. */
 export interface PondWorld {
-  scheduler: GameTimeScheduler;
   tickingarea?: TileStateQuery;
   getWatchWorldContent?: GetWatchWorldContent;
   physics?: CANNON.World;
@@ -224,7 +222,6 @@ export class PondInstance extends PrefabInstance {
     this.variant = variant;
     this.world = world;
     this.pondtype = variant.pondType;
-    this.BindScheduler(world.scheduler);
     // OnGround: lift only the artwork above terrain; the entity/save origin stays grounded. Ground layers share
     // group order 0 and use mesh order. A negative group order would draw the pond before transparent turf, which covers it up.
     this.sprite.setGround(0);
@@ -408,14 +405,13 @@ function commonfn(variant: PondVariant, world: PondWorld): PondInstance {
   // MakePondPhysics(inst, 1.95) is the definition's physics: it adds the blocker tag and the capsule.
   const inst = new PondInstance(variant, world);
   addComponent(inst, 'inspectable', Inspectable).nameoverride = 'pond';
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(variant.hauntValue);
-  const fishable = addComponent(inst, 'fishable', Fishable, world.scheduler);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(variant.hauntValue);
+  const fishable = addComponent(inst, 'fishable', Fishable);
   fishable.SetRespawnTime(variant.fish.respawnTime);
   addComponent(inst, 'watersource', WaterSource<PondInstance>);
   if (variant.childSpawner || variant.hasChildSpawner) {
-    const Spawner: new (home: PondInstance, scheduler: GameTimeScheduler) => ChildSpawner<PondInstance, PondChild> =
-      ChildSpawner;
-    addComponent(inst, 'childspawner', Spawner, world.scheduler);
+    const Spawner: new (home: PondInstance) => ChildSpawner<PondInstance, PondChild> = ChildSpawner;
+    addComponent(inst, 'childspawner', Spawner);
   }
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;

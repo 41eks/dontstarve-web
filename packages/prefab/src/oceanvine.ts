@@ -2,7 +2,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { Burnable } from '../../componets/src/burnable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
@@ -19,7 +18,6 @@ const BURN_DURATION = 2;
 const HAUNT_COOLDOWN_MEDIUM = 5;
 
 export interface OceanVineWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
 }
 
@@ -77,7 +75,6 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
   inst.addTag('high_dolongaction');
   addComponent(inst, 'inspectable', Inspectable);
   const pickable = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1, undefined, undefined, undefined, {
-    scheduler: world.scheduler,
     onEmpty: () => makeempty(inst),
   });
   pickable.picksound = 'dontstarve/wilson/harvest_berries';
@@ -86,7 +83,7 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
   // max_cycles = nil; cycles_left = 1.
   pickable.cyclesLeft = 1;
   // MakeSmallBurnable(inst, nil, nil, nil, "swap_fire"), without its fx and callbacks, then SetBurnTime.
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(2);
   burnable.SetBurnTime(10);
   burnable.SetBurnTime(BURN_DURATION + 5);
@@ -98,11 +95,10 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
     'small',
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
-    world.scheduler,
     world.getWatchWorldContent,
   );
   // MakeHauntableIgnite(inst), without SetOnHauntFn.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(HAUNT_COOLDOWN_MEDIUM);
   return inst;
 }
 

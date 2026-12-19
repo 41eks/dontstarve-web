@@ -4,7 +4,6 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { statueGlommerPrefabs, STATUEGLOMMER_ID, StatueGlommerInstance } from '../src/statueglommer';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
@@ -25,16 +24,14 @@ function setup(playerPosition = new THREE.Vector3()) {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true),
     physics = new CANNON.World();
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
     physics,
   });
-  prefabs.register(statueGlommerPrefabs({ scheduler }));
+  prefabs.register(statueGlommerPrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.glommerStatues);
   const spawn = (record: EntitySaveRecord) => prefabs.restore(STATUEGLOMMER_ID, record) as StatueGlommerInstance;
@@ -43,9 +40,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, scheduler, awake, physics, prefabs, registry, spawn, records, dispose };
+  return { scene, awake, physics, prefabs, registry, spawn, records, dispose };
 }
 const record = (id: string, x: number, components: EntityPersistData): EntitySaveRecord => ({
   id,

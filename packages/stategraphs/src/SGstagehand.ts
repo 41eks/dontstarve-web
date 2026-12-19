@@ -1,6 +1,6 @@
+import { GetTime } from '../../signals/src/gameTimeScheduler';
 import type { WorldPhase } from '@dontstarve-web/signals';
 import type { Burnable } from '../../componets/src/burnable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { LootDropper } from '../../componets/src/lootdropper';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
@@ -81,7 +81,7 @@ const onQueueIdle = onAnimationDone('animqueueover', inst => inst.sg.goToState('
 const state = State<StagehandStateInst, Name, StagehandSpec>;
 
 /** SGstagehand.lua, with the default branch of CommonStates.AddWalkStates. */
-export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTimeScheduler): Graph {
+export function StagehandStateGraph(inst: StagehandStateInst): Graph {
   function OnHide(inst: Graph['inst']): void {
     inst.components.locomotor.StopMoving();
     inst.physics.Stop();
@@ -283,14 +283,14 @@ export function StagehandStateGraph(inst: StagehandStateInst, scheduler: GameTim
     }),
   ];
 
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+  const sg = new StateGraphInstance(inst, states, []);
   sg.listenForEvent('death', inst => inst.sg.goToState('death'));
   sg.listenForEvent('onignite', inst => inst.sg.goToState('extinguish'));
   // Lua buffers the event until after Workable's onworked callback resets and re-enables the component.
   sg.listenForEvent('worked', inst =>
     inst.sg.schedule(FRAMES, () => {
       const mem = inst.sg.mem;
-      const now = scheduler.now;
+      const now = GetTime();
       if (mem.prevtimeworked === undefined || now - mem.prevtimeworked > CONFIG.workable.resetAfterSeconds) {
         mem.hits_left = CONFIG.workable.workLeft;
       }

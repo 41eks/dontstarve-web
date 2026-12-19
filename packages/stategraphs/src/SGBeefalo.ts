@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { BeefaloInstance } from '../../prefab/src/beefalo';
 import { BEEFALO_CONFIG as CONFIG } from '../../prefab/src/generated/beefalo.schema';
@@ -305,8 +304,8 @@ CommonStates.AddSleepExStates(
 );
 CommonStates.AddInitState(states, 'idle');
 
-export function CreateBeefaloStateGraph(inst: BeefaloInstance, scheduler: GameTimeScheduler): BeefaloStateGraph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function CreateBeefaloStateGraph(inst: BeefaloInstance): BeefaloStateGraph {
+  const sg = new StateGraphInstance(inst, states, []);
   const events = [
     CommonHandlers.OnLocomote<BeefaloInstance, BeefaloStateName, BeefaloSpec>(true, true),
     CommonHandlers.OnSleepEx<BeefaloInstance, BeefaloStateName, BeefaloSpec>(),

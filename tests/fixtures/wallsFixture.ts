@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src';
 import { WALL_PREFAB_IDS, type WallId } from '../../packages/prefab/src/walls';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
@@ -11,7 +12,7 @@ const isWallPrefab = (prefab: string) => (WALL_PREFAB_IDS as readonly string[]).
  */
 export function wallsFixture(world: WorldContext) {
   const buildings = managedBuildings(world);
-  const { prefabs, scheduler } = buildings;
+  const { prefabs } = buildings;
   const records = () => prefabs.exportRecords().filter(({ prefabId }) => isWallPrefab(prefabId));
   return {
     ...buildings,

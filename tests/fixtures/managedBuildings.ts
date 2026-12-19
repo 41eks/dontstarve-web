@@ -4,7 +4,7 @@ import { PrefabDisplayGroup } from '../../packages/display/src';
 import { FireFxHost } from '../../packages/prefab/src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { WorldContext } from '../../packages/prefab/src/worldContext';
-import { createSignal, GameTimeScheduler } from '../../packages/signals/src';
+import { createSignal, scheduler } from '../../packages/signals/src';
 import { PlaceableBuildingPlacement, type PlaceableBuildingInteractionChange } from '../../src/placeableBuilding';
 
 /** The application's wiring of the build flow and the shared PrefabEntityManager, driven as the scene drives them. */
@@ -18,8 +18,7 @@ export function managedBuildings(
     onInteraction?: (change: PlaceableBuildingInteractionChange) => void;
   } = {},
 ) {
-  const scheduler = world.scheduler ?? new GameTimeScheduler(),
-    fire = world.fire ?? FireFxHost.create();
+  const fire = world.fire ?? FireFxHost.create();
   const displays = new PrefabDisplayGroup(world.scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: world.tickingarea,
@@ -31,7 +30,6 @@ export function managedBuildings(
       cameraFacing: world.cameraFacing ?? createSignal(8),
       cameraHeading: world.cameraHeading ?? createSignal(45),
       TheCamera: world.TheCamera ?? fixedCamera(45),
-      scheduler,
       fire,
     },
     () => true,
@@ -42,7 +40,6 @@ export function managedBuildings(
   return {
     prefabs,
     displays,
-    scheduler,
     placement,
     begin: placement.begin.bind(placement),
     spawnBuilding: (id: string, point: Vector3, skin?: string) =>

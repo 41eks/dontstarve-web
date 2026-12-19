@@ -1,5 +1,4 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
@@ -29,7 +28,6 @@ export const STATUE_MARBLE_IDS = Object.keys(CONFIG.prefabs) as readonly StatueM
 const ROCK_BREAK_SOUND = 'dontstarve/wilson/rock_break';
 
 export interface StatueMarbleWorld {
-  readonly scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the chess sketches) spawn nothing. */
   readonly spawnLoot: LootSpawn;
 }
@@ -120,9 +118,6 @@ const OnLoad: OnLoadSignature = (inst, data) => {
  * share it, and the display reads the AnimState overrides from the shared archive cache.
  */
 function GenericFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: StatueMarbleId): StatueMarbleInstance {
-  if (!world.scheduler) {
-    throw new Error(`${prefab} needs the world scheduler for hauntable`);
-  }
   const inst = new StatueMarbleInstance(
     prefab,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
@@ -159,7 +154,7 @@ function GenericFn(world: StatueMarbleWorld, sprites: SpriteResources, prefab: S
   inst.OnLoad = OnLoad;
 
   // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so the haunt returns false.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false);
   return inst;

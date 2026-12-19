@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Builder } from '../../componets/src/builder';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { registerActionEntity } from '../src/actionEntity';
 import { prefabInstance } from '../src/prefabInstance';
 import * as sound from '../src/sound';
@@ -27,8 +27,7 @@ async function prestihatitator() {
     played.push(path);
     return { stop() {}, isPlaying: () => true, setVolume() {} };
   });
-  const scheduler = new GameTimeScheduler(),
-    sources = bindTestWorld(scheduler);
+  const sources = bindTestWorld();
   const player = withEntity(new Group(), 'wilson');
   const spawnPrefab = vi.fn();
   const world = {
@@ -37,7 +36,6 @@ async function prestihatitator() {
     camera: new PerspectiveCamera(),
     ground: new Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getWatchWorldContent: sources.getWatchWorldContent,
     spawnPrefab,
   } as unknown as WorldContext;
@@ -60,21 +58,19 @@ async function prestihatitator() {
     lab,
     doer,
     builder,
-    scheduler,
     played,
     spawnPrefab,
     dispose() {
       builder.dispose();
       placement.dispose();
       sources.unbind();
-      scheduler.dispose();
       doer.remove();
     },
   };
 }
 
 it('activates researchlab4 on a free-build craft its tech covers and rolls spawnrabbits 1.5 seconds later', async () => {
-  const { lab, doer, builder, scheduler, played, spawnPrefab, dispose } = await prestihatitator();
+  const { lab, doer, builder, played, spawnPrefab, dispose } = await prestihatitator();
   try {
     expect(lab.components.prototyper!.on).toBe(true);
     // TECH.SCIENCE_TWO is beyond the station's { MAGIC = 2 }: no prototyping.

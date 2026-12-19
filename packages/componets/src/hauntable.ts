@@ -1,5 +1,4 @@
 import type { LuaFn } from './luaFn';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import { createMemo } from '../../signals/src';
 
@@ -52,10 +51,10 @@ export class Hauntable {
   private hauntedValue = false;
   private disposed = false;
 
-  constructor(inst: HauntableInst, scheduler: GameTimeScheduler) {
+  constructor(inst: HauntableInst) {
     this.inst = inst;
-    this.cooldown = new ComponentTimer(scheduler, () => this.StopHaunt());
-    this.panicTask = new ComponentTimer(scheduler, () => {});
+    this.cooldown = new ComponentTimer(() => this.StopHaunt());
+    this.panicTask = new ComponentTimer(() => {});
     this.panicking = createMemo(() => this.panicTask.snapshot.get().status === 'scheduled');
   }
 

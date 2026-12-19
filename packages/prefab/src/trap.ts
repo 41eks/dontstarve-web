@@ -55,9 +55,7 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   // Lua 48–54. Fixed bank and build are in the prefab definition.
   inst.AddMiniMapEntity().SetIcon(CONFIG.minimapIcon);
   inst.sprite.resetPresentation({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true });
-  const playback = new AnimPlayback(world.scheduler, new Map(Object.entries(CONFIG.clipSeconds)), event =>
-    inst.PushEvent(event),
-  );
+  const playback = new AnimPlayback(new Map(Object.entries(CONFIG.clipSeconds)), event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.loop);
@@ -76,7 +74,7 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   inst.components.finiteuses.setMaxUses(CONFIG.maxUses);
   inst.components.finiteuses.setOnFinished(on_usedup);
   // Lua 78–81.
-  const trap = addComponent(inst, 'trap', Trap, world.scheduler, {
+  const trap = addComponent(inst, 'trap', Trap, {
     ...CONFIG.detection,
     starvationTime: CONFIG.tuning.TOTAL_DAY_TIME * 2,
   });
@@ -87,7 +85,7 @@ function fn(world: ItemPrefabWorld): TrapItem & ReturnType<LuaFn> {
   inst.ListenForEvent('floater_startfloating', on_float);
   inst.ListenForEvent('floater_stopfloating', on_not_float);
   MakeHauntableLaunch(inst);
-  inst.SetStateGraph(entity => createTrapStateGraph(entity, world.scheduler));
+  inst.SetStateGraph(entity => createTrapStateGraph(entity));
   return inst;
 }
 

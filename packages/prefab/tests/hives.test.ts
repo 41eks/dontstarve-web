@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal, getWatchWorldContent } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { beehivePrefabs, BEEHIVE_ID, BeehiveInstance } from '../src/beehive';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -24,6 +23,7 @@ import { Health } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
 import { CHILD_REGEN_TIMER, CHILD_SPAWN_TIMER } from '../../componets/src/childspawner';
 import { WORLD_SCALE } from '../src/tile';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 useTestTileMap();
 
@@ -35,17 +35,14 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spa
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
-  const sources = createTestWorldSources(scheduler);
+  const sources = createTestWorldSources();
   sources.cycle.set('dusk');
   const world: HiveWorld = {
-    scheduler,
     getWatchWorldContent: (key, cleanup, options) => getWatchWorldContent(key, cleanup, sources, options),
     spawnChild,
   };
@@ -64,9 +61,8 @@ function setup(playerPosition = new THREE.Vector3(), spawnChild?: HiveWorld['spa
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, beehive, wasphive, requested, dispose, sources, scheduler };
+  return { scene, awake, prefabs, registry, definitions, beehive, wasphive, requested, dispose, sources };
 }
 /**
  * Cluster_65's forest snapshot 0000000315: beehive 105614 saves `health = { health = 104 }` and `childspawner = {
@@ -317,14 +313,11 @@ async function luaScenario(id: 'beehive' | 'wasphive', scenario: string): Promis
   return recording.operations;
 }
 
-const addTarget = (
-  world: Pick<ReturnType<typeof setup>, 'scheduler' | 'prefabs'>,
-  position: THREE.Vector3,
-): PrefabInstance => {
+const addTarget = (world: Pick<ReturnType<typeof setup>, 'prefabs'>, position: THREE.Vector3): PrefabInstance => {
   const target = new PrefabInstance('target', new SpriteState({ name: '' }));
   target.addTag('player');
   target.addTag('character');
-  addComponent(target, 'health', Health, undefined, world.scheduler).SetMaxHealth(100);
+  addComponent(target, 'health', Health).SetMaxHealth(100);
   addComponent(target, 'combat', Combat);
   target.setPosition(position.x, position.y, position.z);
   world.prefabs.track(target);
@@ -335,13 +328,13 @@ it.each(['beehive', 'wasphive'] as const)(
   'plays the original %s callback clips and queues and settles death',
   async id => {
     const operations = await luaScenario(id, 'master-combat');
-    const { prefabs, sources, scheduler, dispose } = setup();
+    const { prefabs, sources, dispose } = setup();
     try {
       const hive = prefabs.spawn(id, new THREE.Vector3());
       if (!(hive instanceof BeehiveInstance || hive instanceof WasphiveInstance)) {
         throw new Error('Missing hive instance');
       }
-      const world = { prefabs, scheduler };
+      const world = { prefabs };
       const attacker = addTarget(world, new THREE.Vector3(2, 0, 0));
       const play = vi.spyOn(hive.AnimState, 'PlayAnimation');
       const push = vi.spyOn(hive.AnimState, 'PushAnimation');

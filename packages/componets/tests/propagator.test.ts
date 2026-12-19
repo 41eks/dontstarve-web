@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { getBoundWatchWorldContent } from '../../signals/src';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { Propagator } from '../src/propagator';
 import { registerActionEntity } from '../../prefab/src/actionEntity';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
@@ -15,8 +15,7 @@ import { testItem } from '../../../tests/fixtures/testInventory';
 afterEach(() => vi.restoreAllMocks());
 
 it('uses the current spring radius for neighbour queries and heat falloff without restarting the timer', () => {
-  const scheduler = new GameTimeScheduler();
-  const { season, unbind } = bindTestWorld(scheduler);
+  const { season, unbind } = bindTestWorld();
   const source = registerActionEntity(prefabInstance(withEntity(new THREE.Group(), 'stafflight'))!);
   const near = registerActionEntity(prefabInstance(withEntity(new THREE.Group(), 'log'))!),
     far = registerActionEntity(prefabInstance(withEntity(new THREE.Group(), 'cutgrass'))!);
@@ -28,11 +27,11 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
     [near, nearHeat],
     [far, farHeat],
   ] as const) {
-    target.components.propagator = new Propagator(target, 'small', () => [], 3, scheduler, getBoundWatchWorldContent());
+    target.components.propagator = new Propagator(target, 'small', () => [], 3, getBoundWatchWorldContent());
     vi.spyOn(target.components.propagator, 'AddHeat').mockImplementation(receive);
   }
   const nearby = vi.fn((radius: number) => [near, far].filter(target => target.getPosition().length() <= radius));
-  const propagator = new Propagator(source, 'default', nearby, 3, scheduler, getBoundWatchWorldContent());
+  const propagator = new Propagator(source, 'default', nearby, 3, getBoundWatchWorldContent());
   source.components.propagator = propagator;
   propagator.heatoutput = 15;
   vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -66,7 +65,6 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
   expect(propagator.propagationRange.value).toBe(3);
   expect(propagator.timer.value).toEqual({ status: 'stopped' });
   expect(nearby).toHaveBeenCalledTimes(calls);
-  scheduler.dispose();
   unbind();
 });
 
@@ -76,7 +74,7 @@ it('binds a persistent inventory propagator to world season and releases the pre
   configureBurnableItemEntity(entity);
   const controller = entity.getComponent<BurnableItemController>('burnable_item')!;
   const propagator = controller.propagator;
-  const worldA = bindTestWorld(new GameTimeScheduler()),
+  const worldA = bindTestWorld(),
     first = worldA.season;
   first.set({ season: 'spring', progress: 0 });
   // The worlds DefaultBurntFn spawns ash into.
@@ -85,7 +83,7 @@ it('binds a persistent inventory propagator to world season and releases the pre
   expect(propagator.propagationRange.value).toBe(4);
   controller.bind(firstArt);
   expect(propagator.propagationRange.value).toBeCloseTo(4 * 0.67);
-  const worldB = bindTestWorld(new GameTimeScheduler()),
+  const worldB = bindTestWorld(),
     next = worldB.season;
   next.set({ season: 'winter', progress: 0 });
   controller.bind(nextArt);
@@ -120,7 +118,7 @@ it('spreads an item fire through TheSim to the propagators in range, leaving out
   );
   source.propagator.heatoutput = 15;
   source.propagator.spreading.set(true);
-  source.propagator.Update(0.835);
+  scheduler.advance(0.835);
   // MakeSmallPropagator's range is 4 units (12 here): only the log on the ground within it is heated.
   expect(heated.map(spy => spy.mock.calls.length > 0)).toEqual([true, false, false]);
   for (const { entity } of [source, near, held, far]) {
@@ -130,8 +128,7 @@ it('spreads an item fire through TheSim to the propagators in range, leaving out
 });
 
 it('damages health with heat inside its damage range, including its own burning entity, as Make*Propagator sets', () => {
-  const scheduler = new GameTimeScheduler();
-  const { unbind } = bindTestWorld(scheduler);
+  const { unbind } = bindTestWorld();
   const entity = (prefab: string, x: number) => {
     const inst = registerActionEntity(prefabInstance(withEntity(new THREE.Group(), prefab))!);
     inst.setPosition(x, 0, 0);
@@ -154,7 +151,7 @@ it('damages health with heat inside its damage range, including its own burning 
     fireDamage.set(inst, DoFireDamage);
     Reflect.set(inst.components, 'health', { DoFireDamage, vulnerabletoheatdamage: vulnerable });
     if (inst !== unburnable) {
-      inst.components.propagator = new Propagator(inst, 'small', () => [], 3, scheduler);
+      inst.components.propagator = new Propagator(inst, 'small', () => [], 3);
     }
   }
   const all = [source, near, far, unburnable, immune];
@@ -163,7 +160,6 @@ it('damages health with heat inside its damage range, including its own burning 
     'small',
     radius => all.filter(target => target.getPosition().length() <= radius),
     3,
-    scheduler,
     getBoundWatchWorldContent(),
     { propagaterange: 3, heatoutput: 4 },
   );
@@ -181,14 +177,13 @@ it('damages health with heat inside its damage range, including its own burning 
   }
 
   // A bare propagator does not damage.
-  const bare = new Propagator(source, 'default', () => [], 3, scheduler);
+  const bare = new Propagator(source, 'default', () => [], 3);
   expect([bare.damages, bare.damagerange]).toEqual([false, 3]);
   bare.dispose();
   for (const inst of all) {
     inst.components.propagator?.dispose();
   }
   unbind();
-  scheduler.dispose();
 });
 
 it('blocks heat on scale turf while melt events still end when the fire stops', () => {

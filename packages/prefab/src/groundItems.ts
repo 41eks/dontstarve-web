@@ -316,7 +316,6 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
   let services = ITEM_WORLD_SERVICES.get(world);
   if (!services) {
     services = Object.freeze({
-      scheduler: world.scheduler,
       componentUpdates: world.componentUpdates,
       map: world.actionMap,
       topology: world.topology,

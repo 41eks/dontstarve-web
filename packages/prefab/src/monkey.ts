@@ -12,6 +12,7 @@ import {
   type GetWatchWorldContent,
   type ReadonlySignal,
   type WorldPhase,
+  GetTime,
 } from '@dontstarve-web/signals';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -57,7 +58,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
-type MonkeyWorld = Pick<PrefabWorldContext, 'scheduler' | 'physics' | 'pathfinder'> &
+type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld &
   AreaAwareWorld & {
     getWatchWorldContent: GetWatchWorldContent;
@@ -122,7 +123,7 @@ export class MonkeyInstance extends PrefabInstance {
   stopTimerListener?: () => void;
   // conventions-allow instance-method: simulation clock for BrainInst.
   getTime() {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: BrainInst random source.
   random() {
@@ -404,21 +405,16 @@ function OnUpdate(inst: MonkeyInstance, dt: number): void {
     return;
   }
   inst.components.areaaware.OnUpdate(dt);
-  inst.brain?.tick(inst.GetTime());
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(dt);
 }
 function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResources) {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error('monkey needs the world scheduler');
-  }
   const inst = new MonkeyInstance(
     CONFIG.prefab,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     groundMap: world.groundMap,
@@ -430,7 +426,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.AnimState.SetBank(CONFIG.bank);
   inst.AnimState.SetBuild(CONFIG.archives[0]);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimPlayback(scheduler, LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
@@ -462,12 +458,11 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   combat.SetRetargetFunction(CONFIG.retarget, () => retargetfn(inst));
   combat.SetKeepTargetFunction(shouldKeepTarget);
   combat.SetDefaultDamage(CONFIG.damage);
-  addComponent(inst, 'health', Health, undefined, scheduler).SetMaxHealth(CONFIG.health);
+  addComponent(inst, 'health', Health).SetMaxHealth(CONFIG.health);
   const spawner = addComponent(
     inst,
     'periodicspawner',
     PeriodicSpawner,
-    scheduler,
     () => {
       const p = inst.getPosition();
       world.spawnItem({ itemId: CONFIG.spawn.prefab, count: 1 }).setPosition(p.x, 0, p.z);
@@ -481,19 +476,19 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   spawner.SetMinimumSpacing(CONFIG.spawn.spacing * WORLD_SCALE);
   spawner.Start();
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetLoot(CONFIG.loot);
-  const eater = addComponent(inst, 'eater', Eater, () => inst.GetTime());
+  const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0]);
   eater.SetOnEatFn(() => oneat(inst, world));
   addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, Math.random, WORLD_SCALE).SetNocturnal(true);
   addComponent(inst, 'areaaware', AreaAware, world);
-  const acid = addComponent(inst, 'acidinfusible', AcidInfusible, scheduler, world.getWatchWorldContent);
+  const acid = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
   acid.SetFXLevel(1);
   acid.SetMultipliers(CONFIG.acid);
   inst.SetBrain(entity => new MonkeyBrain(entity));
-  inst.SetStateGraph(entity => MonkeyStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => MonkeyStateGraph(entity));
   inst.DoPeriodicTask(10, FindTargetOfInterest);
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'timer', Timer, scheduler);
+  addComponent(inst, 'timer', Timer);
   inst.ListenForEvent('onpickupitem', (inst, data) => OnPickup(inst, data as { item: ItemEntity }));
   inst.ListenForEvent('attacked', OnAttacked);
   inst.phase = followNightmarePhase(inst, world.getWatchWorldContent, TestNightmarePhase);

@@ -4,7 +4,6 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { Burnable } from '../../componets/src/burnable';
 import { Crop, type CropHarvester } from '../../componets/src/crop';
 import { ErodeAway } from '../../componets/src/erodeaway';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { Propagator } from '../../componets/src/propagator';
@@ -44,7 +43,6 @@ export type PlantNormalHarvester = CropHarvester<ItemEntity>;
  * down on, and the weather its witherable reads.
  */
 export interface PlantNormalWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
   spawnItem: NonNullable<PrefabWorldContext['spawnItem']>;
@@ -208,7 +206,6 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
   // SetBank / SetBuild(build), PlayAnimation("grow"): crop's SetPercent holds it at the growth.
   const inst = new PlantNormalInstance(PLANT_NORMAL_ID, new SpriteState({ name: clips.grow.name, held: true }));
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // SetFinalOffset(3): in front of what stands at the same foot, as the plot under it.
   inst.sprite.setDepthOffset(CONFIG.finalOffset > 0);
@@ -219,16 +216,10 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
     inst.addTag(tag);
   }
 
-  const crop = addComponent(
-    inst,
-    'crop',
-    Crop<PlantNormalInstance, ItemEntity, PlantNormalHarvester>,
-    world.scheduler,
-    {
-      spawn: prefab => spawnItem(world, prefab),
-      place: (product, position) => world.dropItem(product, position),
-    },
-  );
+  const crop = addComponent(inst, 'crop', Crop<PlantNormalInstance, ItemEntity, PlantNormalHarvester>, {
+    spawn: prefab => spawnItem(world, prefab),
+    place: (product, position) => world.dropItem(product, position),
+  });
   crop.SetOnMatureFn(onmatured);
   crop.SetOnWitheredFn(onwithered);
 
@@ -237,7 +228,6 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
     'witherable',
     Witherable,
     undefined,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );
@@ -251,7 +241,7 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
   workable.SetWorkLeft(CONFIG.workable.workLeft);
   workable.SetOnFinishCallback(OnDigUp);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(CONFIG.hauntable.hauntvalue);
   hauntable.SetOnHauntFn((_inst, haunter) => OnHaunt(inst, haunter));
 
@@ -285,10 +275,9 @@ function fn(world: PlantNormalWorld): PlantNormalInstance {
 }
 
 /** MakeFX(size)'s fn: the dug-up leaves, which erode away once their clip ends. */
-function MakeFX(size: DugSize, world: PlantNormalWorld): PlantDugFxInstance {
+function MakeFX(size: DugSize): PlantDugFxInstance {
   const { animation, tags } = CONFIG.dug[`plant_dug_${size}_fx`];
   const inst = new PlantDugFxInstance(`plant_dug_${size}_fx`, new SpriteState({ name: animation, held: true }));
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   for (const tag of tags) {
     inst.addTag(tag);
@@ -296,7 +285,6 @@ function MakeFX(size: DugSize, world: PlantNormalWorld): PlantDugFxInstance {
   inst.persists = false;
   // ListenForEvent("animover", ErodeAway): simutil.lua ErodeAway, once the clip ends.
   const erosion = new ErodeAway(
-    world.scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
@@ -316,7 +304,7 @@ export function plantNormalPrefabs(
   const dug = (size: DugSize): PrefabEntityDefinition<PlantDugFxInstance> => {
     const { archive, bank } = CONFIG.dug[`plant_dug_${size}_fx`];
     return {
-      fn: () => MakeFX(size, world),
+      fn: () => MakeFX(size),
       // SpawnDugFX's OverrideSymbol("leaves", "plant_normal", "leaves") draws from plant_normal's build.
       assets: { animationArchive: archive, buildArchives: [archive, CONFIG.archive], bank },
     };

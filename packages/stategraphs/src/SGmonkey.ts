@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { MonkeyInstance as Inst } from '../../prefab/src/monkey';
 import { MONKEY_CONFIG as CONFIG } from '../../prefab/src/generated/monkey.schema';
@@ -176,17 +175,12 @@ CommonStates.AddCombatStates(
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
 CommonStates.AddInitState(states, 'idle');
-export function MonkeyStateGraph(inst: Inst, scheduler: GameTimeScheduler): MonkeyGraph {
-  const sg = new StateGraphInstance<Inst, Name>(
-    inst,
-    states,
-    [
-      ...['GOHOME', 'PICKUP', 'STEAL', 'PICK', 'HARVEST'].map(action => ActionHandler<Inst, Name>(action, 'action')),
-      ActionHandler('ATTACK', 'throw'),
-      ActionHandler('EAT', 'eat'),
-    ],
-    scheduler,
-  );
+export function MonkeyStateGraph(inst: Inst): MonkeyGraph {
+  const sg = new StateGraphInstance<Inst, Name>(inst, states, [
+    ...['GOHOME', 'PICKUP', 'STEAL', 'PICK', 'HARVEST'].map(action => ActionHandler<Inst, Name>(action, 'action')),
+    ActionHandler('ATTACK', 'throw'),
+    ActionHandler('EAT', 'eat'),
+  ]);
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(false, true),
     CommonHandlers.OnFreeze<Inst, Name, DefaultStateGraphSpec>(),

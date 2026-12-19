@@ -20,7 +20,7 @@ import { playerInst, createPlayer } from '../../../tests/fixtures/playerVisual';
 import type { ActionWorldContext } from '../../stategraphs/src/actionContext';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { Locomotor } from '../src/locomotor';
 import { WORLD_SCALE } from '../src/tile';
@@ -45,7 +45,7 @@ afterEach(() => area.dispose());
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
-  PlaySound: vi.fn(() => ({ stop() {} })),
+  PlaySound: vi.fn(() => ({ stop() {}, isPlaying: () => false, setVolume() {} })),
 }));
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -61,8 +61,7 @@ afterEach(() => {
 
 async function setup() {
   let spring = false;
-  const scheduler = new GameTimeScheduler();
-  const content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const world = treeWorld(
     area.query,
     world => evergreenPrefabs(world, () => 0.5),
@@ -70,7 +69,7 @@ async function setup() {
       growthDuration: (seconds: number) => seconds * (spring ? 0.75 : 1),
       getWatchWorldContent: content.getWatchWorldContent,
     },
-    { scheduler },
+    {},
   );
   await area.visit(new THREE.Vector3());
   return {
@@ -120,27 +119,27 @@ it('cycles all four source stages and split archives, resets chop work, removes 
     expect(work.GetWorkLeft()).toBe(15);
     expect(work.WorkedBy(testPlayer())).toBe(true);
     const timer = growable.state.timer.value;
-    s.scheduler.advance(100);
+    scheduler.advance(100);
     expect(growable.state.timer.value).toBe(timer);
     s.spring();
-    s.scheduler.advance(1400);
+    scheduler.advance(1400);
     expect(s.records()[0].components.growable).toEqual({ stage: 4, time: 225 });
     expect(work.GetWorkLeft()).toBe(1);
     expect(workTargets('CHOP')[0].entity.hasTag('shelter')).toBe(false);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_tall_to_old');
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/forest/treeWilt', tree.position);
-    s.scheduler.advance(225);
+    scheduler.advance(225);
     expect(work.GetWorkLeft()).toBe(5);
     expect(workTargets('CHOP')[0].entity.hasTag('shelter')).toBe(true);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_old_to_short');
-    s.scheduler.advance(337.5);
+    scheduler.advance(337.5);
     expect(work.GetWorkLeft()).toBe(10);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_short_to_normal');
-    s.scheduler.advance(1125);
+    scheduler.advance(1125);
     expect(work.GetWorkLeft()).toBe(15);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_normal_to_tall');
     // An old tree drops one pinecone when chopped, then one log when its stump is dug.
-    s.scheduler.advance(1125);
+    scheduler.advance(1125);
     expect(performToolWork('CHOP', workTargets('CHOP')[0].entity, {})).toBe(true);
     expect(s.dropLoot.mock.calls.at(-1)![0]).toEqual([{ itemId: 'pinecone', count: 1 }]);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('chop_old');
@@ -172,7 +171,7 @@ it('shows growth settled while unloaded as its final stage without the transitio
     expect(lookupPrefabInstance(root)!.status.value).toBe('asleep');
     expect(prefabInstance(root)!.components).toBe(components);
     expect(controller.loaded).toBe(false);
-    s.scheduler.advance(5000);
+    scheduler.advance(5000);
     await area.visit(new THREE.Vector3(3, 0, 0));
     await drawn(root);
     expect(root.parent).toBe(s.scene);
@@ -247,7 +246,7 @@ it('commits source axe work, cancels before impact, preserves logical components
     expect(prefabInstance(target.model)!.status.value).toBe('asleep');
     expect(geometryDispose).toHaveBeenCalledOnce();
     expect(s.physics.bodies).toHaveLength(1);
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     await area.visit(player.position);
     expect(workTargets('CHOP')[0].entity.components.workable).toBe(work);
     expect(work.GetWorkLeft()).toBe(14);
@@ -271,7 +270,7 @@ it('commits source axe work, cancels before impact, preserves logical components
       const stump = workTargets('DIG', reloaded.transform.model)[0];
       expect(stump.work()).toBe(true);
       expect(stump.work()).toBe(false);
-      restored.scheduler.advance(5000);
+      scheduler.advance(5000);
       await area.visit(player.position);
       expect(stump.entity!.isRemoved).toBe(true);
       expect(restored.records()).toEqual([]);
@@ -295,7 +294,7 @@ it('preserves an imported decay timer across visual unloading and save/load, the
         evergreenTimer: { timers: { decay: { timeleft: 100, initial_time: 200, paused: false } } },
       },
     });
-    s.scheduler.advance(25);
+    scheduler.advance(25);
     await area.visit(new THREE.Vector3(1000, 0, 1000));
     const [saved] = s.records();
     expect(saved.components.evergreenTimer?.timers.decay.timeleft).toBe(75);
@@ -303,20 +302,18 @@ it('preserves an imported decay timer across visual unloading and save/load, the
     const restored = await setup();
     try {
       restored.prefabs.spawn('evergreen', new THREE.Vector3(), saved);
-      restored.scheduler.advance(74);
+      scheduler.advance(74);
       expect(restored.records()).toHaveLength(1);
-      restored.scheduler.advance(1);
+      scheduler.advance(1);
       expect(restored.records()).toEqual([]);
     } finally {
       restored.dispose();
-      restored.scheduler.dispose();
     }
     s.dispose();
-    s.scheduler.advance(100);
+    scheduler.advance(100);
     expect(s.records()).toHaveLength(0);
   } finally {
     s.dispose();
-    s.scheduler.dispose();
   }
 });
 
@@ -372,7 +369,6 @@ it("keeps an imported tall tree's lunar hail buildup to its stage's amount, draw
     expect(s.records().find(saved => saved.id === 'hail-tall')!.components.lunarhailbuildup).toBeUndefined();
   } finally {
     s.dispose();
-    s.scheduler.dispose();
   }
 });
 
@@ -412,7 +408,7 @@ it('spawns and reloads the sparse evergreen with its own build and stage loot', 
             {
               entities: registry.exportRecords(),
               inventory: inventory.exportSaved(),
-              elapsedSeconds: s.scheduler.now,
+              elapsedSeconds: scheduler.now,
               playerTransform: { position: position.toArray(), rotationY: 0 },
             },
             SAVE_CATALOG,
@@ -431,10 +427,10 @@ it('spawns and reloads the sparse evergreen with its own build and stage loot', 
       await prefabDisplay(grown.transform.model)!.artLoaded();
       expect(grown.sprite.sprite.value.clip).toMatchObject({ name: 'sway1_loop_tall', loop: true });
       grown.components.burnable!.Ignite(true);
-      restored.scheduler.advance(TREE_BURN_TIME);
+      scheduler.advance(TREE_BURN_TIME);
       // GenerateLoot: a burnt inst adds charcoal when math.random() < .4.
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
-      restored.scheduler.advance(11);
+      scheduler.advance(11);
       expect(restored.dropLoot).not.toHaveBeenCalled();
       random.mockReturnValue(0);
       expect(grown.hasTag('burnt')).toBe(true);

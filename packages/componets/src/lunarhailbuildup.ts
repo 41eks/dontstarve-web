@@ -1,5 +1,4 @@
 import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export interface LunarHailBuildupSaveData {
@@ -42,11 +41,11 @@ export class LunarHailBuildup {
   readonly buildupWorkable: ReadonlySignal<boolean>;
   moonglassamount = LUNARHAIL_BUILDUP_MOONGLASS_AMOUNT_MEDIUM;
 
-  constructor(inst: LunarHailInst, scheduler: GameTimeScheduler, decayPeriod: number, decayRate: number) {
+  constructor(inst: LunarHailInst, decayPeriod: number, decayRate: number) {
     this.inst = inst;
     this.decayPeriod = decayPeriod;
     this.decayRate = decayRate;
-    this.decay = new ComponentTimer(scheduler, () => {
+    this.decay = new ComponentTimer(() => {
       this.DoBuildupDelta(-this.decayPeriod * this.decayRate);
       if (this.buildupcurrent > 0) {
         this.decay.start(this.decayPeriod);

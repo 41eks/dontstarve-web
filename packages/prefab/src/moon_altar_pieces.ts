@@ -102,7 +102,7 @@ export function moonAltarPiecePrefab(
       );
       addComponent(inst, 'submersible', Submersible);
       addComponent(inst, 'symbolswapdata', SymbolSwapData).SetData(build, 'swap_body');
-      addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(CONFIG.haunt);
+      addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.haunt);
       if (world.worldEvents) {
         inst.onRemove(world.worldEvents.on('calling_moon_relics', data => data.caller.RegisterDevice(inst)));
       }

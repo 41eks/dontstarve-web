@@ -149,7 +149,6 @@ export function registerLightFlierFlowers(
   };
   const habitat = new LightFlierHabitat({
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     cameraHeading: view.cameraHeading,
     getPlayers: () => [lightFlierPlayer],
@@ -172,7 +171,6 @@ export function registerLightFlierFlowers(
     habitat.dispose();
   });
   registerPrefabFamily(target, lightflierFlowerRegistration, {
-    scheduler: worldState.scheduler,
     habitat,
     dropLoot,
     getWatchWorldContent: worldState.getWatchWorldContent,
@@ -181,10 +179,8 @@ export function registerLightFlierFlowers(
   return habitat;
 }
 
-export function registerBeeQueenHives(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  registerPrefabFamily(target, beeQueenHiveRegistration, {
-    scheduler: worldState.scheduler,
-  });
+export function registerBeeQueenHives(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, beeQueenHiveRegistration);
 }
 
 export function registerDragonflies(
@@ -192,7 +188,6 @@ export function registerDragonflies(
   { worldState, groundItems }: ScenePrefabInputs<'worldState' | 'groundItems'>,
 ) {
   registerPrefabFamily(target, dragonflyRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem: groundItems.spawnGroundItem,
   });
@@ -200,11 +195,10 @@ export function registerDragonflies(
 
 export function registerDragonflySpawners(
   target: ScenePrefabTarget,
-  { worldState, turfMap }: ScenePrefabInputs<'worldState' | 'turfMap'>,
+  { turfMap }: ScenePrefabInputs<'worldState' | 'turfMap'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, dragonflySpawnerRegistration, {
-    scheduler: worldState.scheduler,
     spawnDragonfly: position => prefabs.spawn(DRAGONFLY_ID, position).transform.model,
     // childspawner SpawnChild's FindWalkableOffset: Map:IsAboveGroundAtPoint, a land tile.
     isPassable: position => turfMap.isLandTileAtPoint(position),
@@ -238,7 +232,6 @@ export function registerBeefalos(
   const { prefabs, registry } = target;
   const edge = mapHalfSize - BEEFALO_BEHAVIOR.radius;
   const beefaloWorld: BeefaloWorld = {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
@@ -293,7 +286,6 @@ export function registerLightningGoats(
   const { prefabs, registry } = target;
   const edge = mapHalfSize - LIGHTNING_GOAT_RADIUS;
   const goatWorld: LightningGoatWorld = {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
     secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
@@ -333,7 +325,6 @@ export function registerStagehand(
   >,
 ) {
   registerPrefabFamily(target, stagehandRegistration, {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     fire: prefabFire,
     fx: worldFx,
@@ -372,7 +363,6 @@ export function registerPigmen(
   registerPrefabFamily(target, pigmanRegistration, {
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     worldClock: worldState.clock,
-    scheduler: worldState.scheduler,
     groundMap: turfMap,
     groundCreep,
     componentUpdates: worldState.componentUpdates,
@@ -423,7 +413,6 @@ export function registerMonkeys(
 ) {
   const nodes = new WorldTopology(topology);
   registerPrefabFamily(target, monkeyRegistration, {
-    scheduler: worldState.scheduler,
     groundMap: turfMap,
     groundCreep,
     componentUpdates: worldState.componentUpdates,
@@ -482,7 +471,6 @@ export function registerGrassGekkos(
   >,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
-    scheduler: worldState.scheduler,
     groundMap: turfMap,
     groundCreep,
     componentUpdates: worldState.componentUpdates,
@@ -513,7 +501,6 @@ export function registerMandrakes(
   >,
 ) {
   registerPrefabFamily(target, mandrakeActiveRegistration, {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
@@ -542,7 +529,6 @@ export function registerFruitDragons(
   >,
 ) {
   registerPrefabFamily(target, fruitDragonRegistration, {
-    scheduler: worldState.scheduler,
     groundMap: turfMap,
     groundCreep,
     componentUpdates: worldState.componentUpdates,
@@ -568,7 +554,6 @@ export function registerShadowCreatures(
   }: ScenePrefabInputs<'worldState' | 'groundItems' | 'mapHalfSize' | 'turfMap' | 'pathfinder' | 'playerInstance'>,
 ) {
   registerPrefabFamily(target, shadowCreatureRegistration, {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     pathfinder,
     getPlayers: () => [playerInstance],
@@ -595,7 +580,6 @@ export function registerNightmareLights(
   const { prefabs } = target;
   const isPassableAtPoint = groundCreatureWalkable(mapHalfSize, turfMap);
   registerPrefabFamily(target, nightmareCreatureRegistration, {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     pathfinder,
@@ -604,7 +588,6 @@ export function registerNightmareLights(
     spawnLoot: catalogLootSpawner(groundItems),
   });
   registerPrefabFamily(target, nightmareLightRegistration, {
-    scheduler: worldState.scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     isPassableAtPoint,
     spawnChild: (prefab, position) => prefabs.spawnAs(NightmareCreatureInstance, prefab, position),
@@ -637,7 +620,6 @@ export function registerChestCompanions(
   >,
 ) {
   const world = {
-    scheduler: worldState.scheduler,
     componentUpdates: worldState.componentUpdates,
     getWatchWorldContent: worldState.getWatchWorldContent,
     groundMap: turfMap,

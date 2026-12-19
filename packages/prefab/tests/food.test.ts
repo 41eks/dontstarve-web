@@ -308,30 +308,36 @@ it('keeps the buffered food entity when it moves to another inventory slot', asy
 });
 
 it('settles the current perish stage at the eat frame and rejects food replaced by rot', async () => {
-  const { animation, actions, store, slot, entity } = await fixture('butterflywings');
+  // The world session starts first: creating it resets the one game clock the player's graph then runs on.
   const world = createPerishWorld();
+  const { animation, actions, store, slot, entity } = await fixture('butterflywings');
   store.entities.bindPerishWorld(world);
   const perish = entity.components.perishable;
+  // A world frame integrates perishing, then runs the game clock that the player's graph shares.
+  const frame = () => {
+    world.advance(1 / 30);
+    advancePlayer(animation, 0);
+  };
   try {
     perish.SetPercent(0.50001);
     expect(actions.use(entity)).toBe(true);
-    world.advance(0.5);
-    expect(perish.stage.value).toBe('fresh');
-    for (let frame = 0; frame < 12; frame++) {
-      advancePlayer(animation, 1 / 30);
+    for (let i = 0; i < 11; i++) {
+      frame();
     }
+    // The perish stage crossed half but settles only at the eat frame.
+    expect(perish.stage.value).toBe('fresh');
+    frame();
     expect(perish.stage.value).toBe('stale');
     expect(getPlayerStats()).toEqual({ health: 140 + 8 * 0.333, hunger: 90 + 9.375 * 0.667, sanity: 35 });
     expect(store.get(slot)?.count).toBe(1);
-    for (let frame = 0; frame < 40; frame++) {
-      advancePlayer(animation, 1 / 30);
+    for (let i = 0; i < 40; i++) {
+      frame();
     }
     perish.SetPercent(0.00001);
     expect(actions.use(entity)).toBe(true);
     const stats = getPlayerStats();
-    world.advance(0.5);
-    for (let frame = 0; frame < 12; frame++) {
-      advancePlayer(animation, 1 / 30);
+    for (let i = 0; i < 12; i++) {
+      frame();
     }
     expect(entity.isRemoved).toBe(true);
     expect(store.get(slot)).toMatchObject({ itemId: 'spoiled_food', count: 1 });

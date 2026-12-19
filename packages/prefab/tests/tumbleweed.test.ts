@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal, getWatchWorldContent, type WorldContentEnvironment } from '../../signals/src';
 import { prefabDisplay } from '../../display/src';
 import type { PrefabInstance } from '../src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { WorldWind } from '../../componets/src/worldwind';
 import { tumbleweedPrefabs, rollTumbleweedLoot, TumbleweedInstance, type TumbleweedWorld } from '../src/tumbleweed';
@@ -32,9 +32,8 @@ afterEach(() => {
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 it('worldwind keeps angle as a signal and announces each change on discrete game-time tasks', () => {
-  const scheduler = new GameTimeScheduler(),
-    values = [0.5, 0, 0, 0.99];
-  const wind = new WorldWind(scheduler, () => values.shift() ?? 0);
+  const values = [0.5, 0, 0, 0.99];
+  const wind = new WorldWind(() => values.shift() ?? 0);
   expect(wind.GetWindAngle()).toBe(180);
   expect(wind.GetWindVelocity()).toBe(1);
   expect(wind.timerSnapshot.value).toEqual({ status: 'scheduled', endTime: 1 });
@@ -130,16 +129,14 @@ function tumbleweedManager(
 
 function fixture() {
   const scene = new THREE.Scene(),
-    physics = new CANNON.World(),
-    scheduler = new GameTimeScheduler();
+    physics = new CANNON.World();
   const drops: { items: readonly string[]; position: THREE.Vector3 }[] = [],
     awake = createSignal(true);
-  const wind = new WorldWind(scheduler, () => 0);
+  const wind = new WorldWind(() => 0);
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<THREE.Vector3[]>([]),
     snowLevel: createSignal(0),
-    scheduler,
     wind: wind.windchange,
     perishTick: createSignal({ time: 0, total: 0 }),
     temperature: createSignal(30),
@@ -148,7 +145,6 @@ function fixture() {
   };
   const state = { ground: true };
   const world = {
-    scheduler,
     wind,
     getWatchWorldContent: ((key, register) =>
       getWatchWorldContent(key, register, sources)) as TumbleweedWorld['getWatchWorldContent'],
@@ -173,7 +169,6 @@ function fixture() {
   };
   return {
     scene,
-    scheduler,
     drops,
     awake,
     state,
@@ -269,7 +264,7 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
 });
 
 it('sleeps with its tile: stops rolling and releases the sprite, and wakes on the same entity in move_loop', async () => {
-  const { scheduler, awake, manager, step, modelOf, artLoaded, dispose } = fixture();
+  const { awake, manager, step, modelOf, artLoaded, dispose } = fixture();
   try {
     const weed = manager.spawn(new THREE.Vector3(10, 0, 4));
     const model = modelOf(weed),

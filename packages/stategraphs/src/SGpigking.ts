@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
@@ -94,8 +93,8 @@ const states: StateDefinition<PigKingStateInst, PigKingStateName, PigKingSpec>[]
 
 /** stategraphs/SGpigking.lua, initial state `idle`. */
 export class PigKingStateGraph extends StateGraphInstance<PigKingStateInst, PigKingStateName, PigKingSpec> {
-  constructor(inst: PigKingStateInst, scheduler: GameTimeScheduler) {
-    super(inst, states, [], scheduler);
+  constructor(inst: PigKingStateInst) {
+    super(inst, states, []);
     this.goToState('idle');
   }
 }

@@ -2,7 +2,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { GroundCreepEntity, type GroundCreep } from '../../componets/src/groundcreep';
 import { Health } from '../../componets/src/health';
 import { addComponent } from './components';
@@ -24,7 +23,6 @@ const DROPPERWEB_CREEP_RADIUS = 5;
 
 /** What the scene injects into every dropper web. */
 export interface DropperwebWorld {
-  scheduler: GameTimeScheduler;
   /** TheWorld.GroundCreep, which the web's GroundCreepEntity feeds. */
   groundCreep?: GroundCreep;
   /** math.random(DROPPERWEB_MIN_CHILDREN, DROPPERWEB_MAX_CHILDREN)'s source. */
@@ -49,7 +47,6 @@ export class DropperwebInstance extends PrefabInstance {
  */
 function fn(world: DropperwebWorld): DropperwebInstance {
   const inst = new DropperwebInstance(DROPPERWEB_ID, new SpriteState({ name: '' }));
-  inst.BindScheduler(world.scheduler);
   if (world.groundCreep) {
     const creep = new GroundCreepEntity(inst, world.groundCreep);
     inst.GroundCreepEntity = creep;
@@ -60,13 +57,12 @@ function fn(world: DropperwebWorld): DropperwebInstance {
   inst.addTag('spiderden');
   inst.minimap.SetIcon('whitespider_den.png');
 
-  addComponent(inst, 'health', Health, undefined, world.scheduler).nofadeout = true;
+  addComponent(inst, 'health', Health, undefined).nofadeout = true;
 
   const childspawner = addComponent(
     inst,
     'childspawner',
     ChildSpawner<DropperwebInstance, ChildSpawnerChild<DropperwebInstance>>,
-    world.scheduler,
   );
   childspawner.SetRegenPeriod(DROPPERWEB_REGEN_TIME);
   childspawner.SetSpawnPeriod(DROPPERWEB_RELEASE_TIME);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { ItemEntity } from '../../inventory/src/entity';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import {
   BERNIE_ACTIVE_ID,
   BERNIE_BIG_ID,
@@ -48,8 +48,7 @@ const length = (archive: string, name: string) => {
 };
 
 function setup() {
-  const scheduler = new GameTimeScheduler(),
-    displays = new PrefabDisplayGroup(new THREE.Scene());
+  const displays = new PrefabDisplayGroup(new THREE.Scene());
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
   let crazy = true;
   const tags = new Set(['player']),
@@ -63,7 +62,6 @@ function setup() {
   };
   const inactive: ItemEntity[] = [];
   const world: BernieWorld = {
-    scheduler,
     getPlayers: () => [player],
     spawnPrefab: (prefab, position, skinId) => prefabs.spawn(prefab, position, undefined, skinId),
     spawnInactive: (position, skinId) => {
@@ -98,7 +96,6 @@ function setup() {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -118,7 +115,6 @@ it('reanimates the item on the ground near a crazy, visible player, carrying its
     undefined,
     s.world,
     undefined,
-    s.scheduler,
   );
   const item = itemAt(
     ground.spawnFromSave(

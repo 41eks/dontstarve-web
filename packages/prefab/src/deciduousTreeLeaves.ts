@@ -9,7 +9,7 @@ import {
   type WorldSeason,
 } from '@dontstarve-web/signals';
 import { ComponentTimer } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 
 export type LeafBuild = 'normal' | 'red' | 'orange' | 'yellow' | 'barren';
 export type LeafState = 'normal' | 'colorful' | 'barren';
@@ -62,14 +62,12 @@ export class DeciduousTreeLeaves {
   private stopped = false;
   private readonly idlePeriod: number;
 
-  private readonly scheduler: GameTimeScheduler;
   private readonly world: LeafWorld;
   private readonly season: Signal<SeasonState>;
   private readonly signalCleanups: (() => void)[] = [];
   private readonly owner: LeafOwner;
   private readonly random: () => number;
-  constructor(scheduler: GameTimeScheduler, world: LeafWorld, owner: LeafOwner, random: () => number) {
-    this.scheduler = scheduler;
+  constructor(world: LeafWorld, owner: LeafOwner, random: () => number) {
     this.world = world;
     this.owner = owner;
     this.random = random;
@@ -77,13 +75,13 @@ export class DeciduousTreeLeaves {
       this.signalCleanups.push(stop);
     });
     this.idlePeriod = 30 + Math.floor(random() * 31);
-    this.changeTimer = new ComponentTimer(scheduler, () => this.OnChangeLeaves());
-    this.completionTimer = new ComponentTimer(scheduler, () => this.GrowLeaves());
-    this.idleFxTimer = new ComponentTimer(scheduler, () => {
+    this.changeTimer = new ComponentTimer(() => this.OnChangeLeaves());
+    this.completionTimer = new ComponentTimer(() => this.GrowLeaves());
+    this.idleFxTimer = new ComponentTimer(() => {
       owner.spawnLeafFx();
       this.UpdateIdleLeafFx();
     });
-    this.dayTimer = new ComponentTimer(scheduler, () => {
+    this.dayTimer = new ComponentTimer(() => {
       this.OnCyclesChanged();
       this.ArmDay();
     });
@@ -132,7 +130,7 @@ export class DeciduousTreeLeaves {
   }
   private ArmDay(): void {
     if (!this.stopped) {
-      this.dayTimer.start(this.world.secondsUntilNextDay(this.scheduler.now));
+      this.dayTimer.start(this.world.secondsUntilNextDay(GetTime()));
     }
   }
   private OnCyclesChanged(): void {
@@ -161,7 +159,7 @@ export class DeciduousTreeLeaves {
     }
     const lastWork = this.owner.lastWorkTime();
     // Preserve Lua's literal comparison; this is deliberately not a "worked recently" test.
-    if (lastWork !== undefined && lastWork < this.scheduler.now - 10) {
+    if (lastWork !== undefined && lastWork < GetTime() - 10) {
       this.changeTimer.start(11);
       return;
     }
@@ -216,7 +214,7 @@ export class DeciduousTreeLeaves {
     if (this.stopped) {
       return;
     }
-    const task = new ComponentTimer(this.scheduler, () => {
+    const task = new ComponentTimer(() => {
       this.delayedFx.delete(task);
       this.owner.spawnLeafFx();
     });

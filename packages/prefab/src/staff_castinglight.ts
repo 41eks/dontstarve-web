@@ -1,7 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { TileStateQuery } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
 
@@ -19,10 +17,9 @@ export class StaffCastingLightInstance extends PrefabInstance {
   private _duration = 0;
   private _value = 0;
 
-  constructor(prefab: StaffCastingLightId, is_small: boolean, scheduler: GameTimeScheduler) {
+  constructor(prefab: StaffCastingLightId, is_small: boolean) {
     super(prefab, new SpriteState({ name: '' }));
     this.is_small = is_small;
-    this.BindScheduler(scheduler);
     this.addTag('FX');
     this.persists = false;
   }
@@ -58,14 +55,13 @@ export class StaffCastingLightInstance extends PrefabInstance {
 }
 
 /** The Prefab table staff_castinglight.lua returns; neither prefab has assets. */
-export function staffCastingLightPrefabs(world: {
-  readonly scheduler: GameTimeScheduler;
-  readonly tickingarea?: TileStateQuery;
-}): Readonly<Record<StaffCastingLightId, PrefabEntityDefinition<StaffCastingLightInstance>>> {
+export function staffCastingLightPrefabs(): Readonly<
+  Record<StaffCastingLightId, PrefabEntityDefinition<StaffCastingLightInstance>>
+> {
   return {
-    [STAFF_CASTINGLIGHT_ID]: { fn: () => new StaffCastingLightInstance(STAFF_CASTINGLIGHT_ID, false, world.scheduler) },
+    [STAFF_CASTINGLIGHT_ID]: { fn: () => new StaffCastingLightInstance(STAFF_CASTINGLIGHT_ID, false) },
     [STAFF_CASTINGLIGHT_SMALL_ID]: {
-      fn: () => new StaffCastingLightInstance(STAFF_CASTINGLIGHT_SMALL_ID, true, world.scheduler),
+      fn: () => new StaffCastingLightInstance(STAFF_CASTINGLIGHT_SMALL_ID, true),
     },
   };
 }

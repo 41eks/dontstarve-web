@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { SANITYAURA_SUPERHUGE } from '../../componets/src/sanityaura';
 import { atriumOvergrowthPrefabs, ATRIUM_OVERGROWTH_ID, AtriumOvergrowthInstance } from '../src/atrium_overgrowth';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -25,12 +24,10 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const definitions = atriumOvergrowthPrefabs();
   prefabs.register(definitions);
@@ -46,7 +43,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
 }

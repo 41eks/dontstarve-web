@@ -1,4 +1,3 @@
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { CommonHandlers, CommonStates, onstep, type CommonStatesInst } from './commonstates';
@@ -214,8 +213,8 @@ CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
 
 /** StateGraph("mandrake", states, events, "idle"), entering idle as it is made. */
-export function MandrakeStateGraph(inst: MandrakeStateInst, scheduler: GameTimeScheduler): MandrakeStateGraph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function MandrakeStateGraph(inst: MandrakeStateInst): MandrakeStateGraph {
+  const sg = new StateGraphInstance(inst, states, []);
   for (const event of [
     // CommonHandlers.OnStep(): the step event plays commonstates.lua onstep.
     Event('step', inst => onstep(inst)),

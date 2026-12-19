@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { createRenderEffect, watchSignal, type GameTimeScheduler, type ReadonlySignal } from '@dontstarve-web/signals';
+import { createRenderEffect, GetTime, watchSignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import { ComponentTimer } from '../../componets/src/timer';
 import { WORLD_SCALE } from '@dontstarve-web/prefab/tile';
 import { PlaySound, UpdateSoundListener, type SoundHandle } from '@dontstarve-web/prefab/sound';
@@ -42,19 +42,17 @@ export class SoundPresentationScheduler {
   }));
   private readonly selectionTimer: ComponentTimer;
   private readonly fadeTimer: ComponentTimer;
-  private readonly scheduler: GameTimeScheduler;
   private disposed = false;
 
-  constructor(playerPositions: ReadonlySignal<readonly Vector3[]>, scheduler: GameTimeScheduler) {
-    this.scheduler = scheduler;
+  constructor(playerPositions: ReadonlySignal<readonly Vector3[]>) {
     this.playerPositions = watchSignal(playerPositions, stop => this.cleanups.push(stop));
-    this.selectionTimer = new ComponentTimer(scheduler, () => {
+    this.selectionTimer = new ComponentTimer(() => {
       this.selectWaterfalls();
       if (this.waterfalls.size) {
         this.selectionTimer.start(WATERFALL_SELECT_PERIOD);
       }
     });
-    this.fadeTimer = new ComponentTimer(scheduler, () => this.advanceFades());
+    this.fadeTimer = new ComponentTimer(() => this.advanceFades());
     // The world already publishes player position snapshots; audio observes that signal directly.
     createRenderEffect(() => {
       const player = this.playerPositions.get()[0];
@@ -99,7 +97,7 @@ export class SoundPresentationScheduler {
   }
 
   private fade(emitter: WaterfallEmitter, from: number, to: number, done?: () => void): void {
-    emitter.fade = { from, to, startedAt: this.scheduler.now, done };
+    emitter.fade = { from, to, startedAt: GetTime(), done };
     this.setVolume(emitter, from);
     if (this.fadeTimer.snapshot.value.status !== 'scheduled') {
       this.fadeTimer.start(1 / 30);
@@ -112,7 +110,7 @@ export class SoundPresentationScheduler {
       if (!fade) {
         continue;
       }
-      const progress = Math.min(1, Math.max(0, (this.scheduler.now - fade.startedAt) / WATERFALL_HALF_FADE_TIME));
+      const progress = Math.min(1, Math.max(0, (GetTime() - fade.startedAt) / WATERFALL_HALF_FADE_TIME));
       this.setVolume(emitter, fade.from + (fade.to - fade.from) * progress);
       if (progress >= 1) {
         emitter.fade = undefined;

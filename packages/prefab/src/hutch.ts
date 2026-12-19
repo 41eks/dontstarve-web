@@ -8,6 +8,7 @@ import {
   untrack,
   WorldContentKey,
   type WorldPhase,
+  GetTime,
 } from '@dontstarve-web/signals';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { Amorphous, type AmorphousForm } from '../../componets/src/amorphous';
@@ -138,19 +139,18 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
     this.hutchWorld = hutchWorld;
     this.sprites = sprites;
     this.BindWorld({
-      scheduler: hutchWorld.scheduler,
       getWatchWorldContent: hutchWorld.getWatchWorldContent,
       groundMap: hutchWorld.groundMap,
       groundCreep: hutchWorld.groundCreep,
     });
-    this.animstate = new AnimPlayback(hutchWorld.scheduler, LENGTHS, name => this.PushEvent(name));
+    this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));
     this.AnimState.BindPlayback(this.animstate);
     this.moon = hutchWorld.getWatchWorldContent(WorldContentKey.Moon, stop => this.onRemove(stop));
   }
 
   // conventions-allow instance-method: GetTime(), read by the shared Chester brain.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
 
   // conventions-allow instance-method: math.random, read by the shared Chester brain.
@@ -494,7 +494,6 @@ function hutch_music_light_fx(hutch: HutchInstance): HutchGlow {
     undefined,
     hutch.status,
   );
-  inst.BindScheduler(hutch.hutchWorld.scheduler);
   inst.addTag('FX');
   inst.persists = false;
   inst.InitFX = InitFX;
@@ -507,7 +506,6 @@ function SpawnMoveFx(inst: HutchInstance): HutchMoveFx {
   const fx = new HutchMoveFx('hutch_move_fx', new SpriteState({ name: CONFIG.trail.clips.trail1.name, none: true }));
   fx.addTag('FX');
   fx.persists = false;
-  fx.BindScheduler(inst.hutchWorld.scheduler);
   const { display } = createArchiveEntity(
     fx.prefab,
     inst.sprites.archive(
@@ -547,7 +545,6 @@ function SpawnImpact(inst: HutchInstance, attacker: PrefabInstance): void {
   instance.persists = false;
   instance.copyPosition(attacker.getPosition());
   instance.ForceFacePoint(inst.getPosition());
-  instance.BindScheduler(inst.hutchWorld.scheduler);
   instance.AnimState.PlayAnimation(clips.idle.name);
   instance.DoTaskInTime(0.5, () => instance.remove());
   instance.onRemove(() => display.dispose());
@@ -582,11 +579,10 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   const combat = addComponent(inst, 'combat', Combat);
   combat.hiteffectsymbol = 'hutch_body';
   combat.SetKeepTargetFunction(ShouldKeepTarget);
-  const health = addComponent(inst, 'health', Health, CONFIG.health, world.scheduler);
+  const health = addComponent(inst, 'health', Health, CONFIG.health);
   health.SetMaxHealth(CONFIG.health);
   health.StartRegen(...CONFIG.regen);
   const erosion = new ErodeAway(
-    world.scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
@@ -632,10 +628,10 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   sleeper.testperiod = base + (inst.random() * 2 - 1) * variance;
   sleeper.SetSleepTest((host, phase) => host instanceof HutchInstance && ShouldSleep(host, phase));
   sleeper.SetWakeTest((host, phase) => host instanceof HutchInstance && ShouldWakeUp(host, phase));
-  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.scheduler, world.getWatchWorldContent);
+  const acidinfusible = addComponent(inst, 'acidinfusible', AcidInfusible, world.getWatchWorldContent);
   acidinfusible.SetMultipliers(CONFIG.tuning.ACID_INFUSION_MULT.STRONGER);
   acidinfusible.SetFXLevel(1);
-  acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites, world.scheduler));
+  acidinfusible.SetFXSpawner(() => spawnAcidSmokeFx(inst, sprites));
   // Lua 443-444
   MakeHauntableDropFirstItem(inst);
   AddHauntableCustomReaction(inst, host => host instanceof HutchInstance && OnHaunt(host), false, false, true);
@@ -643,7 +639,7 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.SpawnMoveFx = SpawnMoveFx;
   inst.SpawnTransformFx = SpawnTransformFx;
   inst.PlayFootstep = PlayFootstep;
-  inst.SetStateGraph(() => CreateChesterGraph(inst, world.scheduler));
+  inst.SetStateGraph(() => CreateChesterGraph(inst));
   inst.sg.goToState('idle');
   inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(host => new ChesterBrain(host, WORLD_SCALE, CONFIG.brain));
@@ -698,7 +694,7 @@ export function hutchPrefabs(world: HutchWorld) {
           OnUpdate(dt) {
             if (inst.status.value === 'active') {
               inst.components.locomotor.update(dt);
-              inst.brain?.tick(world.scheduler.now);
+              inst.brain?.tick(GetTime());
             }
           },
         }),

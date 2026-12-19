@@ -1,5 +1,4 @@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { Vector3 } from 'three';
 
@@ -26,7 +25,6 @@ export class PeriodicSpawner {
 
   constructor(
     inst: PeriodicSpawnerInst,
-    scheduler: GameTimeScheduler,
     trySpawn: PeriodicSpawner['trySpawn'],
     random = Math.random,
     findPrefabPositions?: FindPrefabPositions,
@@ -35,7 +33,7 @@ export class PeriodicSpawner {
     this.trySpawn = trySpawn;
     this.random = random;
     this.findPrefabPositions = findPrefabPositions;
-    this.timer = new ComponentTimer(scheduler, () => this.DoSpawn());
+    this.timer = new ComponentTimer(() => this.DoSpawn());
   }
 
   get timerState() {

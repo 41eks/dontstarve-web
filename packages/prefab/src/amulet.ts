@@ -74,10 +74,8 @@ export function onequip_red(inst: AmuletEntity, owner: EquipmentOwner): void {
     art?.AnimState.OverrideSymbol('swap_body', 'torso_amulets', 'redamulet');
   }
 
-  // Lua 29. The task runs on the world's scheduler, which an inst not yet bound to a world does not have.
-  if (inst.worldServices?.scheduler) {
-    inst.task = inst.DoPeriodicTask(REDAMULET_CONVERSION_TIME, inst => healowner(inst, owner));
-  }
+  // Lua 29
+  inst.task = inst.DoPeriodicTask(REDAMULET_CONVERSION_TIME, inst => healowner(inst, owner));
 }
 
 /** Lua 32-46: `local function onunequip_red`. */
@@ -227,10 +225,9 @@ export function red(entity: ItemEntity): AmuletEntity {
   // configures it; setting them here would undo the load, which finiteuses.lua OnLoad applies after fn.
   //   inst.components.finiteuses:SetUses(TUNING.REDAMULET_USES)
 
-  // Lua 446-447: hauntable's cooldown runs on the world's scheduler, so an inst gets it once bound to a world.
-  const scheduler = inst.components.perishable.scheduler;
-  if (scheduler && !inst.components.hauntable) {
-    addComponent(inst, 'hauntable', Hauntable, scheduler).SetHauntValue(HAUNT_INSTANT_REZ);
+  // Lua 446-447
+  if (!inst.components.hauntable) {
+    addComponent(inst, 'hauntable', Hauntable).SetHauntValue(HAUNT_INSTANT_REZ);
   }
 
   // Lua 449

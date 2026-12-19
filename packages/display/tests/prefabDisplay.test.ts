@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { bindWorldContent, createMemo, createSignal, LazySignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import {
   createArchiveEntity,
   createEmptyEntity,
@@ -73,7 +72,7 @@ it("takes a sleeping display out of the group's frame updates and render list un
 });
 
 it('starts an initially sleeping billboard camera subscription on first wake', () => {
-  const sources = createTestWorldSources(new GameTimeScheduler());
+  const sources = createTestWorldSources();
   const unbind = bindWorldContent(sources);
   const read = vi.spyOn(sources.camerarotation, 'get');
   const parentStatus = createSignal<'active' | 'asleep' | 'removed'>('asleep');

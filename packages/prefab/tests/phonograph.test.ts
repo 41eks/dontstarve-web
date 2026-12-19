@@ -5,7 +5,6 @@ import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { afterEach, expect, it, vi } from 'vitest';
 import { configurePhonographEntity } from '../src/phonograph';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
@@ -23,6 +22,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { reskinEntity } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const SAVE_CATALOG = {
   items: INVENTORY_ITEM_SPECS,
@@ -44,10 +44,9 @@ afterEach(() => {
 });
 
 it('runs a ground-only record for 64 seconds through its machine and releases each machine sound independently', () => {
-  const scheduler = new GameTimeScheduler();
   const firstInst = testItem({ itemId: 'phonograph', count: 1 }),
     secondInst = testItem({ itemId: 'phonograph', count: 1, phonographRecord: 'record_efs' });
-  configurePhonographEntity(firstInst, scheduler);
+  configurePhonographEntity(firstInst);
   configurePhonographEntity(secondInst);
   const first = firstInst.components.phonograph!,
     second = secondInst.components.phonograph!;
@@ -61,6 +60,8 @@ it('runs a ground-only record for 64 seconds through its machine and releases ea
   expect(first.play()).toBe(false);
   expect(firstInst.components.trader!.AcceptGift(incoming, () => incoming)).toBe(true);
   second.OnDropped();
+  // The second machine starts its song a second later on the same clock.
+  scheduler.advance(1);
   secondInst.components.machine!.TurnOn();
   expect(machine.IsOn()).toBe(true);
   expect(firstInst.hasTag('turnedon')).toBe(true);
@@ -70,7 +71,7 @@ it('runs a ground-only record for 64 seconds through its machine and releases ea
   sprite.playOnce.mock.calls.find(([name]) => name === 'open')![1]!();
   expect(sprite.start).toHaveBeenCalledWith('play_loop');
   // The logical task expires even without updating the visual.
-  scheduler.advance(63.9);
+  scheduler.advance(62.9);
   expect(first.isPlaying).toBe(true);
   expect(first.remainingSeconds).toBeCloseTo(0.1);
   scheduler.advance(0.1);
@@ -97,19 +98,7 @@ it('runs a ground-only record for 64 seconds through its machine and releases ea
   expect(firstInst.hasTag('cooldown')).toBe(true);
   scheduler.advance(3);
   expect(firstInst.hasTag('cooldown')).toBe(false);
-  // An inst created before the world's scheduler is bound keeps the song's remaining time.
-  machine.TurnOn();
-  scheduler.advance(10);
-  const worldScheduler = new GameTimeScheduler(1000);
-  first.BindScheduler(worldScheduler);
-  expect(first.remainingSeconds).toBe(54);
-  scheduler.advance(64);
-  expect(first.isPlaying).toBe(true);
-  worldScheduler.advance(54);
-  expect(first.isPlaying).toBe(false);
-  worldScheduler.dispose();
   first.dispose();
-  scheduler.dispose();
   firstInst.destroy();
   secondInst.destroy();
 });
@@ -179,12 +168,12 @@ it('preserves a loaded skinned record across reskin, pickup, inventory transfer,
     expect(action.target).toBe(target);
     const perform = vi.spyOn(action, 'do');
     expect(controller.DoAction(action)).toBe(true);
-    graph.update(12 / 30);
+    scheduler.advance(12 / 30);
     expect(inventory.GetActiveItem()).toBe(item);
     if (cancel) {
       controller.cancel();
     }
-    graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     return perform.mock.results.at(-1)?.value ?? false;
   };
   try {
@@ -255,10 +244,15 @@ it('preserves a loaded skinned record across reskin, pickup, inventory transfer,
       restoredManager.dispose();
       restoredInventory.dispose();
     }
-    // Cancelling before frame 13 never ejects the old record or stops music.
-    const before = manager.exportRecords();
+    // Cancelling before frame 13 never ejects the old record or stops music; only its 13 frames of playback pass.
+    const [before] = manager.exportRecords();
     expect(give(model, plain, true)).toBe(false);
-    expect(manager.exportRecords()).toEqual(before);
+    expect(manager.exportRecords()).toEqual([
+      {
+        ...before,
+        components: { ...before.components, phonograph: { remainingSeconds: expect.closeTo(54 - 13 / 30) } },
+      },
+    ]);
     vi.spyOn(THREE.Raycaster.prototype, 'intersectObjects').mockReturnValue([
       { object: model } as unknown as THREE.Intersection,
     ]);

@@ -20,6 +20,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import definitions from '../src/definitions.json' with { type: 'json' };
 import type { WorldContext } from '../src/worldContext';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '@dontstarve-web/signals';
 
 const setParameter = vi.hoisted(() => vi.fn());
 vi.mock('../src/sound', () => ({
@@ -182,9 +183,9 @@ it('walks to the shore through DEPLOY, reaches over the water, consumes one kit 
     expect(actor.controller.DoAction(action)).toBe(true);
     // actions.lua ExtraDeployDist: 1.1 + DEPLOYSPACING.DEFAULT (2) + 1 DST units, from land to an ocean point.
     expect(actor.graph.stateName).toBe('doshortaction');
-    actor.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
-    actor.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
     expect(setParameter).toHaveBeenCalledWith('intensity', 0.8);
     expect(inventory.get(cursorSlotAddress())?.count).toBe(1);

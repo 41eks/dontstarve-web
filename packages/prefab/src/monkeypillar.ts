@@ -1,7 +1,7 @@
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
-import { createEffect, watchSignal, type GameTimeScheduler } from '@dontstarve-web/signals';
+import { createEffect, watchSignal } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
@@ -21,24 +21,17 @@ const ARCHIVE = 'pillar_monkey.zip';
 /** pillar_monkey's idle clips, from the source anim.bin. */
 const ANIMATION_LENGTHS = animationLengths(ARCHIVE);
 
-export interface MonkeyPillarWorld {
-  scheduler: GameTimeScheduler;
-}
-
 /** monkeypillar.lua fn. AnimState starts with no animation: the bank and build wait for setpillartype. */
 export class MonkeyPillarInstance extends PrefabInstance {
   pillar_id?: MonkeyPillarId;
   _moveanim_trigger = false;
   _moveanim_task?: EntityTask;
-  readonly world: MonkeyPillarWorld;
   /** inst.AnimState's playback: a clip ends after its source length in game time, whether or not its art is drawn. */
   readonly animstate: AnimPlayback;
 
-  constructor(world: MonkeyPillarWorld, position: ReadonlyVector3) {
+  constructor(position: ReadonlyVector3) {
     super(MONKEYPILLAR_ID, new SpriteState({ name: 'idle1', none: true, billboard: true }));
-    this.world = world;
-    this.BindScheduler(world.scheduler);
-    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.setPosition(position.x, 0, position.z);
     this.addTag('blocker'); // MakeObstaclePhysics
@@ -126,12 +119,12 @@ function setpillartype(inst: MonkeyPillarInstance, index?: MonkeyPillarId): void
   }
 }
 
-export function monkeyPillarPrefabs(
-  world: MonkeyPillarWorld,
-): Readonly<Record<typeof MONKEYPILLAR_ID, PrefabEntityDefinition<MonkeyPillarInstance>>> {
+export function monkeyPillarPrefabs(): Readonly<
+  Record<typeof MONKEYPILLAR_ID, PrefabEntityDefinition<MonkeyPillarInstance>>
+> {
   return {
     [MONKEYPILLAR_ID]: {
-      fn: position => new MonkeyPillarInstance(world, position),
+      fn: position => new MonkeyPillarInstance(position),
       assets: {
         animationArchive: 'pillar_monkey.zip',
         buildArchives: ['pillar_monkey.zip', 'snow.zip'],

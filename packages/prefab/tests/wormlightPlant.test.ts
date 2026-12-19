@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { FACING } from '@dontstarve-web/animation/facing';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { FireFxHost } from '../src/treeFire';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -33,17 +33,14 @@ function setup(playerPosition = new THREE.Vector3()) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const fire = FireFxHost.create('/dst/data/anim');
   const cameraHeading = createSignal(0);
   const definitions = wormlightPlantPrefabs({
-    scheduler,
     fire,
     spawnGroundItem: () => undefined,
     cameraHeading,
@@ -62,9 +59,8 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
     fire.dispose();
-    scheduler.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, scheduler, cameraHeading, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, cameraHeading, dispose };
 }
 /** The imported default save's wormlight plants, as the game's save reader parses them. */
 async function importedPlants(): Promise<EntitySaveRecord[]> {
@@ -120,7 +116,7 @@ it('loads the imported save records with the clip, tags, bank, light and compone
 });
 
 it('turns the light off when picked and back on with the regrown berry idle', () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'pick-wormlight', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(inst.light.peek()).toBeDefined();

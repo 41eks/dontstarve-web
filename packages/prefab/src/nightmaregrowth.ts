@@ -1,6 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/inspectable';
 import { SanityAura } from '../../componets/src/sanityaura';
 import { STRINGS } from '../../componets/src/stringutil';
@@ -45,7 +44,6 @@ export interface NightmareGrowthViewer {
 }
 
 export interface NightmareGrowthWorld {
-  scheduler: GameTimeScheduler;
   /** SpawnPrefab("nightmaregrowth_crack"). */
   spawnPrefab(prefab: typeof NIGHTMAREGROWTH_CRACK_ID, position: Vector3): NightmareGrowthCrackInstance;
   /** SpawnPrefab("collapse_small") where SpawnCrack destroys something. */
@@ -183,7 +181,6 @@ function fn(world: NightmareGrowthWorld, position: ReadonlyVector3): NightmareGr
     new SpriteState({ name: CLIPS[CONFIG.initialClip].name, held: true, billboard: true }),
   );
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.setPosition(position.x, 0, position.z);
   // AddTag("ancient_text"), then MakeObstaclePhysics' blocker.

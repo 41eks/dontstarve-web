@@ -1,5 +1,4 @@
 import { createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export interface MachineInst {
@@ -14,7 +13,6 @@ export interface MachineInst {
  */
 export class Machine {
   private readonly inst: MachineInst;
-  private readonly scheduler?: () => GameTimeScheduler | undefined;
   private readonly isonState = createSignal(false);
   readonly ison: ReadonlySignal<boolean> = readonlySignal(this.isonState);
   private cooldownTimer?: ComponentTimer;
@@ -24,10 +22,8 @@ export class Machine {
   turnofffn?: (inst: MachineInst) => void;
   cooldowntime = 3;
 
-  /** `scheduler` is the inst's game time, needed only for a cooldown. */
-  constructor(inst: MachineInst, scheduler?: () => GameTimeScheduler | undefined) {
+  constructor(inst: MachineInst) {
     this.inst = inst;
-    this.scheduler = scheduler;
     inst.addTag('enabled');
   }
 
@@ -94,13 +90,9 @@ export class Machine {
     if (this.cooldowntime <= 0) {
       return;
     }
-    const scheduler = this.scheduler?.();
-    if (!scheduler) {
-      throw new Error("A machine cooldown needs the inst's game time");
-    }
     this.oncooldown = true;
     this.cooldownTimer?.stop();
-    this.cooldownTimer = new ComponentTimer(scheduler, () => {
+    this.cooldownTimer = new ComponentTimer(() => {
       this.oncooldown = false;
     });
     this.cooldownTimer.start(this.cooldowntime);

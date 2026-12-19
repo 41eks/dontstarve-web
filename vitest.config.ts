@@ -16,6 +16,6 @@ export default defineConfig({
   ],
   test: {
     include: ['packages/*/tests/**/*.test.{ts,mjs}', 'tests/integration/**/*.test.ts'],
-    setupFiles: ['./tests/fixtures/resetAnimationAssets.ts'],
+    setupFiles: ['./tests/fixtures/resetAnimationAssets.ts', './tests/fixtures/resetScheduler.ts'],
   },
 });

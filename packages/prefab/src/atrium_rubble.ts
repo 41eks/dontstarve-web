@@ -1,5 +1,4 @@
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
@@ -89,11 +88,7 @@ const OnLoad: OnLoadSignature = (inst, data) => {
  * atrium_rubble.lua fn. The project runs the master simulation, so the client-only `return inst` before SetPristine's
  * master branch does not apply. Not ported: Network and the scrapbook UI.
  */
-function fn(world: AtriumRubbleWorld): AtriumRubbleInstance {
-  const { scheduler } = world;
-  if (!scheduler) {
-    throw new Error("An atrium_rubble needs the world's scheduler for its hauntable");
-  }
+function fn(): AtriumRubbleInstance {
   // CreateEntity, SetBank / SetBuild("atrium_rubble") (the definition's assets), PlayAnimation("idle1") without looping.
   const inst: ReturnType<FnSignature> = new AtriumRubbleInstance(
     ATRIUM_RUBBLE_ID,
@@ -112,7 +107,7 @@ function fn(world: AtriumRubbleWorld): AtriumRubbleInstance {
     viewed instanceof AtriumRubbleInstance ? getstatus(viewed) : undefined;
 
   // MakeHauntableWork(inst): its work attempt is commented out (#HAUNTFIX), so the haunt returns false.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false);
 
@@ -126,18 +121,13 @@ function fn(world: AtriumRubbleWorld): AtriumRubbleInstance {
   return inst;
 }
 
-/** What fn needs from the world: the game-time scheduler of the hauntable's cooldown. */
-export interface AtriumRubbleWorld {
-  readonly scheduler?: GameTimeScheduler;
-}
-
 /** The atrium_rubble Prefab atrium_rubble.lua returns. */
-export function atriumRubblePrefabs(
-  world: AtriumRubbleWorld,
-): Readonly<Record<typeof ATRIUM_RUBBLE_ID, PrefabEntityDefinition<AtriumRubbleInstance>>> {
+export function atriumRubblePrefabs(): Readonly<
+  Record<typeof ATRIUM_RUBBLE_ID, PrefabEntityDefinition<AtriumRubbleInstance>>
+> {
   return {
     [ATRIUM_RUBBLE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: { animationArchive: CONFIG.archive, buildArchives: ATRIUM_RUBBLE_ARCHIVES, bank: CONFIG.bank },
       physics: { make: MakeObstaclePhysics, radius: CONFIG.physicsRadius },
       minimapIcon: CONFIG.minimapIcon,

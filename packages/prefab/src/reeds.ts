@@ -81,7 +81,6 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       onEmpty: () => makeemptyfn(inst),
     },
   );
@@ -108,7 +107,7 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
   inst.onRemove(() => burn.dispose());
   MakeNoGrowInWinter(inst);
   // MakeHauntableIgnite(inst), without SetOnHauntFn.
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(CONFIG.hauntable.cooldown);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(CONFIG.hauntable.cooldown);
   return inst;
 }
 

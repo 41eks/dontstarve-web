@@ -9,7 +9,8 @@ import {
   createSignal,
   readonlySignal,
   untrack,
-  type GameTimeScheduler,
+  GetTime,
+  scheduler,
   type Memo,
   type ReadonlySignal,
   type Signal,
@@ -291,31 +292,20 @@ function removeListener(
   }
 }
 
-/** The game-time scheduler an entity's tasks run on. */
-type TaskScheduler = Pick<GameTimeScheduler, 'now' | 'schedule'>;
-
 /**
  * scheduler.lua's Periodic as DoTaskInTime / DoPeriodicTask / PushEventInTime return it: `Cancel()` and `NextTime()`.
- * It runs on its entity's scheduler and moves with it when the entity joins another world's (BindScheduler).
+ * It runs on the global scheduler.
  */
 export class EntityTask {
   /** Periodic.period: the repeat interval of a DoPeriodicTask, undefined for a one-shot task. */
   readonly period: number | undefined;
   private readonly fn: () => void;
   private readonly finish: (task: EntityTask) => void;
-  private scheduler: TaskScheduler;
   private cancelScheduled?: () => void;
   private nextTime?: number;
 
   /** @internal Made by the entity's DoTaskInTime / DoPeriodicTask. */
-  constructor(
-    scheduler: TaskScheduler,
-    delay: number,
-    period: number | undefined,
-    fn: () => void,
-    finish: (task: EntityTask) => void,
-  ) {
-    this.scheduler = scheduler;
+  constructor(delay: number, period: number | undefined, fn: () => void, finish: (task: EntityTask) => void) {
     this.period = period;
     this.fn = fn;
     this.finish = finish;
@@ -337,22 +327,10 @@ export class EntityTask {
     this.finish(this);
   }
 
-  /** @internal The entity's tasks keep their remaining time on the scheduler it joins. */
-  rebind(scheduler: TaskScheduler): void {
-    if (scheduler === this.scheduler || this.nextTime === undefined) {
-      this.scheduler = scheduler;
-      return;
-    }
-    const remaining = Math.max(0, this.nextTime - this.scheduler.now);
-    this.cancelScheduled?.();
-    this.scheduler = scheduler;
-    this.arm(remaining);
-  }
-
   private arm(delay: number): void {
-    this.nextTime = this.scheduler.now + delay;
+    this.nextTime = GetTime() + delay;
     // conventions-allow prefab-timer: EntityTask is the scheduler.lua Periodic that DoTaskInTime / DoPeriodicTask hand out.
-    this.cancelScheduled = this.scheduler.schedule(delay, () => {
+    this.cancelScheduled = scheduler.schedule(delay, () => {
       if (this.period === undefined) {
         this.cancelScheduled = this.nextTime = undefined;
         this.finish(this);
@@ -365,9 +343,9 @@ export class EntityTask {
 }
 
 /** util.lua GetTaskRemaining(task): the game seconds until it runs, or -1 without a pending task. */
-export function GetTaskRemaining(task: EntityTask | undefined, now: number): number {
+export function GetTaskRemaining(task: EntityTask | undefined): number {
   const next = task?.NextTime();
-  return next === undefined || next < now ? -1 : next - now;
+  return next === undefined || next < GetTime() ? -1 : next - GetTime();
 }
 
 /** A component as EntityScript's persist loops see it: OnSave and OnLoad looked up by the component's name. */
@@ -572,7 +550,7 @@ export class PrefabInstance<
   private boundWorld?: Partial<PrefabWorldContext>;
   /**
    * TheWorld's services, as the prefab's callbacks reach them. Like TheWorld, one object is shared by reference by the
-   * world's entities; it is set only through BindWorld / BindScheduler.
+   * world's entities; it is set only through BindWorld.
    */
   get worldServices(): Partial<PrefabWorldContext> | undefined {
     return this.boundWorld;
@@ -1088,7 +1066,7 @@ export class PrefabInstance<
     this.event_listeners = undefined;
   }
 
-  /** EntityScript:DoTaskInTime(time, fn): fn(inst) after `time` game seconds on the world's scheduler; Remove cancels it. */
+  /** EntityScript:DoTaskInTime(time, fn): fn(inst) after `time` game seconds on the scheduler; Remove cancels it. */
   DoTaskInTime(time: number, fn: (inst: this) => void): EntityTask {
     return this.addTask(time, undefined, fn);
   }
@@ -1112,57 +1090,16 @@ export class PrefabInstance<
     }
   }
 
-  /** GetTime() on the scheduler this entity's tasks run on. */
-  GetTime(): number {
-    return this.taskScheduler().now;
-  }
-
-  /** inst.spawntime: CreateEntity's GetTime(), taken when the entity first joins a world's scheduler. */
-  private spawntime?: number;
+  /** entityscript.lua 220: inst.spawntime = GetTime(), when CreateEntity makes the entity. */
+  private readonly spawntime = GetTime();
   /** EntityScript:GetTimeAlive. */
   GetTimeAlive(): number {
-    if (this.spawntime === undefined) {
-      throw new Error(`${this.prefab} has no world scheduler for its spawn time`);
-    }
-    return this.GetTime() - this.spawntime;
+    return GetTime() - this.spawntime;
   }
 
-  /**
-   * The entity joins a world's game-time scheduler, as an item does when its registry binds it: its pending tasks
-   * keep their remaining time there.
-   */
-  BindScheduler(scheduler: GameTimeScheduler): void {
-    if (this.boundWorld?.scheduler === scheduler) {
-      this.joinScheduler(scheduler);
-      return;
-    }
-    // A scheduler without the rest of its world: a world of its own that keeps the services it had.
-    this.BindWorld({ ...this.boundWorld, scheduler });
-  }
-
-  /**
-   * The entity joins a world: `world` is assigned by reference, so the world's entities share it. Its pending tasks move
-   * to the world's scheduler and keep their remaining time there.
-   */
+  /** The entity joins a world: `world` is assigned by reference, so the world's entities share it. */
   BindWorld(world: Partial<PrefabWorldContext> | undefined): void {
-    const scheduler = world?.scheduler;
-    const previous = this.boundWorld?.scheduler;
-    if (scheduler) {
-      this.joinScheduler(scheduler);
-    }
     this.boundWorld = world;
-    if (scheduler && scheduler !== previous) {
-      for (const task of this.pendingtasks ?? []) {
-        task.rebind(scheduler);
-      }
-    }
-  }
-
-  /** The entity keeps its age on the scheduler it joins. */
-  private joinScheduler(scheduler: GameTimeScheduler): void {
-    const previous = this.boundWorld?.scheduler;
-    this.spawntime =
-      this.spawntime === undefined ? scheduler.now : this.spawntime + scheduler.now - (previous?.now ?? scheduler.now);
   }
 
   private sim?: EntityQuery;
@@ -1254,19 +1191,10 @@ export class PrefabInstance<
     return [actual_tile, GetTileInfo(actual_tile)];
   }
 
-  private taskScheduler(): TaskScheduler {
-    const scheduler = this.worldServices?.scheduler;
-    if (!scheduler) {
-      throw new Error(`${this.prefab} has no world scheduler for its tasks`);
-    }
-    return scheduler;
-  }
-
   private addTask(delay: number, period: number | undefined, fn: (inst: this) => void): EntityTask {
     const tasks = (this.pendingtasks ??= new Set());
     // task_finish: a finished or cancelled task leaves inst.pendingtasks.
     const task = new EntityTask(
-      this.taskScheduler(),
       delay,
       period,
       () => fn(this),
@@ -1858,7 +1786,6 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
   private readonly displays: PrefabDisplayGroup;
   private readonly tickingarea?: TileStateQuery;
   private readonly physicsWorld?: CANNON.World;
-  private readonly scheduler?: GameTimeScheduler;
   private readonly prefabs: Record<Id, PrefabEntityDefinition<Instance>>;
 
   /** `displays` is the display-layer owner of the entities' scene membership, injected and disposed by the application. */
@@ -1869,7 +1796,6 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       readonly tickingarea?: TileStateQuery;
       readonly physics?: CANNON.World;
       readonly iconArchiveUrl?: string;
-      readonly scheduler?: GameTimeScheduler;
     },
     prefabs: Readonly<Record<Id, PrefabEntityDefinition<Instance>>> = {} as Record<
       Id,
@@ -1881,7 +1807,6 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     this.resources = new SpriteResources(animationBaseUrl);
     this.tickingarea = world.tickingarea;
     this.physicsWorld = world.physics;
-    this.scheduler = world.scheduler;
     this.prefabs = { ...prefabs };
   }
 
@@ -1994,12 +1919,6 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     instance.SetPrefabName(instance.prefab || prefabId);
     // Its display starts after OnLoad; what OnLoad plays waits for it, which draws or settles it as its art has loaded.
     instance.sprite.bindPendingDisplay();
-    // The world's scheduler for inst:DoTaskInTime, unless the prefab's fn already bound the one it scheduled on; binding
-    // also takes the spawn time of an fn that set its world services directly.
-    const scheduler = instance.worldServices?.scheduler ?? this.scheduler;
-    if (scheduler) {
-      instance.BindScheduler(scheduler);
-    }
     instance.BindSim(this);
     if (skins || materialOptions) {
       instance.sprite.setSkinSource({

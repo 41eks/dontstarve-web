@@ -3,7 +3,6 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Waxable } from '../../componets/src/oceantreeSignatures';
@@ -33,7 +32,6 @@ export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
 export const PINECONE_SAPLING_GROWTH = CONFIG.growth;
 
 export interface PineconeSaplingWorld {
-  scheduler: GameTimeScheduler;
   fire: FireFxHost;
   spawnPrefab(prefab: typeof CONFIG.growPrefab, position: ReadonlyVector3): EvergreenInstance | undefined;
   spawnGroundItem: SpawnGroundItem;
@@ -128,7 +126,6 @@ export function pineconeSaplingPrefabs(
   const fn: Fn = () => {
     const inst = new PineconeSaplingInstance(world);
     inst.AddSoundEmitter();
-    inst.BindScheduler(world.scheduler);
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
     if (CONFIG.loop) {
       inst.sprite.start(clip);
@@ -140,7 +137,7 @@ export function pineconeSaplingPrefabs(
     }
 
     inst.StartGrowing = () => startgrowing(inst);
-    addComponent(inst, 'timer', Timer, world.scheduler, [CONFIG.growth.timer]);
+    addComponent(inst, 'timer', Timer, [CONFIG.growth.timer]);
     inst.ListenForEvent(CONFIG.growth.event, ontimerdone);
     startgrowing(inst);
 
@@ -169,7 +166,7 @@ export function pineconeSaplingPrefabs(
     inst.ListenForEvent(CONFIG.burnable.onIgnite, stopgrowing);
     inst.ListenForEvent(CONFIG.burnable.onExtinguish, startgrowing);
 
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetCooldown(CONFIG.haunt.cooldown);
     hauntable.SetOnHauntFn(() => false); // MakeHauntableIgnite has its ignite branch disabled.
     addComponent(inst, 'waxable', Waxable, CONFIG.waxable);

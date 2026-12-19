@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { Combat, type CombatInst, type CombatOwner, type CombatWeapon } from '../src/combat';
 import { GetCreatureImpactSound } from '../src/componentutil';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 
 type Fixture = CombatInst &
@@ -12,13 +12,9 @@ type Fixture = CombatInst &
     components: { combat: Combat };
   };
 
-/** GetTime() of every fixture inst. */
-let clock = 0;
-
 function creature(tags: string[] = [], components: Partial<CombatInst['components']> = {}): Fixture {
   const tagSet = new Set(tags);
   const inst = {
-    GetTime: () => clock,
     getPosition: () => new THREE.Vector3(),
     getPhysicsRadius: () => 0.5,
     hasTag: (tag: string) => tagSet.has(tag),
@@ -130,7 +126,7 @@ it('plays the impact sound for the struck armor or creature before the hurt soun
 });
 
 it('records the last target, the time the target last hit, and shares a target with allies in a spring-grown range', () => {
-  clock = 10;
+  scheduler.advanceTo(10);
   const pig = creature();
   const combat = pig.components.combat;
   const spider = creature(['monster']);
@@ -141,7 +137,7 @@ it('records the last target, the time the target last hit, and shares a target w
   expect(combat.TargetIs(spider)).toBe(true);
   expect(combat.TargetIs(undefined)).toBe(false);
   // A hit from the target stamps the time; one from anyone else does not while there is a target.
-  clock = 12;
+  scheduler.advanceTo(12);
   combat.GetAttacked(rabbit, 1);
   expect(combat.lastwasattackedbytargettime).toBe(0);
   combat.GetAttacked(spider, 1);
@@ -152,7 +148,7 @@ it('records the last target, the time the target last hit, and shares a target w
   expect(combat.IsRecentTarget(spider)).toBe(true);
   expect(combat.IsRecentTarget(rabbit)).toBe(false);
   // A retarget suggestion that takes counts as being hit by it now.
-  clock = 15;
+  scheduler.advanceTo(15);
   combat.SetRetargetFunction(undefined, () => rabbit);
   combat.TryRetarget();
   expect(combat.target).toBe(rabbit);
@@ -171,8 +167,7 @@ it('records the last target, the time the target last hit, and shares a target w
   });
   const FindEntities = vi.fn(() => [pig, dead, ...allies]);
   (pig as { TheSim?: unknown }).TheSim = { FindEntities };
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   try {
     combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 1);
     expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30, ['_combat']);
@@ -188,7 +183,6 @@ it('records the last target, the time the target last hit, and shares a target w
 });
 
 it('battle cries on a cooldown and calls onkilledbyother for a killing blow', () => {
-  clock = 0;
   const goToStateIfPresent = vi.fn();
   const horror = creature();
   const sg = { hasStateTag: vi.fn(() => false), hasState: (name: string) => name === 'taunt', goToStateIfPresent };
@@ -199,10 +193,10 @@ it('battle cries on a cooldown and calls onkilledbyother for a killing blow', ()
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledWith('taunt');
     expect(combat.nextbattlecrytime).toBe(5);
-    clock = 5;
+    scheduler.advanceTo(5);
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledTimes(1);
-    clock = 5.1;
+    scheduler.advanceTo(5.1);
     sg.hasStateTag.mockReturnValue(true);
     combat.BattleCry();
     expect(goToStateIfPresent).toHaveBeenCalledTimes(1);

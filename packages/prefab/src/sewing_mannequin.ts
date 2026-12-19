@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Inventory } from '../../componets/src/inventory';
@@ -221,13 +220,12 @@ const get_activate_verb: GetActivateVerbFn = () => 'EQUIPMENTSWAP';
 /** `sprites` is the manager's shared resource cache: the worn items' builds load into its archives. */
 function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { fn: Fn } {
   const fn: Fn = () => {
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A sewing_mannequin needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A sewing_mannequin needs the world's fire effects");
     }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']>; scheduler: GameTimeScheduler } = {
+    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
       fire,
-      scheduler,
     };
     // AnimState:PlayAnimation("idle"), not looping; SetBank / SetBuild come from the definition's assets.
     const inst = new SewingMannequinInstance(
@@ -235,7 +233,6 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
       new SpriteState({ name: CONFIG.idleAnimation, held: true, billboard: true }),
     );
     inst.BindWorld(world);
-    inst.BindScheduler(scheduler);
     inst.AddSoundEmitter();
     // inst.AnimState: the mannequin's own declaration, beneath the slots its equipped items declare.
     inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
@@ -252,7 +249,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     }
     inst.GetActivateVerb = get_activate_verb;
 
-    const talker = addComponent(inst, 'talker', Talker, scheduler);
+    const talker = addComponent(inst, 'talker', Talker);
     talker.fontsize = CONFIG.talker.fontsize;
     talker.font = CONFIG.talker.font;
     talker.colour = CONFIG.talker.colour;
@@ -311,7 +308,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     inst.onRemove(() => burn.dispose());
 
     // MakeHauntable(inst): DefaultOnHauntFn, cooldown HAUNT_COOLDOWN_SMALL and haunt value HAUNT_TINY.
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetCooldown(CONFIG.hauntable.cooldown);
     hauntable.SetHauntValue(CONFIG.hauntable.hauntValue);
 

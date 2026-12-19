@@ -5,7 +5,7 @@ import { PrefabInstance, type EntityQuery, type PrefabEntityDefinition } from '.
 import { GetSoundListenerPosition } from './sound';
 import { SoundEmitter } from './soundEmitter';
 import { TILE_SIZE } from './tile';
-import type { WorldFx, WorldFxWorld } from './world_fx';
+import type { WorldFx } from './world_fx';
 
 /** prefabs/lightning.lua: the bolt `lightning`, which plays its thunder at the listener and removes itself. */
 export const LIGHTNING_ID = 'lightning';
@@ -78,10 +78,9 @@ export function PlayThunderSound(lighting: PrefabInstance): void {
 // }
 
 /** Lua 59-97: `local function fn`. */
-export function fn(world: WorldFxWorld): PrefabInstance {
+export function fn(): PrefabInstance {
   // Lua 60-65; 73-75: bank and build lightning, clip anim.
   const inst = new PrefabInstance(LIGHTNING_ID, new SpriteState({ name: 'anim', billboard: true }));
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
 
   // Lua 67
@@ -120,9 +119,9 @@ export function fn(world: WorldFxWorld): PrefabInstance {
 // lightning is not ported.
 
 /** Lua 128: Prefab("lightning", fn, assets), spawned through WorldFx. */
-export function lightningPrefab(world: WorldFxWorld): PrefabEntityDefinition<PrefabInstance> {
+export function lightningPrefab(): PrefabEntityDefinition<PrefabInstance> {
   return {
-    fn: () => fn(world),
+    fn: () => fn(),
     assets: { animationArchive: LIGHTNING_ARCHIVE, buildArchives: [LIGHTNING_ARCHIVE], bank: 'lightning' },
     // A one-shot that only plays its clip: the shared batches draw it, as world_fx.ts does its effects.
     assetOptions: { instancedAnimations: 'all' },

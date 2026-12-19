@@ -10,7 +10,6 @@ import {
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
 import { WorldSettingsTimer } from '../../componets/src/atriumGateSignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -368,13 +367,12 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
   };
 
   const fn: Fn = () => {
-    const { fire, scheduler } = world;
-    if (!fire || !scheduler) {
-      throw new Error("A rabbithouse needs the world's fire effects and scheduler");
+    const { fire } = world;
+    if (!fire) {
+      throw new Error("A rabbithouse needs the world's fire effects");
     }
-    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']>; scheduler: GameTimeScheduler } = {
+    const burnEnvironment: { fire: NonNullable<PrefabWorldContext['fire']> } = {
       fire,
-      scheduler,
     };
     // AnimState:PlayAnimation("idle", true); SetBank / SetBuild come from the definition's assets.
     const inst = new RabbitHouseInstance(
@@ -382,7 +380,6 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
       new SpriteState({ name: CLIPS[CONFIG.idleAnimation].name, billboard: true }),
     );
     inst.BindWorld(world);
-    inst.BindScheduler(scheduler);
     // inst.entity:AddLight(): SetFalloff / SetIntensity / SetRadius / SetColour, then Enable(false). Nothing in the
     // file enables it (lightson is never set), so the light stays off: inst.light is not set.
     inst.AddSoundEmitter();
@@ -407,7 +404,6 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
       inst,
       'spawner',
       Spawner<RabbitHouseChild>,
-      scheduler,
       (): RabbitHouseChild | undefined => SpawnPrefab(inst.components.spawner.childname),
       0,
     );
@@ -459,7 +455,7 @@ function MakeRabbitHouse(world: PrefabWorldContext, sprites: SpriteResources): {
     inst.isacidraining = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, cleanup);
 
     // MakeHauntableWork(inst): its work callback is commented out in Lua, so the haunt returns false.
-    const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+    const hauntable = addComponent(inst, 'hauntable', Hauntable);
     hauntable.SetCooldown(CONFIG.hauntable.cooldown);
     hauntable.SetOnHauntFn(() => false);
 

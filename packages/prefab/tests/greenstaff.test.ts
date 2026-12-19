@@ -14,6 +14,7 @@ import { FireFxHost } from '../src/treeFire';
 import { buildingContainerId } from '../src/containers';
 import type { PrefabWorldContext } from '../src/worldContext';
 import { createInventoryStore, testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '@dontstarve-web/signals';
 
 /** A staff lying in the world: the entity the greenstaff casts on. */
 function target(itemId = 'opalstaff', remainingUses = 50): ItemEntity {
@@ -96,7 +97,7 @@ describe('greenstaff source deconstruction', () => {
     );
     const fire = FireFxHost.create();
     const chest = new TreasureChestInstance({
-      scheduler: items.scheduler,
+      scheduler: scheduler,
       fire,
       registerContainer: (...args: Parameters<typeof inventory.registerContainer>) =>
         inventory.registerContainer(...args),

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal, EventEmitter, GameTimeScheduler } from '@dontstarve-web/signals';
+import { createMemo, createSignal, EventEmitter, scheduler } from '@dontstarve-web/signals';
 import { World } from 'cannon-es';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -32,14 +32,12 @@ function setup(position: Vector3) {
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
   const worldEvents = new EventEmitter<WorldEvents>();
-  const scheduler = new GameTimeScheduler();
   const physics = new World();
   const player = { position: position.clone(), IsVisible: () => true };
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
-    scheduler,
   });
-  const definitions = atriumFencePrefabs({ worldEvents, physics, scheduler, getPlayers: () => [player] });
+  const definitions = atriumFencePrefabs({ worldEvents, physics, getPlayers: () => [player] });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumFences);
@@ -52,7 +50,6 @@ function setup(position: Vector3) {
     prefabs,
     registry,
     worldEvents,
-    scheduler,
     player,
     fence() {
       const [inst] = prefabs.instances(ID);
@@ -65,7 +62,6 @@ function setup(position: Vector3) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -130,7 +126,7 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     await prefabDisplay(model)!.artLoaded();
 
     context.worldEvents.emit('atriumpowered', true);
-    context.scheduler.advance(0.5);
+    scheduler.advance(0.5);
     expect(inst.sprite.sprite.value).toMatchObject({
       clip: { name: 'grow5', loop: false },
       queue: [{ name: 'idle5_active', loop: false }],
@@ -159,11 +155,11 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     const closingTask = inst.closingtask;
     context.worldEvents.emit('atriumpowered', false);
     expect(inst.sprite.sprite.value.queue).toEqual([{ name: 'idle5', loop: false }]);
-    context.scheduler.advance(1);
+    scheduler.advance(1);
     expect(inst.closed).toBe(true);
     expect(inst.closingtask).toBe(closingTask);
     context.player.position.x -= 1;
-    context.scheduler.advance(1);
+    scheduler.advance(1);
     expect(inst.closed).toBe(false);
     expect(inst.closingtask).toBeUndefined();
     expect(inst.sprite.sprite.value).toMatchObject({
@@ -175,7 +171,7 @@ it('keeps the powered shape across tile sleep and lowers it only inside the near
     expect(inst.physicsBody?.collisionResponse).toBe(false);
 
     context.player.position.x = 3 + 8 * WORLD_SCALE;
-    context.scheduler.advance(1);
+    scheduler.advance(1);
     expect(inst.closed).toBe(true);
     expect(inst.openingtask).toBeUndefined();
     expect(inst.sprite.sprite.value).toMatchObject({
@@ -203,7 +199,7 @@ it('round-trips c_spawn and c_save through the save reader and rejects c_give', 
     expect(inst.fenceid).toBeLessThanOrEqual(5);
     // The fence is closed before saving, but only the shape is a persisted field.
     first.player.position.x += 8 * WORLD_SCALE;
-    first.scheduler.advance(1.5);
+    scheduler.advance(1.5);
     expect(inst.closed).toBe(true);
     let json = '';
     expect(
@@ -233,7 +229,7 @@ it('round-trips c_spawn and c_save through the save reader and rejects c_give', 
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(loaded.sprite.sprite.value.clip).toMatchObject({ name: 'shrunk', loop: false });
     second.worldEvents.emit('atriumpowered', true);
-    second.scheduler.advance(1);
+    scheduler.advance(1);
     expect(loaded.sprite.sprite.value.clip).toMatchObject({ name: `idle${loaded.fenceid}_active`, loop: false });
   } finally {
     first.dispose();

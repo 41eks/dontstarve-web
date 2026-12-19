@@ -8,7 +8,6 @@ import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { rockPrefabs } from '../../prefab/src/rocks';
 import { skeletonPrefabs } from '../../prefab/src/skeleton';
 import { houndbonePrefabs, HOUNDBONE_ID } from '../../prefab/src/houndbone';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 
@@ -46,18 +45,17 @@ const meshes = (model: THREE.Object3D) => {
 };
 
 it('releases rock, skeleton and houndbone sprites outside the tickingarea and redresses them on return', async () => {
-  const awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
+  const awake = createSignal(true);
   const tickingarea = () => createMemo(() => awake.get());
   const scene = new THREE.Scene();
   const displays = new PrefabDisplayGroup(scene);
   const bones = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
-  bones.register(rockPrefabs({ scheduler, spawnGroundItem, spawnPrefab: (id, position) => bones.spawn(id, position) }));
+  bones.register(rockPrefabs({ spawnGroundItem, spawnPrefab: (id, position) => bones.spawn(id, position) }));
   bones.register(houndbonePrefabs({ spawnGroundItem }));
   bones.register(skeletonPrefabs({ spawnGroundItem }));
   const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.6);
   // The displays turn themselves to the world's camera rotation.
-  const content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   try {
     const rock = bones.spawn('rock1', new THREE.Vector3(4, 0, 6)).transform.model;
     const skeleton = bones.spawn('skeleton', new THREE.Vector3(8, 0, 6)).transform.model;
@@ -102,6 +100,5 @@ it('releases rock, skeleton and houndbone sprites outside the tickingarea and re
     bones.dispose();
     displays.dispose();
     content.unbind();
-    scheduler.dispose();
   }
 });

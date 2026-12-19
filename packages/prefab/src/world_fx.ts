@@ -1,7 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LIGHTNING_ID, lightningPrefab } from './lightning';
 import { PlaySound, type SoundEventPath } from './sound';
 import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -227,12 +226,7 @@ export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
   return Object.hasOwn(FX_PREFABS, prefab) || prefab === LIGHTNING_ID;
 }
 
-/** What these prefabs share with the rest of the scene. */
-export interface WorldFxWorld {
-  readonly scheduler: GameTimeScheduler;
-}
-
-function define(prefab: string, definition: FxDefinition, world: WorldFxWorld): PrefabEntityDefinition<PrefabInstance> {
+function define(prefab: string, definition: FxDefinition): PrefabEntityDefinition<PrefabInstance> {
   const {
     archive,
     bank,
@@ -250,7 +244,6 @@ function define(prefab: string, definition: FxDefinition, world: WorldFxWorld): 
   return {
     fn: () => {
       const inst = new PrefabInstance(prefab, new SpriteState({ name: anim, billboard: true }));
-      inst.BindScheduler(world.scheduler);
       inst.persists = false;
       inst.addTag('FX');
       for (const tag of tags ?? []) {
@@ -296,16 +289,16 @@ function define(prefab: string, definition: FxDefinition, world: WorldFxWorld): 
 }
 
 /** The transient effects fx.lua and its siblings return, always awake for the moment they play: they draw wherever they are spawned. */
-export function worldFxPrefabs(
-  world: WorldFxWorld,
-): Readonly<Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>> {
+export function worldFxPrefabs(): Readonly<
+  Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>
+> {
   const prefabs = Object.fromEntries(
     Object.entries<FxDefinition>({ ...FX_PREFABS, ...COLLAPSE_PREFABS }).map(([prefab, definition]) => [
       prefab,
-      define(prefab, definition, world),
+      define(prefab, definition),
     ]),
   ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
-  prefabs[LIGHTNING_ID] = lightningPrefab(world);
+  prefabs[LIGHTNING_ID] = lightningPrefab();
   return prefabs;
 }
 

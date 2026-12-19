@@ -10,7 +10,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { STAGEHAND_CONFIG as CONFIG } from '../src/generated/stagehand.schema';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
@@ -37,9 +37,8 @@ function setup(position: Vector3, getLightLevel = () => 1) {
   const awake = createSignal(true);
   const scene = new Scene();
   const displays = new PrefabDisplayGroup(scene);
-  const scheduler = new GameTimeScheduler();
   const componentUpdates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const fire = FireFxHost.create('/dst/data/anim');
   const spawnCampfire = vi.spyOn(fire, 'spawnCampfire');
   const spawnLoot = vi.fn(() => undefined);
@@ -48,7 +47,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
   });
   prefabs.register(
     stagehandPrefabs({
-      scheduler,
       fire,
       getLightLevel,
       spawnLoot,
@@ -70,7 +68,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
     registry,
     prefabs,
     world,
-    scheduler,
     update(dt: number) {
       scheduler.advance(dt);
       componentUpdates.update(dt);
@@ -87,7 +84,6 @@ function setup(position: Vector3, getLightLevel = () => 1) {
       displays.dispose();
       componentUpdates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -175,7 +171,7 @@ it('keeps the extinguish clip and appearance across tile sleep while its burn FX
     const fx = context.spawnCampfire.mock.results[0].value.instance as PrefabInstance;
     const display = prefabDisplay(inst.transform.model)!;
     await display.artLoaded();
-    context.scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
     expect(inst.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.extinguish.name, loop: false });
     expect(fx.entityParent).toBe(inst);
     expect(fx.status.value).toBe('active');
@@ -195,7 +191,7 @@ it('keeps the extinguish clip and appearance across tile sleep while its burn FX
     expect(inst.sprite.sprite.value.appearance).toEqual(appearance);
     expect(lunarhailbuildup.OnSave()).toEqual({ workleft: 1, buildupcurrent: 0.75 });
 
-    context.scheduler.advance(20 / 30);
+    scheduler.advance(20 / 30);
     expect(burnable.IsBurning()).toBe(false);
     inst.remove();
     expect(fx.status.value).toBe('removed');
@@ -218,11 +214,11 @@ it('round-trips the real c_spawn and c_save path, retaining only the source pers
     for (let index = 0; index < CONFIG.workable.workLeft; index++) {
       expect(workable.WorkedBy({}, 2)).toBe(true);
     }
-    first.scheduler.advance(1 / 30);
-    first.scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
+    scheduler.advance(1 / 30);
     expect(spawned.sg.stateName).toBe('giveup');
     expect(workable.CanBeWorked()).toBe(false);
-    first.scheduler.advance(14 / 30);
+    scheduler.advance(14 / 30);
     expect(first.spawnLoot).toHaveBeenCalledWith(CONFIG.loot.prefab, spawned.position, undefined);
 
     const buildup = { workleft: 2, buildupcurrent: 1 };
@@ -238,7 +234,7 @@ it('round-trips the real c_spawn and c_save path, retaining only the source pers
               entities: { [ID]: first.registry.exportRecords()[ID] },
               inventory: inventory.exportSaved(),
               playerTransform: { position: [position.x, 0, position.z], rotationY: 0 },
-              elapsedSeconds: first.scheduler.now,
+              elapsedSeconds: scheduler.now,
             },
             SAVE_CATALOG,
           );
@@ -310,7 +306,7 @@ it.each(['master-day', 'master-night-standing'])('matches the original Lua stage
     // Both night poses and the selector's wakeup offset are random in Lua. Use a draw in the recorded pose's range.
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     context.world.cycle.set(recording.scenario.state?.isnight ? 'night' : 'day');
-    context.scheduler.advance(input.startTick * secondsPerTick);
+    scheduler.advance(input.startTick * secondsPerTick);
     for (const entity of input.entities ?? []) {
       const target = new PrefabInstance(entity.id, new SpriteState({ name: HIDING.name, none: true }));
       target.setPosition(...new Vector3(...entity.position).multiplyScalar(WORLD_SCALE).toArray());

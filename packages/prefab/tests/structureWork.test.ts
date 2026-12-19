@@ -1,6 +1,5 @@
 import { RuinsRelicInstance } from '../src/ruinsrelic';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Quaternion, Scene, Vector3 } from 'three';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
@@ -128,8 +127,7 @@ it('lets collapse effects finish independently and reuses their art after a prev
 });
 
 it('hammers a replica decor through its real instance, declaring material FX before component salvage and removal', () => {
-  const scheduler = new GameTimeScheduler(),
-    calls: string[] = [];
+  const calls: string[] = [];
   const collapse = vi.fn(() => {
     calls.push('collapse');
   });
@@ -138,7 +136,7 @@ it('hammers a replica decor through its real instance, declaring material FX bef
   });
   const inst = new RuinsRelicInstance(
     'ruinsrelic_plate',
-    { scheduler, fx: { spawn: vi.fn(), collapse }, dropLoot },
+    { fx: { spawn: vi.fn(), collapse }, dropLoot },
     new Vector3(4, 0, -3),
   );
   inst.onRemove(() => {
@@ -159,6 +157,5 @@ it('hammers a replica decor through its real instance, declaring material FX bef
     expect(inst.components.workable!.WorkedBy(worker)).toBe(false);
   } finally {
     inst.remove();
-    scheduler.dispose();
   }
 });

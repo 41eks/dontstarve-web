@@ -2,7 +2,6 @@ import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
 import type { TileStateQuery } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import type { SpawnGroundItem } from './groundPrefab';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -26,7 +25,6 @@ const VARIANTS: Readonly<Record<MarshPlantId, { archive: string; bank: string; b
 
 /** What the scene injects into every plant. */
 export interface MarshPlantWorld {
-  scheduler: GameTimeScheduler;
   /** The fire art's owner, injected and disposed by the application. */
   fire: FireFxHost;
   spawnGroundItem: SpawnGroundItem;
@@ -55,7 +53,6 @@ export class MarshPlantInstance extends PrefabInstance {
       },
       world,
     );
-    this.BindScheduler(world.scheduler);
     // Lua 29: MakeHauntableIgnite(inst)
     MakeHauntableIgnite(this);
     addComponent(this, 'inspectable', Inspectable);

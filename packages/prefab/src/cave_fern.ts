@@ -60,7 +60,6 @@ function onload(inst: CaveFernInstance, data: EntityPersistData): void {
 function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
   const animname = CAVE_FERN_ANIMATIONS[Math.floor(Math.random() * CAVE_FERN_ANIMATIONS.length)];
   const inst = new CaveFernInstance(prefab, new SpriteState({ name: animname, billboard: true }));
-  inst.BindScheduler(world.scheduler);
   inst.animname = animname;
   inst.AnimState.PlayAnimation(inst.animname);
 
@@ -74,7 +73,7 @@ function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
     undefined,
     undefined,
     undefined,
-    { scheduler: world.scheduler, onRemove: () => inst.remove() },
+    { onRemove: () => inst.remove() },
   );
   pickable.picksound = 'dontstarve/wilson/pickup_plants';
   pickable.remove_when_picked = true;

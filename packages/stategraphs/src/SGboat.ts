@@ -1,6 +1,5 @@
 import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
@@ -128,8 +127,8 @@ const states: Definition[] = [
 ];
 
 /** stategraphs/SGboat.lua, initial state `idle`. */
-export function BoatStateGraph(inst: BoatStateInst, scheduler: GameTimeScheduler): Graph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function BoatStateGraph(inst: BoatStateInst): Graph {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.goToState('idle');
   return sg;
 }

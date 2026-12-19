@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { POND_CAVE_ID, pondPrefabs, PondInstance } from '../src/pond';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -26,17 +26,14 @@ function setup(playerPosition = new THREE.Vector3()) {
   );
   const worldState = createWorldState({ map: testMap(), elapsedSeconds: 0, systems: {} });
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   const plants: PrefabInstance[] = [];
   const spawnGroundItem = vi.fn((_definition: { itemId: string }) => undefined);
   const definitions = pondPrefabs({
-    scheduler,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnGroundItem,
     // marsh_plant / pond_algae are another prefab family; this test only checks the child offsets and parenting.
@@ -56,10 +53,9 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
     worldState.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, scheduler, plants, spawnGroundItem, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, plants, spawnGroundItem, dispose };
 }
 /** The imported default save's cave ponds, as the game's save reader parses them. */
 async function importedPonds(): Promise<EntitySaveRecord[]> {
@@ -80,7 +76,7 @@ it('imports the cave ponds and rebuilds the acidic state from the saved acid lev
   expect(ponds).toHaveLength(50);
   const acidic = ponds.find(record => record.components.acidlevel?.current === 100)!;
   expect(acidic.components.nitreformations!.length).toBeGreaterThanOrEqual(3);
-  const { spawn, definitions, scheduler, dispose } = setup();
+  const { spawn, definitions, dispose } = setup();
   try {
     const inst = spawn(acidic);
     // The bank spells the acidic clip Idle_Nitre; the source asks for idle_nitre.
@@ -110,7 +106,7 @@ it('imports the cave ponds and rebuilds the acidic state from the saved acid lev
 });
 
 it('grows and dissolves the nitre with the acid level, and bubbles in between', async () => {
-  const { spawn, scheduler, dispose } = setup();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'cave-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
@@ -133,7 +129,7 @@ it('grows and dissolves the nitre with the acid level, and bubbles in between', 
 });
 
 it('drops nitre and resets the work and acid when a miner finishes', async () => {
-  const { spawn, scheduler, spawnGroundItem, dispose } = setup();
+  const { spawn, spawnGroundItem, dispose } = setup();
   try {
     const inst = spawn({ id: 'mined-pond', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     scheduler.advance(0);
@@ -159,7 +155,7 @@ it('keeps a c_spawn cave pond through c_save and a reload, and rejects c_give', 
       (await executeDebugCommand('c_spawn("pond_cave")', inventory, prefab => first.registry.spawn(prefab))).ok,
     ).toBe(true);
     expect((await executeDebugCommand('c_give("pond_cave")', inventory)).ok).toBe(false);
-    first.scheduler.advance(0);
+    scheduler.advance(0);
     const before = first.registry.exportRecords();
     expect(before.pond_cave).toHaveLength(1);
     expect(before.pond_cave![0]!.components).toMatchObject({

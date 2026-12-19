@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { GetWatchWorldContent, WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
 import { ChildSpawner } from '../../componets/src/childspawner';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
@@ -39,7 +38,6 @@ export const FISSURE_IDS = Object.keys(FISSURES) as FissureId[];
 export const FISSURE_ARCHIVES = Object.values(FISSURES).flatMap(({ build }) => [`${build}.zip`, `${build}_fx.zip`]);
 
 export interface FissureWorld {
-  readonly scheduler: GameTimeScheduler;
   /** Standalone contexts without world content have no nightmare phase. */
   readonly getWatchWorldContent?: GetWatchWorldContent;
 }
@@ -172,7 +170,6 @@ function OnEntityWake(inst: FissureInstance): void {
 function fn(name: FissureId, world: FissureWorld, sprites: SpriteResources): FissureInstance {
   const { build, fx } = FISSURES[name];
   const inst = new FissureInstance(name);
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // MakeObstaclePhysics(inst, 1) and RemovePhysicsColliders(inst): MakeFissurePhysics.
   inst.addTag('blocker');
@@ -184,7 +181,6 @@ function fn(name: FissureId, world: FissureWorld, sprites: SpriteResources): Fis
     inst,
     'childspawner',
     ChildSpawner<FissureInstance, NightmareChild<FissureInstance>>,
-    world.scheduler,
   );
   childspawner.SetRegenPeriod(REGEN_TIME);
   childspawner.SetSpawnPeriod(RELEASE_TIME);

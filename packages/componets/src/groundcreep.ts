@@ -1,5 +1,5 @@
 import { createSignal, readonlySignal } from '../../signals/src/signal.ts';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { scheduler } from './gameTimeScheduler';
 import { TILE_SIZE, WORLD_SCALE } from '../../prefab/src/tile';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 
@@ -85,7 +85,6 @@ export class GroundCreepEntity {
  */
 export class GroundCreep {
   private readonly terrain: GroundCreepTerrain;
-  private readonly scheduler: GameTimeScheduler;
   private readonly getPlayers: () => readonly GroundCreepPlayer[];
   private readonly entities = new Set<GroundCreepEntity>();
   private readonly min: number;
@@ -103,13 +102,8 @@ export class GroundCreep {
   /** The cells the last update changed, a new value per changing update; the display redraws from it. */
   readonly changes = readonlySignal(this.changesState);
 
-  constructor(
-    terrain: GroundCreepTerrain,
-    scheduler: GameTimeScheduler,
-    getPlayers: () => readonly GroundCreepPlayer[],
-  ) {
+  constructor(terrain: GroundCreepTerrain, getPlayers: () => readonly GroundCreepPlayer[]) {
     this.terrain = terrain;
-    this.scheduler = scheduler;
     this.getPlayers = getPlayers;
     const { min, max } = terrain.cellRange();
     this.min = min;
@@ -178,7 +172,7 @@ export class GroundCreep {
       return;
     }
     this.cancelTask?.();
-    this.cancelTask = this.scheduler.schedule(seconds, () => {
+    this.cancelTask = scheduler.schedule(seconds, () => {
       this.cancelTask = undefined;
       const instant = this.instant;
       this.instant = false;

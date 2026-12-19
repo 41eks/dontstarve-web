@@ -4,7 +4,6 @@ import {
   createEffect,
   watchSignal,
   WorldContentKey,
-  type GameTimeScheduler,
   type GetWatchWorldContent,
   type WorldContentSignal,
   type WorldMoonPhase,
@@ -31,7 +30,6 @@ const MOON_ALTAR = 'moon_altar';
 const CRACK_OPEN_SOUND = 'turnoftides/common/together/moon_fissure/crack_open' as const;
 
 export interface MoonFissureWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab("moon_fissure_fx"), parented to the fissure with entity:SetParent. */
   spawnPrefab(prefab: typeof MOON_FISSURE_FX_ID | 'moon_altar', position: ReadonlyVector3): PrefabInstance;
@@ -289,8 +287,6 @@ function fn(world: MoonFissureWorld, position: ReadonlyVector3): MoonFissureInst
   inst.physicsRadiusOverride = 0.4;
   // SetFinalOffset(3)
   inst.sprite.setDepthOffset(true);
-  // The tasks, the moon watch and the sounds run on the world's game-time scheduler.
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // TheWorld.state.moonphase / isnight, as the world's Moon and Cycle content.
   inst._moonphase = world.getWatchWorldContent?.(WorldContentKey.Moon, stop => inst.onRemove(stop));

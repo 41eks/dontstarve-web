@@ -8,7 +8,6 @@ import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { SpriteState } from '../src';
 import { wallsFixture } from '../../../tests/fixtures/wallsFixture';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { WorldContext } from '../../prefab/src/worldContext';
 import { reskinEntity } from '../../prefab/src/reskin_tool';
 import { structureHealth } from '../../prefab/src/saveRecord';
@@ -65,8 +64,7 @@ function meshes(model: THREE.Object3D): THREE.Mesh[] {
 
 it('shares layered wall art, releases only visuals, restores current health/facing/skin, and saves dormant walls', async () => {
   const { world, awake } = setup();
-  const scheduler = new GameTimeScheduler(),
-    content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const placement = wallsFixture(world);
   try {
     const record = {
@@ -136,6 +134,5 @@ it('shares layered wall art, releases only visuals, restores current health/faci
   } finally {
     placement.dispose();
     content.unbind();
-    scheduler.dispose();
   }
 });

@@ -1,5 +1,4 @@
 import { GroundCreep, type GroundCreepPlayer } from '../packages/componets/src/groundcreep';
-import type { GameTimeScheduler } from '../packages/componets/src/gameTimeScheduler';
 import type { GroundCreepDeclaration } from '@dontstarve-web/display';
 import { creepTileQuads, GROUND_CREEP_ART, isInvisibleTile, isLandTile } from '@dontstarve-web/prefab/groundTileQuads';
 import type { TurfMap } from '@dontstarve-web/prefab/turfMap';
@@ -13,7 +12,6 @@ const GROUND_CREEP_RENDER_ORDER = -0.58;
  */
 export function createGroundCreep(
   turfMap: Pick<TurfMap, 'cellRange' | 'tileIdAtCell'>,
-  scheduler: GameTimeScheduler,
   getPlayers: () => readonly GroundCreepPlayer[],
 ): GroundCreep {
   return new GroundCreep(
@@ -24,7 +22,6 @@ export function createGroundCreep(
         return isLandTile(tile) && !isInvisibleTile(tile);
       },
     },
-    scheduler,
     getPlayers,
   );
 }

@@ -9,11 +9,10 @@ import { PrefabInstance } from '../src/prefabInstance';
 import { evergreenPrefabs } from '../src/evergreens';
 import { deciduousPrefabs } from '../src/deciduoustrees';
 import { moonTreePrefabs } from '../src/moontree';
-import { createSignal } from '@dontstarve-web/signals';
+import { createSignal, scheduler } from '@dontstarve-web/signals';
 import { createTestArea, useTestTileMap } from '../../../tests/fixtures/tileMapFixture';
 import { treeWorld } from '../../../tests/fixtures/treeManagerFixture';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 
 useTestTileMap();
 let area: ReturnType<typeof createTestArea>;
@@ -151,8 +150,7 @@ it.each([
 ] as const)(
   '%s registers its own OnEntitySleep / OnEntityWake, which run before growable sleeps and catches up',
   async (_name, define, spawnId) => {
-    const scheduler = new GameTimeScheduler();
-    const content = bindTestWorld(scheduler);
+    const content = bindTestWorld();
     const world = treeWorld(
       area.query,
       define,
@@ -161,7 +159,7 @@ it.each([
         season: createSignal({ season: 'summer' as const, progress: 0.5 }),
         secondsUntilNextDay: (now: number) => 480 - (now % 480),
       },
-      { scheduler },
+      {},
     );
     try {
       await area.visit(new THREE.Vector3());

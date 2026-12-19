@@ -183,7 +183,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
           isOcean: position => map.isOceanAtPoint(position),
         }),
     },
-    { fire, scheduler: world.scheduler },
+    { fire },
   );
   inst.components.propagator.setWorldContent(world.getWatchWorldContent);
   inst.components.propagator.damagerange = CONFIG.propagator.damageRange;

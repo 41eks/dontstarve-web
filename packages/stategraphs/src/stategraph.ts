@@ -1,6 +1,6 @@
 import type { EventData } from '../../componets/src/entityEvents';
 import type { BufferedAction } from './bufferedaction.ts';
-import type { GameTimeScheduler, TickUpdate } from '../../signals/src/gameTimeScheduler';
+import { GetTime, scheduler, type TickUpdate } from '../../signals/src/gameTimeScheduler';
 
 /** DST constants.lua: one source animation frame is 1/30 second. */
 export const FRAMES = 1 / 30;
@@ -109,8 +109,8 @@ interface WrangledGraph {
 }
 
 /**
- * stategraph.lua StateGraphWrangler: updates each stategraph on the ticks it has something to do. There is one per game
- * clock, which runs it after the tick's tasks as update.lua Update does.
+ * stategraph.lua StateGraphWrangler: updates each stategraph on the ticks it has something to do. There is one,
+ * `SGManager`, which the scheduler runs after each tick's tasks as update.lua Update does.
  */
 export class StateGraphWrangler implements TickUpdate {
   // Lua 4-8
@@ -119,21 +119,26 @@ export class StateGraphWrangler implements TickUpdate {
   private readonly tickwaiters = new Map<number, Set<WrangledGraph>>();
   private readonly hibernaters = new Set<WrangledGraph>();
   private haveEvents = new Set<WrangledGraph>();
-  protected readonly scheduler: GameTimeScheduler;
   /** update.lua last_tick_seen */
   private last_tick_seen = -1;
 
-  constructor(scheduler: GameTimeScheduler) {
-    this.scheduler = scheduler;
+  /** The previous session's graphs leave with its tasks. */
+  Reset(): void {
+    this.instances.clear();
+    this.updaters = new Set();
+    this.tickwaiters.clear();
+    this.hibernaters.clear();
+    this.haveEvents = new Set();
+    this.last_tick_seen = -1;
   }
 
   /** GetTick() */
   private GetTick(): number {
-    return Math.floor(this.scheduler.now / TICK_TIME + TICK_EPSILON);
+    return Math.floor(scheduler.now / TICK_TIME + TICK_EPSILON);
   }
   /** The first tick whose update has not run: a task still in its tick is ahead of that tick's update. */
   private tickToCome(): number {
-    const { now, finishedTime } = this.scheduler;
+    const { now, finishedTime } = scheduler;
     return Math.max(
       this.last_tick_seen + 1,
       Math.floor(finishedTime / TICK_TIME + TICK_EPSILON) + 1,
@@ -295,16 +300,9 @@ export class StateGraphWrangler implements TickUpdate {
   }
 }
 
-const managers = new WeakMap<GameTimeScheduler, StateGraphWrangler>();
-/** SGManager of the world that runs on this clock. */
-export function SGManagerOf(scheduler: GameTimeScheduler): StateGraphWrangler {
-  let manager = managers.get(scheduler);
-  if (!manager) {
-    managers.set(scheduler, (manager = new StateGraphWrangler(scheduler)));
-    scheduler.tickUpdate = manager;
-  }
-  return manager;
-}
+/** stategraph.lua: `SGManager = StateGraphWrangler()`, which update.lua Update runs after each tick's tasks. */
+export const SGManager = new StateGraphWrangler();
+scheduler.tickUpdate = SGManager;
 
 /** Lua 501-523: the state tags the inst carries as its own tags while its state has them. */
 const SGTagsToEntTags: ReadonlySet<string> = new Set([
@@ -407,9 +405,6 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
   private timeout: number | undefined;
   stopped = false;
 
-  /** The world's SGManager. */
-  readonly SGManager: StateGraphWrangler;
-  protected readonly scheduler: GameTimeScheduler;
   private readonly cancelScheduled = new Set<() => void>();
   private disposed = false;
   private revision = 0;
@@ -418,9 +413,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     inst: Inst & StateGraphOwner,
     states: readonly StateDefinition<Inst, Name, Spec>[],
     actionHandlers: readonly StateActionHandler<Inst, Name, Spec>[],
-    scheduler: GameTimeScheduler,
   ) {
-    this.scheduler = scheduler;
     for (const state of states) {
       if (this.states.has(state.name)) {
         throw new Error(`Duplicate state ${state.name}`);
@@ -440,13 +433,9 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     // Lua 340 and entityscript.lua 1155-1157. Bind before the default state can call inst.sg.
     this.inst = inst as StateGraphInst<Inst, Name, Spec> & StateGraphOwner;
     this.inst.sg = this;
-    this.SGManager = SGManagerOf(scheduler);
-    this.SGManager.AddInstance(this);
+    SGManager.AddInstance(this);
   }
 
-  private GetTime(): number {
-    return this.scheduler.now;
-  }
   /** Lua 558-566 */
   private syncEntityTags(): void {
     for (const k of SGTagsToEntTags) {
@@ -465,10 +454,6 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
   get stateName(): Name {
     return this.currentstate.name;
   }
-  /** The clock the graph's scheduled tasks run on. */
-  get elapsedTime(): number {
-    return this.scheduler.now;
-  }
   /** Changes with every GoToState, so a caller can tell whether a callback moved the graph. */
   get stateRevision(): number {
     return this.revision;
@@ -476,7 +461,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
 
   GetTimeInState(): number {
     // Lua 384
-    return this.GetTime() - this.statestarttime;
+    return GetTime() - this.statestarttime;
   }
 
   /**
@@ -485,7 +470,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
    */
   pushEvent(event: string, data?: unknown): void {
     // entityscript.lua 1307
-    if (!this.SGManager.OnPushEvent(this)) {
+    if (!SGManager.OnPushEvent(this)) {
       return;
     }
     // Lua 393-398. The state is kept beside the pusher's data, not written into it.
@@ -647,10 +632,10 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
       listener({ name: statename });
     }
     // Lua 597-598
-    this.lastupdatetime = this.GetTime();
+    this.lastupdatetime = GetTime();
     this.statestarttime = this.lastupdatetime;
     // Lua 599
-    this.SGManager.OnEnterNewState(this);
+    SGManager.OnEnterNewState(this);
   }
 
   /** StateGraphInstance:AddStateTag */
@@ -688,7 +673,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
   /** StateGraphInstance:SetTimeout */
   setTimeout(time: number): void {
     // Lua 642-643
-    this.SGManager.OnSetTimeout(this);
+    SGManager.OnSetTimeout(this);
     this.timeout = time;
   }
 
@@ -748,7 +733,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     }
     // Lua 700-701
     this.stopped = false;
-    this.SGManager.AddInstance(this, hibernate);
+    SGManager.AddInstance(this, hibernate);
   }
 
   /** StateGraphInstance:Stop, from RemoveFromScene. */
@@ -761,7 +746,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     this.handleEvents();
     // Lua 714-715
     this.stopped = true;
-    this.SGManager.RemoveInstance(this);
+    SGManager.RemoveInstance(this);
   }
 
   /** World-driven graphs follow tile sleep. An explicitly driven graph has its own update clock. */
@@ -769,21 +754,21 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
   /** SGManager:Hibernate(inst.sg), from OnEntitySleep. */
   Hibernate(): void {
     if (this.hibernateWithEntity) {
-      this.SGManager.Hibernate(this);
+      SGManager.Hibernate(this);
     }
   }
   /** SGManager:Wake(inst.sg), from OnEntityWake. */
   Wake(): void {
     if (this.hibernateWithEntity) {
-      this.SGManager.Wake(this);
+      SGManager.Wake(this);
     }
   }
 
   /** The seconds until the graph next has something to do, 0 for every tick, undefined for nothing. */
   Update(): number | undefined {
     // Lua 719-723
-    const dt = this.GetTime() - this.lastupdatetime;
-    this.lastupdatetime = this.GetTime();
+    const dt = GetTime() - this.lastupdatetime;
+    this.lastupdatetime = GetTime();
     // Lua 725
     this.UpdateState(dt);
     // Lua 727-730
@@ -833,7 +818,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
 
   /** A task on the graph's clock that state changes leave alone (clip completion); it goes with the graph. */
   schedule(duration: number, fn: () => void): () => void {
-    const cancelTask = this.scheduler.schedule(duration, () => {
+    const cancelTask = scheduler.schedule(duration, () => {
       this.cancelScheduled.delete(cancel);
       fn();
     });
@@ -852,7 +837,7 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     }
     this.disposed = true;
     // Lua 78
-    this.SGManager.RemoveInstance(this);
+    SGManager.RemoveInstance(this);
     for (const cancel of this.cancelScheduled) {
       cancel();
     }

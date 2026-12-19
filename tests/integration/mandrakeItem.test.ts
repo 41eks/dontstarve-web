@@ -5,7 +5,7 @@ import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Freezable } from '../../packages/componets/src/freezable';
 import { Sleeper } from '../../packages/componets/src/sleeper';
 import { inventorySlotAddress } from '../../packages/inventory/src';
@@ -144,13 +144,12 @@ it('c_spawns and c_gives the raw mandrake with its object clip, edible values an
 }, 60_000);
 
 it('puts the eater and the sleepers around it to sleep half a second after a raw mandrake is eaten', () => {
-  const scheduler = new GameTimeScheduler();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const ents = testEnts();
   const at = (x: number) => new THREE.Vector3(x, 0, 0);
   const creature = (prefab: string, x: number, tags: string[] = []) => {
     const inst = ents.track(new PrefabInstance(prefab, new SpriteState({ name: '' })));
-    inst.BindWorld({ scheduler });
+    inst.BindWorld({});
     inst.setPosition(x, 0, 0);
     for (const tag of tags) {
       inst.addTag(tag);
@@ -166,7 +165,7 @@ it('puts the eater and the sleepers around it to sleep half a second after a raw
   addComponent(sleeper, 'sleeper', Sleeper, world.getWatchWorldContent);
   const frozen = creature('pigman', dstUnitsToWorld(6));
   addComponent(frozen, 'sleeper', Sleeper, world.getWatchWorldContent);
-  vi.spyOn(addComponent(frozen, 'freezable', Freezable, scheduler), 'IsFrozen').mockReturnValue(true);
+  vi.spyOn(addComponent(frozen, 'freezable', Freezable), 'IsFrozen').mockReturnValue(true);
   const knockedout = creature('bat', dstUnitsToWorld(7), ['sleeper']);
   const far = creature('pigman', dstUnitsToWorld(CONFIG.sleep.range + 1));
   addComponent(far, 'sleeper', Sleeper, world.getWatchWorldContent);
@@ -204,6 +203,5 @@ it('puts the eater and the sleepers around it to sleep half a second after a raw
     }
     ents.dispose();
     world.unbind();
-    scheduler.dispose();
   }
 });

@@ -4,7 +4,7 @@ import type { InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
 import { Activatable } from '../../componets/src/activatable';
 import type { Burnable } from '../../componets/src/burnable';
 import { ChildSpawner, type ChildSpawnerChild } from '../../componets/src/childspawner';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -56,7 +56,6 @@ export interface CatcoonChild extends ChildSpawnerChild<CatcoonDenInstance> {
 }
 
 export interface CatcoonDenWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   spawnGroundItem: SpawnGroundItem;
   fire: import('./treeFire').FireFxHost;
@@ -126,7 +125,7 @@ function onhit(inst: CatcoonDenInstance): void {
  * dead animation, or returns from it. A dead den empties its inventory.
  */
 function OnEntityWake(inst: CatcoonDenInstance): void {
-  if (inst.lives_left <= 0 && inst.delay_end <= inst.GetTime()) {
+  if (inst.lives_left <= 0 && inst.delay_end <= GetTime()) {
     inst.lives_left = CONFIG.maxLives;
     inst.components.activatable.inactive = true;
     const spawner = inst.components.childspawner;
@@ -167,7 +166,7 @@ function OnChildKilled(inst: CatcoonDenInstance, _child: CatcoonChild): void {
     spawner.StopSpawning();
     spawner.SetMaxChildren(0);
     const summer = peekWorldContent(WorldContentKey.Season)?.season === 'summer';
-    inst.delay_end = inst.GetTime() + CONFIG.repair.time + (summer ? 0 : Math.random() * CONFIG.repair.variance);
+    inst.delay_end = GetTime() + CONFIG.repair.time + (summer ? 0 : Math.random() * CONFIG.repair.variance);
   }
 }
 
@@ -180,7 +179,7 @@ function OnInventoryFull(inst: CatcoonDenInstance, leftovers: ItemEntity | undef
     return;
   }
   let target_slot: number | undefined,
-    target_age = inst.GetTime() + 1;
+    target_age = GetTime() + 1;
   for (const [slot, age] of Object.entries(inst._inv_age)) {
     if (age < target_age) {
       target_age = age;
@@ -198,7 +197,7 @@ function OnInventoryFull(inst: CatcoonDenInstance, leftovers: ItemEntity | undef
 /** catcoonden.lua OnCachedItemAtHome: a slot's cache time is the world age it arrived at. */
 function OnCachedItemAtHome(inst: CatcoonDenInstance, data: { slot?: number } | undefined): void {
   if (data?.slot !== undefined && !POPULATING) {
-    inst._inv_age[data.slot] = inst.GetTime();
+    inst._inv_age[data.slot] = GetTime();
   }
 }
 
@@ -240,8 +239,8 @@ function OnRansacked(inst: CatcoonDenInstance, doer: unknown): true | { readonly
 function onsave(inst: CatcoonDenInstance, data: EntityPersistData): void {
   if (inst.lives_left > 0) {
     data.lives_left = inst.lives_left;
-  } else if (inst.delay_end > inst.GetTime()) {
-    data.delay_remaining = inst.delay_end - inst.GetTime();
+  } else if (inst.delay_end > GetTime()) {
+    data.delay_remaining = inst.delay_end - GetTime();
   }
   data._inv_age = inst._inv_age;
 }
@@ -262,7 +261,7 @@ function onload(inst: CatcoonDenInstance, data: EntityPersistData): void {
     spawner.StopRegen();
     spawner.StopSpawning();
     spawner.SetMaxChildren(0);
-    inst.delay_end = inst.GetTime() + (data.delay_remaining ?? 0);
+    inst.delay_end = GetTime() + (data.delay_remaining ?? 0);
   }
 }
 
@@ -322,7 +321,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   workable.SetOnFinishCallback(onhammered);
   workable.SetOnWorkCallback(onhit);
 
-  const spawner = addComponent(inst, 'childspawner', ChildSpawner<CatcoonDenInstance, CatcoonChild>, world.scheduler);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<CatcoonDenInstance, CatcoonChild>);
   spawner.childname = 'catcoon';
   spawner.SetRegenPeriod(CONFIG.childspawn.regenTime);
   spawner.SetSpawnPeriod(CONFIG.childspawn.releaseTime);
@@ -397,7 +396,7 @@ function fn(world: CatcoonDenWorld): CatcoonDenInstance {
   inst.OnSave = onsave;
   inst.OnLoad = onload;
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetCooldown(5);
+  addComponent(inst, 'hauntable', Hauntable).SetCooldown(5);
 
   inst.OnPreLoad = OnPreLoad;
 

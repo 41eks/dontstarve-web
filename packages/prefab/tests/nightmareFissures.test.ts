@@ -11,7 +11,6 @@ import {
   type WorldContentEnvironment,
   type WorldNightmarePhase,
 } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { FissureInstance, fissurePrefabs } from '../src/nightmarefissure';
 import { NightmareLightInstance, nightmareLightPrefabs } from '../src/nightmarelight';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -24,6 +23,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 afterEach(() => {
@@ -38,8 +38,7 @@ function setup(initial: WorldNightmarePhase) {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
-  const scheduler = new GameTimeScheduler(),
-    awake = createSignal(true),
+  const awake = createSignal(true),
     phase = createSignal<WorldNightmarePhase>(initial),
     physics = new CANNON.World(),
     position = new THREE.Vector3(3, 0, 6),
@@ -48,16 +47,15 @@ function setup(initial: WorldNightmarePhase) {
       physics,
       tickingarea: () => createMemo(() => awake.get()),
     });
-  const sources = { scheduler, nightmarephase: phase } as unknown as WorldContentEnvironment;
+  const sources = { nightmarephase: phase } as unknown as WorldContentEnvironment;
   const watch: GetWatchWorldContent = (key, stop, options) => getWatchWorldContent(key, stop, sources, options);
-  const world = { scheduler, getWatchWorldContent: watch };
+  const world = { getWatchWorldContent: watch };
   prefabs.register(nightmareLightPrefabs(world));
   prefabs.register(fissurePrefabs(world));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.nightmareLights);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fissures);
   return {
-    scheduler,
     awake,
     phase,
     physics,
@@ -69,7 +67,6 @@ function setup(initial: WorldNightmarePhase) {
       registry.dispose();
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -91,26 +88,26 @@ it('opens and closes with the phase: clips on both parts, light, aura, collider 
     s.phase.set('warn');
     await settle();
     expect(clip(lamp)).toBe('idle_closed');
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     for (const inst of [lamp, lamp.fx, fissure, fissure.fx]) {
       expect(clip(inst)).toBe('open_1');
     }
     expect(lamp.components.sanityaura.aura).toBe(-10);
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     expect([radius(lamp), radius(fissure)]).toEqual([3, 2]);
     expect(fissure.physics.json.value?.mask).not.toBe(0);
     s.phase.set('wild');
     await settle();
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     for (const inst of [lamp, lamp.fx, fissure, fissure.fx]) {
       expect([clip(inst), queue(inst)]).toEqual(['open_2', ['idle_open']]);
     }
     expect(lamp.components.sanityaura.aura).toBe(-15);
-    s.scheduler.advance(2);
+    scheduler.advance(2);
     expect([radius(lamp), radius(fissure)]).toEqual([6, 5]);
     s.phase.set('calm');
     await settle();
-    s.scheduler.advance(4);
+    scheduler.advance(4);
     expect([clip(fissure), queue(fissure)]).toEqual(['close_2', ['idle_closed']]);
     expect([lamp.light.peek(), fissure.light.peek()]).toEqual([undefined, undefined]);
     expect(fissure.physics.json.value?.mask).toBe(0);

@@ -2,7 +2,6 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import type { Combat, CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
@@ -355,16 +354,10 @@ const states: StateDef[] = [
 ];
 
 /** StateGraph("shadowcreature", states, events, "appear", actionhandlers). */
-export function ShadowCreatureStateGraph(
-  inst: ShadowCreatureStateInst,
-  scheduler: GameTimeScheduler,
-): ShadowCreatureStateGraph {
-  const sg = new StateGraphInstance(
-    inst,
-    states,
-    [ActionHandler<ShadowCreatureStateInst, ShadowCreatureStateName, ShadowCreatureSpec>('GOHOME', 'action')],
-    scheduler,
-  );
+export function ShadowCreatureStateGraph(inst: ShadowCreatureStateInst): ShadowCreatureStateGraph {
+  const sg = new StateGraphInstance(inst, states, [
+    ActionHandler<ShadowCreatureStateInst, ShadowCreatureStateName, ShadowCreatureSpec>('GOHOME', 'action'),
+  ]);
   sg.listenForEvent('attacked', inst => {
     if (!(inst.sg.hasAnyStateTag('attack', 'hit', 'noattack') || inst.components.health.IsDead())) {
       inst.sg.goToState('hit');

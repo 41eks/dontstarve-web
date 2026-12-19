@@ -1,5 +1,4 @@
 import { Debuff } from '../../componets/src/debuff';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Timer } from '../../componets/src/timer';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
@@ -72,10 +71,9 @@ function OnExtended(inst: TillweedSalveBuffInstance, target: TillweedSalveTarget
   }
 }
 
-/** tillweedsalve.lua buff_fn, on its target\x27s world scheduler (the non-networked entity is never drawn). */
-export function tillweedsalveBuff(scheduler: GameTimeScheduler): TillweedSalveBuffInstance {
+/** tillweedsalve.lua buff_fn (the non-networked entity is never drawn). */
+export function tillweedsalveBuff(): TillweedSalveBuffInstance {
   const inst = new TillweedSalveBuffInstance(TILLWEEDSALVE_BUFF_ID, new SpriteState({ name: '', billboard: false }));
-  inst.BindWorld({ scheduler });
   inst.Hide();
   inst.persists = false;
 
@@ -87,7 +85,7 @@ export function tillweedsalveBuff(scheduler: GameTimeScheduler): TillweedSalveBu
   debuff.SetExtendedFn(OnExtended);
   debuff.keepondespawn = true;
 
-  addComponent(inst, 'timer', Timer, scheduler).StartTimer('regenover', BUFF_DURATION);
+  addComponent(inst, 'timer', Timer).StartTimer('regenover', BUFF_DURATION);
   inst.ListenForEvent('timerdone', (_inst, data) => OnTimerDone(inst, data));
 
   return inst;

@@ -11,7 +11,7 @@ import {
   type ButterflyWorld,
 } from '../src/butterfly';
 
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
@@ -41,8 +41,7 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
       return current;
     },
   };
-  const scheduler = new GameTimeScheduler();
-  const { cycle, getWatchWorldContent, unbind } = bindTestWorld(scheduler);
+  const { cycle, getWatchWorldContent, unbind } = bindTestWorld();
   const world: ButterflyWorld = {
     getWatchWorldContent,
   };
@@ -56,7 +55,7 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
     testSavedItem,
   );
   prefabs.track(entity);
-  MakeButterflyCreature(entity, world, { scheduler, animation, random: () => 0, dropLoot });
+  MakeButterflyCreature(entity, world, { animation, random: () => 0, dropLoot });
   const controller = entity;
   const add = (prefab: string, tags: readonly string[], position: THREE.Vector3) => {
     const inst = new PrefabInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
@@ -72,7 +71,6 @@ function setup(prefab: 'butterfly' | 'moonbutterfly' = 'butterfly', dropLoot = v
     prefabs.dispose();
     displays.dispose();
     unbind();
-    scheduler.dispose();
   });
   return {
     cycle,

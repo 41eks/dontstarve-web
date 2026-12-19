@@ -2,7 +2,6 @@ import { smallHash } from '@dontstarve-web/animation/animationAssets';
 import type { PrefabDisplay, SpriteResources } from '@dontstarve-web/display';
 import type { WilsonFx } from '@dontstarve-web/stategraphs';
 import { createSignal } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createArchiveEntity, type EntityTask, type PrefabInstance } from './prefabInstance';
 import { PlaySound } from './sound';
 import { animationTiming } from './animationTimings';
@@ -64,7 +63,6 @@ class FxInst implements WilsonFx {
     );
     this.instance = instance;
     this.display = display;
-    instance.BindScheduler(owner.scheduler);
     instance.onRemove(() => {
       owner.instance.sprite.detachFx(this.key);
       owner.forget(this);
@@ -139,15 +137,13 @@ class FxInst implements WilsonFx {
 /** The FX entities the reading states spawn, on the player's FX clock: their timers own removal. */
 export class BookFxController {
   readonly instance: BookReader;
-  readonly scheduler: GameTimeScheduler;
   readonly resources: SpriteResources;
   private readonly fx = new Set<FxInst>();
   private disposed = false;
   nextId = 0;
 
-  constructor(instance: BookReader, scheduler: GameTimeScheduler, resources: SpriteResources) {
+  constructor(instance: BookReader, resources: SpriteResources) {
     this.instance = instance;
-    this.scheduler = scheduler;
     this.resources = resources;
   }
 

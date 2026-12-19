@@ -1,16 +1,14 @@
 import { expect, it } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { HAUNT_COOLDOWN_SMALL, type Haunter } from '../../componets/src/hauntable';
 import { PrefabInstance } from '../src/prefabInstance';
 import { AddHauntableCustomReaction, MakeHauntable, MakeHauntableDropFirstItem } from '../src/standardcomponents';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const ghost: Haunter = { hasTag: () => false, PushEvent: () => {} };
 
 function haunted(setup: (inst: PrefabInstance, calls: string[]) => void) {
-  const scheduler = new GameTimeScheduler();
   const inst = new PrefabInstance('haunted', new SpriteState({ name: 'idle' }));
-  inst.BindScheduler(scheduler);
   const calls: string[] = [];
   setup(inst, calls);
   const hauntable = inst.components.hauntable!;
@@ -59,9 +57,7 @@ it('runs a second reaction after the existing onhaunt succeeds, or regardless wi
 });
 
 it('wraps MakeHauntableDropFirstItem, whose HAUNTFIX onhaunt only sets the small cooldown', () => {
-  const scheduler = new GameTimeScheduler();
   const inst = new PrefabInstance('chester', new SpriteState({ name: 'idle' }));
-  inst.BindScheduler(scheduler);
   MakeHauntableDropFirstItem(inst);
   AddHauntableCustomReaction(inst, () => true, false, false, true);
   const hauntable = inst.components.hauntable!;

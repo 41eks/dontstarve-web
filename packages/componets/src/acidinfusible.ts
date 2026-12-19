@@ -11,7 +11,6 @@ import type { Combat } from './combat';
 import type { LocoMotor } from './locomotor';
 
 const SOURCE_LIST_KEY = 'acidinfusible';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 /** acidsmoke_fx as AcidInfusible:SpawnFX / KillFX use it. */
@@ -54,7 +53,7 @@ export class AcidInfusible {
   private readonly initialize: ComponentTimer;
   private readonly cleanups: (() => void)[] = [];
 
-  constructor(inst: AcidInfusibleInst, scheduler: GameTimeScheduler, getWatchWorldContent?: GetWatchWorldContent) {
+  constructor(inst: AcidInfusibleInst, getWatchWorldContent?: GetWatchWorldContent) {
     this.inst = inst;
     // WatchWorldState("isacidraining", on_is_acid_raining): called when it changes, not at registration.
     const acidraining = getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => this.cleanups.push(stop));
@@ -77,9 +76,7 @@ export class AcidInfusible {
       inst.ListenForEvent('loserainimmunity', () => this.OnInfusedDirty(this.isacidraining(), false)),
     );
     // DoTaskInTime(0, on_initialize): LoadPostPass without regard to save data.
-    this.initialize = new ComponentTimer(scheduler, () =>
-      this.OnInfusedDirty(this.isacidraining(), this.hasRainImmunity()),
-    );
+    this.initialize = new ComponentTimer(() => this.OnInfusedDirty(this.isacidraining(), this.hasRainImmunity()));
     this.initialize.start(0);
   }
 

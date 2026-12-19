@@ -2,7 +2,6 @@ import { prefabWorldMap } from '../../../tests/fixtures/prefabWorldMapFixture';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
 import { HandSlot, InventorySlot, equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { addComponent } from '../src/components';
 import { CANE_DAMAGE, ORANGESTAFF_USES } from '../src/staff';
@@ -22,6 +21,7 @@ import { ItemWorldFixture, itemEntities } from '../../../tests/fixtures/itemWorl
 import { createInventoryStore, testInventoryStore } from '../../../tests/fixtures/testInventory';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { wilsonPlayer, played } from '../../../tests/fixtures/wilsonPlayer';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -54,9 +54,7 @@ function fixture(remainingUses?: number) {
     }),
     spawnFx: vi.fn(),
   };
-  const scheduler = new GameTimeScheduler();
   const player = wilsonPlayer(name => (name === 'atk_pre' ? 8 : name === 'atk' ? 14 : 30) / 30);
-  player.BindScheduler(scheduler);
   const doer = testPlayer({ model: player.transform.model, inventory: store });
   const sanity = vi.spyOn(addComponent(doer, 'sanity', Sanity, 200), 'DoDelta');
   store.add('orangestaff', 1, undefined, undefined, remainingUses);
@@ -65,7 +63,7 @@ function fixture(remainingUses?: number) {
   staff.BindWorld({ map: world.map, spawnPrefab: world.spawnFx });
   const blink = (point: THREE.Vector3) =>
     player.sg.pushBufferedAction(createBufferedAction('BLINK', { doer, invobject: staff, pos: point }));
-  return { store, staff, world, player, doer, sanity, scheduler, blink, hand };
+  return { store, staff, world, player, doer, sanity, blink, hand };
 }
 
 it('is a cane that speeds its wearer up, hits for cane damage without wearing out, and offers BLINK on open land', () => {
@@ -93,9 +91,9 @@ it('blinks on quicktele frame 8 and reappears at the point a quarter second late
   try {
     expect(s.blink(new THREE.Vector3(30, 0, -6))).toBe(true);
     expect(s.player.sg.stateName).toBe('quicktele');
-    s.player.sg.update(7 * FRAMES);
+    scheduler.advance(7 * FRAMES);
     expect(s.world.spawnFx).not.toHaveBeenCalled();
-    s.player.sg.update(FRAMES);
+    scheduler.advance(FRAMES);
     // Blink: puffs at the start, the presound, the caster hidden, sanity and one use.
     expect(s.world.spawnFx).toHaveBeenNthCalledWith(1, 'sand_puff_large_back', new THREE.Vector3(0, -0.1, 0));
     expect(s.world.spawnFx).toHaveBeenNthCalledWith(2, 'sand_puff_large_front', new THREE.Vector3(0, 0, 0));
@@ -103,13 +101,13 @@ it('blinks on quicktele frame 8 and reappears at the point a quarter second late
     expect([s.player.IsVisible(), s.player.sg.hasStateTag('noattack')]).toEqual([false, true]);
     expect(s.sanity).toHaveBeenCalledExactlyOnceWith(-15);
     expect(s.staff.components.finiteuses.remaining).toBe(ORANGESTAFF_USES - 1);
-    // Frame 18 keeps busy while hidden; OnBlinked ends it.
-    s.player.sg.update(10 * FRAMES);
-    expect(s.player.sg.hasStateTag('busy')).toBe(true);
-    s.scheduler.advance(0.24);
+    // OnBlinked shows the player a quarter second after the blink, before frame 18 ends busy.
+    scheduler.advance(0.24);
     expect(s.player.position.x).toBe(0);
-    s.scheduler.advance(0.01);
+    scheduler.advance(0.01);
     expect([s.player.position.x, s.player.position.z, s.player.IsVisible()]).toEqual([30, -6, true]);
+    expect(s.player.sg.hasStateTag('busy')).toBe(true);
+    scheduler.advance(3 * FRAMES);
     expect(s.player.sg.hasStateTag('busy')).toBe(false);
     expect(s.world.spawnFx).toHaveBeenLastCalledWith('sand_puff_large_front', new THREE.Vector3(30, 0, -6));
     expect(played(s.player).at(-1)).toBe('dontstarve/common/staff_blink');
@@ -122,14 +120,14 @@ it('refuses an impassable point and shows the player again when quicktele is int
   const s = fixture(1);
   try {
     s.blink(new THREE.Vector3(90, 0, 0));
-    s.player.sg.update(8 * FRAMES);
+    scheduler.advance(8 * FRAMES);
     expect([s.world.spawnFx, s.sanity].map(fn => vi.mocked(fn).mock.calls.length)).toEqual([0, 0]);
     expect(s.staff.components.finiteuses.remaining).toBe(1);
-    s.player.sg.update(30 * FRAMES);
+    scheduler.advance(30 * FRAMES);
 
     // The last use: the staff breaks as the blink starts; an interruption reveals the hidden player.
     s.blink(new THREE.Vector3(10, 0, 0));
-    s.player.sg.update(8 * FRAMES);
+    scheduler.advance(8 * FRAMES);
     expect(s.staff.isRemoved).toBe(true);
     expect(s.player.IsVisible()).toBe(false);
     s.player.sg.GoToState('wakeup');

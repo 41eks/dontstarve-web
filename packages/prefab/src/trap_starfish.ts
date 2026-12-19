@@ -1,11 +1,10 @@
 import { SpriteState } from '@dontstarve-web/display';
 import type { ItemEntity } from '@dontstarve-web/inventory';
-import { createRenderEffect, untrack } from '@dontstarve-web/signals';
+import { GetTime, createRenderEffect, untrack } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Combat } from '../../componets/src/combat';
 import { Deployable } from '../../componets/src/deployable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import type { Health } from '../../componets/src/health';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -49,7 +48,6 @@ const LENGTHS = new Map(Object.values(CLIPS).map(({ name, frames }) => [name, fr
 const DEPLOYSPACING_DEFAULT = 2;
 
 export interface TrapStarfishWorld {
-  readonly scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab's dug_trap_starfish. */
   readonly spawnGroundItem: SpawnGroundItem;
 }
@@ -139,7 +137,7 @@ const start_reset_task: StartResetTask = inst => {
   // GetRandomWithVariance(BASE, VARIANCE).
   const reset_task_randomized_time = CONFIG.reset.base + (Math.random() * 2 - 1) * CONFIG.reset.variance;
   inst._reset_task = inst.DoTaskInTime(reset_task_randomized_time, reset);
-  inst._reset_task_end_time = inst.GetTime() + reset_task_randomized_time;
+  inst._reset_task_end_time = GetTime() + reset_task_randomized_time;
 };
 
 const on_explode: OnExplode = (inst, target) => {
@@ -188,7 +186,7 @@ const calculate_mine_test_time: CalculateMineTestTime = () =>
  */
 const on_save: OnSave = (inst, data) => {
   if (inst._reset_task && inst._reset_task_end_time !== undefined) {
-    const remaining_task_time = inst._reset_task_end_time - inst.GetTime();
+    const remaining_task_time = inst._reset_task_end_time - GetTime();
     if (remaining_task_time >= 0) {
       data.reset_task_time_remaining = remaining_task_time;
     }
@@ -203,7 +201,7 @@ const on_load: OnLoad = (inst, data) => {
   if (data.reset_task_time_remaining !== undefined) {
     inst._reset_task?.Cancel();
     inst._reset_task = inst.DoTaskInTime(data.reset_task_time_remaining, reset);
-    inst._reset_task_end_time = inst.GetTime() + data.reset_task_time_remaining;
+    inst._reset_task_end_time = GetTime() + data.reset_task_time_remaining;
   }
 };
 
@@ -232,10 +230,9 @@ function followSleep(inst: TrapStarfishInstance): void {
 
 function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> {
   const inst = new TrapStarfishInstance();
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
-  inst.animstate = new AnimPlayback(world.scheduler, LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   followSleep(inst);
@@ -257,9 +254,9 @@ function trap_starfish_fn(world: TrapStarfishWorld): ReturnType<TrapStarfishFn> 
   workable.SetOnFinishCallback(on_starfish_dug_up);
   workable.SetWorkable(true);
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(CONFIG.hauntValue);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntValue);
 
-  const mine = addComponent(inst, 'mine', Mine<TrapStarfishInstance>, world.scheduler, WORLD_SCALE);
+  const mine = addComponent(inst, 'mine', Mine<TrapStarfishInstance>, WORLD_SCALE);
   mine.SetRadius(CONFIG.mine.radius);
   // Starfish trigger on EVERYTHING on the ground, players and non-players alike.
   mine.SetAlignment(undefined);

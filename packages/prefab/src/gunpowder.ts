@@ -102,11 +102,8 @@ export function fn(inst: ItemEntity): ItemEntity {
   // Lua 78
   addComponent(inst, 'bait', Bait);
 
-  // Lua 80: MakeHauntableLaunchAndIgnite(inst), once the world scheduler is available.
-  const scheduler = inst.components.perishable.scheduler;
-  if (scheduler) {
-    MakeHauntableLaunchAndIgnite(inst);
-  }
+  // Lua 80
+  MakeHauntableLaunchAndIgnite(inst);
 
   // Lua 82
   return inst;

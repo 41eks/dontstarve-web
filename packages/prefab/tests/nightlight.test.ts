@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay, type SpriteState } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { NIGHTLIGHT_CONFIG as CONFIG } from '../src/generated/nightlight.schema';
@@ -23,6 +22,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const ID = CONFIG.prefab;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -39,7 +39,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const world = {
@@ -51,7 +50,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
@@ -91,7 +89,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   };
   return {
     awake,
-    scheduler,
     inventory,
     registry,
     fetch,
@@ -104,7 +101,6 @@ function setup(playerPosition = new THREE.Vector3()) {
       displays.dispose();
       fire.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -149,7 +145,7 @@ it('loads with its Lua clip, tags, components, flame, aura and art, and goes out
     expect(aura(radius * 0.5 * WORLD_SCALE + 0.01)).toBe(0);
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(s.fetch).toHaveBeenCalledWith(expect.stringContaining(`/dst/data/anim/${CONFIG.archive}`));
-    s.scheduler.advance(301);
+    scheduler.advance(301);
     expect(inst.components.burnable.IsBurning()).toBe(false);
     expect(inst.hasTag(CONFIG.burningTag)).toBe(false);
     expect(s.flame()).toBeUndefined();

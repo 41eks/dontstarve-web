@@ -36,9 +36,7 @@ export class PandorasChestInstance extends PrefabInstance {
     container.onopenfn = onopen;
     container.onclosefn = onclose;
     addComponent(this, 'inspectable', Inspectable);
-    if (world.scheduler) {
-      addComponent(this, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
-    }
+    addComponent(this, 'hauntable', Hauntable).SetHauntValue(HAUNT_TINY);
     MakeSnowCovered(this);
     SetLunarHailBuildupAmountSmall(this);
     MakeRoseTarget_CreateFuel_IncreasedHorror(this);

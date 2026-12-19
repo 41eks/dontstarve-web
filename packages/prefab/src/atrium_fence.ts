@@ -1,7 +1,6 @@
 import { SpriteState } from '@dontstarve-web/display';
 import type { World } from 'cannon-es';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ATRIUM_FENCE_CONFIG as CONFIG } from './generated/atrium_fence.schema';
 import type * as Lua from './generated/atrium_fence.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -15,7 +14,6 @@ export const ATRIUM_FENCE_ARCHIVE = CONFIG.archive;
 export const ATRIUM_FENCE_SHAPE_ID = CONFIG.shapeId;
 
 interface AtriumFenceWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly physics?: World;
   readonly worldEvents: Pick<WorldEventEmitter, 'on'>;
   getPlayers(): readonly Pick<PrefabInstance, 'position' | 'IsVisible'>[];
@@ -151,7 +149,6 @@ function fn(world: AtriumFenceWorld, position: ReadonlyVector3): ReturnType<Lua.
   inst.OnSave = OnSave;
   inst.OnLoad = OnLoad;
   inst.onRemove(world.worldEvents.on('atriumpowered', ispowered => OnPoweredFn(inst, ispowered)));
-  inst.BindScheduler(world.scheduler);
   inst.DoPeriodicTask(period, onupdate, randomDelay(initialDelay));
   return inst;
 }

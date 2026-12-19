@@ -1,7 +1,6 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createEffect, createMemo, createSignal, readonlySignal, WorldContentKey } from '@dontstarve-web/signals';
 import type { GetWatchWorldContent, ReadonlySignal } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable, HAUNT_COOLDOWN_MEDIUM } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -130,7 +129,6 @@ const OnHaunt: OnHauntCallback = inst => {
 function spawnFlies(
   inst: StickHeadInstance,
   sprites: SpriteResources,
-  scheduler: GameTimeScheduler,
   getWatchWorldContent?: GetWatchWorldContent,
 ): PrefabInstance {
   const { child } = STICK_HEAD_CONFIG[inst.prefab];
@@ -148,7 +146,7 @@ function spawnFlies(
   flies.persists = false;
   inst.AddChild(flies);
   inst.sprite.attachFx(child, { sprite: flies.sprite, active: SHOWN, sortLayer: 2 });
-  const controller = new FliesController(flies, inst.position, scheduler, getWatchWorldContent);
+  const controller = new FliesController(flies, inst.position, getWatchWorldContent);
   flies.onRemove(() => controller.dispose());
   inst.onRemove(() => inst.sprite.detachFx(child));
   return flies;
@@ -179,14 +177,13 @@ function create_common(
   position: ReadonlyVector3,
   sprites: SpriteResources,
 ): void {
-  const { fire, scheduler } = world;
-  if (!fire || !scheduler) {
-    throw new Error("A stick head needs the world's fire effects and scheduler");
+  const { fire } = world;
+  if (!fire) {
+    throw new Error("A stick head needs the world's fire effects");
   }
   const config = STICK_HEAD_CONFIG[inst.prefab];
   inst.BindWorld(world);
   inst.setPosition(position.x, 0, position.z);
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
   for (const tag of config.tags) {
     inst.addTag(tag);
@@ -195,7 +192,7 @@ function create_common(
 
   addComponent(inst, 'lootdropper', LootDropper, spawnStructureLoot(inst));
   addComponent(inst, 'inspectable', Inspectable);
-  inst.flies = spawnFlies(inst, sprites, scheduler, world.getWatchWorldContent);
+  inst.flies = spawnFlies(inst, sprites, world.getWatchWorldContent);
 
   const workable = addComponent(inst, 'workable', Workable<StickHeadInstance>);
   workable.SetWorkAction(config.workable.action);
@@ -214,14 +211,14 @@ function create_common(
         burn.dispose();
       },
     },
-    { fire, scheduler },
+    { fire },
   );
 
   inst.OnSave = onsave;
   inst.OnLoad = onload;
   watchFullMoon(inst, world);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(HAUNT_COOLDOWN_MEDIUM);
   hauntable.SetOnHauntFn(OnHaunt);
 }

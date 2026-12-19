@@ -2,13 +2,12 @@ import { expect, it, vi } from 'vitest';
 import { createSignal } from '@dontstarve-web/signals';
 import { Hunger } from '../src/hunger';
 import { Health } from '../src/health';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 
 it('settles once per game second, starts starvation before damage, and stops starvation after eating', () => {
-  const scheduler = new GameTimeScheduler(),
-    health = new Health({}, 150),
+  const health = new Health({}, 150),
     events = vi.fn();
-  const hunger = new Hunger({ components: { health }, PushEvent: events }, 150, scheduler);
+  const hunger = new Hunger({ components: { health }, PushEvent: events }, 150);
   hunger.SetRate(2);
   hunger.SetKillRate(1.25);
   hunger.SetCurrent(1);
@@ -36,16 +35,14 @@ it('settles once per game second, starts starvation before damage, and stops sta
   } finally {
     hunger.dispose();
     health.dispose();
-    scheduler.dispose();
   }
 });
 
 it('honours invincibility, keyed burn modifiers and source removal, while long updates avoid starvation damage', async () => {
-  const scheduler = new GameTimeScheduler(),
-    health = new Health({}, 150),
+  const health = new Health({}, 150),
     removal = createSignal(false);
   const source = { removal };
-  const hunger = new Hunger({ components: { health } }, 150, scheduler);
+  const hunger = new Hunger({ components: { health } }, 150);
   hunger.SetRate(2);
   hunger.burnratemodifiers.SetModifier(source, 2, 'one');
   hunger.burnratemodifiers.SetModifier(source, 3, 'two');
@@ -74,6 +71,5 @@ it('honours invincibility, keyed burn modifiers and source removal, while long u
   } finally {
     hunger.dispose();
     health.dispose();
-    scheduler.dispose();
   }
 });

@@ -46,7 +46,6 @@ function setup(tickingarea?: TileStateQuery) {
     undefined,
     undefined,
     undefined,
-    undefined,
     fx,
     undefined,
     undefined,

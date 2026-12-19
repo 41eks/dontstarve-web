@@ -1,7 +1,7 @@
 import { addComponent } from '../../prefab/src/components';
 import { played, wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { scheduler } from '../src/gameTimeScheduler';
 import { SLIPPERY_CHECK_RADIUS, SLIPPERY_SLOWCHECK_FREQUENCY, SlipperyFeet } from '../src/slipperyfeet';
 import { WORLD_SCALE } from '../../animation/src/units';
 import { Vector3 } from 'three';
@@ -10,7 +10,6 @@ import { SlipperyFeetTarget } from '../src/slipperyfeettarget';
 const FRAME = 1 / 30;
 
 function setup(options: { speed?: number; pond?: boolean } = {}) {
-  const scheduler = new GameTimeScheduler();
   const log = { resets: 0 };
   // The player inst the slip states read: its run speed, motor velocity, wish to move forward and slipperyfeet.
   const tags = new Set<string>();
@@ -35,7 +34,6 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
       inst.currentMotorSpeed = options.speed ?? 5.33;
       // AddComponent("slipperyfeet") on the player, finding the ice around it.
       feet = addComponent(inst, 'slipperyfeet', SlipperyFeet, {
-        scheduler,
         random: () => 1,
         findSlipperyEntities: () => (options.pond === false ? [] : [ice]),
       });
@@ -54,7 +52,6 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
     for (let i = 0; i < frames; i++) {
       scheduler.advance(FRAME);
       feet.update(FRAME);
-      graph.update(FRAME);
     }
   };
   // The player's own position, which a test moves off the pond.
@@ -138,7 +135,6 @@ it('removes the tag and stops listening when the component is removed or dispose
 });
 
 it('searches SLIPPERY_CHECK_RADIUS DST units around the player, converted to world units', () => {
-  const scheduler = new GameTimeScheduler();
   const radii: number[] = [];
   const feet = new SlipperyFeet(
     {
@@ -147,7 +143,7 @@ it('searches SLIPPERY_CHECK_RADIUS DST units around the player, converted to wor
       PushEvent: () => {},
       sg: { hasStateTag: () => false, hasAnyStateTag: () => false, onNewState: () => () => {} },
     },
-    { scheduler, findSlipperyEntities: (_, radius) => (radii.push(radius), []) },
+    { findSlipperyEntities: (_, radius) => (radii.push(radius), []) },
   );
   scheduler.advance(SLIPPERY_SLOWCHECK_FREQUENCY);
   expect(radii).toEqual([SLIPPERY_CHECK_RADIUS * WORLD_SCALE]);

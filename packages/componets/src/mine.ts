@@ -2,7 +2,6 @@ import { createMemo, createSignal, readonlySignal, type Memo, type ReadonlySigna
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { Combat } from './combat';
 import { NO_TAGS, type DerivedTags } from './derivedTags';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import type { Health } from './health';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer } from './timer';
@@ -74,10 +73,10 @@ export class Mine<Inst extends MineInst = MineInst> implements DerivedTags {
   private readonly unitsPerMeter: number;
   private readonly stopListening: readonly (() => void)[];
 
-  constructor(inst: Inst, scheduler: GameTimeScheduler, unitsPerMeter = 1) {
+  constructor(inst: Inst, unitsPerMeter = 1) {
     this.inst = inst;
     this.unitsPerMeter = unitsPerMeter;
-    this.testtask = new ComponentTimer(scheduler, () => {
+    this.testtask = new ComponentTimer(() => {
       this.testtask.start(this.testPeriod);
       this.MineTest();
     });

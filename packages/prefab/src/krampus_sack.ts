@@ -48,8 +48,5 @@ export function configureKrampusSackEntity(inst: ItemEntity): void {
   equippable.SetOnEquip(onequip);
   equippable.SetOnUnequip(onunequip);
   addComponent(inst, 'waterproofer', WaterProofer).SetEffectiveness(0);
-  const scheduler = inst.worldServices?.scheduler;
-  if (scheduler) {
-    MakeHauntableLaunchAndDropFirstItem(inst);
-  }
+  MakeHauntableLaunchAndDropFirstItem(inst);
 }

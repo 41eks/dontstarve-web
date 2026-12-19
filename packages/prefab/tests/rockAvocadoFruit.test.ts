@@ -17,7 +17,7 @@ import { rockAvocadoProduct } from '../src/rock_avocado_fruit';
 import { rockAvocadoBushPrefabs } from '../src/rock_avocado_bush';
 import { ItemWorldFixture } from '../../../tests/fixtures/itemWorldFixture';
 import { inventorySlotAddress } from '../../inventory/src';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { performToolWork } from '../../stategraphs/src/componentactions';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
@@ -52,7 +52,6 @@ function setup() {
     scene = new THREE.Scene(),
     player = new THREE.Group(),
     physics = new CANNON.World();
-  const scheduler = new GameTimeScheduler();
   const ground = new ItemWorldFixture(
     scene,
     new THREE.PerspectiveCamera(),
@@ -62,7 +61,7 @@ function setup() {
     '/dst/data/anim',
     player,
   );
-  const { season, snowLevel } = bindTestWorld(scheduler);
+  const { season, snowLevel } = bindTestWorld();
   const bushes = plantManager(rockAvocadoBushPrefabs, scene, {
     physics,
     spawnGroundItem: (definition, position, options) => ground.spawnGroundItem(definition, position, options),
@@ -73,7 +72,6 @@ function setup() {
     sproutDisplays,
     '/dst/data/anim',
     {
-      scheduler,
       fire,
       spawnPrefab: (id: 'rock_avocado_bush', position: Parameters<typeof bushes.spawn>[1]) =>
         bushes.spawn(id, position),
@@ -131,7 +129,6 @@ function setup() {
     player,
     scene,
     physics,
-    scheduler,
     season,
     snowLevel,
     ground,
@@ -146,7 +143,6 @@ function setup() {
       sproutDisplays.dispose();
       fire.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -300,13 +296,21 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
     expect(restored.sprouts.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
     expect(restored.ground.exportEntities()).toEqual(s.ground.exportEntities());
+    // Both worlds run on the one game clock: the loaded sapling grows alongside the saved one.
+    const loaded = workTargets('DIG', restored.scene)[0].model;
     // The scheduler, rather than a presentation update, owns the replacement.
-    s.scheduler.advance(900);
+    scheduler.advance(900);
     expect(s.bushes.exportRecords().map(({ record }) => record)).toEqual([]);
     const { seedGrowth } = prefabInstance<RockAvocadoSaplingInstance>(model)!;
     const completion = seedGrowth!.NextTime();
     expect(completion).toBeDefined();
-    s.scheduler.advanceTo(completion!);
+    // Sample the animated path too: seed_growth contains an unresolved engine snow placeholder. The loaded sapling is
+    // drawn frame by frame until its replacement.
+    for (let frame = 0; frame < 180 && loaded.parent; frame++) {
+      restored.advance(1 / 30);
+    }
+    expect(loaded.parent).toBeNull();
+    scheduler.advanceTo(completion!);
     expect(s.sprouts.exportRecords()).toEqual([]);
     const bush = s.bushes.exportRecords().map(({ record }) => record)[0];
     expect(bush.transform.position).toEqual(point.toArray());
@@ -316,13 +320,6 @@ it('plants one sprout, preserves its named deadline through save/load, and becom
     expect(bush.components.pickable?.transplanted).toBeUndefined();
     expect(bush.components.growable?.stage).toBe(3);
     expect(seedGrowth!.NextTime()).toBeUndefined();
-    // Sample the animated path too: seed_growth contains an unresolved engine snow placeholder.
-    restored.scheduler.advance(900);
-    const loaded = workTargets('DIG', restored.scene)[0].model;
-    for (let frame = 0; frame < 180 && loaded.parent; frame++) {
-      restored.advance(1 / 30);
-    }
-    expect(loaded.parent).toBeNull();
   } finally {
     s.dispose();
     restored.dispose();
@@ -364,13 +361,13 @@ it('cancels and restarts growth on ignition/extinguishing, reloads a stopped sou
     restored.sprouts.restore(ROCK_AVOCADO_SAPLING_ID, record);
     const loaded = workTargets('DIG', restored.scene)[0].model;
     expect(prefabInstance<RockAvocadoSaplingInstance>(loaded)!.components.timer.GetTimeLeft('grow')).toBe(1500);
-    restored.scheduler.advance(1500);
+    scheduler.advance(1500);
     const completion = prefabInstance<RockAvocadoSaplingInstance>(loaded)!.seedGrowth!;
     expect(completion.NextTime()).toBeDefined();
     // Digging removes the sprout, which cancels its pending task.
     expect(workTargets('DIG', restored.scene)[0].work()).toBe(true);
     expect(completion.NextTime()).toBeUndefined();
-    restored.scheduler.advance(5000);
+    scheduler.advance(5000);
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(restored.ground.groundStacks().at(-1)?.itemId).toBe('rock_avocado_fruit_sprout');
     s.advance(7.5);

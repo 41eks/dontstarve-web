@@ -36,7 +36,7 @@ export type {
   TileStateQuery,
   WatchWorldContentOptions,
 } from './worldContent';
-export { GameTimeScheduler } from './gameTimeScheduler';
+export { GetTime, scheduler, type GameTimeScheduler } from './gameTimeScheduler';
 export { EventEmitter } from './EventEmitter';
 export type { Signal, ReadonlySignal, Memo } from './signal';
 export { createEquipmentExistenceState } from './equipment';

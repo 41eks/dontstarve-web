@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { createSignal, EventEmitter } from '@dontstarve-web/signals';
@@ -250,14 +251,14 @@ it('drops the original stack at the action frame and leaves a replacement stack 
     contextMenu.set(request);
     expect(drop).not.toHaveBeenCalled();
     expect(inventory.swap(originalSlot, replaceFrom)).toBe(true);
-    player.sg.update(7 / 30);
+    scheduler.advance(7 / 30);
     expect(drop).not.toHaveBeenCalled();
     expect(inventory.getEntity(originalSlot)).toBe(replacement);
     expect(inventory.getEntity(replaceFrom)).toBe(original);
 
-    player.sg.update(1);
+    scheduler.advance(1);
     contextMenu.set({ ...request, slot: replaceFrom });
-    player.sg.update(7 / 30);
+    scheduler.advance(7 / 30);
     expect(drop).toHaveBeenCalledExactlyOnceWith(original, player.position);
     expect(inventory.getEntity(originalSlot)).toBe(replacement);
     expect(inventory.getEntity(replaceFrom)).toBeNull();

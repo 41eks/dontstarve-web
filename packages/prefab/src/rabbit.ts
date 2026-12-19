@@ -2,6 +2,7 @@ import { itemWorldServices } from './groundItems';
 import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
+  GetTime,
   createMemo,
   createRenderEffect,
   untrack,
@@ -128,7 +129,7 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   }
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -341,8 +342,7 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const scheduler = world.scheduler,
-    watch = world.getWatchWorldContent;
+  const watch = world.getWatchWorldContent;
   inst.rabbitWorld = world.rabbitWorld;
   inst.getWatchWorldContent = watch;
   inst.world = CreateBrainWorld(inst, watch);
@@ -355,14 +355,14 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed *= WORLD_SCALE;
-  inst.animstate = new AnimPlayback(scheduler, RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices?.scheduler) {
+  if (!inst.worldServices) {
     inst.BindWorld(itemWorldServices(world));
   }
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
-  inst.SetStateGraph(entity => RabbitStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => RabbitStateGraph(entity));
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
   addComponent(inst, 'sanityaura', SanityAura).aurafn = (_inst, observer) => CalcSanityAura(inst, observer);
@@ -376,8 +376,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   cookable.product = GetCookProductFn;
   cookable.SetOnCookedFn(OnCookedFn);
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'timer', Timer, scheduler);
-  addComponent(inst, 'health', Health, CONFIG.health, scheduler).murdersound = getmurdersound;
+  addComponent(inst, 'timer', Timer);
+  addComponent(inst, 'health', Health, CONFIG.health).murdersound = getmurdersound;
   inst.incineratesound = getincineratesound;
   const lootdropper = addComponent(
     inst,
@@ -402,7 +402,6 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   MakeHauntablePanic(inst);
   inst.ListenForEvent('attacked', OnAttacked);
   inst.erosion = new ErodeAway(
-    scheduler,
     amount => {
       inst.erosionAmount = amount;
     },

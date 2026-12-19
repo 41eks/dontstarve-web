@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { RABBITHOUSE_CONFIG } from '../src/generated/rabbithouse.schema';
@@ -56,7 +56,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    scheduler = new GameTimeScheduler(),
     fire = FireFxHost.create(),
     inventory = createInventoryStore();
   const world = {
@@ -68,7 +67,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fire,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
@@ -96,7 +94,6 @@ function setup(playerPosition = new THREE.Vector3(), { originAsleep = false } = 
   return {
     scene,
     awake,
-    scheduler,
     inventory,
     prefabs,
     registry,
@@ -121,7 +118,7 @@ it('loads the imported house with its Lua clip, tags, components and art, and a 
   const record = await importedRecord();
   // spawner.lua's bunnyman is not ported: the house imports with its building record only.
   expect(record.components).toEqual({ building: {} });
-  const { registry, prefabs, scheduler, dispose } = setup(undefined, { originAsleep: true });
+  const { registry, prefabs, dispose } = setup(undefined, { originAsleep: true });
   try {
     const yule: EntitySaveRecord = { ...record, id: 'yule_house', skinname: YULE };
     await registry.restoreAll({ [ID]: [record, yule] });

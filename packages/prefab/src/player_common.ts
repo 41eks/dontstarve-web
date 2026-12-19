@@ -40,7 +40,6 @@ import type { ShovelTool } from './shovel';
 import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { registerActionEntity } from './actionEntity';
 import { createArchiveDisplay, PrefabInstance, prefabInstance, type EntityTask } from './prefabInstance';
@@ -85,18 +84,14 @@ export interface PlayerStatsSave {
 }
 
 /** player_common.lua: assemble the player's authoritative stats and eater components. */
-export function createPlayerStats(
-  inst: PrefabInstance,
-  saved: PlayerStatsSave = {},
-  scheduler?: GameTimeScheduler,
-): PlayerStats {
-  const stats = addPlayerStats(inst, scheduler);
-  addPlayerDebuffable(inst, scheduler);
+export function createPlayerStats(inst: PrefabInstance, saved: PlayerStatsSave = {}): PlayerStats {
+  const stats = addPlayerStats(inst);
+  addPlayerDebuffable(inst);
   loadPlayerStats(inst, stats, saved);
   return stats;
 }
 
-function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
+function addPlayerStats(inst: PrefabInstance) {
   // Lua 2768-2770
   const health = addComponent(inst, 'health', Health, WILSON_HEALTH);
   health.nofadeout = true;
@@ -105,7 +100,7 @@ function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
   //   inst.components.health.externalabsorbmodifiers:SetModifier(inst, TUNING.PLAYER_DAMAGE_TAKEN_MOD, "worldsettings")
   //   end
   // Lua 2775-2778
-  const hunger = addComponent(inst, 'hunger', Hunger, WILSON_HUNGER, scheduler);
+  const hunger = addComponent(inst, 'hunger', Hunger, WILSON_HUNGER);
   hunger.SetRate(75 / 480);
   hunger.SetKillRate(WILSON_HEALTH / 120);
   // Not ported (Lua 2779-2781): survival mode enables hunger.
@@ -136,12 +131,12 @@ function addPlayerStats(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
 }
 
 // Lua 2828-2829
-function addPlayerDebuffable(inst: PrefabInstance, scheduler?: GameTimeScheduler) {
+function addPlayerDebuffable(inst: PrefabInstance) {
   const debuffable = addComponent(
     inst,
     'debuffable',
     Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>,
-    debuffSpawner(inst, scheduler),
+    debuffSpawner(inst),
   );
   debuffable.SetFollowSymbol('headbase', 0, -200, 0);
 }
@@ -190,11 +185,7 @@ export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 
 
 /** player_common.lua AddComponent("slipperyfeet"): frozen ponds are its slipperyfeettarget entities. */
 export function AddSlipperyFeet(inst: PlayerInstance): void {
-  if (!inst.scheduler) {
-    return;
-  }
   addComponent(inst, 'slipperyfeet', SlipperyFeet, {
-    scheduler: inst.scheduler,
     findSlipperyEntities: (position, radius) => inst.TheSim.FindEntities(position, radius, ['slipperyfeettarget']),
   });
 }
@@ -402,8 +393,6 @@ export class PlayerInstance extends PrefabInstance {
   worldHeading = 0;
   /** wortox.lua master_postinit: the portal hop counters behind inst.TryToPortalHop / FinishPortalHop. */
   wortox?: import('./wortox').Wortox;
-  /** The game-time scheduler inst:DoTaskInTime runs on. */
-  scheduler?: GameTimeScheduler;
   /** player_classified isghostmode (SetGhostMode) drives playervision and the HUD. */
   readonly ghostMode = createSignal(false);
   /** player_common.lua OnPlayerDeath: inst.deathcause, for the skeleton's description. */
@@ -437,7 +426,6 @@ export class PlayerInstance extends PrefabInstance {
   equipmentPresentation!: EquipmentPresentation;
   /** The book reading FX the player's states spawn, on their own frame clock. */
   bookFx!: BookFxController;
-  fxScheduler!: GameTimeScheduler;
   /** SGwilson's soul hop, death and fishing reach the application through these while they are bound. */
   soulHopHost?: WilsonSoulHopHost;
   deathHost?: WilsonDeathHost;
@@ -661,7 +649,6 @@ export function playerInst(model: THREE.Object3D): PlayerInstance {
 export interface PlayerPrefabOptions {
   /** The owner's authoritative sanity ratio; standalone previews default to full sanity. */
   sanityPercent?: ReadonlySignal<number>;
-  scheduler?: GameTimeScheduler;
   componentUpdates?: ComponentUpdates;
   /** TheWorld.Map's topology lookup for the player's areaaware. */
   areaaware?: AreaAwareWorld;
@@ -800,16 +787,6 @@ export function cancelEmote(inst: PlayerInstance): void {
   inst.emote = null;
 }
 
-/** One frame of the player's stategraph and its FX clock. */
-export function updatePlayer(inst: PlayerInstance, dt: number): void {
-  if (inst.isRemoved) {
-    return;
-  }
-  const step = Math.max(0, Math.min(dt, 0.1));
-  inst.fxScheduler.advance(step);
-  inst.sg.update(step);
-}
-
 /** constants.lua PICKUPSOUNDS. NONE has no sound. */
 const PICKUPSOUNDS = new Map<string, SoundEventPath>([
   ['wood', 'aqol/new_test/wood'],
@@ -929,9 +906,8 @@ function OnRemoveEntity(inst: PlayerInstance): void {
   //   RemoveActivePlayerComponents(inst)
   //   DeactivatePlayer(inst)
   //   end
-  // Entity removal already ended attached children. Detached book effects still use this clock.
+  // Entity removal already ended attached children; detached book effects end here.
   inst.bookFx.dispose();
-  inst.fxScheduler.dispose();
 }
 
 /** The display's art caches go with the player's display. */
@@ -1108,10 +1084,6 @@ function fn(
 ): PlayerInstance {
   // Lua 2412
   const inst = new PlayerInstance(name, new SpriteState({ name: '', none: true, billboard: true }));
-  inst.scheduler = options.scheduler;
-  if (options.scheduler) {
-    inst.BindScheduler(options.scheduler);
-  }
   // Not ported (Lua 2414-2414): the application tracks the local player in the world.
   //   table.insert(AllPlayers, inst)
   // Lua 2416-2417. The constructor owns Transform and AnimState.
@@ -1441,7 +1413,7 @@ function fn(
   //   inst:AddComponent("wintertreegiftable")
   //   end
   // Lua 2768-2808
-  addPlayerStats(inst, options.scheduler);
+  addPlayerStats(inst);
   if (options.componentUpdates) {
     inst.onRemove(options.componentUpdates.register(inst.stats.sanity));
   }
@@ -1451,9 +1423,7 @@ function fn(
   //   inst.components.leader.onfolloweradded = OnFollowerAdded
   //   inst.components.leader.onremovefollower = OnFollowerRemoved
   // Lua 2815
-  if (options.scheduler) {
-    addComponent(inst, 'age', Age, options.scheduler);
-  }
+  addComponent(inst, 'age', Age);
   // Not ported (Lua 2816-2827): riding, pets, grue and pinning.
   //   inst:AddComponent("rider")
   //   inst:AddComponent("petleash")
@@ -1465,7 +1435,7 @@ function fn(
   //   inst.components.grue:SetSounds("dontstarve/charlie/warn","dontstarve/charlie/attack")
   //   inst:AddComponent("pinnable")
   // Lua 2828-2829
-  addPlayerDebuffable(inst, options.scheduler);
+  addPlayerDebuffable(inst);
   // Not ported (Lua 2830-2837): elixir symbols, work multipliers and grogginess.
   //   inst.components.debuffable.ondebuffadded = fns.OnDebuffAdded
   //   inst.components.debuffable.ondebuffremoved = fns.OnDebuffRemoved
@@ -1476,27 +1446,24 @@ function fn(
   // Lua 2839
   AddSlipperyFeet(inst);
   // Lua 2841
-  if (options.scheduler) {
-    // sleepingbaguser.lua: per-tick hunger, sanity and health in a bed; WatchWorldState("phase") wakes at the bed's phase end.
-    const phase = createMemo(() => clockstate.get().phase);
-    const { hunger, sanity, health } = inst.stats;
-    // OnDespawn: the bed releases its sleeper without a state change, before the component's teardown.
-    inst.onRemove(() => {
-      inst.components.sleepingbaguser?.bed?.DoWakeUp(true);
-    });
-    addComponent(inst, 'sleepingbaguser', SleepingBagUser, {
-      scheduler: options.scheduler,
-      phase: readonlySignal(phase),
-      hunger,
-      sanity,
-      health,
-      goToWakeup: () => inst.sg.wakeUp(),
-    });
-    inst.onRemove(() => phase.dispose());
+  // sleepingbaguser.lua: per-tick hunger, sanity and health in a bed; WatchWorldState("phase") wakes at the bed's phase end.
+  const phase = createMemo(() => clockstate.get().phase);
+  const { hunger, sanity, health } = inst.stats;
+  // OnDespawn: the bed releases its sleeper without a state change, before the component's teardown.
+  inst.onRemove(() => {
+    inst.components.sleepingbaguser?.bed?.DoWakeUp(true);
+  });
+  addComponent(inst, 'sleepingbaguser', SleepingBagUser, {
+    phase: readonlySignal(phase),
+    hunger,
+    sanity,
+    health,
+    goToWakeup: () => inst.sg.wakeUp(),
+  });
+  inst.onRemove(() => phase.dispose());
 
-    // Lua 2843
-    addComponent(inst, 'colourtweener', ColourTweener<PlayerInstance>, options.scheduler);
-  }
+  // Lua 2843
+  addComponent(inst, 'colourtweener', ColourTweener<PlayerInstance>);
   // Not ported (Lua 2844-2887): additional survival, skills and event components.
   //   inst:AddComponent("touchstonetracker")
   //   inst:AddComponent("skinner")
@@ -1541,8 +1508,7 @@ function fn(
     sanityPercent: options.sanityPercent ?? inst.components.sanity.percent,
     soundPosition: inst.transform.position,
   };
-  inst.fxScheduler = new GameTimeScheduler();
-  inst.bookFx = new BookFxController(inst, inst.fxScheduler, resources);
+  inst.bookFx = new BookFxController(inst, resources);
 
   // Lua 2894. The stategraph can now access all its components.
   inst.SetStateGraph(inst => new WilsonStateGraph(inst));

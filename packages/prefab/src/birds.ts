@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import {
   createMemo,
+  GetTime,
   watchSignal,
   WorldContentKey,
   type GetWatchWorldContent,
@@ -160,7 +161,7 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   }
   // conventions-allow instance-method: GetTime(), which the brain calls on inst.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain and stategraph call on inst.
   random(): number {
@@ -268,8 +269,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  const scheduler = world.scheduler,
-    watch = world.getWatchWorldContent;
+  const watch = world.getWatchWorldContent;
   inst.birdWorld = world.birdWorld;
   inst.world = CreateBrainWorld(inst, watch);
   inst.AddSoundEmitter();
@@ -282,15 +282,15 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   locomotor.walkspeed *= WORLD_SCALE;
   locomotor.runspeed *= WORLD_SCALE;
-  inst.animstate = new AnimPlayback(scheduler, BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(BIRD_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices?.scheduler) {
+  if (!inst.worldServices) {
     inst.BindWorld(itemWorldServices(world));
   }
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.DropDeathLoot = DropDeathLoot;
   inst.TryDropLeavings = TryDropLeavings;
-  inst.SetStateGraph(entity => BirdStateGraph(entity, scheduler));
+  inst.SetStateGraph(entity => BirdStateGraph(entity));
   const lootdropper = addComponent(
     inst,
     'lootdropper',
@@ -318,7 +318,7 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   addComponent(inst, 'cookable', Cookable<BirdInstance>, prefab =>
     spawnWorldItem(inst, { itemId: prefab, count: 1 }),
   ).product = CONFIG.cookProduct;
-  addComponent(inst, 'health', Health, CONFIG.health, scheduler).murdersound = CONFIG.murdersound;
+  addComponent(inst, 'health', Health, CONFIG.health).murdersound = CONFIG.murdersound;
   addComponent(inst, 'inspectable', Inspectable);
   inst.flyawaydistance = CONFIG.flyawaydistance;
   // combat.hiteffectsymbol only places hit fx, which the project's combat does not draw.
@@ -327,13 +327,12 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol);
   MakeTinyFreezableCharacter(inst, CONFIG.freezable.symbol);
   inst.SetBrain(bird => new BirdBrain(bird, WORLD_SCALE));
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(CONFIG.hauntable.value);
   hauntable.panicable = CONFIG.hauntable.panicable;
   inst.ListenForEvent('ontrapped', OnTrapped);
   inst.ListenForEvent('attacked', OnAttacked);
   inst.erosion = new ErodeAway(
-    scheduler,
     amount => {
       inst.erosionAmount = amount;
     },

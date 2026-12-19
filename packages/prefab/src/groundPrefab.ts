@@ -5,7 +5,6 @@ import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import type { BernieWorld } from './bernie';
 import type { ButterflyWorld } from './butterfly';
 import type { FirefliesWorld } from './fireflies';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import type { PrefabWorldContext } from './worldContext';
 
@@ -76,7 +75,6 @@ export interface ItemPrefabWorld
   /** Sprite sources of the effects an item spawns as its children (fire, flies); the application disposes them. */
   sprites: SpriteResources;
   animationBaseUrl: string;
-  scheduler: GameTimeScheduler;
   /** StartUpdatingComponent / StopUpdatingComponent. */
   componentUpdates: ComponentUpdates;
   /** TheWorld.Map for ocean_util.lua ShouldEntitySink; without it no item sinks. */

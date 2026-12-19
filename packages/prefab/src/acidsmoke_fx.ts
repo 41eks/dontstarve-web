@@ -2,7 +2,6 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { AcidSmokeFx } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { animationLengths } from './animationTimings';
 import { PrefabInstance } from './prefabInstance';
 
@@ -53,7 +52,7 @@ function KillFX(inst: AcidSmoke): void {
  * at the owner's origin, drawn after it (SetFinalOffset(3)), that sleeps and is removed with the owner. It starts with
  * no clip playing and puffs idle_<level> every 5-8 seconds after its previous puff.
  */
-export function spawnAcidSmokeFx(owner: PrefabInstance, sprites: SpriteResources, scheduler: GameTimeScheduler) {
+export function spawnAcidSmokeFx(owner: PrefabInstance, sprites: SpriteResources) {
   // It only plays clips: the owner draws it from the archive's shared frames, with no display of its own.
   const instance = new PrefabInstance(
     ACIDSMOKE_FX_ID,
@@ -68,11 +67,10 @@ export function spawnAcidSmokeFx(owner: PrefabInstance, sprites: SpriteResources
   );
   instance.addTag('FX');
   instance.persists = false;
-  instance.BindScheduler(scheduler);
   owner.AddChild(instance);
   const key = `${ACIDSMOKE_FX_ID}:${nextId++}`;
   owner.sprite.attachFx(key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
-  const animstate = new AnimPlayback(scheduler, LENGTHS, event => instance.PushEvent(event));
+  const animstate = new AnimPlayback(LENGTHS, event => instance.PushEvent(event));
   instance.AnimState.BindPlayback(animstate);
   const inst: AcidSmoke = {
     instance,

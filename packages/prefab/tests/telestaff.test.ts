@@ -5,7 +5,7 @@ import { EventEmitter } from '../../signals/src/EventEmitter';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
-import { GameTimeScheduler } from '../../signals/src/gameTimeScheduler';
+import { scheduler } from '../../signals/src/gameTimeScheduler';
 import { HandSlot, InventorySlot, equipmentSlotAddress, inventorySlotAddress } from '../../inventory/src';
 import { addComponent } from '../src/components';
 import { PrefabInstance } from '../src/prefabInstance';
@@ -81,22 +81,19 @@ function fixture({ isCave = false, remainingUses }: { isCave?: boolean; remainin
     isCave,
     worldEvents,
   });
-  const scheduler = new GameTimeScheduler();
   const lengths = (name: string) => (name === 'staff_pre' ? 15 : name === 'staff' ? 65 : 30) / 30;
   const player = wilsonPlayer(lengths, inst => {
     inst.SpawnPrefab = () => undefined;
     inst.ScreenFade = vi.fn();
     inst.SnapCamera = vi.fn();
   });
-  player.BindScheduler(scheduler);
   // The caster is the player inst that owns the store, as the application's act.doer is.
   const doer = testPlayer({ model: player.transform.model, inventory: store });
   const sanity = vi.spyOn(addComponent(doer, 'sanity', Sanity, 200), 'DoDelta');
   const advance = (seconds: number) => {
-    player.sg.update(seconds);
     scheduler.advance(seconds);
   };
-  return { store, staff, world, player, doer, sanity, scheduler, advance, bag };
+  return { store, staff, world, player, doer, sanity, advance, bag };
 }
 
 it('teleports its holder from the inventory to a random topology node after the source delays', () => {
@@ -114,7 +111,7 @@ it('teleports its holder from the inventory to a random topology node after the 
       s.player.sg.pushBufferedAction(createBufferedAction('CASTSPELL', { doer: s.doer, invobject: s.staff })),
     ).toBe(true);
     expect(s.player.sg.stateName).toBe('castspell');
-    s.player.sg.update(53 / 30);
+    scheduler.advance(53 / 30);
     // teleport_start: one use, the departure strike, the caster's sanity and the world's moisture, then forcetele.
     expect(s.player.sg.stateName).toBe('forcetele');
     expect(s.staff.components.finiteuses.remaining).toBe(TELESTAFF_USES - 1);
@@ -147,7 +144,7 @@ it('stays put when forcetele is interrupted, and only spends the use in a cave; 
   const s = fixture();
   try {
     s.player.sg.pushBufferedAction(createBufferedAction('CASTSPELL', { doer: s.doer, invobject: s.staff }));
-    s.player.sg.update(53 / 30);
+    scheduler.advance(53 / 30);
     // forcetele's onexit cancels the pending teleport_task and fades back in.
     s.player.sg.GoToState('wakeup');
     expect(s.player.ScreenFade).toHaveBeenLastCalledWith(true, 0.5);
@@ -161,7 +158,7 @@ it('stays put when forcetele is interrupted, and only spends the use in a cave; 
   const cave = fixture({ isCave: true, remainingUses: 1 });
   try {
     cave.player.sg.pushBufferedAction(createBufferedAction('CASTSPELL', { doer: cave.doer, invobject: cave.staff }));
-    cave.player.sg.update(53 / 30);
+    scheduler.advance(53 / 30);
     expect(cave.player.sg.stateName).toBe('castspell');
     expect(cave.world.sendLightningStrike).not.toHaveBeenCalled();
     expect(cave.sanity).not.toHaveBeenCalled();
@@ -215,8 +212,6 @@ it('teleports the player prefab itself when the equipped staff is cast on it', a
   // The player built by player_common's fn, which adds the locomotor component before its stategraph.
   const { instance: player, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World());
   try {
-    const scheduler = new GameTimeScheduler();
-    player.BindScheduler(scheduler);
     player.ScreenFade = vi.fn();
     player.SnapCamera = vi.fn();
     const sceneLocomotor = new Locomotor(body);

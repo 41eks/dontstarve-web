@@ -1,6 +1,5 @@
 import { type StateGraphOwner, State, StateGraphInstance } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 
@@ -32,8 +31,8 @@ const states: StateDefinition<WalkingPlankStateInst, WalkingPlankStateName>[] = 
 ];
 
 /** stategraphs/SGwalkingplank.lua, initial state `retracted`. */
-export function WalkingPlankStateGraph(inst: WalkingPlankStateInst, scheduler: GameTimeScheduler): Graph {
-  const sg = new StateGraphInstance(inst, states, [], scheduler);
+export function WalkingPlankStateGraph(inst: WalkingPlankStateInst): Graph {
+  const sg = new StateGraphInstance(inst, states, []);
   sg.goToState('retracted');
   return sg;
 }

@@ -5,8 +5,7 @@ import * as CANNON from 'cannon-es';
 import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import {
   archivePropsPrefabs,
   type ArchiveMoonStatueInstance,
@@ -45,7 +44,6 @@ afterEach(() => {
 function setup() {
   const scene = new THREE.Scene(),
     physics = new CANNON.World(),
-    scheduler = new GameTimeScheduler(),
     inventory = createInventoryStore([]);
   const displays = new PrefabDisplayGroup(scene),
     cameraFacing = createSignal<number>(FACING.DOWN);
@@ -57,7 +55,6 @@ function setup() {
     collapse = vi.fn();
   prefabs.register(
     archivePropsPrefabs({
-      scheduler,
       cameraFacing,
       spawnGroundItem,
       fx: { collapse },
@@ -96,7 +93,6 @@ function setup() {
   return {
     scene,
     physics,
-    scheduler,
     inventory,
     prefabs,
     registry,
@@ -111,7 +107,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -190,7 +185,7 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
     // worldgenitemfn: DoTaskInTime(0, Remove).
     const rubble = [...s.find('rubble1'), ...s.find('rubble2')];
     expect(rubble.map(inst => inst.isRemoved)).toEqual([false, false]);
-    s.scheduler.advance(0);
+    scheduler.advance(0);
     expect(rubble.map(inst => inst.isRemoved)).toEqual([true, true]);
 
     const runes = s.find<ArchiveRuneStatueInstance>('archive_rune_statue');

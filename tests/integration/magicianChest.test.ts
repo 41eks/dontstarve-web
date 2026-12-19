@@ -3,7 +3,7 @@ import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Builder } from '../../packages/componets/src/builder';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import type { ReadonlySignal } from '../../packages/signals/src';
 import { prefabDisplay } from '../../packages/display/src';
@@ -43,9 +43,8 @@ function setup() {
   const unbindGrid = BindTileMapSize(8192);
   const tile = new TileTracker(() => POS).tile.value;
   const awake = createSignal(true);
-  const scheduler = new GameTimeScheduler();
   const updates = new ComponentUpdates();
-  const world = bindTestWorld(scheduler);
+  const world = bindTestWorld();
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const collapse = vi.fn();
   const dropLoot = vi.fn();
@@ -62,7 +61,6 @@ function setup() {
       camera: new PerspectiveCamera(),
       ground: new Group(),
       renderer: { domElement: new EventTarget() },
-      scheduler,
       getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: (key: ReadonlySignal<number>) => createMemo(() => key.get() === tile && awake.get()),
       fx: { collapse },
@@ -75,7 +73,6 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => POS, displays);
   prefabs.register(
     chesterPrefabs({
-      scheduler,
       componentUpdates: updates,
       getWatchWorldContent: world.getWatchWorldContent,
       isWalkable: () => true,
@@ -104,7 +101,6 @@ function setup() {
     onInteraction,
     prefabs,
     registry,
-    scheduler,
     shadow,
     dispose() {
       registry.dispose();
@@ -112,7 +108,6 @@ function setup() {
       inventory.dispose();
       updates.dispose();
       world.unbind();
-      scheduler.dispose();
       unbindGrid();
     },
   };
@@ -314,9 +309,9 @@ it('executes the recorded construction and container callbacks, and finishes wor
 
     const burning = context.prefabs.spawnAs(MagicianChestInstance, ID, POS);
     burning.components.burnable?.Ignite();
-    context.scheduler.advance(CONFIG.burnable.time - 1);
+    scheduler.advance(CONFIG.burnable.time - 1);
     expect(burning.hasTag('burnt')).toBe(false);
-    context.scheduler.advance(1);
+    scheduler.advance(1);
     expect(burning.sprite.sprite.value.clip).toMatchObject({ name: CONFIG.clips.burnt.name, loop: true });
     expect(burning.GetPersistData().building).toEqual({ burnt: true });
     expect(burning.components.workable?.GetWorkLeft()).toBe(CONFIG.burntWorkLeft);

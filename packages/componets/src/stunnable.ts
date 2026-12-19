@@ -1,5 +1,5 @@
 import type { EventListening } from './entityEvents';
-import type { GameTimeScheduler } from './gameTimeScheduler';
+import { GetTime } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 interface StunnableInst extends EventListening {
@@ -21,12 +21,10 @@ export class Stunnable {
   readonly cooldownTimer;
 
   private readonly inst: StunnableInst;
-  private readonly scheduler: GameTimeScheduler;
-  constructor(inst: StunnableInst, scheduler: GameTimeScheduler) {
+  constructor(inst: StunnableInst) {
     this.inst = inst;
-    this.scheduler = scheduler;
-    this.stun = new ComponentTimer(scheduler, () => inst.PushEvent('stun_finished'));
-    this.cooldown = new ComponentTimer(scheduler, () => undefined);
+    this.stun = new ComponentTimer(() => inst.PushEvent('stun_finished'));
+    this.cooldown = new ComponentTimer(() => undefined);
     this.stunTimer = this.stun.snapshot;
     this.cooldownTimer = this.cooldown.snapshot;
     this.stopListening = inst.ListenForEvent('healthdelta', (_inst, data) => this.TakeDamage(data.amount));
@@ -44,7 +42,7 @@ export class Stunnable {
     if (this.cooldownTimer.value.status === 'scheduled') {
       return;
     }
-    this.damage.set(this.scheduler.now, Math.abs(damage));
+    this.damage.set(GetTime(), Math.abs(damage));
     if (this.GetDamageInPeriod() > this.stun_threshold) {
       this.Stun();
     }
@@ -53,7 +51,7 @@ export class Stunnable {
   GetDamageInPeriod(): number {
     let total = 0;
     for (const [time, damage] of this.damage) {
-      if (time + this.stun_period > this.scheduler.now) {
+      if (time + this.stun_period > GetTime()) {
         total += damage;
       } else {
         this.damage.delete(time);

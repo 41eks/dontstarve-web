@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prewarmScenePasses, renderScenePasses } from '../../animation/src/sceneRenderPass';
 import { prefabDisplay } from '../src/prefabDisplay';
 import { PrefabDisplayGroup } from '../src/prefabDisplayGroup';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import { worldFxPrefabs, worldFxSpawner, type WorldFxPrefab } from '../../prefab/src/world_fx';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
@@ -131,7 +131,7 @@ it('removes an fx at animover, or the frames its source waits after it', async (
     rotation = new THREE.Quaternion();
   const advance = (frames: number) => {
     for (let frame = 0; frame < frames; frame++) {
-      fx.scheduler.advance(1 / 30);
+      scheduler.advance(1 / 30);
       fx.update(1 / 30, rotation);
     }
   };
@@ -194,9 +194,8 @@ it('draws the source tint, alpha and final offset in the batches, and is release
 
 it('leaves an fx out of mouse targets, entity queries and saves', async () => {
   const scene = new THREE.Scene(),
-    displays = new PrefabDisplayGroup(scene),
-    scheduler = new GameTimeScheduler();
-  const manager = prefabManager(displays, undefined, { scheduler }, worldFxPrefabs);
+    displays = new PrefabDisplayGroup(scene);
+  const manager = prefabManager(displays, undefined, {}, worldFxPrefabs);
   const fx = worldFxSpawner(manager);
   try {
     fx.spawn('explode_small', new THREE.Vector3(1, 0, 2));

@@ -6,7 +6,6 @@ import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { prefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import type { WorldContext } from '../src/worldContext';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { prefabDisplay } from '@dontstarve-web/display';
 import { testItem, testRestoreItem } from '../../../tests/fixtures/testInventory';
@@ -42,12 +41,10 @@ afterEach(() => {
 });
 
 function createPlacement(awake = createSignal(true)) {
-  const scheduler = new GameTimeScheduler();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
     ground: new THREE.Group(),
-    scheduler,
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
     tickingarea: () => createMemo(() => awake.get()),
@@ -61,7 +58,6 @@ function createPlacement(awake = createSignal(true)) {
     awake,
     dispose: () => {
       placement.dispose();
-      scheduler.dispose();
     },
   };
 }

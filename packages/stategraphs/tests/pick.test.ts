@@ -13,7 +13,7 @@ import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { ActionWorldContext } from '../src/actionContext';
 import type { PointerRaycaster } from '../src/pointerRaycaster';
 import { EventEmitter } from '../../signals/src/EventEmitter';
-import { createEquipmentExistenceState } from '../../signals/src';
+import { createEquipmentExistenceState, scheduler } from '../../signals/src';
 import type { PlayerActionEvents } from '../src/actionEvents';
 import { createEmptyEntity, prefabInstance } from '../../prefab/src/prefabInstance';
 import { canDoSceneAction, sceneActions } from '../../../tests/fixtures/sceneActions';
@@ -47,7 +47,7 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   component.pick({ giveItem: () => true });
   expect(instance.listTags()).toEqual(['plant', 'custom']);
   expect(canDoSceneAction('PICK', model)).toBe(false);
-  component.update(10);
+  scheduler.advance(10);
   expect(canDoSceneAction('PICK', model)).toBe(true);
   component.dispose();
   expect(sceneActions(model)).toEqual([]);
@@ -122,7 +122,7 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     player.position.x = 20 - 1.9;
     locomotor.update(16, 1 / 30);
     expect(stategraph.stateName).toBe('dolongaction');
-    stategraph.update(1);
+    scheduler.advance(1);
     expect(create).toHaveBeenCalledExactlyOnceWith({ itemId: 'log', count: 2 });
     expect(give).toHaveBeenCalledWith(product(0), new THREE.Vector3(20, 0, 0));
     expect(inventory.count('log')).toBe(2);
@@ -131,7 +131,7 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
 
     // An inventory that refuses the product leaves the plant unpicked and destroys the spawned product.
     give.mockReturnValue(false);
-    component.update(10);
+    scheduler.advance(10);
     expect(component.canBePicked).toBe(true);
     player.position.x = 0;
     click();
@@ -142,7 +142,7 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     manual = false;
     player.position.x = 20 - 1.9;
     click();
-    stategraph.update(1);
+    scheduler.advance(1);
     expect(give).toHaveBeenCalledTimes(2);
     expect(component.exportState()).toEqual({});
     expect(component.canBePicked).toBe(true);

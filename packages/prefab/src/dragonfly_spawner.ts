@@ -5,7 +5,6 @@ import { createEffect, watchSignal } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { ChildSpawner, type ChildSpawnerChild, type ChildSpawnerSave } from '../../componets/src/childspawner';
 import { Timer, type NamedTimerSave } from '../../componets/src/timer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { KnownLocations } from '../../componets/src/knownlocations';
 import { PrefabInstance, prefabInstance, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
@@ -27,7 +26,6 @@ interface DragonflyChild extends ChildSpawnerChild<DragonflySpawnerInstance> {
   readonly model: THREE.Group;
 }
 export interface DragonflySpawnerWorld {
-  scheduler: GameTimeScheduler;
   spawnDragonfly(position: THREE.Vector3): THREE.Group;
   isPassable(position: THREE.Vector3): boolean;
 }
@@ -41,19 +39,15 @@ export class DragonflySpawnerInstance extends PrefabInstance {
 
   constructor(world: DragonflySpawnerWorld, position: ReadonlyVector3) {
     super(DRAGONFLY_SPAWNER_ID, new SpriteState({ name: '', billboard: false }));
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     this.addTag('CLASSIFIED');
 
-    const childspawner = (this.childspawner = new ChildSpawner<DragonflySpawnerInstance, DragonflyChild>(
-      this,
-      world.scheduler,
-    ));
+    const childspawner = (this.childspawner = new ChildSpawner<DragonflySpawnerInstance, DragonflyChild>(this));
     childspawner.ConfigureSpawning(() => spawnChild(this, world), SPAWN_PERIOD, 0);
     childspawner.onchildkilled = () => StartSpawning(this);
     childspawner.StartSpawning();
     childspawner.StopRegen();
-    this.worldsettingstimer = new Timer(this, world.scheduler, [DRAGONFLY_SPAWNTIMER]);
+    this.worldsettingstimer = new Timer(this, [DRAGONFLY_SPAWNTIMER]);
     const stopTimerDone = this.ListenForEvent('timerdone', (_inst, data) => {
       if (data.name === DRAGONFLY_SPAWNTIMER) {
         GenerateNewDragon(this);

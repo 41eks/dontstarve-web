@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LIGHTNING_ROD_ID, type LightningRodInstance } from '../src/lightning_rod';
 import { SendLightningStrike } from '../src/lightning';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { WorldContext } from '../src/worldContext';
 import * as sound from '../src/sound';
 import { deserializeSave } from '../../../src/save/deserialize';
@@ -15,6 +14,7 @@ import { prefabInstance, type EntityQuery } from '../src/prefabInstance';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (model: THREE.Object3D) => prefabInstance(model)?.light.peek();
@@ -34,7 +34,6 @@ async function createPlacement() {
   const play = vi
     .spyOn(sound, 'PlaySound')
     .mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
-  const scheduler = new GameTimeScheduler();
   const fx = { spawn: vi.fn() };
   const scene = new THREE.Scene();
   const world = {
@@ -43,19 +42,18 @@ async function createPlacement() {
     camera: new THREE.PerspectiveCamera(),
     ground: new THREE.Group(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     fx,
     secondsUntilNextDay: (now: number) => DAY - (now % DAY),
   } as unknown as WorldContext;
   const placement = managedBuildings(world, { consume: () => false });
-  return { placement, scheduler, fx, scene, play };
+  return { placement, fx, scene, play };
 }
 
 const strikeAt = (placement: { prefabs: EntityQuery }, scene: THREE.Scene, fx: object, position: THREE.Vector3) =>
   SendLightningStrike({ root: scene, fx: fx as never, sim: placement.prefabs }, position);
 
 it('is charged by a strike for three days: zaps on the 10–40 s task, loses a day per cycle, then goes dark', async () => {
-  const { placement, scheduler, fx, scene, play } = await createPlacement();
+  const { placement, fx, scene, play } = await createPlacement();
   try {
     placement.spawn(LIGHTNING_ROD_ID);
     const [{ display }] = workTargets('HAMMER');
@@ -124,7 +122,7 @@ it('draws a battery charge as one decaying point, not three', async () => {
 });
 
 it('keeps its charge and skin through c_save, and re-arms its day timer from the current world time', async () => {
-  const { placement, scheduler, fx, scene } = await createPlacement();
+  const { placement, fx, scene } = await createPlacement();
   try {
     await placement.spawn(LIGHTNING_ROD_ID);
     const [{ display }] = workTargets('HAMMER');

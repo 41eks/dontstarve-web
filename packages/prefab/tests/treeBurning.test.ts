@@ -16,7 +16,7 @@ import { flowerPrefabs } from '../src/flower';
 import { PrefabDisplayGroup } from '../../display/src';
 import { FireFxHost } from '../src/treeFire';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { Lighter } from '../../componets/src/lighter';
 import {
   performLightAction,
@@ -127,11 +127,11 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     // SetFXLevel(5): fire.lua's fifth level draws level4, and firefx_light, parented to the tree, is listed at the tree.
     expect([...tree.sprite.fx.value.values()][0].sprite.sprite.value.clip.name).toBe('level4');
     expect(lightsAt(model).map(light => light.falloff)).toEqual([0.2]);
-    s.scheduler.advance(44);
+    scheduler.advance(44);
     expect(target.hasTag('burnt')).toBe(false);
     // A burning tree is saved as burnt, without a growth timer.
     expect(s.records()[0].components).toEqual({ evergreen: { burnt: true }, growable: { stage: 2 } });
-    s.scheduler.advance(1);
+    scheduler.advance(1);
     await flush();
     expect(fires(s.scene)).toBe(0);
     expect(lightsAt(model)).toEqual([]);
@@ -140,7 +140,7 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     expect(icon.icon).toBe('evergreen_burnt.png');
     // burnt_changes follow .5 seconds later: no burnable, shelter or growth, and a single chop.
     expect(target.components.burnable).toBeDefined();
-    s.scheduler.advance(0.5);
+    scheduler.advance(0.5);
     expect(target.components.burnable).toBeUndefined();
     expect(target.components.propagator).toBeUndefined();
     expect(target.hasTag('shelter')).toBe(false);
@@ -154,7 +154,7 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     });
     // onpineconetask runs once, ten seconds after burning; the 10% pinecone does not drop at random()=.5.
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     random.mockRestore();
     expect(s.dropLoot).not.toHaveBeenCalled();
     expect(s.records()[0].components.evergreen).toEqual({ burnt: true, burntcone: true });
@@ -195,7 +195,7 @@ it('burns an evergreen stump to ash and removes it, and finishes a burning tree 
     expect(fires(s.scene)).toBe(1);
     // The save of a burning stump is still the stump.
     expect(s.records()[0].components.evergreen).toEqual({ stump: true });
-    s.scheduler.advance(10);
+    scheduler.advance(10);
     await flush();
     expect(s.ashSpawned).toHaveBeenCalledWith(new THREE.Vector3(2, 0, 0));
     expect(s.records()).toEqual([]);
@@ -227,7 +227,7 @@ it('burns a deciduous tree, keeps its season-independent burnt save, and drops c
     season,
     secondsUntilNextDay: (now: number) => 480 - (now % 480),
   });
-  const { scene, scheduler, dropLoot } = s;
+  const { scene, dropLoot } = s;
   await area.visit(new THREE.Vector3());
   try {
     const tree = s.prefabs.spawn('deciduoustree_normal', new THREE.Vector3(3, 0, 0));
@@ -257,7 +257,7 @@ it('burns a deciduous tree, keeps its season-independent burnt save, and drops c
 
 it('burns a moon tree for its size-scaled time and keeps burnt state through unloading, save and chopping', async () => {
   const s = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), {});
-  const { scene, scheduler, dropLoot } = s;
+  const { scene, dropLoot } = s;
   await area.visit(new THREE.Vector3());
   try {
     const tree = s.prefabs.spawn('moon_tree_tall', new THREE.Vector3(3, 0, 0));
@@ -297,11 +297,10 @@ it('burns a moon tree for its size-scaled time and keeps burnt state through unl
 
 it('burns a planted flower to ash, leaving it out of the save while it burns', async () => {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     spawnGroundItem = vi.fn();
   const displays = new PrefabDisplayGroup(scene),
     fire = FireFxHost.create('/dst/data/anim');
-  const flowers = prefabManager(displays, '/dst/data/anim', { scheduler, fire, spawnGroundItem }, flowerPrefabs);
+  const flowers = prefabManager(displays, '/dst/data/anim', { fire, spawnGroundItem }, flowerPrefabs);
   try {
     const instance = flowers.spawn('planted_flower', new THREE.Vector3(3, 0, 4));
     const model = instance.transform.model,
@@ -335,6 +334,5 @@ it('burns a planted flower to ash, leaving it out of the save while it burns', a
     flowers.dispose();
     displays.dispose();
     fire.dispose();
-    scheduler.dispose();
   }
 });

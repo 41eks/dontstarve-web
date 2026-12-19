@@ -1,3 +1,4 @@
+import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
 import { onSignalChange } from '../../packages/signals/tests/signalChanges';
 import { testMap } from '../fixtures/tileMapFixture';
 import { describe, expect, it, vi } from 'vitest';
@@ -169,15 +170,13 @@ describe('session world temperature', () => {
       expect(state.perishTick).toBe(state.perishClock.snapshot);
       expect(wind.value).toBe(state.wind.value);
       expect(perish.value).toBe(state.perishTick.value);
-      expect(wind.scheduler).toBe(state.scheduler);
-      expect(perish.scheduler).toBe(wind.scheduler);
       expect(perish.perishClock).toBe(state.perishClock);
       expect(moon.value).toEqual(state.moon.value);
       state.SetMoonPhase('half', false);
       expect(moon.value).toEqual({ phase: 'half', waxing: false });
 
       updater.update(1);
-      state.scheduler.advanceTo(updater.elapsedSeconds);
+      scheduler.advanceTo(updater.elapsedSeconds);
       expect(windChanged).toHaveBeenCalledExactlyOnceWith(state.wind.value, expect.any(Object));
       expect(perishChanged).not.toHaveBeenCalled();
       expect(perish.value.time).toBe(0);
@@ -189,14 +188,14 @@ describe('session world temperature', () => {
 
       cleanups.splice(0).forEach(stop => stop());
       updater.update(31);
-      state.scheduler.advanceTo(updater.elapsedSeconds);
+      scheduler.advanceTo(updater.elapsedSeconds);
       updater.flush();
       expect(windChanged).toHaveBeenCalledOnce();
       expect(perishChanged).toHaveBeenCalledOnce();
       expect(state.perishClock.GetTick().time).toBe(32);
       state.dispose();
       expect(state.worldwind.timerSnapshot.value.status).toBe('stopped');
-      state.scheduler.advance(100);
+      scheduler.advance(100);
       expect(windChanged).toHaveBeenCalledOnce();
     } finally {
       cleanups.splice(0).forEach(stop => stop());
@@ -208,12 +207,9 @@ describe('session world temperature', () => {
     const initialElapsedSeconds = 10 * 480 - 0.5;
     const state = createWorldState({ map: testMap(), elapsedSeconds: initialElapsedSeconds, systems: {} });
     const cleanups: (() => void)[] = [];
-    const localCycle = state.getWatchWorldContent(WorldContentKey.Cycle, stop => cleanups.push(stop));
     const localTemperature = state.getWatchWorldContent(WorldContentKey.Temperature, stop => cleanups.push(stop));
-    expect(localCycle.scheduler).toBe(state.scheduler);
-    expect(localTemperature.scheduler).toBe(localCycle.scheduler);
     expect(localTemperature.value).toBe(state.temperature.value);
-    expect(localCycle.scheduler.now).toBe(initialElapsedSeconds);
+    expect(scheduler.now).toBe(initialElapsedSeconds);
     const observed = vi.fn();
     const cycleChanges = vi.fn(),
       stopCycle = onSignalChange(state.cycle, cycleChanges);
@@ -271,7 +267,8 @@ describe('session world temperature', () => {
     stop();
     cleanups.forEach(stop => stop());
     state.dispose();
-    expect(() => localCycle.scheduler.schedule(1, () => {})).toThrow('disposed');
+    // Disposing the world ends its session: the global clock is reset.
+    expect(scheduler.now).toBe(0);
     state.clock.set({ phase: 'night', timeinphase: 0 });
     expect(state.isNight.value).toBe(false);
     expect(nightChanges).toHaveBeenCalledOnce();

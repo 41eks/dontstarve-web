@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { GroundCreepEntity } from '../../packages/componets/src/groundcreep';
 import { TILE_SIZE, WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { TurfMap } from '../../packages/prefab/src/turfMap';
@@ -23,9 +23,8 @@ const cellCentre = (col: number) => new THREE.Vector3((col + 0.5) * TILE_SIZE, 0
 
 it('draws the creep cells with their skirts and redraws only the chunk an update changed', async () => {
   const map = new TurfMap(128 * TILE_SIZE);
-  const scheduler = new GameTimeScheduler();
   // Two players, so both dens' chunks are simulated; the dens lie in different 32-cell display chunks.
-  const creep = createGroundCreep(map, scheduler, () => [{ position: cellCentre(10) }, { position: cellCentre(-40) }]);
+  const creep = createGroundCreep(map, () => [{ position: cellCentre(10) }, { position: cellCentre(-40) }]);
   const near = new GroundCreepEntity({ position: cellCentre(10), PushEvent: () => {} }, creep);
   const far = new GroundCreepEntity({ position: cellCentre(-40), PushEvent: () => {} }, creep);
   near.SetRadius(5 * WORLD_SCALE);
@@ -70,7 +69,6 @@ it('draws the creep cells with their skirts and redraws only the chunk an update
   } finally {
     display.dispose();
     creep.dispose();
-    scheduler.dispose();
     map.dispose();
   }
 });

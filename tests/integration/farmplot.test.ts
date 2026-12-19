@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { inventorySlotAddress, type ItemEntity } from '@dontstarve-web/inventory';
 import { EventEmitter } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../packages/animation/src/transformRoot';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { FarmPlotInstance, farmPlotRegistration } from '../../packages/prefab/src/farmplot';
 import { SLOW_FARMPLOT_CONFIG as CONFIG } from '../../packages/prefab/src/generated/slow_farmplot.schema';
 import { PlantNormalInstance, plantNormalRegistration } from '../../packages/prefab/src/plant_normal';
@@ -50,9 +50,8 @@ async function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
   );
   const inventory = createInventoryStore();
-  const scheduler = new GameTimeScheduler();
   const area = createTestArea();
-  const content = bindTestWorld(scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const fire = FireFxHost.create();
   const itemWorld = new ItemWorldFixture(
     new THREE.Scene(),
@@ -66,7 +65,6 @@ async function setup() {
     {},
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -87,14 +85,12 @@ async function setup() {
     },
   };
   registerPrefabFamily({ prefabs, registry }, plantNormalRegistration, {
-    scheduler,
     fire,
     spawnPrefab: (id, point) => prefabs.spawn(id, point),
     ...items,
   });
   const worldEvents = new EventEmitter<WorldEvents>();
   registerPrefabFamily({ prefabs, registry }, farmPlotRegistration, {
-    scheduler,
     fire,
     worldEvents,
     spawnPrefab: (id, point) => prefabs.spawn(id, point),
@@ -107,7 +103,6 @@ async function setup() {
   const doer = testPlayer({ inventory, position });
   return {
     inventory,
-    scheduler,
     content,
     prefabs,
     registry,
@@ -151,7 +146,6 @@ async function setup() {
       fire.dispose();
       content.unbind();
       area.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -199,7 +193,7 @@ it('plants seeds in a spawned plot, fertilizes and harvests the grown crop, and 
     expect(crop.components.crop.growthpercent).toBeCloseTo(300 * crop.components.crop.rate);
 
     // A growing crop round-trips inside the plot's grower record.
-    world.scheduler.advance(60);
+    scheduler.advance(60);
     const percent = crop.components.crop.growthpercent;
     const saved = await world.save();
     const [record] = saved.world.entities[PLOT];
@@ -223,7 +217,7 @@ it('plants seeds in a spawned plot, fertilizes and harvests the grown crop, and 
     expect(restored.registry.exportRecords()).toEqual(saved.world.entities);
 
     // Day growth matures it: readyforharvest, the carrot swapped in, then SCENE crop → HARVEST.
-    world.scheduler.advance(SEEDS_GROW_TIME);
+    scheduler.advance(SEEDS_GROW_TIME);
     expect(crop.components.crop.matured).toBe(true);
     expect(crop.hasTag('readyforharvest')).toBe(true);
     expect(crop.sprite.sprite.value.appearance.get('archive-symbol:swap_grown')).toMatchObject({
@@ -254,7 +248,7 @@ it('burns a planted plot and its crop into burnt decor and seeds_cooked, and sav
     const [crop] = world.crops();
 
     plot.components.burnable!.Ignite();
-    world.scheduler.advance(CONFIG.burnfx.burnTime + 1);
+    scheduler.advance(CONFIG.burnfx.burnTime + 1);
     expect(plot.hasTag('burnt')).toBe(true);
     expect(plot.components.grower).toBeUndefined();
     // The fire spreads to the crop, which burns out first: its onburnt leaves seeds_cooked for the unripe crop and

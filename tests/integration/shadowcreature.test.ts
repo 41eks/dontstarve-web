@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Combat } from '../../packages/componets/src/combat';
 import { ComponentUpdates } from '../../packages/componets/src/componentUpdates';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { Health } from '../../packages/componets/src/health';
 import { Sanity } from '../../packages/componets/src/sanity';
 import { addComponent } from '../../packages/prefab/src/components';
@@ -48,9 +48,8 @@ async function setup() {
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
   );
   const inventory = createInventoryStore();
-  const scheduler = new GameTimeScheduler();
   const area = createTestArea();
-  const content = bindTestWorld(scheduler, area.query);
+  const content = bindTestWorld(area.query);
   const itemWorld = new ItemWorldFixture(
     new THREE.Scene(),
     new THREE.PerspectiveCamera(),
@@ -63,7 +62,6 @@ async function setup() {
     {},
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -76,14 +74,12 @@ async function setup() {
   const registry = new EntityRegistry([], prefabs, () => position.clone().add(new THREE.Vector3(1, 0, 0)));
   const componentUpdates = new ComponentUpdates();
   const player = testPlayer({ inventory, position });
-  player.BindScheduler(scheduler);
-  const health = addComponent(player, 'health', Health, undefined, scheduler);
+  const health = addComponent(player, 'health', Health);
   health.SetMaxHealth(150);
   addComponent(player, 'combat', Combat);
   const sanity = addComponent(player, 'sanity', Sanity, 200);
   const loot: string[] = [];
   registerPrefabFamily({ prefabs, registry }, shadowCreatureRegistration, {
-    scheduler,
     componentUpdates,
     // The test player draws through archive sprite commands; the creature only reads its tags, position and components.
     getPlayers: () => [player as unknown as PrefabInstance],
@@ -98,7 +94,6 @@ async function setup() {
   await area.visit(position);
   return {
     inventory,
-    scheduler,
     prefabs,
     registry,
     player,
@@ -144,7 +139,6 @@ async function setup() {
       componentUpdates.dispose();
       content.unbind();
       area.dispose();
-      scheduler.dispose();
     },
   };
 }

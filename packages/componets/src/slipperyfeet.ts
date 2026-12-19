@@ -1,5 +1,4 @@
 import type { Vector3 } from 'three';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { SlipperyFeetTarget } from './slipperyfeettarget';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -29,7 +28,6 @@ export interface SlipperyFeetInst {
 }
 
 export interface SlipperyFeetOptions {
-  scheduler: GameTimeScheduler;
   /** TheSim:FindEntities(x, 0, z, radius, {"slipperyfeettarget"}), with position and radius in world units. */
   findSlipperyEntities(position: Vector3, radius: number): readonly SlipperyFeetEntity[];
   random?: () => number;
@@ -59,7 +57,7 @@ export class SlipperyFeet {
     this.inst = inst;
     this.options = options;
     this.random = options.random ?? Math.random;
-    this.slowCheck = new ComponentTimer(options.scheduler, () => this.onSlowCheck());
+    this.slowCheck = new ComponentTimer(() => this.onSlowCheck());
     this.slowCheck.start(SLIPPERY_SLOWCHECK_FREQUENCY);
   }
 

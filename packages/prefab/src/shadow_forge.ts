@@ -1,7 +1,6 @@
 import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -24,11 +23,6 @@ const HAUNT_TINY = 1;
 /** tuning.lua PROTOTYPER_TREES.SHADOW_FORGE. */
 const SHADOW_FORGE_TREES = { SHADOWFORGING: 2 };
 
-/** What the scene injects: the hauntable's scheduler. */
-export interface ShadowForgeWorld {
-  scheduler: GameTimeScheduler;
-}
-
 /** shadow_forge.lua fn: the fields it sets on inst and the components it adds. */
 export class ShadowForgeInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
@@ -49,10 +43,9 @@ export class ShadowForgeInstance extends PrefabInstance {
  * SetOnWorkCallback (onhit), the "onbuilt" listener (onbuilt), the SoundEmitter and its sounds, scrapbook data, and the
  * kit item and placer.
  */
-function fn(world: ShadowForgeWorld): ShadowForgeInstance {
+function fn(): ShadowForgeInstance {
   // SetBank / SetBuild("shadow_forge"), PlayAnimation("idle") without looping.
   const inst = new ShadowForgeInstance(SHADOW_FORGE_ID, new SpriteState({ name: 'idle', held: true, billboard: true }));
-  inst.BindScheduler(world.scheduler);
   inst.deploySmartRadius = DEPLOY_SMART_RADIUS * WORLD_SCALE;
   // MakeObstaclePhysics(inst, 0.4): the tag here, the body from the definition's physics.
   inst.addTag('blocker');
@@ -78,19 +71,19 @@ function fn(world: ShadowForgeWorld): ShadowForgeInstance {
   workable.SetWorkAction('HAMMER');
   workable.SetWorkLeft(4);
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(HAUNT_TINY);
 
   MakeSnowCovered(inst);
   return inst;
 }
 
 /** The shadow_forge Prefab shadow_forge.lua returns; shadow_forge_kit and its placer are not ported. */
-export function shadowForgePrefabs(
-  world: ShadowForgeWorld,
-): Readonly<Record<typeof SHADOW_FORGE_ID, PrefabEntityDefinition<ShadowForgeInstance>>> {
+export function shadowForgePrefabs(): Readonly<
+  Record<typeof SHADOW_FORGE_ID, PrefabEntityDefinition<ShadowForgeInstance>>
+> {
   return {
     [SHADOW_FORGE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: {
         animationArchive: 'shadow_forge.zip',
         buildArchives: SHADOW_FORGE_ARCHIVES,

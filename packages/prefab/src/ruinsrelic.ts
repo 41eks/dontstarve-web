@@ -11,7 +11,6 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { FurnitureDecor, InventoryItemMoisture, Sittable } from '../../componets/src/ruinsrelicSignatures';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeInventoryFloatable, MakeObstaclePhysics } from './standardcomponents';
 import { clearPersistData, type EntityPersistData, structureHealth } from './saveRecord';
@@ -47,7 +46,6 @@ export interface RuinsRelicSaveState {
   rubble?: true;
 }
 export interface RuinsRelicWorld {
-  scheduler: GameTimeScheduler;
   fx?: WorldContext['fx'];
   dropLoot?: WorldContext['dropLoot'];
 }
@@ -94,9 +92,8 @@ export function configureRuinsRelicItem(inst: ItemEntity): void {
   if (!isRelicItem(inst.prefab)) {
     return;
   }
-  const scheduler = inst.components.perishable.scheduler;
-  if (scheduler && !inst.components.hauntable) {
-    addComponent(inst, 'hauntable', Hauntable, scheduler).SetOnHauntFn(() => false);
+  if (!inst.components.hauntable) {
+    addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn(() => false);
   }
   if ('furnituredecor' in inst.components) {
     return;
@@ -139,7 +136,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
     }
     addComponent(this, 'inspectable', Inspectable).SetNameOverride('relic');
     addComponent(this, 'lootdropper', LootDropper, spawnStructureLoot(this));
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     // standardcomponents.lua MakeHauntableWork's work callback is commented out; it returns false.
     hauntable.SetOnHauntFn(() => false);
     if (this.replica) {

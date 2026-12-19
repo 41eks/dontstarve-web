@@ -119,9 +119,9 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
   readonly [MAGICIAN_CHEST_ID]: PrefabEntityDefinition<MagicianChestInstance>;
 } {
   const fn: Lua.fn = () => {
-    const { scheduler, fire, getShadowContainer } = world;
-    if (!scheduler || !fire || !getShadowContainer) {
-      throw new Error("A magician chest needs the world's scheduler, fire effects and shadow storage");
+    const { fire, getShadowContainer } = world;
+    if (!fire || !getShadowContainer) {
+      throw new Error("A magician chest needs the world's fire effects and shadow storage");
     }
     const inst = new MagicianChestInstance(getShadowContainer);
     inst.BindWorld(world);
@@ -162,10 +162,10 @@ export function magicianChestPrefabs(world: PrefabWorldContext): {
           removeComponent(inst, 'burnable');
         },
       },
-      { fire, scheduler },
+      { fire },
     );
 
-    addComponent(inst, 'hauntable', Hauntable, scheduler).SetHauntValue(CONFIG.hauntValue);
+    addComponent(inst, 'hauntable', Hauntable).SetHauntValue(CONFIG.hauntValue);
     inst.ListenForEvent('onbuilt', () => OnBuilt(inst));
     MakeSnowCovered(inst);
     inst.OnSave = OnSave;

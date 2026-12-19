@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { Repairer } from '../../componets/src/repairer';
 import { chessJunkPrefabs, CHESSJUNK_IDS, type ChessJunkId, ChessJunkInstance } from '../src/chessjunk';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
@@ -25,18 +24,15 @@ function setup(playerPosition = new THREE.Vector3()) {
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true);
   const displays = new PrefabDisplayGroup(scene),
     dropped: string[] = [],
     collapses: string[] = [];
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
-    scheduler,
   });
   prefabs.register(
     chessJunkPrefabs({
-      scheduler,
       fx: {
         spawn: () => {
           throw new Error('unexpected fx');
@@ -60,7 +56,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     registry.dispose();
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   };
   return { scheduler, prefabs, registry, spawn, dropped, collapses, dispose };
 }
@@ -129,7 +124,7 @@ it('hammers a pile: hit then idle each blow, then loot and a metal collapse', ()
 });
 
 it('repairs a pile to full, saves the repairer and resurrects it after 0.7 s', () => {
-  const { scheduler, prefabs, spawn, dropped, dispose } = setup();
+  const { prefabs, spawn, dropped, dispose } = setup();
   vi.spyOn(Math, 'random').mockReturnValue(0.99);
   try {
     const pile = spawn('chessjunk1');
@@ -161,7 +156,7 @@ it('repairs a pile to full, saves the repairer and resurrects it after 0.7 s', (
 });
 
 it('loads each style, and OnLoad replays a saved repair', () => {
-  const { scheduler, prefabs, spawn, dispose } = setup();
+  const { prefabs, spawn, dispose } = setup();
   try {
     const piles = CHESSJUNK_IDS.map((id, index) =>
       spawn(id, {

@@ -17,7 +17,6 @@ import {
 } from '../../signals/src';
 import { ItemEntity } from '../../inventory/src/entity';
 import type { InventoryStack } from '../../inventory/src/types';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { loadAnim } from '../../animation/src/animationAssets';
 import { BindMoleWorld, MakeMole, Mole, SetAbovePhysics, UpdateMole, configureMoleEntity } from '../src/mole';
 import { createMoleHabitat, molehillPrefabs, MOLEHILL_ID, MolehillInstance } from '../src/molehill';
@@ -44,6 +43,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore, testItem, testSavedItem } from '../../../tests/fixtures/testInventory';
 import type { HeldEntityRecord } from '../src/saveRecord';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -59,8 +59,7 @@ afterEach(() => {
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 async function fixture(daytime = false) {
-  const scheduler = new GameTimeScheduler(),
-    cycle = createSignal<WorldPhase>(daytime ? 'day' : 'dusk'),
+  const cycle = createSignal<WorldPhase>(daytime ? 'day' : 'dusk'),
     heading = createSignal(0),
     awake = createSignal(true);
   const items: ItemEntity[] = [],
@@ -74,9 +73,7 @@ async function fixture(daytime = false) {
     } else {
       configureMoleBaitEntity(item);
     }
-    // The item registry binds each inst to the world's scheduler; TheSim: the moles and the items they steal stand in
-    // the manager that holds the hills.
-    item.BindScheduler(scheduler);
+    // TheSim: the moles and the items they steal stand in the manager that holds the hills.
     prefabs.track(item);
     return item;
   };
@@ -88,12 +85,11 @@ async function fixture(daytime = false) {
     return item;
   };
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<import('three').Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
@@ -159,10 +155,8 @@ async function fixture(daytime = false) {
     prefabs.dispose();
     displays.dispose();
     items.forEach(e => e.destroy());
-    scheduler.dispose();
   };
   return {
-    scheduler,
     cycle,
     awake,
     watch: requests,
@@ -217,17 +211,17 @@ it('revalidates stolen bait at frame 12 and cancels a stolen target that moved i
     bait = f.bait('flint');
   mole.brain!.Stop();
   mole.PushBufferedAction(StealMoleBaitAction(mole, bait));
-  f.scheduler.advanceTo(f.lengths.get('enter')! + f.lengths.get('idle')!);
+  scheduler.advanceTo(f.lengths.get('enter')! + f.lengths.get('idle')!);
   await settle();
   expect(mole.sg.inst).toBe(mole);
   expect(mole.sg.stateName).toBe('steal');
-  f.scheduler.advance(11 / 30);
+  scheduler.advance(11 / 30);
   await settle();
   expect(mole.components.inventory!.IsFull()).toBe(false);
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
   // A player picked it up: its owner is the player.
   bait.components.inventoryitem.BindHolder(createEmptyEntity('wilson').instance);
-  f.scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
   await settle();
   expect(mole.components.inventory!.GetItems()).toHaveLength(0);
   expect(mole.bufferedaction).toBeUndefined();
@@ -246,14 +240,13 @@ it('hammer attacks stun above ground, drop stolen inventory, allow pickup and de
   mole.sg.goToState('idle');
   // The attacker is a player inst whose combat swings the hammer in its hand.
   const attacker = testPlayer();
-  attacker.BindScheduler(f.scheduler);
   const hammer = testItem({ itemId: 'hammer', count: 1 });
   configureEquipmentEntity(hammer);
   expect(attacker.components.inventory.Equip(hammer)).toBe(true);
   const combat = addComponent(attacker, 'combat', Combat);
   expect(combat.CanTarget(mole)).toBe(true);
   combat.DoAttack(mole);
-  f.scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
   expect(mole.sg.stateName).toBe('stunned');
   expect(mole.components.health.currenthealth).toBe(13);
   expect(mole.components.inventoryitem.canbepickedup).toBe(true);
@@ -410,23 +403,23 @@ it('day sleep clears sniff at frame 1, plays only the sleep event and keeps capt
   mole.sg.goToState('idle');
   const played = vi.spyOn(mole.SoundEmitter!, 'PlaySound'),
     stopped = vi.spyOn(mole.SoundEmitter!, 'KillSound');
-  f.scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
   expect(played).toHaveBeenCalledWith('dontstarve_DLC001/creatures/mole/sniff', 'sniff');
   mole.PushEvent('gotosleep');
-  f.scheduler.advance(1 / 30);
-  f.scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
+  scheduler.advance(1 / 30);
   expect(stopped).toHaveBeenCalledWith('sniff');
   expect(stopped).toHaveBeenCalledWith('stunned');
   played.mockClear();
-  f.scheduler.advance(f.lengths.get('sleep_pre')!);
+  scheduler.advance(f.lengths.get('sleep_pre')!);
   expect(mole.sg.stateName).toBe('sleeping');
-  f.scheduler.advance(28 / 30);
+  scheduler.advance(28 / 30);
   expect(played.mock.calls.map(call => call[0])).toEqual(['dontstarve_DLC001/creatures/mole/sleep']);
   const owner = createEmptyEntity('wilson').instance;
   mole.components.inventoryitem.BindHolder(owner);
   mole.PushEvent('onputininventory', owner);
   played.mockClear();
-  f.scheduler.advance(10);
+  scheduler.advance(10);
   expect(played).not.toHaveBeenCalled();
   mole.components.inventoryitem.OnRemoved();
   mole.PushEvent('ondropped', undefined);
@@ -473,16 +466,14 @@ it('passes the world watcher to sleeper and keeps both cycle consumers independe
 });
 
 it('spawns a mole as its own entity, whose brain stops while it is held and is remade when it is dropped', () => {
-  const scheduler = new GameTimeScheduler(),
-    inventory = createInventoryStore([]),
+  const inventory = createInventoryStore([]),
     restoredInventory = createInventoryStore([]);
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<THREE.Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle: createSignal<WorldPhase>('dusk'),
     season: createSignal({ season: 'spring', progress: 0.5 }),
@@ -516,7 +507,6 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
       undefined,
       undefined,
       undefined,
-      scheduler,
       undefined,
       habitat(store),
     );
@@ -547,6 +537,5 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
     restored.dispose();
     inventory.dispose();
     restoredInventory.dispose();
-    scheduler.dispose();
   }
 });

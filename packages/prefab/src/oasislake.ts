@@ -1,7 +1,6 @@
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState } from '@dontstarve-web/display';
 import { Fishable } from '../../componets/src/fishable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { Oasis } from '../../componets/src/oasis';
@@ -31,10 +30,6 @@ const MESH_ORDER = -0.5 + (-3 - 3) * 0.01;
 /** OnSave's field: data.regrowth, written only as false. */
 export interface OasislakeSaveState {
   regrowth?: false;
-}
-
-export interface OasislakeWorld {
-  scheduler: GameTimeScheduler;
 }
 
 /** oasislake.lua fn: the fields it sets on inst. */
@@ -71,7 +66,7 @@ function OnLoad(inst: OasislakeInstance, data: EntityPersistData): void {
  * task with its ms_stormchanged listener, OnSandstormChanged, TryFillLake, OnIsWet / OnIsWetChanged, SpawnOasisBugs
  * and SpawnSucculents, so the lake keeps fn's idle loop and never dries up.
  */
-function fn(world: OasislakeWorld): OasislakeInstance {
+function fn(): OasislakeInstance {
   // SetBuild / SetBank("oasis_tile"), PlayAnimation("idle", true).
   const inst = new OasislakeInstance(OASISLAKE_ID, new SpriteState({ name: 'idle' }));
   inst.setRotation(45);
@@ -95,11 +90,11 @@ function fn(world: OasislakeWorld): OasislakeInstance {
 
   addComponent(inst, 'inspectable', Inspectable);
 
-  const fishable = addComponent(inst, 'fishable', Fishable, world.scheduler);
+  const fishable = addComponent(inst, 'fishable', Fishable);
   fishable.maxfish = OASISLAKE_MAX_FISH;
   fishable.SetRespawnTime(OASISLAKE_FISH_RESPAWN_TIME);
 
-  addComponent(inst, 'hauntable', Hauntable, world.scheduler).SetHauntValue(HAUNT_TINY);
+  addComponent(inst, 'hauntable', Hauntable).SetHauntValue(HAUNT_TINY);
 
   addComponent(inst, 'oasis', Oasis).radius = UNIT; // TUNING.SANDSTORM_OASIS_RADIUS = 1.
   addComponent(inst, 'watersource', WaterSource<OasislakeInstance>);
@@ -114,12 +109,10 @@ function fn(world: OasislakeWorld): OasislakeInstance {
 }
 
 /** The Prefab oasislake.lua returns. */
-export function oasislakePrefabs(
-  world: OasislakeWorld,
-): Readonly<Record<typeof OASISLAKE_ID, PrefabEntityDefinition<OasislakeInstance>>> {
+export function oasislakePrefabs(): Readonly<Record<typeof OASISLAKE_ID, PrefabEntityDefinition<OasislakeInstance>>> {
   return {
     [OASISLAKE_ID]: {
-      fn: () => fn(world),
+      fn: () => fn(),
       assets: { animationArchive: 'oasis_tile.zip', buildArchives: OASISLAKE_ARCHIVES, bank: 'oasis_tile' },
       physics: { make: MakeObstaclePhysics, radius: PHYSICS_RADIUS },
       minimapIcon: 'oasis.png',

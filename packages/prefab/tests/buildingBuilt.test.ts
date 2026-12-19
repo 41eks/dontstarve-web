@@ -1,4 +1,3 @@
-import { GameTimeScheduler } from '../../signals/src';
 import { PrefabInstance, prefabInstance } from '../src/prefabInstance';
 import { SpriteState } from '../../display/src';
 import * as THREE from 'three';
@@ -42,7 +41,6 @@ async function setup(definition: { archive: string }) {
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: canvas },
-    scheduler: new GameTimeScheduler(),
   } as unknown as WorldContext;
   world.player.position.set(100, 0, 100);
   const consume = vi.fn(() => true);

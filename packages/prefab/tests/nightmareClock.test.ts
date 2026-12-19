@@ -1,6 +1,5 @@
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { describe, expect, it } from 'vitest';
-import { GameTimeScheduler } from '../../signals/src';
 import { NightmareClock } from '../../componets/src/nightmareclock';
 import { createWorldState } from '../../../src/worldState';
 import { TUNING } from '../../../src/tuning';
@@ -10,16 +9,16 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initialWorld from '../../../public/saves/initial-world.json';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 function makeClock(random: () => number = () => 0.5) {
-  const scheduler = new GameTimeScheduler();
-  const clock = new NightmareClock(scheduler, {
+  const clock = new NightmareClock({
     segs: TUNING.NIGHTMARE_SEGS,
     segTime: TUNING.SEG_TIME,
     segVariation: TUNING.NIGHTMARE_SEG_VARIATION,
     random,
   });
-  return { scheduler, clock };
+  return { clock };
 }
 
 /** Cluster_62's Caves snapshot, as nightmareclock.lua OnSave wrote it. */
@@ -32,7 +31,7 @@ const SOURCE_SAVE = {
 
 describe('nightmareclock.lua', () => {
   it('runs the phases on game time and carries a long frame into the next phase', () => {
-    const { scheduler, clock } = makeClock();
+    const { clock } = makeClock();
     const seen: string[] = [];
     onSignalChange(clock.phase, phase => {
       seen.push(phase);
@@ -56,7 +55,7 @@ describe('nightmareclock.lua', () => {
   });
 
   it('holds a locked phase against time and control events, and moves on when unlocked', () => {
-    const { scheduler, clock } = makeClock();
+    const { clock } = makeClock();
     clock.LockPhase('wild');
     expect(clock.timer.value.status).toBe('stopped');
     scheduler.advance(10000);
@@ -68,7 +67,7 @@ describe('nightmareclock.lua', () => {
 
     const restored = makeClock();
     restored.clock.OnLoad(clock.OnSave());
-    restored.scheduler.advance(10000);
+    scheduler.advance(10000);
     expect(restored.clock.phase.value).toBe('wild');
 
     clock.LockPhase();
@@ -121,9 +120,9 @@ describe('world nightmare clock', () => {
       stops.push(stop);
     });
     expect(phase.value).toBe('calm');
-    cave.scheduler.advance(46);
+    scheduler.advance(46);
     expect(phase.value).toBe('calm');
-    cave.scheduler.advance(1);
+    scheduler.advance(1);
     expect(phase.value).toBe('warn');
     stops.forEach(stop => stop());
     cave.dispose();

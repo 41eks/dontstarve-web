@@ -20,7 +20,6 @@ import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { disposePlacingPlayers, placingPlayer } from '../../../tests/fixtures/placingPlayer';
 import definitions from '../src/definitions.json';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { SAVE_CATALOG } from '../../../src/save/catalog';
 import type { SaveDocument } from '../../../src/save/types';
@@ -248,15 +247,13 @@ it('draws each container prefab from its source bank and skin build, and keeps i
 });
 
 it('draws the moved animated buildings through their archive or controller art, and keeps their save shape through c_save', async () => {
-  const scheduler = new GameTimeScheduler(),
-    content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const world = {
     scene: new THREE.Scene(),
     player: new THREE.Object3D(),
     ground: new THREE.Group(),
     camera: new THREE.PerspectiveCamera(),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     getWatchWorldContent: content.getWatchWorldContent,
     getLocalTemperature: () => 35,
   } as unknown as WorldContext;
@@ -264,7 +261,6 @@ it('draws the moved animated buildings through their archive or controller art, 
   cleanups.push(() => {
     buildings.dispose();
     content.unbind();
-    scheduler.dispose();
   });
   const minimapAtlases = (
     await Promise.all(

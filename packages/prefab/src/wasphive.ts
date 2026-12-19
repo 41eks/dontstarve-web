@@ -115,12 +115,10 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
 };
 
 function fn(world: HiveWorld): ReturnType<Lua.fn> {
-  const { scheduler } = world;
   const inst = new WasphiveInstance(
     WASPHIVE_ID,
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
-  inst.BindScheduler(scheduler);
   inst.AddSoundEmitter();
   inst.AnimState.PlayAnimation(CONFIG.clips.cocoon_small.name, true);
   for (const tag of CONFIG.tags) {
@@ -130,8 +128,8 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   }
   MakeSnowCoveredPristine(inst);
 
-  addHiveHealth(inst, world, CONFIG.health);
-  const spawner = addComponent(inst, 'childspawner', ChildSpawner<WasphiveInstance, HiveChild>, scheduler);
+  addHiveHealth(inst, CONFIG.health);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<WasphiveInstance, HiveChild>);
   const child = CONFIG.childSpawner;
   // wasphive.lua writes childspawner.childspawner. SpawnChild reads childname, which defaults to the empty string.
   spawner.childname = '';
@@ -181,7 +179,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   addComponent(inst, 'inspectable', Inspectable);
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnEntityWake = OnEntityWake;
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(CONFIG.hauntValue);
   hauntable.SetOnHauntFn(() => OnHaunt(inst));
   inst.OnPreLoad = OnPreLoad;

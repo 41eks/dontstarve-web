@@ -2,7 +2,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { World } from 'cannon-es';
 import { Burnable, type BurnableOnBurntFn } from '../../componets/src/burnable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
@@ -52,7 +51,6 @@ export const LIVINGTREE_ART = {
 const { clips } = CONFIG;
 
 interface LivingTreeWorld {
-  readonly scheduler: GameTimeScheduler;
   readonly fire: FireFxHost;
   readonly physics?: World;
   readonly TheCamera: TheCamera;
@@ -100,7 +98,7 @@ const chop_down_burnt_tree: ChopBurnt = (inst, chopper) => {
 
 /** The active Lua hauntable helpers all retain the cooldown and return false (HAUNTFIX). */
 function makeHauntable(inst: LivingTreeInstance, cooldown: number): void {
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, inst.world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(cooldown);
   hauntable.SetOnHauntFn(() => false);
 }
@@ -144,8 +142,8 @@ function burnStump(owner: Parameters<BurnableOnBurntFn>[0]): void {
 }
 
 function makeBurnable(inst: LivingTreeInstance, config: typeof CONFIG.tree.burnable | typeof CONFIG.stump.burnable) {
-  const { fire, scheduler } = inst.world;
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+  const { fire } = inst.world;
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(config.level);
   burnable.SetBurnTime(config.time);
   burnable.AddBurnFX(config.prefab, config.offset);
@@ -168,7 +166,6 @@ function makePropagator(
     preset,
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
-    inst.world.scheduler,
     inst.world.getWatchWorldContent,
   );
 }
@@ -252,7 +249,6 @@ function fn(world: LivingTreeWorld, position: ReadonlyVector3): ReturnType<Const
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.setPosition(position.x, 0, position.z);
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.physics.deployRadius * WORLD_SCALE;

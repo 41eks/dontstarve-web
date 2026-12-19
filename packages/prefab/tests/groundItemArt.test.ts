@@ -19,7 +19,6 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import initial from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { importedSave, CLUSTER_SAVE_ZIP_TIMEOUT } from '../../../tests/fixtures/importedSave';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { bindTestWorld, bindTestCamera } from '../../../tests/fixtures/worldContentFixture';
 
 afterEach(() => {
@@ -52,7 +51,6 @@ function setup(active = createSignal(true)) {
     undefined,
     undefined,
     inventory.entities,
-    undefined,
     undefined,
     undefined,
     undefined,
@@ -94,8 +92,7 @@ function firstMesh(model: THREE.Object3D) {
 }
 
 it('lets displays orient ground archives, hats and fallback icons, and resync sleeping art to the camera on wake', async () => {
-  const scheduler = new GameTimeScheduler(),
-    content = bindTestWorld(scheduler);
+  const content = bindTestWorld();
   const active = createSignal(true),
     world = setup(active);
   const rotation = (angle: number) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), angle);
@@ -168,7 +165,6 @@ it('lets displays orient ground archives, hats and fallback icons, and resync sl
   } finally {
     world.dispose();
     content.unbind();
-    scheduler.dispose();
   }
 });
 

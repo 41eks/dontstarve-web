@@ -3,7 +3,6 @@ import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Growable } from '../../componets/src/growable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Workable } from '../../componets/src/workable';
@@ -91,7 +90,6 @@ export interface MarbleShrubSaveState {
 }
 
 export interface MarbleShrubWorld {
-  scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab when the shrub is mined; the loot's display loads its art. */
   spawnGroundItem: SpawnGroundItem;
 }
@@ -109,8 +107,7 @@ export class MarbleShrubInstance extends PrefabInstance {
   constructor(position: ReadonlyVector3, world: MarbleShrubWorld, growthstage: number) {
     super(MARBLESHRUB_ID, new SpriteState({ name: 'idle_short', billboard: true }));
     this.setPosition(position.x, 0, position.z);
-    const { scheduler, spawnGroundItem } = world;
-    this.BindScheduler(scheduler);
+    const { spawnGroundItem } = world;
     this.statedata = STAGES[growthstage - 1];
 
     this.deploySmartRadius = 1;
@@ -124,7 +121,6 @@ export class MarbleShrubInstance extends PrefabInstance {
       this,
       'growable',
       Growable,
-      scheduler,
       STAGES.map((_, index) => ({
         time: growTime,
         fn: () => this.SetGrowth(index + 1),

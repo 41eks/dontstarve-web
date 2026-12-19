@@ -25,7 +25,7 @@ export function nightmareRockWorld(
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', options);
   const spawnPrefab = vi.fn((prefab: string, position: ReadonlyVector3) => prefabs.spawn(prefab, position));
-  prefabs.register(worldFxPrefabs({ scheduler: world.scheduler }));
+  prefabs.register(worldFxPrefabs());
   prefabs.register(nightmareRockPrefabs({ ...world, spawnPrefab }));
   return {
     prefabs,

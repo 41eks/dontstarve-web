@@ -8,6 +8,7 @@ import {
   watchSignal,
   type ReadonlySignal,
   type WorldContentContext,
+  GetTime,
 } from '@dontstarve-web/signals';
 import type { EntityPersistData, HeldEntityRecord } from './saveRecord';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
@@ -22,7 +23,6 @@ import { KnownLocations } from '../../componets/src/knownlocations';
 import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../componets/src/locomotor';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EntityTask } from './prefabInstance';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { MoleStateGraph } from '../../stategraphs/src/SGmole';
@@ -97,7 +97,6 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
   /** In its molehill: spawner:GoHome took it out of the world. */
   occupied = false;
   moleWorld?: MoleWorld;
-  moleScheduler?: GameTimeScheduler;
   saved?: MoleSave;
   dropPending = false;
   readonly cleanups: (() => void)[] = [];
@@ -117,7 +116,7 @@ export class Mole extends ItemEntity implements MoleBrainInst, LocoMotorInst {
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.moleScheduler?.now ?? 0;
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -259,9 +258,7 @@ export function BindMoleWorld(
   inst.cleanups.push(services.registerMole(inst));
   const { getWatchWorldContent } = services;
   const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
-  const { scheduler } = cycle;
-  inst.moleScheduler = scheduler;
-  inst.bornAt = inst.getTime();
+  inst.bornAt = GetTime();
   // Transform:GetWorldPosition of the searcher, which the brain passes as a BrainEntity.
   const origin = new Vector3();
   const at = (from: BrainEntity) => {
@@ -295,12 +292,9 @@ export function BindMoleWorld(
   });
   inst.locomotor.walkspeed = 2.75 * WORLD_SCALE;
   inst.locomotor.runspeed = 6 * WORLD_SCALE;
-  inst.animstate = new AnimPlayback(scheduler, lengths, event => inst.PushEvent(event));
+  inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
-  if (!inst.worldServices?.scheduler) {
-    inst.BindScheduler(scheduler);
-  }
-  inst.SetStateGraph(inst => new MoleStateGraph(inst, scheduler));
+  inst.SetStateGraph(inst => new MoleStateGraph(inst));
   // A held mole is in limbo, where SetBrain makes no brain until it returns to the scene.
   inst.SetBrain(mole => new MoleBrain(mole, WORLD_SCALE));
   inst.homechecktask = inst.DoTaskInTime(inst.make_home_delay, TestForMakeHome);

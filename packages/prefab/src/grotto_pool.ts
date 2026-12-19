@@ -2,13 +2,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createEffect,
-  createMemo,
-  WorldContentKey,
-  type GameTimeScheduler,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
@@ -117,7 +111,6 @@ export interface GrottoGlassSaveState {
 }
 
 export interface GrottoPoolWorld {
-  scheduler: GameTimeScheduler;
   /** World sound presentation owns nearest-pool selection, fading and playback (ms_registergrottopool). */
   registerWaterfallPool(position: THREE.Vector3, radius: number, large: boolean): () => void;
   getWatchWorldContent?: GetWatchWorldContent;
@@ -150,7 +143,6 @@ export class GrottoPoolInstance extends PrefabInstance {
   constructor(world: GrottoPoolWorld, prefab: GrottoPoolId, position: ReadonlyVector3) {
     super(prefab, new SpriteState({ name: POOLS[prefab].animation }));
     this.world = world;
-    this.BindScheduler(world.scheduler);
     const definition = POOLS[prefab];
     this.setPosition(position.x, 0, position.z);
     // SetOrientation(OnGround), SetLayer(LAYER_BACKGROUND), SetSortOrder(3).

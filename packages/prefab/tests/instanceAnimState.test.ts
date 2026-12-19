@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { SpriteState } from '../../display/src';
 import { AnimPlayback } from '../../componets/src/animPlayback';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { InstanceAnimState } from '../src/instanceAnimState';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 it('keeps the alpha of SetMultColour as the opacity, which a colour that was always opaque does not declare', () => {
   const sprite = new SpriteState({ name: 'idle' }),
@@ -17,16 +17,14 @@ it('keeps the alpha of SetMultColour as the opacity, which a colour that was alw
 });
 
 it('answers AnimDone from the bound clock and refuses to guess without one', () => {
-  const scheduler = new GameTimeScheduler(),
-    anim = new InstanceAnimState(new SpriteState({ name: 'idle' }));
+  const anim = new InstanceAnimState(new SpriteState({ name: 'idle' }));
   anim.PlayAnimation('hit');
   expect(() => anim.AnimDone()).toThrow('no logical playback clock');
-  const playback = new AnimPlayback(scheduler, new Map([['hit', 1]]), () => {});
+  const playback = new AnimPlayback(new Map([['hit', 1]]), () => {});
   anim.BindPlayback(playback);
   anim.PlayAnimation('hit');
   expect(anim.AnimDone()).toBe(false);
   scheduler.advance(1);
   expect(anim.AnimDone()).toBe(true);
   playback.dispose();
-  scheduler.dispose();
 });

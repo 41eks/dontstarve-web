@@ -205,13 +205,11 @@ const OnPreLoad: Lua.OnPreLoad = (inst, data) => {
 };
 
 function fn(world: HiveWorld): ReturnType<Lua.fn> {
-  const { scheduler } = world;
   const inst = new BeehiveInstance(
     BEEHIVE_ID,
     new SpriteState({ name: CONFIG.clips.cocoon_small.name, billboard: true }),
   );
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
@@ -226,8 +224,8 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   }
   MakeSnowCoveredPristine(inst);
 
-  addHiveHealth(inst, world, CONFIG.health);
-  const spawner = addComponent(inst, 'childspawner', ChildSpawner<BeehiveInstance, HiveChild>, scheduler);
+  addHiveHealth(inst, CONFIG.health);
+  const spawner = addComponent(inst, 'childspawner', ChildSpawner<BeehiveInstance, HiveChild>);
   const child = CONFIG.childSpawner;
   spawner.childname = child.child;
   inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
@@ -281,7 +279,7 @@ function fn(world: HiveWorld): ReturnType<Lua.fn> {
   MakeSnowCovered(inst);
   SetLunarHailBuildupAmountSmall(inst);
 
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetHauntValue(CONFIG.hauntValue);
   hauntable.SetOnHauntFn(() => OnHaunt(inst));
   inst.OnPreLoad = OnPreLoad;

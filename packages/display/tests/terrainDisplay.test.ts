@@ -10,7 +10,7 @@ import { archivePropsPrefabs } from '../../prefab/src/archive_props';
 import { marbleShrubWorld } from '../../../tests/fixtures/marbleShrubFixture';
 import { nightmareRockWorld } from '../../../tests/fixtures/nightmareRockFixture';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../../prefab/src/prefabInstance';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { FACING } from '../../animation/src/facing';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 
@@ -44,15 +44,13 @@ afterEach(() => {
 it('restores portal ground layers, its shadow child and statue work state without replacing logical entities', async () => {
   const scene = new THREE.Scene(),
     awake = createSignal(true),
-    cameraFacing = createSignal<number>(FACING.DOWN),
-    scheduler = new GameTimeScheduler();
+    cameraFacing = createSignal<number>(FACING.DOWN);
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
   prefabs.register(
     archivePropsPrefabs({
-      scheduler,
       spawnGroundItem,
       cameraFacing,
       fx: { collapse: () => {} },
@@ -119,19 +117,13 @@ it('restores portal ground layers, its shadow child and statue work state withou
   } finally {
     prefabs.dispose();
     displays.dispose();
-    scheduler.dispose();
   }
 });
 
 it('grows an unloaded marble shrub on waking and keeps shape, colour and the scheduled mined-removal deadline', async () => {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(false);
-  const manager = marbleShrubWorld(
-    scene,
-    { scheduler, spawnGroundItem },
-    { tickingarea: () => createMemo(() => awake.get()) },
-  );
+  const manager = marbleShrubWorld(scene, { spawnGroundItem }, { tickingarea: () => createMemo(() => awake.get()) });
   try {
     const instance = manager.spawn('marbleshrub', new THREE.Vector3(12, 0, 24), {
       id: 'growing-shrub',
@@ -172,14 +164,12 @@ it('grows an unloaded marble shrub on waking and keeps shape, colour and the sch
     expect(scene.children).toEqual([]);
   } finally {
     manager.dispose();
-    scheduler.dispose();
   }
 });
 
 it('keeps a sanityrock transition on game time through sleep and restores its stategraph pose and collision on wake', async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     awake = createSignal(true),
     physics = new CANNON.World();
   const player = {
@@ -189,7 +179,7 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
   };
   const manager = nightmareRockWorld(
     scene,
-    { scheduler, getPlayers: () => [player] },
+    { getPlayers: () => [player] },
     { physics, tickingarea: () => createMemo(() => awake.get()) },
   );
   try {
@@ -240,6 +230,5 @@ it('keeps a sanityrock transition on game time through sleep and restores its st
     expect(scene.children).toEqual([]);
   } finally {
     manager.dispose();
-    scheduler.dispose();
   }
 });

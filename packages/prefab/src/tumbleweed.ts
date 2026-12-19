@@ -15,7 +15,6 @@ import {
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { BlowInWind } from '../../componets/src/blowinwind';
 import { DEFAULT_RUN_SPEED, DEFAULT_WALK_SPEED, LocoMotor } from '../../componets/src/locomotor';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { WorldWind, WorldWindChange } from '../../componets/src/worldwind';
 import { MakeCharacterPhysics, WORLD_SCALE } from './standardcomponents';
 
@@ -89,7 +88,6 @@ export function rollTumbleweedLoot(random: () => number = Math.random): string[]
 
 export interface TumbleweedWorld {
   getWatchWorldContent?: GetWatchWorldContent;
-  scheduler: GameTimeScheduler;
   /** StartUpdatingComponent: blowinwind's OnUpdate and the entity following its body each frame, after the physics step. */
   componentUpdates: ComponentUpdates;
   /** SpawnPrefab("tumbleweedbreakfx"). */
@@ -123,7 +121,6 @@ export class TumbleweedInstance extends PrefabInstance {
   constructor(world: TumbleweedWorld) {
     super(TUMBLEWEED_ID, new SpriteState({ name: 'move_loop', billboard: true }));
     this.world = world;
-    this.BindScheduler(world.scheduler);
     const random = (this.random = world.random ?? Math.random);
     this.sprite.setFacingRotation(0, 4);
     // AddComponent("locomotor") on the inst itself.
@@ -152,7 +149,6 @@ export class TumbleweedInstance extends PrefabInstance {
       },
       undefined,
       undefined,
-      { scheduler: world.scheduler },
     );
     pickable.picksound = 'dontstarve/wilson/harvest_sticks';
     pickable.remove_when_picked = true;

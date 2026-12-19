@@ -32,7 +32,6 @@ import { GROUND_ITEM_DEFINITIONS } from '../src/groundItems';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { PlaySound } from '../src/sound';
 import { TORCH_FIRE_OFFSET_Y } from '../src/torchfire';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { bindWorldContent, createSignal } from '@dontstarve-web/signals';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { prefabInstance } from '../src/prefabInstance';
@@ -76,11 +75,10 @@ function asTorch(entity: ItemEntity | null | undefined): TorchEntity {
   return entity;
 }
 
-function fixture(initialFuel = TORCH_FUEL) {
+function fixture(initialFuel = TORCH_FUEL, world = createPerishWorld()) {
   const entity = asTorch(testItem({ itemId: 'torch', count: 1, remainingFuel: initialFuel }));
   entity.configure(torchSpec);
-  // The item's world: fueled consumes on its game time.
-  const world = createPerishWorld();
+  // The item's world: fueled consumes on the game clock it advances.
   entity.BindPerishWorld(world);
   const fuel = () => (entity.isRemoved ? null : entity.components.fueled!.currentfuel);
   const remove = vi.spyOn(entity, 'remove');
@@ -121,13 +119,13 @@ describe('torch prefab burning lifecycle', () => {
   });
 
   it('starts consuming once a torch lit before its world was bound joins that world', () => {
+    const world = createPerishWorld();
     const entity = testItem({ itemId: 'torch', count: 1 });
     entity.configure(torchSpec);
     const torch = createTorchHandLifecycle(entity, {});
     // A restored inventory equips before the scene binds its world.
     torch.onequip();
     expect(burning(entity)).toBe(true);
-    const world = createPerishWorld();
     entity.BindPerishWorld(world);
     world.advance(2);
     expect(entity.components.fueled!.currentfuel).toBeCloseTo(TORCH_FUEL - FULL_FIRST_PERIOD - 2, 9);
@@ -137,13 +135,12 @@ describe('torch prefab burning lifecycle', () => {
 
   it('ignites on equip, keeps fuel while unlit and burns independently of other torches', () => {
     const { entity, torch, fuel, onBurningChange, world } = fixture(60);
-    const spare = fixture(60);
+    const spare = fixture(60, world);
     world.advance(10);
     expect(fuel()).toBe(60);
     torch.onequip();
     expect(PlaySound).toHaveBeenCalledExactlyOnceWith('dontstarve/wilson/torch_swing', undefined);
     world.advance(10);
-    spare.world.advance(10);
     expect(fuel()).toBeCloseTo(60 - FIRST_PERIOD - 10, 9);
     expect(spare.fuel()).toBe(60);
     torch.onunequip();
@@ -153,7 +150,7 @@ describe('torch prefab burning lifecycle', () => {
     expect(burning(entity)).toBe(false);
     expect(fuel()).toBeCloseTo(60 - FIRST_PERIOD - 10, 9);
     // A saved fuel value restores an unlit torch; equip starts its lifecycle.
-    const restored = fixture(fuel()!);
+    const restored = fixture(fuel()!, world);
     expect(restored.entity.snapshot().remainingFuel).toBe(fuel());
     entity.remove();
     torch.onequip();
@@ -451,10 +448,9 @@ describe('torch prefab burning lifecycle', () => {
   });
 
   it('consumes faster in rain by the precipitation rate and SetFuelRateMult, and returns to the multiplier when dry', () => {
-    const scheduler = new GameTimeScheduler();
     const preciptype = createSignal<'none' | 'rain' | 'snow'>('none'),
       precipitationRate = createSignal(0);
-    const unbind = bindWorldContent({ ...createTestWorldSources(scheduler), preciptype, precipitationRate });
+    const unbind = bindWorldContent({ ...createTestWorldSources(), preciptype, precipitationRate });
     try {
       const { entity, torch } = fixture();
       torch.onequip();

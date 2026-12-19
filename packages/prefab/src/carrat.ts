@@ -6,6 +6,7 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
 import { Eater } from '../../componets/src/eater';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -96,7 +97,7 @@ export class CarratInstance extends ItemEntity {
   restoredatafromtrap!: Lua.getcarratfromtrap;
   // conventions-allow instance-method: BrainInst clock
   getTime() {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: BrainInst random source
   random() {
@@ -204,9 +205,7 @@ const go_to_submerged: Lua.go_to_submerged = luaFunction('go_to_submerged', (ins
   hauntable.SetOnHauntFn(() => on_submerged_haunt_fn(inst));
   hauntable.SetHauntValue(CONFIG.hauntValue);
   // Lua 249-257
-  const pick = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1, undefined, undefined, undefined, {
-    scheduler: inst.itemWorld.scheduler,
-  });
+  const pick = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1);
   pick.picksound = CONFIG.pickSound;
   pick.onpickedfn = () => on_submerged_picked(inst);
   const work = addComponent(inst, 'workable', Workable<CarratInstance>);
@@ -315,7 +314,7 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
     inst.world = CreateBrainWorld(inst, { isPassableAtPoint: p => world.rabbitWorld?.isWalkable(p) ?? true });
-    inst.animstate = new AnimPlayback(world.scheduler, lengths, event => inst.PushEvent(event));
+    inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
     inst.AnimState.BindPlayback(inst.animstate);
     inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);
     for (const tag of CONFIG.tags) {
@@ -330,19 +329,19 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst._setcolorfn = common_setcolor;
     // Lua 753-765. Not ported (Lua 757): inst:AddComponent("drownable").
     addLocomotor(inst);
-    inst.SetStateGraph(i => CarratStateGraph(i, world.scheduler));
+    inst.SetStateGraph(i => CarratStateGraph(i));
     inst.sg.mem.burn_on_electrocute = true;
     inst.SetBrain(i => new CarratBrain(i));
-    const eater = addComponent(inst, 'eater', Eater, () => inst.GetTime());
+    const eater = addComponent(inst, 'eater', Eater);
     eater.SetDiet(CONFIG.diet);
     eater.SetStrongStomach(CONFIG.strongStomach);
     // Lua 767-795
     addCookable(inst);
     addComponent(inst, 'homeseeker', HomeSeeker);
-    addComponent(inst, 'health', Health, tuning.HEALTH, world.scheduler).murdersound = inst.sounds.death;
+    addComponent(inst, 'health', Health, tuning.HEALTH).murdersound = inst.sounds.death;
     addLoot(inst);
     addComponent(inst, 'combat', Combat).hiteffectsymbol = CONFIG.hitSymbol;
-    const burnable = addBurnable(inst, world.scheduler);
+    const burnable = addBurnable(inst);
     burnable.SetFXLevel(CONFIG.fxLevel);
     burnable.canlight = false;
     burnable.AddBurnFX(...CONFIG.burnFX);

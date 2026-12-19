@@ -13,7 +13,7 @@ import {
 } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Beard, type BeardSave } from '../../componets/src/beard';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import type { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -78,11 +78,10 @@ export const BEEFALO_HAIR_GROWTH_DAYS = CONFIG.beard.growthDays;
 export const BEEFALO_PRIZE = CONFIG.beard.prize;
 
 export interface BeefaloWorld extends Pick<WorldContentContext, 'getWatchWorldContent'>, FootstepWorld {
-  scheduler: GameTimeScheduler;
   /** StartUpdatingComponent: the stategraph, brain and locomotor run each frame, after the physics step. */
   componentUpdates: ComponentUpdates;
   clock: ReadonlySignal<{ phase: WorldPhase }>;
-  /** Seconds from scheduler time `now` to the world's next day boundary; the world owns the day length. */
+  /** Seconds from game time `now` to the world's next day boundary; the world owns the day length. */
   secondsUntilNextDay(now: number): number;
   /** beard.lua SpawnPrefab(prize) launched from the beefalo's position. */
   spawnPrize(prefab: string, count: number, position: THREE.Vector3): void;
@@ -146,9 +145,9 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
   readonly animstate: AnimPlayback;
   declare brain: BeefaloBrain | undefined;
 
-  constructor(scheduler: GameTimeScheduler) {
+  constructor() {
     super(BEEFALO_ID, new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }));
-    this.animstate = new AnimPlayback(scheduler, BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(BEEFALO_CLIP_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
   }
 
@@ -158,7 +157,7 @@ export class BeefaloInstance extends PrefabInstance implements FaceEntityInst {
 
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
-    return this.GetTime();
+    return GetTime();
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -262,13 +261,11 @@ function CreateBrainWorld(inst: BeefaloInstance, world: BeefaloWorld): BrainWorl
 
 /** beefalo.lua beefalo(), as far as it is ported: a wild adult's beard, health, herd location, manure, locomotion, sleep, brain and stategraph. */
 function fn(world: BeefaloWorld): BeefaloInstance {
-  const { scheduler } = world,
-    random = world.random ?? Math.random;
-  const inst = new BeefaloInstance(scheduler);
+  const random = world.random ?? Math.random;
+  const inst = new BeefaloInstance();
   inst.AddSoundEmitter();
   inst.sounds = sounds;
   inst.BindWorld({
-    scheduler,
     getWatchWorldContent: world.getWatchWorldContent,
     groundMap: world.groundMap,
     groundCreep: world.groundCreep,
@@ -281,7 +278,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.setRotation(0);
 
   const beard = addComponent(inst, 'beard', Beard, {
-    scheduler,
     secondsUntilNextDay: now => world.secondsUntilNextDay(now),
     spawnPrize: (prefab, count, point) => world.spawnPrize(prefab, count, new THREE.Vector3(point.x, point.y, point.z)),
   });
@@ -307,7 +303,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   );
 
   // The OnDeath and OnHealthDelta listeners are for death, loot and the rider, which are not ported.
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+  const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(BEEFALO_HEALTH);
   health.nofadeout = true;
   health.StartRegen(CONFIG.health.regen, CONFIG.health.period);
@@ -322,7 +318,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
     inst,
     'periodicspawner',
     PeriodicSpawner,
-    scheduler,
     () => {
       if (!CanSpawnPoop(inst)) {
         return { spawned: false };
@@ -362,7 +357,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   AddHauntableCustomReaction(inst, () => CustomOnHaunt(inst), true, false, true);
 
   inst.randomSource = random;
-  inst.SetStateGraph(host => CreateBeefaloStateGraph(host, scheduler));
+  inst.SetStateGraph(host => CreateBeefaloStateGraph(host));
   inst.sg.goToState(CONFIG.initialState);
   inst.world = CreateBrainWorld(inst, world);
   inst.SetBrain(beefalo => new BeefaloBrain(beefalo, WORLD_SCALE));
@@ -398,7 +393,7 @@ function OnUpdate(inst: BeefaloInstance, world: BeefaloWorld, dt: number): void 
     }
   }
   const step = Math.min(dt, 0.1);
-  inst.brain?.tick(world.scheduler.now);
+  inst.brain?.tick(GetTime());
   inst.components.locomotor.update(step);
 }
 

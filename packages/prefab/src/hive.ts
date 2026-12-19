@@ -10,7 +10,6 @@ import { Burnable } from '../../componets/src/burnable';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { addComponent } from './components';
 import { type PrefabInstance } from './prefabInstance';
@@ -25,7 +24,6 @@ export type HiveChild = ChildSpawnerChild<PrefabInstance>;
 export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, HiveChild>;
 
 export interface HiveWorld {
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   fx?: Pick<WorldFx, 'spawn' | 'shatter'>;
   fire?: FireFxHost;
@@ -45,12 +43,10 @@ export interface HiveBody<Home extends PrefabInstance> extends PrefabInstance {
   };
 }
 
-export function addHiveHealth(inst: PrefabInstance, world: HiveWorld, maximum: number): void {
-  const { scheduler } = world;
-  const health = addComponent(inst, 'health', Health, undefined, scheduler);
+export function addHiveHealth(inst: PrefabInstance, maximum: number): void {
+  const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(maximum);
   const erosion = new ErodeAway(
-    scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
@@ -94,7 +90,7 @@ export function addHiveBurnable(
   world: HiveWorld,
   config: { level: number; time: number; fxPrefab: string; fxOffset: readonly [number, number, number] },
 ): Burnable {
-  const burnable = addComponent(inst, 'burnable', Burnable, world.scheduler);
+  const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(config.level);
   burnable.SetBurnTime(config.time);
   const [x, y, z] = config.fxOffset;
@@ -121,7 +117,6 @@ export function addHivePropagator(inst: PrefabInstance, world: HiveWorld, preset
     preset,
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
-    world.scheduler,
     world.getWatchWorldContent,
   );
 }

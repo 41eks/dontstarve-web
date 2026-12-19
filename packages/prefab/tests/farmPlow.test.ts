@@ -23,6 +23,7 @@ import type { WorldContext } from '../src/worldContext';
 import { PlaySound } from '../src/sound';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { createInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '@dontstarve-web/signals';
 
 const soundStops = vi.hoisted(() => [] as ReturnType<typeof vi.fn>[]);
 vi.mock('../src/sound', () => ({
@@ -223,9 +224,9 @@ it('picks DEPLOY_TILEARRIVE for the held item, arrives anywhere on the tile and 
     world.player.position.set(0.5, 0, 11);
     actor.locomotor.locomotor.update(1, 1 / 30);
     expect(actor.graph.stateName).toBe('doshortaction');
-    actor.graph.update(5 / 30);
+    scheduler.advance(5 / 30);
     expect(farm.plows()).toEqual([]);
-    actor.graph.update(1 / 30);
+    scheduler.advance(1 / 30);
     const [record] = farm.plows();
     expect(record.transform.position).toEqual([6, 0, 6]);
     expect(record.components.farmPlow!.deployItem).toMatchObject({

@@ -18,7 +18,6 @@ import { Pickable, type PickableSaveState } from './components/pickable';
 import { Trader } from '../../componets/src/trader';
 import { PlayerProx } from '../../componets/src/playerprox';
 import { Hauntable } from '../../componets/src/hauntable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { WorldEventEmitter } from './worldContext';
 import type { Pathfinder } from './pathfinder';
@@ -63,7 +62,6 @@ export interface AtriumGateRecord {
 }
 
 export interface AtriumGateWorld {
-  scheduler: GameTimeScheduler;
   pathfinder?: Pathfinder;
   worldEvents?: Pick<WorldEventEmitter, 'emit'>;
   /** SpawnPrefab for the gate's non-networked children, whose displays load their art. */
@@ -132,31 +130,22 @@ export class AtriumGateInstance extends PrefabInstance {
     InitializePathFinding(this, world.pathfinder);
 
     // A new pickable has no product until OnKeyGiven's SetUp: nothing to pick.
-    const pickable = addComponent(
-      this,
-      'pickable',
-      Pickable,
-      'atrium_key',
-      undefined,
-      1,
-      undefined,
-      undefined,
-      { picked: true },
-      { scheduler: world.scheduler },
-    );
+    const pickable = addComponent(this, 'pickable', Pickable, 'atrium_key', undefined, 1, undefined, undefined, {
+      picked: true,
+    });
     pickable.canInteractWith = false;
     pickable.savesCanInteractWith = true;
     addComponent(this, 'trader', Trader);
     const playerprox = addComponent(this, 'playerprox', PlayerProx);
     playerprox.SetDist(ATRIUM_ARENA_SIZE * WORLD_SCALE, Math.ceil(ATRIUM_ARENA_SIZE + 4) * WORLD_SCALE);
-    const hauntable = addComponent(this, 'hauntable', Hauntable, world.scheduler);
+    const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetOnHauntFn(() => false);
     addComponent(this, 'charliecutscene', CharlieCutscene);
     addComponent(this, 'pointofinterest', PointOfInterest);
     addComponent(this, 'inspectable', Inspectable);
     addComponent(this, 'worldsettingstimer', WorldSettingsTimer);
     addComponent(this, 'entitytracker', EntityTracker);
-    addComponent(this, 'colourtweener', ColourTweener, world.scheduler);
+    addComponent(this, 'colourtweener', ColourTweener);
 
     this.OnSave = (_inst, data) => {
       const own: AtriumGateSaveState = {

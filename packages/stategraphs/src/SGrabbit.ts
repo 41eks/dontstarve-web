@@ -3,7 +3,6 @@ import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Sleeper } from '../../componets/src/sleeper';
 import type { Health } from '../../componets/src/health';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { EventData } from '../../componets/src/entityEvents';
 import { RABBIT_CONFIG as CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -395,8 +394,8 @@ const actionhandlers = [
 ];
 
 /** StateGraph("rabbit", states, events, "init", actionhandlers). */
-export function RabbitStateGraph(inst: RabbitStateInst, scheduler: GameTimeScheduler): SG {
-  const sg = new StateGraphInstance(inst, states, actionhandlers, scheduler);
+export function RabbitStateGraph(inst: RabbitStateInst): SG {
+  const sg = new StateGraphInstance(inst, states, actionhandlers);
   // CommonHandlers.OnSleep: no drownable, so never sink or abyss_fall; the electrocute states are not ported.
   sg.listenForEvent('gotosleep', inst => {
     if (!inst.components.health.IsDead()) {

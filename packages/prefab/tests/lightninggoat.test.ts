@@ -20,7 +20,6 @@ import {
   type WorldPhase,
   type WorldContentEnvironment,
 } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { LoadPostPass, PrefabEntityManager, PrefabInstance, type NewEnt } from '../src/prefabInstance';
 import { PrefabDisplayGroup, SpriteState } from '../../display/src';
@@ -31,6 +30,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 vi.mock('../src/sound', async importOriginal => ({
   ...(await importOriginal<object>()),
@@ -57,23 +57,20 @@ function setup(random: () => number = () => 0) {
         ),
     ),
   );
-  const scheduler = new GameTimeScheduler(),
-    componentUpdates = new ComponentUpdates();
+  const componentUpdates = new ComponentUpdates();
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
   const sources: WorldContentEnvironment = {
-    ...createTestWorldSources(scheduler),
+    ...createTestWorldSources(),
     playerpositions: createSignal<THREE.Vector3[]>([]),
     snowLevel: createSignal(0),
     wind: createSignal({ angle: 0, velocity: 1 }),
     perishTick: createSignal({ time: 0, total: 0 }),
-    scheduler,
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
   };
   const world: LightningGoatWorld = {
-    scheduler,
     componentUpdates,
     clock,
     random,
@@ -91,13 +88,12 @@ function setup(random: () => number = () => 0) {
     displays,
     '/dst/data/anim',
     { physics },
-    { ...lightningGoatPrefabs(world), ...herdPrefabs({ scheduler, random }) },
+    { ...lightningGoatPrefabs(world), ...herdPrefabs({ random }) },
   );
   const inst = prefabs.spawnAs(LightningGoatInstance, 'lightninggoat', new THREE.Vector3());
   return {
     world,
     prefabs,
-    scheduler,
     inst,
     /** AnimState:SetBuild and AnimState:Show/Hide("fx") as the entity declares them to its display. */
     build: () => {
@@ -134,7 +130,6 @@ function setup(random: () => number = () => 0) {
     dispose: () => {
       prefabs.dispose();
       displays.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -178,10 +173,10 @@ describe('lightninggoat', () => {
       expect(propagator!.flashpoint).toBeGreaterThanOrEqual(5);
       expect(propagator!.flashpoint).toBeLessThanOrEqual(10);
       burnable!.Ignite();
-      s.scheduler.advance(7.5);
+      scheduler.advance(7.5);
       expect(propagator!.spreading.value).toBe(true);
       expect(burnable!.IsBurning()).toBe(true);
-      s.scheduler.advance(0.5);
+      scheduler.advance(0.5);
       expect(propagator!.spreading.value).toBe(false);
       expect(burnable!.IsBurning()).toBe(false);
       expect(s.inst.persists).toBe(true);

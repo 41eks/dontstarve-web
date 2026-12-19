@@ -9,7 +9,6 @@ import {
   type ReadonlySignal,
   type SeasonState,
 } from '../../signals/src';
-import { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 import type { BurnableInst } from './burnable';
 
@@ -115,8 +114,6 @@ export class Propagator {
   readonly spreading = createSignal(false);
   private readonly stopTask: () => void;
   private pauseheating = false;
-  private readonly scheduler: GameTimeScheduler;
-  private readonly ownsScheduler: boolean;
   private readonly updateTimer: ComponentTimer;
   private readonly updatingMemo;
   readonly timer;
@@ -135,7 +132,6 @@ export class Propagator {
     size: keyof typeof PROPAGATOR_SETTINGS,
     nearby: (radius: number) => readonly HeatTarget[],
     unitsPerMeter = 1,
-    scheduler?: GameTimeScheduler,
     getWatchWorldContent?: GetWatchWorldContent,
     fixed?: { flashpoint?: number; propagaterange?: number; heatoutput?: number },
   ) {
@@ -146,17 +142,15 @@ export class Propagator {
     this.CalculateHeatCap();
     this.nearby = nearby;
     this.unitsPerMeter = unitsPerMeter;
-    const season = this.watchSeason(getWatchWorldContent);
-    this.scheduler = scheduler ?? season?.scheduler ?? new GameTimeScheduler();
-    this.ownsScheduler = !scheduler && !season;
-    this.updateTimer = new ComponentTimer(this.scheduler, () => {
+    this.watchSeason(getWatchWorldContent);
+    this.updateTimer = new ComponentTimer(() => {
       if (!this.removed && !this.inst.isRemoved) {
         this.updateTimer.start(PROPAGATOR_DT);
         _OnUpdate(inst, this, PROPAGATOR_DT);
       }
     });
     // Lua 69-71: ComponentTimer clears the delay by publishing expired.
-    this.delayTimer = new ComponentTimer(this.scheduler);
+    this.delayTimer = new ComponentTimer();
     this.delay = this.delayTimer.snapshot;
     this.updatingMemo = createMemo(() => this.updateTimer.snapshot.get().status === 'scheduled');
     this.timer = this.updateTimer.snapshot;
@@ -201,7 +195,7 @@ export class Propagator {
     this.seasonSignal.set(undefined);
     this.watchSeason(getWatchWorldContent);
   }
-  private watchSeason(getWatchWorldContent?: GetWatchWorldContent) {
+  private watchSeason(getWatchWorldContent?: GetWatchWorldContent): void {
     const season = getWatchWorldContent?.(WorldContentKey.Season, stop => {
       this.stopSeason = stop;
     });
@@ -209,7 +203,6 @@ export class Propagator {
       // Owned by the watched season, so stopSeason releases it.
       createRenderEffect(() => this.seasonSignal.set(season.get()));
     }
-    return season;
   }
   /** Lua 33-36. */
   CalculateHeatCap(): void {
@@ -428,14 +421,6 @@ export class Propagator {
       0,
     );
   }
-  Update(dt: number): void {
-    if (this.removed || !Number.isFinite(dt) || dt <= 0) {
-      return;
-    }
-    if (this.ownsScheduler) {
-      this.scheduler.advance(dt);
-    }
-  }
   dispose(): void {
     this.OnRemoveFromEntity();
   }
@@ -449,8 +434,5 @@ export class Propagator {
     this.updatingMemo.dispose();
     this.propagationRangeMemo.dispose();
     this.stopSeason?.();
-    if (this.ownsScheduler) {
-      this.scheduler.dispose();
-    }
   }
 }

@@ -6,7 +6,7 @@ import { registerActionEntity, disposeActionEntity, findActionEntity } from '../
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PlayerController } from '../src/playercontroller';
-import { GameTimeScheduler } from '../../signals/src';
+import { scheduler } from '../../signals/src';
 import { Stewer } from '../../componets/src/stewer';
 import { Locomotor } from '../../prefab/src/locomotor';
 import { WORLD_SCALE } from '../../prefab/src/tile';
@@ -47,7 +47,6 @@ it('walks to a finished pot, gives its product to the doer at the hit frame, and
       addTag: tag => instance.addTag(tag),
       removeTag: tag => instance.removeTag(tag),
     },
-    new GameTimeScheduler(),
     () => {},
   );
   instance.components.stewer = stewer;
@@ -98,15 +97,15 @@ it('walks to a finished pot, gives its product to the doer at the hit frame, and
     // SGwilson.lua dolongaction: make_trap on the "make" handle as the state is entered, killed as it ends.
     expect(inst.SoundEmitter.PlaySound).toHaveBeenCalledWith('dontstarve/wilson/make_trap', 'make');
     expect(inst.SoundEmitter.KillSound).not.toHaveBeenCalledWith('make');
-    stategraph.update(0.5);
+    scheduler.advance(0.5);
     manual = true;
     controller.update();
-    stategraph.update(2);
+    scheduler.advance(2);
     expect(give).not.toHaveBeenCalled();
     expect(stewer.IsDone()).toBe(true);
     manual = false;
     expect(harvest()).toBe(true);
-    stategraph.update(2);
+    scheduler.advance(2);
     expect(create).toHaveBeenCalledExactlyOnceWith({ itemId: 'kabobs', count: 1 });
     expect(give).toHaveBeenCalledExactlyOnceWith(create.mock.results[0].value, new THREE.Vector3(20, 0, 0));
     expect(inventory.count('kabobs')).toBe(1);

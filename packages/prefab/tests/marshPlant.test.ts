@@ -6,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prefabDisplay, PrefabDisplayGroup } from '../../display/src';
 import { ComponentUpdates } from '../../componets/src/componentUpdates';
 import { FireFX } from '../../componets/src/firefx';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { marshPlantPrefabs, MARSH_PLANT_ID, type MarshPlantInstance } from '../src/marsh_plant';
 import { pondPrefabs, POND_ID, type PondInstance } from '../src/pond';
 import { WORLD_SCALE } from '../src/tile';
@@ -19,6 +18,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createSignal } from '@dontstarve-web/signals';
 import { testInventoryStore } from '../../../tests/fixtures/testInventory';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 const cleanups: (() => void)[] = [];
 beforeEach(() => {
@@ -37,7 +37,6 @@ afterEach(() => {
 
 function setup() {
   const scene = new THREE.Scene(),
-    scheduler = new GameTimeScheduler(),
     updates = new ComponentUpdates(),
     fire = FireFxHost.create('/dst/data/anim', updates);
   const snow = createSignal(0),
@@ -47,12 +46,11 @@ function setup() {
   const plants = prefabManager(
     plantDisplays,
     '/dst/data/anim',
-    { scheduler, fire, spawnGroundItem: spawnGroundItem as never },
+    { fire, spawnGroundItem: spawnGroundItem as never },
     marshPlantPrefabs,
   );
   const spawned: MarshPlantInstance[] = [];
   const world = {
-    scheduler,
     getWatchWorldContent: (() => snow) as never,
     spawnPrefab: (_: string, position: THREE.Vector3) => {
       const plant = plants.spawn(MARSH_PLANT_ID, position);
@@ -68,12 +66,12 @@ function setup() {
     plantDisplays.dispose();
     fire.dispose();
   });
-  return { updates, plantDisplays, scene, scheduler, snow, plants, ponds, spawned, spawnGroundItem, world };
+  return { updates, plantDisplays, scene, snow, plants, ponds, spawned, spawnGroundItem, world };
 }
 const offsets = (pond: PondInstance) => pond.GetPersistData().plants;
 
 it('spawns two to four plants around a new pond, parented so that only the pond saves them', () => {
-  const { ponds, plants, spawned, scheduler } = setup();
+  const { ponds, plants, spawned } = setup();
   const pond = ponds.spawn(POND_ID, new THREE.Vector3(30, 0, 60));
   // pond.lua's inst:DoTaskInTime(0, OnInit) runs on the next scheduler pass.
   scheduler.advance(0);
@@ -92,7 +90,7 @@ it('spawns two to four plants around a new pond, parented so that only the pond 
 });
 
 it('restores saved offsets, loses them to a freeze and thaws with new ones, as the source does', () => {
-  const { ponds, spawned, snow, scheduler } = setup();
+  const { ponds, spawned, snow } = setup();
   const saved = [{ offset: [1, 0, -2] as [number, number, number] }];
   const pond = ponds.spawn(POND_ID, new THREE.Vector3(), { id: 'pond', components: { plants: saved } });
   scheduler.advance(0);
@@ -115,7 +113,7 @@ it('restores saved offsets, loses them to a freeze and thaws with new ones, as t
 });
 
 it('flickers only while its fire exists, on the world component updates', () => {
-  const { plants, updates, scheduler } = setup();
+  const { plants, updates } = setup();
   // Far apart: a burning plant's propagator would relight a neighbour.
   const burnt = plants.spawn(MARSH_PLANT_ID, new THREE.Vector3()),
     extinguished = plants.spawn(MARSH_PLANT_ID, new THREE.Vector3(1000, 0, 0));
@@ -139,7 +137,7 @@ it('flickers only while its fire exists, on the world component updates', () => 
 });
 
 it('burns to ash where it stands; a burnt plant stays gone from the world but not from the pond', async () => {
-  const { ponds, plants, plantDisplays, scene, scheduler, spawned, spawnGroundItem } = setup();
+  const { ponds, plants, plantDisplays, scene, spawned, spawnGroundItem } = setup();
   const pond = ponds.spawn(POND_ID, new THREE.Vector3(), {
     id: 'pond',
     components: { plants: [{ offset: [1, 0, 0] }, { offset: [-1, 0, 0] }] },
@@ -165,8 +163,7 @@ it('burns to ash where it stands; a burnt plant stays gone from the world but no
 });
 
 it('haunting fails with the source cooldown, and c_spawn plants save and reload on their own', async () => {
-  const scheduler = new GameTimeScheduler(),
-    position = new THREE.Vector3(6, 0, 9),
+  const position = new THREE.Vector3(6, 0, 9),
     fire = FireFxHost.create('/dst/data/anim');
   const createRegistry = () => {
     const registry = new EntityRegistry(),
@@ -174,7 +171,7 @@ it('haunting fails with the source cooldown, and c_spawn plants save and reload 
     const plants = prefabManager(
       displays,
       '/dst/data/anim',
-      { scheduler, fire, spawnGroundItem: vi.fn() as never },
+      { fire, spawnGroundItem: vi.fn() as never },
       marshPlantPrefabs,
     );
     registry.register(PREFAB_DEFINITIONS.marshPlants, {

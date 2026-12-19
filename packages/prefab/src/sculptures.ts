@@ -3,7 +3,6 @@ import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { FindValidPositionByFan, PI2 } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
@@ -40,7 +39,6 @@ const COVERED_WORK = CONFIG.coveredWork;
 const PIECE_BASENAME = SCULPTURE_KNIGHTBODY_ID.slice(0, -'body'.length);
 
 export interface SculptureWorld {
-  readonly scheduler: GameTimeScheduler;
   /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the knight sketch) spawn nothing. */
   readonly spawnLoot: LootSpawn;
   /** TheWorld.state.isfullmoon and isnewmoon. Standalone contexts without world content never see a moon. */
@@ -233,7 +231,6 @@ const Reanimate: ReanimateSignature = (inst, forceshadow) => {
   inst.addTag('NOCLICK');
   inst.persists = false;
   const erode = new ErodeAway(
-    inst.world.scheduler,
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
@@ -287,15 +284,11 @@ function watchMoon(inst: SculptureInstance): void {
  * two-piece sculpture_knight only.
  */
 function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance {
-  if (!world.scheduler) {
-    throw new Error('sculpture_knightbody needs the world scheduler for its struggle and hauntable');
-  }
   const inst = new SculptureInstance(
     SCULPTURE_KNIGHTBODY_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
   inst.world = world;
-  inst.BindScheduler(world.scheduler);
   inst.AddSoundEmitter();
   // statue, sculpture, chess_moonevent, antlion_sinkhole_blocker, then MakeObstaclePhysics' blocker.
   for (const tag of CONFIG.tags) {
@@ -325,7 +318,7 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
   workable.savestate = true;
 
   // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so the haunt returns false.
-  const hauntable = addComponent(inst, 'hauntable', Hauntable, world.scheduler);
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false);
 

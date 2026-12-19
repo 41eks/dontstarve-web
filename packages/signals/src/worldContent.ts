@@ -9,7 +9,6 @@ import {
   type SignalObserverScope,
 } from './signal';
 import type { SeasonState, WorldPhase, WorldMoonPhase, WorldNightmarePhase } from './world';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import type { Quaternion, Vector3 } from 'three';
 
 /** Named world inputs; compatible with erasableSyntaxOnly. */
@@ -138,7 +137,6 @@ export type WorldContentSources = { readonly [K in WorldContentKey]: ReadonlySig
 export type TileStateQuery = (tile: ReadonlySignal<number>, radius?: number) => Memo<boolean> | undefined;
 
 export type WorldContentEnvironment = WorldContentSources & {
-  readonly scheduler: GameTimeScheduler;
   /** Standalone contexts may omit the world prefix service. */
   readonly perishClock?: PerishClock;
   /** Only a cave world has one. worldstate.lua nightmaretimeinphase, sampled on demand. */
@@ -147,9 +145,8 @@ export type WorldContentEnvironment = WorldContentSources & {
   readonly tickingarea?: TileStateQuery;
 };
 
-/** The signal belongs to the consumer; the scheduler remains owned by the world. */
+/** The signal belongs to the consumer; the clocks remain owned by the world. */
 export interface WorldContentSignal<T> extends Signal<T> {
-  readonly scheduler: GameTimeScheduler;
   readonly perishClock?: PerishClock;
   readonly nightmareclock?: { GetTimeInPhase(): number };
   /** The tickingarea memo that gates this signal (see WatchWorldContentOptions.tracker); the consumer's own to watch. */
@@ -245,9 +242,6 @@ export function getWatchWorldContent<K extends WorldContentKey>(
   if (!source) {
     throw new Error(`World content ${key} is not bound`);
   }
-  if (!world.scheduler) {
-    throw new Error('World scheduler is not bound');
-  }
   if (options?.tile && options.active) {
     throw new Error(`World content ${key} is gated by either a tile or an activity`);
   }
@@ -267,9 +261,8 @@ export function getWatchWorldContent<K extends WorldContentKey>(
   );
 }
 
-/** A consumer's watched world signal that also carries the world's scheduler and clocks. */
+/** A consumer's watched world signal that also carries the world's clocks. */
 class WatchedWorldContent<T> extends WritableSignal<T> implements WorldContentSignal<T> {
-  readonly scheduler: GameTimeScheduler;
   readonly perishClock: PerishClock | undefined;
   readonly nightmareclock: { GetTimeInPhase(): number } | undefined;
   readonly area: ReadonlySignal<boolean> | undefined;
@@ -281,7 +274,6 @@ class WatchedWorldContent<T> extends WritableSignal<T> implements WorldContentSi
     area: ReadonlySignal<boolean> | undefined,
   ) {
     super(value, owner);
-    this.scheduler = world.scheduler;
     this.perishClock = world.perishClock;
     this.nightmareclock = world.nightmareclock;
     this.area = area;

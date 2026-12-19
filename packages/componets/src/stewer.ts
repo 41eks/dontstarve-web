@@ -1,5 +1,5 @@
 import type { LuaFn } from './luaFn';
-import { createRenderEffect, createSignal, type GameTimeScheduler, type ReadonlySignal } from '@dontstarve-web/signals';
+import { createRenderEffect, createSignal, GetTime, type ReadonlySignal } from '@dontstarve-web/signals';
 import { BASE_COOK_TIME, CalculateRecipe, GetRecipe } from './cooking';
 import { ComponentTimer, type TimerSnapshot } from './timer';
 
@@ -119,7 +119,6 @@ export class Stewer {
   oncontinuecooking?: LuaFn<[inst: StewerInstance]>;
   oncontinuedone?: LuaFn<[inst: StewerInstance]>;
   onharvest?: LuaFn<[inst: StewerInstance]>;
-  private readonly scheduler: GameTimeScheduler;
   private readonly dropProduct: StewerDropProduct;
   private readonly stopListening: () => void;
 
@@ -138,13 +137,12 @@ export class Stewer {
     this.productState.set(value);
   }
 
-  constructor(inst: StewerInstance, scheduler: GameTimeScheduler, dropProduct: StewerDropProduct) {
-    this.scheduler = scheduler;
+  constructor(inst: StewerInstance, dropProduct: StewerDropProduct) {
     this.dropProduct = dropProduct;
     this.inst = inst;
     this.done = false;
     // Lua 27-28: self.targettime and self.task = nil.
-    this.task = new ComponentTimer(scheduler, () => dostew(this.inst, this));
+    this.task = new ComponentTimer(() => dostew(this.inst, this));
     this.taskState = this.task.snapshot;
     this.product = undefined;
     // Not ported (Lua 30-32): self.product_spoilage, self.spoiledproduct = "spoiled_food" and self.spoiltime, for the
@@ -207,7 +205,7 @@ export class Stewer {
   /** Lua 114-116, never above the task's duration. */
   GetTimeToCook(): number {
     const targettime = this.targettime;
-    return !this.done && targettime !== undefined ? Math.min(targettime - this.scheduler.now, this.tasktime) : 0;
+    return !this.done && targettime !== undefined ? Math.min(targettime - GetTime(), this.tasktime) : 0;
   }
 
   // /** Lua 118-120. */
@@ -358,9 +356,9 @@ export class Stewer {
   LongUpdate(dt: number): void {
     if (this.IsCooking()) {
       const targettime = this.targettime!;
-      if (targettime - dt > this.scheduler.now) {
+      if (targettime - dt > GetTime()) {
         // Lua 334-339: self.targettime - dt, with the task rescheduled to it.
-        this.startTask(Math.min(targettime - dt - this.scheduler.now, this.tasktime));
+        this.startTask(Math.min(targettime - dt - GetTime(), this.tasktime));
         // Lua 340: dt = 0 — only the spoiling branch below reads dt.
       } else {
         // Lua 342: dt = dt - self.targettime + GetTime() — only the spoiling branch below reads dt.

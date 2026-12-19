@@ -6,7 +6,6 @@ import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { Heater } from '../../componets/src/heater';
 import { Cooker } from '../../componets/src/cooker';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakePondPhysics } from './standardcomponents';
@@ -42,7 +41,6 @@ const copyLayout = (rocks: readonly LavaPondRockLayout[]) =>
 
 /** What the scene injects into every lava pond. */
 export interface LavaPondWorld {
-  scheduler: GameTimeScheduler;
   /** SpawnPrefab for the rocks around the pond. */
   spawnPrefab(prefab: LavaPondRockId, position: Vector3): PrefabInstance;
   random?: () => number;
@@ -72,7 +70,6 @@ export class LavaPondInstance extends PrefabInstance<SpriteState, LavaPondCompon
     super(LAVA_POND_ID, new SpriteState({ name: 'bubble_lava' }));
     this.world = world;
     this.random = world.random ?? Math.random;
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     // OnGround, LAYER_BACKGROUND and sort order 3, as pond.lua: the art lies on the ground and the entity root stays in world space.
     this.sprite.setGround(0);

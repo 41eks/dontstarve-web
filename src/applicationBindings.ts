@@ -38,7 +38,6 @@ type SceneResources = Pick<
   | 'buildingPlacement'
   | 'farmMap'
   | 'worldFx'
-  | 'scheduler'
   | 'weather'
   | 'moon'
   | 'getWatchWorldContent'

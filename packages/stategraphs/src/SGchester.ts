@@ -1,3 +1,4 @@
+import { GetTime } from '../../signals/src/gameTimeScheduler';
 import { Vector3, MathUtils } from 'three';
 import type { ChesterInstance, ChesterSwirl } from '../../prefab/src/chester';
 import type { HutchInstance } from '../../prefab/src/hutch';
@@ -7,7 +8,6 @@ import { CHESTER_CONFIG as CONFIG } from '../../prefab/src/generated/chester.sch
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { WORLD_SCALE } from '../../prefab/src/tile';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import type { EventData } from '../../componets/src/entityEvents';
 import { COLLISION } from '../../componets/src/physicsState';
 import {
@@ -541,7 +541,7 @@ function OnWalkLaunchFrame(inst: Companion): void {
   if ('leave_slime' in inst && inst.leave_slime) {
     inst.sg.statemem.slimein = true;
     const last = inst.sg.mem.lastspawnlandingmovefx;
-    if (last !== undefined && last + 2 > inst.GetTime()) {
+    if (last !== undefined && last + 2 > GetTime()) {
       inst.sg.statemem.slimeout = true;
       SpawnMoveFx(inst, 0.45 + inst.random() * 0.1);
     }
@@ -582,7 +582,7 @@ function OnWalkLandFrame(inst: Companion): void {
   if ('leave_slime' in inst && inst.sg.statemem.slimein) {
     inst.SoundEmitter.PlaySound(inst.sounds.land);
     SpawnMoveFx(inst, 0.8 + inst.random() * 0.2);
-    inst.sg.mem.lastspawnlandingmovefx = inst.GetTime();
+    inst.sg.mem.lastspawnlandingmovefx = GetTime();
   }
 }
 
@@ -590,7 +590,7 @@ function OnWalkStopLandFrame(inst: Companion): void {
   if ('leave_slime' in inst && inst.sg.statemem.slimein) {
     inst.SoundEmitter.PlaySound(inst.sounds.land);
     SpawnMoveFx(inst, 0.4 + inst.random() * 0.2);
-    inst.sg.mem.lastspawnlandingmovefx = inst.GetTime();
+    inst.sg.mem.lastspawnlandingmovefx = GetTime();
   }
 }
 const transformFx = (inst: Companion) => inst.SpawnTransformFx();
@@ -737,8 +737,8 @@ const states: Definition[] = [
   ),
 ];
 
-export function CreateChesterGraph(inst: Companion, scheduler: GameTimeScheduler): ChesterGraph {
-  const sg = new ChesterGraph(inst, states, [], scheduler);
+export function CreateChesterGraph(inst: Companion): ChesterGraph {
+  const sg = new ChesterGraph(inst, states, []);
   sg.listenForEvent('step', inst => onstep(inst));
   sg.listenForEvent('locomote', inst => OnLocomote(inst));
   sg.listenForEvent('gotosleep', inst => OnSleep(inst));

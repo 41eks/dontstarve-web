@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../../packages/componets/src/gameTimeScheduler';
+
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { SpriteResources } from '../../packages/display/src';
 import { ItemEntity, inventorySlotAddress } from '../../packages/inventory/src';
@@ -39,8 +39,7 @@ async function setup() {
   );
   vi.stubGlobal('fetch', fetch);
   const inventory = createPickupInventory();
-  const scheduler = new GameTimeScheduler();
-  const worldContent = bindTestWorld(scheduler, area.query);
+  const worldContent = bindTestWorld(area.query);
   const world = new ItemWorldFixture(
     new Scene(),
     new PerspectiveCamera(),
@@ -53,7 +52,6 @@ async function setup() {
     { tickingarea: area.query },
     undefined,
     undefined,
-    scheduler,
     undefined,
     undefined,
     undefined,
@@ -196,8 +194,7 @@ it('sleeps the player on a held straw bedroll through SGwilson bedroll, using on
     if (!(bedroll instanceof ItemEntity)) {
       throw new Error('Expected a held straw bedroll');
     }
-    const scheduler = new GameTimeScheduler();
-    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), { scheduler });
+    const { instance } = await createPlayerPrefab('/dst/data/anim', new World(), {});
     const doer = testPlayer({ entity: instance });
     const overrides = vi.spyOn(instance.AnimState, 'OverrideSymbol');
     const sound = vi.spyOn(instance.SoundEmitter, 'PlaySound');

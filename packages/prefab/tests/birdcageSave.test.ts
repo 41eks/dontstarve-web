@@ -2,8 +2,7 @@ import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
-import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { createMemo, createSignal, scheduler } from '@dontstarve-web/signals';
 import { BindTileMapSize } from '../../componets/src/tileManager';
 import { fixedCamera } from '../src/followcamera';
 import { BIRD_PERISH_TIME, configureBirdEntity } from '../src/birds';
@@ -40,7 +39,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene),
     awake = createSignal(true),
-    scheduler = new GameTimeScheduler(),
     items: ItemEntity[] = [],
     inventory = createInventoryStore();
   const hold = (item: ItemEntity) => {
@@ -64,7 +62,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     cameraHeading: createSignal(45),
     TheCamera: fixedCamera(45),
     renderer: { domElement: new EventTarget() },
-    scheduler,
     spawnItem,
     restoreItem,
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
@@ -100,7 +97,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   };
   return {
     awake,
-    scheduler,
     inventory,
     registry,
     fetch,
@@ -115,7 +111,6 @@ function setup(playerPosition = new THREE.Vector3()) {
         item.destroy();
       }
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }
@@ -159,7 +154,7 @@ it('loads a sick cage with its Lua clip, tags, components, snow, aura and art, a
     // DoSickAnimationTask, from StartSickAnimationTask within two seconds.
     inst.components.occupiable!.Harvest();
     inst.OnLoad!(inst, record.components);
-    s.scheduler.advance(2);
+    scheduler.advance(2);
     expect([CONFIG.clips.idle_sick2.name, CONFIG.clips.idle_sick3.name]).toContain(inst.sprite.currentAnimation);
   } finally {
     s.dispose();

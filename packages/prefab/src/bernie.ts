@@ -4,7 +4,7 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { BernieBigBrain, BernieBrain, type BerniePlayer } from '../../brains/src/berniebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Inspectable } from '../../componets/src/inspectable';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
+import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { Health } from '../../componets/src/health';
 import { Timer } from '../../componets/src/timer';
 import { createBernieStateGraph, type BernieStateInst } from '../../stategraphs/src/SGbernie';
@@ -27,7 +27,6 @@ export type BernieCreatureId = typeof BERNIE_ACTIVE_ID | typeof BERNIE_BIG_ID;
 
 /** AllPlayers and SpawnPrefab, supplied by the shared world manager. */
 export interface BernieWorld {
-  readonly scheduler: GameTimeScheduler;
   getPlayers(): readonly BerniePlayer[];
   spawnPrefab(prefab: BernieCreatureId, position: ReadonlyVector3, skinId?: string): PrefabInstance | undefined;
   spawnInactive(position: ReadonlyVector3, skinId?: string): ItemEntity | undefined;
@@ -132,9 +131,6 @@ export function bernieItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
           return;
         }
         inst.bernieWorld = bernieWorld;
-        if (!inst.worldServices?.scheduler) {
-          inst.BindScheduler(bernieWorld.scheduler);
-        }
         inst.OnEntitySleep = deactivate;
         inst.OnEntityWake = activate;
         inst.ListenForEvent('onputininventory', deactivate);
@@ -175,7 +171,7 @@ export class BernieInstance extends PrefabInstance implements BernieStateInst {
   }
 
   getTime(): number {
-    return this.bernieWorld.scheduler.now;
+    return GetTime();
   }
   random(): number {
     return Math.random();
@@ -204,7 +200,7 @@ function bindAnimation(inst: BernieInstance): void {
       return [name, frames / frameRate];
     }),
   );
-  const animstate = new AnimPlayback(inst.bernieWorld.scheduler, lengths, event => inst.sg?.pushEvent(event));
+  const animstate = new AnimPlayback(lengths, event => inst.sg?.pushEvent(event));
   inst.animstate = animstate;
   inst.AnimState.BindPlayback(animstate);
   inst.onRemove(() => animstate.dispose());
@@ -216,7 +212,7 @@ function tickBrain(inst: BernieInstance): void {
   if (!brain || inst.isRemoved || inst.IsAsleep()) {
     return;
   }
-  brain.tick(inst.bernieWorld.scheduler.now);
+  brain.tick(GetTime());
   if (!inst.isRemoved && !inst.IsAsleep() && inst.brain === brain) {
     inst.brainTask = inst.DoTaskInTime(Math.max(brain.GetSleepTime() ?? 1, FRAMES), tickBrain);
   }
@@ -286,15 +282,13 @@ function onloadBig(inst: BernieInstance): void {
 
 function configureCreature(inst: BernieInstance): void {
   const form = FORMS[inst.prefab];
-  const world = inst.bernieWorld;
-  inst.BindScheduler(world.scheduler);
   for (const tag of form.tags) {
     inst.addTag(tag);
   }
   inst.setScale(form.scale);
   addComponent(inst, 'health', Health, form.health).nofadeout = true;
   addComponent(inst, 'inspectable', Inspectable);
-  addComponent(inst, 'timer', Timer, world.scheduler, [TRANSFORM_COOLDOWN]);
+  addComponent(inst, 'timer', Timer, [TRANSFORM_COOLDOWN]);
   bindAnimation(inst);
   inst.GoInactive = goinactive.bind(undefined, inst);
   inst.OnSave = onsave;
@@ -307,7 +301,7 @@ function activefn(world: BernieWorld): BernieInstance {
   const inst = new ActiveBernie(BERNIE_ACTIVE_ID, world);
   configureCreature(inst);
   inst.GoBig = gobig.bind(undefined, inst);
-  inst.SetStateGraph(entity => createBernieStateGraph(entity, false, world.scheduler));
+  inst.SetStateGraph(entity => createBernieStateGraph(entity, false));
   inst.SetBrain(entity => new BernieBrain(entity, WORLD_SCALE));
   return inst;
 }
@@ -318,7 +312,7 @@ function bigfn(world: BernieWorld): BernieInstance {
   inst.onLeaderChanged = onLeaderChanged.bind(undefined, inst);
   inst.OnLoad = onloadBig;
   inst.OnRemoveEntity = releaseLeader;
-  inst.SetStateGraph(entity => createBernieStateGraph(entity, true, world.scheduler));
+  inst.SetStateGraph(entity => createBernieStateGraph(entity, true));
   inst.SetBrain(entity => new BernieBigBrain(entity, WORLD_SCALE));
   return inst;
 }

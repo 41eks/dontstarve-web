@@ -1,5 +1,4 @@
 import { createSignal, readonlySignal } from '../../signals/src';
-import type { GameTimeScheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 /** tuning.lua DEFAULT_TALKER_DURATION / MAX_TALKER_DURATION. */
@@ -24,9 +23,9 @@ export class Talker {
   colour?: readonly [number, number, number];
   offset?: readonly [number, number, number];
 
-  constructor(inst: TalkerInst, scheduler: GameTimeScheduler) {
+  constructor(inst: TalkerInst) {
     this.inst = inst;
-    this.task = new ComponentTimer(scheduler, () => this.finish());
+    this.task = new ComponentTimer(() => this.finish());
   }
 
   IsTalking(): boolean {

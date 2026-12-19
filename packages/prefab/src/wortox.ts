@@ -1,5 +1,4 @@
 import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { ComponentTimer } from '../../componets/src/timer';
 import type { InventoryStore } from '@dontstarve-web/inventory';
 import type { EntityPersistData } from './saveRecord';
@@ -25,9 +24,9 @@ export class Wortox {
   private disposed = false;
 
   private readonly inventory: Pick<InventoryStore, 'ConsumeByName'>;
-  constructor(scheduler: GameTimeScheduler, inventory: Pick<InventoryStore, 'ConsumeByName'>) {
+  constructor(inventory: Pick<InventoryStore, 'ConsumeByName'>) {
     this.inventory = inventory;
-    this.finishTimer = new ComponentTimer(scheduler, () => this.FinishPortalHop());
+    this.finishTimer = new ComponentTimer(() => this.FinishPortalHop());
     this.echoTimer = this.finishTimer.snapshot;
   }
 
@@ -118,16 +117,14 @@ function OnLoad(inst: PlayerInstance, data: EntityPersistData): void {
 
 /** wortox.lua master_postinit: the character supplies its callbacks before player_common captures them. */
 function master_postinit(inst: PlayerInstance): void {
-  // Lua 750-752. Only a player with a game clock can hop.
-  if (inst.scheduler) {
-    const wortox = new Wortox(inst.scheduler, {
-      ConsumeByName: (prefab, amount) => inst.components.inventory?.ConsumeByName(prefab, amount),
-    });
-    inst.wortox = wortox;
-    inst.onRemove(() => wortox.dispose());
-    inst.OnSave = OnSave;
-    inst.OnLoad = OnLoad;
-  }
+  // Lua 750-752
+  const wortox = new Wortox({
+    ConsumeByName: (prefab, amount) => inst.components.inventory?.ConsumeByName(prefab, amount),
+  });
+  inst.wortox = wortox;
+  inst.onRemove(() => wortox.dispose());
+  inst.OnSave = OnSave;
+  inst.OnLoad = OnLoad;
   // Lua 753-755. SGwilson reaches the hop operations through the character's counters.
   // Not ported (Lua 756-759): soul cooldown upgrades and overload checks.
   //   inst.GetSoulEchoCooldownTime = GetSoulEchoCooldownTime

@@ -55,7 +55,6 @@ function setup() {
     undefined,
     undefined,
     undefined,
-    undefined,
     fx,
   );
   const registry = new EntityRegistry();

@@ -5,7 +5,6 @@ import { unzipSync, strFromU8 } from 'fflate';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { MOONGLASS_ROCK_ID, moonglassRockPrefabs, MoonglassRockInstance } from '../src/rocks';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -29,13 +28,12 @@ const requested = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url).s
 
 function setup() {
   const scene = new THREE.Scene(),
-    awake = createSignal(true),
-    scheduler = new GameTimeScheduler();
+    awake = createSignal(true);
   const tickingarea = () => createMemo(() => awake.get());
   const displays = new PrefabDisplayGroup(scene),
     spawnGroundItem = vi.fn(() => undefined);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea });
-  prefabs.register(moonglassRockPrefabs({ scheduler, spawnGroundItem }));
+  prefabs.register(moonglassRockPrefabs({ spawnGroundItem }));
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.moonglassRocks);
@@ -70,7 +68,6 @@ function setup() {
       prefabs.dispose();
       displays.dispose();
       inventory.dispose();
-      scheduler.dispose();
     },
   };
 }

@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as sound from '../src/sound';
 import { createTestWorldFx } from '../../../tests/fixtures/worldFxFixture';
+import { scheduler } from '../../componets/src/gameTimeScheduler';
 
 afterEach(() => {
   sound.UpdateSoundListener(new THREE.Vector3());
@@ -40,7 +41,7 @@ it('plays thunder at the bolt, then nearer the listener by distance, and removes
     expect(fx.renderEntities).toHaveLength(1);
 
     // PlayThunderSound on the next tick: 10 DST units from the listener toward the bolt, at k * 1.1 * (k - 2) + 1.1.
-    fx.scheduler.advance(0);
+    scheduler.advance(0);
     expect(play).toHaveBeenCalledTimes(2);
     expect(play.mock.calls[1][0]).toBe('dontstarve/rain/thunder_close');
     expect((play.mock.calls[1][1] as THREE.Vector3).x).toBeCloseTo(4 + dstUnitsToWorld(10));
@@ -48,14 +49,14 @@ it('plays thunder at the bolt, then nearer the listener by distance, and removes
     expect(volumes).toHaveLength(1);
     expect(volumes[0]).toBeCloseTo(k * 1.1 * (k - 2) + 1.1);
 
-    fx.scheduler.advance(0.4);
+    scheduler.advance(0.4);
     expect(fx.renderEntities).toHaveLength(1);
-    fx.scheduler.advance(0.1);
+    scheduler.advance(0.1);
     expect(fx.renderEntities).toHaveLength(0);
 
     // At 140 DST units and beyond the intensity is 0: no thunder at the listener.
     fx.spawn('lightning', new THREE.Vector3(4 + dstUnitsToWorld(150), 0, 0));
-    fx.scheduler.advance(0);
+    scheduler.advance(0);
     expect(play).toHaveBeenCalledTimes(3);
   } finally {
     fx.dispose();

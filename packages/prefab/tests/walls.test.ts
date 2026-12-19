@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
-import { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { wallsFixture } from '../../../tests/fixtures/wallsFixture';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { WALLS_CONFIG as CONFIG } from '../src/generated/walls.schema';
@@ -41,8 +40,7 @@ function setup() {
     tickingarea: () => createMemo(() => awake.get()),
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
   } as unknown as WorldContext;
-  const scheduler = new GameTimeScheduler(),
-    content = bindTestWorld(scheduler),
+  const content = bindTestWorld(),
     placement = wallsFixture(world);
   return {
     awake,
@@ -60,7 +58,6 @@ function setup() {
     dispose() {
       placement.dispose();
       content.unbind();
-      scheduler.dispose();
     },
   };
 }

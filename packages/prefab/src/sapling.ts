@@ -100,7 +100,6 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
     () => onregenfn(inst),
     undefined,
     {
-      scheduler: world.scheduler,
       growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
       onEmpty: () => makeemptyfn(inst),
       onTransplant: () => ontransplantfn(inst),
@@ -114,7 +113,6 @@ function sapling_common(prefab: SaplingPrefabId, world: PlantPrefabWorld): Sapli
     'witherable',
     Witherable,
     pickable,
-    world.scheduler,
     () => world.getLocalTemperature?.(inst.position) ?? 20,
     world.rain,
   );

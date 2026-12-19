@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GameTimeScheduler } from '../src/gameTimeScheduler';
+import { GetTime, scheduler } from '../src/gameTimeScheduler';
 
 describe('game-time task queue', () => {
   it('catches up at each deadline, preserving FIFO order and callback scheduling/cancellation', () => {
-    const scheduler = new GameTimeScheduler(100);
+    scheduler.Reset(100);
     const observed: [string, number][] = [];
     const record = (name: string) => observed.push([name, scheduler.now]);
     scheduler.schedule(2, () => {
@@ -30,7 +30,6 @@ describe('game-time task queue', () => {
   });
 
   it('handles a large mixed queue with arbitrary cancellation and reinsertion', () => {
-    const scheduler = new GameTimeScheduler();
     const expected: { id: number; at: number; order: number; cancelled: boolean }[] = [];
     const observed: number[] = [],
       stops: (() => void)[] = [];
@@ -68,24 +67,24 @@ describe('game-time task queue', () => {
     );
   });
 
-  it('stops on disposal inside a callback and leaves cancellation handles safe', () => {
-    const scheduler = new GameTimeScheduler(),
-      run = vi.fn();
-    scheduler.schedule(1, () => scheduler.dispose());
+  it('a Reset inside a callback ends the advance at the time of the new session, leaving old handles safe', () => {
+    const run = vi.fn();
+    scheduler.schedule(1, () => scheduler.Reset(50));
     const cancel = scheduler.schedule(1, run);
     scheduler.advanceTo(2);
+    // The second task belonged to the session the first one ended; the clock stays where the Reset put it.
     expect(run).not.toHaveBeenCalled();
-    expect(scheduler.now).toBe(2);
+    expect(GetTime()).toBe(50);
     cancel();
     cancel();
-    scheduler.dispose();
-    scheduler.advanceTo(3);
-    expect(() => scheduler.schedule(0, run)).toThrow('disposed');
+    const next = vi.fn();
+    scheduler.schedule(1, next);
+    scheduler.advanceTo(51);
+    expect(next).toHaveBeenCalledOnce();
   });
 
   it('retains future tasks when a callback throws, without replaying the failed task', () => {
-    const scheduler = new GameTimeScheduler(),
-      run = vi.fn();
+    const run = vi.fn();
     const cancel = scheduler.schedule(1, () => {
       throw new Error('task failed');
     });

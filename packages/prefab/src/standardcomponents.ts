@@ -8,7 +8,6 @@ import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
 import { WaterPhysics } from '../../componets/src/waterphysics';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
-import type { GameTimeScheduler } from '../../componets/src/gameTimeScheduler';
 import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
 import {
   Hauntable,
@@ -57,18 +56,9 @@ export { WORLD_SCALE } from './tile';
 /** Cannon group of the world's ground body. */
 export { GROUND_COLLISION_GROUP } from '../../componets/src/physicsBinding';
 
-/** TheWorld's game-time scheduler, as the components a Make* helper adds run on it. */
-function worldScheduler(inst: PrefabInstance): GameTimeScheduler {
-  const scheduler = inst.worldServices?.scheduler;
-  if (!scheduler) {
-    throw new Error(`${inst.prefab} has no world scheduler`);
-  }
-  return scheduler;
-}
-
 /** `if not inst.components.hauntable then inst:AddComponent("hauntable") end`. */
 function ensureHauntable(inst: PrefabInstance): Hauntable {
-  return inst.components.hauntable ?? addComponent(inst, 'hauntable', Hauntable, worldScheduler(inst));
+  return inst.components.hauntable ?? addComponent(inst, 'hauntable', Hauntable);
 }
 
 /** standardcomponents.lua MakeHauntable (Lua 1047-1051). */
@@ -373,16 +363,14 @@ export interface TaggedPhysicsEntity extends PhysicsEntity {
 /** The recorded values a prefab assigns after MakeXPropagator, which replace the preset's random ones. */
 export type PropagatorValues = Partial<Pick<Propagator, 'flashpoint' | 'propagaterange' | 'heatoutput'>>;
 
-/** The clock and seasons a propagator runs on: TheWorld's for the Make* helpers. */
+/** The seasons a propagator follows: TheWorld's for the Make* helpers. */
 export interface PropagatorWorld {
-  readonly scheduler?: GameTimeScheduler;
   readonly getWatchWorldContent?: GetWatchWorldContent;
 }
 
-/** TheWorld's scheduler and seasons, as the inst reaches them. */
+/** TheWorld's seasons, as the inst reaches them. */
 function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
   return {
-    scheduler: inst.worldServices?.scheduler,
     getWatchWorldContent: inst.worldServices?.getWatchWorldContent ?? getBoundWatchWorldContent(),
   };
 }
@@ -390,7 +378,7 @@ function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
 /**
  * inst:AddComponent("propagator") with a MakeXPropagator preset, in `world` (TheWorld by default). `fixed` is for a
  * prefab whose recorded values replace the preset's random ones (treeFire); `world` for one configured outside a world
- * (the burnable items' table, which runs on the item's own clock and binds seasons when it joins one).
+ * (the burnable items' table, which binds seasons when the item joins a world).
  */
 export function addPropagator(
   inst: PrefabInstance,
@@ -406,7 +394,6 @@ export function addPropagator(
     size,
     radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
     dstUnitsToWorld(1),
-    world.scheduler,
     world.getWatchWorldContent,
     fixed,
   );
@@ -479,12 +466,9 @@ export function bindBurnableFire(inst: PrefabInstance, burnable: Burnable, fire:
   burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
 }
 
-/**
- * inst:AddComponent("burnable") on `scheduler`, spawning its fire with the world's fire art. Without a scheduler the
- * burnable keeps its own clock, as a burnable item outside a world does.
- */
-export function addBurnable(inst: PrefabInstance, scheduler: GameTimeScheduler | undefined): Burnable {
-  const burnable = addComponent(inst, 'burnable', Burnable, scheduler);
+/** inst:AddComponent("burnable"), spawning its fire with the world's fire art. */
+export function addBurnable(inst: PrefabInstance): Burnable {
+  const burnable = addComponent(inst, 'burnable', Burnable);
   const fire = inst.worldServices?.fire;
   if (fire) {
     bindBurnableFire(inst, burnable, fire);
@@ -501,10 +485,7 @@ export function DefaultBurntFnInWorld(inst: PrefabInstance): void {
   DefaultBurntFn(inst, { spawnGroundItem: world.spawnGroundItem, isOcean: world.isOcean });
 }
 
-/**
- * Make{Small,Medium,Large}Burnable by FX level, on `scheduler`: the Make* helpers pass TheWorld's, the burnable items'
- * table the item's own clock.
- */
+/** Make{Small,Medium,Large}Burnable by FX level. */
 export function makeBurnable(
   inst: PrefabInstance,
   fxLevel: BurnableFXLevel,
@@ -512,10 +493,9 @@ export function makeBurnable(
   offset: BurnOffset | undefined,
   structure: boolean | undefined,
   sym: string | undefined,
-  scheduler: GameTimeScheduler | undefined,
 ): Burnable {
   // Lua 165-168, 177-180, 189-192: add the burnable and declare its generic fire.
-  const burnable = addBurnable(inst, scheduler);
+  const burnable = addBurnable(inst);
   burnable.SetFXLevel(fxLevel);
   burnable.SetBurnTime(time);
   burnable.AddBurnFX(FIRE_ID, offset ?? { x: 0, y: 0, z: 0 }, sym);
@@ -541,7 +521,7 @@ export function MakeSmallBurnable(
   sym?: string,
 ): Burnable {
   // Lua 165-173: use FX level 2 and default to 10 seconds.
-  return makeBurnable(inst, 2, time ?? 10, offset, structure, sym, inst.worldServices?.scheduler);
+  return makeBurnable(inst, 2, time ?? 10, offset, structure, sym);
 }
 
 export function MakeMediumBurnable(
@@ -552,7 +532,7 @@ export function MakeMediumBurnable(
   sym?: string,
 ): Burnable {
   // Lua 177-185: use FX level 3 and default to 20 seconds.
-  return makeBurnable(inst, 3, time ?? 20, offset, structure, sym, inst.worldServices?.scheduler);
+  return makeBurnable(inst, 3, time ?? 20, offset, structure, sym);
 }
 
 export function MakeLargeBurnable(
@@ -563,7 +543,7 @@ export function MakeLargeBurnable(
   sym?: string,
 ): Burnable {
   // Lua 189-197: use FX level 4 and default to 30 seconds.
-  return makeBurnable(inst, 4, time ?? 30, offset, structure, sym, inst.worldServices?.scheduler);
+  return makeBurnable(inst, 4, time ?? 30, offset, structure, sym);
 }
 
 /** The FX levels of MakeSmallBurnable, MakeMediumBurnable and MakeLargeBurnable. */
@@ -582,7 +562,7 @@ export function MakeSmallBurnableCharacter(
   offset?: BurnOffset,
 ): readonly [Burnable, Propagator] {
   // Lua 246-250: add the burnable, configure it and declare the character fire.
-  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
+  const burnable = addBurnable(inst);
   burnable.SetFXLevel(1);
   burnable.SetBurnTime(6);
   burnable.canlight = false;
@@ -600,7 +580,7 @@ export function MakeMediumBurnableCharacter(
   offset?: BurnOffset,
 ): readonly [Burnable, Propagator] {
   // Lua 259-263: the medium burnable still uses a small propagator.
-  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
+  const burnable = addBurnable(inst);
   burnable.SetFXLevel(2);
   burnable.canlight = false;
   burnable.SetBurnTime(8);
@@ -619,7 +599,7 @@ export function MakeLargeBurnableCharacter(
   scale?: number,
 ): readonly [Burnable, Propagator] {
   // Lua 272-276: the large burnable also forwards the optional fire scale.
-  const burnable = addBurnable(inst, inst.worldServices?.scheduler);
+  const burnable = addBurnable(inst);
   burnable.SetFXLevel(3);
   burnable.canlight = false;
   burnable.SetBurnTime(10);
@@ -670,7 +650,7 @@ export function MakeSnowCoveredPristine(inst: PrefabInstance): void {
 /**
  * standardcomponents.lua MakeSnowCovered: MakeSnowCoveredPristine unless the prefab already called it, then
  * MakeLunarHailBuildup. Its Show/Hide by TheWorld.state.issnowcovered, like every later change, is the display's
- * HandleAllSnowSymbols. The world's scheduler must be bound (BindWorld / BindScheduler) first.
+ * HandleAllSnowSymbols.
  */
 export function MakeSnowCovered(inst: PrefabInstance): void {
   if (!inst.hasTag('SnowCovered')) {
@@ -692,7 +672,6 @@ export function MakeLunarHailBuildup(inst: PrefabInstance): void {
     inst,
     'lunarhailbuildup',
     LunarHailBuildup,
-    worldScheduler(inst),
     LUNARHAIL_BUILDUP_DECAY_TICK_TIME,
     LUNARHAIL_BUILDUP_DECAY_RATE,
   );
@@ -1068,7 +1047,7 @@ function MakeFreezableCharacter(
   sym?: string,
   offset: ShatterOffset = { x: 0, y: 0, z: 0 },
 ): Freezable {
-  const freezable = addComponent(inst, 'freezable', Freezable, worldScheduler(inst), (fx, level) => {
+  const freezable = addComponent(inst, 'freezable', Freezable, (fx, level) => {
     const { x, y, z } = inst.position;
     inst.worldServices?.fx?.shatter?.(new THREE.Vector3(x + fx.x, y + fx.y, z + fx.z), level);
   });

@@ -49,12 +49,7 @@ export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, Dragon
 
   constructor(world: PrefabWorldContext) {
     super(DRAGONFLY_FURNACE_ID, new SpriteState({ name: 'hi', billboard: true }));
-    const { scheduler } = world;
-    if (!scheduler) {
-      throw new Error("A dragonfly furnace needs the world's scheduler");
-    }
     this.BindWorld(world);
-    this.BindScheduler(scheduler);
     this.AddSoundEmitter();
     MakeBuildingPersist(this);
 
@@ -87,7 +82,7 @@ export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, Dragon
     addComponent(this, 'cooker', Cooker);
 
     // MakeHauntableWork: its work attempt is commented out (#HAUNTFIX), so a haunt does nothing.
-    addComponent(this, 'hauntable', Hauntable, scheduler).SetOnHauntFn(() => false);
+    addComponent(this, 'hauntable', Hauntable).SetOnHauntFn(() => false);
 
     this.ListenForEvent('onbuilt', () => onbuilt(this));
     // inst.OnEntitySleep / inst.OnEntityWake, as the entity's tile sleeps and wakes.

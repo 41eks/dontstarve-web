@@ -3,13 +3,7 @@ import type { TheCamera } from './followcamera';
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState } from '@dontstarve-web/display';
-import {
-  createEffect,
-  createMemo,
-  WorldContentKey,
-  type GameTimeScheduler,
-  type GetWatchWorldContent,
-} from '@dontstarve-web/signals';
+import { createEffect, createMemo, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -28,7 +22,6 @@ export const PIGKING_ID = 'pigking' as const;
 export interface PigKingWorld {
   /** TheCamera:GetDownVec when the giver is gone. */
   TheCamera: TheCamera;
-  scheduler: GameTimeScheduler;
   getWatchWorldContent?: GetWatchWorldContent;
   /** SpawnPrefab + Transform:SetPosition + launchitem for each launch factory call. */
   dropLoot(
@@ -67,7 +60,6 @@ export class PigKingInstance extends PrefabInstance {
   constructor(world: PigKingWorld, position: ReadonlyVector3) {
     super(PIGKING_ID, new SpriteState({ name: definitions.pigKing.animationName, billboard: true }));
     this.world = world;
-    this.BindScheduler(world.scheduler);
     this.setPosition(position.x, 0, position.z);
     this.addTag('blocker'); // MakeObstaclePhysics
     this.sprite.setDepthOffset(true); // SetFinalOffset(1)
@@ -86,10 +78,10 @@ export class PigKingInstance extends PrefabInstance {
     trader.SetOnRefuse(() => this.sg.goToState('unimpressed'));
     addComponent(this, 'inspectable', Inspectable);
 
-    this.animstate = new AnimPlayback(world.scheduler, ANIMATION_LENGTHS, event => this.PushEvent(event));
+    this.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.AddSoundEmitter();
-    this.SetStateGraph(inst => new PigKingStateGraph(inst, world.scheduler));
+    this.SetStateGraph(inst => new PigKingStateGraph(inst));
 
     // WatchWorldState("isnight", OnIsNight) and OnIsNight(inst, TheWorld.state.isnight).
     const cleanups: (() => void)[] = [];
