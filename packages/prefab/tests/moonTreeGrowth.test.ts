@@ -50,14 +50,8 @@ afterEach(() => {
 });
 
 async function setup() {
-  const { snowLevel, unbind, getWatchWorldContent } = bindTestWorld();
-  let spring = false;
-  const world = treeWorld(
-    area.query,
-    world => moonTreePrefabs(world, () => 0.5),
-    { getWatchWorldContent, growthDuration: (seconds: number) => seconds * (spring ? 0.75 : 1) },
-    {},
-  );
+  const { snowLevel, unbind, getWatchWorldContent, season } = bindTestWorld();
+  const world = treeWorld(area.query, world => moonTreePrefabs(world, () => 0.5), { getWatchWorldContent }, {});
   await area.visit(new THREE.Vector3());
   const saplings = () =>
     world.prefabs
@@ -68,9 +62,7 @@ async function setup() {
     ...world,
     saplings,
     snowLevel,
-    setSpring: () => {
-      spring = true;
-    },
+    setSpring: () => season.set({ season: 'spring', progress: 0 }),
     dispose: () => {
       world.dispose();
       unbind();

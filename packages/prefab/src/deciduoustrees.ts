@@ -1,3 +1,4 @@
+import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
@@ -63,7 +64,7 @@ export interface DeciduousWorld extends LeafWorld {
   readonly worldEvents: WorldEventEmitter;
   /** SpawnPrefab for the leaves the tree throws off. */
   spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance;
-  growthDuration?(seconds: number): number;
+  getWatchWorldContent?: GetWatchWorldContent;
   dropLoot(items: readonly { itemId: string; count: number }[], position: ReadonlyVector3): void;
 }
 
@@ -109,17 +110,12 @@ export class DeciduousInstance extends PrefabInstance {
       world.dropLoot([{ itemId: prefab, count: 1 }], this.position);
       return undefined;
     });
-    const growable = addComponent(
-      this,
-      'growable',
-      Growable,
-      DECIDUOUS_GROW_TIME.map(time => ({
-        time: () => time.base + (random() * 2 - 1) * time.random,
-        fn: () => setStage(this),
-        growfn: () => grow(this),
-      })),
-      seconds => world.growthDuration?.(seconds) ?? seconds,
-    );
+    const growable = addComponent(this, 'growable', Growable, world.getWatchWorldContent);
+    growable.stages = DECIDUOUS_GROW_TIME.map(time => ({
+      time: () => time.base + (random() * 2 - 1) * time.random,
+      fn: () => setStage(this),
+      growfn: () => grow(this),
+    }));
     growable.loopstages = true;
     growable.springgrowth = true;
     addComponent(this, 'timer', Timer, ['decay']);

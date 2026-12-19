@@ -117,16 +117,12 @@ export class MarbleShrubInstance extends PrefabInstance {
     this.addTag('boulder');
 
     const growTime = () => MARBLESHRUB_GROW_TIME.base + (Math.random() * 2 - 1) * MARBLESHRUB_GROW_TIME.random;
-    const growable = addComponent(
-      this,
-      'growable',
-      Growable,
-      STAGES.map((_, index) => ({
-        time: growTime,
-        fn: () => this.SetGrowth(index + 1),
-        growfn: () => this.DoGrow(),
-      })),
-    );
+    const growable = addComponent(this, 'growable', Growable);
+    growable.stages = STAGES.map((_, index) => ({
+      time: growTime,
+      fn: () => this.SetGrowth(index + 1),
+      growfn: () => this.DoGrow(),
+    }));
     growable.loopstages = true;
 
     addComponent(this, 'lootdropper', LootDropper, (prefab, point) =>
@@ -147,7 +143,6 @@ export class MarbleShrubInstance extends PrefabInstance {
     growable.StartGrowing();
 
     this.onRemove(() => {
-      growable.dispose();
       workable.dispose();
       for (const sound of this.sounds) {
         sound.stop();

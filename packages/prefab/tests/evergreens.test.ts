@@ -60,13 +60,11 @@ afterEach(() => {
 });
 
 async function setup() {
-  let spring = false;
   const content = bindTestWorld();
   const world = treeWorld(
     area.query,
     world => evergreenPrefabs(world, () => 0.5),
     {
-      growthDuration: (seconds: number) => seconds * (spring ? 0.75 : 1),
       getWatchWorldContent: content.getWatchWorldContent,
     },
     {},
@@ -79,9 +77,7 @@ async function setup() {
       content.unbind();
       world.dispose();
     },
-    spring: () => {
-      spring = true;
-    },
+    spring: () => content.season.set({ season: 'spring', progress: 0 }),
   };
 }
 
@@ -118,9 +114,9 @@ it('cycles all four source stages and split archives, resets chop work, removes 
     expect((model.children[0].children[0].children[0] as THREE.Mesh).geometry.drawRange.count).toBeGreaterThan(0);
     expect(work.GetWorkLeft()).toBe(15);
     expect(work.WorkedBy(testPlayer())).toBe(true);
-    const timer = growable.state.timer.value;
+    const timer = growable.timer.value;
     scheduler.advance(100);
-    expect(growable.state.timer.value).toBe(timer);
+    expect(growable.timer.value).toBe(timer);
     s.spring();
     scheduler.advance(1400);
     expect(s.records()[0].components.growable).toEqual({ stage: 4, time: 225 });

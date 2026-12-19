@@ -365,7 +365,7 @@ export function registerEvergreens(
     worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
+    getWatchWorldContent: worldState.getWatchWorldContent,
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -409,7 +409,7 @@ export function registerDeciduousTrees(
     worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
+    getWatchWorldContent: worldState.getWatchWorldContent,
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -492,7 +492,7 @@ export function registerMoonTrees(
     worldEvents,
     fire: prefabFire,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
-    growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
+    getWatchWorldContent: worldState.getWatchWorldContent,
     dropLoot: (items, position) => {
       groundItems.flingLoot(
         items.map(item => ({ ...SAVE_CATALOG.items[item.itemId], ...item })),
@@ -508,7 +508,6 @@ export function registerOceanTrees(
 ) {
   registerPrefabFamily(target, oceanTreeRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
-    growthDuration: seconds => seconds * (worldState.season.value.season === 'spring' ? 0.75 : 1),
     spawnLoot: catalogLootSpawner(groundItems),
   });
 }

@@ -43,7 +43,6 @@ async function setup(seasonName: SeasonState['season'] = 'summer', getWatchWorld
     season,
     getWatchWorldContent,
     secondsUntilNextDay: (now: number) => 480 - (now % 480),
-    growthDuration: (time: number) => time * (season.value.season === 'spring' ? 0.75 : 1),
   });
   return { ...world, season };
 }
@@ -65,9 +64,9 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
     await drawn(model);
     expect((model.children[0].children[0].children[0] as THREE.Mesh).visible).toBe(false);
     expect((model.children[0].children[0].children[0] as THREE.Mesh).geometry.drawRange.count).toBeGreaterThan(0);
-    const timer = growth.state.timer.value;
+    const timer = growth.timer.value;
     scheduler.advance(100);
-    expect(growth.state.timer.value).toBe(timer);
+    expect(growth.timer.value).toBe(timer);
     scheduler.advance(350);
     expect(work.GetWorkLeft()).toBe(10);
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('grow_short_to_normal');
@@ -113,6 +112,7 @@ it('cycles three source size banks, swaps seasonal leaves without sharing tint, 
       (prefabInstance(tree.transform.model)!.components as { lootdropper: LootDropper }).lootdropper.GenerateLoot(),
     ).toEqual(['log', 'log', 'log']);
     s.season.set({ season: 'spring', progress: 0.5 });
+    world.season.set({ season: 'spring', progress: 0.5 });
     await new Promise(resolve => setTimeout(resolve, 0));
     scheduler.advance(20);
     expect(leaves.leaf.value).toBe('normal');

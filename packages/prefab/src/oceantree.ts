@@ -85,7 +85,6 @@ export interface OceanTreeSaveState {
 export interface OceanTreeWorld {
   getWatchWorldContent?: GetWatchWorldContent;
   /** growable.springgrowth's spring modifier. */
-  growthDuration?(seconds: number): number;
   /** LootDropper:SpawnLootPrefab. */
   spawnLoot: LootSpawn;
 }
@@ -256,26 +255,21 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('CHOP');
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot);
-  const growable = addComponent(
-    inst,
-    'growable',
-    Growable,
-    [
-      {
-        time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[0].base, EVERGREEN_GROW_TIME[0].random),
-        fn: () => SetShort(inst),
-      },
-      {
-        time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[1].base, EVERGREEN_GROW_TIME[1].random),
-        fn: () => SetNormal(inst),
-      },
-      {
-        time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[2].base, EVERGREEN_GROW_TIME[2].random),
-        fn: () => SetTall(inst),
-      },
-    ],
-    seconds => world.growthDuration?.(seconds) ?? seconds,
-  );
+  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  growable.stages = [
+    {
+      time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[0].base, EVERGREEN_GROW_TIME[0].random),
+      fn: () => SetShort(inst),
+    },
+    {
+      time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[1].base, EVERGREEN_GROW_TIME[1].random),
+      fn: () => SetNormal(inst),
+    },
+    {
+      time: () => GetRandomWithVariance(EVERGREEN_GROW_TIME[2].base, EVERGREEN_GROW_TIME[2].random),
+      fn: () => SetTall(inst),
+    },
+  ];
   growable.SetStage(stage);
   growable.loopstages = true;
   growable.springgrowth = true;

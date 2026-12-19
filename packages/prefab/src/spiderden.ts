@@ -44,7 +44,6 @@ export const SPIDERDEN_HEALTH = [250, 500, 1000] as const;
 const SPRING_COMBAT_MOD = 1.33;
 /** TUNING.SPIDERDEN_CREEP_RADIUS, per stage (the queen's stage 4 keeps stage 3's), in DST units. */
 const SPIDERDEN_CREEP_RADIUS = [5, 9, 9] as const;
-const SPRING_GROWTH_MODIFIER = 0.75;
 /** tuning.lua SPIDERDEN_REGEN_TIME (3 * seg_time) and SPIDERDEN_RELEASE_TIME. */
 const SPIDERDEN_REGEN_TIME = 90;
 const SPIDERDEN_RELEASE_TIME = 5;
@@ -418,9 +417,8 @@ function fn(world: SpiderdenWorld): SpiderdenInstance {
     world.getWatchWorldContent,
   );
 
-  const growable = addComponent(inst, 'growable', Growable, growthStages(inst), seconds =>
-    inst.springSeason ? seconds * SPRING_GROWTH_MODIFIER : seconds,
-  );
+  const growable = addComponent(inst, 'growable', Growable, world.getWatchWorldContent);
+  growable.stages = growthStages(inst);
   growable.springgrowth = true;
   growable.SetStage(1);
   growable.StartGrowing();

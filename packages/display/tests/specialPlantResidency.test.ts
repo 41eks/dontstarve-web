@@ -179,14 +179,19 @@ it('grows a dormant marblebean, restores shrub shape/tint/snow and preserves the
     const record = shrubs.exportRecords()[0];
     const restoredShrub = restored.spawn('marbleshrub', new THREE.Vector3(...record.transform.position), record);
     const restoredModel = restoredShrub.transform.model;
-    expect(restored.exportRecords()).toEqual([record]);
+    // growable.lua: the loaded shrub starts its growth task awake, so falling asleep with its tile restarts the
+    // sleeptime that OnLoad set.
+    expect(restored.exportRecords()).toEqual([
+      { ...record, components: { ...record.components, growable: { stage: 1, time: 1300, sleeptime: 0 } } },
+    ]);
     env.awake.set(true);
     await settle();
     await Promise.all([drawn(shrub), drawn(restoredModel)]);
-    // LongUpdate advances both shrubs to stage 2 during wake. Their first art load is still pending then,
-    // so the display settles the one-shot growth animation to its queued idle.
+    // LongUpdate advances the slept shrub to stage 2 during wake. Its first art load is still pending then,
+    // so the display settles the one-shot growth animation to its queued idle. The loaded one slept no time.
     expect(shrubs.exportRecords()[0].components.growable?.stage).toBe(2);
-    expect(restored.exportRecords()[0].components.growable?.stage).toBe(2);
+    expect(restored.exportRecords()[0].components.growable?.stage).toBe(1);
+    restoredShrub.components.growable!.SetStage(2);
     expect(sprite.currentAnimation).toBe('idle_normal');
     expect(restoredShrub.sprite.currentAnimation).toBe('idle_normal');
     expect(shrub.children[0].quaternion.equals(env.rotation)).toBe(true);

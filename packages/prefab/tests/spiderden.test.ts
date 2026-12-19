@@ -170,7 +170,7 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
       childspawner.emergencychildname,
     ]).toEqual(['spider', 9, 9, 8, 8, 20, true, 'spider_warrior']);
     expect([burnable.burntime, freezable.resistance, freezable.fxlevel]).toEqual([30, 4, 5]);
-    expect([growable.GetStage(), growable.springgrowth, growable.stages.length]).toEqual([3, true, 3]);
+    expect([growable.GetStage(), growable.springgrowth, growable.stages!.length]).toEqual([3, true, 3]);
     expect([upgradeable.stage, upgradeable.upgradetype, den.hasTag('spider_upgradeable')]).toEqual([
       3,
       'spider',
@@ -277,7 +277,21 @@ it('keeps c_spawn dens through c_save and a reload, and rejects c_give', async (
       loaded.components.upgradeable.stage,
       clip(loaded)?.name,
     ]).toEqual([1000, 9, 3, 3, 'cocoon_large']);
-    expect(second.registry.exportRecords().spiderden).toEqual(saved);
+    // growable.lua OnLoad starts no task for a record without a time, so a den that stopped growing keeps the task its
+    // fn started.
+    expect(second.registry.exportRecords().spiderden).toEqual(
+      saved!.map(record =>
+        record.components.growable?.time === undefined
+          ? {
+              ...record,
+              components: {
+                ...record.components,
+                growable: { ...record.components.growable!, time: expect.any(Number) },
+              },
+            }
+          : record,
+      ),
+    );
   } finally {
     first.dispose();
     second.dispose();

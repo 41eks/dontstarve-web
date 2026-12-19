@@ -274,7 +274,6 @@ export class MushtreeInstance extends PrefabInstance {
       this.stopSeason?.();
       this.stopSeason = undefined;
       this.burn?.dispose();
-      this.components.growable?.dispose();
       this.components.workable?.dispose();
       this.light.set(null);
     });
@@ -350,16 +349,12 @@ export class MushtreeInstance extends PrefabInstance {
   }
 
   private createGrowable(): void {
-    const growable = addComponent(
-      this,
-      'growable',
-      Growable,
-      STAGE_SCALE.map((scale, index) => ({
-        time: () => MUSHTREE_GROWTH_TIME[index].base + (Math.random() * 2 - 1) * MUSHTREE_GROWTH_TIME[index].random,
-        fn: () => this.setScale(scale),
-        growfn: () => this.doGrow(NEXT_STAGE[index]),
-      })),
-    );
+    const growable = addComponent(this, 'growable', Growable);
+    growable.stages = STAGE_SCALE.map((scale, index) => ({
+      time: () => MUSHTREE_GROWTH_TIME[index].base + (Math.random() * 2 - 1) * MUSHTREE_GROWTH_TIME[index].random,
+      fn: () => this.setScale(scale),
+      growfn: () => this.doGrow(NEXT_STAGE[index]),
+    }));
     growable.loopstages = true;
     growable.growonly = true;
   }

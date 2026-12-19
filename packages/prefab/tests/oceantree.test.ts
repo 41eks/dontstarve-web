@@ -219,7 +219,10 @@ it('rebuilds the declared bank, clip and layers after tile sleep', async () => {
     expect(inst.sprite.sprite.value.source).toEqual(before.source);
     expect(sway(inst)).toEqual(before.clip);
     expect(inst.sprite.sprite.value.appearance).toEqual(before.appearance);
-    expect(records()).toEqual([saved]);
+    // growable.lua OnEntityWake keeps sleeptime when no time passed asleep, and OnSave writes it.
+    expect(records()).toEqual([
+      { ...saved, components: { ...saved.components, growable: { stage: 2, time: 900, sleeptime: 0 } } },
+    ]);
   } finally {
     dispose();
   }
