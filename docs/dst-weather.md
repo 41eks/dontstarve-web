@@ -107,7 +107,7 @@ snowCovered = snowlevel >= 0.015
 
 - 水花通过 `playOnce("anim")` 播放，动画结束回到对象池；停雨清理空闲池，正在播放的水花自然完成。水花从实际地面位置参与共享的实体脚点排序，不能随雨丝一起放进雪花覆盖层。
 - 停雨立即停止循环雨声及新发射，既有雨丝自然到期；重新下雨创建新的雨声播放句柄，不重用已停止的音源。
-- 雨声使用 `dontstarve/AMB/rain`，由共享 `PreloadSounds`、`PlaySound` 播放，持续更新 `intensity = rainRate`。重／中／轻三层循环分别来自 `forest_stream.fsb-74.ogg`、`forest_stream.fsb-76.ogg`、`forest_stream.fsb-75.ogg`，按 FEV 包络混合，不能按文件名猜映射或每帧重播。
+- 雨声使用 `dontstarve/AMB/rain`，由共享 `PreloadSounds`、`PlaySound` 播放，持续更新 `intensity = rainRate`。佩戴带 `umbrella` 标签的装备时按 `weather.lua` 另播 `dontstarve/rain/rain_on_umbrella`（洞穴为 `dontstarve/cave/cave_rain_on_umbrella`），环境雨声的强度减 0.4，不大于 0 时停止；雨罩和树下的雨声未接入。重／中／轻三层循环分别来自 `forest_stream.fsb-74.ogg`、`forest_stream.fsb-76.ogg`、`forest_stream.fsb-75.ogg`，按 FEV 包络混合，不能按文件名猜映射或每帧重播。
 - 预加载／解码及用户手势恢复音频使用共享音频设施。详细映射和提取约束见 [雨声](vgmstream-cli-guide.md#雨声)。
 
 ## 雪花的画面约束

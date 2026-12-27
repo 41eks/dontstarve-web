@@ -121,7 +121,7 @@ function finite(value: number, name: string): number {
  * hysteresis. With `options.lightning` (the surface; caveweather.lua has none) it strikes near a joined player, or
  * thunders, at the lightning mode's precipitation (`ms_setlightningmode`, `ms_setlightningdelay`); the strike itself
  * is ms_sendlightningstrike's (lightning.ts SendLightningStrike). Everything else in weather.lua (lunar hail,
- * precipitation modes, the seasonal moisture rate, sounds, fx, the other ms_* events) is marked where it belongs: `Not ported (Lua a-b)` comments quote the Lua in the
+ * precipitation modes, the seasonal moisture rate, sounds and fx outside rain.ts, the other ms_* events) is marked where it belongs: `Not ported (Lua a-b)` comments quote the Lua in the
  * constructor, OnUpdate and OnSave, and each unported function is its scaffold method, commented out.
  */
 export class Weather {
@@ -522,7 +522,8 @@ export class Weather {
         this.wetState.set(true);
       }
     });
-    // Not ported (Lua 964-1049): rain sounds and fx emission rates; display/rainfall and snowfall follow rainRate/snowRate.
+    // Lua 964-1049: rain.ts plays the ambient and umbrella rain sounds; display/rainfall and snowfall follow
+    // rainRate/snowRate. Not ported: the rain dome's and the sheltering tree's sounds, and lunar hail.
     //   local preciprate_sound = nil
     //
     //   if _preciptype:value() == PRECIP_TYPES.rain then
@@ -851,45 +852,9 @@ export class Weather {
   // Not ported (Lua 1125): LongUpdate; the world only calls OnUpdate.
   //   self.LongUpdate = self.OnUpdate
 
-  // Lua 256-270. A constructor local function: it closes over the constructor's locals.
-  // StartAmbientRainSound(intensity: unknown): void {
-  //   Lua 257-260: local sound =
-  //     _preciptype:value() == PRECIP_TYPES.lunarhail and
-  //     "rifts3/lunarhail/lunar_rainAMB" or
-  //     "dontstarve/AMB/rain"
-  //   TODO<void>(257);
-  //   if (
-  //     Lua 262: _rainsound ~= sound
-  //     TODO<boolean>(262)
-  //   ) {
-  //     if (
-  //       Lua 263: _rainsound
-  //       TODO<boolean>(263)
-  //     ) {
-  //       Lua 264: _world.SoundEmitter:KillSound("rain")
-  //       TODO<void>(264);
-  //     }
-  //     Lua 266: _rainsound = sound
-  //     TODO<void>(266);
-  //     Lua 267: _world.SoundEmitter:PlaySound(sound, "rain")
-  //     TODO<void>(267);
-  //   }
-  //   Lua 269: _world.SoundEmitter:SetParameter("rain", "intensity", intensity)
-  //   TODO<void>(269);
-  // }
+  // Lua 256-270: StartAmbientRainSound is rain.ts's.
 
-  // Lua 272-277. A constructor local function: it closes over the constructor's locals.
-  // StopAmbientRainSound(): void {
-  //   if (
-  //     Lua 273: _rainsound
-  //     TODO<boolean>(273)
-  //   ) {
-  //     Lua 274: _rainsound = nil
-  //     TODO<void>(274);
-  //     Lua 275: _world.SoundEmitter:KillSound("rain")
-  //     TODO<void>(275);
-  //   }
-  // }
+  // Lua 272-277: StopAmbientRainSound is rain.ts's.
 
   // Lua 279-293. A constructor local function: it closes over the constructor's locals.
   // StartTreeRainSound(intensity: unknown): void {
@@ -931,51 +896,9 @@ export class Weather {
   //   }
   // }
 
-  // Lua 302-322. A constructor local function: it closes over the constructor's locals.
-  // StartUmbrellaRainSound(): void {
-  //   Lua 303: local umbrella = _activatedplayer.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-  //   TODO<void>(303);
-  //   Lua 304-313: local sound =
-  //     umbrella and umbrella:HasTag("metal") and
-  //     (	_preciptype:value() == PRECIP_TYPES.lunarhail and
-  //     "meta4/winona_teleumbrella/hail_on_teleumbrella" or
-  //     "meta4/winona_teleumbrella/rain_on_teleumbrella"
-  //     ) or
-  //     (	_preciptype:value() == PRECIP_TYPES.lunarhail and
-  //     "rifts3/lunarhail/hail_on_umbrella" or
-  //     "dontstarve/rain/rain_on_umbrella"
-  //     )
-  //   TODO<void>(304);
-  //   if (
-  //     Lua 315: _umbrellarainsound ~= sound
-  //     TODO<boolean>(315)
-  //   ) {
-  //     if (
-  //       Lua 316: _umbrellarainsound
-  //       TODO<boolean>(316)
-  //     ) {
-  //       Lua 317: TheFocalPoint.SoundEmitter:KillSound("umbrellarainsound")
-  //       TODO<void>(317);
-  //     }
-  //     Lua 319: _umbrellarainsound = sound
-  //     TODO<void>(319);
-  //     Lua 320: TheFocalPoint.SoundEmitter:PlaySound(sound, "umbrellarainsound")
-  //     TODO<void>(320);
-  //   }
-  // }
+  // Lua 302-322: StartUmbrellaRainSound is rain.ts's.
 
-  // Lua 324-329. A constructor local function: it closes over the constructor's locals.
-  // StopUmbrellaRainSound(): void {
-  //   if (
-  //     Lua 325: _umbrellarainsound
-  //     TODO<boolean>(325)
-  //   ) {
-  //     Lua 326: _umbrellarainsound = nil
-  //     TODO<void>(326);
-  //     Lua 327: TheFocalPoint.SoundEmitter:KillSound("umbrellarainsound")
-  //     TODO<void>(327);
-  //   }
-  // }
+  // Lua 324-329: StopUmbrellaRainSound is rain.ts's.
 
   // Lua 331-336. A constructor local function: it closes over the constructor's locals.
   // StartBarrierSound(): void {

@@ -75,5 +75,4 @@ The bank has one clip, `anim`, 1 frame in all eight facings. The hat's only play
 open-top art and the floater. `tests/integration/eyebrellahat.test.ts` covers it. Not ported:
 
 - `temperature.lua` `GetInsulation`'s sum over the wearer's equipment: no player `temperature` reads the insulator.
-- `weather.ts` keeps the `EquipHasTag("umbrella")` rain sound as not ported.
 - `SetOnEquipToModel`: no TS equippable equips to a model.

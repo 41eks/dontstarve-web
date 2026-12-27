@@ -4619,6 +4619,20 @@ const sounds = {
     loop: false,
     volume: 0.305492103099823,
   },
+  // weather.lua / caveweather.lua StartUmbrellaRainSound → dontstarve.fev sounddefs 593 (umbrella_rain_LP) and 1201
+  // (DST_cave_umbrella_V2); both play until KillSound.
+  'dontstarve/rain/rain_on_umbrella': {
+    bank: 'forest_stream',
+    streams: [144],
+    loop: true,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/cave/cave_rain_on_umbrella': {
+    bank: 'cave_AMB',
+    streams: [54],
+    loop: true,
+    volume: 0.7079457640647888,
+  },
   // sculptingtable.lua onbuilt → dontstarve.fev sounddef sfx/together/sculpting_table/sculpting_station_craft-01.wav → sfx stream 910.
   'dontstarve/common/together/sculpting_table/craft': {
     bank: 'sfx',

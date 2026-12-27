@@ -215,7 +215,7 @@ inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮�
 `playervision` 组件按装备标签开关，见 [光照文档](../../docs/dst-lighting.md#当前项目中的实现)。
 `c_spawn("molehat")` 在鼠标位置生成，`c_give("molehat")` 放入物品栏；`c_save()` 保存剩余燃料（满燃料不写）。
 眼球伞 `eyebrellahat`（`eyebrellahat.ts`）按 `hats.lua` 的 `fns.eyebrella` 填写，数值取自生成的 `eyebrellahat.schema.ts`：
-`umbrella`、`open_top_hat`、`waterproofer` 标签，`USAGE` 燃料 4320 秒（只在佩戴时消耗），防水 1（佩戴者不被雨淋湿）、
+`umbrella`（下雨时播放伞下的雨声）、`open_top_hat`、`waterproofer` 标签，`USAGE` 燃料 4320 秒（只在佩戴时消耗），防水 1（佩戴者不被雨淋湿）、
 `equippable.insulated`（防电击）、夏季隔热 240。耗尽时先移除再给佩戴者发 `umbrellaranout`，玩家随即换上物品栏里下一件同槽位的伞。
 佩戴者的阴影变为 2.2×1.4，脱下或耗尽时恢复 1.3×0.6；隔热值要等玩家的 `temperature` 移植后才起作用。
 `c_spawn("eyebrellahat")` 在鼠标位置生成，`c_give("eyebrellahat")` 放入物品栏；`c_save()` 保存剩余燃料（满燃料不写）与皮肤。

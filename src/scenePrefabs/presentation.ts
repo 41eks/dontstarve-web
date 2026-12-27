@@ -6,7 +6,7 @@ import { WAVE_SHORE_ID, WaveShoreInstance, waveShoreRegistration } from '@dontst
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
 import { staffLightRegistration } from '@dontstarve-web/prefab/stafflight';
 import { ReskinEffects } from '@dontstarve-web/prefab/reskin_tool';
-import { RainEffect } from '@dontstarve-web/prefab/rain';
+import { CAVE_UMBRELLA_RAIN_SOUND, RainEffect, UMBRELLA_RAIN_SOUND } from '@dontstarve-web/prefab/rain';
 import { SnowEffect } from '@dontstarve-web/prefab/snow';
 import { WORLD_SCALE } from '../../packages/prefab/src/standardcomponents';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
@@ -27,7 +27,14 @@ export function registerReskinEffects(target: ScenePrefabTarget, { scene }: Scen
 
 export function registerRain(
   target: ScenePrefabTarget,
-  { worldState, camera, player, scene }: ScenePrefabInputs<'worldState' | 'camera' | 'player' | 'scene'>,
+  {
+    worldState,
+    inventory,
+    isCave,
+    camera,
+    player,
+    scene,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'isCave' | 'camera' | 'player' | 'scene'>,
 ) {
   const { registry } = target;
   const rain = new RainEffect({
@@ -37,6 +44,8 @@ export function registerRain(
     getFocus: () => player.position,
     camera,
     rate: worldState.weather.rainRate,
+    inventory,
+    umbrellaSound: isCave ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
   });
   registry.register(PREFAB_DEFINITIONS.rain, {
     exportRecords: () => [],
