@@ -6472,3 +6472,35 @@ about those, not about what the functions return: a strong stomach does not spar
 - `stubs` gives the haunt a `Launch` that only pushes `launched`; `physics.lua`'s own is not recorded.
 - `--unexecuted` lists 40-41, the other two idols' floater: not applicable.
 - `clipsNotInBank` is empty. `dynamicClips` holds `"idle_"..were_mode` (31), which is `idle_goose` here.
+
+## Dead sea bones (`dead_sea_bones`)
+
+```bash
+python3 packages/prefab/scripts/import-rocks.py --prefab dead_sea_bones --check
+pnpm extract:lua --prefab dead_sea_bones
+pnpm extract:lua --prefab dead_sea_bones --unexecuted
+pnpm extract:lua --prefab dead_sea_bones --check
+for fn in on_hammer on_hammering_finished on_save set_bones_type on_load dead_sea_bones; do
+  pnpm extract:lua --prefab dead_sea_bones --state-drafts --scaffold "$fn"
+done
+```
+
+`prefabs/dead_sea_bones.lua` returns this one prefab. It has no stategraph, brain, child entity or skin, so `--declarations`
+and `--replay` do not apply. Its world state is `animnum` (1-3), which `set_bones_type` draws and `on_save` keeps.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank/build `fishbones`, `idle_1`, one facing, tag `blocker`, capsule 0.25 by 2; `animnum` nil |
+| `master-type1`-`3` | seeds 46, 41, 40; a strike with 2 work left; save | Play `idle_1`, Play `idle_<n>`; then Play `mine_<n>`, Push `idle_<n>`; saves `{ animnum = n }` |
+| `master-break` | three strikes on type 2: `onwork` with 2, 1 and 0 left, then `onfinish` | `mine_2`, `idle_2` twice and no clip at 0; `DropLoot`, `collapse_small` at the bones with `SetMaterial("rock")`, `Remove`, in that order |
+| `master-load1`-`3` | `POPULATING`, `OnLoad({ animnum = n })`, save | no draw in `fn`; Play `idle_<n>`; saves `n` |
+| `master-load-nil1`-`3`, `master-load-empty` | `POPULATING`, `OnLoad(nil)` or `OnLoad({})` | `OnLoad` draws the preset |
+| `master-reload` | type 2 outside `POPULATING`: `OnLoad` with 2, nil, then 3 | the first two change and play nothing; the third plays `idle_3` |
+| `master-unset` | `POPULATING` with no `OnLoad`, a strike, save | `mine_1`, `idle_1` from `inst.animnum or 1`; saves no `animnum` |
+| `master-haunt` | the haunt callback | returns `false` and does no work |
+
+- No Play or Push passes a loop argument (the snapshot's `loop` is `omitted`), so the port has to pass it explicitly.
+- `SetPersistData` (`entityscript.lua` 1986-1988) calls `OnLoad` for a record without data too, which is why nil draws.
+- The strikes call the callbacks in the order of `Workable:WorkedBy_Internal` (`workable.lua` 151-164); `workable` is a
+  stand-in here. `lootdropper` is one too: the third boneshard's 0.5 chance is in `lootTable`, not rolled.
+- `--unexecuted` is empty. `clipsNotInBank` and `dynamicClips` are empty, and the bank holds only the six clips played.
