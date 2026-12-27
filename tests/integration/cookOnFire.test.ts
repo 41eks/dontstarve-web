@@ -1,9 +1,13 @@
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { InventorySlot, inventorySlotAddress } from '../../packages/inventory/src';
 import { INVENTORY_ITEM_SPECS } from '../../src/inventoryItems';
-import { CampfireInstance } from '../../packages/prefab/src/campfire';
+import { CAMPFIRE_ID } from '../../packages/prefab/src/campfire';
+import * as sound from '../../packages/prefab/src/sound';
+import type { WorldContext } from '../../packages/prefab/src/worldContext';
+import { managedBuildings } from '../fixtures/managedBuildings';
 import { createBufferedAction } from '../../packages/stategraphs/src/actionfns';
 import { collectUseItemActions } from '../../packages/stategraphs/src/componentactions';
 import { wilsonPlayer } from '../fixtures/wilsonPlayer';
@@ -11,7 +15,11 @@ import { pickupDoer } from '../fixtures/playerDoer';
 import { withEntity } from '../fixtures/entityFixture';
 import { bindTestItemWorld, testInventoryStore } from '../fixtures/testInventory';
 
+let dispose: (() => void) | undefined;
 afterEach(() => {
+  dispose?.();
+  dispose = undefined;
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -34,8 +42,20 @@ function setup() {
   inventory.add('carrot', 2);
   const carrot = inventory.getEntity(inventorySlotAddress(0))!;
   const doer = pickupDoer(withEntity(new THREE.Group(), 'wilson'), inventory);
-  const fire = new CampfireInstance();
-  fire.setPosition(3, 0, 4);
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
+  );
+  vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
+  const buildings = managedBuildings({
+    scene: new THREE.Scene(),
+    player: new THREE.Group(),
+    camera: new THREE.PerspectiveCamera(),
+    ground: new THREE.Group(),
+    renderer: { domElement: new EventTarget() },
+  } as unknown as WorldContext);
+  dispose = () => buildings.dispose();
+  const fire = buildings.prefabs.spawn(CAMPFIRE_ID, new THREE.Vector3(3, 0, 4));
   return { inventory, carrot, doer, fire, graph: wilsonPlayer(() => 1).sg };
 }
 

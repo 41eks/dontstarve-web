@@ -121,6 +121,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `sculpture_knightbody` 只保留组件 `workable`（`maxwork` 必须为 10，`workleft` 0～10）。读档时工作量高于 6 为修好状态，0 为挖开待修复状态，其余保持覆盖状态。
 - `atrium_rubble` → `atriumRubble`：保留 `animid`（必有，1 或 2）和 `storyprogress`（1～5 的整数，`getstatus` 检查后才写入）；缺 `animid`、其他字段或值报错。`Cluster_65` 洞穴的 25 条记录都只有 `animid`。
 - `nightmaregrowth` → `nightmareGrowth`：`crack_rotation` 写为 `crackRotation`（度），`storyprogress` 为 1～5 的整数，两者都可缺；其他字段或值报错。`Cluster_65` 最新快照中洞穴有 1 个，地表没有。
+- `campfire` → `building`、`fueled.fuel`（0～270，满燃料时 Lua 不写）、`queued_charcoal`（只接受 `true`）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `nightlight` → `building`、`fueled.fuel`（0～540，满燃料时 Lua 不写）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴各有 1 个。
 - `oceantree_pillar` → `oceantreePillar`：保留 `droppedvines`（源码只写 `true`）；没有该字段时导入为空状态，其他字段或值报错。
 - `bullkelp_plant` → `pickable`（`caninteractwith`、`picked`、`time` → `regrowSeconds`，上限 1440 秒）。源父株没有自定义的存档回调；随机起始帧和色调在读档时重新取样。水下叶片由父株构造，源设置 `persists = false`，只保存父株。

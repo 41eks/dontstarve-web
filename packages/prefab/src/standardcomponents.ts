@@ -452,7 +452,7 @@ function propagatorWorld(inst: PrefabInstance): PropagatorWorld {
  */
 export function addPropagator(
   inst: PrefabInstance,
-  size: PropagatorSize,
+  size: PropagatorSize | 'default',
   fixed?: PropagatorValues,
   world: PropagatorWorld = propagatorWorld(inst),
 ): Propagator {

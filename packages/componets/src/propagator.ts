@@ -96,7 +96,7 @@ function tileInfo(inst: HeatTarget) {
 /** Lua 8-31. */
 export class Propagator {
   readonly flashpoint: number;
-  readonly propagaterange: number;
+  private readonly propagaterangeState = createSignal(0);
   /** Own copy of the watched season: the watch cleanup disposes memos that read it, so the range memo reads this. */
   private readonly seasonSignal = createSignal<SeasonState | undefined>(undefined);
   private stopSeason?: () => void;
@@ -158,9 +158,9 @@ export class Propagator {
     // standardcomponents.lua MakeSmall/Medium/LargePropagator.
     const settings = PROPAGATOR_SETTINGS[size];
     this.flashpoint = fixed?.flashpoint ?? randomValue(settings.flashpoint);
-    this.propagaterange = fixed?.propagaterange ?? randomValue(settings.propagaterange);
+    this.propagaterangeState.set(fixed?.propagaterange ?? randomValue(settings.propagaterange));
     this.propagationRangeMemo = createMemo(
-      () => this.propagaterange * (this.seasonSignal.get()?.season === 'spring' ? SPRING_FIRE_RANGE_MOD : 1),
+      () => this.propagaterangeState.get() * (this.seasonSignal.get()?.season === 'spring' ? SPRING_FIRE_RANGE_MOD : 1),
     );
     this.propagationRange = readonlySignal(this.propagationRangeMemo);
     this.heatoutput = fixed?.heatoutput ?? randomValue(settings.heatoutput);
@@ -184,6 +184,13 @@ export class Propagator {
         untrack(() => this.StartUpdating());
       }
     });
+  }
+  /** Lua 13: self.propagaterange, which a prefab also writes as its fire grows (campfire.lua 74). */
+  get propagaterange(): number {
+    return this.propagaterangeState.value;
+  }
+  set propagaterange(value: number) {
+    this.propagaterangeState.set(value);
   }
   /** Bind world content when an inventory inst first enters the ground prefab system. */
   setWorldContent(getWatchWorldContent: GetWatchWorldContent | undefined): void {

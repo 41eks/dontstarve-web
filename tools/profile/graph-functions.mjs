@@ -83,26 +83,41 @@ export function declareGraphFunctions({ graphs, brains, prefabFile, readSource, 
     }
   };
 
+  /** Each name's local functions, and the first global function of each name, collected once for a file. */
+  function functionsByName(index) {
+    if (!index.byName) {
+      const locals = new Map();
+      const globals = new Map();
+      const addLocal = (name, node) => locals.set(name, [...(locals.get(name) ?? []), node]);
+      for (const node of index.functions) {
+        if (node.isLocal && node.identifier?.type === 'Identifier') {
+          addLocal(node.identifier.name, node);
+        } else if (!node.isLocal && !globals.has(nameOf(index, node))) {
+          globals.set(nameOf(index, node), node);
+        }
+      }
+      walkLua(index.chunk, node => {
+        if (node.type === 'LocalStatement') {
+          node.variables.forEach((variable, i) => {
+            if (node.init[i]?.type === 'FunctionDeclaration') {
+              addLocal(variable.name, node.init[i]);
+            }
+          });
+        }
+      });
+      index.byName = { locals, globals };
+    }
+    return index.byName;
+  }
+
   /** The function `name` refers to in `index` at `position`: the nearest preceding local, else a global function. */
   function resolveName(index, name, position) {
-    const locals = index.functions.filter(
-      node => node.isLocal && node.identifier?.type === 'Identifier' && node.identifier.name === name,
-    );
-    const assigned = [];
-    walkLua(index.chunk, node => {
-      if (node.type === 'LocalStatement') {
-        node.variables.forEach((variable, i) => {
-          if (variable.name === name && node.init[i]?.type === 'FunctionDeclaration') {
-            assigned.push(node.init[i]);
-          }
-        });
-      }
-    });
-    const candidates = [...locals, ...assigned].filter(node => node.range[0] < position);
+    const { locals, globals } = functionsByName(index);
+    const candidates = (locals.get(name) ?? []).filter(node => node.range[0] < position);
     if (candidates.length) {
       return candidates.sort((a, b) => b.range[0] - a.range[0])[0];
     }
-    return index.functions.find(node => !node.isLocal && nameOf(index, node) === name);
+    return globals.get(name);
   }
 
   // Prefab instance functions: inst.name = function or local function, assigned in the prefab file.

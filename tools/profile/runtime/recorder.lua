@@ -5,7 +5,7 @@ local task_callbacks, work_callbacks, item_callbacks = {}, {}, {}
 -- boatringdata:SetRadius by entity, which boatring:GetRadius reads back (boat.lua OnLoadPostPass).
 local ring_radius = {}
 local engine_callbacks, float_settings, item_skins = {}, {}, {}
-local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {} local source_component_loader local extra_listeners, collision_callbacks, recorded_inst, environment = {}, {}, nil, nil local api_on_capture local api_on_missing local updating, on_create, world_answers = {}, nil, {} -- world_answers: what a step made a worldReturns method answer from then on. updating: the updatelooper components update.lua would update; on_create: the replay's hook on each new entity (replay.looper).
+local event_callbacks, periodic_callbacks, next_tasks = {}, {}, {} local source_component_loader local extra_listeners, collision_callbacks, recorded_inst, environment = {}, {}, nil, nil local api_on_capture local api_on_missing local updating, on_create, world_answers = {}, nil, {} local api_component_updates -- world_answers: what a step made a worldReturns method answer from then on. updating: the updatelooper components update.lua would update; on_create: the replay's hook on each new entity (replay.looper).
 local world_watchers, animation_setters = {}, {} -- animation_setters: a `currentAnimation` step's clip, by entity.
 local component_callbacks, entity_fields = {}, {}
 local vector3, physics_radius_override, stackable_methods, create_entity
@@ -104,7 +104,7 @@ local component_methods = {
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything", "DropItem" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy", "SetShouldRecoilFn" },
     ghostgestalter = {},
-    burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
+    burnable = { "SetFXLevel", "FixFX", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
     propagator = { "SetOnFlashPoint" },
     hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
@@ -143,7 +143,7 @@ local component_methods = {
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen", "SetSpawnedFn" },
     timer = {}, plantresearchable = { "SetResearchFn" }, farmsoildrinker = {}, farmplanttendable = { "SetTendable", "TendTo" }, -- weed_plants.lua.
-    sanityaura = {}, damagereflect = { "SetDefaultDamage" },
+    sanityaura = {}, cooker = {}, storytellingprop = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
     prototyper = {},
     -- walls.lua.
@@ -364,7 +364,7 @@ create_entity = function()
         return tags[tag] == true end; methods.HasAnyTag = function(_, ...) for _, tag in ipairs(type((...)) == "table" and (...) or { ... }) do if tags[tag] then return true end end return false
     end methods.HasOneOfTags = methods.HasAnyTag -- entityscript.lua:594.
     methods.AddComponent = function(self, name)
-        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) if name == "amphibiouscreature" or name == "embarker" or name == "updatelooper" or name == "complexprojectile" then local fields = entity_fields[self] fields.replica = fields.replica or {} fields.StartUpdatingComponent = function(_, component) record(entity, "inst", "call", "StartUpdatingComponent", name) if name == "updatelooper" or name == "complexprojectile" then updating[#updating + 1] = component end end fields.StopUpdatingComponent = function(_, component) record(entity, "inst", "call", "StopUpdatingComponent", name) for i = #updating, 1, -1 do if updating[i] == component then table.remove(updating, i) end end end end local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = component_methods[name] if scenario.componentMethods and scenario.componentMethods[name] then names = { table.unpack(names or {}) } for _, method in ipairs(scenario.componentMethods[name]) do names[#names + 1] = method end end assert(names or api_on_missing, "unsupported component: " .. name) names = names or {} -- componentMethods: a profile's further components and recorded component methods.
+        for _, module in ipairs(scenario.sourceComponents or {}) do if module == name then record(entity, "inst", "call", "AddComponent", name) if scenario.componentUpdates then api_component_updates(self, entity, components, name) elseif name == "amphibiouscreature" or name == "embarker" or name == "updatelooper" or name == "complexprojectile" then local fields = entity_fields[self] fields.replica = fields.replica or {} fields.StartUpdatingComponent = function(_, component) record(entity, "inst", "call", "StartUpdatingComponent", name) if name == "updatelooper" or name == "complexprojectile" then updating[#updating + 1] = component end end fields.StopUpdatingComponent = function(_, component) record(entity, "inst", "call", "StopUpdatingComponent", name) for i = #updating, 1, -1 do if updating[i] == component then table.remove(updating, i) end end end end local component = source_component_loader("components/" .. name)(self) components[name] = component return component end end; local names = component_methods[name] if scenario.componentMethods and scenario.componentMethods[name] then names = { table.unpack(names or {}) } for _, method in ipairs(scenario.componentMethods[name]) do names[#names + 1] = method end end assert(names or api_on_missing, "unsupported component: " .. name) names = names or {} -- componentMethods: a profile's further components and recorded component methods.
         record(entity, "inst", "call", "AddComponent", name)
         local target = "components." .. name
         local component_calls = name == "stackable" and stackable_methods(entity, target) or recorded_methods(entity, target, names); if name == "lootdropper" then component_calls.SetChanceLootTable = function(component, loot) record(entity, target, "call", "SetChanceLootTable", loot) proxy_values[component].chanceloottable = loot end end -- lootdropper.lua keeps the table name.
@@ -586,7 +586,7 @@ create_entity = function()
                 record(entity, target, "call", "Ignite")
                 burning = true
             end
-            component_calls.IsBurning = function() return burning end
+            component_calls.IsBurning = function() return burning end if scenario.burnFxChild then component_calls.fxchildren = { { Transform = { SetPosition = function(_, ...) record(entity, target .. ".fxchildren", "call", "SetPosition", ...) end } } } end -- burnFxChild: the fire SpawnFX made, which prefabskin.lua campfire_init_fn moves.
             component_calls.GetLargestLightRadius = function() return light_radius end
         elseif name == "fueled" then
             -- components/fueled.lua: the section queries follow the recorded fuel level; no callback runs by itself.
@@ -942,7 +942,7 @@ local api = {
         if equipped_scenario or scenario.skinNames then -- skinNames: the engine names the skin before init_fn (bundle.lua's GetSkinName).
             item_skins[proxies[inst].entity] = skin.name
         end
-        skin.init_fn(inst, nil)
+        if skin.init_fn ~= nil then skin.init_fn(inst, nil) end -- A character's base skin has none: skinner.lua reads its builds.
     end,
     runFloater = function(inst, floater)
         for _, entry in ipairs(float_settings[proxies[inst].entity]) do
@@ -1071,7 +1071,7 @@ api.extend = function(object, values, methods)
         proxy_values[object][name] = value
     end
     for name, method in pairs(methods or {}) do
-        proxy_methods[object][name] = method
+        if proxy_methods[object] == nil then object[name] = method else proxy_methods[object][name] = method end -- An original component (sourceComponents) takes the method itself.
     end
 end
 
@@ -1285,6 +1285,44 @@ function api.fly(inst, ticks, dt)
         for _, component in ipairs({ table.unpack(updating) }) do component:OnUpdate(dt) end
         local motor = last("SetMotorVel")
         position = { position[1] + motor[1] * dt, position[2] + motor[2] * dt, position[3] - motor[3] * dt }
+    end
+end
+
+-- scenario.componentUpdates: what the original components of sourceComponents ask of their entity. Each one's
+-- StartUpdatingComponent is recorded under its own name (replay.looper runs the updates), `replica` is there for the
+-- components that mirror into it, health's replica setters are recorded, and the entity is visible unless `hidden`.
+api_component_updates = function(inst, entity, components, name)
+    local fields = entity_fields[inst]
+    fields.replica = fields.replica or {}
+    if name == "health" then
+        fields.replica.health = recorded_methods(entity, "replica.health", {
+            "SetMax", "SetCurrent", "SetIsDead", "SetIsTakingFireDamage", "SetIsTakingFireDamageLow",
+            "SetLunarBurnFlags", "SetPenalty", "SetCanMurder", "SetCanHeal",
+        })
+    end
+    proxy_methods[fields.entity].IsVisible = function() return scenario.hidden ~= true end
+    local function name_of(component)
+        for key, value in pairs(components) do
+            if value == component then return key end
+        end
+        return name -- A constructor starts its updates before AddComponent stores it.
+    end
+    fields.StartUpdatingComponent = function(_, component)
+        record(entity, "inst", "call", "StartUpdatingComponent", name_of(component))
+        updating[#updating + 1] = component
+    end
+    fields.StopUpdatingComponent = function(_, component)
+        record(entity, "inst", "call", "StopUpdatingComponent", name_of(component))
+        for i = #updating, 1, -1 do
+            if updating[i] == component then table.remove(updating, i) end
+        end
+    end
+    fields.AddOrRemoveTag = function(self, tag, add)
+        if add then self:AddTag(tag) else self:RemoveTag(tag) end
+    end
+    if name == "talker" then -- Its lines run in scheduler.lua's threads (replay.scheduler); what it broadcasts is recorded.
+        fields.StartThread = function(self, fn) return environment.StartThread(fn, self.GUID) end
+        environment.TheNet.Talker = function(_, message) record(entity, "TheNet", "call", "Talker", message) end
     end
 end
 

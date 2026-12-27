@@ -663,7 +663,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `planted_flower` | 可生成 | 不能入栏 | `prefabs/flower.lua:plantedflowerfn`：将 prefab 设为 flower，planted=true；由 butterfly.lua:OnDeploy 生成 |
 | `firepit` | 可生成 | 不能入栏 | `prefabs/firepit.lua` |
 | `coldfirepit` | 可生成 | 不能入栏 | `prefabs/coldfirepit.lua` |
-| `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua` |
+| `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua`：`fueled` 4 段、`campfirefire`、雨天加速消耗、作祟加燃料，燃尽留下灰烬或木炭后消散；项目存档 `fueled.fuel`（满燃料时省略）、`queued_charcoal` |
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
 | `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua` |
 | `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua` |
