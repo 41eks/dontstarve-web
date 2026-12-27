@@ -256,8 +256,8 @@ export interface SpriteDeclaration {
   readonly appearance: ReadonlyMap<string, AppearanceJson>;
 }
 
-/** Transform:SetTwoFaced, SetFourFaced, SetSixFaced and SetEightFaced; '8-travel' is eight faces on an inst that walks. */
-export type FacingMode = 2 | 4 | 6 | 8 | '8-travel';
+/** Transform:SetTwoFaced, SetFourFaced, SetSixFaced and SetEightFaced. */
+export type FacingMode = 2 | 4 | 6 | 8;
 
 /** What the display draws: the entity's declaration in the entity's lifecycle, derived from both. */
 export interface SpriteJson extends SpriteDeclaration {

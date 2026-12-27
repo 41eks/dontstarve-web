@@ -136,16 +136,16 @@ it('restores a saved hole with its Lua clips, tags, layers and surface child', a
       expect(inst.sprite.sprite.value.facing).toBe(FACING.UP);
     }
     expect(sprite.quaternion.equals(turned)).toBe(true);
-    // The left diagonals take the other left-diagonal frame: the default heading 45 shows the frame stored as UPLEFT.
+    // The left-hand clips are stored as mirror images, so they are drawn flipped.
     s.cameraFacing.set(facingFromHeading(45));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value.facing).toBe(FACING.UPLEFT);
+      expect(inst.sprite.sprite.value).toMatchObject({ facing: FACING.DOWNLEFT, animScale: [-1, 1] });
     }
-    s.cameraFacing.set(facingFromHeading(135));
+    s.cameraFacing.set(facingFromHeading(225));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value.facing).toBe(FACING.DOWNLEFT);
+      expect(inst.sprite.sprite.value).toMatchObject({ facing: FACING.UPRIGHT, animScale: undefined });
     }
     expect(s.registry.exportRecords().cave_hole).toEqual([record]);
     hole.remove();

@@ -101,7 +101,7 @@ it('restores portal ground layers, its shadow child and statue work state withou
     expect(portal.children[0].children[0].rotation.x).toBe(-Math.PI / 2);
     expect(portal.children[0].children[0].children[0].renderOrder).toBe(portalOrder);
     expect(shadow.children[0].children[0].children[0].renderOrder).toBeLessThan(portalOrder);
-    expect(shadowInstance.sprite.sprite.value.facing).toBe(FACING.UPRIGHT);
+    expect(shadowInstance.sprite.sprite.value.facing).toBe(FACING.UPLEFT);
     expect(prefabInstance(statue)!.sprite.currentAnimation).toMatch(/^idle_med_/);
     expect(prefabs.exportRecords()).toEqual(records);
     awake.set(false);

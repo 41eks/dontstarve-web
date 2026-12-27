@@ -129,7 +129,7 @@ it('spawns rope_bridge_fx for each saved bridge tile as ropebridgemanager OnLoad
     expect(fx.persists).toBe(false);
     // Eight-faced OnGround art: the camera's DOWN facing, turned by the -90 rotation.
     expect(fx.sprite.sprite.value.facing).toBe(FACING.RIGHT);
-    cameraFacing.set(FACING.LEFT);
+    cameraFacing.set(FACING.RIGHT);
     expect(fx.sprite.sprite.value.facing).toBe(FACING.DOWN);
     expect(fx.sprite.sprite.value.ground).toEqual({ renderOrder: 0, flat: true });
 

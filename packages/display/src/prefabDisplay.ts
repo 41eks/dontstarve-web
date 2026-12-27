@@ -50,7 +50,6 @@ import {
   facingFromRotation,
   fourFacingFromRotation,
   sixFacingFromRotation,
-  travelFacingFromRotation,
   twoFacingFromRotation,
   selectsFacing,
 } from '@dontstarve-web/animation/facing';
@@ -622,9 +621,7 @@ export class PrefabDisplay {
             ? fourFacingFromRotation
             : json.facingMode === 6
               ? sixFacingFromRotation
-              : json.facingMode === '8-travel'
-                ? travelFacingFromRotation
-                : facingFromRotation
+              : facingFromRotation
       )(json.facingRotation, heading);
       const source = this.resolveSource(json.source);
       const clips = source?.animations.animations.filter(
