@@ -441,6 +441,16 @@ class RegionImportTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert(bad)
 
+    def test_goose_idol_keeps_its_stack_and_moisture_and_rejects_other_state(self):
+        convert = lambda data: PREFAB['convert_components']('wereitem_goose', data)
+        moisture = {'moisture': 40, 'wet': True}
+        self.assertEqual(convert({}), {})
+        self.assertEqual(convert({'stackable': {'stack': 3}, 'inventoryitemmoisture': moisture}),
+                         {'stackable': {'stack': 3}, 'inventoryitemmoisture': moisture})
+        for bad in ({'stackable': {'stack': 11}}, {'edible': {'chill': 1}}, {'were_mode': 'moose'}):
+            with self.assertRaises(ValueError):
+                convert(bad)
+
     def test_malbatross_sculpture_source_group_imports_as_marble_and_rejects_other_materials(self):
         convert = lambda data: PREFAB['convert_components']('chesspiece_malbatross', data)
         self.assertEqual(convert({'materialid': 1, 'submersible': {'force_no_repositioning': False}}),

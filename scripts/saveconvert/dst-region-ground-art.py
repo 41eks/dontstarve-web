@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 GROUND_ART_WITH_ENTITY_RULES = {'mole', 'bee', 'killerbee', 'rabbit', 'carrat', 'spider', 'spider_warrior', 'spider_dropper', 'spider_healer', 'spider_hider', 'spider_spitter', 'spider_water', 'spider_moon', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
                      'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe',
                      'ruins_bat', 'staff_tornado',
-                     'pickaxe_lunarplant', 'voidcloth_umbrella', 'bomb_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap', 'blueprint', 'sketch'}
+                     'pickaxe_lunarplant', 'voidcloth_umbrella', 'bomb_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap', 'blueprint', 'sketch',
+                     'wereitem_goose'}
 
 
 def ground_art_catalog():

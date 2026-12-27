@@ -1100,6 +1100,10 @@ ENTITIES = {
     # bundle.lua MakeWrap("bundle", ...): stackable (STACK_SIZE_MEDITEM 20) and moisture; bundlemaker saves nothing.
     'bundlewrap': entity({'stackable': stackable(20), 'inventoryitemmoisture': inventory_item_moisture('source')},
                          skins=set(GROUND_ART['staticItems']['bundlewrap']['skinArchives']), height='raised'),
+    # wereitems.lua MakeWereItem has no prefab OnSave: stackable (STACK_SIZE_LARGEITEM 10) and the inventory item's
+    # moisture. Edible saves only a chill, which the idol never has, and burnable nothing at rest; any other key fails.
+    'wereitem_goose': entity({'stackable': stackable(10), 'inventoryitemmoisture': inventory_item_moisture('source')},
+                             height='raised'),
     'trap': entity(C['trap_saved_fields'](8),
                    skins=set(GROUND_ART['staticItems']['trap']['skinArchives']), height='raised'),
     # hats.lua fns.mole has no prefab OnSave: the WORMLIGHT fuel while it is not full and the inventory item's moisture.
