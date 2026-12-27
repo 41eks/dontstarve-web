@@ -603,6 +603,9 @@
     "pond_cave",
     "pond_mos",
     "resurrectionstone",
+    "rock_ice",
+    "rock_ice_temperature",
+    "sharkboi_ice_hazard",
     "klaus_sack",
     "daywalker_pillar",
     "multiplayer_portal_moonrock",
@@ -1665,6 +1668,18 @@
     "resurrectionstone": {
       "source": 2,
       "imported": 2
+    },
+    "rock_ice": {
+      "source": 16,
+      "imported": 16
+    },
+    "rock_ice_temperature": {
+      "source": 0,
+      "imported": 0
+    },
+    "sharkboi_ice_hazard": {
+      "source": 65,
+      "imported": 65
     },
     "klaus_sack": {
       "source": 0,
@@ -91295,6 +91310,978 @@
         -194
       ],
       "sourceNode": "Make a pick:3:Plain"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111633",
+      "prefab": "rock_ice",
+      "sourceIndex": 1,
+      "sourceId": 111633,
+      "sourcePosition": [
+        -196.16,
+        0,
+        -291.27
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111635",
+      "prefab": "rock_ice",
+      "sourceIndex": 2,
+      "sourceId": 111635,
+      "sourcePosition": [
+        -179.6,
+        0,
+        -247.61
+      ],
+      "sourceNode": "Dig that rock:7:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111637",
+      "prefab": "rock_ice",
+      "sourceIndex": 3,
+      "sourceId": 111637,
+      "sourcePosition": [
+        363.81,
+        0,
+        15.3
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111639",
+      "prefab": "rock_ice",
+      "sourceIndex": 4,
+      "sourceId": 111639,
+      "sourcePosition": [
+        323.16,
+        0,
+        12.27
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111641",
+      "prefab": "rock_ice",
+      "sourceIndex": 5,
+      "sourceId": 111641,
+      "sourcePosition": [
+        259.68,
+        0,
+        171.64
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111643",
+      "prefab": "rock_ice",
+      "sourceIndex": 6,
+      "sourceId": 111643,
+      "sourcePosition": [
+        -203.55,
+        0,
+        -299.35
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111645",
+      "prefab": "rock_ice",
+      "sourceIndex": 7,
+      "sourceId": 111645,
+      "sourcePosition": [
+        -172.67,
+        0,
+        -271.19
+      ],
+      "sourceNode": "Dig that rock:7:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111647",
+      "prefab": "rock_ice",
+      "sourceIndex": 8,
+      "sourceId": 111647,
+      "sourcePosition": [
+        503.78,
+        0,
+        -31.95
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111649",
+      "prefab": "rock_ice",
+      "sourceIndex": 9,
+      "sourceId": 111649,
+      "sourcePosition": [
+        423.54,
+        0,
+        -103.09
+      ],
+      "sourceNode": "Kill the spiders:BG_95:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111651",
+      "prefab": "rock_ice",
+      "sourceIndex": 10,
+      "sourceId": 111651,
+      "sourcePosition": [
+        435.94,
+        0,
+        -80.22
+      ],
+      "sourceNode": "Kill the spiders:BG_95:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111653",
+      "prefab": "rock_ice",
+      "sourceIndex": 11,
+      "sourceId": 111653,
+      "sourcePosition": [
+        495.47,
+        0,
+        16.76
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111655",
+      "prefab": "rock_ice",
+      "sourceIndex": 12,
+      "sourceId": 111655,
+      "sourcePosition": [
+        360.33,
+        0,
+        51.65
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111657",
+      "prefab": "rock_ice",
+      "sourceIndex": 13,
+      "sourceId": 111657,
+      "sourcePosition": [
+        500.09,
+        0,
+        -19.16
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111659",
+      "prefab": "rock_ice",
+      "sourceIndex": 14,
+      "sourceId": 111659,
+      "sourcePosition": [
+        316.98,
+        0,
+        4.07
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111661",
+      "prefab": "rock_ice",
+      "sourceIndex": 15,
+      "sourceId": 111661,
+      "sourcePosition": [
+        255.23,
+        0,
+        151.07
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111663",
+      "prefab": "rock_ice",
+      "sourceIndex": 16,
+      "sourceId": 111663,
+      "sourcePosition": [
+        479.4,
+        0,
+        -15.08
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106507",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 1,
+      "sourceId": 106507,
+      "sourcePosition": [
+        114.02,
+        0,
+        598.913
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106509",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 2,
+      "sourceId": 106509,
+      "sourcePosition": [
+        33.071,
+        0,
+        547.46
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106511",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 3,
+      "sourceId": 106511,
+      "sourcePosition": [
+        125.743,
+        0,
+        660.509
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106513",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 4,
+      "sourceId": 106513,
+      "sourcePosition": [
+        30.219,
+        0,
+        715.744
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106515",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 5,
+      "sourceId": 106515,
+      "sourcePosition": [
+        1.199,
+        0,
+        643.828
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106517",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 6,
+      "sourceId": 106517,
+      "sourcePosition": [
+        130.425,
+        0,
+        620.113
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106519",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 7,
+      "sourceId": 106519,
+      "sourcePosition": [
+        39.381,
+        0,
+        660.42
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106521",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 8,
+      "sourceId": 106521,
+      "sourcePosition": [
+        47.43,
+        0,
+        695.173
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106523",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 9,
+      "sourceId": 106523,
+      "sourcePosition": [
+        -44.281,
+        0,
+        665.553
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106525",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 10,
+      "sourceId": 106525,
+      "sourcePosition": [
+        28.4,
+        0,
+        614.971
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106527",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 11,
+      "sourceId": 106527,
+      "sourcePosition": [
+        86.206,
+        0,
+        654.525
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106529",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 12,
+      "sourceId": 106529,
+      "sourcePosition": [
+        104.662,
+        0,
+        614.556
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106531",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 13,
+      "sourceId": 106531,
+      "sourcePosition": [
+        -24.743,
+        0,
+        631.247
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106533",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 14,
+      "sourceId": 106533,
+      "sourcePosition": [
+        -40.554,
+        0,
+        628.743
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106535",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 15,
+      "sourceId": 106535,
+      "sourcePosition": [
+        -22.973,
+        0,
+        606.723
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106537",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 16,
+      "sourceId": 106537,
+      "sourcePosition": [
+        48.516,
+        0,
+        667.795
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106539",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 17,
+      "sourceId": 106539,
+      "sourcePosition": [
+        74.496,
+        0,
+        667.816
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106541",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 18,
+      "sourceId": 106541,
+      "sourcePosition": [
+        2.917,
+        0,
+        596.278
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106543",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 19,
+      "sourceId": 106543,
+      "sourcePosition": [
+        -15.674,
+        0,
+        610.843
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106545",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 20,
+      "sourceId": 106545,
+      "sourcePosition": [
+        2.414,
+        0,
+        587.574
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106547",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 21,
+      "sourceId": 106547,
+      "sourcePosition": [
+        -25.725,
+        0,
+        623.491
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106549",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 22,
+      "sourceId": 106549,
+      "sourcePosition": [
+        32.652,
+        0,
+        624.87
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106551",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 23,
+      "sourceId": 106551,
+      "sourcePosition": [
+        31.87,
+        0,
+        641.479
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106553",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 24,
+      "sourceId": 106553,
+      "sourcePosition": [
+        47.169,
+        0,
+        654.96
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106555",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 25,
+      "sourceId": 106555,
+      "sourcePosition": [
+        60.634,
+        0,
+        608.27
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106557",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 26,
+      "sourceId": 106557,
+      "sourcePosition": [
+        64.563,
+        0,
+        600.773
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106559",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 27,
+      "sourceId": 106559,
+      "sourcePosition": [
+        38.049,
+        0,
+        678.926
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106561",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 28,
+      "sourceId": 106561,
+      "sourcePosition": [
+        114.492,
+        0,
+        637.716
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106563",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 29,
+      "sourceId": 106563,
+      "sourcePosition": [
+        58.529,
+        0,
+        709.305
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106565",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 30,
+      "sourceId": 106565,
+      "sourcePosition": [
+        130.401,
+        0,
+        639.01
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106567",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 31,
+      "sourceId": 106567,
+      "sourcePosition": [
+        133.045,
+        0,
+        667.375
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106569",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 32,
+      "sourceId": 106569,
+      "sourcePosition": [
+        -15.757,
+        0,
+        598.094
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106571",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 33,
+      "sourceId": 106571,
+      "sourcePosition": [
+        46.826,
+        0,
+        687.257
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106573",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 34,
+      "sourceId": 106573,
+      "sourcePosition": [
+        44.299,
+        0,
+        676.736
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106575",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 35,
+      "sourceId": 106575,
+      "sourcePosition": [
+        84.219,
+        0,
+        714.92
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106577",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 36,
+      "sourceId": 106577,
+      "sourcePosition": [
+        0.664,
+        0,
+        547.785
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106579",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 37,
+      "sourceId": 106579,
+      "sourcePosition": [
+        121.762,
+        0,
+        682.755
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106581",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 38,
+      "sourceId": 106581,
+      "sourcePosition": [
+        -27.93,
+        0,
+        692.139
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106583",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 39,
+      "sourceId": 106583,
+      "sourcePosition": [
+        22.776,
+        0,
+        635.43
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106585",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 40,
+      "sourceId": 106585,
+      "sourcePosition": [
+        -30.324,
+        0,
+        609.717
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106587",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 41,
+      "sourceId": 106587,
+      "sourcePosition": [
+        114.065,
+        0,
+        665.073
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106589",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 42,
+      "sourceId": 106589,
+      "sourcePosition": [
+        101.308,
+        0,
+        593.922
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106591",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 43,
+      "sourceId": 106591,
+      "sourcePosition": [
+        81.474,
+        0,
+        630.512
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106593",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 44,
+      "sourceId": 106593,
+      "sourcePosition": [
+        96.763,
+        0,
+        649.01
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106595",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 45,
+      "sourceId": 106595,
+      "sourcePosition": [
+        -29.805,
+        0,
+        662.62
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106597",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 46,
+      "sourceId": 106597,
+      "sourcePosition": [
+        -16.531,
+        0,
+        683.295
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106599",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 47,
+      "sourceId": 106599,
+      "sourcePosition": [
+        46.164,
+        0,
+        716.968
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106601",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 48,
+      "sourceId": 106601,
+      "sourcePosition": [
+        132.34,
+        0,
+        661.923
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106603",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 49,
+      "sourceId": 106603,
+      "sourcePosition": [
+        -9.364,
+        0,
+        619.836
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106605",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 50,
+      "sourceId": 106605,
+      "sourcePosition": [
+        -0.589,
+        0,
+        602.319
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106607",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 51,
+      "sourceId": 106607,
+      "sourcePosition": [
+        59.13,
+        0,
+        718.224
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106609",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 52,
+      "sourceId": 106609,
+      "sourcePosition": [
+        26.882,
+        0,
+        548.216
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106611",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 53,
+      "sourceId": 106611,
+      "sourcePosition": [
+        17.462,
+        0,
+        696.416
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106613",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 54,
+      "sourceId": 106613,
+      "sourcePosition": [
+        76.272,
+        0,
+        676.076
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106615",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 55,
+      "sourceId": 106615,
+      "sourcePosition": [
+        -34.784,
+        0,
+        685.079
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106617",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 56,
+      "sourceId": 106617,
+      "sourcePosition": [
+        128.288,
+        0,
+        587.766
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106619",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 57,
+      "sourceId": 106619,
+      "sourcePosition": [
+        20.317,
+        0,
+        652.325
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106621",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 58,
+      "sourceId": 106621,
+      "sourcePosition": [
+        80.143,
+        0,
+        644.876
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106623",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 59,
+      "sourceId": 106623,
+      "sourcePosition": [
+        31.617,
+        0,
+        665.902
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106625",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 60,
+      "sourceId": 106625,
+      "sourcePosition": [
+        71.342,
+        0,
+        676.808
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106627",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 61,
+      "sourceId": 106627,
+      "sourcePosition": [
+        17.872,
+        0,
+        576.639
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106629",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 62,
+      "sourceId": 106629,
+      "sourcePosition": [
+        -11.947,
+        0,
+        670.94
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106631",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 63,
+      "sourceId": 106631,
+      "sourcePosition": [
+        -23.909,
+        0,
+        654.738
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106633",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 64,
+      "sourceId": 106633,
+      "sourcePosition": [
+        -7.608,
+        0,
+        688.902
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106635",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 65,
+      "sourceId": 106635,
+      "sourcePosition": [
+        -47.34,
+        0,
+        651.153
+      ],
+      "sourceNode": null
     },
     {
       "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",

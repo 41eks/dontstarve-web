@@ -833352,6 +833352,1873 @@
           }
         }
       ],
+      "rock_ice": [
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111633",
+          "transform": {
+            "position": [
+              -546.48,
+              0.0,
+              927.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 537.99999994785,
+                  "initial_time": 539,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111635",
+          "transform": {
+            "position": [
+              -496.8,
+              0.0,
+              796.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 930.03330824897,
+                  "initial_time": 1411,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111637",
+          "transform": {
+            "position": [
+              1133.43,
+              0.0,
+              8.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 338.03330824897,
+                  "initial_time": 819,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111639",
+          "transform": {
+            "position": [
+              1011.48,
+              0.0,
+              17.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 76.033308248967,
+                  "initial_time": 557,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111641",
+          "transform": {
+            "position": [
+              821.04,
+              0.0,
+              -460.92
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 817.03330824897,
+                  "initial_time": 1298,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111643",
+          "transform": {
+            "position": [
+              -568.65,
+              0.0,
+              952.05
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "short",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 674.03330824897,
+                  "initial_time": 1155,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111645",
+          "transform": {
+            "position": [
+              -476.01,
+              0.0,
+              867.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 910.99999994785,
+                  "initial_time": 912,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111647",
+          "transform": {
+            "position": [
+              1553.34,
+              0.0,
+              149.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "short",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 1165.9999999478,
+                  "initial_time": 1167,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111649",
+          "transform": {
+            "position": [
+              1312.62,
+              0.0,
+              363.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "empty",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 343.03330824897,
+                  "initial_time": 824,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111651",
+          "transform": {
+            "position": [
+              1349.82,
+              0.0,
+              294.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 180.03330824897,
+                  "initial_time": 661,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111653",
+          "transform": {
+            "position": [
+              1528.41,
+              0.0,
+              3.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 1231.9999999478,
+                  "initial_time": 1233,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111655",
+          "transform": {
+            "position": [
+              1122.99,
+              0.0,
+              -100.95
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 1274.9999999478,
+                  "initial_time": 1276,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111657",
+          "transform": {
+            "position": [
+              1542.27,
+              0.0,
+              111.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "empty",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 1380.9999999478,
+                  "initial_time": 1382,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111659",
+          "transform": {
+            "position": [
+              992.94,
+              0.0,
+              41.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 685.99999994785,
+                  "initial_time": 687,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111661",
+          "transform": {
+            "position": [
+              807.69,
+              0.0,
+              -399.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 602.99999994785,
+                  "initial_time": 604,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_111663",
+          "transform": {
+            "position": [
+              1480.2,
+              0.0,
+              99.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "short",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 192.03330824897,
+                  "initial_time": 673,
+                  "paused": false
+                }
+              }
+            }
+          }
+        }
+      ],
+      "sharkboi_ice_hazard": [
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106507",
+          "transform": {
+            "position": [
+              384.06,
+              0.0,
+              -1742.739
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106509",
+          "transform": {
+            "position": [
+              141.213,
+              0.0,
+              -1588.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106511",
+          "transform": {
+            "position": [
+              419.229,
+              0.0,
+              -1927.527
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106513",
+          "transform": {
+            "position": [
+              132.657,
+              0.0,
+              -2093.232
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106515",
+          "transform": {
+            "position": [
+              45.597,
+              0.0,
+              -1877.484
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106517",
+          "transform": {
+            "position": [
+              433.275,
+              0.0,
+              -1806.339
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106519",
+          "transform": {
+            "position": [
+              160.143,
+              0.0,
+              -1927.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106521",
+          "transform": {
+            "position": [
+              184.29,
+              0.0,
+              -2031.519
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106523",
+          "transform": {
+            "position": [
+              -90.843,
+              0.0,
+              -1942.659
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106525",
+          "transform": {
+            "position": [
+              127.2,
+              0.0,
+              -1790.913
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106527",
+          "transform": {
+            "position": [
+              300.618,
+              0.0,
+              -1909.575
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106529",
+          "transform": {
+            "position": [
+              355.986,
+              0.0,
+              -1789.668
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106531",
+          "transform": {
+            "position": [
+              -32.229,
+              0.0,
+              -1839.741
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106533",
+          "transform": {
+            "position": [
+              -79.662,
+              0.0,
+              -1832.229
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106535",
+          "transform": {
+            "position": [
+              -26.919,
+              0.0,
+              -1766.169
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106537",
+          "transform": {
+            "position": [
+              187.548,
+              0.0,
+              -1949.385
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106539",
+          "transform": {
+            "position": [
+              265.488,
+              0.0,
+              -1949.448
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106541",
+          "transform": {
+            "position": [
+              50.751,
+              0.0,
+              -1734.834
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106543",
+          "transform": {
+            "position": [
+              -5.022,
+              0.0,
+              -1778.529
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106545",
+          "transform": {
+            "position": [
+              49.242,
+              0.0,
+              -1708.722
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106547",
+          "transform": {
+            "position": [
+              -35.175,
+              0.0,
+              -1816.473
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106549",
+          "transform": {
+            "position": [
+              139.956,
+              0.0,
+              -1820.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106551",
+          "transform": {
+            "position": [
+              137.61,
+              0.0,
+              -1870.437
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106553",
+          "transform": {
+            "position": [
+              183.507,
+              0.0,
+              -1910.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106555",
+          "transform": {
+            "position": [
+              223.902,
+              0.0,
+              -1770.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106557",
+          "transform": {
+            "position": [
+              235.689,
+              0.0,
+              -1748.319
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106559",
+          "transform": {
+            "position": [
+              156.147,
+              0.0,
+              -1982.778
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106561",
+          "transform": {
+            "position": [
+              385.476,
+              0.0,
+              -1859.148
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106563",
+          "transform": {
+            "position": [
+              217.587,
+              0.0,
+              -2073.915
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106565",
+          "transform": {
+            "position": [
+              433.203,
+              0.0,
+              -1863.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106567",
+          "transform": {
+            "position": [
+              441.135,
+              0.0,
+              -1948.125
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106569",
+          "transform": {
+            "position": [
+              -5.271,
+              0.0,
+              -1740.282
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106571",
+          "transform": {
+            "position": [
+              182.478,
+              0.0,
+              -2007.771
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106573",
+          "transform": {
+            "position": [
+              174.897,
+              0.0,
+              -1976.208
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106575",
+          "transform": {
+            "position": [
+              294.657,
+              0.0,
+              -2090.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106577",
+          "transform": {
+            "position": [
+              43.992,
+              0.0,
+              -1589.355
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106579",
+          "transform": {
+            "position": [
+              407.286,
+              0.0,
+              -1994.265
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106581",
+          "transform": {
+            "position": [
+              -41.79,
+              0.0,
+              -2022.417
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106583",
+          "transform": {
+            "position": [
+              110.328,
+              0.0,
+              -1852.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106585",
+          "transform": {
+            "position": [
+              -48.972,
+              0.0,
+              -1775.151
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106587",
+          "transform": {
+            "position": [
+              384.195,
+              0.0,
+              -1941.219
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106589",
+          "transform": {
+            "position": [
+              345.924,
+              0.0,
+              -1727.766
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106591",
+          "transform": {
+            "position": [
+              286.422,
+              0.0,
+              -1837.536
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106593",
+          "transform": {
+            "position": [
+              332.289,
+              0.0,
+              -1893.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106595",
+          "transform": {
+            "position": [
+              -47.415,
+              0.0,
+              -1933.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106597",
+          "transform": {
+            "position": [
+              -7.593,
+              0.0,
+              -1995.885
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106599",
+          "transform": {
+            "position": [
+              180.492,
+              0.0,
+              -2096.904
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106601",
+          "transform": {
+            "position": [
+              439.02,
+              0.0,
+              -1931.769
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106603",
+          "transform": {
+            "position": [
+              13.908,
+              0.0,
+              -1805.508
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106605",
+          "transform": {
+            "position": [
+              40.233,
+              0.0,
+              -1752.957
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106607",
+          "transform": {
+            "position": [
+              219.39,
+              0.0,
+              -2100.672
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106609",
+          "transform": {
+            "position": [
+              122.646,
+              0.0,
+              -1590.648
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106611",
+          "transform": {
+            "position": [
+              94.386,
+              0.0,
+              -2035.248
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106613",
+          "transform": {
+            "position": [
+              270.816,
+              0.0,
+              -1974.228
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106615",
+          "transform": {
+            "position": [
+              -62.352,
+              0.0,
+              -2001.237
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106617",
+          "transform": {
+            "position": [
+              426.864,
+              0.0,
+              -1709.298
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106619",
+          "transform": {
+            "position": [
+              102.951,
+              0.0,
+              -1902.975
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106621",
+          "transform": {
+            "position": [
+              282.429,
+              0.0,
+              -1880.628
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106623",
+          "transform": {
+            "position": [
+              136.851,
+              0.0,
+              -1943.706
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106625",
+          "transform": {
+            "position": [
+              256.026,
+              0.0,
+              -1976.424
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106627",
+          "transform": {
+            "position": [
+              95.616,
+              0.0,
+              -1675.917
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106629",
+          "transform": {
+            "position": [
+              6.159,
+              0.0,
+              -1958.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106631",
+          "transform": {
+            "position": [
+              -29.727,
+              0.0,
+              -1910.214
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106633",
+          "transform": {
+            "position": [
+              19.176,
+              0.0,
+              -2012.706
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106635",
+          "transform": {
+            "position": [
+              -100.02,
+              0.0,
+              -1899.459
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 2612.3332192376,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            }
+          }
+        }
+      ],
       "multiplayer_portal_moonrock": [
         {
           "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",

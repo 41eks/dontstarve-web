@@ -142,7 +142,7 @@ local component_methods = {
     worldsettingstimer = { "AddTimer", "StartTimer" },
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen", "SetSpawnedFn" },
-    timer = {}, plantresearchable = { "SetResearchFn" }, farmsoildrinker = {}, farmplanttendable = { "SetTendable", "TendTo" }, -- weed_plants.lua.
+    timer = {}, savedscale = {}, plantresearchable = { "SetResearchFn" }, farmsoildrinker = {}, farmplanttendable = { "SetTendable", "TendTo" }, -- weed_plants.lua.
     sanityaura = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
     prototyper = {},

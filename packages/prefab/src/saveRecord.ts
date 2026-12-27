@@ -126,6 +126,12 @@ export interface EntityPersistData {
   migrating?: true;
   /** klaus_sack.lua OnSave: the cycle from which the sack is taken away. */
   despawnday?: number;
+  /** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua OnSave: the ice's stage. */
+  stage?: import('./rock_ice_stages').RockIceStage;
+  /** rock_ice.lua onsave: the ice is gone for good once it dries up. */
+  remove_on_dryup?: boolean;
+  /** savedscale.lua OnSave. */
+  savedscale?: import('../../componets/src/savedscale').SavedScaleSaveData;
   /** fruitdragon.lua OnSave: data._is_ripe, written whether or not the dragon is ripe. */
   _is_ripe?: boolean;
   /** hound.lua OnSave: a den's or warg's pet, and the item a hedgehound carries. */

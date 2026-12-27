@@ -223,6 +223,11 @@ ASSETS = {
     'resurrectionstone': ['resurrection_stone.zip', 'resurrection_stone_fx.zip'],
     # daywalker_pillar.lua: the pillar bank/build and the hole archive.
     'daywalker_pillar': ['daywalker_pillar.zip', 'daywalker_hole.zip'],
+    # rock_ice.lua, and rock_ice_temperature.lua and sharkboi_ice_hazard.lua: one archive holds the ice_boulder bank and build.
+    'rock_ice': ['ice_boulder.zip'],
+    # ice_puddle.lua and ice_splash.lua, the ice's child and its melt fx: one archive each for the bank and the build.
+    'ice_puddle': ['ice_puddle.zip'],
+    'ice_splash': ['ice_splash.zip'],
     # shadow_leech.lua Asset("ANIM", "anim/shadow_leech.zip"): one archive holds the bank and the build.
     'shadow_leech': ['shadow_leech.zip'],
     # lunar_grazer.lua Asset("ANIM", "anim/lunar_grazer.zip"): the grazer, its core fx and debris share one archive.
@@ -245,7 +250,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'shadow_leech', 'carpentry_station', 'beequeen', 'beeguard', 'honey_trail'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'rock_ice', 'ice_puddle', 'ice_splash', 'shadow_leech', 'carpentry_station', 'beequeen', 'beeguard', 'honey_trail'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

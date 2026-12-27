@@ -33,6 +33,11 @@ import { wormholeRegistration } from '@dontstarve-web/prefab/wormhole';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
 import { klausSackRegistration } from '@dontstarve-web/prefab/klaus_sack';
+import { rockIceRegistration } from '@dontstarve-web/prefab/rock_ice';
+import { rockIceTemperatureRegistration } from '@dontstarve-web/prefab/rock_ice_temperature';
+import { sharkboiIceHazardRegistration } from '@dontstarve-web/prefab/sharkboi_ice_hazard';
+import { GetTemperatureAtXZ } from '../../packages/componets/src/temperatureoverrider';
+import { TUNING } from '../tuning';
 import { daywalkerPillarRegistration } from '@dontstarve-web/prefab/daywalker_pillar';
 import { nightmareGrowthRegistration, NightmareGrowthCrackInstance } from '@dontstarve-web/prefab/nightmaregrowth';
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
@@ -118,6 +123,38 @@ export function registerRocks(
   });
   registerPrefabFamily(target, caveinBoulderRegistration, { spawnGroundItem });
   registerPrefabFamily(target, moonrockseedRegistration);
+}
+
+/** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua; the first brings the ice_splash of all three. */
+export function registerRockIces(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    worldEvents,
+    worldFx,
+    turfMap,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'worldEvents' | 'worldFx' | 'turfMap'>,
+) {
+  const { prefabs } = target;
+  const world = {
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position),
+  };
+  registerPrefabFamily(target, rockIceRegistration, {
+    ...world,
+    secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
+  });
+  registerPrefabFamily(target, rockIceTemperatureRegistration, {
+    ...world,
+    getLocalTemperature: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
+  });
+  registerPrefabFamily(target, sharkboiIceHazardRegistration, {
+    ...world,
+    worldEvents,
+    fx: worldFx,
+    isOcean: position => turfMap.isOceanAtWorld(position),
+  });
 }
 
 export function registerMoonglassRocks(

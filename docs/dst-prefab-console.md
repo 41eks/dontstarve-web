@@ -797,6 +797,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rock_petrified_tree` | 可生成 | 不能入栏 | `prefabs/rocks.lua`：石化树，按 `treeSize` 选择外观、掉落与工作量；读档重设工作量 |
 | `daywalker_pillar` | 可生成 | 不能入栏 | `prefabs/daywalker_pillar.lua`：末日行者石柱，三层外观、大理石掉落、可锤倒；`c_save()` 保留工作量 |
 | `klaus_sack` | 可生成 | 不能入栏 | `prefabs/klaus_sack.lua`：赃物袋。`klaussackkey` 打开它并掉出 4 个 `bundle`；`deer_antler1`～`3` 会被消耗、弹出 `boneshard`，袋子抖动；存档 `despawnday`、`entitytracker` |
+| `rock_ice` | 可生成 | 不能入栏 | `prefabs/rock_ice.lua`：冰块，按季节在 `dryup`、`empty`、`short`、`medium`、`tall` 间变化，可开采掉 `ice`；存档 `stage`、`remove_on_dryup`、`timer`、`lunarhailbuildup` |
+| `rock_ice_temperature` | 可生成（只有水洼） | 不能入栏 | `prefabs/rock_ice_temperature.lua`：按当地温度每 5 天变化一级，干涸后移除。原版由 `deerclopseyeball_sentryward`（未移植）生成并设为 `short`；控制台生成的没有阶段，不显示冰块；存档 `stage`、`savedscale`、`timer`、`lunarhailbuildup` |
+| `sharkboi_ice_hazard` | 可生成 | 不能入栏 | `prefabs/sharkboi_ice_hazard.lua`：海上浮冰，每 10 天长一级，被开采、火烤或船撞到底后移除；存档同上一行 |
 | `deer_antler1`、`deer_antler2`、`deer_antler3`、`klaussackkey` | 可生成 | 可入栏（不堆叠） | `prefabs/deer_antler.lua`：`klaussackkey` 组件，只有 `klaussackkey` 是真钥匙，它带 `irreplaceable` |
 | `resurrectionstatue` | 可生成 | 不能入栏 | `prefabs/resurrectionstatue.lua`：肉块雕像，附体扣 40 生命，幽灵可远程复活；`c_save()` 保留皮肤、烧毁状态与附体玩家 |
 | `resurrectionstone` | 可生成 | 不能入栏 | `prefabs/resurrectionstone.lua`：重生石，20 秒冷却、10 秒复活超时修复、落雷掉落；`c_save()` 保留 touchstone id 与冷却 |

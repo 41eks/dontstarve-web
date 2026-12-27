@@ -686,6 +686,9 @@
     "pond_cave",
     "pond_mos",
     "resurrectionstone",
+    "rock_ice",
+    "rock_ice_temperature",
+    "sharkboi_ice_hazard",
     "klaus_sack",
     "daywalker_pillar",
     "multiplayer_portal_moonrock",
@@ -1659,6 +1662,18 @@
     "resurrectionstone": {
       "source": 2,
       "imported": 2
+    },
+    "rock_ice": {
+      "source": 0,
+      "imported": 0
+    },
+    "rock_ice_temperature": {
+      "source": 0,
+      "imported": 0
+    },
+    "sharkboi_ice_hazard": {
+      "source": 0,
+      "imported": 0
     },
     "klaus_sack": {
       "source": 0,
