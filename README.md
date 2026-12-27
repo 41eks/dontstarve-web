@@ -80,22 +80,15 @@ prefab 包内原先直接持有 `scene` 的 38 个类改由 `PrefabDisplayGroup`
 
 
 
-`c_give("moonbutterfly", 2)` 获取月蛾，点击或右键物品栏里的月蛾拿到鼠标后显示通用种植预览，再右键可种植的空地执行 `DEPLOY`；角色走近后通过 `BufferedAction` 和 `SGwilson.doshortaction`，在第 6 帧消耗 1 只并生成 `moonbutterfly_sapling`。成功后剩余堆叠仍由鼠标持有，可继续种植；Esc 或切换动作取消未提交的动作，不消耗物品。地皮与种植物品共用同一条路径：`componentactions` 的 `deployable` 选出动作，`PlayerController` 负责走近与取消，`ACTIONS.DEPLOY` 按第 6 帧提交，`deployable` 经注入的部署地图校验 TURF／PLANT 规则，`DeployPlacer` 负责预览，花管理器不再监听鼠标或键盘，也不再拥有月蛾的预览、回调扣物品或即时生成入口。间距按 Lua 的 `DEPLOYSPACING.PLACER_DEFAULT` 为 3.2 DST 单位（场景 9.6），月树和幼苗的 smart radius 为一半（场景 4.8）；未加载模型的逻辑月树仍阻挡种植。预览／幼苗使用原版 `anim/baby_moon_tree.zip` 的 `baby_moon_tree` bank/build、`idle`，种下播放 `dontstarve/wilson/plant_tree`。幼苗按 `PINECONE_GROWTIME` 在 150–300 游戏秒后生成小月树，并播放 `grow_seed_to_short`；幼苗不受春季加速。月树按小 → 中 → 大 → 小循环，各阶段持续 300–600／900–2100／900–2100 游戏秒；新登记的生长任务在春季乘 0.75，不改写已登记的截止时间。转换使用 `grow_short_to_normal`、`grow_normal_to_tall`、`grow_tall_to_short` 与原版生长声；转换阶段会重置砍伐工作量。逻辑生长由 `packages/componets/src/growable.ts` 和游戏时间调度器驱动，模型卸载保留计时，重新加载补齐生长；砍倒后停止生长，挖掉幼苗取消它的计时。`c_save()` 保存幼苗 ID／位置及 `saplingTimer` 的 `grow` 剩余时间、鼠标剩余月蛾的身份／数量／新鲜度；月树保存大小、`growable` 阶段／剩余时间／离屏时间，读档恢复原姿态与计时。`c_spawn("moonbutterfly_sapling")` 可直接生成幼苗，`c_spawn("moon_tree")` 随机生成小／中／大月树，`c_spawn("moon_tree_short")`、`c_spawn("moon_tree_normal")`、`c_spawn("moon_tree_tall")` 分别指定阶段；保存时统一使用实际实体名 `moon_tree`。这些世界实体不支持 `c_give`。
 
-`c_spawn("evergreen_tall")` 在玩家所在的地面生成大常青树；`c_spawn("evergreen_short")`、`c_spawn("evergreen_normal")` 分别生成小／中常青树，`c_spawn("evergreen")` 随机选择小／中／大阶段。保存名统一为 `evergreen`，这些世界实体不能 `c_give`。本次交互范围为生长、斧头砍伐和铲除树桩。原版 bank 为 `evergreen_short`、build 为 `evergreen_new`；动画分别来自 `anim/evergreen_short_normal.zip` 和 `anim/evergreen_tall_old.zip`，build 来自 `anim/evergreen_new.zip`。按小 → 中 → 大 → 衰老 → 小循环，阶段时间为 300–600／900–2100／900–2100／150–450 游戏秒，春季新登记任务乘 0.75。变化播放 `grow_short_to_normal`、`grow_normal_to_tall`、`grow_tall_to_old`、`grow_old_to_short` 及原版生长／衰老声；衰老树使用 `idle_old` 且失去 `shelter`。装备斧头后左键目标，沿用 `CHOP` 的走近、动作提交与取消流程；小／中／大／衰老树工作量为 5／10／15／1，转换阶段重置工作量。砍伐播放原版斧击声及 `pine_needles_chop` 松针特效（衰老树无松针）；砍倒按玩家方向选择倒下动画，掉落分别为 1 木头／2 木头 + 1 松果／3 木头 + 2 松果／1 松果，并留下对应阶段树桩，停止生长并移除树干碰撞。铲子右键树桩在挖掘提交帧掉落 1 木头并永久移除；取消不耗耐久。`c_give("pinecone", 3)` 获取松果，`c_spawn("pinecone")` 生成地面松果，库存图标来自 `images/inventoryimages.xml`，地面为 `anim/pinecone.zip` 的 `pinecone/idle`。`c_save()` 保存树的 ID、位置、阶段、剩余生长／离屏时间、树桩和掉落状态，读档恢复对应姿态与碰撞；砍伐进度不写入存档，模型卸载仍保留同一个逻辑 `workable` / `growable` 组件。常青树没有源皮肤。常青树通过共享 archive sprite 的 `instancedAnimations`（`sway1_loop_*`、`idle_old`、`stump_*`、`burnt_*`）合批绘制，两个动画 zip 经 `extraAnimationArchives` 合并为同一 bank；砍伐、生长等一次性动画仍使用共享帧几何，命令与 ID 不变。松果种植、点燃、树桩自然腐朽、自然繁殖、石化与树精守卫不在本次交互范围内。
 
-`c_spawn("deciduoustree_tall")` 在玩家地面脚点生成大桦树；`deciduoustree_short`、`deciduoustree_normal` 分别是小／中桦树，`deciduoustree` 随机选择三个阶段。保存名统一为 `deciduoustree`，世界树不能 `c_give`。小 → 中 → 大 → 小循环，阶段为 300–600／900–2100／900–2100 游戏秒，春季新登记生长任务乘 0.75；工作量为 5／10／15。树干使用 `anim/tree_leaf_trunk_build.zip`，三种大小动画来自 `anim/tree_leaf_short.zip`、`tree_leaf_normal.zip`、`tree_leaf_tall.zip`，`swap_leaves` 分别覆盖绿／红／橙／黄 build，冬季清除树叶。季节切换沿用原版换叶、长叶／落叶动画、森林音效与 `tree_leaf_fx_*` 特效；换叶完成通过游戏时间任务执行，离屏也能完成。每日回调用离散定时任务实现；当前世界尚无自动季节日历，因此季末提前 3 天换叶的分支只有在注入真实日历时执行，不根据温度推断季节进度。
 
-装备斧头后左键桦树，沿用通用 `CHOP` 的走近、动作提交、取消和耐久消耗；砍倒按玩家方向播放倒下动画并留下对应阶段树桩，停止生长／换叶任务，移除树干碰撞。小／中树掉落 1／2 木头，大树掉落 3 木头，春夏另掉 1 桦栗果 `acorn`，秋季另掉 2 桦栗果，冬季无桦栗果。装备铲子右键树桩，在挖掘提交帧再掉落 1 木头并永久删除实体。`c_give("acorn", 3)` 获取桦栗果，`c_spawn("acorn")` 生成地面桦栗果；库存图标为 `images/inventoryimages.xml` 的 `acorn.tex`，地面使用 `anim/acorn.zip` 的 `acorn/idle`。例如 `c_spawn("deciduoustree_tall"); c_give("axe"); c_give("shovel"); c_save()`；存档保留树 ID、位置、生长阶段与剩余时间、树叶 build／当前及目标状态、待换叶时间、树桩和掉落物，砍伐工作进度按 Lua 不写入存档，离屏模型卸载仍保留逻辑组件。桦树没有源皮肤。本次范围为生长、斧头砍伐与铲树桩，不含桦栗果种植、燃烧、自然繁殖／腐朽和桦树精战斗。
 工具目标的鼠标选取按手持装备与实时组件能力筛选：空手或工具不匹配时，树木／树桩／仅供铲挖的幼苗和鼹鼠巢穴、矿石／大理石灌木／封闭洞口／可开采的档案馆及洞穴装饰、骨堆／墙／栅栏／耕地机等不参与鼠标射线检测，可以点到其后的物品。`axe`、`shovel`、`pickaxe`、`hammer`（含已支持的黄金／玻璃变体）分别匹配 `CHOP`／`DIG`／`MINE`／`HAMMER`；`torch` 和 `firestaff` 匹配当前允许近战／远程点燃的目标。建筑的开箱、投喂、加燃料等交互继续保留鼠标资格，墙、栅栏和建筑仍可用 `reskin_tool` 换肤；地面物品拾取与植物采摘沿用原有入口。装备切换、工作组件替换、燃烧、工作耗尽和移除会更新独立的鼠标候选，不写入 `NOCLICK`，不影响世界查询、碰撞、生长或存档。验证示例：`c_spawn("evergreen_short"); c_spawn("rock1"); c_spawn("skeleton"); c_give("axe"); c_give("shovel"); c_give("pickaxe"); c_give("hammer"); c_give("torch")`；空手时可点击穿过只支持工具的目标，装备匹配工具后恢复选取。`c_save()` 继续保存实体与掉落结果，命令语法、参数和支持 ID 不变。
 
 树木与花的点燃：装备 `torch` 后右键 `evergreen`、`deciduoustree`、`moon_tree` 的任一阶段树木、树桩以及已种下的 `flower`，沿用通用 `LIGHT` 动作（`canlight` 标签）。树使用 `MakeLargeBurnable(TREE_BURN_TIME = 45)` + `MakeMediumPropagator`，火焰取 `fire.zip` 的 `firelevels[5]`（`level4` 动画、`dontstarve/common/forestfire`、照明半径 6）；树桩和小型火焰按各自 FX 等级取对应项；月树按大小为 22.5／45／67.5 秒，树桩 10／20／30 秒（常青、桦树树桩 10 秒），花 10 秒。烧完的树立即切到 `burnt_*` 并带 `burnt` 标签，0.5 秒后移除 `burnable`／`propagator`／生长／`shelter`，只剩 1 次工作量：砍下播放 `treeCrumble`，掉落 `charcoal`（常青 10% 松果、桦树 10% 桦栗果，另在烧毁 10 秒后各掉一次）并在 `chop_burnt_*` 结束后移除；月树只掉木炭。树桩和花烧完生成 1 个 `ash` 并移除。离开加载范围时，燃烧中的树按 `OnEntitySleep` 直接变为 burnt、燃烧中的树桩直接变灰烬。`c_save()` 对燃烧中或已烧毁的树写入 `evergreen.burnt` / `deciduoustree.burnt` / `moonTree.burnt`（及常青、桦树的 `burntcone`），生长组件只保留 `stage`，读档直接显示烧毁树；燃烧中的树桩仍按树桩保存，燃烧中的花不写入存档。测试：`c_spawn("evergreen_normal")` 后 `c_give("torch")`、装备并右键点燃，等待 45 秒后砍烧毁的树取得 `charcoal`。
 
-鹤嘴锄可用 `c_give("pickaxe")`（或 `c_give("goldenpickaxe")`）获取，`c_spawn("pickaxe")` / `c_spawn("goldenpickaxe")` 生成地面工具，每格一把。普通鹤嘴锄满耐久可开采 33 次，黄金鹤嘴锄可开采 132 次，开采效率相同；内部满耐久均为 33，成功开采分别扣 1 / 0.25，库存及装备槽显示剩余百分比，耗尽后自动卸下并移除。拖到手部装备槽后显示原版手持外观。用 `c_spawn("rock1")` 等命令生成岩石后，手持鹤嘴锄左键岩石会自动走近并播放 `anim/player_actions_pickaxe.zip` 的开采挥镐动画，在 `pickaxe_loop` 第 7 帧执行 MINE 工作、消耗耐久并播放原版 `dontstarve/wilson/use_pick_rock`；两种鹤嘴锄使用同一音效。动作由 `MINE_tool` / `MINE_workable` 标签选择，并在命中时重新验证组件。移动、Esc、卸下或更换鹤嘴锄可取消尚未命中的开采及音效；取消、目标失效或超出距离不消耗耐久。剩余耐久、实体身份和皮肤随掉落、拾取、换肤及 `c_save()` 保存恢复。
 
-岩石按 `rocks.lua` 的 `workable` 处理：`rock1`、`rock2`、`rock_flintless` 需 6 次成功开采，`rock_flintless_med` 需 4 次，`rock_flintless_low` 需 2 次；按剩余工作量切换原版 `full` / `med` / `low` 外观，完成后播放碎石声、按原版概率表逐件抛出石头、燧石、硝石或金块，并从场景、交互目标和存档移除。未挖完的岩石读档后恢复各自初始工作量，符合 Lua workable 默认不保存进度的行为。
 
-八种岩石（上述五种及 `cavein_boulder`、`rock_moon_shell`、`rock_moon`）均支持装备鹤嘴锄后左键开采，沿用走近、缓冲动作、第 7 帧提交、取消和耐久消耗流程。月岩与月岩壳需 6 次，切换 `full/med/low`；落石需 3 次，开采期间保持 `idle` 外形，抬高的 `idle_raised` 不可开采。月岩掉石头、燧石和月岩；落石按原表掉 2 个石头，另有 40% 石头和 10% 燧石。月岩壳先掉石头、燧石及 3 个必掉月岩（另有 30% 月岩），随后同步生成 1 个 `moonrockseed`，加 `NOCLICK`，播放 `break`，2 个游戏秒后开始侵蚀，1 秒后移除；已破碎的壳不入档，宝球与矿物正常保存。所有存活矿石按 Lua 不持久化开采工作量，落石仍保存外形编号与抬高／组合姿态；搬运、组合落石及宝球交互仍未接入，`moonrockseed` 只显示静态美术。
 
 这些岩石使用 `createSharedArchiveSprite()` 的 `instancedAnimations: 'all'` 合批绘制，保留 Lua 原有播放语义、逐实体明暗、侵蚀状态与 alpha 拾取。`c_spawn("cavein_boulder")`、`c_spawn("rock_moon_shell")`、`c_spawn("rock_moon")` 和 `c_spawn("moonrockseed")` 均无额外参数，在玩家脚下生成；命令语法与支持 ID 不变，未开放落石／宝球的 `c_give`。例如 `c_spawn("rock_moon_shell"); c_give("pickaxe")`，装备后左键开采，再执行 `c_save()`；导出后重载保留剩余实体及掉落物。落石使用 `cavein_boulder.zip` 的动画和 `swap_cavein_boulder.zip` 的 build／符号覆盖；月岩为 `rock7.zip` 的 `rock5` bank。资源导入及原路径／字节检查：`python3 packages/prefab/scripts/import-rocks.py`、同命令加 `--check`。
 
@@ -118,39 +111,6 @@ prefab 包内原先直接持有 `scene` 的 38 个类改由 `PrefabDisplayGroup`
 
 
 `c_give("shovel")` / `c_give("goldenshovel")` 获取铲子 / 黄金铲子，数量可由第二个参数指定，例如 `c_give("goldenshovel", 2)`，每把占一格；`c_spawn("shovel")` / `c_spawn("goldenshovel")` 在玩家脚下生成可拾取的地面工具。地面分别使用 `anim/shovel.zip` / `anim/goldenshovel.zip` 的同名 bank/build 和 `idle`，基础物品图标均来自 `images/inventoryimages.xml`；手持资源分别为 `anim/swap_shovel.zip:swap_shovel` / `anim/swap_goldenshovel.zip:swap_goldenshovel`。拖到手部装备后，右键耕地机生成的农田 tile 上的垃圾（`farm_soil_debris`）自动走近，播放原版 `shovel_pre → shovel_loop → shovel_pst`，在 `shovel_loop` 第 15 帧挖掉该堆垃圾并显示 `dirt_puff`。按原版基础 25% 概率掉落一份材料，树枝 / 石头 / 燧石 / 硝石 / 金块权重为 40 / 25 / 20 / 10 / 5。清理保留农田地皮、坑、已播种实体和其他垃圾；移动、跳跃、左键、Esc、切换物品或卸下工具可取消未提交的挖掘。支持 Shift + 右键丢弃、左键拾回和现有清洁扫把换肤；铲子有 7 个原版皮肤，黄金铲子支持 `goldenshovel_invisible`、`goldenshovel_northern`，拟真皮肤隐藏手持工具。物品皮肤、地面实体 ID/位置/数量及垃圾清理结果随 `c_save()` 保存并恢复。普通铲子每次成功 `DIG` 消耗 1 点，共 25 次；黄金铲子同样保存 25 点原始耐久，每次消耗 0.25 点，共 100 次。取消或失败不消耗耐久，耗尽后移除装备；剩余耐久随存档恢复。原生草丛、树苗和砍倒的月树桩也支持同一 `DIG` 动作；小月树桩掉落 1 个木头，中／大树桩掉落 2 个后永久移除；未长大的月树幼苗挖起掉落 1 个树枝，存档保留移除结果。铲子通过 `DIG_tool` / `DIG_workable` 标签选择目标。战斗和其他挖掘目标尚未接入。
-
-
-
-食用属性按原版 `preparedfoods.lua`、`prefabs/seeds.lua`、`prefabs/mushrooms.lua` 和 `tuning.lua` 的新鲜食物基础数值结算：
-
-| 物品 ID | 生命 | 饥饿 | 理智 |
-| --- | --- | --- | --- |
-| `meatballs`（肉丸） | +3 | +62.5 | +5 |
-| `seeds`（生种子） | 0 | +4.6875 | 0 |
-| `bananajuice`（香蕉奶昔） | +8 | +25 | +33 |
-| `red_cap`（生红蘑菇） | -20 | +12.5 | 0 |
-| `red_cap_cooked`（熟红蘑菇） | +1 | 0 | -10 |
-| `green_cap`（生绿蘑菇） | 0 | +12.5 | -50 |
-| `green_cap_cooked`（熟绿蘑菇） | -1 | 0 | +15 |
-| `blue_cap`（生蓝蘑菇） | +20 | +12.5 | -15 |
-| `blue_cap_cooked`（熟蓝蘑菇） | -3 | 0 | +10 |
-
-
-
-通用 `Perishable` 通过游戏时间调度器每 10 个游戏秒结算新鲜度，`updateTimer` 提供周期任务的只读状态，等待期间不逐帧改写；长帧跨过多个周期时依次处理各个到期点，停止腐烂或永久释放时取消任务，恢复时从当前游戏时间重新计时：世界 `WorldPerishClock` 按实际 `dt × 温度倍率` 记录累计刻度，组件 `Update({ time, total })` 扣除前后累计量之差，再应用持有者、湿润和本地倍率。世界私有 `watchSignal` 同步温度，纯 memo 推导冷热倍率；温度变化本身不扣减新鲜度。重设保鲜时长／百分比、改变湿润状态或切换世界前先结清尾帧，若已腐烂并被替换则停止修改旧实体；总时长和满新鲜度原子提交。示例：`c_give("red_cap", 2); c_spawn("red_cap"); c_save()`，保存和读档保留身份、数量、位置与新鲜度，读档在当前游戏时间建立新的累计基准。累计刻度是本项目为休眠补算引入的方案，Lua 原版每次 `Update(inst, dt)` 使用当时温度处理整段 `dt`。命令语法、参数和支持的 prefab/item ID 不变；早晨统一结算与 tile 管理器仍待接入，见 [tile 生命周期](docs/tile-lifecycle.md#腐烂累计刻度与早晨快照)。
-
-| `red_cap` 阶段 | 生命 | 饥饿 | 理智 |
-| --- | --- | --- | --- |
-| 新鲜 | -20 | +12.5 | 0 |
-| 不新鲜（饥饿 ×0.667） | -20 | +8.3375 | 0 |
-| 腐烂（饥饿 ×0.5，理智固定 -`SANITY_SMALL`） | -20 | +6.25 | -10 |
-
-负的生命值不受腐烂影响。`bananapop`（香蕉冻）按 `prefabs/preparedfoods.lua` 使用配方的 `perishtime = PERISH_SUPERFAST`（3 天，1440 秒），其余规则与 `red_cap` 相同，腐烂后同样替换为 `spoiled_food`；`c_give("bananapop", count)` 放入物品栏，`c_spawn("bananapop")` 在玩家脚下生成，烹饪锅采收的产物也以满新鲜度开始。香蕉冻可食用（生命 +20、饥饿 +12.5、理智 +33，随腐烂阶段折算；`temperature` 降温效果尚未实现），锅内成品腐烂和食材新鲜度传递仍待实现。新鲜度以 `freshnessPercent` 随库存和地面存档保存，读档后从中恢复剩余时间并继续腐烂。`c_spawn("spoiled_food")` 在玩家脚下生成腐烂物，`c_give("spoiled_food", count)` 放入物品栏。
-
-
-
-
-
 
 
 
@@ -217,7 +177,6 @@ prefab 包内原先直接持有 `scene` 的 38 个类改由 `PrefabDisplayGroup`
 
 
 
-草丛、树苗、浆果丛、石果灌木、猴尾草、蘑菇、仙人掌和洞穴蕨的逻辑状态由 `PickablePlantInstance` 持有：组件、皮肤、存档身份和 `persists` 不再由植物逻辑写入 `model.userData`。`PrefabDisplay` 负责共享 archive sprite 的绘制、相机朝向和活动区卸载／恢复；燃烧复用通用火焰 FX，休眠只释放 visual，采摘再生、枯萎和燃烧计时继续。小地图按 Lua 由实例声明：`sapling`／`sapling_moon` 共用 `sapling.png`，`grass` 使用 `grass.png`，`berrybush` 使用 `berrybush.png`；采摘和休眠保留标记，读档重建声明，永久移除时清理。`c_spawn("grass")`、`c_spawn("berrybush")`、`c_give("dug_berrybush")` 等现有命令的语法、参数和支持 ID 不变，`c_save()` 继续保留身份、脚点、皮肤及组件计时状态。
 
 | 类型 | prefab_id |
 | --- | --- |
