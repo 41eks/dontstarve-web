@@ -7388,6 +7388,7 @@
       "skinArchives": {},
       "tags": [
         "meat",
+        "monstermeat",
         "dryable",
         "lureplant_bait",
         "cookable"
@@ -7411,6 +7412,10 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "tags": [
+        "meat",
+        "monstermeat"
+      ],
       "floater": {
         "size": "small",
         "verticalOffset": 0.05
@@ -7430,6 +7435,11 @@
       "loop": false,
       "symbolOverrides": {},
       "skinArchives": {},
+      "tags": [
+        "meat",
+        "monstermeat",
+        "lureplant_bait"
+      ],
       "floater": {
         "size": "small"
       }

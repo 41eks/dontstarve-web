@@ -137,8 +137,14 @@ def preserve_catalog_tags(items, read):
             definition['tags'] = ['molebait', 'quakedebris', 'gem']
         elif item == 'carrot':
             definition['tags'] = ['cookable', 'weighable_OVERSIZEDVEGGIES']
+        # meats.lua common(): "meat", the constructor's own tags, then those of its dryable and cookable arguments.
+        # monster's selfstacker is left out: that component is not ported.
         elif item == 'monstermeat':
-            definition['tags'] = ['meat', 'dryable', 'lureplant_bait', 'cookable']
+            definition['tags'] = ['meat', 'monstermeat', 'dryable', 'lureplant_bait', 'cookable']
+        elif item == 'cookedmonstermeat':
+            definition['tags'] = ['meat', 'monstermeat']
+        elif item == 'monstermeat_dried':
+            definition['tags'] = ['meat', 'monstermeat', 'lureplant_bait']
         elif item == 'rock_avocado_fruit':
             definition['tags'] = ['molebait', 'quakedebris']
         elif item == 'rock_avocado_fruit_sprout':

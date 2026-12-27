@@ -196,7 +196,6 @@ it('hurts even a strong stomach, which spares its eater monster meat, but not a 
     eater.SetStrongStomach(true);
     await executeDebugCommand(`c_give("${id}")`, scene.inventory);
     const food = scene.inventory.FindItem(item => item.prefab === id)!;
-    food.addTag('monstermeat'); // meats.lua monster tags its meat so; the port's meat does not yet. The idol has it.
     expect(eater.Eat(food)).toBe(true);
     instance.remove();
     return Object.values(deltas).map(delta => delta.mock.calls[0]?.[0]);
