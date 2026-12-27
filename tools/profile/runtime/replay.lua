@@ -175,7 +175,7 @@ local replay_graph = function(env, recorder, inst, scenario, prefab_file, init_g
     end
     local entity = env.EntityScript local persist_values = recorder.proxyValues(inst) if persist_values.persists == nil then persist_values.persists = true end -- entityscript.lua's default persists, which a forced despawn reads (SGlunar_grazer.lua:186).
     local motion, animation_done, current_clip, make_target, hold_target, remove_target, move_target = { moving = false, running = false }, false
-    recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end }) if replay.scheduler then env.unpack = env.unpack or table.unpack env.toarrayornil = function(...) if select("#", ...) > 0 then return { ... } end end env.require("scheduler") local function scheduled(method, name) return function(self, time, fn, ...) local caller = debug.getinfo(2, "Sl") emit("inst", "call", name, location(caller, caller.currentline), time, fn, ...) return method(self, time, fn, ...) end end local cancel = env.Periodic.Cancel env.Periodic.Cancel = function(task) if task.id == inst.GUID then local at = debug.getinfo(2, "Sl") emit("task", "call", "Cancel", location(at, at.currentline)) end return cancel(task) end recorder.extend(inst, nil, { DoPeriodicTask = scheduled(entity.DoPeriodicTask, "DoPeriodicTask"), DoTaskInTime = scheduled(entity.DoTaskInTime, "DoTaskInTime"), CancelAllPendingTasks = entity.CancelAllPendingTasks }) end -- replay.scheduler: the original scheduler.lua runs the entity's tasks, and the calls and each task's Cancel are recorded; toarrayornil is native, the task arguments or nil.
+    recorder.extend(inst.entity, nil, { IsValid = function() return inst:IsValid() end }) if replay.scheduler then env.unpack = env.unpack or table.unpack env.toarrayornil = function(...) if select("#", ...) > 0 then return { ... } end end env.coroutine = env.coroutine or coroutine env.require("scheduler") local function scheduled(method, name) return function(self, time, fn, ...) local caller = debug.getinfo(2, "Sl") emit("inst", "call", name, location(caller, caller.currentline), time, fn, ...) return method(self, time, fn, ...) end end local cancel = env.Periodic.Cancel env.Periodic.Cancel = function(task) if task.id == inst.GUID then local at = debug.getinfo(2, "Sl") emit("task", "call", "Cancel", location(at, at.currentline)) end return cancel(task) end recorder.extend(inst, nil, { DoPeriodicTask = scheduled(entity.DoPeriodicTask, "DoPeriodicTask"), DoTaskInTime = scheduled(entity.DoTaskInTime, "DoTaskInTime"), CancelAllPendingTasks = entity.CancelAllPendingTasks }) end -- replay.scheduler: the original scheduler.lua runs the entity's tasks, and the calls and each task's Cancel are recorded; toarrayornil is native, the task arguments or nil.
     recorder.extend(inst, { event_listeners = recorder.replayListeners(inst) }, {
         IsInLimbo = entity.IsInLimbo, HasDebuff = (scenario.instanceQueries or {}).HasDebuff == nil and entity.HasDebuff or nil, PushEventImmediate = function(self, event, data) emit("inst", "event", event, from_caller()) return entity.PushEvent_Internal(self, event, data, true) end, GetDistanceSqToInst = entity.GetDistanceSqToInst,
         IsInLight = function() return replay.inLight == true end, IsOnValidGround = function() return true end, IsLightGreaterThan = function(_, level) local caller = debug.getinfo(2, "Sl") local lit = (replay.lightLevel or 0) > level emit("inst", "query", "IsLightGreaterThan", location(caller, caller.currentline), level, lit) return lit end, -- The replay stands on land (pollinator:CreateFlower); `lightLevel` is the light at the replay entity (0 unless given).
@@ -558,6 +558,20 @@ motor_child = function(recorder, child, env, get_position, set_position)
             set_position(env.Vector3(at.x + distance * math.cos(theta), at.y, at.z - distance * math.sin(theta)))
         end
     end
+end
+
+-- { fixture: lua }: a chunk run with the replay entity and the replay targets by id, for inputs the other steps cannot
+-- give, such as an action whose invobject is a prefab the chunk spawns. Its own field writes are not recorded. The third
+-- argument, answer(object, methods), replaces methods the recorder gives an object, such as an item's GetGrandOwner.
+local run_other_step = run_fixture_step
+run_fixture_step = function(step, inst, env, recorder, targets)
+    if step.fixture then
+        assert(load(step.fixture, "@fixture", "t", env))(inst, targets, function(object, methods)
+            recorder.extend(object, nil, methods)
+        end)
+        return true
+    end
+    return run_other_step(step, inst, env, recorder, targets)
 end
 
 return replay_graph
