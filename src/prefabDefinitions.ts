@@ -99,7 +99,6 @@ import {
   ruinsRelicRegistration,
   RUINS_RELIC_IDS,
   relicName,
-  isRelicItem,
   isRelicReplica,
   relicSkins,
   type RuinsRelicId,
@@ -375,6 +374,7 @@ import { LIVINGTREE_CONFIG } from '../packages/prefab/src/generated/livingtree.s
 import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/stagehand';
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
+import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/furniture_tables';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
 import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
@@ -1887,6 +1887,33 @@ const moonbase = componentParser({ keys: ['building', 'workable', 'moonbase'] })
 /** furniture_chairs.lua OnSave writes only burnt (as building.burnt); savedrotation saves its own record. */
 const woodChair = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
 /**
+ * furniture_tables.lua OnSave writes burnt (as building.burnt) and controlled_burn, which only a burnable table has;
+ * furnituredecortaker saves the entity ID of the item on it.
+ */
+const furnitureTable =
+  (burnable: boolean): PrefabComponentParser =>
+  (value, path, context) => {
+    const { furnituredecortaker, controlled_burn, ...rest } = object(value, path, [
+      'building',
+      'savedrotation',
+      'furnituredecortaker',
+      ...(burnable ? ['controlled_burn'] : []),
+    ]);
+    const components = componentParser({
+      keys: ['building', 'savedrotation'],
+      ...(burnable ? { burntStructure: true } : {}),
+    })(rest, path, context);
+    if (furnituredecortaker !== undefined) {
+      const at = `${path}.furnituredecortaker`;
+      const { item_guid } = object(furnituredecortaker, at, ['item_guid']);
+      components.furnituredecortaker = { item_guid: string(item_guid, `${at}.item_guid`) };
+    }
+    if (controlled_burn !== undefined) {
+      components.controlled_burn = controlled_burn === true || fail(`${path}.controlled_burn`, 'expected true');
+    }
+    return components;
+  };
+/**
  * An equipmentmodel structure: its prefab OnSave writes only burnt (as building.burnt), `buildingKeys` their own records,
  * and inventory.lua OnSave the items it wears, by EQUIPSLOTS name. It has no item slots (maxslots 0), and its onburnt
  * drops everything, so a burnt one wears nothing.
@@ -2008,15 +2035,11 @@ const oar: PrefabComponentParser = (value, path, context) => {
   };
 };
 
-/** ruinsrelic.lua's decor replicas save moisture; smashables.lua's relics save rubble and health. */
+/** ruinsrelic.lua's furniture saves nothing of its own; smashables.lua's relics save rubble and health. */
 function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
-  const replica = isRelicReplica(id),
-    decor = isRelicItem(id);
+  const replica = isRelicReplica(id);
   return (value, path) => {
-    const data = object(value, path, [
-      'ruinsRelic',
-      ...(replica ? (decor ? ['inventoryitemmoisture'] : []) : ['health']),
-    ]);
+    const data = object(value, path, ['ruinsRelic', ...(replica ? [] : ['health'])]);
     const components: EntityPersistData = {};
     if (data.ruinsRelic !== undefined) {
       const state = object(data.ruinsRelic, `${path}.ruinsRelic`, replica ? [] : ['rubble']);
@@ -2029,12 +2052,6 @@ function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
       const health = object(data.health, `${path}.health`, ['current', 'maximum']);
       const maximum = number(health.maximum, `${path}.health.maximum`, Number.MIN_VALUE);
       components.health = { maximum, current: number(health.current, `${path}.health.current`, 0, maximum) };
-    }
-    if (data.inventoryitemmoisture !== undefined) {
-      components.inventoryitemmoisture = inventoryItemMoisture(
-        data.inventoryitemmoisture,
-        `${path}.inventoryitemmoisture`,
-      );
     }
     return components;
   };
@@ -2717,6 +2734,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [TENT_ID]: tent,
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
+      ...mapPrefabs(FURNITURE_TABLE_IDS, id => furnitureTable(BURNABLE_TABLE_IDS.includes(id))),
       [SEWING_MANNEQUIN_ID]: sewingMannequin,
       [PUNCHINGBAG_ID]: punchingBag,
       // rabbithouse.lua OnSave writes only burnt (as building.burnt). spawner.lua's child (bunnyman) is not ported, so a

@@ -383,6 +383,28 @@ class RegionImportTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unsupported researchlab3 skin'):
             PREFAB['convert_components']('researchlab3', {}, skin='researchlab2_pod')
 
+    def test_furniture_tables_link_the_item_on_them_and_only_wooden_ones_burn(self):
+        encode = lambda values: base64.b64encode(b'VRSN\0\x01\0\0\0' + struct.pack(f'<{len(values)}H', *values)).decode()
+        terrain = {'width': 3, 'height': 3, 'topology': {'ids': ['Forest']}, 'nodeidtilemap': encode([1] * 9)}
+        source = {
+            'wood_table_round': [{'id': 5, 'skinname': 'round_table_rose', 'data': {
+                'burnt': True, 'controlled_burn': True, 'savedrotation': {'rotation': 90},
+                'furnituredecortaker': {'item_guid': 7}}}],
+            # The item on this one is outside the import.
+            'stone_table_square': [{'id': 6, 'data': {'furnituredecortaker': {'item_guid': 8}}}],
+            'ruinsrelic_vase': [{'id': 7, 'y': 1, 'data': {}}],
+        }
+        entities, _ = PREFAB['convert_entities'](terrain, source, {'translation': [12, 0, -24]}, 'TABLE')
+        table = entities['wood_table_round'][0]
+        self.assertEqual(table['components'], {
+            'building': {'burnt': True}, 'controlled_burn': True, 'savedrotation': {'rotation': 90},
+            'furnituredecortaker': {'item_guid': entities['ruinsrelic_vase'][0]['id']}})
+        self.assertEqual(table['skinname'], 'round_table_rose')
+        self.assertEqual(entities['stone_table_square'][0]['components'], {'building': {}})
+        for bad in ({'burnt': True}, {'controlled_burn': True}, {'furnituredecortaker': {}}, {'unknown': 1}):
+            with self.assertRaises(ValueError):
+                PREFAB['convert_components']('stone_table_square', bad, skin=None)
+
     def test_moonbase_imports_repair_state_and_held_staff_charge_timers(self):
         encode = lambda values: base64.b64encode(b'VRSN\0\x01\0\0\0' + struct.pack(f'<{len(values)}H', *values)).decode()
         terrain = {'width': 3, 'height': 3, 'topology': {'ids': ['Forest']}, 'nodeidtilemap': encode([1] * 9)}

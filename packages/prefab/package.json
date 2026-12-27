@@ -244,6 +244,7 @@
     "./moonbase": "./src/moonbase.ts",
     "./moondial": "./src/moondial.ts",
     "./furniture_chairs": "./src/furniture_chairs.ts",
+    "./furniture_tables": "./src/furniture_tables.ts",
     "./sewing_mannequin": "./src/sewing_mannequin.ts",
     "./punchingbag": "./src/punchingbag.ts",
     "./dock_kit": "./src/dock_kit.ts",

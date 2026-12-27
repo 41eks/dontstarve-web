@@ -128,7 +128,7 @@ it('lets collapse effects finish independently and reuses their art after a prev
   }
 });
 
-it('hammers a replica decor through its real instance, declaring material FX before component salvage and removal', () => {
+it('hammers a replica chair through its real instance, declaring material FX before component salvage and removal', () => {
   const calls: string[] = [];
   const collapse = vi.fn(() => {
     calls.push('collapse');
@@ -137,7 +137,7 @@ it('hammers a replica decor through its real instance, declaring material FX bef
     calls.push('loot');
   });
   const inst = new RuinsRelicInstance(
-    'ruinsrelic_plate',
+    'ruinsrelic_chair',
     { fx: { spawn: vi.fn(), collapse }, dropLoot },
     new Vector3(4, 0, -3),
   );
@@ -151,7 +151,7 @@ it('hammers a replica decor through its real instance, declaring material FX bef
     expect(inst.sprite.loaded).toBe(false);
     expect(inst.components.workable!.WorkedBy(worker)).toBe(true);
     expect(worked).toHaveBeenCalledWith(inst, { worker, workleft: 0 });
-    expect(collapse).toHaveBeenCalledExactlyOnceWith('small', inst.position, 'pot');
+    expect(collapse).toHaveBeenCalledExactlyOnceWith('small', inst.position, 'rock');
     expect(dropLoot).toHaveBeenCalled();
     expect(calls[0]).toBe('collapse');
     expect(calls.at(-1)).toBe('remove');

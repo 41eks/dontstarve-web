@@ -661,6 +661,20 @@ def linked_teleporter(value, context):
         context.link(link)
 
 
+def furniture_decor_taker(value, context):
+    """FurnitureDecorTaker:OnSave: the source GUID of the item on the furniture becomes its imported entity ID; an item
+    outside the import leaves the furniture empty."""
+    item = table(value, context, 'furnituredecortaker', ('item_guid',), ('item_guid',))['item_guid']
+    if not is_count(item):
+        context.fail('furnituredecortaker', value)
+    out = context.out
+
+    def link(imported_ids):
+        if item in imported_ids:
+            out['furnituredecortaker'] = {'item_guid': imported_ids[item]}
+    context.link(link)
+
+
 def herd(max_members):
     """Herd:OnSave: its members' source GUIDs, which LoadPostPass adds back. Members outside the import are dropped,
     and a herd left with none saves no herd table, as the project's Herd:OnSave writes none for an empty herd."""

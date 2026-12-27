@@ -73,6 +73,7 @@ import { spiderPrefabs } from './spider';
 import { beePrefabs } from './bee';
 import { rabbitPrefabs } from './rabbit';
 import { declareNightmareTimepieceSprite, NIGHTMARE_TIMEPIECE_ID } from './nightmare_timepiece';
+import { RUINS_RELIC_ITEM_IDS } from './ruinsrelic';
 import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
 import { rockAvocadoFruitPrefabs } from './rock_avocado_fruit';
@@ -218,6 +219,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'lightbulb',
       'phonograph',
       'record',
+      ...RUINS_RELIC_ITEM_IDS,
       BOAT_ITEM_ID,
       'seeds',
       ...VEGGIE_ITEM_IDS,

@@ -355,6 +355,8 @@ export interface EntityPersistData {
   worldmigrator?: import('../../componets/src/worldmigrator').WorldMigratorSave;
   /** furnituredecortaker.lua OnSave: the decor item's saved entity ID. */
   furnituredecortaker?: import('../../componets/src/furnituredecortaker').FurnitureDecorTakerSave;
+  /** furniture_tables.lua OnSave: a controlled burner lit the table, so its decor item will not catch fire. */
+  controlled_burn?: true;
   /** teleporter.lua OnSave: the linked teleporter's saved entity ID. */
   teleporter?: import('../../componets/src/teleporter').TeleporterSave;
   /** chessjunk.lua OnSave. */

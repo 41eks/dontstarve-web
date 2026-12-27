@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { ruinsRelicPrefabs, type RuinsRelicId, type RuinsRelicInstance } from '../src/ruinsrelic';
+import { ruinsRelicPrefabs, type RuinsRelicId } from '../src/ruinsrelic';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntityPersistData, EntitySaveRecord } from '../src/saveRecord';
 import { reskinEntity, reskinTargetOf } from '../src/reskin_tool';
@@ -156,16 +156,11 @@ it('c_spawn / c_give then c_save exports and reloads identity, transform, health
   let json = '',
     entities: ReturnType<typeof first.registry.exportRecords>;
   try {
-    const command =
-      'c_spawn("ruins_chair");c_spawn("ruinsrelic_chair");c_spawn("ruinsrelic_bowl");c_give("ruinsrelic_plate",2)';
+    const command = 'c_spawn("ruins_chair");c_spawn("ruinsrelic_chair");c_give("ruinsrelic_plate",2)';
     expect((await executeDebugCommand(command, first.inventory, id => first.registry.spawn(id))).ok).toBe(true);
-    const [natural, replica, bowl] = first.scene.children;
+    const [natural, replica] = first.scene.children;
     prefabInstance(natural)!.components.health!.DoDelta(-50);
     expect(reskinEntity(reskinTargetOf(prefabInstance(replica))!)).toBe(true);
-    // A source moisture payload survives while the component intentionally has constructor-only support.
-    (prefabInstance(bowl) as RuinsRelicInstance).saveRecord = record({
-      inventoryitemmoisture: { moisture: 37, wet: true },
-    });
     entities = first.registry.exportRecords();
     expect((await executeDebugCommand('c_give("ruins_chair")', first.inventory)).ok).toBe(false);
     expect(

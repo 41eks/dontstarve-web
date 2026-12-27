@@ -101,6 +101,8 @@ EVENTS_BY_PREFAB = {
     # SGgrassgekko.lua scare, regrow_tail, emerge, the death and sleep timelines, and combat:SetHurtSound.
     'grassgekko': (('dontstarve', tuple(f'creatures/together/grass_gekko/{event}' for event in (
         'tail_off', 'tail_regrow', 'emerge', 'hit', 'death', 'body_fall', 'sleep_pre', 'sleep'))),),
+    # furniture_tables.lua OnDecorGiven and OnBuilt.
+    'furniture_tables': (('wintersfeast2019', ('winters_feast/table/food',)), ('dontstarve', ('common/repair_stonefurniture',))),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
     # tentacle.lua's tentacle.fsb, played by SGtentacle.lua: emerge, its voice, attack, disappear, death and hurt

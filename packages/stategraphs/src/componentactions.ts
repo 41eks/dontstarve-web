@@ -123,6 +123,10 @@ export interface ComponentActionEntity extends WorkInst {
       'AcceptOffering'
     >;
     trader?: import('../../componets/src/trader').Trader<import('../../componets/src/trader').TradeItem>;
+    furnituredecortaker?: Pick<
+      import('../../componets/src/furnituredecortaker').FurnitureDecorTaker,
+      'AbleToAcceptDecor' | 'AcceptDecor'
+    >;
     activatable?: import('../../componets/src/activatable').Activatable;
     occupiable?: Pick<
       import('../../componets/src/occupiable').Occupiable<ItemEntity>,
@@ -468,6 +472,12 @@ export const COMPONENT_ACTIONS: {
     bathbomb: (inst, _doer, target, actions) => {
       if (inst.hasTag('bathbomb') && target.hasTag('bathbombable')) {
         actions.push('BATHBOMB');
+      }
+    },
+    // Lua 1322-1326.
+    furnituredecor: (_inst, _doer, target, actions) => {
+      if (target.hasTag('furnituredecortaker')) {
+        actions.push('GIVE');
       }
     },
     // Lua 1470-1478. The rider gate is not ported: no doer has a mount.

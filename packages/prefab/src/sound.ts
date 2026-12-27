@@ -5107,6 +5107,21 @@ const sounds = {
     loop: false,
     volume: 0.2426610141992569,
   },
+  // furniture_tables.lua OnDecorGiven → wintersfeast2019.fev sounddef 18 (food_winters_feast_table_DST-001..006.wav).
+  'wintersfeast2019/winters_feast/table/food': {
+    bank: 'wintersfeast2019',
+    streams: [86, 91, 87, 88, 89, 90],
+    loop: false,
+    volume: 0.2426610141992569,
+  },
+  // furniture_tables.lua OnBuilt → dontstarve.fev sounddef 1036 (repair_furniture_stone_1..3.wav, common file_index 244–246).
+  'dontstarve/common/repair_stonefurniture': {
+    bank: 'common',
+    streams: [245, 246, 247],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: -0.0625,
+  },
   // SGwilson.lua bedroll → dontstarve.fev wilson/use_bedroll (sfx file_index 345).
   'dontstarve/wilson/use_bedroll': {
     bank: 'sfx',
