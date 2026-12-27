@@ -1,4 +1,29 @@
 {
+  "stone_table_square": [
+    "stonetable_square_shell"
+  ],
+  "stone_table_round": [
+    "stonetable_round_shell",
+    "stonetable_round_victorianblack",
+    "stonetable_round_victorianbrass",
+    "stonetable_round_victorianbronze"
+  ],
+  "wood_table_square": [
+    "wood_table_cawnival",
+    "wood_table_fantasy",
+    "wood_table_hallowed",
+    "wood_table_handmade",
+    "wood_table_rose",
+    "wood_table_western"
+  ],
+  "wood_table_round": [
+    "round_table_cawnival",
+    "round_table_fantasy",
+    "round_table_hallowed",
+    "round_table_handmade",
+    "round_table_rose",
+    "round_table_western"
+  ],
   "magician_chest": [
     "magician_chest_shadow",
     "magician_chest_shadow_resurrected"

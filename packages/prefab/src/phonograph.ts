@@ -1,3 +1,4 @@
+import { FurnitureDecor } from '../../componets/src/furnituredecor';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import type * as THREE from 'three';
@@ -196,6 +197,12 @@ function onGetItemFromPlayer(inst: ItemEntity, item: ItemEntity): void {
 export function configurePhonographEntity(entity: ItemEntity): void {
   for (const tag of ['structure', 'recordplayer', 'furnituredecor', 'groundonlymachine']) {
     entity.addTag(tag);
+  }
+  // Lua 142: inst.entity:AddFollower()
+  entity.AddFollower();
+  if (!entity.components.furnituredecor) {
+    // Lua 181: inst:AddComponent("furnituredecor")
+    addComponent(entity, 'furnituredecor', FurnitureDecor<ItemEntity>);
   }
   if (!entity.components.inventory) {
     const saved = entity.snapshot();

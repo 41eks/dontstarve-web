@@ -5924,10 +5924,43 @@ Outside the recordings, for the port to read from the source:
   `DefaultIgniteFn`), which every small burnable item shares;
 - a skin applied or cleared while the item floats (`basic_init_fn` prefabskin.lua:123-128, `basic_clear_fn` 130-142);
 - placing the item on a table: componentactions.lua:1322 offers `GIVE` for a `furnituredecortaker` target,
-  actions.lua:2320-2326 runs it, and `components/furnituredecortaker.lua` holds the item and saves its reference.
-  `packages/componets` has `furnituredecor` but not `furnituredecortaker`;
+  actions.lua:2320-2326 runs it, and `components/furnituredecortaker.lua` holds the item and saves its reference (see
+  [Furniture tables](#furniture-tables));
 - the six skin builds (`anim/dynamic/decor_portraitframe_*.zip` and `.dyn`) are not mirrored yet.
   `import-ground-items.py` mirrors them, and catalogs the icons in `inventoryimages1.xml`, once the port adds the item.
+
+## Furniture tables
+
+`wood_table_round`, `wood_table_square`, `stone_table_round` and `stone_table_square`, all made by `AddTable` in
+`prefabs/furniture_tables.lua` (107-204). Repeat the `--prefab` commands for each ID.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py
+python3 packages/prefab/scripts/import-stagehand-sounds.py
+pnpm extract:lua --prefab wood_table_round
+pnpm extract:lua --prefab wood_table_round --unexecuted
+pnpm extract:lua --prefab wood_table_round --scaffold fn --state-drafts
+pnpm extract:lua --prefab wood_table_round --scaffold OnDecorGiven --state-drafts
+pnpm extract:lua --scaffold prefabs/furniture_tables.lua --state-drafts
+pnpm extract:lua --scaffold components/furnituredecortaker.lua --state-drafts
+pnpm extract:lua --prefab wood_table_round --check
+```
+
+The tables have no stategraph, brain or child entity, so `--declarations` and `--replay` do not apply. Scenarios:
+
+| Scenario | Tables | Expected |
+| --- | --- | --- |
+| `client` | all | bank `wood_table`, `idle` once, final offset -1; round `SetNoFaced`, square `SetFourFaced` |
+| `master` (skins) | all | the components of `CONFIG.components`; each skin's build; the round stone skins set eight facings |
+| `master-decor` | all | the item set down, picked up, removed while on the table, and tossed by `ondeconstructstructure`, with `GetStatus` and `abletoaccepttest` |
+| `master-work` | all | `hit` then `idle`, collapse with `wood` or `stone`, the item tossed; `place` then `idle` on `onbuilt` |
+| `master-seed-43` | wood | the same configuration under another seed |
+| `master-burning`, `master-controlled` | wood | the item is tossed, and lit unless a controlled burner lit the table |
+| `master-load-burnt` | wood | `OnLoadPostPass` burns the table after the item is back on it |
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists, for every table, lines 13, 17, 18, 24 and 25 as
+indeterminate (one-line guards on the item, `Physics` and `Follower`) and 138-141 (`facings == 8` and `else`, which no
+table uses). The stone tables also list the burn code (63-82, 86-87, 93-94, 100-102, 185-192): they are not burnable.
 
 ## Loot Stash (`klaus_sack`)
 

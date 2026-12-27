@@ -539,6 +539,10 @@
     "mast_malbatross",
     "stagehand",
     "wood_chair",
+    "wood_table_round",
+    "wood_table_square",
+    "stone_table_round",
+    "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
     "nightlight",
@@ -550,10 +554,6 @@
     "wasphive",
     "ruinsrelic_table",
     "ruinsrelic_chair",
-    "ruinsrelic_vase",
-    "ruinsrelic_chipbowl",
-    "ruinsrelic_bowl",
-    "ruinsrelic_plate",
     "ruins_table",
     "ruins_chair",
     "ruins_vase",
@@ -1054,6 +1054,22 @@
       "source": 0,
       "imported": 0
     },
+    "wood_table_round": {
+      "source": 0,
+      "imported": 0
+    },
+    "wood_table_square": {
+      "source": 0,
+      "imported": 0
+    },
+    "stone_table_round": {
+      "source": 0,
+      "imported": 0
+    },
+    "stone_table_square": {
+      "source": 0,
+      "imported": 0
+    },
     "sewing_mannequin": {
       "source": 0,
       "imported": 0
@@ -1095,22 +1111,6 @@
       "imported": 0
     },
     "ruinsrelic_chair": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_vase": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_chipbowl": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_bowl": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_plate": {
       "source": 0,
       "imported": 0
     },

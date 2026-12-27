@@ -1,0 +1,4758 @@
+{
+  "version": 1,
+  "prefab": "stone_table_square",
+  "file": "prefabs/furniture_tables.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/furnituredecortaker.lua",
+      "sha256": "6ab5234fb6aa682a6e7cddf98c19234a939e42e4ff7d04b4c0b96374c2e73d1b"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/furniture_tables.lua",
+      "sha256": "cbd98fb1dea993b1752be21755e5af446f2d3a15e73961f20f9ed476b79ef332"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "GetStatus",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 1,
+      "endLine": 5,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "AbleToAcceptDecor",
+      "parameters": [
+        "inst",
+        "item",
+        "giver"
+      ],
+      "startLine": 8,
+      "endLine": 10,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnDecorGiven",
+      "parameters": [
+        "inst",
+        "item",
+        "giver"
+      ],
+      "startLine": 12,
+      "endLine": 19,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnDecorTaken",
+      "parameters": [
+        "inst",
+        "item"
+      ],
+      "startLine": 21,
+      "endLine": 27,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "TossDecorItem",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 30,
+      "endLine": 35,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnHammer",
+      "parameters": [
+        "inst",
+        "worker",
+        "workleft",
+        "workcount"
+      ],
+      "startLine": 37,
+      "endLine": 40,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnHammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 42,
+      "endLine": 52,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnBuilt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 55,
+      "endLine": 60,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "on_ignite",
+      "parameters": [
+        "inst",
+        "source",
+        "doer"
+      ],
+      "startLine": 63,
+      "endLine": 66,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "on_extinguish",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 67,
+      "endLine": 70,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnBurnt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 71,
+      "endLine": 82,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 85,
+      "endLine": 90,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 92,
+      "endLine": 96,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "OnLoadPostPass",
+      "parameters": [
+        "inst",
+        "newents",
+        "data"
+      ],
+      "startLine": 98,
+      "endLine": 104,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "AddTable",
+      "parameters": [
+        "results",
+        "prefab_name",
+        "data"
+      ],
+      "startLine": 107,
+      "endLine": 204,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/furniture_tables.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 119,
+      "endLine": 200,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 202
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnDecorGiven",
+      "startLine": 13,
+      "endLine": 13,
+      "indeterminate": true,
+      "text": "if not item then return end"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnDecorGiven",
+      "startLine": 17,
+      "endLine": 17,
+      "indeterminate": true,
+      "text": "if item.Physics then item.Physics:SetActive(false) end"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnDecorGiven",
+      "startLine": 18,
+      "endLine": 18,
+      "indeterminate": true,
+      "text": "if item.Follower then item.Follower:FollowSymbol(inst.GUID, \"swap_object\") end"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnDecorTaken",
+      "startLine": 24,
+      "endLine": 24,
+      "indeterminate": true,
+      "text": "if item.Physics then item.Physics:SetActive(true) end"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnDecorTaken",
+      "startLine": 25,
+      "endLine": 25,
+      "indeterminate": true,
+      "text": "if item.Follower then item.Follower:StopFollowing() end"
+    },
+    {
+      "kind": "function",
+      "name": "on_ignite",
+      "startLine": 63,
+      "endLine": 66,
+      "text": "local function on_ignite(inst, source, doer)"
+    },
+    {
+      "kind": "function",
+      "name": "on_extinguish",
+      "startLine": 67,
+      "endLine": 70,
+      "text": "local function on_extinguish(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnBurnt",
+      "startLine": 71,
+      "endLine": 82,
+      "text": "local function OnBurnt(inst)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnSave",
+      "startLine": 86,
+      "endLine": 87,
+      "text": "if (inst.components.burnable and inst.components.burnable:IsBurning()) or inst:HasTag(\"burnt\") then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnLoad",
+      "startLine": 93,
+      "endLine": 94,
+      "text": "if data then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnLoadPostPass",
+      "startLine": 100,
+      "endLine": 102,
+      "text": "if data and data.burnt then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "fn",
+      "startLine": 136,
+      "endLine": 137,
+      "text": "if data.facings == 0 then"
+    },
+    {
+      "kind": "branch",
+      "clause": "elseif",
+      "within": "fn",
+      "startLine": 138,
+      "endLine": 139,
+      "text": "elseif data.facings == 8 then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "fn",
+      "startLine": 185,
+      "endLine": 192,
+      "text": "if data.burnable then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/furniture_tables.lua",
+      "line": 38,
+      "within": "OnHammer",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/furniture_tables.lua",
+      "line": 39,
+      "within": "OnHammer",
+      "ran": true
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/furniture_tables.lua",
+      "line": 56,
+      "within": "OnBuilt",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/furniture_tables.lua",
+      "line": 57,
+      "within": "OnBuilt",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/furniture_tables.lua",
+      "line": 133,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "stone_table_square",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/wood_table.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/stone_table_square.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 122
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 123
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 124
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 125
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.875
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "wood_table"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 131
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stone_table_square"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 141
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "decortable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 147
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "stone_table_square",
+        "master": true,
+        "seed": 42,
+        "sourceComponents": [
+          "furnituredecortaker"
+        ],
+        "componentMethods": {
+          "inventoryitem": [
+            "RemoveFromOwner"
+          ],
+          "furnituredecor": [
+            "PutOnFurniture",
+            "TakeOffFurniture"
+          ],
+          "burnable": [
+            "Ignite"
+          ],
+          "lootdropper": [
+            "DropLoot",
+            "FlingItem"
+          ]
+        },
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "skins": true
+      },
+      "assets": [
+        {
+          "path": "anim/wood_table.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/stone_table_square.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 122
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 123
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 124
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 125
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.875
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "wood_table"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 131
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stone_table_square"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 141
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "decortable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 147
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_burnable",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 153
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 156
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 162
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 163
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "STONE_TABLE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 164
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 167
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "savedrotation"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "dodelayedpostpassapply",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 171
+          },
+          "target": "components.savedrotation"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 176
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammer",
+              "parameters": [
+                "inst",
+                "worker",
+                "workleft",
+                "workcount"
+              ],
+              "startColumn": 0,
+              "startLine": 37
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 177
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 178
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "ondeconstructstructure",
+            {
+              "endColumn": 3,
+              "endLine": 35,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "TossDecorItem",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 30
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 182
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 60,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 55
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 90,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 96,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 92
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 196
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 98
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 197
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "stonetable_square_rose",
+          "operations": [
+            {
+              "args": [
+                "stonetable_square_rose",
+                "stone_table_square"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "stonetable_square_shell",
+          "operations": [
+            {
+              "args": [
+                "stonetable_square_shell",
+                "stone_table_square"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "stonetable_square_victorianblack",
+          "operations": [
+            {
+              "args": [
+                "stonetable_square_victorianblack",
+                "stone_table_square"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 5,
+          "name": "stonetable_square_victorianbrass",
+          "operations": [
+            {
+              "args": [
+                "stonetable_square_victorianbrass",
+                "stone_table_square"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 6,
+          "name": "stonetable_square_victorianbronze",
+          "operations": [
+            {
+              "args": [
+                "stonetable_square_victorianbronze",
+                "stone_table_square"
+              ],
+              "entity": 6,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-decor",
+        "prefab": "stone_table_square",
+        "master": true,
+        "seed": 42,
+        "sourceComponents": [
+          "furnituredecortaker"
+        ],
+        "componentMethods": {
+          "inventoryitem": [
+            "RemoveFromOwner"
+          ],
+          "furnituredecor": [
+            "PutOnFurniture",
+            "TakeOffFurniture"
+          ],
+          "burnable": [
+            "Ignite"
+          ],
+          "lootdropper": [
+            "DropLoot",
+            "FlingItem"
+          ]
+        },
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "steps": [
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "furnituredecortaker",
+              "abletoaccepttest",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "furnituredecortaker",
+              "abletoaccepttest",
+              "self",
+              "entity:furnituredecor:inventoryitem,furnituredecor,burnable"
+            ]
+          },
+          {
+            "fixture": "local inst, argument = ...\nlocal item = argument(\"entity:furnituredecor:inventoryitem,furnituredecor,burnable\")\nif item.Follower == nil then item.entity:AddPhysics() item.entity:AddFollower() end\ninst.components.furnituredecortaker:AcceptDecor(item)"
+          },
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "event": [
+              "onpickup"
+            ]
+          },
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "fixture": "local inst, argument = ...\nlocal item = argument(\"entity:furnituredecor:inventoryitem,furnituredecor,burnable\")\nif item.Follower == nil then item.entity:AddPhysics() item.entity:AddFollower() end\ninst.components.furnituredecortaker:AcceptDecor(item)"
+          },
+          {
+            "event": [
+              "onremove"
+            ]
+          },
+          {
+            "fixture": "local inst, argument = ...\nlocal item = argument(\"entity:furnituredecor:inventoryitem,furnituredecor,burnable\")\nif item.Follower == nil then item.entity:AddPhysics() item.entity:AddFollower() end\ninst.components.furnituredecortaker:AcceptDecor(item)"
+          },
+          {
+            "event": [
+              "ondeconstructstructure"
+            ]
+          },
+          {
+            "event": [
+              "ondeconstructstructure"
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/wood_table.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/stone_table_square.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 122
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 123
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 124
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 125
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.875
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "wood_table"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 131
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stone_table_square"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 141
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "decortable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 147
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_burnable",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 153
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 156
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 162
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 163
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "STONE_TABLE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 164
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 167
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "savedrotation"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "dodelayedpostpassapply",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 171
+          },
+          "target": "components.savedrotation"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 176
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammer",
+              "parameters": [
+                "inst",
+                "worker",
+                "workleft",
+                "workcount"
+              ],
+              "startColumn": 0,
+              "startLine": 37
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 177
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 178
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "ondeconstructstructure",
+            {
+              "endColumn": 3,
+              "endLine": 35,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "TossDecorItem",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 30
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 182
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 60,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 55
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 90,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 96,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 92
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 196
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 98
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 2
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 1
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "abletoaccepttest",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 8
+          },
+          "target": "components.furnituredecortaker"
+        },
+        {
+          "args": [
+            "furnituredecor"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecor"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "abletoaccepttest",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 8
+          },
+          "target": "components.furnituredecortaker"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "fixture",
+            "line": 3
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddFollower",
+          "source": {
+            "file": "fixture",
+            "line": 3
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "RemoveFromOwner",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 80
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "wintersfeast2019/winters_feast/table/food"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 15
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 17
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            "swap_object"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "FollowSymbol",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 18
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 11
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 91
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PutOnFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 96
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 2
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "HAS_ITEM"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 1
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 35
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 36
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 37
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "TakeOffFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 39
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 24
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "StopFollowing",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 25
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 2
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 1
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "RemoveFromOwner",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 80
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "wintersfeast2019/winters_feast/table/food"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 15
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 17
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            "swap_object"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "FollowSymbol",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 18
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 11
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 91
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PutOnFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 96
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "RemoveFromOwner",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 80
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "wintersfeast2019/winters_feast/table/food"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 15
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 17
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            "swap_object"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "FollowSymbol",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 18
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 11
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 91
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PutOnFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 96
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 109
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "TakeOffFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 112
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 24
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "StopFollowing",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 25
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "FlingItem",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 33
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 85
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-work",
+        "prefab": "stone_table_square",
+        "master": true,
+        "seed": 42,
+        "sourceComponents": [
+          "furnituredecortaker"
+        ],
+        "componentMethods": {
+          "inventoryitem": [
+            "RemoveFromOwner"
+          ],
+          "furnituredecor": [
+            "PutOnFurniture",
+            "TakeOffFurniture"
+          ],
+          "burnable": [
+            "Ignite"
+          ],
+          "lootdropper": [
+            "DropLoot",
+            "FlingItem"
+          ]
+        },
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "spawnStubs": [
+          "collapse_small"
+        ],
+        "steps": [
+          {
+            "event": [
+              "onbuilt"
+            ]
+          },
+          {
+            "fixture": "local inst, argument = ...\nlocal item = argument(\"entity:furnituredecor:inventoryitem,furnituredecor,burnable\")\nif item.Follower == nil then item.entity:AddPhysics() item.entity:AddFollower() end\ninst.components.furnituredecortaker:AcceptDecor(item)"
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              4
+            ]
+          },
+          {
+            "work": [
+              "SetOnFinishCallback",
+              0
+            ]
+          },
+          {
+            "call": [
+              "OnLoad"
+            ]
+          },
+          {
+            "call": [
+              "OnLoadPostPass"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/wood_table.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/stone_table_square.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 122
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 123
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 124
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 125
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.875
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "wood_table"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 131
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stone_table_square"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 132
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 133
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFinalOffset",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 134
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 141
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "decortable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 145
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 147
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_burnable",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 153
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 156
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 162
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 5,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 163
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "STONE_TABLE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 164
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 167
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "savedrotation"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "dodelayedpostpassapply",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 171
+          },
+          "target": "components.savedrotation"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 175
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 176
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 40,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammer",
+              "parameters": [
+                "inst",
+                "worker",
+                "workleft",
+                "workcount"
+              ],
+              "startColumn": 0,
+              "startLine": 37
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 177
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnHammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 42
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 178
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "ondeconstructstructure",
+            {
+              "endColumn": 3,
+              "endLine": 35,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "TossDecorItem",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 30
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 182
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 60,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnBuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 55
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 183
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 90,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 85
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 96,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 92
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 196
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 104,
+              "file": "prefabs/furniture_tables.lua",
+              "kind": "callback",
+              "name": "OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 98
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 57
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dontstarve/common/repair_stonefurniture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 59
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "furnituredecor"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecor"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 279
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "fixture",
+            "line": 3
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddFollower",
+          "source": {
+            "file": "fixture",
+            "line": 3
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "RemoveFromOwner",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 80
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "wintersfeast2019/winters_feast/table/food"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 15
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 17
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            "swap_object"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "FollowSymbol",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 18
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 11
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 91
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PutOnFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 96
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 38
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_small",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 43
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 44
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "stone"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 45
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 47
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "hasfurnituredecoritem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 13
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "furnituredecortaker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 3
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 7,
+              "endLine": 32,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 34,
+              "startLine": 26
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onpickup",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onputininventory",
+            {
+              "endColumn": 7,
+              "endLine": 47,
+              "file": "components/furnituredecortaker.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 36,
+              "startLine": 33
+            },
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 109
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "TakeOffFurniture",
+          "source": {
+            "file": "components/furnituredecortaker.lua",
+            "line": 112
+          },
+          "target": "components.furnituredecor"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetActive",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 24
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "StopFollowing",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 25
+          },
+          "target": "Follower"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "FlingItem",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 33
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/furniture_tables.lua",
+            "line": 51
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_small"
+      ]
+    }
+  ]
+}

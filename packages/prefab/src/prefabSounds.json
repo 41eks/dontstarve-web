@@ -3680,6 +3680,15 @@
   "hermit_bundle_shells": [
    "dontstarve/common/together/packaged"
   ],
+  "hermit_chair_rocking": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "hermit_chair_rocking_back": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "hermit_chair_rocking_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
   "hermitcrab_fx_med": [
    "rifts5/hermit_island/whirlpool_up_m"
   ],
@@ -5761,6 +5770,27 @@
   "rubble2": [
    "dontstarve/common/gem_shatter"
   ],
+  "ruins_bowl": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_chair": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_chipbowl": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_plate": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_rubble_chair": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_rubble_table": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_rubble_vase": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
   "ruins_statue_head": [
    "dontstarve/common/ghost_spawn"
   ],
@@ -5797,6 +5827,12 @@
   "ruins_statue_mage_spawner": [
    "dontstarve/common/ghost_spawn"
   ],
+  "ruins_table": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruins_vase": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
   "ruinsnightmare": [
    "dontstarve/sanity/creature3/appear",
    "dontstarve/sanity/creature3/attack",
@@ -5813,6 +5849,30 @@
   "ruinsnightmare_horn_attack": [
    "dontstarve/sanity/creature3/horn_collide",
    "dontstarve/sanity/creature3/horn_slice"
+  ],
+  "ruinsrelic_bowl": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_chair": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_chair_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_chipbowl": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_plate": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_table": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_table_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "ruinsrelic_vase": [
+   "dontstarve/common/repair_stonefurniture"
   ],
   "saladfurnace": [
    "dontstarve/common/fireAddFuel",
@@ -6487,6 +6547,37 @@
   "statueglommer": [
    "dontstarve/wilson/rock_break"
   ],
+  "stone_chair": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_chair_back": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_chair_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_stool": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_stool_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_table_round": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_table_round_placer": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_table_square": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "stone_table_square_placer": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
   "succulent_picked": [
    "dontstarve/wilson/pickup_plants"
   ],
@@ -6530,10 +6621,12 @@
    "meta2/pillar/pillar_quake"
   ],
   "table_winters_feast": [
-   "dontstarve/creatures/together/stagehand/awake_pre"
+   "dontstarve/creatures/together/stagehand/awake_pre",
+   "wintersfeast2019/winters_feast/table/food"
   ],
   "table_winters_feast_placer": [
-   "dontstarve/creatures/together/stagehand/awake_pre"
+   "dontstarve/creatures/together/stagehand/awake_pre",
+   "wintersfeast2019/winters_feast/table/food"
   ],
   "tallbirdnest": [
    "dontstarve/wilson/harvest_berries"
@@ -6757,6 +6850,12 @@
   ],
   "vault_pillar_guard_dormant": [
    "dontstarve/common/together/atrium/retract"
+  ],
+  "vault_stool": [
+   "wintersfeast2019/winters_feast/table/food"
+  ],
+  "vault_table_round": [
+   "wintersfeast2019/winters_feast/table/food"
   ],
   "voidcloth_scythe_classified": [
    "rifts2/thrall_generic/vocalization_small",
@@ -7149,6 +7248,37 @@
   "winterometer_placer": [
    "dontstarve/common/winter_meter_craft"
   ],
+  "wood_chair": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_chair_back": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_chair_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_stool": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_stool_placer": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_table_round": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_table_round_placer": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_table_square": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "wood_table_square_placer": [
+   "wintersfeast2019/winters_feast/table/food",
+   "dontstarve/common/repair_stonefurniture"
+  ],
   "worm": [
    "dontstarve/creatures/worm/emerge",
    "dontstarve/creatures/worm/retract",
@@ -7311,6 +7441,18 @@
   ],
   "yotc_seedpacket_rare": [
    "dontstarve/common/together/packaged"
+  ],
+  "yoth_chair_rocking": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "yoth_chair_rocking_back": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "yoth_chair_rocking_item": [
+   "dontstarve/common/repair_stonefurniture"
+  ],
+  "yoth_chair_rocking_placer": [
+   "dontstarve/common/repair_stonefurniture"
   ],
   "yotr_decor_1": [
    "dontstarve/common/fireAddFuel"
