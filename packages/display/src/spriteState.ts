@@ -215,7 +215,7 @@ export interface SpriteDeclaration {
   readonly facing?: number;
   /** Transform:SetEightFaced with this logical rotation; the display selects the view from its camera input. */
   readonly facingRotation?: number;
-  readonly facingMode?: 2 | 4 | 6 | 8;
+  readonly facingMode?: FacingMode;
   /** AnimState playback speed; animation owns elapsed time. */
   readonly playbackRate?: number;
   /** An externally driven pose, such as physical jump progress; only the named clip is held. */
@@ -255,6 +255,9 @@ export interface SpriteDeclaration {
   readonly shadow?: DynamicShadowJson;
   readonly appearance: ReadonlyMap<string, AppearanceJson>;
 }
+
+/** Transform:SetTwoFaced, SetFourFaced, SetSixFaced and SetEightFaced; '8-travel' is eight faces on an inst that walks. */
+export type FacingMode = 2 | 4 | 6 | 8 | '8-travel';
 
 /** What the display draws: the entity's declaration in the entity's lifecycle, derived from both. */
 export interface SpriteJson extends SpriteDeclaration {
@@ -716,7 +719,7 @@ export class SpriteState
       this.write({ facing, mirrored, facingRotation: undefined });
     }
   }
-  setFacingRotation(rotation: number, facingMode: 2 | 4 | 6 | 8 = 8): void {
+  setFacingRotation(rotation: number, facingMode: FacingMode = 8): void {
     if (rotation !== this.state.facingRotation || facingMode !== this.state.facingMode) {
       this.write({ facingRotation: rotation, facingMode, facing: undefined, mirrored: undefined });
     }

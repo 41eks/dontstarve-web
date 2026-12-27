@@ -218,13 +218,21 @@ Gaps, all outside these:
 
 ## Second stage
 
-- [ ] `prefabs/woodie.lua` in human form: tags, stats, beard, `honeynuggets`, Lucy as the starting item, `customidleanim`, and his
+- [x] `prefabs/woodie.lua` in human form: tags, stats, beard, `honeynuggets`, Lucy as the starting item, `customidleanim`, and his
   builds and 27 skins.
-- [ ] `components/wereeater.lua`, `prefabs/wereitems.lua` and `prefabs/lucy.lua` with `possessedaxe`; `wereness` exists.
-- [ ] The shared turn: `transform_wereplayer`, the six transformation states, `onwerenesschange`, `onnewstate`, the full moon,
+- [x] `components/wereeater.lua`, `prefabs/wereitems.lua` and `prefabs/lucy.lua` with `possessedaxe`; `wereness` exists.
+- [x] The shared turn: `transform_wereplayer`, the six transformation states, `onwerenesschange`, `onnewstate`, the full moon,
   `CustomSetSkinMode` with a bank per form, the closed inventory, save and load. `owner.weremode` makes the HUD badge appear.
-- [ ] Beaver: `components/worker.lua`, `gnaw`, the pickers and the bonus damage. `groundpounder` exists.
-- [ ] Goose: running over water, what turning back over water does, eight facings, its ripples and flapping sound.
-- [ ] Moose: `components/tackler.lua`, `tackle_*` and the three punches.
-- [ ] The form branches of the shared `SGwilson` states listed above, together with each form.
-- [ ] Skill tree moves stay out until there is a skill tree; mark them `Not ported`.
+- [x] Beaver: `components/worker.lua`, `gnaw`, the pickers and the bonus damage. `groundpounder` exists.
+- [x] Goose: running over water, what turning back over water does, eight facings, its ripples and flapping sound.
+- [x] Moose: `components/tackler.lua`, `tackle_*` and the three punches.
+- [x] The form branches of the shared `SGwilson` states listed above, together with each form.
+- [x] Skill tree moves stay out until there is a skill tree; mark them `Not ported`.
+
+Ported in `packages/prefab/src/woodie.ts`, `lucy.ts` and `wereitems.ts`, `packages/stategraphs/src/SGwoodie.ts` and `SGwilson.ts`, and
+`packages/componets/src/{worker,tackler,wereeater,possessedaxe}.ts`. Left out, each with a `Not ported` note in the code:
+
+- every move and bonus of the skill tree;
+- `sentientaxe`: Lucy never speaks;
+- drowning: turning back over water puts him ashore instead;
+- footsteps, `honeynuggets`' food affinity, temperature and freezing of the forms, and the controller's reticule.

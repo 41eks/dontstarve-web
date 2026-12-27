@@ -225,7 +225,7 @@ export const woodieStates: WilsonState[] = [
       DoHurtSound(inst);
       inst.components.inventory?.DropEquipped(true);
       for (const v of weremoose_symbols) {
-        inst.AnimState.OverrideSymbol(v, 'weremoose_build', v);
+        inst.AnimState.OverrideSkinSymbol(v, 'weremoose_build', v);
       }
       inst.CustomSetDebuffSymbolForSkinMode?.('weremoose_skin');
       inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength() - 2 * FRAMES);
@@ -288,7 +288,7 @@ export const woodieStates: WilsonState[] = [
       inst.CustomSetDebuffSymbolForSkinMode?.('weremoose_skin');
       inst.sg.playClips([play('weremoose_revert')]);
       for (const v of weremoose_symbols) {
-        inst.AnimState.OverrideSymbol(v, 'weremoose_build', v);
+        inst.AnimState.OverrideSkinSymbol(v, 'weremoose_build', v);
       }
       inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/moose/death_voice', undefined, 0.5);
       EnableController(inst, false);

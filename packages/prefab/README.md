@@ -4,9 +4,10 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 
 `skinId` 保存在 `SpriteJson.skinId` 中；`PrefabInstance.skinId` 的 getter / setter 读写同一份声明，修改时发布 sprite signal。prefab 用 `sprite.setSkinSource()` 声明源皮肤 ID 到 archive 的映射、共享资源所有者及符号／附加动画 bank 配置。`PrefabDisplay` 在收到声明后查询共享缓存，缺失的 build／animation 由 display 异步加载；完成后按当前 json 应用，过期请求只留下缓存。直接设置 `instance.skinId` 即可换皮，设为 `undefined` 恢复基础外观，保留实体、sprite 控制器、动画进度及完成回调。休眠不为换皮加载资源，唤醒后应用最新声明。
 
-- `c_spawn("multiplayer_portal_moonrock")` 在脚下创建天体传送门。用 `c_give("moonrockidol", 1)` 取得月岩雕像，或用 `c_spawn("moonrockidol")` 在脚下生成一尊。地表手持雕像点击传送门供奉，引导 3 秒后消耗雕像并掉落随身物品。中断引导或在洞穴供奉会保留雕像。选威尔逊、沃拓克斯、旺达或随机角色，确认默认外观后在原世界的传送门处重生，保留生存年龄和预制作建筑。选角通过本标签页的一次性快照载入，继续游戏后用 `c_save()` 导出包含新角色的存档。
+- `c_spawn("multiplayer_portal_moonrock")` 在脚下创建天体传送门。用 `c_give("moonrockidol", 1)` 取得月岩雕像，或用 `c_spawn("moonrockidol")` 在脚下生成一尊。地表手持雕像点击传送门供奉，引导 3 秒后消耗雕像并掉落随身物品。中断引导或在洞穴供奉会保留雕像。选威尔逊、沃拓克斯、旺达、伍迪或随机角色，确认默认外观后在原世界的传送门处重生，保留生存年龄和预制作建筑。选角通过本标签页的一次性快照载入，继续游戏后用 `c_save()` 导出包含新角色的存档。
 - 换成沃拓克斯时发放 6 个灵魂。可用 `c_give("wortox_soul", 2)` 取得 2 个灵魂，或用 `c_spawn("wortox_soul")` 在脚下释放 1 个。地面灵魂延迟 1 秒治疗附近的玩家，只有随身灵魂会存档。
 - 换成旺达时发放 1 块 `pocketwatch_heal` 和 3 个 `pocketwatch_parts`。她的物品 `pocketwatch_heal`、`pocketwatch_revive`、`pocketwatch_warp`、`pocketwatch_recall`、`pocketwatch_portal`、`pocketwatch_weapon`、`pocketwatch_dismantler`、`pocketwatch_parts` 都支持 `c_give("<ID>")` 和 `c_spawn("<ID>")`，例如 `c_give("pocketwatch_parts", 3)`。怀表只有旺达能使用。`c_save()` 保存怀表的冷却、标记点（含所在分片）和警钟的燃料，以及旺达的倒走历史。
+- 换成伍迪时发放露西斧 `lucy`。`lucy` 和三种图腾 `wereitem_beaver`、`wereitem_moose`、`wereitem_goose` 都支持 `c_give("<ID>")` 和 `c_spawn("<ID>")`，例如 `c_give("wereitem_goose", 3)`。伍迪吃图腾变成对应形态，连吃两份怪物食物或遇到满月则随机变身。露西只留在伍迪身上，他已有一把时另一把会掉到地上；离开主人半天后变回原来的斧头。`c_save()` 保存伍迪的形态、变身值和怪物食物记忆，以及露西变回哪种斧头、剩余耐久和等待时间。
 - `c_spawn("pocketwatch_portal_entrance")` 生成一个没有出口的裂隙，10 秒后关闭，不支持 `c_give`；有出口的裂隙由旺达施放已标记的 `pocketwatch_portal` 打开。`c_save()` 保存入口和剩余时间，出口不存档，所以读档后的入口不能再跳入。
 - `player_common.ts` 的 `MakePlayerCharacter` 先由 `fn` 组装 `PlayerInstance`，再绑定显示和物理。角色在 `master_postinit` 注册自己的存档回调。`c_save()` 通过 `GetPersistData()` 收集组件状态，公共 `OnSave` 根据 `playerghost` 标签写入幽灵标记，再调用角色的 `_OnSave`。沃拓克斯会保存传送计数，临时倒计时不入档。读档时 `SetPersistData()` 依次执行 `OnPreLoad`、组件恢复和 `OnLoad`。幽灵与复活逻辑在 `player_common_extensions.ts`。
 - `pigKingPrefabs`（`pigking`）：猪王的 `PrefabEntityDefinition`，由应用层的 `PrefabEntityManager` 注册

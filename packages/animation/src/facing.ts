@@ -86,6 +86,14 @@ export function twoFacingFromRotation(rotation: number, heading: number): number
   return Math.sin(((rotation + heading) * Math.PI) / 180) < 0 ? FACING.LEFT : FACING.RIGHT;
 }
 
+/**
+ * Transform:SetEightFaced of an inst drawn the way it travels, by the same projection. facingFromRotation, which walls and
+ * fences stand by, has the sides the other way round.
+ */
+export function travelFacingFromRotation(rotation: number, heading: number): number {
+  return facingFromRotation(-rotation, -heading);
+}
+
 /** Transform:SetSixFaced: horizontal sides and the up/down diagonal pairs. */
 export function sixFacingFromRotation(rotation: number, heading: number): number {
   const angle = ((rotation + heading) * Math.PI) / 180;

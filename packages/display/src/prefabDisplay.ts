@@ -50,6 +50,7 @@ import {
   facingFromRotation,
   fourFacingFromRotation,
   sixFacingFromRotation,
+  travelFacingFromRotation,
   twoFacingFromRotation,
   selectsFacing,
 } from '@dontstarve-web/animation/facing';
@@ -612,7 +613,7 @@ export class PrefabDisplay {
   private applyFacing(json: SpriteJson): void {
     if (json.facingRotation !== undefined && this.facing) {
       const direction = this.cameraDirection.set(0, 0, -1).applyQuaternion(this.facing);
-      const character = json.facingMode === 2 || json.facingMode === 4 || json.facingMode === 6;
+      const character = json.facingMode !== undefined && json.facingMode !== 8;
       const heading = THREE.MathUtils.radToDeg(Math.atan2(-direction.z, -direction.x));
       const facing = (
         json.facingMode === 2
@@ -621,7 +622,9 @@ export class PrefabDisplay {
             ? fourFacingFromRotation
             : json.facingMode === 6
               ? sixFacingFromRotation
-              : facingFromRotation
+              : json.facingMode === '8-travel'
+                ? travelFacingFromRotation
+                : facingFromRotation
       )(json.facingRotation, heading);
       const source = this.resolveSource(json.source);
       const clips = source?.animations.animations.filter(

@@ -434,6 +434,7 @@ export interface WilsonStateInst {
     | 'GetCurrentAnimationLength'
     | 'SetDeltaTimeMultiplier'
     | 'OverrideSymbol'
+    | 'OverrideSkinSymbol'
     | 'OverrideItemSkinSymbol'
     | 'ClearOverrideSymbol'
     | 'Show'
