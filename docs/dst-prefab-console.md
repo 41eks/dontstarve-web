@@ -593,7 +593,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rainhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `catcoonhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `watermelonhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
-| `eyebrellahat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `eyebrellahat` | 可生成 | 可入栏 | `prefabs/hats.lua:1336`；`c_save()` 保存 `fueled.fuel`，佩戴时防雨、防电击 |
 | `red_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `green_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `blue_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |

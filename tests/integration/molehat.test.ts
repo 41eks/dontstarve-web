@@ -1,71 +1,25 @@
-import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
-import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { GetTime, scheduler } from '../../packages/signals/src';
 import { MOLEHAT_CONFIG } from '../../packages/prefab/src/generated/molehat.schema';
 import { MOLEHAT_ID } from '../../packages/prefab/src/molehat';
 import { executeDebugCommand } from '../../src/debugCommands';
-import { EntityRegistry } from '../../src/entityRegistry';
-import { PREFAB_DEFINITIONS } from '../../src/prefabDefinitions';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { loadSavedInventory } from '../../src/save/inventoryState';
 import { serializeSave } from '../../src/save/serialize';
-import { ItemWorldFixture } from '../fixtures/itemWorldFixture';
-import { createPickupInventory } from '../fixtures/pickupFixture';
+import { createItemConsoleScene } from '../fixtures/itemConsoleScene';
 import { createInventoryStore } from '../fixtures/testInventory';
-import { createTestArea } from '../fixtures/tileMapFixture';
 
 const position = new THREE.Vector3(3, 0, -6);
-
-async function setup() {
-  const unbind = BindTileMapSize(1000);
-  const player = new THREE.Group();
-  player.position.copy(position);
-  const area = createTestArea();
-  await area.ready;
-  await area.visit(position);
-  const inventory = createPickupInventory();
-  const world = new ItemWorldFixture(
-    new THREE.Scene(),
-    new THREE.PerspectiveCamera(),
-    undefined,
-    inventory,
-    '/dst/data/anim',
-    player,
-    {},
-    { tickingarea: area.query },
-  );
-  const registry = new EntityRegistry([], undefined, () => position);
-  registry.register(
-    PREFAB_DEFINITIONS.groundItems,
-    world.registration(prefab => `spawn:${prefab}`),
-  );
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url)))),
-  );
-  return {
-    world,
-    inventory,
-    registry,
-    dispose() {
-      registry.dispose();
-      inventory.dispose();
-      area.dispose();
-      unbind();
-    },
-  };
-}
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 it('spawns and gives a mole hat through the console and saves the fuel it burned while worn', async () => {
-  const scene = await setup();
+  const scene = await createItemConsoleScene(position);
   try {
     const result = await executeDebugCommand(
       `c_spawn("${MOLEHAT_ID}"); c_give("${MOLEHAT_ID}")`,

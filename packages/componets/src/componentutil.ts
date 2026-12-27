@@ -138,7 +138,7 @@ export interface ElectrocuteInst {
   };
 }
 
-/** inventory:IsInsulated(): no ported inventory has insulating equipment, so one without the method is not insulated. */
+/** inventory:IsInsulated(): an inventory without the method is not insulated. */
 export function InventoryIsInsulated(inventory: object | undefined): boolean {
   return (
     inventory !== undefined &&

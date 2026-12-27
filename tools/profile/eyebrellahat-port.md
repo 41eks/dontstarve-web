@@ -69,12 +69,13 @@ The bank has one clip, `anim`, 1 frame in all eight facings. The hat's only play
 - `MakeHauntableLaunch`'s callback (`standardcomponents.lua` 1056) is shared and only its registration and tuning are recorded.
 - Every other function `--unexecuted` lists belongs to the file's other hats: not applicable.
 
-## Missing in TypeScript
+## Port
 
-- `temperature.lua` `GetInsulation`'s sum over the wearer's equipment: `packages/componets/src/insulator.ts` is ported, but no
-  player `temperature` reads it.
-- `DynamicShadow`: no TS implementation; `eyebrella_onequip`, `eyebrella_onunequip` and `eyebrella_perish` resize it.
-- `umbrellaranout`: `player_common.ts` keeps `OnUmbrellaRanOut`'s registration (Lua 667) as not ported.
-- `weather.ts` keeps the `EquipHasTag("umbrella")` branch as not ported.
-- `packages/prefab/src/hats.ts` already draws the hat open-top with its skins. The fuel, waterproofer, `insulated` and
-  tags of `fns.eyebrella` are not declared there.
+`packages/prefab/src/eyebrellahat.ts` ports the `eyebrella_` functions and `fns.eyebrella`; `hats.ts` holds `simple`, the
+open-top art and the floater. `tests/integration/eyebrellahat.test.ts` covers it. Not ported:
+
+- `DynamicShadow`: no TS implementation, so `eyebrella_onequip`, `eyebrella_onunequip` and the shadow of
+  `eyebrella_perish` (1312-1314) are commented out.
+- `temperature.lua` `GetInsulation`'s sum over the wearer's equipment: no player `temperature` reads the insulator.
+- `weather.ts` keeps the `EquipHasTag("umbrella")` rain sound as not ported.
+- `SetOnEquipToModel`: no TS equippable equips to a model.
