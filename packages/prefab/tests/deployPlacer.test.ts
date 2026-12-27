@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { testItem } from '../../../tests/fixtures/testInventory';
 import { createSignal } from '../../signals/src';
 import { configureWallItemEntity } from '../src/walls';
+import { FACING } from '../../animation/src/facing';
 import { ResidentSprite } from '../../animation/src/residentSprite';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { configurePlantableEntity } from '../src/plantables';
@@ -117,7 +118,7 @@ it("turns the wall preview to the camera's facing as the shared camera rotates",
 
     content.camerarotation.set(rotation(45));
     await settle();
-    expect(facing.mock.lastCall?.[0]).toBe(128);
+    expect(facing.mock.lastCall?.[0]).toBe(FACING.DOWNRIGHT);
     expect(segment()).toEqual([4]);
 
     const camera = rotation(180);

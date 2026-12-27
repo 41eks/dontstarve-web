@@ -103,7 +103,7 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
   /** The angle around the target the team keeps this one at (SGshadowthrall_horns SetTeamAttackCooldown). */
   formation?: number;
   displaynamefn?: Lua.DisplayNameFn;
-  private facings: 4 | '8-travel' = CONFIG.facings;
+  private facings: 4 | 8 = CONFIG.facings;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
@@ -139,7 +139,7 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
 
   // conventions-allow instance-method: Transform:SetEightFaced.
   SetEightFaced(): void {
-    this.facings = '8-travel';
+    this.facings = 8;
     this.sprite.setFacingRotation(this.rotation, this.facings);
   }
 }

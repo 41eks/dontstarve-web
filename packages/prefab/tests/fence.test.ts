@@ -158,15 +158,15 @@ it('derives rotation parity, banks and eight-faced facings from fence.lua and th
   // Placing against the camera always faces it: rotation + heading = 0 is DOWN; the camera then orbits the fence.
   expect(facingFromRotation(placerRotation(45), 45)).toBe(FACING.DOWN);
   expect([90, 135, 180, 225, 270, 315].map(heading => facingFromRotation(placerRotation(45), heading))).toEqual([
-    FACING.DOWNLEFT,
-    FACING.LEFT,
-    FACING.UPLEFT,
-    FACING.UP,
-    FACING.UPRIGHT,
+    FACING.DOWNRIGHT,
     FACING.RIGHT,
+    FACING.UPRIGHT,
+    FACING.UP,
+    FACING.UPLEFT,
+    FACING.LEFT,
   ]);
-  expect(facingFromRotation(0, 90)).toBe(FACING.LEFT);
-  expect(facingFromRotation(0, 270)).toBe(FACING.RIGHT);
+  expect(facingFromRotation(0, 90)).toBe(FACING.RIGHT);
+  expect(facingFromRotation(0, 270)).toBe(FACING.LEFT);
   expect(facingFromRotation(0, 180)).toBe(FACING.UP);
   // A clip that lists a facing and its left-hand mirror is flipped for the left-hand one.
   expect(selectsFacing(5, FACING.RIGHT)).toEqual({ matches: true, flipped: false });
@@ -414,8 +414,8 @@ it('settles a fence hit on sleep, reskins dormant art, restores mirroring, and c
     await settle();
     expect(meshes(model)).toHaveLength(0);
     expect(entity.components.workable!.GetWorkLeft()).toBe(2);
-    heading.set(90);
-    content.camerarotation.set(new THREE.Quaternion());
+    heading.set(270);
+    content.camerarotation.set(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
     expect(reskinEntity(reskinTargetOf(lookupPrefabInstance(model))!)).toBe(true);
     const [saved] = records(registry);
     awake.set(true);

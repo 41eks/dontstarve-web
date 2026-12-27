@@ -170,7 +170,7 @@ function fn(world: RopeBridgeWorld, position: ReadonlyVector3): RopeBridgeFxInst
   inst.world = world;
   inst.copyPosition(position);
   // Transform:SetEightFaced, turned by SetRotation.
-  SetEightFaced(inst, world.cameraFacing, undefined, inst.eightFacedRotation);
+  SetEightFaced(inst, world.cameraFacing, inst.eightFacedRotation);
   inst.addTag('FX');
   // PlayAnimation("bridge_place"), SetOrientation(OnGround), SetLayer(LAYER_BACKGROUND), SetSortOrder(1).
   inst.sprite.playOnce('bridge_place');

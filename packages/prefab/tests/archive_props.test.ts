@@ -202,13 +202,13 @@ it('hands out rune story lines once, saves static props and ignores the pad, the
     expect(describe(reader)).toBe(STRINGS.ARCHIVE_RUNE_STATUE.LINE_1);
     expect(describe(testPlayer())).toBeUndefined();
 
-    // SetEightFaced: the portal and its shadow child follow the camera heading.
+    // SetEightFaced: the portal and its shadow child follow the camera heading, OnGround with the other side's clip.
     const [portal] = s.find('archive_portal'),
       [shadow] = s.find('archive_portal_shadow');
     s.cameraFacing.set(FACING.UPRIGHT);
     expect([portal.sprite.sprite.value.facing, shadow.sprite.sprite.value.facing]).toEqual([
-      FACING.UPRIGHT,
-      FACING.UPRIGHT,
+      FACING.UPLEFT,
+      FACING.UPLEFT,
     ]);
     expect(shadow.listTags()).toEqual(expect.arrayContaining(['DECOR', 'NOCLICK']));
 

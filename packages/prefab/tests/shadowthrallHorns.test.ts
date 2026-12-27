@@ -191,7 +191,7 @@ it('slaps toward its target in eight facings, and walks in four', async () => {
     const target = { isValid: () => true, isRemoved: false, getPosition: () => at.clone().setX(at.x + 5) };
     horns.setRotation(180);
     horns.sg.goToState('slap', target as never);
-    expect(horns.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: '8-travel' });
+    expect(horns.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 8 });
     horns.sg.goToState('idle');
     expect(horns.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 4 });
   } finally {

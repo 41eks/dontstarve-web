@@ -18,18 +18,18 @@ const LEFT_TO_RIGHT: ReadonlyMap<number, number> = new Map([
   [FACING.DOWNLEFT, FACING.DOWNRIGHT],
 ]);
 
-// Steps of a = rotation + camera heading in 45-degree sectors. A rotation-0 inst looks along +x and an inst with
-// rotation R looks along (cos R, -sin R); with followcamera.lua's right vector (-sin h, cos h) and screen-up
-// (-cos h, -sin h) its screen direction is (-sin a, -cos a): a = 0 faces the camera (DOWN), a = 90 faces LEFT.
+// Steps of a = rotation + camera heading in 45-degree sectors. An inst with rotation R looks along (cos R, -sin R). The
+// scene negates DST's z, so the camera's right is (sin h, -cos h) (RightVecForHeading) and the inst looks along
+// (sin a, -cos a) on screen: a = 0 faces the camera (DOWN), a = 90 faces RIGHT.
 const FACING_BY_STEP = [
   FACING.DOWN,
-  FACING.DOWNLEFT,
-  FACING.LEFT,
-  FACING.UPLEFT,
-  FACING.UP,
-  FACING.UPRIGHT,
-  FACING.RIGHT,
   FACING.DOWNRIGHT,
+  FACING.RIGHT,
+  FACING.UPRIGHT,
+  FACING.UP,
+  FACING.UPLEFT,
+  FACING.LEFT,
+  FACING.DOWNLEFT,
 ];
 
 /**
@@ -54,6 +54,23 @@ export function rotateFacing(facing: number, rotation: number): number {
   return FACING_BY_STEP[((steps % 8) + 8) % 8];
 }
 
+/**
+ * The clip that art lying OnGround shows where a billboard shows `facing`. The ground quad stays put in the world while
+ * the camera turns, so its eight drawings turn the other way round from a standing inst's: the opposite side's clip. The
+ * left-hand ones are stored as mirror images (rope_bridge.zip, archive_portal.zip, cave_hole.zip) and drawn flipped.
+ */
+export function groundFacing(facing: number): { facing: number; mirrored: boolean } {
+  for (const [left, right] of LEFT_TO_RIGHT) {
+    if (facing === left) {
+      return { facing: right, mirrored: false };
+    }
+    if (facing === right) {
+      return { facing: left, mirrored: true };
+    }
+  }
+  return { facing, mirrored: false };
+}
+
 /** The facing an inst with rotation 0 shows to a camera at `heading`, e.g. walls. */
 export function facingFromHeading(heading: number): number {
   return facingFromRotation(0, heading);
@@ -73,8 +90,7 @@ export function selectsFacing(mask: number, facing: number): { matches: boolean;
 }
 
 const FOUR_FACING_BY_STEP = [FACING.DOWN, FACING.LEFT, FACING.UP, FACING.RIGHT];
-// The two-, four- and six-faced facings follow the projection the game camera draws: an inst with rotation R seen
-// from heading h moves on screen along (sin a, -cos a) with a = R + h, so a = 0 shows DOWN and a = 90 shows RIGHT.
+// The two-, four- and six-faced facings follow the same projection.
 /** Transform:SetFourFaced: rotation + camera heading snapped to the nearest cardinal facing. */
 export function fourFacingFromRotation(rotation: number, heading: number): number {
   const steps = -Math.round((rotation + heading) / 90);
@@ -84,14 +100,6 @@ export function fourFacingFromRotation(rotation: number, heading: number): numbe
 /** Transform:SetTwoFaced: the horizontal side the inst looks to on screen; a clip listing both draws LEFT mirrored. */
 export function twoFacingFromRotation(rotation: number, heading: number): number {
   return Math.sin(((rotation + heading) * Math.PI) / 180) < 0 ? FACING.LEFT : FACING.RIGHT;
-}
-
-/**
- * Transform:SetEightFaced of an inst drawn the way it travels, by the same projection. facingFromRotation, which walls and
- * fences stand by, has the sides the other way round.
- */
-export function travelFacingFromRotation(rotation: number, heading: number): number {
-  return facingFromRotation(-rotation, -heading);
 }
 
 /** Transform:SetSixFaced: horizontal sides and the up/down diagonal pairs. */
