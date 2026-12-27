@@ -32,6 +32,12 @@ import { wargletRegistration } from '@dontstarve-web/prefab/warglet';
 import { IsPointNearHole } from '@dontstarve-web/prefab/mapEntities';
 import { Hounded, WORM_SPAWN } from '../../packages/componets/src/hounded';
 import { rookRegistration } from '@dontstarve-web/prefab/rook';
+import { deerRegistration } from '@dontstarve-web/prefab/deer';
+import { DeerHerding } from '../../packages/componets/src/deerherding';
+import { DeerHerdSpawner } from '../../packages/componets/src/deerherdspawner';
+import { FindPlayersInRange } from '../../packages/prefab/src/simutil';
+import { UpdatingEnts, type UpdatingEntity } from '../../packages/prefab/src/update';
+import type { SaveDocument } from '../save/types';
 import { bishopRegistration } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration } from '@dontstarve-web/prefab/friendlyfruitfly';
 import { lordFruitFlyRegistration, type LordFruitFlyWorld } from '@dontstarve-web/prefab/lordfruitfly';
@@ -860,6 +866,101 @@ export function registerFruitDragons(
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
+  });
+}
+
+/**
+ * forest.lua 651-652: TheWorld:AddComponent("deerherdspawner") and ("deerherding"), which updates as TheWorld does.
+ * `postInit` is their LoadPostPass and OnPostInit, once the load's deer exist.
+ */
+export function createDeerHerd(
+  { prefabs }: ScenePrefabTarget,
+  { worldState, turfMap, mapHalfSize, player }: ScenePrefabInputs<'worldState' | 'turfMap' | 'mapHalfSize' | 'player'>,
+  systems: Pick<SaveDocument['world']['systems'], 'deerherding' | 'deerherdspawner'>,
+) {
+  const isWalkable = groundCreatureWalkable(mapHalfSize, turfMap);
+  const isAboveGroundAtPoint = (x: number, y: number, z: number) => isWalkable(new THREE.Vector3(x, y, z));
+  const theWorld: UpdatingEntity = { updatecomponents: new Map(), StopUpdatingComponent_Deferred() {} };
+  const deerherding = new DeerHerding({
+    isAboveGroundAtPoint,
+    StartUpdatingComponent: cmp => {
+      theWorld.updatecomponents!.set(cmp, 'deerherding');
+      UpdatingEnts.add(theWorld);
+    },
+    FindEntities: (position, radius, must, cant, oneOf) => prefabs.FindEntities(position, radius, must, cant, oneOf),
+    FindPlayersInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }),
+  });
+  const deerherdspawner = new DeerHerdSpawner({
+    isAboveGroundAtPoint,
+    deerherding,
+    season: worldState.season,
+    cycles: () => worldState.clock.value.cycles ?? 0,
+    IsAnyPlayerInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }).length > 0,
+    SpawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
+  });
+  deerherdspawner.OnLoad(systems.deerherdspawner);
+  deerherding.OnLoad(systems.deerherding);
+  return {
+    deerherding,
+    deerherdspawner,
+    postInit() {
+      if (systems.deerherdspawner !== undefined) {
+        deerherdspawner.LoadPostPass(id => prefabs.get(id), systems.deerherdspawner);
+      }
+      if (systems.deerherding !== undefined) {
+        deerherding.LoadPostPass(deerherdspawner);
+      }
+      deerherdspawner.OnPostInit();
+    },
+    dispose() {
+      UpdatingEnts.delete(theWorld);
+      deerherdspawner.dispose();
+    },
+  };
+}
+
+/** deer and the fx of its growing antler on the shared manager: SpawnPrefab, c_spawn and the save share its fn. */
+export function registerDeer(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    world,
+    worldFx,
+    groundItems,
+    mapHalfSize,
+    turfMap,
+    groundCreep,
+    pathfinder,
+    player,
+    prefabFire,
+    deerherding,
+  }: ScenePrefabInputs<
+    | 'worldState'
+    | 'world'
+    | 'worldFx'
+    | 'groundItems'
+    | 'mapHalfSize'
+    | 'turfMap'
+    | 'groundCreep'
+    | 'pathfinder'
+    | 'player'
+    | 'prefabFire'
+    | 'deerherding'
+  >,
+) {
+  registerPrefabFamily(target, deerRegistration, {
+    getWatchWorldContent: worldState.getWatchWorldContent,
+    fx: worldFx,
+    fire: prefabFire,
+    physics: world,
+    pathfinder,
+    player,
+    groundMap: turfMap,
+    groundCreep,
+    isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
+    spawnLoot: catalogLootSpawner(groundItems),
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
+    deerherding,
   });
 }
 

@@ -121,6 +121,9 @@ export interface EntityPersistData {
   burnt?: true;
   /** cave_banana_tree.lua tree_onsave (a burning tree without a banana) and burnt_onsave. */
   no_banana?: true;
+  /** deer.lua onsave: the antler it carries, and whether it leaves with the herd. */
+  hasantler?: import('./deer').DeerAntler;
+  migrating?: true;
   /** klaus_sack.lua OnSave: the cycle from which the sack is taken away. */
   despawnday?: number;
   /** fruitdragon.lua OnSave: data._is_ripe, written whether or not the dragon is ripe. */

@@ -398,6 +398,10 @@
         "deerclops_timetoattack",
         "rift_spawn_timer"
       ]
+    },
+    "deerherd": {
+      "members": 5,
+      "linkedMembers": 5
     }
   },
   "entityWhitelist": [
@@ -661,6 +665,7 @@
     "grassgekko",
     "mandrake_active",
     "fruitdragon",
+    "deer",
     "rook",
     "bishop",
     "shadow_leech",
@@ -1903,6 +1908,10 @@
     "fruitdragon": {
       "source": 14,
       "imported": 14
+    },
+    "deer": {
+      "source": 11,
+      "imported": 11
     },
     "rook": {
       "source": 1,
@@ -105154,6 +105163,138 @@
         -387.54
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101606",
+      "prefab": "deer",
+      "sourceIndex": 1,
+      "sourceId": 101606,
+      "sourcePosition": [
+        -439.524,
+        0,
+        116.126
+      ],
+      "sourceNode": "Speak to the king:BG_79:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101607",
+      "prefab": "deer",
+      "sourceIndex": 2,
+      "sourceId": 101607,
+      "sourcePosition": [
+        -584.209,
+        0,
+        84.202
+      ],
+      "sourceNode": "Speak to the king:1:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101608",
+      "prefab": "deer",
+      "sourceIndex": 3,
+      "sourceId": 101608,
+      "sourcePosition": [
+        -490.647,
+        0,
+        179.348
+      ],
+      "sourceNode": "Speak to the king:3:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101609",
+      "prefab": "deer",
+      "sourceIndex": 4,
+      "sourceId": 101609,
+      "sourcePosition": [
+        -473.603,
+        0,
+        146.61
+      ],
+      "sourceNode": "Speak to the king:4:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101610",
+      "prefab": "deer",
+      "sourceIndex": 5,
+      "sourceId": 101610,
+      "sourcePosition": [
+        -514.5,
+        0,
+        238.401
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101611",
+      "prefab": "deer",
+      "sourceIndex": 6,
+      "sourceId": 101611,
+      "sourcePosition": [
+        -627.496,
+        0,
+        31.998
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101612",
+      "prefab": "deer",
+      "sourceIndex": 7,
+      "sourceId": 101612,
+      "sourcePosition": [
+        -634.011,
+        0,
+        28.027
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101613",
+      "prefab": "deer",
+      "sourceIndex": 8,
+      "sourceId": 101613,
+      "sourcePosition": [
+        -627.389,
+        0,
+        31.304
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101614",
+      "prefab": "deer",
+      "sourceIndex": 9,
+      "sourceId": 101614,
+      "sourcePosition": [
+        -634.167,
+        0,
+        28.17
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101615",
+      "prefab": "deer",
+      "sourceIndex": 10,
+      "sourceId": 101615,
+      "sourcePosition": [
+        -634.007,
+        0,
+        28.024
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101616",
+      "prefab": "deer",
+      "sourceIndex": 11,
+      "sourceId": 101616,
+      "sourcePosition": [
+        -646.373,
+        0,
+        111.646
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
     },
     {
       "id": "dst_03741E1B78B29575_rook_id_115220",

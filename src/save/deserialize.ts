@@ -887,6 +887,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     'nightmareclock',
     'farming_manager',
     'klaussackloot',
+    'deerherding',
+    'deerherdspawner',
     'worldsettingstimer',
     'moon',
     'random',
@@ -1003,6 +1005,46 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       loot: array(loot, `${path}.loot`, 8).map((bundle, i) =>
         array(bundle, `${path}.loot[${i}]`, 8).map((prefab, j) => string(prefab, `${path}.loot[${i}][${j}]`)),
       ),
+    };
+  }
+  if (systemsData.deerherding !== undefined) {
+    const path = 'world.systems.deerherding';
+    const o = object(systemsData.deerherding, path, ['herdhomelocation', 'herdlocation', 'grazetimer', 'isgrazing']);
+    const location = (value: unknown, at: string) => {
+      const { x, z } = object(value, at, ['x', 'z']);
+      return { x: number(x, `${at}.x`, -Number.MAX_VALUE), z: number(z, `${at}.z`, -Number.MAX_VALUE) };
+    };
+    if (typeof o.isgrazing !== 'boolean') {
+      fail(`${path}.isgrazing`, 'expected a boolean');
+    }
+    systems.deerherding = {
+      ...(o.herdhomelocation === undefined
+        ? {}
+        : { herdhomelocation: location(o.herdhomelocation, `${path}.herdhomelocation`) }),
+      herdlocation: location(o.herdlocation, `${path}.herdlocation`),
+      grazetimer: number(o.grazetimer, `${path}.grazetimer`),
+      isgrazing: o.isgrazing,
+    };
+  }
+  if (systemsData.deerherdspawner !== undefined) {
+    const path = 'world.systems.deerherdspawner';
+    const o = object(systemsData.deerherdspawner, path, [
+      '_timetospawn',
+      '_prevherdsummonday',
+      '_timetomigrate',
+      '_activedeer',
+    ]);
+    systems.deerherdspawner = {
+      ...(o._timetospawn === undefined ? {} : { _timetospawn: number(o._timetospawn, `${path}._timetospawn`) }),
+      _prevherdsummonday: integer(o._prevherdsummonday, `${path}._prevherdsummonday`, -200),
+      ...(o._timetomigrate === undefined ? {} : { _timetomigrate: number(o._timetomigrate, `${path}._timetomigrate`) }),
+      ...(o._activedeer === undefined
+        ? {}
+        : {
+            _activedeer: array(o._activedeer, `${path}._activedeer`).map((id, i) =>
+              string(id, `${path}._activedeer[${i}]`),
+            ),
+          }),
     };
   }
   if (systemsData.nightmareclock !== undefined) {

@@ -143,6 +143,16 @@ def import_shard(
     result['world']['entities'], entity_report = PREFAB['convert_entities'](
         terrain, source_entities, report, session_id, catalog)
     report.update(entity_report)
+    deerherding, deerherdspawner, herd_report = SYSTEMS['convert_deer_herd'](
+        terrain.get('persistdata') or {},
+        {source['sourceId']: source['id'] for source in entity_report['entitySources'] if 'sourceId' in source},
+        lambda position: TILE['project_position'](position, report['translation']))
+    if deerherding is not None:
+        result['world']['systems']['deerherding'] = deerherding
+    if deerherdspawner is not None:
+        result['world']['systems']['deerherdspawner'] = deerherdspawner
+    if herd_report is not None:
+        systems_report['deerherd'] = herd_report
     user, player_source = PLAYER['player_snapshot'](session, snapshot)
     player_session: SavedPlayerSessionFile | None = None
     if user is not None and player_source is not None:

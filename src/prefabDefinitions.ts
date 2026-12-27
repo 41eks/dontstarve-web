@@ -77,6 +77,8 @@ import { shadowThrallHandsRegistration, SHADOWTHRALL_HANDS_ART } from '@dontstar
 import { shadowThrallHornsRegistration, SHADOWTHRALL_HORNS_ART } from '@dontstarve-web/prefab/shadowthrall_horns';
 import { shadowLeechRegistration, SHADOW_LEECH_ART } from '@dontstarve-web/prefab/shadow_leech';
 import { rookRegistration, ROOK_ART } from '@dontstarve-web/prefab/rook';
+import { deerRegistration, DEER_ART } from '@dontstarve-web/prefab/deer';
+import { DEER_CONFIG } from '../packages/prefab/src/generated/deer.schema';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
@@ -2982,6 +2984,36 @@ const WORLD_PREFAB_DEFINITIONS = {
     FRUITDRAGON_ART.buildArchives
       .filter(build => build !== 'frozen.zip')
       .map(build => ({ animation: FRUITDRAGON_ART.animationArchive, build })),
+  ),
+  // deer.lua: health, its place in the herd, the growantler timer, and onsave's hasantler and migrating.
+  deer: describePrefabs(
+    deerRegistration.families.deer,
+    (value, path, context) => {
+      const { hasantler, migrating, ...rest } = object(value, path, [
+        'health',
+        'knownlocations',
+        'timer',
+        'hasantler',
+        'migrating',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'knownlocations', 'timer'],
+        componentHealth: true,
+        // deer.lua 129: at most (1 + math.random()) days.
+        timers: { growantler: 2 * DEER_CONFIG.dayTime },
+      })(rest, path, context);
+      if (hasantler !== undefined) {
+        components.hasantler = choice(hasantler, `${path}.hasantler`, [1, 2, 3]);
+      }
+      if (migrating !== undefined) {
+        if (migrating !== true) {
+          fail(`${path}.migrating`, 'expected true');
+        }
+        components.migrating = true;
+      }
+      return components;
+    },
+    [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
   ),
   // rook.lua: health, the home knownlocations remembers, and the player followermemory remembers.
   rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, [

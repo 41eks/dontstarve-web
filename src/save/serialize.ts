@@ -19,6 +19,8 @@ export interface RuntimeSaveState {
   nightmareclock?: SaveDocument['world']['systems']['nightmareclock'];
   farming_manager?: SaveDocument['world']['systems']['farming_manager'];
   klaussackloot?: SaveDocument['world']['systems']['klaussackloot'];
+  deerherding?: SaveDocument['world']['systems']['deerherding'];
+  deerherdspawner?: SaveDocument['world']['systems']['deerherdspawner'];
   worldsettingstimer?: SaveDocument['world']['systems']['worldsettingstimer'];
   moon?: SaveDocument['world']['systems']['moon'];
 }
@@ -122,6 +124,8 @@ export function captureSave(
         ...(state.nightmareclock === undefined ? {} : { nightmareclock: structuredClone(state.nightmareclock) }),
         ...(state.farming_manager === undefined ? {} : { farming_manager: structuredClone(state.farming_manager) }),
         ...(state.klaussackloot === undefined ? {} : { klaussackloot: structuredClone(state.klaussackloot) }),
+        ...(state.deerherding === undefined ? {} : { deerherding: structuredClone(state.deerherding) }),
+        ...(state.deerherdspawner === undefined ? {} : { deerherdspawner: structuredClone(state.deerherdspawner) }),
         // The template's timer must not survive one that has finished since.
         worldsettingstimer: structuredClone(state.worldsettingstimer),
         ...(state.moon === undefined ? {} : { moon: { ...state.moon } }),

@@ -750,6 +750,7 @@
     "grassgekko",
     "mandrake_active",
     "fruitdragon",
+    "deer",
     "rook",
     "bishop",
     "shadow_leech",
@@ -1895,6 +1896,10 @@
       "imported": 0
     },
     "fruitdragon": {
+      "source": 0,
+      "imported": 0
+    },
+    "deer": {
       "source": 0,
       "imported": 0
     },

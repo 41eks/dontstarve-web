@@ -2527,10 +2527,30 @@
   ],
   "deer": [
    "dontstarve/creatures/together/klaus/lock_break",
+   "dontstarve/creatures/together/deer/footstep",
+   "dontstarve/creatures/together/deer/footstep_run",
+   "dontstarve/creatures/together/deer/curious",
+   "dontstarve/creatures/together/deer/eat",
+   "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/huff",
+   "dontstarve/creatures/together/deer/swish",
+   "dontstarve/creatures/together/deer/taunt",
+   "dontstarve/creatures/together/deer/bodyfall",
+   "dontstarve/creatures/together/deer/bodyfall_2",
    "dontstarve/creatures/together/deer/chain"
   ],
   "deer_blue": [
    "dontstarve/creatures/together/klaus/lock_break",
+   "dontstarve/creatures/together/deer/footstep",
+   "dontstarve/creatures/together/deer/footstep_run",
+   "dontstarve/creatures/together/deer/curious",
+   "dontstarve/creatures/together/deer/eat",
+   "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/huff",
+   "dontstarve/creatures/together/deer/swish",
+   "dontstarve/creatures/together/deer/taunt",
+   "dontstarve/creatures/together/deer/bodyfall",
+   "dontstarve/creatures/together/deer/bodyfall_2",
    "dontstarve/creatures/together/deer/chain"
   ],
   "deer_fire_burst": [
@@ -2551,6 +2571,16 @@
   ],
   "deer_growantler_fx": [
    "dontstarve/creatures/together/klaus/lock_break",
+   "dontstarve/creatures/together/deer/footstep",
+   "dontstarve/creatures/together/deer/footstep_run",
+   "dontstarve/creatures/together/deer/curious",
+   "dontstarve/creatures/together/deer/eat",
+   "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/huff",
+   "dontstarve/creatures/together/deer/swish",
+   "dontstarve/creatures/together/deer/taunt",
+   "dontstarve/creatures/together/deer/bodyfall",
+   "dontstarve/creatures/together/deer/bodyfall_2",
    "dontstarve/creatures/together/deer/chain"
   ],
   "deer_ice_burst": [
@@ -2575,10 +2605,30 @@
   ],
   "deer_red": [
    "dontstarve/creatures/together/klaus/lock_break",
+   "dontstarve/creatures/together/deer/footstep",
+   "dontstarve/creatures/together/deer/footstep_run",
+   "dontstarve/creatures/together/deer/curious",
+   "dontstarve/creatures/together/deer/eat",
+   "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/huff",
+   "dontstarve/creatures/together/deer/swish",
+   "dontstarve/creatures/together/deer/taunt",
+   "dontstarve/creatures/together/deer/bodyfall",
+   "dontstarve/creatures/together/deer/bodyfall_2",
    "dontstarve/creatures/together/deer/chain"
   ],
   "deer_unshackle_fx": [
    "dontstarve/creatures/together/klaus/lock_break",
+   "dontstarve/creatures/together/deer/footstep",
+   "dontstarve/creatures/together/deer/footstep_run",
+   "dontstarve/creatures/together/deer/curious",
+   "dontstarve/creatures/together/deer/eat",
+   "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/huff",
+   "dontstarve/creatures/together/deer/swish",
+   "dontstarve/creatures/together/deer/taunt",
+   "dontstarve/creatures/together/deer/bodyfall",
+   "dontstarve/creatures/together/deer/bodyfall_2",
    "dontstarve/creatures/together/deer/chain"
   ],
   "deerclops": [

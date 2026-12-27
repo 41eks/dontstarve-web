@@ -5,10 +5,10 @@
 (src/save/types.ts `world.systems`); fields for features it has not ported are validated, then dropped.
 """
 import math
-from typing import Any, TypeVar, cast
+from typing import Any, Callable, TypeVar, cast
 
 from dst_save_schema import (
-    ClockPhase, ClockSave, MoonSave, NightmareClockSave, NightmareLengths, NightmarePhase, Number, Precipitation,
+    ClockPhase, ClockSave, DeerHerdingSave, DeerHerdSpawnerSave, HerdLocation, MoonSave, NightmareClockSave, NightmareLengths, NightmarePhase, Number, Precipitation,
     Season, SeasonSave, WeatherSave, WorldPrefab, WorldSystems, WorldTemperatureSave,
 )
 
@@ -201,6 +201,49 @@ def convert_nightmareclock(data: object) -> NightmareClockSave:
             'phase': choice(data.get('phase'), 'nightmareclock phase', NIGHTMARE_PHASES),
             'totaltimeinphase': total,
             'remainingtimeinphase': remaining}
+
+
+def convert_deer_herd(
+    persistdata: dict[str, Any], imported_ids: dict[int, str], project: Callable[[list[float]], list[float]],
+) -> tuple[DeerHerdingSave | None, DeerHerdSpawnerSave | None, dict[str, Any] | None]:
+    """components/deerherding.lua and deerherdspawner.lua OnSave, from the forest's own persistdata. Members are named by
+    the project IDs of the deer the import kept."""
+    herding, spawner = persistdata.get('deerherding'), persistdata.get('deerherdspawner')
+    if herding is None and spawner is None:
+        return None, None, None
+
+    def location(value: object, name: str) -> HerdLocation:
+        saved = fields(value, name, {'x', 'z'})
+        x, _, z = project([number(saved.get('x'), f'{name} x'), 0, number(saved.get('z'), f'{name} z')])
+        return {'x': x + 0.0, 'z': z + 0.0}
+
+    converted: DeerHerdingSave | None = None
+    if herding is not None:
+        data = fields(herding, 'deerherding', {'herdhomelocation', 'herdlocation', 'grazetimer', 'isgrazing'})
+        if type(data.get('isgrazing')) is not bool:
+            raise ValueError('Unsupported deerherding isgrazing')
+        converted = {'herdlocation': location(data.get('herdlocation'), 'deerherding herdlocation'),
+                     'grazetimer': number(data.get('grazetimer'), 'deerherding grazetimer', maximum=20),
+                     'isgrazing': data['isgrazing']}
+        if data.get('herdhomelocation') is not None:
+            converted['herdhomelocation'] = location(data['herdhomelocation'], 'deerherding herdhomelocation')
+    spawned: DeerHerdSpawnerSave | None = None
+    report: dict[str, Any] = {}
+    if spawner is not None:
+        data = fields(spawner, 'deerherdspawner', {'_timetospawn', '_prevherdsummonday', '_timetomigrate', '_activedeer'})
+        spawned = {'_prevherdsummonday': integer(data.get('_prevherdsummonday', 0), 'deerherdspawner summon day', -200)}
+        if '_timetospawn' in data:
+            spawned['_timetospawn'] = number(data['_timetospawn'], 'deerherdspawner time to spawn')
+        if '_timetomigrate' in data:
+            spawned['_timetomigrate'] = number(data['_timetomigrate'], 'deerherdspawner time to migrate')
+        members = data.get('_activedeer', [])
+        if not isinstance(members, list) or any(type(member) is not int for member in members):
+            raise ValueError('Unsupported deerherdspawner members')
+        linked = [imported_ids[member] for member in members if member in imported_ids]
+        if linked:
+            spawned['_activedeer'] = linked
+        report = {'members': len(members), 'linkedMembers': len(linked)}
+    return converted, spawned, report
 
 
 def convert_systems(

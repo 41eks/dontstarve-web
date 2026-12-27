@@ -1659,6 +1659,14 @@ ENTITIES = {
                            'entitytracker': entity_tracker(('home',), keep=True),
                            '_is_ripe': boolean('_is_ripe')},
                           defaults={'health': {'health': 900}}),
+    # deer.lua onsave (hasantler, migrating) plus the component OnSaves: health (TUNING.DEER_HEALTH), its place in the
+    # herd, an offset from deerherding.lua's herdlocation, and the growantler timer (up to two days).
+    'deer': entity({'health': health(700, shape='max', positive=True),
+                    'knownlocations': known_locations(names=('herdoffset',), unique=True, plus_zero=True,
+                                                      relative=('herdoffset',)),
+                    'timer': timers({'growantler': ordered(2 * 480)}, into='timer', write_empty=False),
+                    'hasantler': integer(1, 3, 'hasantler'), 'migrating': flag('migrating')},
+                   defaults={'health': {'health': 700}}),
     # rook.lua has no OnSave of its own: health (TUNING.ROOK_HEALTH), the home position and followermemory.lua's player.
     'rook': entity({'health': health(900, shape='max', positive=True),
                     'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
