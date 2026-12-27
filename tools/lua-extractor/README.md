@@ -3,6 +3,7 @@
 Run these commands from the repository root. Set `DST_LUA_ROOT` to the directory containing the original `tuning.lua` and `prefabs/`, or pass it via `--source-root`.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua
 pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
@@ -30,6 +31,7 @@ The AST scan emits a TypeScript signature for every `local function`, including 
 Set `DST_LUA_ROOT` as above. These commands read the Lua AST without running a scenario or modifying a snapshot.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --state-analysis components/burnable.lua
 pnpm extract:lua --state-analysis components/propagator.lua | jq '.sites[] | select(.kind == "engine-retained")'
 pnpm extract:lua --scaffold components/burnable.lua --state-hints
@@ -1081,6 +1083,7 @@ runs the original `SGManager` and then `BrainManager`, in the order used by `upd
 Lua nodes and the seed of the scenario.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --prefab stagehand
 pnpm extract:lua --prefab stagehand --replay
 pnpm extract:lua --prefab stagehand --check
@@ -2310,6 +2313,7 @@ The schema supplies the `chester_eyebone.zip` bank/build and its three builds, t
 ## Star-sky (`hutch_fishbowl`)
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --prefab hutch_fishbowl
 pnpm extract:lua --prefab hutch_fishbowl --unexecuted
 pnpm extract:lua --prefab hutch_fishbowl --check
