@@ -265,8 +265,10 @@ it("restores a petrified tree by its saved size and mines it with that size's wo
       treeSize: 4,
       lunarhailbuildup: { workleft: 2, buildupcurrent: 0.5 },
     });
+    // rocks.lua 160-166: every entry is a chance (rocks .5 twice, nitre .25, flint .75), so a real roll may drop nothing.
+    vi.spyOn(Math, 'random').mockReturnValue(0.4);
     performToolWork('MINE', target.entity, testPlayer());
-    expect(s.drops.length).toBeGreaterThan(0);
+    expect(s.drops).toEqual(['rocks', 'rocks', 'flint']);
   } finally {
     s.dispose();
   }
