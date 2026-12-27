@@ -139,6 +139,8 @@ import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { archivePillarRegistration } from '@dontstarve-web/prefab/archive_pillar';
 import { monkeyPillarRegistration } from '@dontstarve-web/prefab/monkeypillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import { cavelightRegistration } from '@dontstarve-web/prefab/cavelight';
+import { cavelightmoonRegistration } from '@dontstarve-web/prefab/cavelightmoon';
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { trapStarfishRegistration } from '@dontstarve-web/prefab/trap_starfish';
 import { boatRegistration } from '@dontstarve-web/prefab/boat';
@@ -210,6 +212,12 @@ export function registerScenePrefabs(
   });
   registerCaveEntrances(target, services);
   registerCaveExits(target, services);
+  registerPrefabFamily(target, cavelightRegistration, {
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+  });
+  registerPrefabFamily(target, cavelightmoonRegistration, {
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+  });
   registerGrottoPools(target, services);
   registerMushtrees(target, services);
   registerMushroomPlants(target, services);

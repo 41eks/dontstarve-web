@@ -241,21 +241,35 @@ def oar_finite_uses(value, context):
     context.write('finiteuses', state)
 
 
-def rabbithouse_spawner(value, context):
-    """spawner.lua OnSave of a rabbit house: the bunnyman inside (child, its GetSaveRecord), the GUID of the one outside
-    (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. bunnyman is not ported, so
-    the state is checked and dropped: the house imports empty, as one whose child has not been spawned."""
-    if not isinstance(value, dict) or set(value) - {'child', 'childid', 'startdelay', 'externaltimerfinished'} \
-            or len(value) > 1:
-        context.fail('spawner', value)
-    if 'child' in value and (not isinstance(value['child'], dict) or value['child'].get('prefab') != 'bunnyman'):
-        context.fail('spawner child', value['child'])
-    if 'childid' in value and (type(value['childid']) is not int or value['childid'] < 0):
-        context.fail('spawner childid', value['childid'])
-    if 'startdelay' in value and (type(value['startdelay']) not in (int, float) or not math.isfinite(value['startdelay'])):
-        context.fail('spawner startdelay', value['startdelay'])
-    if 'externaltimerfinished' in value and value['externaltimerfinished'] is not True:
-        context.fail('spawner externaltimerfinished', value['externaltimerfinished'])
+def dropped_spawner(child):
+    """spawner.lua OnSave of a prefab whose spawner is not imported: the child inside (child, its GetSaveRecord), the GUID of
+    the one outside (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. The state
+    is checked and dropped: the prefab imports empty, as one whose child has not been spawned."""
+    def rule(value, context):
+        if not isinstance(value, dict) or set(value) - {'child', 'childid', 'startdelay', 'externaltimerfinished'} \
+                or len(value) > 1:
+            context.fail('spawner', value)
+        if 'child' in value and (not isinstance(value['child'], dict) or value['child'].get('prefab') != child):
+            context.fail('spawner child', value['child'])
+        if 'childid' in value and (type(value['childid']) is not int or value['childid'] < 0):
+            context.fail('spawner childid', value['childid'])
+        if 'startdelay' in value and (type(value['startdelay']) not in (int, float) or not math.isfinite(value['startdelay'])):
+            context.fail('spawner startdelay', value['startdelay'])
+        if 'externaltimerfinished' in value and value['externaltimerfinished'] is not True:
+            context.fail('spawner externaltimerfinished', value['externaltimerfinished'])
+    return rule
+
+
+def dropped_hideout(value, context):
+    """hideout.lua OnSave: the GUIDs of the bats inside and whether they are leaving. The component is not ported, so a
+    valid record is dropped."""
+    if not isinstance(value, dict) or set(value) != {'storedcreatures', 'spawning'} \
+            or type(value['spawning']) is not bool:
+        context.fail('hideout', value)
+    creatures = value['storedcreatures']
+    if any(type(guid) is not int for guid in (creatures.values() if isinstance(creatures, dict) else creatures)):
+        context.fail('hideout storedcreatures', creatures)
+
 
 
 # inventory.lua EQUIPSLOTS names -> the project equip kind an item declares.
@@ -1112,7 +1126,7 @@ ENTITIES = {
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
-    'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
+    'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': dropped_spawner('bunnyman')},
                           base={'building': {}}, skins=building_skins()),
     # support_pillar.lua saves reinforced and constructionsite materials. Regen belongs to the dreadstone pillar.
     'support_pillar': entity({'reinforced': integer(1, 10, ('supportPillar', 'reinforced')),
@@ -1294,6 +1308,15 @@ ENTITIES = {
     'archive_moon_statue': entity({'anim': integer(1, 4, ('archiveProp', 'anim')), 'workable': workable}),
     # cave_exit.lua has no OnSave; worldmigrator.lua saves its portal ids.
     'cave_exit': entity({'worldmigrator': world_migrator}),
+    # cavelight.lua: the hideout's stored bats and spawning flag are not ported, so a valid record is dropped.
+    # cavelightmoon.lua: only the widest has the molebat spawner, which is not ported either.
+    'cavelight': entity({'hideout': dropped_hideout}),
+    'cavelight_small': entity({'hideout': dropped_hideout}),
+    'cavelight_tiny': entity({'hideout': dropped_hideout}),
+    'cavelight_atrium': entity({'hideout': dropped_hideout}),
+    'cavelightmoon': entity({'spawner': dropped_spawner('molebat')}),
+    'cavelightmoon_small': stateless(),
+    'cavelightmoon_tiny': stateless(),
     # cave_hole.lua saves allowspawn. The project has no owner for objectspawner.lua's object GUIDs.
     'cave_hole': entity({'allowspawn': boolean('allowspawn'), 'objectspawner': object_spawner}),
     # pillar.lua and atrium_pillar.lua have no OnSave and add no component that saves anything.

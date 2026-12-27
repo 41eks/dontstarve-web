@@ -168,6 +168,8 @@
     "./tentacle": "./src/tentacle.ts",
     "./catcoonden": "./src/catcoonden.ts",
     "./cave_exit": "./src/cave_exit.ts",
+    "./cavelight": "./src/cavelight.ts",
+    "./cavelightmoon": "./src/cavelightmoon.ts",
     "./grotto_pool": "./src/grotto_pool.ts",
     "./mushtree": "./src/mushtree.ts",
     "./mushroom_plant": "./src/mushroom_plant.ts",

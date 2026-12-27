@@ -1,5 +1,6 @@
 import { AssetElement } from './assets';
 import { WorldClock } from './world-clock';
+import type { EntityQuery, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { StatusDisplays, loadOwnerStatusArt, loadStatusArt } from './badge/status-displays';
 import type { BadgeBase } from './badge/badge';
 import { MoistureMeter } from './badge/moisture-meter';
@@ -41,6 +42,7 @@ const REZ_BUTTON = { x: STATUS.x, y: STATUS.y, size: 109 * 0.75, fx: 200, scale:
 
 /** The vanilla top-right HUD: UIClock above StatusDisplays' sanity, hunger and health badges. */
 export class DstStatusHudElement extends AssetElement {
+  private isCave = false;
   private clock?: WorldClock;
   private owner?: BadgeOwner;
   private status?: StatusDisplays;
@@ -56,6 +58,24 @@ export class DstStatusHudElement extends AssetElement {
   private stopBadges: (() => void)[] = [];
   private readonly wereFxSize = createSignal<CanvasSize>({ width: 1, height: 1 });
   private readonly rezFxSize = createSignal<CanvasSize>({ width: 1, height: 1 });
+
+  /** TheWorld:HasTag("cave"): UIClock's cave style. */
+  get cave(): boolean {
+    return this.isCave;
+  }
+  set cave(cave: boolean) {
+    if (this.isCave !== cave) {
+      this.isCave = cave;
+      if (this.isConnected) {
+        this.render();
+      }
+    }
+  }
+
+  /** UIClock:UpdateCaveClock(owner): the clock opens in the light of a sinkhole. */
+  UpdateCaveClock(owner: PrefabInstance, world: EntityQuery): void {
+    this.clock?.UpdateCaveClock(owner, world);
+  }
 
   constructor() {
     super();
@@ -304,6 +324,7 @@ export class DstStatusHudElement extends AssetElement {
       root.querySelector<HTMLCanvasElement>('.world-clock__animation')!,
       root.querySelector<HTMLCanvasElement>('.world-clock__face')!,
       this.dataAsset(''),
+      this.isCave,
     );
     const art = loadStatusArt(this.dataAsset('anim'));
     this.art = art;

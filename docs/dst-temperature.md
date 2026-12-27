@@ -34,6 +34,8 @@
 
 [packages/ui/src/world-clock.ts](../packages/ui/src/world-clock.ts) 用 `createMemo` 和 `createEffect` 直接读取世界 signal，没有 `setClock()` 或应用到 HUD 的时钟状态回调。它只声明月亮、过渡动画、扇区、指针和文字，由 `packages/display` 的 `UiDisplay` 绘制；动画与钟面各用一块 Canvas，各自只在画面变化时重绘。活动游戏帧通过 `advanceAnimation(dt)` 推进装饰动画，使用当帧的实际 `dt`，不重复应用 60 帧结算时间。没有独立 RAF 或墙钟定时器，暂停时动画也停止。HUD 移除、重新挂载和场景销毁会释放 clock 的 effect、memo 及帧任务。
 
+洞穴世界（`mountGameUi({ cave: true })`）用 `CaveUIClock`：没有月亮和昼夜过渡，边框改为 `anim/cave_clock.zip`，扇区用 `CAVE_DAY_COLOUR`／`CAVE_DUSK_COLOUR`。应用层每 0.5 秒游戏时间调用一次 `UpdateCaveClock(owner, prefabs)`，按 `uiclock.lua` 查找 20 单位内亮着的 `sinkhole` 光柱：玩家在光照范围内时石缝打开并伸出指针，离开后合拢；打开与合拢的判定半径相差 2 单位，避免在边缘来回切换。`Light:GetCalculatedRadius` 是引擎函数，用声明的灯光半径代替。
+
 现阶段季节没有自动推进组件。旧存档使用 `world.systems.season.name`（默认春季）的中点温度，并以 `world.elapsedSeconds` 初始化噪声时间；新存档恢复保存的季节温度和噪声时间，再按累计游戏时间恢复当前昼夜进度。从 DST 存档导入的默认存档（`Cluster_1`）还写入源存档的 `worldtemperature` 季节温度、时段温度和 `noisetime`，因此不再退回到季节中点。修改季节 signal 会立即派生温度并更新季节光照，不需要逐帧重复写入。环境温度尚未接入 HUD 的角色体温显示。
 
 ```ts
