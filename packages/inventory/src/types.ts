@@ -12,6 +12,8 @@ export interface ItemTileJson {
   readonly durabilityPercent?: number;
   readonly freshnessPercent?: number;
   readonly wet: boolean;
+  /** rechargeable's percent: a signal of its own, as it changes every frame while the item recharges. */
+  readonly rechargePercent?: import('@dontstarve-web/signals').ReadonlySignal<number>;
 }
 
 export type { HandEquipment, HeadEquipment, BodyEquipment } from '@dontstarve-web/signals';
@@ -51,6 +53,10 @@ export interface InventoryItemSpec {
   savesSubmersible?: true;
   /** veggies.lua Oversized_OnSave's from_plant and harvested_on_day, and the giant veggie's weighable. */
   savesHarvest?: true;
+  /** rechargeable.lua on the item, which saves its charge until it is full. */
+  savesCharge?: true;
+  /** recallmark.lua on the item, which saves the position it marked. */
+  savesRecallMark?: true;
   /** The creature state the item's prefab saves on its stack: mole.lua's `mole`, lightflier.lua's `lightflier`. */
   creatureState?: 'mole' | 'lightflier' | 'butterfly' | 'rabbit' | 'carrat' | 'canary' | 'spider' | 'bee';
   /** inventory.lua on the item: the one item it holds and how many, as the phonograph holds a record. */

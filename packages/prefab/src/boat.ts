@@ -59,9 +59,9 @@ const PLANK_LENGTHS = lengths(CONFIG.plank.clips);
  * LAYER_BELOW_GROUND with ANIM_SORT_ORDER_BELOW_GROUND.BOAT_LIP: after the ocean's clear colour (-1.76) and the
  * UNDERWATER sort (-1.755), before its translucent surface (-1.75), so the surface tints the lip and turf covers it.
  */
-const BOAT_LIP_MESH_ORDER = -1.753;
+export const BOAT_LIP_MESH_ORDER = -1.753;
 /** LAYER_WORLD_BACKGROUND: above LAYER_BACKGROUND and under the depth-sorted world. */
-const WORLD_BACKGROUND_MESH_ORDER = -0.4;
+export const WORLD_BACKGROUND_MESH_ORDER = -0.4;
 const SHOWN = readonlySignal(createSignal(true));
 
 export interface BoatWorld {

@@ -434,7 +434,7 @@ export function registerRopeBridges(
 }
 
 /** The world's shard link: it registers portals in ShardPortals and carries the player's migration out. */
-export type ShardLink = WorldMigratorShard;
+export type ShardLink = WorldMigratorShard & { readonly worldid: string };
 
 /**
  * ms_playerdespawnandmigrate reloads the destination shard's save, carrying player.migration: this world (`worldid`) and
@@ -445,10 +445,16 @@ export function createShardLink(
   migrateTo: (shard: string, migration: PlayerMigration | undefined) => void,
 ): ShardLink {
   return {
+    worldid,
     isWorldAvailable: shard => shard === CAVES_SHARD || shard === MASTER_SHARD,
     isWorldFull: () => false,
-    migratePlayer: (_player, portalid, shard) =>
-      migrateTo(shard, portalid === undefined ? undefined : { worldid, portalid }),
+    migratePlayer: (_player, portalid, shard, dest) =>
+      migrateTo(
+        shard,
+        portalid !== undefined
+          ? { worldid, portalid }
+          : dest && { worldid, dest_x: dest.x, dest_y: dest.y, dest_z: dest.z },
+      ),
     // playerspawner.lua OnRegisterMigrationPortal: table.insert(ShardPortals, portal).
     registerPortal: portal => {
       ShardPortals.push(portal);

@@ -25723,6 +25723,23 @@
    "wortox_victorian",
    "wortox_yule"
   ],
+  "wanda": [
+   "wanda_bishop",
+   "wanda_bishop_d",
+   "wanda_bishop_p",
+   "wanda_formal",
+   "wanda_hazard",
+   "wanda_ice",
+   "wanda_lunar",
+   "wanda_masquerade",
+   "wanda_nature",
+   "wanda_none",
+   "wanda_rose",
+   "wanda_shadow",
+   "wanda_steampunk",
+   "wanda_western",
+   "wanda_yule"
+  ],
   "willow": [
    "willow_ancient",
    "willow_combatant",
@@ -26134,23 +26151,6 @@
    "walter_ventriloquist",
    "walter_victorian",
    "walter_yule"
-  ],
-  "wanda": [
-   "wanda_bishop",
-   "wanda_bishop_d",
-   "wanda_bishop_p",
-   "wanda_formal",
-   "wanda_hazard",
-   "wanda_ice",
-   "wanda_lunar",
-   "wanda_masquerade",
-   "wanda_nature",
-   "wanda_none",
-   "wanda_rose",
-   "wanda_shadow",
-   "wanda_steampunk",
-   "wanda_western",
-   "wanda_yule"
   ]
  },
  "SKINS": {
@@ -27108,6 +27108,429 @@
    ],
    "type": "base"
   },
+  "wanda_bishop": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_bishop": 1,
+    "wanda_bishop_old": 1,
+    "wanda_bishop_young": 1
+   },
+   "rarity": "Event",
+   "release_group": 124,
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_bishop",
+    "old_skin": "wanda_bishop_old",
+    "young_skin": "wanda_bishop_young"
+   },
+   "type": "base"
+  },
+  "wanda_bishop_d": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_bishop_d": 1,
+    "wanda_bishop_d_old": 1,
+    "wanda_bishop_d_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_bishop_d_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_bishop_d_old"
+   ],
+   "rarity": "HeirloomElegant",
+   "release_group": 124,
+   "share_bigportrait_name": "wanda_bishop",
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_bishop_d",
+    "old_skin": "wanda_bishop_d_old",
+    "young_skin": "wanda_bishop_d_young"
+   },
+   "type": "base"
+  },
+  "wanda_bishop_p": {
+   "base_prefab": "wanda",
+   "build_name_override": "wanda_bishop_d",
+   "feet_cuff_size": {
+    "wanda_bishop_d": 1,
+    "wanda_bishop_d_old": 1,
+    "wanda_bishop_d_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_bishop_d_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_bishop_d_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 124,
+   "share_bigportrait_name": "wanda_bishop",
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_bishop_d",
+    "old_skin": "wanda_bishop_d_old",
+    "young_skin": "wanda_bishop_d_young"
+   },
+   "type": "base"
+  },
+  "wanda_formal": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_formal": 1,
+    "wanda_formal_old": 1,
+    "wanda_formal_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_formal_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_formal_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 123,
+   "skin_tags": [
+    "FORMAL",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_formal",
+    "old_skin": "wanda_formal_old",
+    "young_skin": "wanda_formal_young"
+   },
+   "type": "base"
+  },
+  "wanda_hazard": {
+   "base_prefab": "wanda",
+   "has_alternate_for_skirt": [
+    "wanda_hazard_old"
+   ],
+   "rarity": "Loyal",
+   "release_group": 182,
+   "share_bigportrait_name": "wilson_hazard",
+   "skin_tags": [],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_hazard",
+    "old_skin": "wanda_hazard_old",
+    "young_skin": "wanda_hazard_young"
+   },
+   "type": "base"
+  },
+  "wanda_ice": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_ice": 1,
+    "wanda_ice_old": 1,
+    "wanda_ice_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_ice_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_ice_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 138,
+   "skin_tags": [
+    "ICE",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_ice",
+    "old_skin": "wanda_ice_old",
+    "young_skin": "wanda_ice_young"
+   },
+   "type": "base"
+  },
+  "wanda_lunar": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_lunar": 1,
+    "wanda_lunar_old": 1,
+    "wanda_lunar_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_lunar_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_lunar_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 136,
+   "skin_tags": [
+    "LUNAR",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_lunar",
+    "old_skin": "wanda_lunar_old",
+    "young_skin": "wanda_lunar_young"
+   },
+   "type": "base"
+  },
+  "wanda_masquerade": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_masquerade": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_masquerade_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_masquerade_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 151,
+   "skin_tags": [
+    "MASQUERADE",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_masquerade",
+    "old_skin": "wanda_masquerade_old",
+    "young_skin": "wanda_masquerade_young"
+   },
+   "type": "base"
+  },
+  "wanda_nature": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_nature": 1,
+    "wanda_nature_old": 1,
+    "wanda_nature_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_nature_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_nature_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 144,
+   "skin_tags": [
+    "VARG",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_nature",
+    "old_skin": "wanda_nature_old",
+    "young_skin": "wanda_nature_young"
+   },
+   "type": "base"
+  },
+  "wanda_none": {
+   "base_prefab": "wanda",
+   "build_name_override": "wanda",
+   "feet_cuff_size": {
+    "wanda": 3,
+    "wanda_old": 3,
+    "wanda_young": 3
+   },
+   "has_alternate_for_body": [
+    "wanda_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_old"
+   ],
+   "is_restricted": true,
+   "rarity": "Character",
+   "rarity_modifier": "CharacterModifier",
+   "release_group": 123,
+   "skin_tags": [
+    "BASE",
+    "CHARACTER",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda",
+    "old_skin": "wanda_old",
+    "young_skin": "wanda_young"
+   },
+   "torso_tuck_builds": [
+    "wanda",
+    "wanda_young",
+    "wanda_old"
+   ],
+   "type": "base"
+  },
+  "wanda_rose": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_rose": 1,
+    "wanda_rose_old": 1,
+    "wanda_rose_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_rose_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_rose_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 158,
+   "skin_tags": [
+    "ROSE",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_rose",
+    "old_skin": "wanda_rose_old",
+    "young_skin": "wanda_rose_young"
+   },
+   "type": "base"
+  },
+  "wanda_shadow": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_shadow": 1,
+    "wanda_shadow_old": 1,
+    "wanda_shadow_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_shadow_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_shadow_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 123,
+   "skin_tags": [
+    "SHADOW",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_shadow",
+    "old_skin": "wanda_shadow_old",
+    "young_skin": "wanda_shadow_young"
+   },
+   "type": "base"
+  },
+  "wanda_steampunk": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_steampunk": 1,
+    "wanda_steampunk_old": 1,
+    "wanda_steampunk_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_steampunk_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_steampunk_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 123,
+   "skin_tags": [
+    "STEAMPUNK",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_steampunk",
+    "old_skin": "wanda_steampunk_old",
+    "young_skin": "wanda_steampunk_young"
+   },
+   "type": "base"
+  },
+  "wanda_western": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_western": 1,
+    "wanda_western_old": 1,
+    "wanda_western_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_western_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_western_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 167,
+   "skin_tags": [
+    "WESTERN",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_western",
+    "old_skin": "wanda_western_old",
+    "young_skin": "wanda_western_young"
+   },
+   "type": "base"
+  },
+  "wanda_yule": {
+   "base_prefab": "wanda",
+   "feet_cuff_size": {
+    "wanda_yule": 1,
+    "wanda_yule_old": 1,
+    "wanda_yule_young": 1
+   },
+   "has_alternate_for_body": [
+    "wanda_yule_old"
+   ],
+   "has_alternate_for_skirt": [
+    "wanda_yule_old"
+   ],
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 127,
+   "skin_tags": [
+    "YULE",
+    "BASE",
+    "WANDA"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_wanda_build",
+    "normal_skin": "wanda_yule",
+    "old_skin": "wanda_yule_old",
+    "young_skin": "wanda_yule_young"
+   },
+   "type": "base"
+  },
   "willow_none": {
    "base_prefab": "willow",
    "build_name_override": "willow",
@@ -27411,42 +27834,6 @@
     "normal_skin": "walter"
    },
    "type": "base"
-  },
-  "wanda_none": {
-   "base_prefab": "wanda",
-   "build_name_override": "wanda",
-   "feet_cuff_size": {
-    "wanda": 3,
-    "wanda_old": 3,
-    "wanda_young": 3
-   },
-   "has_alternate_for_body": [
-    "wanda_old"
-   ],
-   "has_alternate_for_skirt": [
-    "wanda_old"
-   ],
-   "is_restricted": true,
-   "rarity": "Character",
-   "rarity_modifier": "CharacterModifier",
-   "release_group": 123,
-   "skin_tags": [
-    "BASE",
-    "CHARACTER",
-    "WANDA"
-   ],
-   "skins": {
-    "ghost_skin": "ghost_wanda_build",
-    "normal_skin": "wanda",
-    "old_skin": "wanda_old",
-    "young_skin": "wanda_young"
-   },
-   "torso_tuck_builds": [
-    "wanda",
-    "wanda_young",
-    "wanda_old"
-   ],
-   "type": "base"
   }
  },
  "SKIN_AFFINITY_INFO": {
@@ -27590,6 +27977,53 @@
    "wortox_survivor",
    "wortox_victorian",
    "wortox_yule"
+  ],
+  "wanda": [
+   "body_wanda_bishop",
+   "body_wanda_bishopp",
+   "body_wanda_formal",
+   "body_wanda_ice",
+   "body_wanda_lunar",
+   "body_wanda_masquerade",
+   "body_wanda_nature",
+   "body_wanda_rose",
+   "body_wanda_shadow",
+   "body_wanda_steampunk",
+   "body_wanda_western",
+   "body_wanda_yule",
+   "feet_wanda_formal",
+   "feet_wanda_ice",
+   "feet_wanda_lunar",
+   "feet_wanda_rose",
+   "hand_wanda_formal",
+   "hand_wanda_ice",
+   "hand_wanda_lunar",
+   "hand_wanda_rose",
+   "hand_wanda_shadow",
+   "hand_wanda_steampunk",
+   "hand_wanda_western",
+   "hand_wanda_yule",
+   "legs_wanda_masquerade",
+   "legs_wanda_nature",
+   "legs_wanda_shadow",
+   "legs_wanda_steampunk",
+   "legs_wanda_western",
+   "legs_wanda_yule",
+   "wanda_bishop",
+   "wanda_bishop_d",
+   "wanda_bishop_p",
+   "wanda_formal",
+   "wanda_hazard",
+   "wanda_ice",
+   "wanda_lunar",
+   "wanda_masquerade",
+   "wanda_nature",
+   "wanda_none",
+   "wanda_rose",
+   "wanda_shadow",
+   "wanda_steampunk",
+   "wanda_western",
+   "wanda_yule"
   ],
   "willow": [
    "body_willow_ancient",
@@ -28319,44 +28753,12 @@
    "legs_walter_ventriloquist",
    "legs_walter_victorian",
    "legs_walter_yule"
-  ],
-  "wanda": [
-   "body_wanda_bishop",
-   "body_wanda_bishopp",
-   "body_wanda_formal",
-   "body_wanda_ice",
-   "body_wanda_lunar",
-   "body_wanda_masquerade",
-   "body_wanda_nature",
-   "body_wanda_rose",
-   "body_wanda_shadow",
-   "body_wanda_steampunk",
-   "body_wanda_western",
-   "body_wanda_yule",
-   "feet_wanda_formal",
-   "feet_wanda_ice",
-   "feet_wanda_lunar",
-   "feet_wanda_rose",
-   "hand_wanda_formal",
-   "hand_wanda_ice",
-   "hand_wanda_lunar",
-   "hand_wanda_rose",
-   "hand_wanda_shadow",
-   "hand_wanda_steampunk",
-   "hand_wanda_western",
-   "hand_wanda_yule",
-   "legs_wanda_masquerade",
-   "legs_wanda_nature",
-   "legs_wanda_shadow",
-   "legs_wanda_steampunk",
-   "legs_wanda_western",
-   "legs_wanda_yule",
-   "wanda_none"
   ]
  },
  "ITEM_DISPLAY_BLACKLIST": [],
  "PLAYER_CHARACTERS": [
   "wilson",
-  "wortox"
+  "wortox",
+  "wanda"
  ]
 }

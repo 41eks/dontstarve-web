@@ -23,6 +23,7 @@ export class AnimatedBackground {
   private display?: UiDisplay;
   /** The latest declaration, applied once the art has loaded. */
   private declare?: (anim: UiAnimState) => void;
+  private multColour?: readonly [number, number, number];
   private disposed = false;
 
   constructor(
@@ -41,6 +42,9 @@ export class AnimatedBackground {
         const { minX, minY, width, height } = uiAnimBounds(art);
         const anim = new UiAnimState(art);
         this.declare?.(anim);
+        if (this.multColour) {
+          anim.SetMultColour(this.multColour);
+        }
         this.anim = anim;
         this.display = new UiDisplay({
           canvas,
@@ -88,6 +92,13 @@ export class AnimatedBackground {
     this.canvas.dataset.percent = String(clamped);
     this.canvas.dataset.playing = 'false';
     this.apply(anim => anim.SetPercent(name, clamped));
+  }
+
+  /** AnimState:SetMultColour(r, g, b, a) */
+  SetMultColour(r: number, g: number, b: number, a: number): void {
+    this.multColour = [r, g, b];
+    this.canvas.style.opacity = String(a);
+    this.anim?.SetMultColour(this.multColour);
   }
 
   private apply(declare: (anim: UiAnimState) => void): void {

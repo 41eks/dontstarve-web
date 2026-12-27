@@ -30,7 +30,7 @@ export type PlayerSaveState = Pick<RuntimeSaveState, 'playerTransform' | 'invent
 
 /** Restore the session's flat stats as component records after master_postinit sets the character's maximum health. */
 export function playerPersistData(player: SavedPlayer, maxhealth: number): EntityPersistData {
-  const { age, stats, bundler, ghost, wortox, skinner } = player;
+  const { age, stats, bundler, ghost, wortox, positionalwarp, skinner } = player;
   const data: EntityPersistData = { ...wortox };
   if (age) {
     data.age = age;
@@ -45,6 +45,9 @@ export function playerPersistData(player: SavedPlayer, maxhealth: number): Entit
     if (stats.debuffable) {
       data.debuffable = stats.debuffable;
     }
+  }
+  if (positionalwarp) {
+    data.positionalwarp = positionalwarp;
   }
   if (bundler) {
     data.bundler = bundler;
@@ -66,6 +69,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
   const data = state.playerData;
   if (data) {
     delete identity.wortox;
+    delete identity.positionalwarp;
     delete identity.bundler;
     delete identity.skinner;
   }
@@ -78,6 +82,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
     ...(data?.freehops !== undefined && data.soulhopcost !== undefined
       ? { wortox: { freehops: data.freehops, soulhopcost: data.soulhopcost } }
       : {}),
+    ...(data?.positionalwarp === undefined ? {} : { positionalwarp: structuredClone(data.positionalwarp) }),
     ...(data?.bundler === undefined ? {} : { bundler: structuredClone(data.bundler) }),
     ...(data?.skinner === undefined ? {} : { skinner: structuredClone(data.skinner) }),
     inventory: structuredClone(state.inventory.inventory),

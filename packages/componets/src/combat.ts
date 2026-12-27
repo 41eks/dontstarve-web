@@ -143,6 +143,29 @@ export type CombatActor = CombatInst<Pick<Health, 'IsDead' | 'DoDelta' | 'IsInvi
 export type CombatOwner = CombatActor;
 
 export type CombatOnHitFn = LuaFn<[inst: CombatActor, attacker: CombatActor, damage: number, spdamage?: SpDamage]>;
+/** combat.lua onhitotherfn(attacker, inst, damage, stimuli, weapon, damageresolved, spdamage). */
+export type CombatOnHitOtherFn = LuaFn<
+  [
+    attacker: CombatActor,
+    inst: CombatActor,
+    damage: number | undefined,
+    stimuli: string | undefined,
+    weapon: CombatWeapon | undefined,
+    damageresolved: number | undefined,
+    spdamage: SpDamage | undefined,
+  ]
+>;
+/** combat.lua customdamagemultfn(inst, target, weapon, multiplier, mount). */
+export type CombatCustomDamageMultFn = LuaFn<
+  [
+    inst: CombatActor,
+    target: CombatInst,
+    weapon: CombatWeapon | undefined,
+    multiplier: number | undefined,
+    mount: object | undefined,
+  ],
+  number | undefined
+>;
 /** combat.lua keeptargetfn(inst, target). */
 export type CombatKeepTargetFn = LuaFn<[inst: CombatActor, target: CombatInst], boolean>;
 /** combat.lua cansuggesttargetfn / shouldaggrofn (inst, target) and a target's shouldavoidaggrofn (attacker, target). */
@@ -267,6 +290,10 @@ export class Combat {
   readonly externaldamagetakenmultipliers: SourceModifierList;
   min_attack_period: number;
   onhitfn?: CombatOnHitFn;
+  /** combat.onhitotherfn: the attacker's callback after one of its blows lands. */
+  onhitotherfn?: CombatOnHitOtherFn;
+  /** combat.customdamagemultfn: what CalcDamage multiplies the damage by. */
+  customdamagemultfn?: CombatCustomDamageMultFn;
   /** combat.laststartattacktime: when StartAttack last ran; read by keep-target tests such as shadowcreature.lua's. */
   laststartattacktime?: number;
   /** combat.lastwasattackedtime: when GetAttacked last ran. */
@@ -354,8 +381,8 @@ export class Combat {
     this.min_attack_period = 4;
     // Lua 70
     this.onhitfn = undefined;
-    // Not ported (Lua 71): onhitotherfn; no ported prefab sets it.
-    //   self.onhitotherfn = nil
+    // Lua 71
+    this.onhitotherfn = undefined;
     // Lua 72
     this.laststartattacktime = 0;
     // Lua 73
@@ -1265,10 +1292,16 @@ export class Combat {
           spdamage,
           weapon,
         });
-        // Not ported (Lua 699-701): onhitotherfn; no ported prefab sets it.
-        //   if attacker.components.combat ~= nil and attacker.components.combat.onhitotherfn ~= nil then
-        //     attacker.components.combat.onhitotherfn(attacker, self.inst, damage, stimuli, weapon, damageresolved, spdamage, damageredirecttarget)
-        //   end
+        // Lua 699-701. Not ported: damageredirecttarget, the last argument; no callback reads it.
+        attacker.components.combat?.onhitotherfn?.(
+          attacker,
+          this.inst,
+          damage,
+          stimuli,
+          weapon,
+          damageresolved,
+          spdamage,
+        );
       }
     } else {
       // Lua 705
@@ -1495,14 +1528,15 @@ export class Combat {
       // Lua 909
       spdamage = CollectSpDamage(this.inst, spdamage);
     }
-    // Lua 913-921. Not ported: customdamagemultfn; no ported prefab sets it.
+    // Lua 913-921. The mount is undefined: no rider is ported.
     const damage =
       (basedamage ?? 0) *
       (basemultiplier ?? 1) *
       externaldamagemultipliers.Get() *
       damagetypemult *
       (multiplier ?? 1) *
-      playermultiplier;
+      playermultiplier *
+      (this.customdamagemultfn?.(this.inst, target, weapon, multiplier, undefined) ?? 1);
     // Lua 923-936: playermultiplier is left out. Not ported: customspdamagemultfn; no ported prefab sets it.
     if (spdamage !== undefined && damagetypemult !== 1) {
       spdamage = ApplyMult(spdamage, damagetypemult);

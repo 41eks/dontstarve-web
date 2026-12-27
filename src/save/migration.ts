@@ -1,22 +1,31 @@
 import type { SavedPlayer } from './types';
 
-/** player.migration: the shard the player left and the portal it went through. */
+/** player.migration: the shard the player left, and the portal it went through or the point it is bound for. */
 export interface PlayerMigration {
   readonly worldid: string;
-  readonly portalid: number;
+  readonly portalid?: number;
+  readonly dest_x?: number;
+  readonly dest_y?: number;
+  readonly dest_z?: number;
 }
 
 const WORLD_PARAM = 'migrationWorld';
 const PORTAL_PARAM = 'migrationPortal';
+const DEST_PARAM = 'migrationDest';
 
 /** The reloaded page's query carries player.migration to the destination shard. */
 export function withMigration(search: string, migration: PlayerMigration | undefined): string {
   const params = new URLSearchParams(search);
   params.delete(WORLD_PARAM);
   params.delete(PORTAL_PARAM);
+  params.delete(DEST_PARAM);
   if (migration) {
     params.set(WORLD_PARAM, migration.worldid);
-    params.set(PORTAL_PARAM, String(migration.portalid));
+    if (migration.portalid !== undefined) {
+      params.set(PORTAL_PARAM, String(migration.portalid));
+    } else {
+      params.set(DEST_PARAM, [migration.dest_x, migration.dest_y, migration.dest_z].join(','));
+    }
   }
   const query = params.toString();
   return query ? `?${query}` : '';
@@ -26,16 +35,24 @@ export function readMigration(search: string): PlayerMigration | undefined {
   const params = new URLSearchParams(search);
   const worldid = params.get(WORLD_PARAM),
     portal = params.get(PORTAL_PARAM);
-  if (worldid === null || portal === null || !/^[0-9]+$/.test(portal)) {
+  if (worldid === null) {
     return undefined;
   }
-  return { worldid, portalid: Number(portal) };
+  if (portal !== null) {
+    return /^[0-9]+$/.test(portal) ? { worldid, portalid: Number(portal) } : undefined;
+  }
+  const dest = params
+    .get(DEST_PARAM)
+    ?.split(',')
+    .map(value => (value.trim() === '' ? NaN : Number(value)));
+  if (dest?.length !== 3 || !dest.every(Number.isFinite)) {
+    return undefined;
+  }
+  return { worldid, dest_x: dest[0], dest_y: dest[1], dest_z: dest[2] };
 }
 
 /** The record a migrating player hands to the destination shard, held in the tab's session storage across the reload. */
-interface MigratedPlayer {
-  readonly worldid: string;
-  readonly portalid: number;
+interface MigratedPlayer extends PlayerMigration {
   readonly player: SavedPlayer;
 }
 
@@ -46,7 +63,7 @@ const PLAYER_KEY = 'dontstarve-web:migrated-player';
  * which TheNet hands it back to on arrival. Only the latest migration is kept.
  */
 export function storeMigratedPlayer(storage: Storage, migration: PlayerMigration, player: SavedPlayer): void {
-  const record: MigratedPlayer = { worldid: migration.worldid, portalid: migration.portalid, player };
+  const record: MigratedPlayer = { ...migration, player };
   storage.setItem(PLAYER_KEY, JSON.stringify(record));
 }
 
@@ -69,8 +86,9 @@ export function takeMigratedPlayer(storage: Storage, migration: PlayerMigration)
   if (
     !record ||
     typeof record !== 'object' ||
-    (record as Partial<MigratedPlayer>).worldid !== migration.worldid ||
-    (record as Partial<MigratedPlayer>).portalid !== migration.portalid
+    (['worldid', 'portalid', 'dest_x', 'dest_y', 'dest_z'] as const).some(
+      key => (record as Partial<MigratedPlayer>)[key] !== migration[key],
+    )
   ) {
     return undefined;
   }
@@ -86,5 +104,8 @@ export function arrivingPlayer(migrated: unknown, sessionPlayer: unknown): unkno
     return sessionPlayer;
   }
   const { shardId, transform } = sessionPlayer as Partial<SavedPlayer>;
-  return { ...migrated, shardId, transform };
+  const player: Partial<SavedPlayer> = { ...migrated, shardId, transform };
+  // positionalwarp.lua 174: a player with inst.migration drops its history, whose points are the other shard's.
+  delete player.positionalwarp;
+  return player;
 }

@@ -65,6 +65,7 @@ export const SEWING_MANNEQUIN_PLACER = {
 
 /** Who gives to or swaps with the mannequin: an inventory that wears equipment (the player's). */
 export interface SewingMannequinDoer {
+  hasTag(tag: string): boolean;
   readonly components?: { readonly inventory?: EquipmentInventory };
 }
 

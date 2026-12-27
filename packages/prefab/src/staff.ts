@@ -62,7 +62,7 @@ function createlight(
   spawnPrefab(staff.prefab === 'opalstaff' ? 'staffcoldlight' : 'stafflight', pos);
   staff.components.finiteuses.use(1);
   if (caster.components.staffsanity) {
-    caster.components.staffsanity.doCastingDelta(-SANITY_MEDLARGE);
+    caster.components.staffsanity.DoCastingDelta(-SANITY_MEDLARGE);
   } else {
     caster.components.sanity?.DoDelta(-SANITY_MEDLARGE);
   }
@@ -158,7 +158,7 @@ export interface FireStaffTarget extends CombatInst {
 export interface FireStaffAttacker extends CombatActor {
   readonly components: CombatActor['components'] & {
     sanity?: { DoDelta(delta: number): void };
-    staffsanity?: { doCastingDelta(delta: number): void };
+    staffsanity?: { DoCastingDelta(delta: number): void };
   };
 }
 
@@ -171,7 +171,7 @@ function onattack_red(
 ): void {
   if (!skipsanity && attacker) {
     if (attacker.components.staffsanity) {
-      attacker.components.staffsanity.doCastingDelta(-SANITY_SUPERTINY);
+      attacker.components.staffsanity.DoCastingDelta(-SANITY_SUPERTINY);
     } else {
       attacker.components.sanity?.DoDelta(-SANITY_SUPERTINY);
     }
@@ -283,9 +283,10 @@ export interface DeconstructionLoot {
 /** staff.lua destroystructure: one recipe product, scaled by its current condition. */
 export function deconstructionLoot(target: {
   readonly prefab: string;
+  hasTag(tag: string): boolean;
   readonly components: DeconstructionComponents;
 }): DeconstructionLoot[] {
-  const recipe = getDeconstructionRecipe(target.prefab);
+  const recipe = getDeconstructionRecipe(target);
   if (!recipe) {
     return [];
   }
@@ -371,7 +372,7 @@ function destroystructure(
     return false;
   }
   // Action filters should prevent us from reaching here normally.
-  const recipe = getDeconstructionRecipe(target.prefab);
+  const recipe = getDeconstructionRecipe(target);
   if (!recipe || !target.isValid()) {
     return false;
   }
@@ -404,7 +405,7 @@ function destroystructure(
   }
   PlaySound('dontstarve/common/staff_dissassemble', caster.position);
   if (caster.components.staffsanity) {
-    caster.components.staffsanity.doCastingDelta(-SANITY_MEDLARGE);
+    caster.components.staffsanity.DoCastingDelta(-SANITY_MEDLARGE);
   } else {
     caster.components.sanity?.DoDelta(-SANITY_MEDLARGE);
   }
@@ -451,7 +452,7 @@ interface Teleportee {
     locomotor?: { StopMoving(): void };
     health?: { SetInvincible(invincible: boolean): void };
     sanity?: { DoDelta(delta: number): void };
-    staffsanity?: { doCastingDelta(delta: number): void };
+    staffsanity?: { DoCastingDelta(delta: number): void };
   };
   readonly DynamicShadow?: { Enable(enabled: boolean): void };
   hasTag(tag: string): boolean;
@@ -569,7 +570,7 @@ function teleport_start(
   world.worldEvents?.emit('ms_sendlightningstrike', new THREE.Vector3(x, y, z));
   if (caster) {
     if (caster.components.staffsanity) {
-      caster.components.staffsanity.doCastingDelta(-SANITY_HUGE);
+      caster.components.staffsanity.DoCastingDelta(-SANITY_HUGE);
     } else {
       caster.components.sanity?.DoDelta(-SANITY_HUGE);
     }
@@ -649,7 +650,7 @@ export const ORANGESTAFF_COLOUR = [1, 145 / 255, 0] as const;
 /** onblink: the caster's sanity and one use of the staff. */
 function onblink(staff: ItemEntity, _pos: THREE.Vector3, caster: BlinkCaster): void {
   if (caster.components.staffsanity) {
-    caster.components.staffsanity.doCastingDelta(-SANITY_MED);
+    caster.components.staffsanity.DoCastingDelta(-SANITY_MED);
   } else {
     caster.components.sanity?.DoDelta(-SANITY_MED);
   }
@@ -710,7 +711,7 @@ function onattack_blue(
 ): void {
   if (!skipsanity && attacker) {
     if (attacker.components.staffsanity) {
-      attacker.components.staffsanity.doCastingDelta(-SANITY_SUPERTINY);
+      attacker.components.staffsanity.DoCastingDelta(-SANITY_SUPERTINY);
     } else {
       attacker.components.sanity?.DoDelta(-SANITY_SUPERTINY);
     }

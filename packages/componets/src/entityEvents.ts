@@ -120,6 +120,8 @@ export interface EntityEventData {
     readonly equipslot: import('../../inventory/src/types').EquipmentKind;
     readonly announce?: string;
   };
+  /** rechargeable.lua SetCharge. */
+  rechargechange: { readonly percent: number; readonly overtime?: boolean };
   /** umbrella.lua and hats.lua: a worn umbrella used up, so the player can equip another umbrella of its slot. */
   umbrellaranout: {
     readonly prefab: string;

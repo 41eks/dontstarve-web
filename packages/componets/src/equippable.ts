@@ -24,6 +24,8 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   equipslot: EquipmentKind;
   /** equippable.lua walkspeedmult: the wearer's locomotor speed multiplier while equipped (nil is 1). */
   walkspeedmult?: number;
+  /** equippable.lua restrictedtag: only a player with this tag equips the inst. */
+  restrictedtag?: string;
   dapperness = 0;
   insulated = false;
   /** equippable.lua equipstack: a whole stack goes into the equip slot, and later ones of it stack there. */
@@ -33,7 +35,7 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   isequipped = false;
   onequipfn?: EquippableOnEquipFn<Inst>;
   onunequipfn?: EquippableOnUnequipFn<Inst>;
-  private readonly inst: Inst;
+  readonly inst: Inst;
   /** The owner's view for this equip; its AnimState slot is closed after onunequip. */
   private view?: EquipmentOwnerView;
 
@@ -66,8 +68,14 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
     view?.close();
     this.inst.PushEvent('unequipped', { owner });
   }
-  IsRestricted(): boolean {
-    return false;
+  /** Lua 147-162. Not ported: possessedbody and linkeditem, which nothing ported has. */
+  IsRestricted(target: Pick<EquippableOwner, 'hasTag'>): boolean {
+    // Lua 148-151
+    if (!target.hasTag('player')) {
+      return false;
+    }
+    // Lua 159-161
+    return !!this.restrictedtag && !target.hasTag(this.restrictedtag);
   }
   IsInsulated(): boolean {
     return this.insulated;

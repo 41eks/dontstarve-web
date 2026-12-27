@@ -313,8 +313,19 @@ export async function startScene(
     }
     stopDugTurf = bindDugTurf(turfMap, groundItems);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
-    // TheCamera, which player_common.lua ShakeCamera shakes.
-    playerInstance.BindWorld({ ...playerInstance.worldServices, worldEvents, TheCamera: followCamera, TheFocalPoint });
+    playerInstance.BindWorld({
+      ...playerInstance.worldServices,
+      worldEvents,
+      // TheCamera, which player_common.lua ShakeCamera shakes.
+      TheCamera: followCamera,
+      TheFocalPoint,
+      isCave,
+      shard: shardLink,
+      groundMap: turfMap,
+      spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
+    });
+    // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
+    prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     prefabs.track(playerInstance);
     AddActivePlayerComponents(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.

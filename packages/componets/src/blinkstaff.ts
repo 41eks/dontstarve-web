@@ -22,7 +22,7 @@ export interface BlinkCaster {
   readonly components: {
     readonly health?: { SetInvincible(invincible: boolean): void };
     readonly sanity?: { DoDelta(delta: number): void };
-    readonly staffsanity?: { doCastingDelta(delta: number): void };
+    readonly staffsanity?: { DoCastingDelta(delta: number): void };
   };
   readonly SoundEmitter?: { PlaySound(path: string): void };
   readonly sg?: {

@@ -251,6 +251,9 @@ def floater(scripts, item, source, read):
         kit = split_args(re.search(r'MakeDeployableKitItem\("' + re.escape(item) + r'",([^\n]*)\)', text)[1])
         data = lua_value(kit[5])
         return settings([data.get('size'), data.get('y_offset'), data.get('scale')])
+    if source in ('pocketwatch', 'pocketwatch_portal'):
+        # PocketWatchCommon.common_fn floats every watch it makes.
+        return settings(call_args(re.search(CALL, read('pocketwatch_common'))[1]))
     if 'MakeInventoryFloatable' not in text:
         return None
     if source in ('axe', 'pickaxe', 'shovel', 'hammer', 'farm_hoe'):

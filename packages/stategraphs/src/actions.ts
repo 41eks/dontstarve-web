@@ -80,6 +80,13 @@ export const ACTIONS = {
     rmb: true,
     strings: { GENERIC: '施放法术', SCIENCE: '使用小工具', RESKIN: '打扫' },
   },
+  // Lua 456, 625. Not ported: mount_valid; no doer has a mount. The verbs without a string of their own fall to GENERIC.
+  CAST_POCKETWATCH: {
+    priority: -1,
+    rmb: true,
+    strings: { GENERIC: '激活', RECALL_MARK: '在空间中设定时间', REVIVER: '复活' },
+  },
+  DISMANTLE_POCKETWATCH: { priority: 0, strings: { GENERIC: '拆开' } },
   // Lua 448-449. Not ported: mount_valid; no doer has a mount.
   USEITEMON: { priority: 1, distance: 2, strings: { GENERIC: '使用', BEEF_BELL: '建立联系' } },
   STOPUSINGITEM: { priority: 1, strings: { GENERIC: '停止', BEEF_BELL: '断开联系' } },
@@ -233,6 +240,11 @@ function strfn(act: ActionDescription): string | undefined {
       return act.invobject?.prefab.toUpperCase() ?? 'GENERIC';
     case 'CASTSPELL':
       return act.invobject?.spelltype;
+    // Lua 3127-3131: FunctionOrValue(act.invobject.GetActionVerb_CAST_POCKETWATCH, act.invobject, act.doer, act.target)
+    case 'CAST_POCKETWATCH': {
+      const verb = act.invobject?.GetActionVerb_CAST_POCKETWATCH;
+      return typeof verb === 'function' ? (act.doer ? verb(act.invobject!, act.doer, target) : undefined) : verb;
+    }
     case 'DEPLOY':
     case 'DEPLOY_TILEARRIVE':
       return act.invobject?.hasTag('usedeploystring')

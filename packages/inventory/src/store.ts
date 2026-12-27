@@ -247,6 +247,8 @@ export class InventoryStore {
   IsInsulated(): boolean {
     return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.components.equippable?.IsInsulated());
   }
+  /** inventory.lua noheavylifting: the owner cannot wear a heavy item. */
+  noheavylifting = false;
   /**
    * inventory.lua IsHeavyLifting: `heavylifting`, which Equip sets from the body item's `heavy` tag and Unequip clears,
    * both before the owner hears `equip` / `unequip`.
@@ -354,6 +356,20 @@ export class InventoryStore {
     const entity = this.GetEquippedItem(kind);
     return entity ? this.extract(equipmentSlotAddress(kind), entity.components.stackable.stacksize, entity) : null;
   }
+  /** inventory.lua HasItemWithTag (Lua 1572-1605): item slots, the active item and the equipped overflow container. */
+  HasItemWithTag(tag: string, amount = 1): boolean {
+    let count = 0;
+    for (const { address, slot } of this.registrations) {
+      if (address.containerId === PLAYER_EQUIPMENT_CONTAINER_ID || !this.isHeldByActor(address)) {
+        continue;
+      }
+      const item = slot.getEntity();
+      if (item?.hasTag(tag)) {
+        count += item.components.stackable.stacksize;
+      }
+    }
+    return count >= amount;
+  }
   /** inventory.lua FindItem: item slots and the equipped backpack, never equipment or the cursor. */
   FindItem(test: (item: ItemEntity) => boolean): ItemEntity | null {
     for (const { address, slot } of this.registrations) {
@@ -370,7 +386,12 @@ export class InventoryStore {
   /** inventory.lua Equip of an item that currently sits in an inventory slot. */
   EquipFromInventory(entity: ItemEntity): boolean {
     const held = entity.components.inventoryitem.slot;
-    if (!held || !entity.components.equippable || this.GetEquippedItem(entity.components.equippable.equipslot)) {
+    if (
+      !held ||
+      !entity.components.equippable ||
+      entity.components.equippable.IsRestricted(this.actor) ||
+      this.GetEquippedItem(entity.components.equippable.equipslot)
+    ) {
       return false;
     }
     // inventory.lua Equip: RemoveFromOwner(equippable.equipstack).
@@ -389,6 +410,14 @@ export class InventoryStore {
     this.configureItem(entity);
     const kind = entity.components.equippable?.equipslot;
     if (!kind || entity.isRemoved || entity.components.inventoryitem.owner || this.GetEquippedItem(kind)) {
+      return false;
+    }
+    // Lua 1270
+    if (entity.components.equippable!.IsRestricted(this.actor)) {
+      return false;
+    }
+    // Lua 1271
+    if (this.noheavylifting && entity.hasTag('heavy')) {
       return false;
     }
     // inventory.lua Equip's heavy lifting: a hand item drops the heavy body item, and a heavy body item puts the hand
@@ -462,9 +491,10 @@ export class InventoryStore {
   }
   /**
    * inventory.lua DropEverything(ondeath): the cursor item, every item slot, then every equipped item,
-   * each as a whole stack and thrown in a random direction (DropItem(item, true, true) → OnDropped(randomdir)). Backpack contents stay inside the dropped backpack.
+   * each as a whole stack and thrown in a random direction (DropItem(item, true, true) → OnDropped(randomdir)). A death
+   * leaves the owner its keepondeath items. Backpack contents stay inside the dropped backpack.
    */
-  DropEverything(): void {
+  DropEverything(ondeath = false): void {
     const owned = (containerId: string) =>
       this.registrations
         .filter(({ address }) => address.containerId === containerId)
@@ -475,7 +505,7 @@ export class InventoryStore {
       ...owned(PLAYER_EQUIPMENT_CONTAINER_ID),
     ];
     for (const entity of items) {
-      if (entity && !entity.isRemoved) {
+      if (entity && !entity.isRemoved && !(ondeath && entity.components.inventoryitem.keepondeath)) {
         this.DropItem(entity, true, true);
       }
     }
@@ -961,7 +991,7 @@ export class InventoryStore {
     }
 
     const spec = this.requireItemSpec(held.prefab);
-    if (!this.acceptsItem(slot, spec, held.prefab)) {
+    if (!this.acceptsItem(slot, spec, held.prefab) || this.isEquipRestricted(to, held)) {
       return undefined;
     }
 
@@ -1465,6 +1495,15 @@ export class InventoryStore {
       }
       changed.push(cloneAddress(address));
     });
+    // builder.lua GetIngredients: the insts RemoveIngredients takes, by prefab, which onPreBuilt reads.
+    const materials = new Map<string, ItemEntity[]>();
+    slots.forEach(({ slot }, index) => {
+      const entity = slot.getEntity();
+      const before = current[index];
+      if (entity && before && (next[index]?.itemId !== before.itemId || next[index]!.count < before.count)) {
+        materials.set(before.itemId, [...(materials.get(before.itemId) ?? []), entity]);
+      }
+    });
     const committed = this.snapshot();
     slots.forEach(({ address }, index) => committed.set(addressKey(address), next[index] ?? null));
     this.commit(committed);
@@ -1478,6 +1517,8 @@ export class InventoryStore {
       const { address, slot } = slots[firstProduct.slotIndex];
       const item = slot.getEntity();
       if (item) {
+        // builder.lua 787-789
+        item.onPreBuilt?.(item, this.actor, materials);
         // builder.lua 791, 833
         item.OnBuilt(this.actor);
         this.actor.PushEvent('gotnewitem', { item, slot: cloneAddress(address) });
@@ -1559,6 +1600,9 @@ export class InventoryStore {
         return false;
       }
       const entityId = current?.entityId ?? change.entityId ?? source?.entityId;
+      if (entityId !== undefined && this.isEquipRestricted(address, this.entities.get(entityId))) {
+        return false;
+      }
       const incoming = change.entityId ? this.entities.get(change.entityId)?.snapshot() : undefined;
       const variant = current ? current.variant : (change.variant ?? source?.variant ?? incoming?.variant);
       const freshnessPercent =
@@ -1690,6 +1734,14 @@ export class InventoryStore {
       (item.freshnessPercent === undefined ||
         (Number.isFinite(item.freshnessPercent) && item.freshnessPercent >= 0 && item.freshnessPercent <= 1)) &&
       (item.wet === undefined || typeof item.wet === 'boolean')
+    );
+  }
+
+  /** inventory.lua Equip (Lua 1270): an equip slot refuses what its inst may not wear. */
+  private isEquipRestricted(address: SlotAddress, entity: ItemEntity | null | undefined): boolean {
+    return (
+      address.containerId === PLAYER_EQUIPMENT_CONTAINER_ID &&
+      entity?.components.equippable?.IsRestricted(this.actor) === true
     );
   }
 
@@ -1854,7 +1906,13 @@ export class InventoryStore {
             this.notify([cloneAddress(address)]);
           }
         },
-        GiveItem: item => {
+        GiveItem: (item, preferred) => {
+          if (preferred !== undefined) {
+            this.configureItem(item);
+            if (this.receiveAt(preferred, item)) {
+              return true;
+            }
+          }
           if (!this.worldContainers.has(address.containerId) && !isBackpackContainerId(address.containerId)) {
             return this.GiveItem(item);
           }
@@ -2001,10 +2059,56 @@ export class InventoryStore {
     }
   }
 
+  /** The insts the item slots and the cursor held when their events were last pushed. */
+  private readonly slotted = new Map<string, ItemEntity>();
+
+  /**
+   * inventory.lua RemoveItem's itemlose (Lua 1408, 1418) for every inst that left its item slot or the cursor. Returns
+   * the insts that entered an item slot, for GiveItem's itemget (Lua 1151); taking an inst on the cursor has none.
+   */
+  private publishLostItems(): { readonly slot: number; readonly item: ItemEntity }[] {
+    const lost: { readonly slot?: number; readonly activeitem?: boolean; readonly prev_item: ItemEntity }[] = [];
+    const entered: { readonly slot: number; readonly item: ItemEntity }[] = [];
+    for (const { address, slot } of this.registrations) {
+      const activeitem = address.containerId === PLAYER_CURSOR_CONTAINER_ID;
+      if (!activeitem && address.containerId !== PLAYER_INVENTORY_CONTAINER_ID) {
+        continue;
+      }
+      const key = addressKey(address),
+        previous = this.slotted.get(key),
+        item = slot.getEntity();
+      if (previous === (item ?? undefined)) {
+        continue;
+      }
+      const index = Number(address.slotKey) + 1;
+      if (previous) {
+        lost.push(activeitem ? { activeitem, prev_item: previous } : { slot: index, prev_item: previous });
+      }
+      if (item) {
+        this.slotted.set(key, item);
+        if (!activeitem) {
+          entered.push({ slot: index, item });
+        }
+      } else {
+        this.slotted.delete(key);
+      }
+    }
+    for (const data of lost) {
+      this.actor.PushEvent('itemlose', data);
+    }
+    return entered;
+  }
+
   private notify(changedSlots: readonly SlotAddress[], replacedEquipment: readonly EquipmentKind[] = []): void {
+    // inventory.lua: an item leaves its slot (itemlose) before it is equipped, and enters one (itemget) after it is
+    // unequipped.
+    const entered = this.publishLostItems();
     // Component or unrelated inventory updates must not restart equipment lifecycles.
     for (const kind of replacedEquipment) {
       this.publishEquipmentExistenceState(kind);
+    }
+    for (const { slot, item } of entered) {
+      this.actor.PushEvent('itemget', { item, slot });
     }
     this.listeners.forEach(listener => listener(changedSlots));
     this.revisionState.set(this.revisionState.value + 1);

@@ -38,6 +38,8 @@ export interface SavedPlayer {
   ghost?: true;
   /** wortox.lua OnSave counters; the transient finishportalhoptask is not saved. */
   wortox?: import('../../packages/prefab/src/wortox').WortoxSave;
+  /** positionalwarp.lua OnSave: the points a backstep watch goes back through, in world units. */
+  positionalwarp?: import('../../packages/componets/src/positionalwarp').PositionalWarpSaveData;
   /** bundler.lua OnSave: the wrap being bundled, and the bundling container's items when it has any. */
   bundler?: import('../../packages/componets/src/bundler').BundlerSave;
   /** skinner.lua OnSave: the base skin and clothing the player wears. */

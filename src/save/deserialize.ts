@@ -36,6 +36,7 @@ import { PHONOGRAPH_PLAY_TIME } from '@dontstarve-web/prefab/phonograph';
 import { BUNDLE_CONTAINER_ID, BUNDLE_CONTAINER_SLOTS, BUNDLE_ID, BUNDLEWRAP_ID } from '@dontstarve-web/prefab/bundle';
 import { isIrreplaceable } from '@dontstarve-web/prefab/containers';
 import type { BundlerSave } from '../../packages/componets/src/bundler';
+import type { PositionalWarpSaveData } from '../../packages/componets/src/positionalwarp';
 import type { SkinnerSave } from '../../packages/componets/src/skinner';
 import type { ClothingType } from '../../packages/componets/src/clothing';
 import { ROPEBRIDGE_HEALTH, type RopeBridgeTileSave } from '../../packages/componets/src/ropebridgemanager';
@@ -384,6 +385,20 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
    * bundler.lua OnSave of the player: the bundlewrap it started from, the bundle it makes and that bundle's skin, and
    * bundle_container's GetSaveRecord while it holds items. Its slots refuse what containers.lua's itemtestfn does.
    */
+  /** positionalwarp.lua OnSave of the player: a ring buffer of 60 points, read from `cur` back over `back` of them. */
+  const positionalwarp = (value: unknown): PositionalWarpSaveData => {
+    const path = 'players.local.positionalwarp';
+    const data = object(value, path, ['history_x', 'history_y', 'history_z', 'cur', 'back']);
+    const axis = (key: 'history_x' | 'history_y' | 'history_z') =>
+      array(data[key], `${path}.${key}`, 60).map((v, i) => number(v, `${path}.${key}[${i}]`, -Number.MAX_SAFE_INTEGER));
+    return {
+      history_x: axis('history_x'),
+      history_y: axis('history_y'),
+      history_z: axis('history_z'),
+      cur: integer(data.cur, `${path}.cur`, 0, 59),
+      back: integer(data.back, `${path}.back`, 0, 60),
+    };
+  };
   const skinner = (value: unknown, path: string): SkinnerSave => {
     const o = object(value, path, ['skin_name', 'clothing', 'skin_mode']);
     const clothing = object(o.clothing, `${path}.clothing`, ['body', 'hand', 'legs', 'feet']);
@@ -511,6 +526,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(spider ? ['debuffable'] : []),
       ...extra,
       ...(spec.savesSubmersible ? ['submersible'] : []),
+      ...(spec.savesCharge ? ['rechargeable'] : []),
+      ...(spec.savesRecallMark ? ['recallmark'] : []),
       ...(spec.savesHarvest ? ['weighable', 'from_plant', 'harvested_on_day'] : []),
     ]);
     const has = (key: string, available: unknown): boolean => {
@@ -529,6 +546,29 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
       }
       data.submersible = { force_no_repositioning: saved.force_no_repositioning };
+    }
+    if (o.rechargeable !== undefined) {
+      const p = `${path}.rechargeable`,
+        saved = object(o.rechargeable, p, ['chargetime', 'charge']);
+      data.rechargeable = {
+        ...(saved.chargetime === undefined
+          ? {}
+          : { chargetime: number(saved.chargetime, `${p}.chargetime`, 0, Number.MAX_VALUE) }),
+        ...(saved.charge === undefined ? {} : { charge: number(saved.charge, `${p}.charge`, 0, 180) }),
+      };
+    }
+    if (o.recallmark !== undefined) {
+      const p = `${path}.recallmark`,
+        saved = object(o.recallmark, p, ['recall_x', 'recall_y', 'recall_z', 'recall_worldid']);
+      data.recallmark = {};
+      for (const key of ['recall_x', 'recall_y', 'recall_z'] as const) {
+        if (saved[key] !== undefined) {
+          data.recallmark[key] = number(saved[key], `${p}.${key}`, -Number.MAX_SAFE_INTEGER);
+        }
+      }
+      if (saved.recall_worldid !== undefined) {
+        data.recallmark.recall_worldid = string(saved.recall_worldid, `${p}.recall_worldid`);
+      }
     }
     if (o.weighable !== undefined) {
       const p = `${path}.weighable`;
@@ -835,6 +875,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     'ghost',
     'age',
     'wortox',
+    'positionalwarp',
     'inventory',
     'builder',
     'bundler',
@@ -1176,7 +1217,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
     },
     players: {
       local: {
-        prefab: choice(player.prefab, 'players.local.prefab', ['wilson', 'wortox']),
+        prefab: choice(player.prefab, 'players.local.prefab', ['wilson', 'wortox', 'wanda']),
         ...(player.age === undefined ? {} : { age: readAge(player.age, 'players.local.age') }),
         shardId,
         transform: transform(player.transform, 'players.local.transform', false),
@@ -1193,6 +1234,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
                 };
               })(),
             }),
+        ...(player.positionalwarp === undefined ? {} : { positionalwarp: positionalwarp(player.positionalwarp) }),
         ...(player.bundler === undefined ? {} : { bundler: bundler(player.bundler, 'players.local.bundler') }),
         ...(player.skinner === undefined ? {} : { skinner: skinner(player.skinner, 'players.local.skinner') }),
         inventory,

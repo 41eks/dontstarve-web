@@ -24,6 +24,8 @@ export interface SkinData {
 export interface ClothingData extends SkinData {
   readonly type: ClothingType;
   readonly symbol_overrides?: readonly string[];
+  /** Worn by an old_skin base: the clothing's symbols for an old Wanda. */
+  readonly symbol_overrides_old?: SymbolMap;
   readonly symbol_overrides_by_character?: Readonly<Record<string, SymbolMap>>;
   readonly symbol_hides?: readonly string[];
   readonly symbol_in_base_hides?: readonly string[];

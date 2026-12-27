@@ -74,6 +74,8 @@ export interface InventoryItemInstance {
   /** The other components of the inst this one calls; `inventoryphysics` is inst.Physics in flight. */
   readonly components?: {
     readonly inventoryitem?: unknown;
+    /** The items in a held or dropped container, such as a backpack. */
+    readonly container?: { ForEachItem(fn: (item: { PushEvent(name: string, data: unknown): void }) => void): void };
     readonly inventoryphysics?: { readonly flying: boolean; Launch(launch: LootLaunch): void };
     readonly burnable?: { IsSmoldering(): boolean; StopSmoldering(): void };
     readonly propagator?: { Delay(time: number): void };
@@ -253,11 +255,14 @@ export class InventoryItem<
   nobounce = false;
   // Lua 67: self.cangoincontainer = true
   cangoincontainer = true;
-  // Not ported (Lua 68-71): no ported container, slot or death rule reads them.
+  // Not ported (Lua 68-70): no ported container or slot rule reads them.
   //   self.canonlygoinpocket = false
   //   self.canonlygoinpocketorpocketcontainers = false
   //   self.islockedinslot = false
-  //   self.keepondeath = false
+  // Lua 71: self.keepondeath = false. inventory:DropEverything(ondeath) leaves the inst with its dead owner.
+  keepondeath = false;
+  /** drownable.lua's DropInventory leaves the inst with its drowned owner. Drowning is not ported. */
+  keepondrown?: boolean;
   // Lua 72-73: self.atlasname = nil, self.imagename = nil
   private readonly imagename = createSignal<InventoryImage | undefined>(undefined);
   // Lua 74: self.trappable = true
@@ -813,12 +818,8 @@ export class InventoryItem<
     }
     // Lua 356: self.inst:PushEvent("onputininventory", owner)
     this.inst.PushEvent('onputininventory', owner);
-    // Not ported (Lua 358-362): nothing ported listens for it.
-    //   if self.inst.components.container ~= nil then
-    //     for _, item in pairs(self.inst.components.container.slots) do
-    //       item:PushEvent("onownerputininventory", owner)
-    //     end
-    //   end
+    // Lua 358-362
+    this.inst.components?.container?.ForEachItem(item => item.PushEvent('onownerputininventory', owner));
   }
 
   /** Lua 365-372. */
@@ -860,12 +861,8 @@ export class InventoryItem<
     }
     // Lua 388: self.inst:PushEvent("ondropped")
     this.inst.PushEvent('ondropped', undefined);
-    // Not ported (Lua 390-394): nothing ported listens for it.
-    //   if self.inst.components.container ~= nil then
-    //     for _, item in pairs(self.inst.components.container.slots) do
-    //       item:PushEvent("onownerdropped")
-    //     end
-    //   end
+    // Lua 390-394
+    this.inst.components?.container?.ForEachItem(item => item.PushEvent('onownerdropped', undefined));
     // Lua 396-397: self.inst.components.propagator:Delay(5)
     this.inst.components?.propagator?.Delay(5);
   }

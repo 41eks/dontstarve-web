@@ -128,7 +128,7 @@ export class CreatureInventory {
     if (
       !equippable ||
       item.isRemoved ||
-      equippable.IsRestricted() ||
+      equippable.IsRestricted(this.inst) ||
       (item.components.inventoryitem.owner && item.components.inventoryitem.owner !== this.inst) ||
       item.components.stackable.stacksize !== 1
     ) {
@@ -215,24 +215,26 @@ export class CreatureInventory {
    * side (given to it when the other cannot wear it, as IsRestricted decides).
    */
   SwapEquipment(
-    other: { readonly components?: { readonly inventory?: EquipmentInventory } } | undefined,
+    other:
+      | { hasTag(tag: string): boolean; readonly components?: { readonly inventory?: EquipmentInventory } }
+      | undefined,
     eslot: EquipmentKind,
   ): boolean {
     const otherInventory = other?.components?.inventory;
-    if (!otherInventory) {
+    if (!other || !otherInventory) {
       return false;
     }
     const mine = this.Unequip(eslot);
     const theirs = otherInventory.Unequip(eslot);
     if (mine) {
-      if (mine.components.equippable && !mine.components.equippable.IsRestricted()) {
+      if (mine.components.equippable && !mine.components.equippable.IsRestricted(other)) {
         otherInventory.Equip(mine);
       } else {
         otherInventory.GiveItem(mine);
       }
     }
     if (theirs) {
-      if (theirs.components.equippable && !theirs.components.equippable.IsRestricted()) {
+      if (theirs.components.equippable && !theirs.components.equippable.IsRestricted(this.inst)) {
         this.Equip(theirs);
       } else {
         this.GiveItem(theirs);

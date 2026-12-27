@@ -29,7 +29,7 @@ def main():
         # archives of the clips SGwilson plays for her: the portal, using a watch on foot and mounted, and the rebirth.
         archives = ('status_oldage', 'wanda_basics', 'wanda_mount_basics', 'wanda_attack', 'wanda_casting',
                     'wanda_casting2', 'wanda_mount_casting2', 'player_idles_wanda', 'player_pocketwatch_portal',
-                    'pocketwatch', 'player_actions_useitem', 'player_actions_reversedeath', 'player_mount',
+                    'pocketwatch', 'player_actions_useitem', 'player_actions_reversedeath', 'player_idles_lunacy', 'player_mount',
                     'player_mount_actions_useitem')
         for archive in archives:
             relative = Path('anim') / f'{archive}.zip'

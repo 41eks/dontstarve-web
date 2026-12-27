@@ -5,7 +5,7 @@
 brain, behaviour or tree declarations. `player_common.lua` keeps her `OnLoad` and `OnNewSpawn` as `inst._OnLoad` and
 `inst._OnNewSpawn`. [The profile](wanda-config.mjs) shares its set-up with Wilson's in [player-profile.mjs](player-profile.mjs).
 
-This stage records only. No TypeScript behaviour of hers is written, and she is not a selectable character.
+The first stage recorded her; the second ported her from it. She is a selectable character.
 
 ## Regeneration
 
@@ -23,7 +23,7 @@ pnpm extract:lua --scaffold prefabs/wanda.lua --state-drafts
 pnpm extract:lua --prefab wanda --scaffold becomeold --state-drafts
 pnpm extract:lua --prefab wanda --scaffold 'stategraphs/SGwilson.lua#State:becomeolder_wanda' --state-drafts
 pnpm extract:lua --prefab wanda --scaffold 'stategraphs/SGwilson.lua#State:pocketwatch_cast' --state-drafts
-# Components and prefabs of hers that are still missing or partial.
+# Her components and prefabs.
 pnpm extract:lua --scaffold components/positionalwarp.lua --state-drafts
 pnpm extract:lua --scaffold components/staffsanity.lua --state-drafts
 pnpm extract:lua --scaffold components/pocketwatch.lua --state-drafts
@@ -151,14 +151,21 @@ Gaps, all outside these states:
 
 ## Second stage
 
-- [ ] `prefabs/wanda.lua`: tags, override builds, stats, `CreateHealthBadge` (the badge exists), callbacks and listeners.
-- [ ] `components/positionalwarp.lua`, `staffsanity.lua`, `workmultiplier.lua`, `pocketwatch.lua`,
-  `rechargeable.lua` and `recallmark.lua`, and `health.redirect` to the existing
-  `oldager`.
-- [ ] Skin modes per age in `skinner`, and the builds of the other 14 base skins. Only `wanda_none`'s `wanda`,
-  `wanda_old`, `wanda_young` and `ghost_wanda_build` are mirrored.
-- [ ] `SGwilson`: `becomeyounger_wanda`, `becomeolder_wanda`, their events with the buffering above, `customidleanim`,
+Done. The port is in `packages/prefab/src/wanda.ts`, `pocketwatch*.ts` and `staffcastfx.ts`, the components in
+`packages/componets/src`, and her states in `SGwilson.ts` and `SGwilsonghost.ts`. `tests/integration/wanda.test.ts` and
+`pocketwatch.test.ts` cover it.
+
+- [x] `prefabs/wanda.lua`: tags, override builds, stats, `CreateHealthBadge`, callbacks and listeners.
+- [x] `components/positionalwarp.lua`, `staffsanity.lua`, `workmultiplier.lua`, `pocketwatch.lua`,
+  `rechargeable.lua` and `recallmark.lua`, and `health.redirect` to `oldager`.
+- [x] Skin modes per age in `skinner`, and the builds of her base skins.
+- [x] `SGwilson`: `becomeyounger_wanda`, `becomeolder_wanda`, their events with the buffering above, `customidleanim`,
   `deathanimoverride`, the pocket watch branch of `attack`, and the watch states.
-- [ ] Prefabs: the watches, their markers, the portal, `oldager_become_*` and `wanda_attack_*` effects, and the starting
+- [x] Prefabs: the watches, their markers, the portal, `oldager_become_*` and `wanda_attack_*` effects, and the starting
   `pocketwatch_parts`.
-- [ ] Sounds under `wanda1/` and `wanda2/`.
+- [x] Sounds under `wanda1/` and `wanda2/`.
+
+Not ported, each marked `Not ported` at its place in the code because what it needs is missing: the riding effects (no
+rider), `pocketwatch_revive_reviver`, the recipe a recall watch teaches (the builder learns none), `foodaffinity`, corpses,
+the seamless swap, the teleport refusals of the vault and wagpunk arenas, the bloom effect, and the footstep in
+`pocketwatch_portal_land`.

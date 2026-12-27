@@ -178,7 +178,8 @@ it('replays the recorded OnRepaired: the doer hears the one event Lua pushed', a
     pickaxe.components.finiteuses.use(1);
     const events = vi.spyOn(doer, 'PushEvent');
     expect(kit.components.forgerepair!.OnRepair(pickaxe, doer)).toBe(true);
-    expect(events.mock.calls).toEqual(lua);
+    // The recording's kit is in no inventory; this one leaves the doer's slot as it is spent (inventory.lua RemoveItem).
+    expect(events.mock.calls.filter(([event]) => event !== 'itemlose')).toEqual(lua);
     // A stack of one is spent whole.
     expect(kit.isRemoved).toBe(true);
   } finally {

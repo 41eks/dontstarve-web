@@ -30,7 +30,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(shard?: WorldMigratorShard) {
+function setup(shard?: WorldMigratorShard & { readonly worldid: string }) {
   const scene = new THREE.Scene(),
     physics = new CANNON.World(),
     displays = new PrefabDisplayGroup(scene),
@@ -108,6 +108,7 @@ it('spawns cave_exit as a solid obstacle and keeps its identity and position thr
 it('offers MIGRATE to the Master shard once it is available and hands the player over', () => {
   const migrated: unknown[][] = [];
   const s = setup({
+    worldid: 'Caves',
     isWorldAvailable: id => id === 'Master',
     isWorldFull: () => false,
     migratePlayer: (...args) => {

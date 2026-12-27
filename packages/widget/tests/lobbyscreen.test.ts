@@ -133,8 +133,8 @@ it('starts a random character in one of its base skins without saving a loadout'
   vi.spyOn(Math, 'random').mockReturnValue(0.99);
   lobby.next_button.onclick!();
   const [char, base] = cb.mock.calls[0];
-  expect(char).toBe('wortox');
-  expect(profile.GetSkinsForPrefab('wortox')).toContain(base);
+  expect(char).toBe('wanda');
+  expect(profile.GetSkinsForPrefab('wanda')).toContain(base);
   expect(profile.GetSkinsForCharacter('wortox')).toEqual(saved);
   lobby.OnDestroy();
 });

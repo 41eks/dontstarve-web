@@ -28,6 +28,8 @@ export interface SlotItem {
   freshnessPercent?: number;
   /** inventoryitem's wetnesschange/GetIsWet is a boolean UI state. */
   wet?: boolean;
+  /** rechargeable's percent; absent for what does not recharge. */
+  rechargePercent?: ReadonlySignal<number>;
   /**
    * The inst's item tile declaration (name, image, count, durability, freshness, wetness). Its values override the
    * static fields above, which only describe detached previews.
@@ -45,6 +47,7 @@ export function slotItemWithTile(item: SlotItem, tile: ItemTileJson): SlotItem {
     durabilityPercent: tile.durabilityPercent,
     freshnessPercent: tile.freshnessPercent,
     wet: tile.wet,
+    rechargePercent: tile.rechargePercent,
   };
 }
 

@@ -60,8 +60,8 @@ export interface HeldSlot {
   remove(): boolean;
   /** perishable.lua's onperishreplacement: the same slot receives the replacement stack (holder:GiveItem(goop, slot)). */
   replace(prefab: string): boolean;
-  /** holder:GiveItem(item): livestock onperish gives its loot to the holder of the perished stack. */
-  GiveItem?(item: ItemEntity): boolean;
+  /** holder:GiveItem(item, slot): any slot of the holder takes the item, `slot` first when it is given and empty. */
+  GiveItem?(item: ItemEntity, slot?: SlotAddress): boolean;
   /** holder:DropItem(item). */
   DropItem?(item: ItemEntity, position?: Vector3): void;
 }
@@ -315,6 +315,15 @@ export interface ItemComponents {
   floater?: import('../../componets/src/floater').Floater;
   furnituredecor?: import('../../componets/src/ruinsrelicSignatures').FurnitureDecor;
   oar?: import('../../componets/src/oar').Oar;
+  /** pocketwatch.lua: Wanda's watches. */
+  pocketwatch?: import('../../componets/src/pocketwatch').PocketWatch<
+    ItemEntity,
+    import('../../prefab/src/player_common').PlayerInstance
+  >;
+  rechargeable?: import('../../componets/src/rechargeable').Rechargeable<ItemEntity>;
+  recallmark?: import('../../componets/src/recallmark').RecallMark;
+  /** pocketwatch_parts.lua: takes a watch apart. */
+  pocketwatch_dismantler?: import('../../componets/src/pocketwatch_dismantler').PocketWatch_Dismantler<ItemEntity>;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
 }
 
@@ -337,7 +346,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   /** The item tile's declaration, derived on first use; UI subscribes to it as display does to the sprite json. */
   get tile(): ReadonlySignal<ItemTileJson> {
     return (this.tileMemo ??= createMemo((): ItemTileJson => {
-      const { inventoryitem, stackable } = this.components;
+      const { inventoryitem, stackable, rechargeable } = this.components;
       const appearance = inventoryitem.appearance.get(),
         image = inventoryitem.image.get();
       const durabilityPercent = this.durability.get(),
@@ -351,6 +360,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         ...(durabilityPercent === undefined ? {} : { durabilityPercent }),
         ...(freshnessPercent === undefined ? {} : { freshnessPercent }),
         wet: this.wetState.get(),
+        ...(rechargeable ? { rechargePercent: rechargeable.percent } : {}),
       });
     }));
   }
@@ -426,6 +436,25 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   /** staff.lua blue_common: inst.icestaff_coldness, the coldness each hit adds. */
   icestaff_coldness?: number;
   fxcolour?: readonly [number, number, number];
+  /** pocketwatch.lua inst.castfxcolour: the colour of the effects SGwilson's watch states spawn. */
+  castfxcolour?: readonly [number, number, number];
+  /** pocketwatch.lua: what ACTIONS.CAST_POCKETWATCH.strfn names the cast, or the function that picks it. */
+  GetActionVerb_CAST_POCKETWATCH?: string | ((inst: ItemEntity, doer: object, target?: object) => string);
+  /** pocketwatch.lua: whether the watch can be cast at a target, for componentactions.lua's USEITEM. */
+  pocketwatch_CanTarget?: (
+    inst: ItemEntity,
+    doer: object,
+    target: { hasTag(tag: string): boolean } | undefined,
+  ) => boolean;
+  /**
+   * inst.onPreBuilt(inst, builder, materials, recipe), which Builder:DoBuild calls before OnBuilt: `materials` are the
+   * ingredients the recipe took, by prefab.
+   */
+  onPreBuilt?: (
+    inst: ItemEntity,
+    builder: object | undefined,
+    materials: ReadonlyMap<string, readonly ItemEntity[]>,
+  ) => void;
   /** books.lua inst.def, inst.swap_build and inst.swap_prefix, read by SGwilson's book state. */
   def?: import('../../stategraphs/src/bufferedaction').BookDef;
   swap_build?: string;
@@ -876,6 +905,8 @@ const ITEM_COMPONENT_RECORDS = new Set([
   'health',
   'knownlocations',
   'workable',
+  'rechargeable',
+  'recallmark',
 ]);
 function isComponentRecord(name: string): boolean {
   return ITEM_COMPONENT_RECORDS.has(name);

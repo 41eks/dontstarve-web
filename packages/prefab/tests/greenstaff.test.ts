@@ -37,7 +37,7 @@ describe('greenstaff source deconstruction', () => {
       { itemId: 'nightmarefuel', count: 4 },
       { itemId: 'livinglog', count: 2 },
     ]);
-    expect(deconstructionLoot({ prefab: 'wall_stone_item', components: {} })).toEqual([
+    expect(deconstructionLoot({ prefab: 'wall_stone_item', hasTag: () => false, components: {} })).toEqual([
       { itemId: 'cutstone', count: 1 },
     ]);
     opal.destroy();

@@ -62,6 +62,9 @@ def main():
         # rock_avocado_fruit.lua: only rock_avocado_fruit_full.
         if source == 'rock_avocado_fruit':
             return item == 'rock_avocado_fruit'
+        # pocketwatch.lua: only pocketwatch_revive_reviver.
+        if source == 'pocketwatch':
+            return item == 'pocketwatch_revive_reviver'
         # birds.lua makebird: a bird without a water_bank (all but the puffin).
         if source == 'birds':
             return item != 'puffin'
@@ -645,6 +648,19 @@ def main():
             animation_archive='cook_pot_food.zip',
             overrides={'swap_food': {'archive': build + '.zip', 'symbol': basename[1] if basename else entry[1]}})
 
+    # pocketwatch.lua / pocketwatch_portal.lua: PocketWatchCommon.common_fn("pocketwatch", <build>, ...), and the idle clip.
+    for watch, build in (('heal', 'marble'), ('revive', 'wood'), ('warp', 'warp'), ('recall', 'recall')):
+        add('pocketwatch_' + watch, 'pocketwatch', 'pocketwatch_' + build, 'idle', 'pocketwatch',
+            animation_archive='pocketwatch.zip')
+    add('pocketwatch_portal', 'pocketwatch', 'pocketwatch_portal', 'idle', 'pocketwatch_portal',
+        animation_archive='pocketwatch.zip')
+    add('pocketwatch_weapon', 'pocketwatch_weapon', 'pocketwatch_weapon', 'idle', 'pocketwatch_weapon', loop=True)
+    add('pocketwatch_dismantler', 'pocketwatch_dismantler', 'pocketwatch_dismantler', 'idle', 'pocketwatch_dismantler')
+    add('pocketwatch_parts', 'pocketwatch_parts', 'pocketwatch_parts', 'idle1', 'pocketwatch_parts')
+    # The effects and markers of the watches, the portal and the weapon.
+    assets.update(['anim/pocketwatch_casting_fx.zip', 'anim/pocketwatch_warp_casting_fx.zip',
+                   'anim/pocketwatch_warp_marker.zip', 'anim/pocketwatch_portal_fx.zip',
+                   'anim/pocketwatch_weapon_fx.zip', 'fx/pocketwatch.tex'])
     # Static world imports have art, but do not become inventory/gameplay items.
     static_source = runpy.run_path(str(Path(__file__).with_name('static-ground-items.py')))
     static_items = static_source['read_static_items'](add, items, read)

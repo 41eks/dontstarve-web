@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
 import {
   ActionHandler as DefineActionHandler,
   EventHandler,
@@ -15,6 +16,12 @@ import type {
 } from './SGwilson.ts';
 
 const State = <N extends WilsonStateName>(definition: WilsonState<N>) => DefineState(definition);
+/** SpawnPrefab("pocketwatch_portal_exit_fx") at (x, 4, z), above who comes out of it. */
+export function SpawnPortalExitFx(inst: WilsonStateInst): void {
+  const { x, z } = inst.position;
+  inst.SpawnPrefab?.('pocketwatch_portal_exit_fx', inst.position.clone())?.setPosition(x, dstUnitsToWorld(4), z);
+}
+
 /** ghost.zip's clips are selected by name from the `ghost` bank. */
 const ghostClip = (name: string, loop = false): WilsonAnimationClip => ({
   key: 'ghost',
@@ -40,8 +47,8 @@ export const ghostActionHandlers: StateActionHandler<WilsonStateInst, WilsonStat
 ];
 
 /**
- * SGwilsonghost.lua: the ghost's idle, run, appear, remoteresurrect, haunt_pre, haunt, hit and jumpin states. The
- * dissipate, talk, migrate, climb and rewindtime states and the other actions are not ported, so every other buffered
+ * SGwilsonghost.lua: the ghost's idle, run, appear, remoteresurrect, start_rewindtime_revive, haunt_pre, haunt, hit and jumpin states. The
+ * dissipate, talk, migrate and climb states and the other actions are not ported, so every other buffered
  * action is refused. `walk` is the browser's slower movement request and plays the same idle loop.
  */
 export const ghostStates: WilsonState[] = [
@@ -122,6 +129,26 @@ export const ghostStates: WilsonState[] = [
       }
       inst.Show();
       inst.EnableGhostLight?.(true);
+    },
+  }),
+  State({
+    // Lua 328-360
+    name: 'start_rewindtime_revive',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.EnableGhostLight?.(false);
+      inst.sg.playClips([ghostClip('dissipate')]);
+      inst.SoundEmitter.PlaySound(GHOST_HOWL);
+      inst.ScreenFade?.(false, 2);
+      inst.sg.statemem.faded = true;
+    },
+    onexit: inst => {
+      // This is cleared in DoMoveToRezPosition.
+      if (inst.sg.statemem.faded) {
+        inst.ScreenFade?.(true, 0.5);
+      }
     },
   }),
   State({
@@ -210,6 +237,23 @@ export const ghostStates: WilsonState[] = [
     onenter: inst => {
       inst.locomotor?.stop();
       inst.sg.playClips([ghostClip('appear')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilsonghost.lua 550-572
+    name: 'pocketwatch_portal_land',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('appear')]);
+      SpawnPortalExitFx(inst);
     },
     events: [
       EventHandler('animover', inst => {

@@ -9,7 +9,7 @@ export interface SpellCastDoer {
   hasTag(tag: string): boolean;
   readonly components: {
     sanity?: { DoDelta(delta: number): void };
-    staffsanity?: { doCastingDelta(delta: number): void };
+    staffsanity?: { DoCastingDelta(delta: number): void };
     combat?: Pick<Combat, 'CanTarget'>;
   };
 }
@@ -409,7 +409,7 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
         this.canuseontargets &&
         ((this.canonlyuseonrecipes &&
           target.prefab !== undefined &&
-          getDeconstructionRecipe(target.prefab) !== undefined) ||
+          getDeconstructionRecipe({ prefab: target.prefab, hasTag: tag => target.hasTag(tag) }) !== undefined) ||
           (target.components?.locomotor !== undefined &&
             ((this.canonlyuseonlocomotors && !this.canonlyuseonlocomotorspvp) ||
               (this.canonlyuseonlocomotorspvp &&

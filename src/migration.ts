@@ -25,10 +25,12 @@ function isPortal(portal: unknown): portal is Portal {
 /** The entity that migrates: only its `player` tag is read. */
 interface MigrationEnt {
   hasTag(tag: string): boolean;
+  readonly TheSim: Portal['TheSim'];
+  readonly worldServices?: Portal['worldServices'];
 }
 
 /** componentutil.lua 1054-1056 NoHoles, asking the portal's world. */
-function NoHoles(portal: Portal): (pt: LocoMotorPoint) => boolean {
+function NoHoles(portal: Pick<Portal, 'TheSim'>): (pt: LocoMotorPoint) => boolean {
   // Lua 1055: return not TheWorld.Map:IsPointNearHole(pt), with the Vector3(x, y, z) FindWalkableOffset builds.
   return pt => !IsPointNearHole(portal.TheSim, new THREE.Vector3(pt.x, pt.y, pt.z));
 }
@@ -105,11 +107,26 @@ export function GetMigrationPortalLocation(
     // Lua 1087
     return [x, 0, z];
   }
-  // Not ported (Lua 1088-1094): PlayerMigration carries only worldid and portalid, never dest_x/dest_y/dest_z.
-  //   elseif migrationdata.dest_x ~= nil and migrationdata.dest_y ~= nil and migrationdata.dest_z ~= nil then
-  //       local pt = Vector3(migrationdata.dest_x, migrationdata.dest_y, migrationdata.dest_z)
-  //       pt = pt + (FindWalkableOffset(pt, math.random() * TWOPI, 2, 8, false, true, NoHoles) or Vector3(0,0,0))
-  //       return pt:Get()
+  // Lua 1088
+  const { dest_x, dest_y, dest_z } = migrationdata;
+  if (dest_x !== undefined && dest_y !== undefined && dest_z !== undefined) {
+    // Lua 1090
+    const pt = new THREE.Vector3(dest_x, dest_y, dest_z);
+    // Lua 1092
+    const offset = FindWalkableOffset(
+      {
+        isAboveGroundAtPoint: (px, _py, pz) =>
+          ent.worldServices?.groundMap?.isLandTileAtPoint({ x: px, z: pz }) ?? true,
+      },
+      pt,
+      Math.random() * 2 * Math.PI,
+      dstUnitsToWorld(2),
+      8,
+      NoHoles(ent),
+    );
+    // Lua 1093
+    return [dest_x + (offset?.offset.x ?? 0), dest_y, dest_z + (offset?.offset.z ?? 0)];
+  }
   // Not ported (Lua 1095-1100): playerspawner:GetAnySpawnPoint() is not ported; the caller keeps the saved position.
   //   else
   //       return TheWorld.components.playerspawner:GetAnySpawnPoint()

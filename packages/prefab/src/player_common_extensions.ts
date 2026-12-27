@@ -13,6 +13,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { isGhostValidAction } from '../../stategraphs/src/actions';
 import { AddSlipperyFeet, cancelEmote, type PlayerInstance, type PlayerWithInventory } from './player_common';
 import { ItemEntity } from '@dontstarve-web/inventory';
+import { GetShardId } from './shard';
 
 /** Lua 22-38: `local function ConfigurePlayerLocomotor`. */
 export function ConfigurePlayerLocomotor(inst: PlayerInstance): void {
@@ -99,9 +100,10 @@ export function OnPlayerDeath(inst: PlayerInstance, data: EntityEventData['death
   //   inst.deathclientobj = TheNet:GetClientTableForUser(inst.userid)
   // Lua 232
   inst.deathcause = data?.cause ?? 'unknown';
-  // Not ported (Lua 233-264): shard, player killer and announcement metadata.
-  //   inst.last_death_position = Vector3(inst.Transform:GetWorldPosition())
-  //   inst.last_death_shardid = TheShard:GetShardId()
+  // Lua 233-234
+  inst.last_death_position = inst.getPosition().clone();
+  inst.last_death_shardid = GetShardId(inst);
+  // Not ported (Lua 235-264): player killer and announcement metadata.
   //   if data == nil or data.afflicter == nil then
   //   inst.deathpkname = nil
   //   elseif data.afflicter.overridepkname ~= nil then
@@ -180,19 +182,23 @@ export function makeGhost(inst: PlayerInstance, loading = false): void {
 /** DoActualRez: the living bank and skin, SetStateGraph("SGwilson") and the source's rebirth state. */
 export function makeAlive(
   inst: PlayerInstance,
-  state: 'portal_rez' | 'amulet_rebirth' | 'rebirth' = 'portal_rez',
+  state: 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' = 'portal_rez',
   source?: RezSource,
 ): void {
   if (!inst.sg.isGhost) {
     return;
   }
   inst.AnimState.SetBank('wilson');
-  inst.components.skinner!.SetSkinMode('normal_skin');
+  // player_common.lua ApplySkinOverrides
+  inst.components.skinner!.SetSkinMode(inst.overrideskinmode ?? 'normal_skin', 'wilson');
   inst.SetStateGraph(inst => new WilsonStateGraph(inst, state, false, source));
 }
 
 /** player_common_extensions.lua SpawnDeathProduct: skeleton_player at the death point, described with the character, name and cause. */
 function SpawnDeathProduct(inst: PlayerInstance, position: THREE.Vector3): void {
+  if (inst.skeleton_prefab === undefined) {
+    return;
+  }
   const skel = inst.SpawnPrefab?.(inst.skeleton_prefab, position);
   if (skel instanceof SkeletonInstance) {
     skel.SetSkeletonDescription(inst.prefab, inst.transform.model.name, inst.deathcause);
@@ -247,7 +253,7 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
   inst.components.playeractionpicker?.PushActionFilter(GhostActionFilter, GHOST_ACTION_FILTER_PRIORITY);
   inst.addTag('playerghost');
   if (!loading) {
-    health.SetCurrentHealth(RESURRECT_HEALTH);
+    health.SetCurrentHealth(RESURRECT_HEALTH * (inst.resurrect_multiplier ?? 1));
   }
   // The death state disabled the controller; a ghost can move and act.
   inst.controllerEnabled = true;
@@ -281,7 +287,10 @@ export interface RezSource {
   readonly inlimbo?: boolean;
   /** source:GetSkinBuild() */
   readonly skinId?: string;
-  readonly components?: { readonly attunable?: Pick<AttunableTarget, 'GetAttunableTag'> };
+  readonly components?: {
+    readonly attunable?: Pick<AttunableTarget, 'GetAttunableTag'>;
+    readonly inventoryitem?: object;
+  };
   /** The source's ground position. */
   readonly position: ReadonlyVector3;
   hasTag(tag: string): boolean;
@@ -308,16 +317,18 @@ function revertMove(inst: PlayerInstance): void {
  * lock the controls and HUD, then after 9 frames move to the portal (DoMoveToRezSource) and, 51 frames later through
  * DoRezDelay's .35 second checks, resurrect (DoActualRez). The `amulet` source takes the same path and ends in the
  * amulet_rebirth state, a `resurrectionstatue` in rebirth. From the remoteresurrect state the ghost leaves at once and
- * waits 24 frames there. Other resurrectors (stones, gravestones, wx78 backup body, pocketwatch, telltale heart) are not
- * ported and are ignored.
+ * waits 24 frames there. A second chance watch takes the ghost back to where it died (DoMoveToRezPosition). Other
+ * resurrectors (stones, gravestones, wx78 backup body, telltale heart) are not ported and are ignored.
  */
-export function OnRespawnFromGhost(inst: PlayerInstance, data?: { source?: RezSource }): void {
+export function OnRespawnFromGhost(inst: PlayerInstance, data?: { source?: RezSource; from_haunt?: boolean }): void {
   const source = data?.source;
   if (
     !inst.hasTag('playerghost') ||
     !source ||
     !(
       source.prefab === 'amulet' ||
+      source.prefab === 'pocketwatch_revive' ||
+      source.prefab === 'pocketwatch_revive_reviver' ||
       source.prefab === RESURRECTIONSTATUE_CONFIG.prefab ||
       source.hasTag('multiplayer_portal')
     )
@@ -331,6 +342,19 @@ export function OnRespawnFromGhost(inst: PlayerInstance, data?: { source?: RezSo
   // Lua 581-582
   if (inst.sg.stateName === 'remoteresurrect') {
     inst.DoTaskInTime(0, () => DoMoveToRezSource(inst, source, 24 * FRAMES));
+  } else if (source.prefab === 'pocketwatch_revive') {
+    // Lua 596-602
+    const delay = (inst.skeleton_prefab === undefined ? 15 : 60) * FRAMES;
+    if (!data.from_haunt) {
+      inst.sg.goToState('start_rewindtime_revive');
+      inst.DoTaskInTime(24 * FRAMES, () => DoMoveToRezPosition(inst, source, delay));
+    } else {
+      inst.ScreenFade?.(false, 1);
+      inst.DoTaskInTime(9 * FRAMES, () => DoMoveToRezPosition(inst, source, delay, true));
+    }
+  } else if (source.prefab === 'pocketwatch_revive_reviver') {
+    // Lua 604
+    inst.DoTaskInTime(0, () => DoActualRez(inst, undefined, source));
   } else {
     inst.DoTaskInTime(9 * FRAMES, () => DoMoveToRezSource(inst, source, 51 * FRAMES));
   }
@@ -361,6 +385,33 @@ function DoMoveToRezSource(inst: PlayerInstance, source: RezSource, delay: numbe
     inst.ScreenFade?.(true, 1);
   }
   DoRezDelay(inst, source, delay);
+}
+
+/** Lua 520-551: `local function DoMoveToRezPosition`. */
+function DoMoveToRezPosition(inst: PlayerInstance, item: RezSource, delay: number, fade_in?: boolean): void {
+  // Lua 521-522
+  setHidden(inst, true);
+  setGhostLight(inst, false);
+  // Lua 523-524. A ghost loaded from a save has not died in this session.
+  if (inst.last_death_position !== undefined && inst.last_death_shardid === GetShardId(inst)) {
+    // Lua 525-526. Not ported: inst:SetCameraDistance(24)
+    Teleport(inst, inst.last_death_position);
+    inst.SnapCamera?.();
+    // Lua 529-532
+    if (inst.sg.statemem.faded || fade_in) {
+      inst.sg.statemem.faded = false;
+      inst.ScreenFade?.(true, 1);
+    }
+    // Lua 534
+    inst.DoTaskInTime(delay, () => DoActualRez(inst, undefined, item));
+  } else {
+    // Not ported (Lua 535-540): a death on the other shard. The position lasts only for the session that recorded it.
+    // Lua 542, 545
+    if (fade_in) {
+      inst.ScreenFade?.(true, 1);
+    }
+    inst.DoTaskInTime(0, () => DoActualRez(inst, undefined, item));
+  }
 }
 
 function DoRezDelay(inst: PlayerInstance, source: RezSource, delay: number): void {
@@ -396,10 +447,11 @@ function EquipRezSource(inst: PlayerInstance, item: ItemEntity | undefined): boo
  * Not ported: the player_classified map explorer, age and temperature pauses a ghost does not have
  * here, burnable/freezable/grogginess/sheltered/debuffable and the rez announcement.
  */
-function DoActualRez(inst: PlayerInstance, source: RezSource): void {
-  const position = new THREE.Vector3(source.position.x, 0, source.position.z);
-  const amulet = source.prefab === 'amulet';
-  const effigy = source.prefab === RESURRECTIONSTATUE_CONFIG.prefab;
+function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?: RezSource): void {
+  const { x, z } = (source ?? inst).position;
+  const position = new THREE.Vector3(x, 0, z);
+  const amulet = source?.prefab === 'amulet';
+  const effigy = source?.prefab === RESURRECTIONSTATUE_CONFIG.prefab;
   // The amulet is worn before the state that consumes it; one that cannot be worn leaves the ghost haunting.
   if (amulet && !EquipRezSource(inst, source instanceof ItemEntity ? source : undefined)) {
     revertMove(inst);
@@ -412,14 +464,21 @@ function DoActualRez(inst: PlayerInstance, source: RezSource): void {
   // Lua 360
   inst.DynamicShadow?.Enable(true);
   inst.sprite.setLightOverride(0);
-  source.PushEvent('activateresurrection', inst.transform.model);
-  if (!amulet && !effigy) {
+  // Lua 347, 399
+  (source ?? item)?.PushEvent('activateresurrection', inst.transform.model);
+  if (source && !amulet && !effigy) {
     inst.stats.health.DeltaPenalty(PORTAL_HEALTH_PENALTY);
     source.PushEvent('rez_player');
   }
   setGhostLight(inst, false);
   MakeCharacterPhysics(inst, 75, 0.5);
-  makeAlive(inst, amulet ? 'amulet_rebirth' : effigy ? 'rebirth' : 'portal_rez', source);
+  if (source) {
+    makeAlive(inst, amulet ? 'amulet_rebirth' : effigy ? 'rebirth' : 'portal_rez', source);
+  } else {
+    // Lua 401-409. Not ported: the telltale heart's reviver_rebirth, and wereplayer.
+    makeAlive(inst, 'rewindtime_rebirth');
+    inst.worldServices?.fx?.spawn('pocketwatch_ground_fx', position);
+  }
 
   // CommonActualRez
   inst.components.playeractionpicker?.PopActionFilter(GhostActionFilter);
@@ -435,6 +494,9 @@ function DoActualRez(inst: PlayerInstance, source: RezSource): void {
   inst.stats.sanity.ignore = false;
   ConfigurePlayerLocomotor(inst);
   inst.remoterezsource = false;
+  // Lua 320-321
+  inst.last_death_position = undefined;
+  inst.last_death_shardid = undefined;
   inst.removeTag('playerghost');
   inst.removeTag('reviving');
   inst.PushEvent('ms_respawnedfromghost', undefined);
@@ -445,7 +507,7 @@ declare module '../../componets/src/entityEvents' {
     /** SGwilson death / player_common OnLoad: the player becomes a ghost, with a skeleton or while loading a ghost save. */
     makeplayerghost: { readonly skeleton?: boolean; readonly loading?: boolean } | undefined;
     /** hauntable / resurrectors: the ghost comes back to life from `source`. */
-    respawnfromghost: { readonly source?: RezSource } | undefined;
+    respawnfromghost: { readonly source?: RezSource; readonly from_haunt?: boolean } | undefined;
   }
 }
 

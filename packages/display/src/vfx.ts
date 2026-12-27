@@ -20,6 +20,8 @@ export interface VfxEmitterJson {
   readonly scaleEnvelope: readonly Stop<readonly [number, number]>[];
   /** The EmitterManager tick adds this many particles per second to its counter. */
   readonly particlesPerSecond: number;
+  /** An EmitterManager function of the prefab's own: how many particles this tick adds, instead of the constant rate. */
+  readonly particlesPerTick?: () => number;
   /** The counter's start; a negative value delays the first emission. */
   readonly initialCount: number;
   /** emit_fn: CreateSphereEmitter radius around the emitter. */
@@ -29,6 +31,8 @@ export interface VfxEmitterJson {
   readonly velocitySpread: readonly [number, number, number];
   /** emit_fn: lifetime = maxLifetime * (base + spread * UnitRand()). */
   readonly lifetime: readonly [number, number];
+  /** AddRotatingParticleUV: the angle in degrees and the angular velocity in degrees per tick, by UV frame column. */
+  readonly spin?: (column: number) => readonly [angle: number, angularVelocity: number];
 }
 
 /** An entity's VFXEffect; the display loads the textures, draws and simulates the particles. */
@@ -101,6 +105,9 @@ class Emitter {
   private readonly age: Float32Array;
   private readonly lifetime: Float32Array;
   private readonly uvOffset: Float32Array;
+  /** The angle of each particle and what it turns per second, in radians; only for `spin`. */
+  private readonly angle?: Float32Array;
+  private readonly turn?: Float32Array;
   private count = 0;
   private toEmit: number;
 
@@ -112,6 +119,10 @@ class Emitter {
     this.age = new Float32Array(max);
     this.lifetime = new Float32Array(max);
     this.uvOffset = new Float32Array(max);
+    if (spec.spin) {
+      this.angle = new Float32Array(max);
+      this.turn = new Float32Array(max);
+    }
     this.toEmit = spec.initialCount;
     const geometry = new THREE.BufferGeometry<VfxAttributes>();
     const corners = new Float32Array(max * 8);
@@ -168,7 +179,13 @@ class Emitter {
     }
     this.age[i] = 0;
     this.lifetime[i] = spec.maxLifetime * (spec.lifetime[0] + spec.lifetime[1] * unitRand());
-    this.uvOffset[i] = Math.floor(Math.random() * Math.round(1 / spec.uvFrameWidth)) * spec.uvFrameWidth;
+    const column = Math.floor(Math.random() * Math.round(1 / spec.uvFrameWidth));
+    this.uvOffset[i] = column * spec.uvFrameWidth;
+    if (spec.spin) {
+      const [angle, angularVelocity] = spec.spin(column);
+      this.angle![i] = THREE.MathUtils.degToRad(angle);
+      this.turn![i] = THREE.MathUtils.degToRad(angularVelocity) / TICK_TIME;
+    }
   }
 
   tick(origin: THREE.Vector3): void {
@@ -176,7 +193,7 @@ class Emitter {
       this.emit(origin);
       this.toEmit -= 1;
     }
-    this.toEmit += this.spec.particlesPerSecond * TICK_TIME;
+    this.toEmit += this.spec.particlesPerTick?.() ?? this.spec.particlesPerSecond * TICK_TIME;
   }
 
   simulate(dt: number): void {
@@ -189,11 +206,18 @@ class Emitter {
           this.age[i] = this.age[last];
           this.lifetime[i] = this.lifetime[last];
           this.uvOffset[i] = this.uvOffset[last];
+          if (this.angle && this.turn) {
+            this.angle[i] = this.angle[last];
+            this.turn[i] = this.turn[last];
+          }
         }
         continue;
       }
       for (let axis = 0; axis < 3; axis++) {
         this.position[i * 3 + axis] += this.velocity[i * 3 + axis] * dt;
+      }
+      if (this.angle && this.turn) {
+        this.angle[i] += this.turn[i] * dt;
       }
       i++;
     }
@@ -206,20 +230,28 @@ class Emitter {
     const uv = geometry.getAttribute('uv');
     const tint = geometry.getAttribute('tint');
     const size = geometry.getAttribute('size');
+    const corner = geometry.getAttribute('corner');
     for (let i = 0; i < this.count; i++) {
       const life = this.age[i] / this.lifetime[i];
       const colour = sample(spec.colourEnvelope, life);
       const [width, height] = sample(spec.scaleEnvelope, life);
+      const cos = this.angle ? Math.cos(this.angle[i]) : 1;
+      const sin = this.angle ? Math.sin(this.angle[i]) : 0;
       for (let k = 0; k < 4; k++) {
         const v = i * 4 + k;
         position.setXYZ(v, this.position[i * 3], this.position[i * 3 + 1], this.position[i * 3 + 2]);
         const right = k === 1 || k === 2;
         uv.setXY(v, this.uvOffset[i] + (right ? spec.uvFrameWidth : 0), k < 2 ? 1 : 0);
         tint.setXYZW(v, colour[0], colour[1], colour[2], colour[3]);
+        if (this.angle) {
+          const x = right ? 1 : -1;
+          const y = k < 2 ? -1 : 1;
+          corner.setXY(v, x * cos - y * sin, x * sin + y * cos);
+        }
         size.setXY(v, width * SCALE_FACTOR * WORLD_SCALE, height * SCALE_FACTOR * WORLD_SCALE);
       }
     }
-    for (const attribute of [position, uv, tint, size]) {
+    for (const attribute of [position, uv, tint, size, ...(this.angle ? [corner] : [])]) {
       attribute.needsUpdate = true;
     }
     geometry.setDrawRange(0, this.count * 6);
