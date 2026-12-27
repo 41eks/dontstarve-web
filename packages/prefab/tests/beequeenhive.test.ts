@@ -347,8 +347,9 @@ it.each(REPLAYED.map(recording => [recording.scenario.name, recording] as const)
       spy(entity.physics, 'SetCapsule', who);
       spy(entity.sprite, 'showLayer', who, 'Show');
       spy(entity.components.timer, 'StartTimer', who, 'OnTimerDone', args => [args[1]]);
-      const task = entity.DoTaskInTime.bind(entity);
-      vi.spyOn(entity, 'DoTaskInTime').mockImplementation((seconds: number, fn: Parameters<typeof task>[1]) => {
+      const inst = entity as PrefabInstance;
+      const task = inst.DoTaskInTime.bind(inst);
+      vi.spyOn(inst, 'DoTaskInTime').mockImplementation((seconds: number, fn: Parameters<typeof task>[1]) => {
         // A hit's own wait for the queen is no honey task.
         if (seconds !== BEEQUEENHIVEGROWN_CONFIG.hitSeconds) {
           trace.push([who, 'OnHoneyTask', round(seconds)]);
