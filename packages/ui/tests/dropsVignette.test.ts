@@ -28,13 +28,19 @@ afterEach(() => vi.unstubAllGlobals());
 /** A player whose moisture.lua DoDelta pushes moisturedelta. */
 function wetPlayer() {
   let listener: Parameters<DropsOwner['ListenForEvent']>[1] | undefined;
+  let underdome = false;
   const owner: DropsOwner = {
+    components: { raindomewatcher: { IsUnderRainDome: () => underdome } },
     ListenForEvent: (_event, fn) => {
       listener = fn;
       return () => (listener = undefined);
     },
   };
-  return { owner, delta: (old: number, now: number) => listener?.(owner, { old, new: now }) };
+  return {
+    owner,
+    enterDome: () => (underdome = true),
+    delta: (old: number, now: number) => listener?.(owner, { old, new: now }),
+  };
 }
 
 function frames(drops: DropsVignette, count: number): void {
@@ -44,7 +50,7 @@ function frames(drops: DropsVignette, count: number): void {
 }
 
 it('fades the drops in by 0.01 a frame while the player gets wetter, and out by 0.05 three seconds after', () => {
-  const { owner, delta } = wetPlayer();
+  const { owner, delta, enterDome } = wetPlayer();
   const drops = new DropsVignette(owner, '/anim');
   // Drying or the same moisture splashes nothing.
   delta(10, 5);
@@ -67,6 +73,14 @@ it('fades the drops in by 0.01 a frame while the player gets wetter, and out by 
   frames(drops, 10);
   expect(drops.alpha).toBeCloseTo(0.5);
   frames(drops, 11);
+  expect(drops.alpha).toBe(0);
+
+  // Under a rain dome getting wetter ends the splash at once.
+  delta(7, 8);
+  frames(drops, 10);
+  enterDome();
+  delta(8, 9);
+  frames(drops, 3);
   expect(drops.alpha).toBe(0);
   drops.dispose();
   // A disposed HUD hears no more moisture.

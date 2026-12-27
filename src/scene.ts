@@ -50,7 +50,7 @@ import { savePlayer, type PlayerSaveState, type RuntimeSaveState } from './save/
 import { storeMigratedPlayer } from './save/migration';
 import { createWorldClockUpdater } from './worldState';
 import { Locomotor } from '@dontstarve-web/prefab/locomotor';
-import { bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
+import { AddActivePlayerComponents, bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
 import { removeComponent } from '../packages/prefab/src/components';
 import { disposeTextureAssets } from '@dontstarve-web/animation/textureLoader';
 import { preloadAnimationArchives } from '@dontstarve-web/animation/preloadArchives';
@@ -315,6 +315,7 @@ export async function startScene(
     // TheCamera, which player_common.lua ShakeCamera shakes.
     playerInstance.BindWorld({ ...playerInstance.worldServices, worldEvents, TheCamera: followCamera });
     prefabs.track(playerInstance);
+    AddActivePlayerComponents(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.
     const inStartupArea = GetTileAreaAtPoint(player.position);
     const position = new THREE.Vector3();

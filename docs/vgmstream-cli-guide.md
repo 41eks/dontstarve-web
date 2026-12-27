@@ -102,7 +102,7 @@ done
 
 ### 雨声
 
-`components/weather.lua:StartAmbientRainSound` 播放 `dontstarve/AMB/rain`（雨罩和树下的事件未接入；伞下另播 `rain/rain_on_umbrella`，洞穴为 `cave/cave_rain_on_umbrella`，各一层循环），随后只用 `SetParameter("rain", "intensity", rate)` 更新强度。`fev-events.py` 显示该事件有三个同时循环的层，均在 `forest_stream.fsb`：
+`components/weather.lua:StartAmbientRainSound` 播放 `dontstarve/AMB/rain`（树下的事件未接入；雨罩下另播 `meta2/voidcloth_umbrella/barrier_amb`；伞下另播 `rain/rain_on_umbrella`，洞穴为 `cave/cave_rain_on_umbrella`，各一层循环），随后只用 `SetParameter("rain", "intensity", rate)` 更新强度。`fev-events.py` 显示该事件有三个同时循环的层，均在 `forest_stream.fsb`：
 
 | sound definition | 源样本 | FEV file_index | `vgmstream -s` | `-m` 流名 | 层 |
 | --- | --- | --- | --- | --- | --- |

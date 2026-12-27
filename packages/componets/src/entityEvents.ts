@@ -128,6 +128,10 @@ export interface EntityEventData {
   /** rainimmunity.lua, as it is added (before it is on inst.components) and once it is removed. */
   gainrainimmunity: undefined;
   loserainimmunity: undefined;
+  /** raindomewatcher.lua, at the player: entering, each update under them, and leaving. */
+  enterraindome: undefined;
+  underraindomes: readonly PrefabInstance[];
+  exitraindome: undefined;
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */

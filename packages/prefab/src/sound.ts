@@ -4633,6 +4633,14 @@ const sounds = {
     loop: true,
     volume: 0.7079457640647888,
   },
+  // weather.lua / caveweather.lua StartBarrierSound → meta2.fev sounddef 12.
+  'meta2/voidcloth_umbrella/barrier_amb': {
+    bank: 'meta2',
+    streams: [22],
+    loop: true,
+    fadeOut: 0.2,
+    volume: 0.3162277638912201,
+  },
   // sculptingtable.lua onbuilt → dontstarve.fev sounddef sfx/together/sculpting_table/sculpting_station_craft-01.wav → sfx stream 910.
   'dontstarve/common/together/sculpting_table/craft': {
     bank: 'sfx',

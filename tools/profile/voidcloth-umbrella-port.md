@@ -16,7 +16,6 @@ pnpm extract:lua --prefab voidcloth_umbrella --check
 # Any function of the table below, by name.
 pnpm extract:lua --prefab voidcloth_umbrella --scaffold turnon --state-drafts
 # Components to port first.
-pnpm extract:lua --scaffold components/raindome.lua --state-drafts
 pnpm extract:lua --scaffold components/highlightchild.lua --state-drafts
 pnpm extract:lua --scaffold components/colouraddersync.lua --state-drafts
 ```
@@ -105,12 +104,12 @@ byte with its source; no import script lists it until the item is in a catalog.
 
 ## Port: missing pieces
 
-- Components without a TS version: `raindome` (with `GetRainDomesAtXZ` and `IsUnderRainDomeAtXZ`),
-  `highlightchild`, `colouraddersync`.
+- Components without a TS version: `highlightchild`, `colouraddersync`.
 - `fueled.ts`: `rate_modifiers` (`util/sourcemodifierlist.lua`), the `MAGIC` fuel type and the call to
   `forgerepairable:SetRepairable`. `equippable.ts`: `SetOnEquipToModel`; no TS equippable equips to a model.
-- `rainimmunity` is ported (`packages/componets/src/rainimmunity.ts`) and its TS readers check it; only the dome adds it.
-- `rain.ts`: the rain under a dome (`weather.lua` 978-982, `meta2/voidcloth_umbrella/barrier_amb`).
+- `raindome`, `raindomewatcher` and `rainimmunity` are ported (`packages/componets/src`); `SetRadius` takes world units
+  (`dstUnitsToWorld(16)`). `rain.ts` keeps the rain out of a dome and plays `barrier_amb` under it. Not ported:
+  `widgets/raindomeover.lua` and `colourcube.lua`'s fisheye under a dome.
 - World state `isacidraining` is always false: no TS cave weather publishes it.
 - `sound.ts`: `barrier_activate`, `barrier_lp` and `barrier_close` (`meta2.fev`; streams 25-26, 27 and 23-24).
 - No `definitions.json` row, item registration, `c_give` / `c_spawn` or recipe result yet: adding the row before
