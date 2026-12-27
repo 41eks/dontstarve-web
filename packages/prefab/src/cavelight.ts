@@ -292,6 +292,8 @@ export function cavelightDefinition(fn: () => CavelightInstance): PrefabEntityDe
       buildArchives: ['cave_exit_lightsource.zip'],
       bank: 'cavelight',
     },
+    // pushparams tints the shaft.
+    assetOptions: { colour: [1, 1, 1] },
     targetable: false,
   };
 }
