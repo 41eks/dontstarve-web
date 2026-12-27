@@ -120,9 +120,14 @@ it.each(VARIANTS)(
       const { lootdropper, workable } = inst.components;
       expect(workable!.GetWorkLeft()).toBe(10);
       if (gem) {
-        // OnLoad SetGemmed: the saved gem from the variant's gem build, and loot { thulecite, gem }.
+        // OnLoad SetGemmed: the saved gem from the variant's gem build, loot { thulecite, gem } after a .05 chance of
+        // one more thulecite.
         expect(swap).toMatchObject({ archive: gemArchive, sourceSymbol: gem });
+        const random = vi.spyOn(Math, 'random').mockReturnValue(0.06);
         expect(lootdropper!.GenerateLoot()).toEqual(['thulecite', gem]);
+        random.mockReturnValue(0.04);
+        expect(lootdropper!.GenerateLoot()).toEqual(['thulecite', 'thulecite', gem]);
+        random.mockRestore();
       } else {
         expect(swap).toBeUndefined();
         const random = vi.spyOn(Math, 'random').mockReturnValue(0);
