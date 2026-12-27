@@ -6,6 +6,7 @@ import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
 import { moonglassRockRegistration, petrifiedTreeRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
 import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder';
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
+import { SPECIFIC_BLUEPRINT_IDS } from '@dontstarve-web/prefab/blueprint';
 import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
 import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker';
 import { statueMarbleRegistration } from '@dontstarve-web/prefab/statue_marble';
@@ -233,7 +234,7 @@ export function registerKlausSacks(
     winterlength: () => WINTER_LENGTH,
     klaussackloot,
     spawnItem(prefab) {
-      if (!SAVE_CATALOG.items[prefab]) {
+      if (!SAVE_CATALOG.items[prefab] && !SPECIFIC_BLUEPRINT_IDS.includes(prefab)) {
         return undefined;
       }
       const item = inventory.entities.create({ itemId: prefab, count: 1 });

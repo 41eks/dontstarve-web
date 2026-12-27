@@ -1,4 +1,5 @@
 import catalog from '../../animation/recipes.json' with { type: 'json' };
+import { TECH, type TechTree } from './techtree';
 
 export interface DeconstructionRecipe {
   /** `deconstruct` (Ingredient's 5th argument) salvages the ingredient's own recipe instead of the ingredient. */
@@ -37,6 +38,66 @@ const placedProducts = new Set(
 export function isPlacedRecipeProduct(prefab: string): boolean {
   return placedProducts.has(prefab);
 }
+
+/** recipe.lua `Recipe`: what blueprints and the builder read of an AllRecipes entry. */
+export interface Recipe {
+  readonly name: string;
+  readonly product: string;
+  readonly level: Readonly<TechTree>;
+  readonly nounlock: boolean;
+  readonly builder_tag?: string;
+  readonly no_builder_tag?: string;
+}
+
+/** A field of a recipe's config. The catalog keeps a config that holds a Lua function as its source text, `lua`. */
+function configField(config: Readonly<Record<string, unknown>>, name: string): unknown {
+  if (typeof config.lua !== 'string') {
+    return config[name];
+  }
+  const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|(true)\\b)`).exec(config.lua);
+  return match ? (match[1] ?? true) : undefined;
+}
+const stringField = (config: Readonly<Record<string, unknown>>, name: string): string | undefined => {
+  const value = configField(config, name);
+  return typeof value === 'string' ? value : undefined;
+};
+
+/** recipes.lua comments this recipe out; the catalog's older source still had it. */
+const REMOVED_RECIPE = 'chesspiece_anchor_sketch';
+
+/** recipe.lua AllRecipes, without the DeconstructRecipe entries, which GetValidRecipe refuses. */
+export const AllRecipes: ReadonlyMap<string, Recipe> = new Map(
+  catalog.recipes
+    .filter(({ name }) => name !== REMOVED_RECIPE)
+    .map(({ name, tech, config }): [string, Recipe] => {
+      const level = TECH[tech];
+      if (!level) {
+        throw new Error(`Recipe ${name} names an unknown TECH.${tech}`);
+      }
+      return [
+        name,
+        {
+          name,
+          product: stringField(config, 'product') ?? name,
+          level,
+          nounlock: configField(config, 'nounlock') === true,
+          builder_tag: stringField(config, 'builder_tag'),
+          no_builder_tag: stringField(config, 'no_builder_tag'),
+        },
+      ];
+    }),
+);
+
+/** recipe.lua 211-217. No recipe is limited to a special event, and the survival game mode refuses none. */
+export function GetValidRecipe(recname: string): Recipe | undefined {
+  return AllRecipes.get(recname);
+}
+
+/** recipe.lua 219-221. */
+export function IsRecipeValid(recname: string): boolean {
+  return GetValidRecipe(recname) !== undefined;
+}
+
 /** AllRecipes[name]: the recipe as recipes.lua declares it, with its ingredients. */
 export function getRecipe(name: string): DeconstructionRecipe | undefined {
   return recipes.get(name);

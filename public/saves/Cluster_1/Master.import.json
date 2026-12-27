@@ -429,6 +429,7 @@
     "atrium_statue",
     "atrium_overgrowth",
     "fossil_piece",
+    "blueprint",
     "fossil_stalker",
     "atrium_rubble",
     "statue_marble",
@@ -703,7 +704,6 @@
     "beefalowool",
     "blowdart_pipe",
     "bluegem",
-    "blueprint",
     "boards",
     "boneshard",
     "bugnet",
@@ -969,6 +969,10 @@
     "fossil_piece": {
       "source": 1,
       "imported": 1
+    },
+    "blueprint": {
+      "source": 23,
+      "imported": 23
     },
     "fossil_stalker": {
       "source": 0,
@@ -2066,10 +2070,6 @@
       "source": 15,
       "imported": 15
     },
-    "blueprint": {
-      "source": 23,
-      "imported": 23
-    },
     "boards": {
       "source": 4,
       "imported": 4
@@ -2921,6 +2921,282 @@
         -306.33
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117133",
+      "prefab": "blueprint",
+      "sourceIndex": 1,
+      "sourceId": 117133,
+      "sourcePosition": [
+        -239.95,
+        0,
+        138.176
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117135",
+      "prefab": "blueprint",
+      "sourceIndex": 2,
+      "sourceId": 117135,
+      "sourcePosition": [
+        391.715,
+        0,
+        177.429
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117137",
+      "prefab": "blueprint",
+      "sourceIndex": 3,
+      "sourceId": 117137,
+      "sourcePosition": [
+        -242.857,
+        0,
+        179.638
+      ],
+      "sourceNode": "For a nice walk:2:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117139",
+      "prefab": "blueprint",
+      "sourceIndex": 4,
+      "sourceId": 117139,
+      "sourcePosition": [
+        -276.636,
+        0,
+        88.782
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117141",
+      "prefab": "blueprint",
+      "sourceIndex": 5,
+      "sourceId": 117141,
+      "sourcePosition": [
+        219.593,
+        0,
+        -166.727
+      ],
+      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117143",
+      "prefab": "blueprint",
+      "sourceIndex": 6,
+      "sourceId": 117143,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117145",
+      "prefab": "blueprint",
+      "sourceIndex": 7,
+      "sourceId": 117145,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117147",
+      "prefab": "blueprint",
+      "sourceIndex": 8,
+      "sourceId": 117147,
+      "sourcePosition": [
+        -57.183,
+        0,
+        254.978
+      ],
+      "sourceNode": "Forest hunters:BG_88:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117149",
+      "prefab": "blueprint",
+      "sourceIndex": 9,
+      "sourceId": 117149,
+      "sourcePosition": [
+        421.562,
+        0,
+        157.334
+      ],
+      "sourceNode": "Badlands:6:DragonflyArena"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117151",
+      "prefab": "blueprint",
+      "sourceIndex": 10,
+      "sourceId": 117151,
+      "sourcePosition": [
+        388.706,
+        0,
+        179.96
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117153",
+      "prefab": "blueprint",
+      "sourceIndex": 11,
+      "sourceId": 117153,
+      "sourcePosition": [
+        -242.742,
+        0,
+        179.549
+      ],
+      "sourceNode": "For a nice walk:2:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117155",
+      "prefab": "blueprint",
+      "sourceIndex": 12,
+      "sourceId": 117155,
+      "sourcePosition": [
+        -7.235,
+        0,
+        -191.829
+      ],
+      "sourceNode": "Make a pick:BG_49:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117157",
+      "prefab": "blueprint",
+      "sourceIndex": 13,
+      "sourceId": 117157,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117159",
+      "prefab": "blueprint",
+      "sourceIndex": 14,
+      "sourceId": 117159,
+      "sourcePosition": [
+        -239.754,
+        0,
+        138.376
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117161",
+      "prefab": "blueprint",
+      "sourceIndex": 15,
+      "sourceId": 117161,
+      "sourcePosition": [
+        72.326,
+        0,
+        225.346
+      ],
+      "sourceNode": "Forest hunters:BG_85:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117163",
+      "prefab": "blueprint",
+      "sourceIndex": 16,
+      "sourceId": 117163,
+      "sourcePosition": [
+        371.135,
+        0,
+        173.318
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117165",
+      "prefab": "blueprint",
+      "sourceIndex": 17,
+      "sourceId": 117165,
+      "sourcePosition": [
+        -226.62,
+        0,
+        89.215
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117167",
+      "prefab": "blueprint",
+      "sourceIndex": 18,
+      "sourceId": 117167,
+      "sourcePosition": [
+        -226.528,
+        0,
+        88.99
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117169",
+      "prefab": "blueprint",
+      "sourceIndex": 19,
+      "sourceId": 117169,
+      "sourcePosition": [
+        89.913,
+        0,
+        554.424
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117171",
+      "prefab": "blueprint",
+      "sourceIndex": 20,
+      "sourceId": 117171,
+      "sourcePosition": [
+        373.758,
+        0,
+        176.726
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117173",
+      "prefab": "blueprint",
+      "sourceIndex": 21,
+      "sourceId": 117173,
+      "sourcePosition": [
+        382.716,
+        0,
+        185.336
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117175",
+      "prefab": "blueprint",
+      "sourceIndex": 22,
+      "sourceId": 117175,
+      "sourcePosition": [
+        -220.976,
+        0,
+        99.59
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_117177",
+      "prefab": "blueprint",
+      "sourceIndex": 23,
+      "sourceId": 117177,
+      "sourcePosition": [
+        -220.748,
+        0,
+        99.745
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
     },
     {
       "id": "dst_03741E1B78B29575_statue_marble_muse_id_114071",
@@ -106340,282 +106616,6 @@
       "sourceNode": "MoonIsland_Beach:0:MoonIsland_Beach"
     },
     {
-      "id": "dst_03741E1B78B29575_blueprint_id_117133",
-      "prefab": "blueprint",
-      "sourceIndex": 1,
-      "sourceId": 117133,
-      "sourcePosition": [
-        -239.95,
-        0,
-        138.176
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117135",
-      "prefab": "blueprint",
-      "sourceIndex": 2,
-      "sourceId": 117135,
-      "sourcePosition": [
-        391.715,
-        0,
-        177.429
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117137",
-      "prefab": "blueprint",
-      "sourceIndex": 3,
-      "sourceId": 117137,
-      "sourcePosition": [
-        -242.857,
-        0,
-        179.638
-      ],
-      "sourceNode": "For a nice walk:2:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117139",
-      "prefab": "blueprint",
-      "sourceIndex": 4,
-      "sourceId": 117139,
-      "sourcePosition": [
-        -276.636,
-        0,
-        88.782
-      ],
-      "sourceNode": "For a nice walk:BG_65:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117141",
-      "prefab": "blueprint",
-      "sourceIndex": 5,
-      "sourceId": 117141,
-      "sourcePosition": [
-        219.593,
-        0,
-        -166.727
-      ],
-      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117143",
-      "prefab": "blueprint",
-      "sourceIndex": 6,
-      "sourceId": 117143,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117145",
-      "prefab": "blueprint",
-      "sourceIndex": 7,
-      "sourceId": 117145,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117147",
-      "prefab": "blueprint",
-      "sourceIndex": 8,
-      "sourceId": 117147,
-      "sourcePosition": [
-        -57.183,
-        0,
-        254.978
-      ],
-      "sourceNode": "Forest hunters:BG_88:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117149",
-      "prefab": "blueprint",
-      "sourceIndex": 9,
-      "sourceId": 117149,
-      "sourcePosition": [
-        421.562,
-        0,
-        157.334
-      ],
-      "sourceNode": "Badlands:6:DragonflyArena"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117151",
-      "prefab": "blueprint",
-      "sourceIndex": 10,
-      "sourceId": 117151,
-      "sourcePosition": [
-        388.706,
-        0,
-        179.96
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117153",
-      "prefab": "blueprint",
-      "sourceIndex": 11,
-      "sourceId": 117153,
-      "sourcePosition": [
-        -242.742,
-        0,
-        179.549
-      ],
-      "sourceNode": "For a nice walk:2:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117155",
-      "prefab": "blueprint",
-      "sourceIndex": 12,
-      "sourceId": 117155,
-      "sourcePosition": [
-        -7.235,
-        0,
-        -191.829
-      ],
-      "sourceNode": "Make a pick:BG_49:BGGrass"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117157",
-      "prefab": "blueprint",
-      "sourceIndex": 13,
-      "sourceId": 117157,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117159",
-      "prefab": "blueprint",
-      "sourceIndex": 14,
-      "sourceId": 117159,
-      "sourcePosition": [
-        -239.754,
-        0,
-        138.376
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117161",
-      "prefab": "blueprint",
-      "sourceIndex": 15,
-      "sourceId": 117161,
-      "sourcePosition": [
-        72.326,
-        0,
-        225.346
-      ],
-      "sourceNode": "Forest hunters:BG_85:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117163",
-      "prefab": "blueprint",
-      "sourceIndex": 16,
-      "sourceId": 117163,
-      "sourcePosition": [
-        371.135,
-        0,
-        173.318
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117165",
-      "prefab": "blueprint",
-      "sourceIndex": 17,
-      "sourceId": 117165,
-      "sourcePosition": [
-        -226.62,
-        0,
-        89.215
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117167",
-      "prefab": "blueprint",
-      "sourceIndex": 18,
-      "sourceId": 117167,
-      "sourcePosition": [
-        -226.528,
-        0,
-        88.99
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117169",
-      "prefab": "blueprint",
-      "sourceIndex": 19,
-      "sourceId": 117169,
-      "sourcePosition": [
-        89.913,
-        0,
-        554.424
-      ],
-      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117171",
-      "prefab": "blueprint",
-      "sourceIndex": 20,
-      "sourceId": 117171,
-      "sourcePosition": [
-        373.758,
-        0,
-        176.726
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117173",
-      "prefab": "blueprint",
-      "sourceIndex": 21,
-      "sourceId": 117173,
-      "sourcePosition": [
-        382.716,
-        0,
-        185.336
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117175",
-      "prefab": "blueprint",
-      "sourceIndex": 22,
-      "sourceId": 117175,
-      "sourcePosition": [
-        -220.976,
-        0,
-        99.59
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_117177",
-      "prefab": "blueprint",
-      "sourceIndex": 23,
-      "sourceId": 117177,
-      "sourcePosition": [
-        -220.748,
-        0,
-        99.745
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
       "id": "dst_03741E1B78B29575_boards_id_102337",
       "prefab": "boards",
       "sourceIndex": 1,
@@ -135796,16 +135796,6 @@
       "quantity": 112,
       "sourceComponents": [
         "stackable"
-      ]
-    },
-    "blueprint": {
-      "entities": 23,
-      "quantity": 23,
-      "sourceComponents": [
-        "inventoryitemmoisture",
-        "is_rare",
-        "named",
-        "recipetouse"
       ]
     },
     "boards": {

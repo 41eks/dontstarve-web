@@ -255996,6 +255996,26 @@
           }
         }
       ],
+      "blueprint": [
+        {
+          "id": "dst_04E26ADB66396E8D_blueprint_id_114931",
+          "transform": {
+            "position": [
+              1999.056,
+              0.0,
+              1070.097
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "支柱脚手架蓝图"
+            },
+            "recipetouse": "support_pillar_scaffold",
+            "is_rare": true
+          }
+        }
+      ],
       "atrium_rubble": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_rubble_id_113658",
@@ -381921,22 +381941,6 @@
             "rotationY": 0
           },
           "components": {}
-        }
-      ],
-      "blueprint": [
-        {
-          "id": "dst_04E26ADB66396E8D_blueprint_id_114931",
-          "transform": {
-            "position": [
-              1999.056,
-              0.0,
-              1070.097
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
         }
       ],
       "boneshard": [

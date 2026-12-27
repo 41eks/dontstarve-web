@@ -463,7 +463,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   // Not ported (Lua 424-427): combat replica panic_thresh and speech string callbacks.
   combat.SetShouldAggroFn((_, target) => ShouldAggro(inst, target));
   MakeMediumBurnableCharacter(inst, CONFIG.hitEffectSymbol);
-  addComponent(inst, 'named', Named, CONFIG.names).PickNewName();
+  const named = addComponent(inst, 'named', Named);
+  named.possiblenames = CONFIG.names;
+  named.PickNewName();
   addComponent(inst, 'follower', Follower<PrefabInstance>).maxfollowtime = CONFIG.maxfollowtime;
   const health = addComponent(inst, 'health', Health, undefined);
   health.StartRegen(...CONFIG.regen);

@@ -968,6 +968,11 @@ ENTITIES = {
         'inventoryitemmoisture': inventory_item_moisture('source'),
         'fossiltype': integer(1, 4, 'fossiltype'),
     }, required=('fossiltype',), height='raised'),
+    # blueprint.lua onsave; every <recipe>_blueprint prefab is saved as a blueprint.
+    'blueprint': entity({
+        'inventoryitemmoisture': inventory_item_moisture('source'),
+        'named': pig_name, 'recipetouse': text('recipetouse'), 'is_rare': fixed(True, 'is_rare'),
+    }, required=('recipetouse',), height='raised'),
     'fossil_stalker': entity({
         'workable': work_left(8, maxwork=8, require_maxwork=True, keep='source'),
         'moundsize': integer(1, 8, ('fossilStalker', 'moundsize')),

@@ -58,6 +58,8 @@
 
 2026-12-13 补充 `lunarplant_kit`（亮茄修补套件）。原版 `prefabs/forge_repair_kits.lua` 由 `MakeKit("lunarplant_kit", FORGEMATERIALS.LUNARPLANT)` 注册，`fn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_LARGEITEM`）和 `forgerepair`，所以 `c_spawn("lunarplant_kit")` 在鼠标位置生成、`c_give("lunarplant_kit", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。同文件的 `voidcloth_kit`、`wagpunkbits_kit` 没有对应的可修复装备，未移植；`recipes.lua` 的配方需要 `lunar_forge` 科技站，同样未移植。
 
+2026-12-27 补充 `bundlewrap_blueprint`，并把 `blueprint` 从静态地面美术改为完整移植。原版 `prefabs/blueprint.lua` 为每个可学配方注册 `<配方>_blueprint`，`fn` 里 `SetPrefabName("blueprint")` 并添加 `inventoryitem`，所以 `c_spawn("bundlewrap_blueprint")` 与 `c_give("bundlewrap_blueprint", count)` 都可用，得到的实体和存档 ID 是 `blueprint`。`c_save()` 保留 `named`、`recipetouse`、`is_rare`。`tests/integration/blueprint.test.ts` 验证两条命令、地面与物品栏的 `c_save` 往返和录制对照。
+
 2026-12-26 补充 `beef_bell`（皮弗娄牛铃）。原版 `prefabs/beef_bell.lua` 返回 `Prefab("beef_bell", RegularFn, ...)` 与 `Prefab("shadow_beef_bell", ShadowFn, ...)`，两者都有 `inventoryitem`，可 `c_spawn` 和 `c_give`。项目原先只有静态地面美术，现在 `beef_bell` 按 `RegularFn` 接入 `leader`、`useabletargeteditem`、`migrationpetowner`，两条命令的语法不变；`shadow_beef_bell` 未移植。`c_save()` 在铃铛记录里写 `beef_record`。`tests/integration/beefBell.test.ts` 验证 `c_spawn`、`c_give`、`c_save` 往返（地面与物品栏各一只绑着牛的铃铛）和录制对照。
 
 2026-12-26 补充 `bomb_lunarplant`（亮茄炸弹）。原版 `prefabs/bomb_lunarplant.lua` 返回 `Prefab("bomb_lunarplant", fn, assets, prefabs)` 与 `Prefab("bomb_lunarplant_explode_fx", fxfn, assets)`。前者添加 `inventoryitem`、`stackable`（默认 `STACK_SIZE_MEDITEM` 20）和 `equipstack` 的手部 `equippable`，所以 `c_spawn("bomb_lunarplant")` 在鼠标位置生成、`c_give("bomb_lunarplant", count)` 给出一堆。`c_save()` 保留位置、ID、数量和湿度；飞行中的炸弹和爆炸特效 `persists = false`，不入档。没有原版皮肤。未接入：`reticule`（`ReticuleTargetFn`，手柄瞄准）、泛光、爆炸的震屏与闪屏、`TOSS_MAP`、`throw_keep_equip`、目标的位面防御（`planardefense`）。
@@ -232,7 +234,8 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `cutlichen` | 可生成 | 可入栏 | `prefabs/cutlichen.lua`：仅接入地面美术（`algae.zip`）、库存图标和堆叠 40；食用、腐烂和交易未实现 |
 | `hutch_fishbowl` | 可生成 | 可入栏（每格一个） | `prefabs/hutch_fishbowl.lua:174–230`。用 `c_spawn("hutch_fishbowl")`、`c_give("hutch_fishbowl")`、`c_save()` 验证世界与物品栏恢复（ID、位置、皮肤、`respawntimeremaining`、跟随者）。领导／召唤 `hutch`；哈奇死亡后 480 秒重生，等待时显示死鱼 |
 | `chester_eyebone` | 可生成 | 可入栏 | `prefabs/chester_eyebone.lua`：眼骨，领导／召唤 Chester；存档保留 `EyeboneState` 与重生剩余时间 |
-| `cookingrecipecard`、`blueprint` | 可生成 | 可入栏 | `prefabs/cookingrecipecard.lua`、`blueprint.lua`：仅接入地面美术和图标（`blueprint_rare` 作为稀有变体资源），不堆叠；随机配方、命名、教学与燃烧未实现 |
+| `cookingrecipecard` | 可生成 | 可入栏 | `prefabs/cookingrecipecard.lua`：仅接入地面美术和图标，不堆叠；随机配方、命名与教学未实现 |
+| `blueprint`、`bundlewrap_blueprint` | 可生成 | 可入栏 | `prefabs/blueprint.lua` 的 `MakeAnyBlueprint` 与 `MakeSpecificBlueprint("bundlewrap")`：实体都是 `blueprint`，不堆叠；命名、教学、作祟换配方与燃烧已接入 |
 | `trinket_1`～`trinket_46` | 可生成 | 可入栏 | `prefabs/trinkets.lua` 按 `NUM_TRINKETS = 46` 注册的实际 ID：`trinkets.zip` 的编号剪辑与 `inventoryimages.xml` 图标，堆叠 40；可交易、诱饵、弹药、海钓配件等交互未实现 |
 | `moon_tree_blossom` | 可生成 | 可入栏 | `prefabs/moontree_blossom.lua` 的 `inventoryitem` 分支 |
 | `moonbutterflywings` | 可生成 | 可入栏 | `prefabs/moonbutterflywings.lua` 的 `inventoryitem` 分支 |

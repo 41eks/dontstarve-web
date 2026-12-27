@@ -11,24 +11,27 @@ import {
 import type { Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { PrototyperDoer, PrototyperInst } from './prototyper';
-import { CanPrototypeRecipe, CreateTechTree, TECH } from './techtree';
+import { AVAILABLE_TECH, CanPrototypeRecipe, CreateTechTree, TECH } from './techtree';
+import { GetValidRecipe, type Recipe } from './recipes';
+import type { Sanity } from './sanity';
 import type { CharacterIngredient, InventoryRecipeDefinition } from '../../inventory/src/types';
 import { Health } from './health';
 import { InventoryStore } from '../../inventory/src/store';
 import { createBufferedAction, type PlayerActionDoer } from '../../stategraphs/src/actionfns';
 
-type BuildRecipe = Pick<
-  InventoryRecipeDefinition,
-  'productId' | 'buffered' | 'minSpacing' | 'buildDistance' | 'builderTag'
->;
+type BuildRecipe = Pick<InventoryRecipeDefinition, 'productId' | 'buffered' | 'minSpacing' | 'buildDistance'>;
 
 declare module './entityEvents' {
   interface EntityEventData {
     /** builder.lua RemoveIngredients and resurrectionstatue.lua onattunecost, before the health is taken. */
     consumehealthcost: undefined;
+    /** builder.lua UnlockRecipe. */
+    unlockrecipe: { readonly recipe: string };
   }
 }
 
+/** tuning.lua SANITY_MED */
+const SANITY_MED = 15;
 /** tuning.lua OLDAGE_HEALTH_SCALE */
 const OLDAGE_HEALTH_SCALE = 40 / 100;
 
@@ -67,6 +70,10 @@ function getHealth(inst: BuilderInst): Health | undefined {
   return components && 'health' in components && components.health instanceof Health ? components.health : undefined;
 }
 
+function getSanity(inst: BuilderInst): Pick<Sanity, 'DoDelta'> | undefined {
+  return (inst.components as { sanity?: Pick<Sanity, 'DoDelta'> } | undefined)?.sanity;
+}
+
 function canBufferBuild(inst: BuilderInst): inst is BuilderInst & PlayerActionDoer {
   return !!getInventory(inst) && 'position' in inst && inst.PushEvent !== undefined;
 }
@@ -103,6 +110,13 @@ export class Builder {
   private readonly inst: BuilderInst;
   private readonly world: BuilderWorld;
   readonly exclude_tags = ['INLIMBO', 'fire'];
+  /**
+   * builder.lua freebuildmode, false in the Lua: this project crafts every recipe without learning it, so a player knows
+   * every recipe until something turns this off.
+   */
+  freebuildmode = true;
+  /** Lua self.recipes: the names of the recipes it has learned. */
+  readonly recipes: string[] = [];
 
   constructor(inst: BuilderInst, world: BuilderWorld) {
     this.inst = inst;
@@ -135,9 +149,77 @@ export class Builder {
     return this.current;
   }
 
-  /** builder.lua CanLearn: recipes that declare builder_tag require that tag on the builder. */
-  CanLearn(recipe: Pick<InventoryRecipeDefinition, 'builderTag'>): boolean {
-    return recipe.builderTag === undefined || this.inst.hasTag(recipe.builderTag);
+  // Not ported (Lua 80-129): OnSave and OnLoad of `recipes`; in free-build mode none is learned.
+
+  /** Lua 451-456. */
+  AddRecipe(recname: string): void {
+    // Lua 452-454. Lua 455 marks the replica.
+    if (!this.recipes.includes(recname)) {
+      this.recipes.push(recname);
+    }
+  }
+
+  /** Lua 463-473. No caller passes `nosanity`. */
+  UnlockRecipe(recname: string): void {
+    // Lua 464
+    const recipe = GetValidRecipe(recname);
+    // Lua 465
+    if (recipe !== undefined && !recipe.nounlock) {
+      // Lua 467-469
+      getSanity(this.inst)?.DoDelta(SANITY_MED);
+      // Lua 470
+      this.AddRecipe(recname);
+      // Lua 471
+      this.inst.PushEvent?.('unlockrecipe', { recipe: recname });
+    }
+  }
+
+  /** builder_tag and no_builder_tag, which KnowsRecipe (Lua 870-871) and CanLearn (Lua 958-959) check alike. */
+  private refusesRecipe(recipe: Recipe): boolean {
+    return (
+      (recipe.builder_tag !== undefined && !this.inst.hasTag(recipe.builder_tag)) ||
+      (recipe.no_builder_tag !== undefined && this.inst.hasTag(recipe.no_builder_tag))
+    );
+  }
+
+  /** Lua 841-916. `ignore_tempbonus` and `cached_tech_trees` are not taken: there are no bonuses to ignore or cache. */
+  KnowsRecipe(recname: string): boolean {
+    // Lua 842-844
+    const recipe = GetValidRecipe(recname);
+    // Lua 845
+    if (recipe === undefined) {
+      // Lua 846
+      return false;
+      // Lua 847. PREFAB_SKINS_SHOULD_NOT_SELECT names skins, none of which is a recipe's product.
+    } else if (this.freebuildmode) {
+      // Lua 848
+      return true;
+    }
+
+    // Not ported (Lua 851-867, 884-886, 912-914): unlocks_from_skin, which asks TheInventory who owns the skins.
+
+    // Lua 870-874
+    if (this.refusesRecipe(recipe)) {
+      return false;
+    }
+    // Not ported (Lua 875-880): builder_skill and no_builder_skill of skilltreeupdater.
+
+    // Lua 883. Not ported: station_recipes of craftingstation.
+    if (this.recipes.includes(recipe.name)) {
+      // Lua 887
+      return true;
+    }
+
+    // Lua 896-907. Not ported (Lua 897-900): the tech bonuses, so each is 0.
+    return AVAILABLE_TECH.every(v => (recipe.level[v] ?? 0) <= 0);
+  }
+
+  /** Lua 954-970. */
+  CanLearn(recname: string): boolean {
+    // Lua 955
+    const recipe = GetValidRecipe(recname);
+    // Lua 956-962. Not ported (Lua 963-968): builder_skill and no_builder_skill of skilltreeupdater.
+    return recipe !== undefined && !this.refusesRecipe(recipe);
   }
 
   /**
@@ -177,7 +259,7 @@ export class Builder {
       !this.inst.isRemoved &&
       !!placement &&
       !!recipe?.buffered &&
-      this.CanLearn(recipe) &&
+      this.CanLearn(recipeId) &&
       inventory?.isBuffered(recipeId) === true &&
       inventory.bufferedSkin(recipeId) === skin &&
       placement.CanDeployRecipeAtPoint(point, recipe)

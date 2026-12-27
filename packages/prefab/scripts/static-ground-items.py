@@ -152,8 +152,6 @@ def read_static_variants():
     """Saved visual branches only; there are no timers or component transitions."""
     variants = {item: {f'f{n}': {'animation': f'f{n}'} for n in range(1, 4)}
                 for item in ['rocks', 'ice', 'moonglass']}
-    variants['blueprint'] = {'rare': {'animationArchive': 'blueprint_rare.zip',
-                                     'buildArchives': ['blueprint_rare.zip'], 'bank': 'blueprint_rare'}}
     for octave in [3, 4, 5]:
         variants[f'singingshell_octave{octave}'] = {
             str(n): {'symbolOverrides': {'shell_placeholder': {'archive': 'singingshell.zip', 'symbol': f'octave{octave}_{n}'}}}

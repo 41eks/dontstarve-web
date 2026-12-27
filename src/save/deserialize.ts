@@ -9,6 +9,7 @@ import type { BuildingContainerDefinition } from '@dontstarve-web/prefab/contain
 import { WORLD_TILES, isOceanTile } from '@dontstarve-web/prefab/turfMap';
 import type { TopologySave } from '@dontstarve-web/prefab/topology';
 import { GROUND_TILE_DEFINITIONS } from '@dontstarve-web/prefab/groundTiles';
+import { BLUEPRINT_ID } from '@dontstarve-web/prefab/blueprint';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
 import {
@@ -65,6 +66,9 @@ const ITEM_RECORDS = [
   'needs_home_time',
   'groundVariant',
   'fossiltype',
+  'named',
+  'recipetouse',
+  'is_rare',
 ] as const;
 /** inventory.lua's EQUIPSLOTS names, by the equip kind of the item each takes. */
 const EQUIP_SLOTS: Readonly<Record<string, string>> = { hands: 'hand', body: 'body', head: 'head' };
@@ -740,6 +744,19 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         fail(`${path}.fossiltype`, `expected one of ${FOSSIL_PIECE_CONFIG.types.join(', ')}`);
       }
       data.fossiltype = fossiltype;
+    }
+    if (has('named', prefab === BLUEPRINT_ID)) {
+      const named = object(o.named, `${path}.named`, ['name']);
+      data.named = { name: string(named.name, `${path}.named.name`) };
+    }
+    if (has('recipetouse', prefab === BLUEPRINT_ID)) {
+      data.recipetouse = string(o.recipetouse, `${path}.recipetouse`);
+    }
+    if (has('is_rare', prefab === BLUEPRINT_ID)) {
+      if (o.is_rare !== true) {
+        fail(`${path}.is_rare`, 'expected true');
+      }
+      data.is_rare = true;
     }
     if (o.torch !== undefined) {
       if (object(o.torch, `${path}.torch`, ['lit']).lit !== true) {

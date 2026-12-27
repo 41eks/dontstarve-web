@@ -43,6 +43,7 @@ import { lightbulbPrefabs } from './lightbulb';
 import { wormlightLesserPrefabs } from './wormlight_lesser';
 import { MUTATOR_WATER_ID, spiderMutatorPrefabs } from './spider_mutators';
 import { BEEF_BELL_ID, beefBellPrefab } from './beef_bell';
+import { BLUEPRINT_ID, blueprintPrefabs, SPECIFIC_BLUEPRINT_IDS } from './blueprint';
 import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { FRUITFLYFRUIT_ID, fruitflyfruitPrefabs } from './fruitflyfruit';
 import { HUTCH_FISHBOWL_ID, hutchFishbowlPrefabs } from './hutch_fishbowl';
@@ -131,7 +132,9 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       ...PLANTABLE_IDS,
       MUTATOR_WATER_ID,
       FRUITFLYFRUIT_ID,
+      BLUEPRINT_ID,
     ]),
+    blueprintPrefabs(world),
     plantablePrefabs(world),
     boatItemPrefabs(world),
     {
@@ -271,7 +274,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'beardhair',
       'cookingrecipecard',
       'scrapbook_page',
-      'blueprint',
+      BLUEPRINT_ID,
+      ...SPECIFIC_BLUEPRINT_IDS,
       ...TRINKET_IDS,
       'pinecone',
       'acorn',
@@ -313,7 +317,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'ash',
     ]),
   ]);
-  const ids = new Set(itemIds);
+  // A specific blueprint is spawned under its own prefab and saved as the `blueprint` it is.
+  const ids = new Set([...itemIds, ...SPECIFIC_BLUEPRINT_IDS]);
   return {
     create(world: ItemPrefabWorld, noArtIds: Parameters<typeof itemPrefabs>[1]) {
       return Object.fromEntries(Object.entries(itemPrefabs(world, noArtIds)).filter(([id]) => ids.has(id)));

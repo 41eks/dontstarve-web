@@ -1537,6 +1537,35 @@ pnpm extract:lua --prefab honey_trail --state-drafts --scaffold prefabs/honey_tr
 `TryToFindQueen`, `CheckBeeQueen`) and the stuck branch of `RetargetFn` are left to `--unexecuted`. `honey_trail` has no
 stategraph: `master-trail1` to `master-trail7` play each variation in, hold it and play it out.
 
+## Bundling wrap blueprint (`bundlewrap_blueprint`)
+
+The `bundlewrap_blueprint` profile loads `prefabs/blueprint.lua` with the original recipes, strings, `teacher`,
+`erasablepaper` and, for the haunts, `hauntable`. It registers `MakeSpecificBlueprint("bundlewrap")` and
+`MakeAnyBlueprint`, whose insts are both `blueprint`. There is neither a stategraph nor a brain, so `--declarations` and
+`--replay` do not apply. `AllRecipes` is walked in name order, so that a seed always picks the same recipe.
+
+```bash
+pnpm extract:lua --prefab bundlewrap_blueprint
+pnpm extract:lua --prefab bundlewrap_blueprint --unexecuted
+pnpm extract:lua --state-drafts --prefab bundlewrap_blueprint --scaffold OnHaunt
+pnpm extract:lua --state-drafts --scaffold components/teacher.lua
+pnpm extract:lua --state-drafts --scaffold components/erasablepaper.lua
+pnpm extract:lua --prefab bundlewrap_blueprint --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | Construction of the specific blueprint | bank/build `blueprint_rare`, `idle` once; "Bundling Wrap Blueprint"; saves `recipetouse` and `is_rare`. |
+| `teach` | A learner who does not know it | `UnlockRecipe`, `learnrecipe`, the blueprint removed, `true`. |
+| `teach-known`, `teach-cantlearn`, `teach-no-recipe` | | `false` with `KNOWN`, `CANTLEARN`, or no reason and the blueprint removed. |
+| `status`, `any-status` | `getstatus` | `RARE`, `COMMON`. |
+| `load-rare`, `any-load-common`, `-rare`, `-unknown`, `-empty` | `OnLoad` | Name, art and image; a rare one loses `burnable` and `propagator`; an unknown recipe is "Unknown Blueprint". |
+| `any`, `any-seed`, `any-unknown`, `any-known`, `any-cantlearn` | `MakeAnyBlueprint` by what the players know | A random recipe, an unknown one first. |
+| `haunt-common`, `-missed`, `-known`, `haunt-rare` | A haunt's roll and haunter | Launched each time; the first alone takes another of 256 recipes. |
+
+`--unexecuted` lists `blueprint.lua:174-175`, the client's return from `MakeAnyBlueprint`, and `230-231`, the name of a
+specific blueprint that is not rare, which `bundlewrap` never is. `clipsNotInBank` and `dynamicClips` are empty.
+
 ## Beefalo bell (`beef_bell`)
 
 The `beef_bell` profile loads `prefabs/beef_bell.lua` with the original `leader`, `useabletargeteditem` and

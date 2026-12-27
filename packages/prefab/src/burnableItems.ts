@@ -18,6 +18,7 @@ import { GROUND_ART_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } f
 import { WALLS_CONFIG } from './generated/walls.schema';
 import { BOOK_HORTICULTURE_CONFIG } from './generated/book_horticulture.schema';
 import { BEDROLL_STRAW_CONFIG } from './generated/bedroll_straw.schema';
+import { BUNDLEWRAP_BLUEPRINT_CONFIG } from './generated/bundlewrap_blueprint.schema';
 import { BUNDLE_CONFIG } from './generated/bundle.schema';
 import { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
 import { OCEAN_TRAWLER_KIT_CONFIG } from './generated/ocean_trawler_kit.schema';
@@ -98,6 +99,12 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
     tags: [],
     fxLevel: BUNDLEWRAP_CONFIG.burnable.fxLevel,
     flashpoint: BUNDLEWRAP_CONFIG.propagator.flashpoint,
+  },
+  // blueprint.lua fn: MakeSmallBurnable(SMALL_BURNTIME) and MakeSmallPropagator, unless it is a rare blueprint.
+  [BUNDLEWRAP_BLUEPRINT_CONFIG.prefab]: {
+    burnTime: BUNDLEWRAP_BLUEPRINT_CONFIG.burnable.burnTime,
+    tags: [],
+    fxLevel: BUNDLEWRAP_BLUEPRINT_CONFIG.burnable.fxLevel,
   },
   // boat.lua common_item_fn_pst: MakeLargeBurnable (FX level 4, 30 seconds) and MakeLargePropagator.
   boat_item: { burnTime: 30, tags: [], fxLevel: 4, propagatorSize: 'large' },

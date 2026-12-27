@@ -108,6 +108,7 @@
     "./lichen": "./src/lichen.ts",
     "./houndbone": "./src/houndbone.ts",
     "./beequeenhivegrown": "./src/beequeenhivegrown.ts",
+    "./blueprint": "./src/blueprint.ts",
     "./beequeen": "./src/beequeen.ts",
     "./beeguard": "./src/beeguard.ts",
     "./honey_trail": "./src/honey_trail.ts",

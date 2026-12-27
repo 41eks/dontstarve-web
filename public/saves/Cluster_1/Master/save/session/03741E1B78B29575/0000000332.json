@@ -699465,6 +699465,426 @@
           }
         }
       ],
+      "blueprint": [
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115838",
+          "transform": {
+            "position": [
+              -677.85,
+              0.0,
+              -360.528
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115840",
+          "transform": {
+            "position": [
+              1217.145,
+              0.0,
+              -478.287
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115842",
+          "transform": {
+            "position": [
+              -686.571,
+              0.0,
+              -484.914
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115844",
+          "transform": {
+            "position": [
+              -787.908,
+              0.0,
+              -212.346
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115846",
+          "transform": {
+            "position": [
+              700.779,
+              0.0,
+              554.181
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "懒人传送塔蓝图"
+            },
+            "recipetouse": "townportal",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115848",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115850",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115852",
+          "transform": {
+            "position": [
+              -129.549,
+              0.0,
+              -710.934
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "inventoryitemmoisture": {
+              "wet": true,
+              "moisture": 100
+            },
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115854",
+          "transform": {
+            "position": [
+              1306.686,
+              0.0,
+              -418.002
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115856",
+          "transform": {
+            "position": [
+              1208.118,
+              0.0,
+              -485.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115858",
+          "transform": {
+            "position": [
+              -686.226,
+              0.0,
+              -484.647
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115860",
+          "transform": {
+            "position": [
+              20.295,
+              0.0,
+              629.487
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115862",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115864",
+          "transform": {
+            "position": [
+              -677.262,
+              0.0,
+              -361.128
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115866",
+          "transform": {
+            "position": [
+              258.978,
+              0.0,
+              -622.038
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115868",
+          "transform": {
+            "position": [
+              1155.405,
+              0.0,
+              -465.954
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115870",
+          "transform": {
+            "position": [
+              -637.86,
+              0.0,
+              -213.645
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115872",
+          "transform": {
+            "position": [
+              -637.584,
+              0.0,
+              -212.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115874",
+          "transform": {
+            "position": [
+              311.739,
+              0.0,
+              -1609.272
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "码头套装蓝图"
+            },
+            "recipetouse": "dock_kit",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115876",
+          "transform": {
+            "position": [
+              1163.274,
+              0.0,
+              -476.178
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115878",
+          "transform": {
+            "position": [
+              1190.148,
+              0.0,
+              -502.008
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115880",
+          "transform": {
+            "position": [
+              -620.928,
+              0.0,
+              -244.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_115882",
+          "transform": {
+            "position": [
+              -620.244,
+              0.0,
+              -245.235
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        }
+      ],
       "statue_marble_muse": [
         {
           "id": "dst_03741E1B78B29575_statue_marble_muse_id_117042",
@@ -862127,330 +862547,6 @@
             "rotationY": 0
           },
           "components": {}
-        }
-      ],
-      "blueprint": [
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115838",
-          "transform": {
-            "position": [
-              -677.85,
-              0.0,
-              -360.528
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115840",
-          "transform": {
-            "position": [
-              1217.145,
-              0.0,
-              -478.287
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115842",
-          "transform": {
-            "position": [
-              -686.571,
-              0.0,
-              -484.914
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115844",
-          "transform": {
-            "position": [
-              -787.908,
-              0.0,
-              -212.346
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115846",
-          "transform": {
-            "position": [
-              700.779,
-              0.0,
-              554.181
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115848",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115850",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115852",
-          "transform": {
-            "position": [
-              -129.549,
-              0.0,
-              -710.934
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115854",
-          "transform": {
-            "position": [
-              1306.686,
-              0.0,
-              -418.002
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115856",
-          "transform": {
-            "position": [
-              1208.118,
-              0.0,
-              -485.88
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115858",
-          "transform": {
-            "position": [
-              -686.226,
-              0.0,
-              -484.647
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115860",
-          "transform": {
-            "position": [
-              20.295,
-              0.0,
-              629.487
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115862",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115864",
-          "transform": {
-            "position": [
-              -677.262,
-              0.0,
-              -361.128
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115866",
-          "transform": {
-            "position": [
-              258.978,
-              0.0,
-              -622.038
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115868",
-          "transform": {
-            "position": [
-              1155.405,
-              0.0,
-              -465.954
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115870",
-          "transform": {
-            "position": [
-              -637.86,
-              0.0,
-              -213.645
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115872",
-          "transform": {
-            "position": [
-              -637.584,
-              0.0,
-              -212.97
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115874",
-          "transform": {
-            "position": [
-              311.739,
-              0.0,
-              -1609.272
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115876",
-          "transform": {
-            "position": [
-              1163.274,
-              0.0,
-              -476.178
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115878",
-          "transform": {
-            "position": [
-              1190.148,
-              0.0,
-              -502.008
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115880",
-          "transform": {
-            "position": [
-              -620.928,
-              0.0,
-              -244.77
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_115882",
-          "transform": {
-            "position": [
-              -620.244,
-              0.0,
-              -245.235
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
         }
       ],
       "boards": [

@@ -113,6 +113,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `oceantree` → `growable`（`stage` 1～3，`time`、`sleeptime`；`usetimemultiplier` 只接受 `false`）和 `oceantree`（`no_grow`、`buds`／`buds_used`（1～7，最多 7 个）、`supertall_growth_progress`（0～3））。`stump`、`burnt`、`timer`（`enriched_cooldown`，即催长中）和 `supertall_growth_progress` 达到 4（保存于变成 `oceantree_pillar` 的途中）对应的读档分支未移植，遇到时报错；其他字段报错。导入的树读档时处于休眠，所在地块激活后按 `growable` 的 `OnEntityWake`／`LongUpdate` 补算保存的 `sleeptime`，阶段循环（`loopstages`），因此可能变成另一阶段。
 - `atrium_fence` 保留 `fenceid`（1～5 的整数）。缺少该字段时读档沿用构造函数的随机形状。未知字段或非法形状报错。开合、供电和升降任务由运行中的世界重建。
 - `atrium_overgrowth` → `atriumOvergrowth`：保留 `storyprogress`（1～5 的整数，rune_onsave 只在检查分配后写入）；没有该字段时导入为空状态，其他字段或值报错。`Cluster_62` 洞穴的 4 条记录都没有数据。
+- `blueprint` 保留 `named.name`、`recipetouse`（必填）、`is_rare`（只能是 `true`）和 `inventoryitemmoisture`；库存与容器里的蓝图用同样的字段。旧的 `groundVariant: "rare"` 不再使用。
 - `fossil_piece` 保留 `fossiltype`（1～4）、`stackable.stack`（最多 40）和 `inventoryitemmoisture`。地面与库存的碎片都按存档类型恢复外观。
 - `fossil_stalker` 保留 `fossilStalker.moundsize`（1～8）、`form`（1～3）、旧档 `wrong` 和组件 `workable`。读档时有 `form` 则优先使用，否则 `wrong = true` 选形态 2；尺寸低于 5 时回到形态 1。读档外观取决于尺寸和形态，工作量按 Lua 重新设为尺寸。
 - `statue_marble`、`statue_marble_muse`、`statue_marble_pawn` 保留 `typeid`（1～4）和组件 `workable`（`maxwork` 为未设置的 -1，`workleft` 0～10）。读档按 `typeid` 换 `swap_statue` 外观，按工作量选 `full`／`med`／`low`。源码读档时把 1、4 型改名为 `statue_marble_muse`／`statue_marble_pawn`（`SetPrefabName`），项目保留生成时的 ID。

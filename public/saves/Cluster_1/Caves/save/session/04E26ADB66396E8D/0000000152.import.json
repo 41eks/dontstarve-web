@@ -515,6 +515,7 @@
     "atrium_statue",
     "atrium_overgrowth",
     "fossil_piece",
+    "blueprint",
     "fossil_stalker",
     "atrium_rubble",
     "statue_marble",
@@ -785,7 +786,6 @@
     "beef_bell",
     "beefalowool",
     "bluegem",
-    "blueprint",
     "boneshard",
     "charcoal",
     "cutgrass",
@@ -957,6 +957,10 @@
       "imported": 4
     },
     "fossil_piece": {
+      "source": 1,
+      "imported": 1
+    },
+    "blueprint": {
       "source": 1,
       "imported": 1
     },
@@ -2039,10 +2043,6 @@
     "bluegem": {
       "source": 13,
       "imported": 13
-    },
-    "blueprint": {
-      "source": 1,
-      "imported": 1
     },
     "boneshard": {
       "source": 11,
@@ -7750,6 +7750,18 @@
         -577.51
       ],
       "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_blueprint_id_115116",
+      "prefab": "blueprint",
+      "sourceIndex": 1,
+      "sourceId": 115116,
+      "sourcePosition": [
+        650.352,
+        0,
+        -376.699
+      ],
+      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_rubble_id_113795",
@@ -95805,18 +95817,6 @@
       "sourceNode": "FungalNoiseMeadow:6:PitRoom"
     },
     {
-      "id": "dst_04E26ADB66396E8D_blueprint_id_115116",
-      "prefab": "blueprint",
-      "sourceIndex": 1,
-      "sourceId": 115116,
-      "sourcePosition": [
-        650.352,
-        0,
-        -376.699
-      ],
-      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
-    },
-    {
       "id": "dst_04E26ADB66396E8D_boneshard_index_000001",
       "prefab": "boneshard",
       "sourceIndex": 1,
@@ -108118,15 +108118,6 @@
       "quantity": 14,
       "sourceComponents": [
         "stackable"
-      ]
-    },
-    "blueprint": {
-      "entities": 1,
-      "quantity": 1,
-      "sourceComponents": [
-        "is_rare",
-        "named",
-        "recipetouse"
       ]
     },
     "boneshard": {

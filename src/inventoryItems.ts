@@ -36,6 +36,7 @@ import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../pac
 import { configureOceanTrawlerKitEntity, OCEAN_TRAWLER_KIT_CONFIG } from '../packages/prefab/src/ocean_trawler_kit';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
+import { BLUEPRINT_ID } from '../packages/prefab/src/blueprint';
 import { MANDRAKE_ID, configureMandrakeEntity } from '../packages/prefab/src/mandrake';
 import {
   BANDAGE_BUTTERFLYWINGS_ID,
@@ -247,7 +248,8 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                           ? configureGunpowderEntity
                                                           : handEquipment
                                                             ? configureEquipmentEntity
-                                                            : Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                            : itemId !== BLUEPRINT_ID && // Its prefab decides whether it burns.
+                                                                Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
                                                               ? configureBurnableItemEntity
                                                               : undefined,
           ),

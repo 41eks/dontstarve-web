@@ -12017,15 +12017,6 @@
         "animation": "f3"
       }
     },
-    "blueprint": {
-      "rare": {
-        "animationArchive": "blueprint_rare.zip",
-        "buildArchives": [
-          "blueprint_rare.zip"
-        ],
-        "bank": "blueprint_rare"
-      }
-    },
     "singingshell_octave3": {
       "1": {
         "symbolOverrides": {

@@ -63,7 +63,7 @@ test('a ported field is written as its class declares it', () => {
     'this.canbepickedup = false',
   ]);
   // The class of Named only reads this one.
-  assert.deepEqual(writes('Named', ['self.possiblenames = 5']), [undefined]);
+  assert.deepEqual(writes('Named', ['self.displayname = 5']), [undefined]);
 });
 
 test('an entity or another component needs a writable public field', () => {

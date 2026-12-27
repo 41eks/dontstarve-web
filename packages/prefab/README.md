@@ -277,7 +277,7 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 
 `@dontstarve-web/prefab/groundItems` 提供 `GROUND_ITEM_DEFINITIONS`、`groundArtArchive(itemId, variant?)`
 和 `groundItemPrefab(itemId, world, { configure? })`。由 `pnpm extract:lua` 录制的装备（`glasscutter`、`multitool_axe_pickaxe`）的地面美术、待机 clip、标签和漂浮参数写在 `definitions.json` 的 `equipment.<id>.ground`，`GROUND_ITEM_DEFINITIONS` 按这些行替换目录里的地面美术，不再逐件登记；漂浮时的 `floating_item` 美术和水波效果用 `recordedFloatingArt(schema)` 交给 `bindItemWorld`。prefab 的 `fn` 在物品自己的 `sprite` 上声明 clip、标签、符号覆盖、
-地面层和缩放，美术按定义的 `assets` 由 `PrefabEntityManager` 的 display 在读档之后加载，换 bank 的 variant（`blueprint` 的 rare）在 `onSpawned` 里用 `AnimState.SetBank`／`SetBuild` 声明；地面、背包、装备栏和
+地面层和缩放，美术按定义的 `assets` 由 `PrefabEntityManager` 的 display 在读档之后加载，换 bank 的 variant 在 `onSpawned` 里用 `AnimState.SetBank`／`SetBuild` 声明；地面、背包、装备栏和
 存档中的皮肤都来自该实例的 `sprite.skinId`，存档写在记录的 `skinname`（与建筑等所有实体相同）。休眠和 limbo 时 display 释放 sprite，模型、身份与组件保留。
 通用资源加载、动画选择、符号覆盖、模型创建和逐帧绘制由
 `@dontstarve-web/animation/archiveSprite` 提供；prefab 层负责物品定义、皮肤校验、实体物品信息和库存事件。
@@ -683,13 +683,21 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、湿度、`rampingspawner` 的波次与熔岩虫、`groundpound_cd`、出生点和各抗性；狂暴不入档，存档时正与玩家战斗的龙蝇会在读档 1 秒后重置（`playercombat`）。默认 `Cluster_1` 的 Master 与 Caves 均为 0（Master 有 1 个 `dragonfly_spawner`）。未接入：战斗音乐、冬季盛宴外观、成就、`DynamicShadow`，以及掉落表里的 `dragonflyfurnace_blueprint` 和 `chesspiece_dragonfly_sketch`。
 
+### 蓝图 `blueprint`、`bundlewrap_blueprint`
+
+`c_spawn("bundlewrap_blueprint")` 在鼠标位置生成捆绑包装的稀有蓝图，`c_give("bundlewrap_blueprint", count)` 把它放进物品栏（省略数量时一个，不堆叠）。`c_spawn("blueprint")`、`c_give("blueprint")` 生成随机配方的普通蓝图。两者的实体都是 `blueprint`（`blueprint.ts`），名称、图标和美术随 `recipetouse`、`is_rare` 变化；其他 `<配方>_blueprint` 尚未注册。
+
+对自己或从物品栏使用时执行 `TEACH`。项目默认自由制作（`Builder.freebuildmode`），所有配方都算已知，所以使用时提示“我已经知道那个了。”，蓝图不消耗；把 `freebuildmode` 关掉后按原版学习并消耗。普通蓝图可以燃烧，被作祟时有 50% 概率换成另一个未知配方；稀有蓝图两者都不会。
+
+`c_save()` 导出后重载可恢复 ID、位置、名称、配方和稀有度，存档 ID 都是 `blueprint`。默认 `Cluster_1` 的最新 Master 有 23 张、Caves 有 1 张。未接入：学习音效、已学配方的存档、`erasablepaper` 的擦除、图鉴字段。
+
 ### 蜂后 `beequeen`、`beeguard`、`honey_trail`
 
 `c_spawn("beequeen")` 在鼠标附近生成蜂后（`beequeen.ts`、`SGbeequeen.ts`、`beequeenbrain.ts`），锤击 `beequeenhivegrown` 也会召出她；`c_give("beequeen")` 被拒绝。生命 22500，攻击 120。没有蜂卫时召唤 4～5 只，生命降到 75%／50%／25% 时尖叫并进入下一阶段：第二阶段起补足到 8 只蜂卫，第三阶段起命令蜂卫集火（蜂卫变胖、加速，期间她有巨大的降智光环）。连续挨打 5 秒后闪避到人少的位置，沿途滴下蜂蜜。15 秒没有目标时带着蜂卫飞走，离屏 10 秒后移除。
 
 `c_spawn("beeguard")` 生成一只蜂卫（`beeguard.ts`、`SGbeeguard.ts`、`beeguardbrain.ts`）：生命 180，有蜂后时围着她列队，没有时攻击 15 单位内的玩家。`honey_trail`（`honey_trail.ts`）是蜂后滴下的蜂蜜，让踩到的角色速度变为 0.4 倍，不入档，也没有调试命令。
 
-`c_save()` 导出后重载可恢复 ID、位置、生命、出生点／队列位置、两个冷却计时器、各抗性、`boost`（指挥范围）以及蜂卫所属的蜂后；阶段按生命重算。默认 `Cluster_1` 的 Master 与 Caves 均为 0。未接入：战斗音乐、`DynamicShadow`、养蜂笔记的友方蜂卫（`friendid`、`TryToFindQueen`）、尸体 prefab，以及掉落表里的 `bundlewrap_blueprint` 和 `chesspiece_beequeen_sketch`。
+`c_save()` 导出后重载可恢复 ID、位置、生命、出生点／队列位置、两个冷却计时器、各抗性、`boost`（指挥范围）以及蜂卫所属的蜂后；阶段按生命重算。默认 `Cluster_1` 的 Master 与 Caves 均为 0。未接入：战斗音乐、`DynamicShadow`、养蜂笔记的友方蜂卫（`friendid`、`TryToFindQueen`）、尸体 prefab，以及掉落表里的 `chesspiece_beequeen_sketch`。
 
 ### 调试发条主教
 

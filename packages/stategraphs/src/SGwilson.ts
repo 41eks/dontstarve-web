@@ -3837,6 +3837,7 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
   ),
   // simplebook (cookbook_open) and aspiring_bookworm (book_peruse) readers are not ported.
   ActionHandler('READ', 'book'),
+  ActionHandler('TEACH', 'dolongaction'),
   // Only the flute branch of SGwilson's PLAY handler is ported.
   ActionHandler('PLAY', (_inst, action) => (action.invobject?.hasTag('flute') ? 'play_flute' : null)),
 ];

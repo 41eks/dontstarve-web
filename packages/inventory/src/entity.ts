@@ -289,6 +289,9 @@ export interface ItemComponents {
   /** Its owner is the cage (occupiable) that holds it. */
   occupier?: import('../../componets/src/occupiable').Occupier<import('../../componets/src/occupiable').OccupiableInst>;
   fuel?: Fuel;
+  named?: import('../../componets/src/named').Named;
+  teacher?: import('../../componets/src/teacher').Teacher;
+  erasablepaper?: import('../../componets/src/erasablepaper').ErasablePaper;
   soul?: import('../../componets/src/soul').Soul;
   moonrelic?: import('../../componets/src/moonrelic').MoonRelic;
   tradable?: import('../../componets/src/tradable').Tradable;
@@ -336,8 +339,10 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
         image = inventoryitem.image.get();
       const durabilityPercent = this.durability.get(),
         freshnessPercent = this.freshness.get();
+      // GetDisplayName: named.lua's inst.name, else the prefab's.
+      const name = this.components.named?.displayname.get() ?? appearance?.name;
       return Object.freeze({
-        ...(appearance ? { name: appearance.name } : {}),
+        ...(name === undefined ? {} : { name }),
         ...(image ? { image } : {}),
         count: stackable.size.get(),
         ...(durabilityPercent === undefined ? {} : { durabilityPercent }),

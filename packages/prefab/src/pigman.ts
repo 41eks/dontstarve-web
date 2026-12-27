@@ -499,7 +499,9 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   addComponent(inst, 'health', Health, undefined);
   addComponent(inst, 'combat', Combat);
   MakeMediumBurnableCharacter(inst);
-  addComponent(inst, 'named', Named, CONFIG.names).PickNewName();
+  const named = addComponent(inst, 'named', Named);
+  named.possiblenames = CONFIG.names;
+  named.PickNewName();
   MakeHauntablePanic(inst);
   const were = addComponent(inst, 'werebeast', WereBeast<PigmanInstance>, CONFIG.tuning.SEG_TIME * 4);
   were.SetOnWereFn(SetWerePig);

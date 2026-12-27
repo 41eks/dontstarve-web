@@ -1,4 +1,5 @@
 import type { InventoryStore } from './inventory';
+import { SPECIFIC_BLUEPRINT_IDS } from '@dontstarve-web/prefab/blueprint';
 import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
 import { DumpEntity, GetDebugEntity, SetDebugEntity, tostring } from '../packages/prefab/src/debughelpers';
 import type { AnyPrefabInstance } from '../packages/prefab/src/prefabInstance';
@@ -290,6 +291,17 @@ async function executeSingleCommand(
 }
 
 function executeGive(give: GiveCommand, inventory: InventoryStore): DebugCommandResult {
+  // SpawnPrefab of a prefab whose inst is a `blueprint`, then inventory:GiveItem.
+  if (SPECIFIC_BLUEPRINT_IDS.includes(give.itemId)) {
+    for (let i = 0; i < give.count; i++) {
+      const inst = inventory.entities.create({ itemId: give.itemId, count: 1 });
+      if (!inventory.GiveItem(inst)) {
+        inst.remove();
+        return { ok: false, message: '物品栏空间不足' };
+      }
+    }
+    return { ok: true, message: `已添加 ${give.count} 个 ${give.itemId}` };
+  }
   try {
     inventory.getItemSpec(give.itemId);
   } catch {

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GROUND_ART_WITH_ENTITY_RULES = {'mole', 'bee', 'killerbee', 'rabbit', 'carrat', 'spider', 'spider_warrior', 'spider_dropper', 'spider_healer', 'spider_hider', 'spider_spitter', 'spider_water', 'spider_moon', 'butterfly', 'moonbutterfly', 'fireflies', 'lightflier',
                      'bernie_inactive', 'crow', 'robin', 'robin_winter', 'canary', 'glasscutter', 'multitool_axe_pickaxe',
                      'ruins_bat', 'staff_tornado',
-                     'pickaxe_lunarplant', 'bomb_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap'}
+                     'pickaxe_lunarplant', 'bomb_lunarplant', 'wateringcan', 'oar', 'bedroll_straw', 'bundle', 'bundlewrap', 'trap', 'blueprint'}
 
 
 def ground_art_catalog():
@@ -23,7 +23,6 @@ GROUND_VARIANTS = (
     ('anim', lambda value, data: value),  # rocks.lua / ice.lua
     ('glassname', lambda value, data: value),  # moonglass.lua
     ('variation', lambda value, data: str(value if value is not None else 1)),  # singingshell.lua _variation
-    ('is_rare', lambda value, data: 'rare' if value else None),  # blueprint.lua
     ('playingcard', lambda value, data: str((value or {}).get('card_id')) if data.get('faceup') else None),
 )
 

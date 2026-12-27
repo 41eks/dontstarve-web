@@ -545,7 +545,7 @@ gameUi.crafting.addEventListener('game:craft-request', event => {
   const { recipeId, skinId } = event.detail;
   const recipe = INVENTORY_RECIPES[recipeId];
   const builder = playerInstance.components.builder;
-  if (!recipe || (recipe.builderTag && !builder?.CanLearn(recipe))) {
+  if (!recipe || !builder?.CanLearn(recipeId)) {
     return;
   }
 
