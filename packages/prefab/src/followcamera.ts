@@ -4,7 +4,15 @@ import * as THREE from 'three';
  * TheCamera as gameplay reads it: followcamera.lua's GetDownVec / GetRightVec, both from the heading target, so a turn
  * in progress already steers by where the camera is turning to.
  */
+/** camerashake.lua's shake types (CAMERASHAKE), of which only FULL is drawn. */
+export type CameraShakeMode = 'FULL';
+
 export interface TheCamera {
+  /**
+   * FollowCamera:Shake(type, duration, speed, scale), with player_common.lua ShakeCamera's normalised values; the
+   * headings of tools and tests have no view to shake.
+   */
+  Shake?(mode: CameraShakeMode, duration: number, speed: number, scale: number): void;
   /** FollowCamera:GetDownVec: the ground direction toward the bottom of the screen. */
   GetDownVec(out?: THREE.Vector3): THREE.Vector3;
   /** FollowCamera:GetRightVec: the ground direction toward the right of the screen. */

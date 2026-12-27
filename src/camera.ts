@@ -7,7 +7,12 @@ import { renderer } from './universal';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { facingFromHeading } from '@dontstarve-web/animation/facing';
 import { initialSave } from './save/initialSave';
-import { DownVecForHeading, RightVecForHeading, type TheCamera } from '../packages/prefab/src/followcamera';
+import {
+  DownVecForHeading,
+  RightVecForHeading,
+  type CameraShakeMode,
+  type TheCamera,
+} from '../packages/prefab/src/followcamera';
 
 const DEFAULT_HEADING = 45;
 
@@ -230,8 +235,14 @@ export class FollowCameraController implements TheCamera {
     const period = Math.round(Math.min(speed, 1) * 256);
     const amplitude = Math.round(Math.min(height, 8) * 32);
     if (ticks > 1 && period > 1 && amplitude > 1) {
-      this.shake = { elapsed: 0, duration: ticks / 16, speed: period / 256, scale: amplitude / 32 };
+      this.Shake('FULL', ticks / 16, period / 256, amplitude / 32);
     }
+  }
+
+  /** FollowCamera:Shake(type, duration, speed, scale): a new shake replaces the one in progress. */
+  Shake(mode: CameraShakeMode, duration: number, speed: number, scale: number): void {
+    void mode;
+    this.shake = { elapsed: 0, duration, speed, scale };
   }
 
   private updateShake(dt: number): void {

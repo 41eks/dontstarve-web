@@ -1,3 +1,6 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import type { CameraShakeMode } from './followcamera';
+import type { ReadonlyVector3 } from './transform';
 import { Age, type AgeSave } from '../../componets/src/age';
 import { Attuner, type AttunableProxy } from '../../componets/src/attuner';
 import { ColourTweener } from '../../componets/src/colourtweener';
@@ -456,6 +459,15 @@ export class PlayerInstance extends PrefabInstance {
   EnableGhostLight!: (enabled: boolean) => void;
   /** inst:ShowHUD(show) */
   ShowHUD!: (show: boolean) => void;
+  /** inst:ShakeCamera(mode, duration, speed, scale, source_or_pt, maxDist) */
+  ShakeCamera!: (
+    mode: CameraShakeMode,
+    duration: number,
+    speed: number,
+    scale: number,
+    source_or_pt?: PrefabInstance | ReadonlyVector3,
+    maxDist?: number,
+  ) => void;
   /** inst:ShowPopUp(popup, show, ...) */
   ShowPopUp!: (popup: PopupManagerWidget, show: boolean, target?: object) => void;
   /** The emote SGwilson's emote state is playing, with the art it was chosen with. */
@@ -785,6 +797,55 @@ export function bindPlayerLocomotor(inst: PlayerInstance, locomotor: Locomotor, 
   locomotor.EnableHopDelay(true);
   locomotor.hop_distance_fn = GetHopDistance;
   return locomotor.BindPlatformHopping(inst, map, () => GetSpeedMultiplier(inst));
+}
+
+/** Lua 1625-1656: `fns.ShakeCamera`. */
+export function fns_ShakeCamera(
+  inst: PlayerInstance,
+  mode: CameraShakeMode,
+  duration: number,
+  speed: number,
+  scale: number,
+  source_or_pt?: PrefabInstance | ReadonlyVector3,
+  maxDist?: number,
+): void {
+  // Lua 1626: maxDist is in DST units.
+  if (source_or_pt !== undefined && maxDist !== undefined) {
+    // Lua 1627
+    const distSq =
+      source_or_pt instanceof PrefabInstance
+        ? inst.GetDistanceSqToInst(source_or_pt)
+        : inst.GetDistanceSqToPoint(source_or_pt);
+    // Lua 1628
+    const k = Math.max(0, Math.min(1, distSq / dstUnitsToWorld(maxDist) ** 2));
+    // Lua 1629: easing.outQuad(k, scale, -scale, 1)
+    scale = scale - scale * k * (2 - k);
+  }
+
+  // Lua 1632: --normalize for net_byte
+  // Lua 1633
+  duration = Math.floor((duration >= 16 ? 16 : duration) * 16 + 0.5) - 1;
+  // Lua 1634
+  speed = Math.floor((speed >= 1 ? 1 : speed) * 256 + 0.5) - 1;
+  // Lua 1635
+  scale = Math.floor((scale >= 8 ? 8 : scale) * 32 + 0.5) - 1;
+
+  // Lua 1637
+  if (scale > 0 && speed > 0 && duration > 0) {
+    // Not ported (Lua 1638-1646): player_classified's camerashake netvars, which only a client reads.
+    //   if TheWorld.ismastersim then
+    //       inst.player_classified.camerashakemode:set_local(mode)
+    //       inst.player_classified.camerashakemode:set(mode)
+    //       inst.player_classified.camerashaketime:set(duration)
+    //       inst.player_classified.camerashakespeed:set(speed)
+    //       inst.player_classified.camerashakescale:set(scale)
+    //   end
+    // Lua 1647
+    if (inst.HUD !== undefined) {
+      // Lua 1648-1653
+      inst.worldServices?.TheCamera?.Shake?.(mode, (duration + 1) / 16, (speed + 1) / 256, (scale + 1) / 32);
+    }
+  }
 }
 
 /** Lua 1555-1559: `fns.ShowHUD`. The local HUD receives the classified event directly. */
@@ -1181,7 +1242,10 @@ function SetInstanceFunctions(inst: PlayerInstance): void {
   //   inst.EnableMovementPrediction = EnableMovementPrediction
   //   inst.EnableBoatCamera = fns.EnableBoatCamera
   //   inst.EnableTargetLocking = ex_fns.EnableTargetLocking
-  //   inst.ShakeCamera = fns.ShakeCamera
+  // Lua 2302
+  inst.ShakeCamera = (mode, duration, speed, scale, source_or_pt, maxDist) =>
+    fns_ShakeCamera(inst, mode, duration, speed, scale, source_or_pt, maxDist);
+  // Not ported (Lua 2303-2313).
   //   inst.SetGhostMode = SetGhostMode
   //   inst.IsActionsVisible = IsActionsVisible
   //   inst.CanSeeTileOnMiniMap = ex_fns.CanSeeTileOnMiniMap

@@ -26,7 +26,7 @@ export function treeWorld<Extra extends object>(
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { tickingarea, physics });
   const world = { ...services(prefabs), ...extra };
   prefabs.register(define(world));
-  prefabs.register(worldFxPrefabs());
+  prefabs.register(worldFxPrefabs({ AllPlayers: () => [] }));
   let disposed = false;
   return {
     ...world,
