@@ -414,5 +414,5 @@ Not compared: the order of the behaviour tree's visits, and the arguments of the
 Not ported: `PushMusic`, `OnIsEngagedDirty` and the ponds' and spawner's engaged events, as `DynamicMusic` has no
 `triggeredevent`; `AwardRadialAchievement`; the Winter's Feast builds (`IsSpecialEventActive`); `DynamicShadow`;
 `inspectable:RecordViews`; `combat:EnableAreaDamage`; `IsFightingPlayers`, which nothing calls; the corpse branch and
-`deathloothandler`; the pound's push of boats and the deprecated point mode. `dragonflyfurnace_blueprint` and
-`chesspiece_dragonfly_sketch` have no prefab, so the loot table's entries for them drop nothing.
+`deathloothandler`; the pound's push of boats and the deprecated point mode. `dragonflyfurnace_blueprint` has
+no prefab, so the loot table's entry for it drops nothing.
