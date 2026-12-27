@@ -4641,6 +4641,27 @@ const sounds = {
     fadeOut: 0.2,
     volume: 0.3162277638912201,
   },
+  // voidcloth_umbrella.lua CLIENT_TriggerFX, turnon and turnoff → meta2.fev.
+  'meta2/voidcloth_umbrella/barrier_activate': {
+    bank: 'meta2',
+    streams: [25, 26],
+    loop: false,
+    volume: 0.5011872053146362,
+    playMode: 'randomNoRepeat',
+  },
+  'meta2/voidcloth_umbrella/barrier_lp': {
+    bank: 'meta2',
+    streams: [27],
+    loop: true,
+    volume: 0.3981071710586548,
+  },
+  'meta2/voidcloth_umbrella/barrier_close': {
+    bank: 'meta2',
+    streams: [23, 24],
+    loop: false,
+    volume: 0.7079457640647888,
+    playMode: 'randomNoRepeat',
+  },
   // sculptingtable.lua onbuilt → dontstarve.fev sounddef sfx/together/sculpting_table/sculpting_station_craft-01.wav → sfx stream 910.
   'dontstarve/common/together/sculpting_table/craft': {
     bank: 'sfx',

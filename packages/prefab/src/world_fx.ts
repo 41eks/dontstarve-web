@@ -7,6 +7,7 @@ import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './
 import { LIGHTNING_ID, lightningPrefab, type LightningWorld } from './lightning';
 import { THUNDER_CLOSE_ID, thunderClosePrefab } from './thunder_close';
 import { THUNDER_FAR_ID, thunderFarPrefab } from './thunder_far';
+import { voidclothUmbrellaFxPrefabs } from './voidcloth_umbrella';
 import { PlaySound, type SoundEventPath } from './sound';
 import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
@@ -453,7 +454,7 @@ export function worldFxPrefabs(
   prefabs[THUNDER_CLOSE_ID] = thunderClosePrefab();
   prefabs[THUNDER_FAR_ID] = thunderFarPrefab();
   prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();
-  return prefabs;
+  return { ...prefabs, ...voidclothUmbrellaFxPrefabs() };
 }
 
 export const worldFxRegistration = {

@@ -1,0 +1,2368 @@
+{
+  "version": 1,
+  "prefab": "lunar_forge_kit",
+  "file": "prefabs/lunar_forge.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/lunar_forge.lua",
+      "sha256": "2a01ca3bd7aa852c26f25933add762df30b014a1870577fa9e982a0304b9f03e"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onhammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 20,
+      "endLine": 26,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onhit",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 28,
+      "endLine": 36,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "doonact",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 38,
+      "endLine": 44,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onturnon",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 46,
+      "endLine": 65,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onturnoff",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 67,
+      "endLine": 74,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "doneact",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 76,
+      "endLine": 83,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onactivate",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 85,
+      "endLine": 94,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "onbuilt",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 96,
+      "endLine": 100,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lunar_forge.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 102,
+      "endLine": 169,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 171
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "onhammered",
+      "startLine": 20,
+      "endLine": 26,
+      "text": "local function onhammered(inst, worker)"
+    },
+    {
+      "kind": "function",
+      "name": "onhit",
+      "startLine": 28,
+      "endLine": 36,
+      "text": "local function onhit(inst, worker)"
+    },
+    {
+      "kind": "function",
+      "name": "doonact",
+      "startLine": 38,
+      "endLine": 44,
+      "text": "local function doonact(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onturnon",
+      "startLine": 46,
+      "endLine": 65,
+      "text": "local function onturnon(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onturnoff",
+      "startLine": 67,
+      "endLine": 74,
+      "text": "local function onturnoff(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "doneact",
+      "startLine": 76,
+      "endLine": 83,
+      "text": "local function doneact(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onactivate",
+      "startLine": 85,
+      "endLine": 94,
+      "text": "local function onactivate(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onbuilt",
+      "startLine": 96,
+      "endLine": 100,
+      "text": "local function onbuilt(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 102,
+      "endLine": 169,
+      "text": "local function fn()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "hit_open",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 30,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "proximity_loop",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 31,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "hit_close",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 33,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 34,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "proximity_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 50,
+      "within": "onturnon",
+      "ran": false
+    },
+    {
+      "clip": "proximity_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 52,
+      "within": "onturnon",
+      "ran": false
+    },
+    {
+      "clip": "proximity_pre",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 55,
+      "within": "onturnon",
+      "ran": false
+    },
+    {
+      "clip": "proximity_pre",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 57,
+      "within": "onturnon",
+      "ran": false
+    },
+    {
+      "clip": "proximity_loop",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 59,
+      "within": "onturnon",
+      "ran": false
+    },
+    {
+      "clip": "proximity_pst",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 69,
+      "within": "onturnoff",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 70,
+      "within": "onturnoff",
+      "ran": false
+    },
+    {
+      "clip": "use",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 86,
+      "within": "onactivate",
+      "ran": false
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 97,
+      "within": "onbuilt",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 98,
+      "within": "onbuilt",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lunar_forge.lua",
+      "line": 119,
+      "within": "fn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/lunar_forge.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/lunarthrall_plant_front.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 82
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 83
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 84
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 88
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 89
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 90
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deploykititem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 114
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "lunar_forge"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "skins": true,
+        "componentMethods": {
+          "deployable": [
+            "SetUseGridPlacer"
+          ]
+        },
+        "tuning": [
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "constants": [
+          "DEPLOYMODE",
+          "DEPLOYSPACING",
+          "DEPLOYSPACING_RADIUS"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/lunar_forge.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/lunarthrall_plant_front.zip",
+          "type": "ANIM"
+        }
+      ],
+      "constants": {
+        "DEPLOYMODE": {
+          "ANYWHERE": 2,
+          "CUSTOM": 7,
+          "DEFAULT": 1,
+          "MAST": 7,
+          "NONE": 0,
+          "PLANT": 4,
+          "TURF": 3,
+          "WALL": 5,
+          "WATER": 6
+        },
+        "DEPLOYSPACING": {
+          "DEFAULT": 0,
+          "LARGE": 5,
+          "LESS": 2,
+          "MEDIUM": 1,
+          "NONE": 3,
+          "ONEPOINTFIVE": 6,
+          "PLACER_DEFAULT": 4
+        },
+        "DEPLOYSPACING_RADIUS": {
+          "0": 2,
+          "1": 1,
+          "2": 0.75,
+          "3": 0,
+          "4": 3.2,
+          "5": 4,
+          "6": 1.5
+        }
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 82
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 83
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 84
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 88
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 89
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 90
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deploykititem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 114
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 125
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 129
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_prefab_to_deploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "deployable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 74,
+              "file": "prefabutil.lua",
+              "kind": "callback",
+              "name": "deployablekititem_ondeploy",
+              "parameters": [
+                "inst",
+                "pt",
+                "deployer",
+                "rot"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 139
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "restrictedtag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 147
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUseGridPlacer",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 148
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 169
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 170
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "lunar_forge"
+      ],
+      "skins": [],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "master": true,
+        "seed": 43,
+        "componentMethods": {
+          "deployable": [
+            "SetUseGridPlacer"
+          ]
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/lunar_forge.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/lunarthrall_plant_front.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 82
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 83
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 84
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 88
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 89
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 90
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deploykititem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 114
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 125
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 129
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_prefab_to_deploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "deployable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 74,
+              "file": "prefabutil.lua",
+              "kind": "callback",
+              "name": "deployablekititem_ondeploy",
+              "parameters": [
+                "inst",
+                "pt",
+                "deployer",
+                "rot"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 139
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "restrictedtag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 147
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUseGridPlacer",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 148
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 169
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 170
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "lunar_forge"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-deploy",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "deployable": [
+            "SetUseGridPlacer"
+          ]
+        },
+        "spawnStubs": [
+          "lunar_forge"
+        ],
+        "steps": [
+          {
+            "field": [
+              "deployable",
+              "ondeploy",
+              "self",
+              "point:3,0,7",
+              "doer",
+              0
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/lunar_forge.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/lunarthrall_plant_front.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 82
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 83
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 84
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 88
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 89
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "kit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 90
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "deploykititem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 114
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 125
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 127
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 129
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_prefab_to_deploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "deployable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 74,
+              "file": "prefabutil.lua",
+              "kind": "callback",
+              "name": "deployablekititem_ondeploy",
+              "parameters": [
+                "inst",
+                "pt",
+                "deployer",
+                "rot"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 139
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "restrictedtag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 147
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUseGridPlacer",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 148
+          },
+          "target": "components.deployable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 169
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 170
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "lunar_forge",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 68
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            3,
+            0,
+            7
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 70
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "builder": {
+                "entity": 2,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "deployable": {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "pos": {
+                "x": 3,
+                "y": 0,
+                "z": 7
+              },
+              "rot": 0
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 71
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "ondeploy",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 67
+          },
+          "target": "components.deployable"
+        }
+      ],
+      "prefabDependencies": [
+        "lunar_forge"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "placer",
+        "prefab": "lunar_forge_kit_placer",
+        "master": false,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 9
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 10
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 12
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 13
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunar_forge"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 16
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 17
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 18
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 31
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snaptogrid",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 32
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snap_to_meters",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 33
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixedcameraoffset",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 38
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onground",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 40
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onfailedplacement",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 43
+          },
+          "target": "components.placer"
+        }
+      ]
+    }
+  ]
+}

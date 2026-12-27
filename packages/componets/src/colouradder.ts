@@ -10,8 +10,7 @@ const equal = (one: Colour, other: Colour) => one.every((value, i) => value === 
 
 /**
  * components/colouradder.lua: the sum of the added colours its sources push, on the entity and on the children it
- * passes them on to. Not ported: colouraddersync (Lua 33-34, 68-69 and 76-77), the network side of an entity without an
- * AnimState of its own, and GetDebugString (Lua 122-128).
+ * passes them on to. Not ported: GetDebugString (Lua 122-128).
  */
 export class ColourAdder {
   readonly inst: PrefabInstance;
@@ -94,8 +93,12 @@ export class ColourAdder {
   OnSetColour(r: number, g: number, b: number, a: number): void {
     // Lua 67
     this.colour = [r, g, b, a];
-    // Lua 70-72
-    this.inst.AnimState.SetAddColour(r, g, b, a);
+    // Lua 68-72
+    if (this.inst.components.colouraddersync !== undefined) {
+      this.inst.components.colouraddersync.SyncColour(r, g, b, a);
+    } else {
+      this.inst.AnimState.SetAddColour(r, g, b, a);
+    }
     // Lua 73-81
     for (const k of this.children.keys()) {
       this.addColour(k, this.colour);
@@ -106,6 +109,8 @@ export class ColourAdder {
   private addColour(child: PrefabInstance, colour: Colour): void {
     if (child.components.colouradder !== undefined) {
       child.components.colouradder.PushColour(this.inst, ...colour);
+    } else if (child.components.colouraddersync !== undefined) {
+      child.components.colouraddersync.SyncColour(...colour);
     } else {
       child.AnimState.SetAddColour(...colour);
     }

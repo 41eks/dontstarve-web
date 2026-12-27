@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { animAssets, archiveName, args, facings, firstArgs, ops, snapshotClips, tags } from './config-helpers.mjs';
-import { floatingConfig, launchHaunt } from './held-item.mjs';
+import { floatingConfig, heldItemGround, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const FX = 'voidcloth_umbrella_fx';
@@ -508,6 +508,7 @@ function config(snapshot) {
   const [groundShadow] = ops(recordedMaster, 'DynamicShadow', 'SetSize').map(op => op.args);
 
   return {
+    prefab: snapshot.prefab,
     archive: archiveName(asset),
     bank,
     build,
@@ -610,4 +611,12 @@ export default {
   profile,
   config,
   signatures,
+  catalogSection: 'equipment',
+  catalog: config => ({
+    [config.prefab]: {
+      skinArchives: {},
+      maxFuel: config.fueled.maxFuel,
+      ground: heldItemGround({ ...config, swapBuild: config.build, loop: false }),
+    },
+  }),
 };

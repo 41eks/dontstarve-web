@@ -1,6 +1,7 @@
 import type { LuaFn } from './luaFn';
 import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '../../signals/src';
 import type { FuelItem } from './fuel';
+import { SourceModifierList } from './sourcemodifierlist';
 import { GetTime } from './gameTimeScheduler';
 import type { TimerSnapshot } from './timer';
 import { ComponentTimer } from './timer';
@@ -44,6 +45,8 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     return maxfuel > 0 ? Math.max(0, Math.min(1, this.current.get() / maxfuel)) : 0;
   });
   rate = 1;
+  /** fueled.lua rate_modifiers: multiplies `rate`; a negative one refuels. */
+  readonly rate_modifiers = new SourceModifierList();
   sections = 1;
   period = 1;
   bonusmult = 1;
@@ -236,7 +239,7 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
 
   DoUpdate(dt: number): void {
     if (this.consumingState) {
-      this.DoDelta(-dt * this.rate);
+      this.DoDelta(-dt * this.rate * this.rate_modifiers.Get());
     }
     if (this.IsEmpty()) {
       this.StopConsuming();

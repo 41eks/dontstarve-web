@@ -82,7 +82,6 @@ export class WoodChairInstance extends PrefabInstance {
   declare SoundEmitter: SoundEmitter;
   _burnable?: boolean;
   back?: WoodChairBackInstance;
-  highlightchildren?: readonly PrefabInstance[];
   scrapbook_facing?: number;
   /** OnSyncChairRocking's sitter animover listener; only rocking chairs register it. */
   _onsitteranimover?: (sitter: PrefabInstance) => void;

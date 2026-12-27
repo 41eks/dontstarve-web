@@ -23,7 +23,7 @@ import { MiniMapEntity } from '../../componets/src/minimapentity';
 import { Equippable } from '../../componets/src/equippable';
 import { Perishable, type PerishWorld } from '../../componets/src/perishable';
 import { Stackable } from '../../componets/src/stackable';
-import { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { POPULATING, PrefabInstance, RunPopulating } from '../../prefab/src/prefabInstance';
 import { Vector3 } from 'three';
 import type { Fuel } from '../../componets/src/fuel';
 import { Fueled } from '../../componets/src/fueled';
@@ -602,11 +602,14 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     }
     const { stackable: _stackable, finiteuses: _finiteuses, ...rest } = data;
     this.pendingPersist = rest;
+    this.pendingPopulating = POPULATING;
     if (this.configured) {
       this.loadPending();
     }
   }
   private pendingPersist?: EntityPersistData;
+  /** POPULATING as the record was loaded, which the prefab's late part of the load still sees. */
+  private pendingPopulating = false;
   /** Saved records of components the prefab attaches after configuring, as the mole its world's inventory. */
   private unattached?: Record<string, unknown>;
   private configured = false;
@@ -617,7 +620,7 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
       return;
     }
     this.pendingPersist = undefined;
-    super.LoadPersistedData(data);
+    RunPopulating(this.pendingPopulating, () => super.LoadPersistedData(data));
   }
 
   protected override LoadPersistedComponent(name: string, saved: unknown): void {

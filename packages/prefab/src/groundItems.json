@@ -6399,6 +6399,21 @@
       "symbolOverrides": {},
       "skinArchives": {}
     },
+    "voidcloth_umbrella": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/voidcloth_umbrella.lua",
+      "name": "暗影伞",
+      "icon": "voidcloth_umbrella.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "umbrella_voidcloth.zip",
+      "buildArchives": [
+        "umbrella_voidcloth.zip"
+      ],
+      "bank": "umbrella_voidcloth",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {}
+    },
     "healingsalve": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/healingsalve.lua",
       "name": "治疗药膏",

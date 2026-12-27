@@ -95,6 +95,7 @@ export const TRADABLE_GOLD_VALUES: Readonly<Record<string, number>> = {
   telestaff: 0,
   orangestaff: 0,
   icestaff: 0,
+  voidcloth_umbrella: 0,
   // prefabs/preparedfoods.lua adds tradable without setting goldvalue.
   ...Object.fromEntries(Object.keys(foods).map(id => [id, 0])),
   // trinkets.lua MakeTrinket: goldvalue = TUNING.GOLD_VALUES.TRINKETS[num] or 3.
