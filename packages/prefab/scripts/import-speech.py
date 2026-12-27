@@ -22,9 +22,9 @@ ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'R
 
 
 # worm.lua displaynamefn: STRINGS.NAMES of what the worm looks like; nightmarefissure.lua, shadowthrall_horns.lua and
-# shadowthrall_hands.lua displaynamefn.
+# shadowthrall_hands.lua displaynamefn; beequeenhive.lua BaseDisplayNameFn.
 NAMES = ('WORM', 'WORM_DIRT', 'WORM_PLANT', 'DREADSTONE_STACK', 'SHADOWTHRALL_HORNS_ALLEGIANCE',
-         'SHADOWTHRALL_HANDS_ALLEGIANCE')
+         'SHADOWTHRALL_HANDS_ALLEGIANCE', 'BEEQUEENHIVE', 'BEEQUEENHIVEGROWING')
 
 
 def wanted(path):

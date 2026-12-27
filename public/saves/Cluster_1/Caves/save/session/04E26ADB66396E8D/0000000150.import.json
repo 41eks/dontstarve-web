@@ -652,6 +652,7 @@
     "flower_cave_triple",
     "lightflier_flower",
     "houndbone",
+    "beequeenhive",
     "beequeenhivegrown",
     "cave_fern",
     "cave_fern_withered",
@@ -1518,6 +1519,10 @@
     "houndbone": {
       "source": 3,
       "imported": 3
+    },
+    "beequeenhive": {
+      "source": 0,
+      "imported": 0
     },
     "beequeenhivegrown": {
       "source": 0,

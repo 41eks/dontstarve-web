@@ -30,6 +30,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { BEEGUARD_ID, beeGuardPrefabs, pauseAsleep, type BeeGuardInstance } from './beeguard';
 import { addComponent } from './components';
 import { BEEQUEEN_CONFIG as CONFIG } from './generated/beequeen.schema';
+import type { BeeQueenHiveBaseInstance } from './beequeenhivegrown';
 import type * as Lua from './generated/beequeen.schema';
 import { HONEY_TRAIL_ID, honeyTrailPrefabs, type HoneyTrailInstance } from './honey_trail';
 import { PrefabInstance, prefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
@@ -131,6 +132,8 @@ export class BeeQueenInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
   world!: BrainWorld;
+  /** The beequeenhive base she holds back from growing (beequeenhive.lua DoSpawnQueen, OnBaseLoadPostPass). */
+  hivebase?: BeeQueenHiveBaseInstance;
   beeWorld!: BeeQueenWorld;
   shakeCamera?: BeeQueenWorld['shakeCamera'];
   erosion!: ErodeAway;

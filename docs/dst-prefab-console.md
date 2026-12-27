@@ -160,11 +160,13 @@
 
 2026-10-27 补充 `dragonfly`：`prefabs/dragonfly.lua` 注册 `Prefab("dragonfly", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("dragonfly")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，由 `packages/prefab/tests/dragonfly.test.ts` 核对 ID、位置和组件字段；2026-12-24 起按 `SGdragonfly.lua` 与 `dragonflybrain.lua` 行动，组件记录直接写在 `components` 下，不再嵌套在 `components.dragonfly`。当前 `Cluster_62` 最新快照只在 `dragonfly_spawner.childspawner.childreninside` 记录待生成子代，没有独立 `dragonfly` 实体，导入保持 0→0。
 
-2026-10-27 补充 `beequeenhivegrown`：`prefabs/beequeenhive.lua` 的 `Prefab("beequeenhivegrown", fn, assets, prefabs)` 注册世界实体，`fn` 没有 `inventoryitem`。原版 `c_spawn("beequeenhivegrown")` 可生成；`c_give` 会先生成实体，但不能放入物品栏。项目接入 `c_spawn`、`c_save()` 及读档，保存 `workable` 和可选的 `hiveregen` 计时器；`beequeenhivegrown.test.ts` 在 vitest 中验证 `c_spawn`、`c_save()` 导出与重载后的 ID、位置、工作量和计时器。未接入同文件的 `beequeenhive` 基座与蜂后生成路径。
+2026-10-27 补充 `beequeenhivegrown`：`prefabs/beequeenhive.lua` 的 `Prefab("beequeenhivegrown", fn, assets, prefabs)` 注册世界实体，`fn` 没有 `inventoryitem`。原版 `c_spawn("beequeenhivegrown")` 可生成；`c_give` 会先生成实体，但不能放入物品栏。项目接入 `c_spawn`、`c_save()` 及读档，保存 `workable` 和可选的 `hiveregen` 计时器；`beequeenhivegrown.test.ts` 在 vitest 中验证 `c_spawn`、`c_save()` 导出与重载后的 ID、位置、工作量和计时器。同文件的 `beequeenhive` 基座与蜂后生成路径当时未接入，见 2026-12-27 的条目。
 
 2026-12-26 按录制的 Lua 重新对齐 `beequeenhivegrown`：命令语法不变。计时器存档字段由 `beeQueenHiveTimer` 改为组件名 `timer`；锤击新增音效、`honey_splash` 和蜂蜜／蜂巢掉落，蜂蜜层级改为隐藏 `honey0`～`honey3` 图层（原先误作符号，没有显示效果）。`beequeenhivegrown.test.ts` 验证 `c_spawn`、`c_give` 拒绝、`c_save()` 重载，并逐场景对照 Lua 录制。
 
 2026-12-27 补充 `beequeen` 与 `beeguard`：`prefabs/beequeen.lua`、`prefabs/beeguard.lua` 注册的世界实体都没有 `inventoryitem`，可 `c_spawn("beequeen")`、`c_spawn("beeguard")`，不能 `c_give`。`beequeen.test.ts` 验证两者的 `c_spawn`、`c_give` 拒绝、`c_save()` 重载后的 ID、位置、生命、计时器与从属关系，并逐场景对照 Lua 录制；`honey_trail` 不入档。`beequeenhivegrown` 的锤击现在会召出蜂后，`beequeenhivegrown.test.ts` 覆盖该分支。
+
+2026-12-27 补充 `beequeenhive`（蜂巢基座）：`prefabs/beequeenhive.lua` 的 `base_fn` 注册世界实体，没有 `inventoryitem`，可 `c_spawn("beequeenhive")`，不能 `c_give`。`beequeenhive.test.ts` 验证 `c_spawn`、`c_give` 拒绝、`c_save()` 重载后的 ID、位置、生长计时与基座—蜂巢关联，并逐场景对照 Lua 录制。
 
 2026-10-25 源存档散落物品美术：`groundItems.json.staticItems` 的 63 个条目按各自 `source` 指向的 prefab Lua 核对 bank/build/clip，原版均为 inventoryitem 路径；雕塑头另外有 heavy。项目此次复用原有地面物品路径增加 `c_spawn("ID")` 展示，完整 ID 列表见 [README 调试说明](../README.md)，不为这些新美术增加库存／拾取／装备／使用交互。现有帽子等库存支持保持原路径。源 `bullkelp_beachedroot` 的拾取回调会替换成 kelp 和 bullkelp_root，本次不移植该回调；扑克牌不移植 flipdeck、playingcard 组件和库存 OverrideImage。实体按各自 prefab ID 的 components.stack 保存数量、源皮肤及白名单外观变体；`groundItemArt.test.ts` 验证 c_spawn、c_save ZIP 导出及重载，`import-ground-items.py --check` 验证全部 bank/clip 引用及源资源字节。
 
@@ -700,6 +702,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `bearger` | 可生成 | 不能入栏 | `prefabs/bearger.lua` |
 | `dragonfly` | 可生成 | 不能入栏 | `prefabs/dragonfly.lua` |
 | `beequeen` | 可生成 | 不能入栏 | `prefabs/beequeen.lua` |
+| `beequeenhive` | 可生成 | 不能入栏 | `prefabs/beequeenhive.lua` |
 | `beeguard` | 可生成 | 不能入栏 | `prefabs/beeguard.lua` |
 | `moose` | 可生成 | 不能入栏 | `prefabs/moose.lua` |
 | `antlion` | 可生成 | 不能入栏 | `prefabs/antlion.lua` |
