@@ -12,6 +12,7 @@ import {
   type OpenLobbyScreen,
   type OpenWardrobeScreen,
   SanityVignette,
+  DropsVignette,
   SetUIAnimRoot,
   UpdateUIAnims,
   type GameUiEventMap,
@@ -219,12 +220,23 @@ try {
     cameraHeading: view.cameraHeading,
   });
   const sanityVignette = await SanityVignette.create(playerSanity.insane, animRoot);
-  const stopVignetteUpdate = registerFrontTask(dt => sanityVignette.update(dt));
+  // playerhud.lua CreateOverlays: drops_vig above vig.
+  const dropsVignette = new DropsVignette(playerInstance, animRoot);
+  const stopVignetteUpdate = registerFrontTask(dt => {
+    sanityVignette.update(dt);
+    dropsVignette.update(dt);
+  });
+  // player_common.lua ActivateHUD (Lua 746-749): the camera updates the drops each frame, except in caves. Not ported:
+  // hud:UpdateClouds(camera).
+  followCamera.SetOnUpdateFn(initialSave.world.prefab !== 'cave' ? () => dropsVignette.UpdateDrops() : undefined);
   stopVignette = () => {
+    // player_common.lua DeactivateHUD (Lua 754)
+    followCamera.SetOnUpdateFn(undefined);
     stopVignetteUpdate();
     sanityVignette.dispose();
+    dropsVignette.dispose();
   };
-  document.body.append(sanityVignette.canvas);
+  document.body.append(sanityVignette.canvas, dropsVignette.canvas);
   applicationBindings.bindScene(sceneResources);
   if (playerInstance.wortox) {
     wortox = WortoxPlayer.create({

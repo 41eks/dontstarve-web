@@ -103,6 +103,8 @@ export class FollowCameraController implements TheCamera {
   private readonly orientation = new THREE.Quaternion();
   private readonly shakeRight = new THREE.Vector3();
   private shake?: { elapsed: number; duration: number; speed: number; scale: number };
+  /** followcamera.lua onupdatefn: the HUD's per-frame hook, called after the camera moves and before it applies. */
+  private onupdatefn?: (camera: FollowCameraController, dt: number) => void;
   private orientedHeading = Number.NaN;
   private orientedPitch = Number.NaN;
 
@@ -318,7 +320,14 @@ export class FollowCameraController implements TheCamera {
       this.distance = clampedLerp(this.distance, this.distanceTarget, dt * this.distanceGain);
     }
 
+    // followcamera.lua 527
+    this.onupdatefn?.(this, dt);
     this.apply();
+  }
+
+  /** FollowCamera:SetOnUpdateFn(fn): undefined clears it. */
+  SetOnUpdateFn(fn: ((camera: FollowCameraController, dt: number) => void) | undefined): void {
+    this.onupdatefn = fn;
   }
 
   private updateTargetPosition(): void {
