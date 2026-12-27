@@ -384,7 +384,7 @@ create_entity = function()
         elseif name == "werebeast" or name == "weapon" or name == "equippable" or name == "inventoryitem" then
             local callbacks = item_callbacks[entity] or {}
             item_callbacks[entity] = callbacks
-            local setters = name == "werebeast" and { "SetOnWereFn", "SetOnNormalFn" } or name == "equippable" and { "SetOnEquip", "SetOnUnequip" } or name == "weapon" and { "SetOnAttack" } or { "SetOnDroppedFn" }
+            local setters = name == "werebeast" and { "SetOnWereFn", "SetOnNormalFn" } or name == "equippable" and { "SetOnEquip", "SetOnUnequip", "SetOnEquipToModel" } or name == "weapon" and { "SetOnAttack" } or { "SetOnDroppedFn" }
             for _, setter in ipairs(setters) do
                 component_calls[setter] = function(_, callback)
                     record(entity, target, "call", setter, callback)

@@ -33,6 +33,7 @@ Held equipment items share `held-item.mjs`, which covers ground and floating art
 unequip callback:
 
 - `hat`: what the wearer's `inventory:GetEquippedItem("head")` returns; `skin`: a skin of the item to apply first;
+- `player`: the wearer is a player (`isplayer`) with a `DynamicShadow` and a `skinner`; without it, it has none of them;
 - `ownerEvents`: `[name, data]` events the wearer pushes while it wears the item;
 - `deferUnequip`: run the scenario's `steps` while the item is still equipped, and unequip after them;
 - `holdsItem`: set the item's `inventoryitem.owner` to the wearer, as when it is equipped from the inventory

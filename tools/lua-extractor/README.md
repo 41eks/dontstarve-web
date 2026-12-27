@@ -5621,6 +5621,11 @@ One profile records `potato_oversized` and `potato_oversized_rotten` of `prefabs
 are in [the port checklist](../profile/potato-oversized-port.md). A scenario query answering `tagged:<tag>,...` returns an
 entity with those tags, such as an item's `GetGrandOwner`.
 
+## Eyebrella (`eyebrellahat`)
+
+The profile records `eyebrellahat` of `prefabs/hats.lua`; the commands, scenarios, functions and gaps are in
+[the port checklist](../profile/eyebrellahat-port.md). `equip.player` makes the wearer a player with a `DynamicShadow`.
+
 ## Horticulture book (`book_horticulture`)
 
 One profile records `book_horticulture`, `book_horticulture_spell` and `fx_plants_small_under_book` of `prefabs/books.lua`; the
