@@ -51,7 +51,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});
   const ents = playerEnts(instance);
   const { prefabs } = ents;
-  const walkableplatformmanager = new WalkablePlatformManager(turf);
+  const walkableplatformmanager = new WalkablePlatformManager(turf, () => [instance]);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager }));
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(19.5, 0, 0));
   expect(boat).toBeInstanceOf(BoatInstance);
@@ -95,11 +95,20 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
       }
     };
 
+    const platformEvents: string[] = [];
+    instance.ListenForEvent('got_on_platform', (_inst, platform) => {
+      expect(platform).toBe(boat);
+      platformEvents.push('on');
+    });
+    instance.ListenForEvent('got_off_platform', () => platformEvents.push('off'));
+
     // The deck is a destination though it is over the ocean: Map:IsPassableAtPoint counts the platform.
     expect(isGround(19.5, 0)).toBe(false);
     walkTo(19.5, 240);
     expect([...states]).toEqual(expect.arrayContaining(['hop_pre', 'hop_loop', 'hop_pst']));
     expect(instance.GetCurrentPlatform()).toBe(boat);
+    expect(platformEvents).toEqual(['on']);
+    expect([...(boat as BoatInstance).components.walkableplatform.GetPlayersOnPlatform()]).toEqual([instance]);
     expect(instance.hasTag('ignorewalkableplatforms')).toBe(false);
     expect(locomotor.hopping).toBe(false);
     // The walk resumed after landing and reached the boat's centre.
@@ -126,6 +135,8 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     walkTo(-12, 300);
     expect([...states]).toEqual(expect.arrayContaining(['hop_pre', 'hop_loop', 'hop_pst']));
     expect(instance.GetCurrentPlatform()).toBeUndefined();
+    expect(platformEvents).toEqual(['on', 'off']);
+    expect((boat as BoatInstance).components.walkableplatform.GetPlayersOnPlatform().size).toBe(0);
     expect(isGround(instance.position.x, instance.position.z)).toBe(true);
     expect(instance.position.x).toBeCloseTo(-12, 0);
 

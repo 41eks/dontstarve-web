@@ -261,6 +261,12 @@ def main():
     if 'blueprint_rare.tex' not in icons:
         raise ValueError('No inventory icon for blueprint_rare')
     items['blueprint']['inventoryImageVariants'] = {'blueprint_rare.tex': {'icon': 'blueprint_rare.tex', 'atlas': icons['blueprint_rare.tex']}}
+    # sketch.lua: every sketch draws blueprint_sketch; some rows of SKETCHES have an inventory image of their own.
+    add('sketch', 'blueprint_sketch', 'blueprint_sketch', 'idle', 'sketch')
+    items['sketch']['name'] = items['sketch']['name'].replace('{item}', '')
+    items['sketch']['inventoryImageVariants'] = {
+        f'{image}.tex': {'icon': f'{image}.tex', 'atlas': icons[f'{image}.tex']}
+        for image in re.findall(r'image = "(\w+)"', read('sketch'))}
     # hotspring.lua: crater_pool bank/build; bathbomb.lua: bath_bomb bank/build, the item that lights it.
     assets.add('anim/crater_pool.zip')
     add('bathbomb', 'bath_bomb', 'bath_bomb', 'idle', 'bathbomb')

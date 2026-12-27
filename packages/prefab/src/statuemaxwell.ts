@@ -34,7 +34,7 @@ export interface StatueMaxwellSaveState {
 }
 
 export interface StatueMaxwellWorld {
-  /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the formal sketch) spawn nothing. */
+  /** lootdropper:SpawnLootPrefab; a prefab the project does not have spawns nothing. */
   readonly spawnLoot: LootSpawn;
 }
 
@@ -79,7 +79,7 @@ const doCharlieTest: DoCharlieTestSignature = inst => {
 
 /**
  * OnWork. PushAnimation has no loop argument, which loops the idle pose. The last strike's ms_unlockchesspiece has no
- * listener in the project (the chess sketches and the sculpting wheel are not ported), so the unlock is not pushed.
+ * listener in the project (chessunlocks.lua is not ported), so the unlock is not pushed.
  */
 const OnWork: OnWorkSignature = (inst, _worker, workleft) => {
   if (workleft <= 0) {

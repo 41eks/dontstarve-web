@@ -235,6 +235,8 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
     );
     inst.BindWorld(world);
     inst.AddSoundEmitter();
+    // Lua 169, 181
+    inst.AddDynamicShadow().SetSize(1.3, 0.6);
     // inst.AnimState: the mannequin's own declaration, beneath the slots its equipped items declare.
     inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
 
@@ -242,7 +244,6 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
       inst.addTag(tag);
     }
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
-    // DynamicShadow:SetSize is not ported.
     // Transform:SetFourFaced.
     inst.setRotation(0);
     for (const layer of CONFIG.hiddenLayers) {

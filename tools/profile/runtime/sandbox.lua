@@ -207,7 +207,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                 end
                 local owner = env.CreateEntity() owner.components.inventory = { GetEquippedItem = function(_, slot) return slot == "head" and scenario.equip.hat and { prefab = scenario.equip.hat } or nil end } -- equip.hat: the owner's head item.
                 owner.entity:AddAnimState()
-                owner.entity:AddSoundEmitter()
+                owner.entity:AddSoundEmitter() if scenario.equip.player then owner.isplayer = true owner.entity:AddDynamicShadow() owner.components.skinner = {} end -- equip.player: the wearer is a player, with the DynamicShadow and skinner player_common.lua gives it.
                 if scenario.equip.holdsItem then recorder.setComponentField(entity, "inventoryitem", "owner", owner) end recorder.runItemCallback(entity, "SetOnEquip", owner) for _, event in ipairs(scenario.equip.ownerEvents or {}) do recorder.sendEvent(entity, event[1], owner, event[2]) end -- ownerEvents: [name, data] the owner pushes while it holds the item.
                 if scenario.equip.deferUnequip then pending_unequip = owner else recorder.runItemCallback(entity, "SetOnUnequip", owner) end -- deferUnequip: the steps below run while it is still equipped.
             end

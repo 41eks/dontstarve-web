@@ -24,6 +24,7 @@ Season = Literal['autumn', 'winter', 'spring', 'summer']
 ClockPhase = Literal['day', 'dusk', 'night', 'full_moon']
 NightmarePhase = Literal['calm', 'warn', 'wild', 'dawn']
 Precipitation = Literal['none', 'rain', 'snow']
+LightningMode = Literal['rain', 'snow', 'any', 'always', 'never']
 EquipSlot = Literal['hands', 'body', 'head']
 EquipKind = Literal['hand', 'body', 'head']
 
@@ -160,6 +161,10 @@ class WeatherSave(TypedDict):
     preciptype: Precipitation
     peakprecipitationrate: Number
     snowlevel: NotRequired[Number]
+    lightningmode: NotRequired[LightningMode]
+    minlightningdelay: NotRequired[Number]
+    maxlightningdelay: NotRequired[Number]
+    nextlightningtime: NotRequired[Number]
 
 
 class NightmareLengths(TypedDict):

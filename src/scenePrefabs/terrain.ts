@@ -6,12 +6,12 @@ import { GROUND_ART_DEFINITIONS } from '@dontstarve-web/prefab/groundItems';
 import { moonglassRockRegistration, petrifiedTreeRegistration, rockRegistration } from '@dontstarve-web/prefab/rocks';
 import { caveinBoulderRegistration } from '@dontstarve-web/prefab/cavein_boulder';
 import { moonrockseedRegistration } from '@dontstarve-web/prefab/moonrockseed';
+import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
 import { groundLootSpawner, type SpawnGroundItem } from '@dontstarve-web/prefab/groundPrefab';
 import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker';
 import { statueMarbleRegistration } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration } from '@dontstarve-web/prefab/statuemaxwell';
 import { sculptureRegistration } from '@dontstarve-web/prefab/sculptures';
-import type { LootSpawn } from '../../packages/componets/src/lootdropper';
 import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
 import { moonAltarRegistration } from '@dontstarve-web/prefab/moon_altar';
@@ -33,6 +33,11 @@ import { wormholeRegistration } from '@dontstarve-web/prefab/wormhole';
 import { portalRegistration } from '@dontstarve-web/prefab/portal';
 import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
 import { klausSackRegistration } from '@dontstarve-web/prefab/klaus_sack';
+import { rockIceRegistration } from '@dontstarve-web/prefab/rock_ice';
+import { rockIceTemperatureRegistration } from '@dontstarve-web/prefab/rock_ice_temperature';
+import { sharkboiIceHazardRegistration } from '@dontstarve-web/prefab/sharkboi_ice_hazard';
+import { GetTemperatureAtXZ } from '../../packages/componets/src/temperatureoverrider';
+import { TUNING } from '../tuning';
 import { daywalkerPillarRegistration } from '@dontstarve-web/prefab/daywalker_pillar';
 import { nightmareGrowthRegistration, NightmareGrowthCrackInstance } from '@dontstarve-web/prefab/nightmaregrowth';
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
@@ -73,8 +78,8 @@ export function registerFossilStalkers(
 }
 
 /**
- * statue_marble.lua, statuemaxwell.lua and sculptures.lua sculpture_knightbody. Their loot spawns only items with ground
- * art: the chess sketches are not ported. SpawnPrefab finds no sculpture_knighthead, knight or shadow_knight yet.
+ * statue_marble.lua, statuemaxwell.lua and sculptures.lua sculpture_knightbody. SpawnPrefab finds no
+ * sculpture_knighthead, knight or shadow_knight yet.
  */
 export function registerStatues(
   target: ScenePrefabTarget,
@@ -89,8 +94,7 @@ export function registerStatues(
   },
 ) {
   const { prefabs } = target;
-  const spawnLoot: LootSpawn = (id, position) =>
-    GROUND_ART_DEFINITIONS[id] ? groundLootSpawner(groundItems)(id, position) : undefined;
+  const spawnLoot = catalogLootSpawner(groundItems);
   registerPrefabFamily(target, statueMarbleRegistration, { spawnLoot });
   registerPrefabFamily(target, statueMaxwellRegistration, { spawnLoot });
   registerPrefabFamily(target, sculptureRegistration, {
@@ -118,6 +122,38 @@ export function registerRocks(
   });
   registerPrefabFamily(target, caveinBoulderRegistration, { spawnGroundItem });
   registerPrefabFamily(target, moonrockseedRegistration);
+}
+
+/** rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua; the first brings the ice_splash of all three. */
+export function registerRockIces(
+  target: ScenePrefabTarget,
+  {
+    worldState,
+    groundItems,
+    worldEvents,
+    worldFx,
+    turfMap,
+  }: ScenePrefabInputs<'worldState' | 'groundItems' | 'worldEvents' | 'worldFx' | 'turfMap'>,
+) {
+  const { prefabs } = target;
+  const world = {
+    spawnGroundItem: groundItems.spawnGroundItem,
+    spawnPrefab: (prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position),
+  };
+  registerPrefabFamily(target, rockIceRegistration, {
+    ...world,
+    secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
+  });
+  registerPrefabFamily(target, rockIceTemperatureRegistration, {
+    ...world,
+    getLocalTemperature: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
+  });
+  registerPrefabFamily(target, sharkboiIceHazardRegistration, {
+    ...world,
+    worldEvents,
+    fx: worldFx,
+    isOcean: position => turfMap.isOceanAtWorld(position),
+  });
 }
 
 export function registerMoonglassRocks(
@@ -233,7 +269,7 @@ export function registerKlausSacks(
     winterlength: () => WINTER_LENGTH,
     klaussackloot,
     spawnItem(prefab) {
-      if (!SAVE_CATALOG.items[prefab]) {
+      if (!SAVE_CATALOG.items[prefab] && !RENAMED_ITEM_IDS.includes(prefab)) {
         return undefined;
       }
       const item = inventory.entities.create({ itemId: prefab, count: 1 });

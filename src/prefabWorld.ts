@@ -5,6 +5,7 @@ import { PrefabEntityManager, type PrefabInstance } from '@dontstarve-web/prefab
 import { LoadPrefabSounds } from '@dontstarve-web/prefab/sound';
 import type { ItemWorld } from './inventory';
 import { world, worldState } from './physics';
+import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
 import { ITEM_PREFAB_IDS } from './prefabDefinitions';
 import { scene } from './universal';
 
@@ -24,7 +25,7 @@ export const prefabs = new PrefabEntityManager<string, PrefabInstance>(prefabDis
 });
 
 const ITEM_ORIGIN = new THREE.Vector3();
-const ITEM_IDS = new Set(ITEM_PREFAB_IDS);
+const ITEM_IDS = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
 
 /** SpawnPrefab for the inventory's item registry: every item inst is this world's prefab inst from its birth. */
 export const itemWorld: ItemWorld = {

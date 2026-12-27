@@ -297,6 +297,8 @@ function MakePunchingBag(
     inst.onRemove(() => playback.dispose());
     inst.AnimState.PlayAnimation(CONFIG.idleAnimation);
     inst.AddSoundEmitter();
+    // Lua 169, 179
+    inst.AddDynamicShadow().SetSize(1.3, 0.6);
     // inst.AnimState: the bag's own declaration (the digits), beneath the slots its equipped items declare.
     inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
     // Lua 172
@@ -306,7 +308,6 @@ function MakePunchingBag(
     for (const tag of CONFIG.tags) {
       inst.addTag(tag);
     }
-    // Not ported (Lua 179): DynamicShadow:SetSize(1.3, .6).
     // Lua 181: MiniMapEntity:SetIcon is the definition's minimapIcon.
     // Lua 187
     do_digits(inst, 0, true);

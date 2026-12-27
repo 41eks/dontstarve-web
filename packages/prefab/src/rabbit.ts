@@ -94,8 +94,7 @@ export interface RabbitObserver {
 /**
  * rabbit.lua's inst: an inventory item whose stategraph (SGrabbit.lua) and brain (rabbitbrain.lua) are its own.
  * Not ported: the beardling (shadow_trap's ms_forcenightmarestate, the forcenightmare timer and the insane observer's
- * clientside build and image overrides), the beardling loot and sanity aura, drownable, DynamicShadow:SetSize (no
- * prefab ports it) and the quagmire branch.
+ * clientside build and image overrides), the beardling loot and sanity aura, drownable and the quagmire branch.
  */
 export class RabbitInstance extends ItemEntity implements RabbitBrainInst, RabbitStateInst, LocoMotorInst {
   declare readonly components: RabbitComponents;
@@ -103,6 +102,7 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   world!: BrainWorld & { readonly isSpring: boolean };
   declare sg: ReturnType<typeof RabbitStateGraph>;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   DropDeathLoot!: (inst: RabbitInstance) => void;
   animstate!: AnimPlayback;
   rabbitWorld?: RabbitWorld;
@@ -347,6 +347,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   inst.getWatchWorldContent = watch;
   inst.world = CreateBrainWorld(inst, watch);
   inst.AddSoundEmitter();
+  // Lua 335, 340
+  inst.AddDynamicShadow().SetSize(1, 0.75);
   MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
   // locomotor must be constructed before the stategraph.
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
@@ -405,6 +407,8 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
       inst.erosionAmount = amount;
     },
     () => inst.remove(),
+    undefined,
+    inst,
   );
   inst.OnEntityWake = OnWake;
   inst.OnEntitySleep = OnSleep;

@@ -62,12 +62,14 @@ function onloadpostpass(inst: OceanVineInstance): void {
 /**
  * oceanvine.lua commonfn, for loading, drawing and saving. Not ported: pickable.onpickedfn (alert_nearby_cocoons and
  * the harvest animation), burnable's ignite / burnt callbacks, AddBurnFX and its character_fire / SetFXOffset settings,
- * hauntable's SetOnHauntFn, fall_down_fn / fall / placegoffgrids, the DynamicShadow (SetSize(1.5, .75)), the
+ * hauntable's SetOnHauntFn, fall_down_fn / fall / placegoffgrids, the
  * SoundEmitter and the oceanvine_patch Prefab.
  */
 function commonfn(world: OceanVineWorld): OceanVineInstance {
   // SetBank / SetBuild("oceanvine"), PlayAnimation("idle_fruit", true).
   const inst = new OceanVineInstance(OCEANVINE_ID, new SpriteState({ name: 'idle_fruit', billboard: true }));
+  // Lua 270, 276
+  inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.addTag('hangingvine');
   inst.addTag('flying');
   inst.addTag('NOBLOCK');

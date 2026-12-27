@@ -39,7 +39,7 @@ import type { ReadonlyVector3 } from './transform';
  * spawns: AddFriendListener, RemoveFriendListener, IsFriendly, MakeFriendly and MakeHostile (Lua 59-103), RetargetFn's
  * friendly branch (Lua 153-191), OnSave and OnLoad's friendid (Lua 296-304), AddToArmy's player branch (Lua 307-319),
  * TryToFindQueen, Flee and StartFindingPlayerQueenTasks (Lua 325-373), CheckBeeQueen and OnNewTarget (Lua 513-533); so
- * IsFriendly() is false throughout. Not ported: DynamicShadow (Lua 551).
+ * IsFriendly() is false throughout.
  */
 export const BEEGUARD_ID = CONFIG.prefab;
 
@@ -81,6 +81,7 @@ export class BeeGuardInstance extends PrefabInstance {
   declare sg: BeeGuardGraph;
   declare brain: BeeGuardBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
@@ -411,6 +412,8 @@ function fn(
 
   // Lua 540-553. MakeFlyingCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 468, 475
+  inst.AddDynamicShadow().SetSize(1.2, 0.75);
   inst.setRotation(0);
   inst.setScale(CONFIG.scale);
 
@@ -500,6 +503,7 @@ function fn(
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

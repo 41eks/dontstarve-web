@@ -79,6 +79,7 @@ export class CarratInstance extends ItemEntity {
   declare sg: CarratGraph;
   declare brain: CarratBrain | undefined;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   sounds = CONFIG.sounds;
   world!: BrainWorld;
   itemWorld!: ItemPrefabWorld;
@@ -88,7 +89,6 @@ export class CarratInstance extends ItemEntity {
   _planted_ruffle_task?: EntityTask;
   _trained_today?: boolean;
   beefalo_carrat?: true;
-  shadowEnabled = false;
   _setcolorfn!: Lua.common_setcolor;
   GoToSubmerged!: Lua.go_to_submerged;
   GoToEmerged!: Lua.go_to_emerged;
@@ -307,6 +307,10 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     const inst = world.newItem(CONFIG.prefab, (...args) => new CarratInstance(...args));
     inst.itemWorld = world;
     inst.AddSoundEmitter();
+    // Lua 669, 674
+    inst.AddDynamicShadow().SetSize(1, 0.75);
+    // Lua 675
+    inst.DynamicShadow.Enable(false);
     MakeCharacterPhysics(inst, CONFIG.mass, CONFIG.radius);
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, held: !CONFIG.initialLoop, billboard: true });
     inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);

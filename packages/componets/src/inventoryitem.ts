@@ -49,6 +49,8 @@ export interface ItemHolder {
   readonly components?: object;
   /** owner.SoundEmitter, which an item's callbacks play on (hats.lua mole_perish's mole_turnoff). */
   readonly SoundEmitter?: { PlaySound(path: string): unknown };
+  /** owner.DynamicShadow, which hats.lua eyebrella_perish sizes back. */
+  readonly DynamicShadow?: { SetSize(width: number, height: number): void };
 }
 
 /** What RemoveFromOwner needs of the holder's slot. */

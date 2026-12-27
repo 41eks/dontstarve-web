@@ -98,6 +98,22 @@ def item_components(
             if type(value) is not int or not 1 <= value <= 4:
                 raise ValueError(f'{path}: invalid fossil_piece fossiltype {value}')
             components['fossiltype'] = value
+        elif component == 'named' and prefab in ('blueprint', 'sketch'):
+            if not isinstance(value, dict) or set(value) != {'name'} or not isinstance(value['name'], str):
+                raise ValueError(f'{path}: invalid {prefab} name {value}')
+            components['named'] = value
+        elif component == 'sketchitem' and prefab == 'sketch':
+            if not isinstance(value, str):
+                raise ValueError(f'{path}: invalid sketch item {value}')
+            components['sketchitem'] = value
+        elif component == 'recipetouse' and prefab == 'blueprint':
+            if not isinstance(value, str):
+                raise ValueError(f'{path}: invalid blueprint recipe {value}')
+            components['recipetouse'] = value
+        elif component == 'is_rare' and prefab == 'blueprint':
+            if value is not True:
+                raise ValueError(f'{path}: invalid blueprint rarity {value}')
+            components['is_rare'] = True
         elif component == 'inventoryitemmoisture':
             moisture = {**({'moisture': min(max(value['moisture'], 0), 100)} if value.get('moisture') else {}),
                         **({'wet': True} if value.get('wet') else {})}

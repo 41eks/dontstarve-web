@@ -120,7 +120,7 @@ class RegionImportTest(unittest.TestCase):
         self.assertEqual(records['bundle']['components'], {'unwrappable': {'items': [
             {'id': 'dst_ART_bundle_index_000001_unwrappable_0', 'prefab': 'goldnugget', 'components': {}},
             {'id': 'dst_ART_bundle_index_000001_unwrappable_1', 'prefab': 'charcoal', 'components': {}}]}})
-        self.assertEqual(records['blueprint']['components']['groundVariant'], 'rare')
+        self.assertEqual(records['blueprint']['components'], {'is_rare': True, 'recipetouse': 'dock_kit'})
         self.assertEqual(records['singingshell_octave3']['components']['groundVariant'], '3')
         self.assertNotIn('rabbit', provenance['groundItemCounts'])
         self.assertEqual(provenance['groundItemCounts']['rocks']['quantity'], 8)

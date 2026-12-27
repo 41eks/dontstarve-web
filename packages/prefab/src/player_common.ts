@@ -1,6 +1,10 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import type { CameraShakeMode } from './followcamera';
+import type { ReadonlyVector3 } from './transform';
 import { Age, type AgeSave } from '../../componets/src/age';
 import { WorkMultiplier } from '../../componets/src/workmultiplier';
 import { Attuner, type AttunableProxy } from '../../componets/src/attuner';
+import { WalkablePlatformPlayer } from '../../componets/src/walkableplatformplayer';
 import { ColourTweener } from '../../componets/src/colourtweener';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent, removeComponent } from './components';
@@ -56,7 +60,6 @@ import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { SlipperyFeet, WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
-import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Combat } from '../../componets/src/combat';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { Embarker } from '../../componets/src/embarker';
@@ -186,6 +189,30 @@ export function fns_OnItemRanOut(
     );
     // Lua 619-621
     if (sameTool) {
+      inventory.EquipFromInventory(sameTool);
+    }
+  }
+}
+
+/** Lua 625-636: `fns.OnUmbrellaRanOut`. */
+export function fns_OnUmbrellaRanOut(
+  inst: Parameters<typeof fns_OnItemRanOut>[0],
+  data: EntityEventData['umbrellaranout'],
+): void {
+  const inventory = inst.components.inventory;
+  // Lua 626: inst.components.inventory:GetEquippedItem(data.equipslot) == nil
+  if (inventory && !inventory.GetEquippedItem(data.equipslot)) {
+    // Lua 627-631: local sameTool = inst.components.inventory:FindItem(function(item)
+    const sameTool = inventory.FindItem(
+      item =>
+        // Lua 628-630
+        item.hasTag('umbrella') &&
+        item.components.equippable !== undefined &&
+        item.components.equippable.equipslot === data.equipslot,
+    );
+    // Lua 632: sameTool ~= nil
+    if (sameTool) {
+      // Lua 633: inst.components.inventory:Equip(sameTool)
       inventory.EquipFromInventory(sameTool);
     }
   }
@@ -378,6 +405,8 @@ export class PlayerInstance extends PrefabInstance {
       age?: Age;
       /** player_common.lua AddComponent("attuner"): what the player is attuned to. */
       attuner?: Attuner;
+      /** player_common.lua AddComponent("walkableplatformplayer"): the platform the player is on. */
+      walkableplatformplayer?: WalkablePlatformPlayer;
       colourtweener?: ColourTweener<PlayerInstance>;
       inventory?: InventoryStore;
       areaaware?: AreaAware;
@@ -496,6 +525,15 @@ export class PlayerInstance extends PrefabInstance {
   EnableGhostLight!: (enabled: boolean) => void;
   /** inst:ShowHUD(show) */
   ShowHUD!: (show: boolean) => void;
+  /** inst:ShakeCamera(mode, duration, speed, scale, source_or_pt, maxDist) */
+  ShakeCamera!: (
+    mode: CameraShakeMode,
+    duration: number,
+    speed: number,
+    scale: number,
+    source_or_pt?: PrefabInstance | ReadonlyVector3,
+    maxDist?: number,
+  ) => void;
   /** inst:ShowPopUp(popup, show, ...) */
   ShowPopUp!: (popup: PopupManagerWidget, show: boolean, target?: object) => void;
   /** The emote SGwilson's emote state is playing, with the art it was chosen with. */
@@ -827,6 +865,55 @@ export function bindPlayerLocomotor(inst: PlayerInstance, locomotor: Locomotor, 
   return locomotor.BindPlatformHopping(inst, map, () => GetSpeedMultiplier(inst));
 }
 
+/** Lua 1625-1656: `fns.ShakeCamera`. */
+export function fns_ShakeCamera(
+  inst: PlayerInstance,
+  mode: CameraShakeMode,
+  duration: number,
+  speed: number,
+  scale: number,
+  source_or_pt?: PrefabInstance | ReadonlyVector3,
+  maxDist?: number,
+): void {
+  // Lua 1626: maxDist is in DST units.
+  if (source_or_pt !== undefined && maxDist !== undefined) {
+    // Lua 1627
+    const distSq =
+      source_or_pt instanceof PrefabInstance
+        ? inst.GetDistanceSqToInst(source_or_pt)
+        : inst.GetDistanceSqToPoint(source_or_pt);
+    // Lua 1628
+    const k = Math.max(0, Math.min(1, distSq / dstUnitsToWorld(maxDist) ** 2));
+    // Lua 1629: easing.outQuad(k, scale, -scale, 1)
+    scale = scale - scale * k * (2 - k);
+  }
+
+  // Lua 1632: --normalize for net_byte
+  // Lua 1633
+  duration = Math.floor((duration >= 16 ? 16 : duration) * 16 + 0.5) - 1;
+  // Lua 1634
+  speed = Math.floor((speed >= 1 ? 1 : speed) * 256 + 0.5) - 1;
+  // Lua 1635
+  scale = Math.floor((scale >= 8 ? 8 : scale) * 32 + 0.5) - 1;
+
+  // Lua 1637
+  if (scale > 0 && speed > 0 && duration > 0) {
+    // Not ported (Lua 1638-1646): player_classified's camerashake netvars, which only a client reads.
+    //   if TheWorld.ismastersim then
+    //       inst.player_classified.camerashakemode:set_local(mode)
+    //       inst.player_classified.camerashakemode:set(mode)
+    //       inst.player_classified.camerashaketime:set(duration)
+    //       inst.player_classified.camerashakespeed:set(speed)
+    //       inst.player_classified.camerashakescale:set(scale)
+    //   end
+    // Lua 1647
+    if (inst.HUD !== undefined) {
+      // Lua 1648-1653
+      inst.worldServices?.TheCamera?.Shake?.(mode, (duration + 1) / 16, (speed + 1) / 256, (scale + 1) / 32);
+    }
+  }
+}
+
 /** Lua 1555-1559: `fns.ShowHUD`. The local HUD receives the classified event directly. */
 export function fns_ShowHUD(inst: PlayerInstance, show: boolean): void {
   if (show) {
@@ -996,8 +1083,9 @@ function RegisterActivePlayerEventListeners(inst: PlayerInstance): void {
 function RegisterMasterEventListeners(inst: PlayerInstance): void {
   // Lua 666
   inst.ListenForEvent('itemranout', fns_OnItemRanOut);
-  // Not ported (Lua 667-670): other breakage, audio and registry callbacks.
-  //   inst:ListenForEvent("umbrellaranout", fns.OnUmbrellaRanOut)
+  // Lua 667
+  inst.ListenForEvent('umbrellaranout', fns_OnUmbrellaRanOut);
+  // Not ported (Lua 668-670): other breakage, audio and registry callbacks.
   //   inst:ListenForEvent("armorbroke", fns.ArmorBroke)
   //   inst:ListenForEvent("picksomething", OnPickSomething)
   //   inst:ListenForEvent("dropitem", OnDropItem)
@@ -1221,7 +1309,10 @@ function SetInstanceFunctions(inst: PlayerInstance): void {
   //   inst.EnableMovementPrediction = EnableMovementPrediction
   //   inst.EnableBoatCamera = fns.EnableBoatCamera
   //   inst.EnableTargetLocking = ex_fns.EnableTargetLocking
-  //   inst.ShakeCamera = fns.ShakeCamera
+  // Lua 2302
+  inst.ShakeCamera = (mode, duration, speed, scale, source_or_pt, maxDist) =>
+    fns_ShakeCamera(inst, mode, duration, speed, scale, source_or_pt, maxDist);
+  // Not ported (Lua 2303-2313).
   //   inst.SetGhostMode = SetGhostMode
   //   inst.IsActionsVisible = IsActionsVisible
   //   inst.CanSeeTileOnMiniMap = ex_fns.CanSeeTileOnMiniMap
@@ -1258,8 +1349,8 @@ function fn(
   inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
   // Lua 2418. The local player is the sound listener.
   inst.AddSoundEmitter({ atListener: true });
-  // Not ported (Lua 2419-2419): dynamic shadows.
-  //   inst.entity:AddDynamicShadow()
+  // Lua 2419
+  inst.AddDynamicShadow();
   // Lua 2420-2421. MiniMapEntity and Light are part of PrefabInstance.
   // Not ported (Lua 2422-2423): LightWatcher and networking.
   //   inst.entity:AddLightWatcher()
@@ -1278,8 +1369,8 @@ function fn(
   //   ex_fns.SetupOverrideSymbols(inst)
   // Lua 2440
   SetupOverrideBuilds(inst);
-  // Not ported (Lua 2442-2442): dynamic shadows.
-  //   inst.DynamicShadow:SetSize(1.3, .6)
+  // Lua 2442
+  inst.DynamicShadow?.SetSize(1.3, 0.6);
 
   // Lua 2444: inst.MiniMapEntity:SetIcon(name..".png")
   inst.minimap.SetIcon(name + '.png');
@@ -1358,7 +1449,7 @@ function fn(
 
   // Lua 2518
   addComponent(inst, 'attuner', Attuner);
-  // Not ported (Lua 2515-2541): additional player abilities, progression and event modes.
+  // Not ported (Lua 2515-2529): additional player abilities, progression and event modes.
   //   inst:AddComponent("playerspeedmult")
   //   inst.components.playerspeedmult:SetSpeedMultCap(2)
   //   inst:AddComponent("playeravatardata")
@@ -1367,7 +1458,9 @@ function fn(
   //   inst:AddComponent("cookbookupdater")
   //   inst:AddComponent("plantregistryupdater")
   //   inst:AddComponent("skilltreeupdater")
-  //   inst:AddComponent("walkableplatformplayer")
+  // Lua 2530
+  addComponent(inst, 'walkableplatformplayer', WalkablePlatformPlayer);
+  // Not ported (Lua 2531-2541):
   //   inst:AddComponent("boatcannonuser")
   //   inst:AddComponent("spellbookcooldowns")
   //   inst:AddComponent("avengingghost")

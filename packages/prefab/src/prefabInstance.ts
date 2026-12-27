@@ -49,6 +49,7 @@ import { watchTileActivity } from './tileActivity';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
 import { GetTileInfo, type TileInfo } from './groundTiles';
 import { isLandTile } from './groundTileQuads';
+import { DynamicShadow } from './dynamicShadow';
 import { Transform, type ReadonlyVector3 } from './transform';
 import { EntityGrid } from './entityGrid';
 import {
@@ -89,6 +90,8 @@ export interface PrefabComponents extends ActionComponents {
   debuff?: import('../../componets/src/debuff').DebuffComponent;
   sanity?: import('../../componets/src/sanity').Sanity;
   moisture?: import('../../componets/src/moisture').Moisture;
+  /** rainimmunity.lua, which a rain dome adds to any entity under it. */
+  rainimmunity?: import('../../componets/src/rainimmunity').RainImmunity;
   areaaware?: import('../../componets/src/areaaware').AreaAware;
   /** The player's store, or a creature's or structure's Lua inventory component. */
   inventory?: import('@dontstarve-web/inventory').InventoryStore | import('../../componets/src/inventory').Inventory;
@@ -671,6 +674,12 @@ export class PrefabInstance<
     const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : position));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
+  }
+  /** inst.DynamicShadow, once AddDynamicShadow made it. */
+  DynamicShadow?: DynamicShadow;
+  /** inst.entity:AddDynamicShadow(). */
+  AddDynamicShadow(): DynamicShadow {
+    return (this.DynamicShadow ??= new DynamicShadow(this.sprite));
   }
   /** inst.Follower, once AddFollower made it. */
   Follower?: Follower;
@@ -1626,6 +1635,7 @@ export class PrefabInstance<
       return;
     }
     this.addTag('INLIMBO');
+    this.DynamicShadow?.Enable(false);
     this.minimap.SetEnabled(false);
     // entity:RemoveFromScene takes the body out of the physics world.
     if (this.physicsState?.json.value) {
@@ -1642,6 +1652,7 @@ export class PrefabInstance<
       return;
     }
     this.removeTag('INLIMBO');
+    this.DynamicShadow?.Enable(true);
     this.minimap.SetEnabled(true);
     if (this.physicsState?.json.value) {
       this.physicsState.SetActive(true);

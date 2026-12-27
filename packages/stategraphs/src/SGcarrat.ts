@@ -167,7 +167,7 @@ const states: StateDefinition<Inst, Name>[] = [
     timeline: [
       sound(5, 'submerge'),
       time(30, inst => {
-        inst.shadowEnabled = false;
+        inst.DynamicShadow.Enable(false);
       }),
     ],
     events: [{ name: 'animover', fn: inst => inst.sg.goToState('submerged') }],
@@ -207,7 +207,7 @@ const states: StateDefinition<Inst, Name>[] = [
     timeline: [
       sound(0, 'emerge'),
       time(5, inst => {
-        inst.shadowEnabled = true;
+        inst.DynamicShadow.Enable(true);
       }),
     ],
     onexit: physicsOn,
@@ -301,7 +301,7 @@ const states: StateDefinition<Inst, Name>[] = [
     ],
     timeline: [
       time(5, inst => {
-        inst.shadowEnabled = true;
+        inst.DynamicShadow.Enable(true);
       }),
     ],
   },
@@ -618,7 +618,7 @@ const states: StateDefinition<Inst, Name>[] = [
         inst.physics.SetDamping(5);
         inst.setPosition(pt.x, 0, pt.z);
         inst.physics.Teleport();
-        inst.shadowEnabled = true;
+        inst.DynamicShadow.Enable(true);
         inst.sg.goToState('stunned');
       }
     },

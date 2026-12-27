@@ -45,10 +45,7 @@ const creak = (inst: Graph['inst']) => {
   }
 };
 
-/**
- * stategraphs/SGboat.lua. The platform's entities are those walkableplatform tracks; it does not track players apart,
- * so `onpresink` goes to nobody.
- */
+/** stategraphs/SGboat.lua. The platform's entities and players are those walkableplatform tracks. */
 const states: Definition[] = [
   // Entered from the boat kit's ondeploy.
   State<BoatStateInst, BoatStateName>({

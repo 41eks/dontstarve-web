@@ -51,6 +51,7 @@ export interface ComponentActionEntity extends WorkInst {
     /** bundlemaker.lua: a wrap that starts bundling (ACTIONS.BUNDLE). */
     trap?: Pick<import('../../prefab/src/components/trap').Trap, 'AcceptingBait' | 'SetBait' | 'Harvest' | 'IsSprung'>;
     bait?: import('../../componets/src/bait').Bait;
+    teacher?: import('../../componets/src/teacher').Teacher;
     bundlemaker?: import('../../componets/src/bundlemaker').BundleMaker<ItemEntity>;
     hauntable?: import('../../componets/src/hauntable').Hauntable;
     attunable?: import('../../componets/src/attunable').AttunableTarget;
@@ -193,6 +194,8 @@ export interface SceneActionDoer {
     /** health_replica CanHeal, read for INVENTORY.healer. */
     health?: { readonly canheal: boolean };
     attuner?: Pick<import('../../componets/src/attuner').Attuner, 'IsAttunedTo'>;
+    /** builder.lua, for teacher.lua's items. */
+    builder?: object;
   };
 }
 export type SceneAction =
@@ -279,6 +282,7 @@ export type UseItemAction =
   | 'USEITEMON'
   | 'CAST_POCKETWATCH'
   | 'DISMANTLE_POCKETWATCH'
+  | 'TEACH'
   | 'REPAIR'
   | 'SHAVE'
   | 'STORE';
@@ -317,7 +321,8 @@ export type InventoryAction =
   | 'HEAL'
   | 'UNWRAP'
   | 'BUNDLE'
-  | 'STOPUSINGITEM';
+  | 'STOPUSINGITEM'
+  | 'TEACH';
 type InventoryFn = (
   inst: ComponentActionEntity,
   doer: SceneActionDoer,
@@ -451,6 +456,12 @@ export const COMPONENT_ACTIONS: {
         actions.push('CAST_POCKETWATCH');
       }
     },
+    // Lua 2941-2945
+    teacher: (_inst, doer, actions) => {
+      if (doer.components?.builder !== undefined) {
+        actions.push('TEACH');
+      }
+    },
     // A wrap used from its slot, unless it is the one on the cursor.
     bundlemaker: (inst, doer, actions) => {
       if (doer.components?.inventory?.GetActiveItem?.() !== inst && inst.components.bundlemaker !== undefined) {
@@ -499,6 +510,12 @@ export const COMPONENT_ACTIONS: {
     klaussackkey: (inst, _doer, target, actions) => {
       if (target.hasTag('klaussacklock') && inst.hasTag('klaussackkey')) {
         actions.push('USEKLAUSSACKKEY');
+      }
+    },
+    // Lua 1804-1808
+    teacher: (_inst, doer, target, actions) => {
+      if (doer === target && target.components.builder !== undefined) {
+        actions.push('TEACH');
       }
     },
     // Lua 1865-1880; UseableTargetedItem_ValidTarget is not ported, as no ported item has one.

@@ -42,7 +42,7 @@ import type { ReadonlyVector3 } from './transform';
 
 /**
  * prefabs/warglet.lua. Not ported: the "statue" branches of retargetfn and KeepTarget (Lua 72-78, 97-99), as only a clay
- * hound or warg has that state tag, and the DynamicShadow.
+ * hound or warg has that state tag.
  */
 export const WARGLET_ID = CONFIG.prefab;
 const { tuning } = CONFIG;
@@ -308,6 +308,8 @@ function fncommon(
 
   // Lua 244-249. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 241, 248
+  inst.AddDynamicShadow().SetSize(2.5, 1.5);
   inst.setScale(CONFIG.scale);
   inst.setRotation(0);
 

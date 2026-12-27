@@ -241,21 +241,35 @@ def oar_finite_uses(value, context):
     context.write('finiteuses', state)
 
 
-def rabbithouse_spawner(value, context):
-    """spawner.lua OnSave of a rabbit house: the bunnyman inside (child, its GetSaveRecord), the GUID of the one outside
-    (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. bunnyman is not ported, so
-    the state is checked and dropped: the house imports empty, as one whose child has not been spawned."""
-    if not isinstance(value, dict) or set(value) - {'child', 'childid', 'startdelay', 'externaltimerfinished'} \
-            or len(value) > 1:
-        context.fail('spawner', value)
-    if 'child' in value and (not isinstance(value['child'], dict) or value['child'].get('prefab') != 'bunnyman'):
-        context.fail('spawner child', value['child'])
-    if 'childid' in value and (type(value['childid']) is not int or value['childid'] < 0):
-        context.fail('spawner childid', value['childid'])
-    if 'startdelay' in value and (type(value['startdelay']) not in (int, float) or not math.isfinite(value['startdelay'])):
-        context.fail('spawner startdelay', value['startdelay'])
-    if 'externaltimerfinished' in value and value['externaltimerfinished'] is not True:
-        context.fail('spawner externaltimerfinished', value['externaltimerfinished'])
+def dropped_spawner(child):
+    """spawner.lua OnSave of a prefab whose spawner is not imported: the child inside (child, its GetSaveRecord), the GUID of
+    the one outside (childid), the internal timer's startdelay, or the external timer's externaltimerfinished. The state
+    is checked and dropped: the prefab imports empty, as one whose child has not been spawned."""
+    def rule(value, context):
+        if not isinstance(value, dict) or set(value) - {'child', 'childid', 'startdelay', 'externaltimerfinished'} \
+                or len(value) > 1:
+            context.fail('spawner', value)
+        if 'child' in value and (not isinstance(value['child'], dict) or value['child'].get('prefab') != child):
+            context.fail('spawner child', value['child'])
+        if 'childid' in value and (type(value['childid']) is not int or value['childid'] < 0):
+            context.fail('spawner childid', value['childid'])
+        if 'startdelay' in value and (type(value['startdelay']) not in (int, float) or not math.isfinite(value['startdelay'])):
+            context.fail('spawner startdelay', value['startdelay'])
+        if 'externaltimerfinished' in value and value['externaltimerfinished'] is not True:
+            context.fail('spawner externaltimerfinished', value['externaltimerfinished'])
+    return rule
+
+
+def dropped_hideout(value, context):
+    """hideout.lua OnSave: the GUIDs of the bats inside and whether they are leaving. The component is not ported, so a
+    valid record is dropped."""
+    if not isinstance(value, dict) or set(value) != {'storedcreatures', 'spawning'} \
+            or type(value['spawning']) is not bool:
+        context.fail('hideout', value)
+    creatures = value['storedcreatures']
+    if any(type(guid) is not int for guid in (creatures.values() if isinstance(creatures, dict) else creatures)):
+        context.fail('hideout storedcreatures', creatures)
+
 
 
 # inventory.lua EQUIPSLOTS names -> the project equip kind an item declares.
@@ -583,6 +597,24 @@ def ruins_statue(gemmed):
 def rock():
     """rocks.lua / stalagmite.lua / stalagmite_tall.lua: no prefab OnSave; workable.savestate defaults false."""
     return entity({'workable': workable})
+
+
+ROCK_ICE_STAGES = ('dryup', 'empty', 'short', 'medium', 'tall')
+
+
+def saved_scale(value, context):
+    """savedscale.lua OnSave: x unless 1, y and z unless equal to x."""
+    scale = table(value, context, 'savedscale', ('x', 'y', 'z'))
+    if any(not in_range(size, 0, math.inf) for size in scale.values()):
+        context.fail('savedscale', scale)
+    context.write('savedscale', dict(scale))
+
+
+def rock_ice(timer, duration, own):
+    """rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua: the stage, the timer that changes it, `own`
+    and the hail of MakeSnowCovered (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE)."""
+    return entity({'stage': choice(ROCK_ICE_STAGES, 'stage'), 'timer': timers({timer: ordered(duration)}, into='timer'),
+                   'workable': workable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True), **own})
 
 
 def chessjunk():
@@ -975,6 +1007,15 @@ ENTITIES = {
         'inventoryitemmoisture': inventory_item_moisture('source'),
         'fossiltype': integer(1, 4, 'fossiltype'),
     }, required=('fossiltype',), height='raised'),
+    # sketch.lua onsave; every chesspiece_*_sketch prefab is saved as a sketch.
+    'sketch': entity({
+        'inventoryitemmoisture': inventory_item_moisture('source'), 'named': pig_name, 'sketchitem': text('sketchitem'),
+    }, required=('sketchitem',), height='raised'),
+    # blueprint.lua onsave; every <recipe>_blueprint prefab is saved as a blueprint.
+    'blueprint': entity({
+        'inventoryitemmoisture': inventory_item_moisture('source'),
+        'named': pig_name, 'recipetouse': text('recipetouse'), 'is_rare': fixed(True, 'is_rare'),
+    }, required=('recipetouse',), height='raised'),
     'fossil_stalker': entity({
         'workable': work_left(8, maxwork=8, require_maxwork=True, keep='source'),
         'moundsize': integer(1, 8, ('fossilStalker', 'moundsize')),
@@ -1089,7 +1130,7 @@ ENTITIES = {
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
-    'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': rabbithouse_spawner},
+    'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': dropped_spawner('bunnyman')},
                           base={'building': {}}, skins=building_skins()),
     # support_pillar.lua saves reinforced and constructionsite materials. Regen belongs to the dreadstone pillar.
     'support_pillar': entity({'reinforced': integer(1, 10, ('supportPillar', 'reinforced')),
@@ -1271,6 +1312,15 @@ ENTITIES = {
     'archive_moon_statue': entity({'anim': integer(1, 4, ('archiveProp', 'anim')), 'workable': workable}),
     # cave_exit.lua has no OnSave; worldmigrator.lua saves its portal ids.
     'cave_exit': entity({'worldmigrator': world_migrator}),
+    # cavelight.lua: the hideout's stored bats and spawning flag are not ported, so a valid record is dropped.
+    # cavelightmoon.lua: only the widest has the molebat spawner, which is not ported either.
+    'cavelight': entity({'hideout': dropped_hideout}),
+    'cavelight_small': entity({'hideout': dropped_hideout}),
+    'cavelight_tiny': entity({'hideout': dropped_hideout}),
+    'cavelight_atrium': entity({'hideout': dropped_hideout}),
+    'cavelightmoon': entity({'spawner': dropped_spawner('molebat')}),
+    'cavelightmoon_small': stateless(),
+    'cavelightmoon_tiny': stateless(),
     # cave_hole.lua saves allowspawn. The project has no owner for objectspawner.lua's object GUIDs.
     'cave_hole': entity({'allowspawn': boolean('allowspawn'), 'objectspawner': object_spawner}),
     # pillar.lua and atrium_pillar.lua have no OnSave and add no component that saves anything.
@@ -1459,6 +1509,11 @@ ENTITIES = {
     }),
     # resurrectionstone.lua OnSave: the touch stone id; cooldown.lua saves its charge.
     'resurrectionstone': entity({'touchstoneid': integer(1, 63, 'touchstoneid'), 'cooldown': cooldown_state}),
+    # rock_ice.lua onsave (stage, remove_on_dryup) and its rock_ice_change timer of 1 to 3 days, or 30 seconds.
+    'rock_ice': rock_ice('rock_ice_change', 1440, {'remove_on_dryup': boolean('remove_on_dryup')}),
+    # deerclopseyeball_sentryward's ice, and sharkboi_ice_hazard.lua's (10 days to grow, 30 seconds to melt).
+    'rock_ice_temperature': rock_ice('updatestage', 2400, {'savedscale': saved_scale}),
+    'sharkboi_ice_hazard': rock_ice('updatestage', 4800, {'savedscale': saved_scale}),
     # klaus_sack.lua OnSave: despawnday; entitytracker links klaus and his key, neither of them imported as an entity.
     'klaus_sack': entity({
         'despawnday': integer(0, 1_000_000, 'despawnday'),

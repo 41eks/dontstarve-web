@@ -1005,6 +1005,21 @@ export const ACTION_FNS = {
       return true;
     },
   },
+  // actions.lua 3247-3270. Not ported (Lua 3250-3251, 3254-3269): scrapbookable, maprecorder, mapspotrevealer and
+  // recipescanner.
+  TEACH: {
+    fn: act => {
+      // Lua 3249
+      const target = act.target ?? act.doer;
+      const teacher = act.invobject?.components.teacher;
+      // Lua 3252-3253
+      if (teacher !== undefined && target instanceof PrefabInstance) {
+        const [success, reason] = teacher.Teach(target);
+        return { success, reason };
+      }
+      return false;
+    },
+  },
   // The simplebook branch is not ported.
   READ: {
     fn: act => {

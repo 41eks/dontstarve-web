@@ -435,9 +435,10 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
     CreateShotSegFx(world.spawnPrefab(BISHOP_SHOT_FX_ID, inst.getPosition()) as BishopShotFx, frame, scale),
   );
 
-  // Lua 194-204. MakeCharacterPhysics (Lua 200) is the definition's physics and SetBank its assets. Not ported (Lua
-  // 197, 202): DynamicShadow.
+  // Lua 194-204. MakeCharacterPhysics (Lua 200) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
+  // Lua 197, 202
+  inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
@@ -530,6 +531,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

@@ -13,7 +13,7 @@ import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateD
 
 /**
  * stategraphs/SGbeequeen.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 127) and the corpse prefab's states of
- * AddCorpseStates, as no beequeencorpse is made; DynamicShadow (Lua 285, 324); Transform:SetNoFaced and SetSixFaced
+ * AddCorpseStates, as no beequeencorpse is made; Transform:SetNoFaced and SetSixFaced
  * around emerge (Lua 229, 263), as its one clip draws every facing alike.
  */
 export type BeeQueenStateName =
@@ -448,6 +448,7 @@ const states: StateDefinition<Inst, Name, BeeQueenSpec>[] = [
       inst.components.health.SetInvincible(true);
       inst.AnimState.PlayAnimation(clips.walk_pre.name);
       inst.AnimState.PushAnimation(clips.walk_loop.name);
+      inst.DynamicShadow.Enable(false);
       inst.StopHoney(inst);
       const x = inst.random() * 4;
       inst.sg.statemem.vel = new Vector3(x, 7 + inst.random() * 2, 0);
@@ -473,6 +474,7 @@ const states: StateDefinition<Inst, Name, BeeQueenSpec>[] = [
         inst.components.sanityaura.aura = -TUNING.SANITYAURA_HUGE;
       }
       inst.components.health.SetInvincible(false);
+      inst.DynamicShadow.Enable(true);
       inst.StartHoney(inst);
     },
   }),

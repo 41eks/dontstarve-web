@@ -102,9 +102,9 @@ function buildingFlow(world: WorldContext, onbuilt: () => void) {
     undefined,
     {},
     {
-      building: {
+      treasurechest: {
         fn: () => {
-          const inst = new PrefabInstance('building', new SpriteState({ name: 'closed', billboard: true }));
+          const inst = new PrefabInstance('treasurechest', new SpriteState({ name: 'closed', billboard: true }));
           inst.ListenForEvent('onbuilt', onbuilt);
           return inst;
         },
@@ -114,7 +114,7 @@ function buildingFlow(world: WorldContext, onbuilt: () => void) {
       },
     },
   );
-  const placer = new BuildingPlacer<'building'>(
+  const placer = new BuildingPlacer<'treasurechest'>(
     world,
     () => buildingPlacer(declaration, 'chest'),
     () => true,
@@ -123,9 +123,9 @@ function buildingFlow(world: WorldContext, onbuilt: () => void) {
   return {
     placer,
     prefabs,
-    begin: (buildId: 'building', skinId?: string) => placer.begin(buildId, skinId),
+    begin: (buildId: 'treasurechest', skinId?: string) => placer.begin(buildId, skinId),
     // c_spawn at ConsoleWorldPosition, 10 units north of the player.
-    spawn: (buildId: 'building') => {
+    spawn: (buildId: 'treasurechest') => {
       prefabs.spawn(
         buildId,
         world.player.position
@@ -182,12 +182,12 @@ function setup() {
     [{ address: inventorySlotAddress(0), slot: slotWith(new InventorySlot(), { itemId: 'log', count: 2 }) }],
     {
       log: { name: 'log', maxStack: 20, icon: 'log.tex' },
-      building: { name: 'building', maxStack: 40, icon: 'building.tex' },
+      treasurechest: { name: 'treasurechest', maxStack: 40, icon: 'treasurechest.tex' },
     },
   );
   const recipe = {
-    recipeId: 'building',
-    productId: 'building',
+    recipeId: 'treasurechest',
+    productId: 'treasurechest',
     productCount: 1,
     ingredients: { log: 2 },
     buffered: true,
@@ -200,7 +200,7 @@ function setup() {
   );
   const validity = { allowed: true };
   const player = placingPlayer(world, placement.placer, spawn, store, () => validity.allowed);
-  const begin = () => placement.begin('building', store.bufferedSkin('building'));
+  const begin = () => placement.begin('treasurechest', store.bufferedSkin('treasurechest'));
   const click = (button: number) => {
     player.click(button === 0 ? 'PRIMARY' : 'SECONDARY');
     if (button === 0) {
@@ -212,7 +212,7 @@ function setup() {
 
 it('an accepted action cancels a paid preview through events and skips its own cancellation', async () => {
   const { world, store, placement, begin, spawn, cursor } = setup();
-  await placement.spawn('building');
+  await placement.spawn('treasurechest');
   const existing = world.scene.children[0];
   await begin();
   const paidState = store.exportState();
@@ -295,8 +295,8 @@ it('walks to the recipe placement point and builds only on the dolongaction hit 
   expect(spawn).not.toHaveBeenCalled();
   animation.hit();
   expect(spawn).toHaveBeenCalledOnce();
-  expect(store.count('building')).toBe(0);
-  expect(store.isBuffered('building')).toBe(false);
+  expect(store.count('treasurechest')).toBe(0);
+  expect(store.isBuffered('treasurechest')).toBe(false);
   expect(onbuilt).toHaveBeenCalledTimes(1);
   const [placed] = placement.exportRecords();
   expect(placed.record.transform.position).toEqual([slot.x, 0, slot.z]);
@@ -304,7 +304,7 @@ it('walks to the recipe placement point and builds only on the dolongaction hit 
 
 it('right-click removes the preview and lets the paid build resume', async () => {
   const { world, cursor, store, recipe, spawn, onbuilt, placement, begin, click } = setup();
-  await placement.spawn('building');
+  await placement.spawn('treasurechest');
   const existing = world.scene.children[0];
   await begin();
   const preview = world.scene.children[1];
@@ -325,15 +325,15 @@ it('right-click removes the preview and lets the paid build resume', async () =>
   expect(placement.exportRecords()).toHaveLength(1);
 
   expect(store.craft(recipe)).toBe(false);
-  expect(store.bufferedSkin('building')).toBe('treasurechest_cake');
+  expect(store.bufferedSkin('treasurechest')).toBe('treasurechest_cake');
   await begin();
   expect(store.exportState()).toEqual(paidState);
   expect(lookupPrefabInstance(world.scene.children[1])?.skinId).toBe('treasurechest_cake');
   click(0);
   expect(spawn).toHaveBeenCalledTimes(1);
   expect(displayLightOverride(world.scene.children[1])).toBe(0);
-  expect(store.isBuffered('building')).toBe(false);
-  expect(store.count('building')).toBe(0);
+  expect(store.isBuffered('treasurechest')).toBe(false);
+  expect(store.count('treasurechest')).toBe(0);
   expect(store.count('log')).toBe(0);
   expect(placement.exportRecords()).toHaveLength(2);
   expect(onbuilt).toHaveBeenCalledTimes(1);
@@ -370,7 +370,7 @@ it('does not resurrect a preview cancelled while assets load', async () => {
 it('disposal releases the placed sprites, preview and pointer once', async () => {
   const { placement, begin, world, click, spawn } = setup();
   const pointerDispose = vi.spyOn(PointerRaycaster.prototype, 'dispose');
-  await placement.spawn('building');
+  await placement.spawn('treasurechest');
   await begin();
   await vi.waitFor(() => {
     for (const model of world.scene.children) {
@@ -408,7 +408,7 @@ it('revalidates the recipe point at the build hit frame and preserves the paid s
     validity.allowed = false;
     expect(player.animation.hit()).toBe(false);
     expect(spawn).not.toHaveBeenCalled();
-    expect(store.bufferedSkin('building')).toBe('treasurechest_cake');
+    expect(store.bufferedSkin('treasurechest')).toBe('treasurechest_cake');
     expect(placement.exportRecords()).toHaveLength(0);
   } finally {
     player.dispose();

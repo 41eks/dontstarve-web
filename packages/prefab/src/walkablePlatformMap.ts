@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { HealthSyncer } from '../../componets/src/healthsyncer';
 import type { WalkablePlatform } from '../../componets/src/walkableplatform';
 import { DestroyEntity } from './destroyEntity';
 import type { EntityQuery, PrefabInstance } from './prefabInstance';
@@ -11,7 +12,7 @@ const REGISTERED_WALKABLE_PLATFORM_TAGS = ['walkableplatform'] as const;
 
 /** An entity with a walkableplatform: a boat. */
 export type PlatformEntity = PrefabInstance & {
-  readonly components: { readonly walkableplatform: WalkablePlatform };
+  readonly components: { readonly walkableplatform: WalkablePlatform; readonly healthsyncer?: HealthSyncer };
   /** The `dontstarve/movement/<run|walk>_<walksound>` footsteps PlayFootstep plays on the platform. */
   readonly walksound?: string;
   readonly second_walk_sound?: string;

@@ -73,6 +73,7 @@ const ITEM_MAX_STACKS: Readonly<Record<string, number>> = {
   log: 20,
   cookingrecipecard: 1, // cookingrecipecard.lua has no stackable component.
   blueprint: 1, // blueprint.lua has no stackable component.
+  sketch: 1, // sketch.lua has no stackable component.
   bathbomb: 20, // bathbomb.lua: TUNING.STACK_SIZE_MEDITEM.
   dock_kit: 20, // dock_kit.lua: TUNING.STACK_SIZE_MEDITEM.
   fence_item: 20, // fence.lua MakeInvItem: TUNING.STACK_SIZE_MEDITEM.

@@ -94,13 +94,13 @@ test('an argument that the TS parameter cannot take keeps the hole', () => {
     local function f(inst)
       inst.components.weapon:SetDamage(GetChild)
       inst.components.weapon:SetDamage(5)
-      inst.components.named:SetName(nil)
+      inst.components.weapon:SetDamage(nil)
     end`,
     'prefabs/newthing.lua',
     { stateDrafts: true },
   );
   assert.match(output, /weapon!?\.SetDamage\(5\);/);
-  assert.doesNotMatch(output, /!\.SetDamage\(GetChild\)|SetName\(undefined\)/);
+  assert.doesNotMatch(output, /!\.SetDamage\((?:GetChild|undefined)\)/);
 });
 
 test('only types that cannot fit are refused', () => {

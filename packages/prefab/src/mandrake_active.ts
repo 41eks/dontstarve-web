@@ -80,8 +80,7 @@ type MandrakeActiveComponents = PrefabInstance['components'] & {
 };
 
 /**
- * mandrake_active.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. Not
- * ported: DynamicShadow.
+ * mandrake_active.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on.
  */
 export class MandrakeActiveInstance extends PrefabInstance implements MandrakeStateInst {
   declare readonly components: MandrakeActiveComponents;
@@ -320,9 +319,11 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, fx: world.fx });
-  // Lua 141. DynamicShadow:SetSize (Lua 147) is not ported. MakeCharacterPhysics (Lua 145) is the definition's
+  // Lua 141. MakeCharacterPhysics (Lua 145) is the definition's
   // physics; SetBank / SetBuild (Lua 149-150) are its assets.
   inst.AddSoundEmitter();
+  // Lua 142, 147
+  inst.AddDynamicShadow().SetSize(1.75, 0.5);
   // Lua 146: Transform:SetFourFaced.
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);

@@ -1537,6 +1537,58 @@ pnpm extract:lua --prefab honey_trail --state-drafts --scaffold prefabs/honey_tr
 `TryToFindQueen`, `CheckBeeQueen`) and the stuck branch of `RetargetFn` are left to `--unexecuted`. `honey_trail` has no
 stategraph: `master-trail1` to `master-trail7` play each variation in, hold it and play it out.
 
+## Statue sketches (`sketch`)
+
+The `sketch` profile loads `prefabs/sketch.lua`: `sketch` itself and the 44 `chesspiece_*_sketch` prefabs of its
+`SKETCHES` table, whose insts are all `sketch`. There is no stategraph, brain or skin, so `--declarations` and
+`--replay` do not apply.
+
+```bash
+pnpm extract:lua --prefab sketch
+pnpm extract:lua --prefab sketch --unexecuted
+pnpm extract:lua --state-drafts --prefab sketch --scaffold onload
+pnpm extract:lua --state-drafts --scaffold components/craftingstation.lua
+pnpm extract:lua --prefab sketch --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | Construction of `sketch` | bank/build `blueprint_sketch`, `idle` once; `sketchid` 1 and no name of its own. |
+| `specific-client`, `chesspiece_*` (44) | Construction of each row's prefab | Its `sketchid`, name, image when the row has one, recipe and `sketchitem`. |
+| `load-item`, `-item-image`, `-unknown-item`, `load-empty` | `OnLoad` with `sketchitem` | The row, or the first one. |
+| `load-id`, `load-name`, `load-unknown-name` | `OnLoad` with `sketchid`, or without data | The row by number or by the saved name; `onsave` no longer writes such a record. |
+
+`--unexecuted` lists nothing. `clipsNotInBank` and `dynamicClips` are empty.
+
+## Bundling wrap blueprint (`bundlewrap_blueprint`)
+
+The `bundlewrap_blueprint` profile loads `prefabs/blueprint.lua` with the original recipes, strings, `teacher`,
+`erasablepaper` and, for the haunts, `hauntable`. It registers `MakeSpecificBlueprint("bundlewrap")` and
+`MakeAnyBlueprint`, whose insts are both `blueprint`. There is neither a stategraph nor a brain, so `--declarations` and
+`--replay` do not apply. `AllRecipes` is walked in name order, so that a seed always picks the same recipe.
+
+```bash
+pnpm extract:lua --prefab bundlewrap_blueprint
+pnpm extract:lua --prefab bundlewrap_blueprint --unexecuted
+pnpm extract:lua --state-drafts --prefab bundlewrap_blueprint --scaffold OnHaunt
+pnpm extract:lua --state-drafts --scaffold components/teacher.lua
+pnpm extract:lua --state-drafts --scaffold components/erasablepaper.lua
+pnpm extract:lua --prefab bundlewrap_blueprint --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | Construction of the specific blueprint | bank/build `blueprint_rare`, `idle` once; "Bundling Wrap Blueprint"; saves `recipetouse` and `is_rare`. |
+| `teach` | A learner who does not know it | `UnlockRecipe`, `learnrecipe`, the blueprint removed, `true`. |
+| `teach-known`, `teach-cantlearn`, `teach-no-recipe` | | `false` with `KNOWN`, `CANTLEARN`, or no reason and the blueprint removed. |
+| `status`, `any-status` | `getstatus` | `RARE`, `COMMON`. |
+| `load-rare`, `any-load-common`, `-rare`, `-unknown`, `-empty` | `OnLoad` | Name, art and image; a rare one loses `burnable` and `propagator`; an unknown recipe is "Unknown Blueprint". |
+| `any`, `any-seed`, `any-unknown`, `any-known`, `any-cantlearn` | `MakeAnyBlueprint` by what the players know | A random recipe, an unknown one first. |
+| `haunt-common`, `-missed`, `-known`, `haunt-rare` | A haunt's roll and haunter | Launched each time; the first alone takes another of 256 recipes. |
+
+`--unexecuted` lists `blueprint.lua:174-175`, the client's return from `MakeAnyBlueprint`, and `230-231`, the name of a
+specific blueprint that is not rare, which `bundlewrap` never is. `clipsNotInBank` and `dynamicClips` are empty.
+
 ## Beefalo bell (`beef_bell`)
 
 The `beef_bell` profile loads `prefabs/beef_bell.lua` with the original `leader`, `useabletargeteditem` and
@@ -5592,6 +5644,11 @@ One profile records `potato_oversized` and `potato_oversized_rotten` of `prefabs
 are in [the port checklist](../profile/potato-oversized-port.md). A scenario query answering `tagged:<tag>,...` returns an
 entity with those tags, such as an item's `GetGrandOwner`.
 
+## Eyebrella (`eyebrellahat`)
+
+The profile records `eyebrellahat` of `prefabs/hats.lua`; the commands, scenarios, functions and gaps are in
+[the port checklist](../profile/eyebrellahat-port.md). `equip.player` makes the wearer a player with a `DynamicShadow`.
+
 ## Horticulture book (`book_horticulture`)
 
 One profile records `book_horticulture`, `book_horticulture_spell` and `fx_plants_small_under_book` of `prefabs/books.lua`; the
@@ -6190,6 +6247,44 @@ The tables have no stategraph, brain or child entity, so `--declarations` and `-
 `clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists, for every table, lines 13, 17, 18, 24 and 25 as
 indeterminate (one-line guards on the item, `Physics` and `Follower`) and 138-141 (`facings == 8` and `else`, which no
 table uses). The stone tables also list the burn code (63-82, 86-87, 93-94, 100-102, 185-192): they are not burnable.
+
+## Ice boulders (`rock_ice`, `rock_ice_temperature`, `sharkboi_ice_hazard`)
+
+Three files with nearly the same code, recorded by one shared profile (`tools/profile/rock-ice-profile.mjs`) and a config
+each. Repeat the `--prefab` commands for each ID.
+
+```sh
+for p in rock_ice ice_puddle ice_splash; do python3 packages/prefab/scripts/import-rocks.py --prefab $p; done
+pnpm extract:lua --prefab rock_ice
+pnpm extract:lua --prefab rock_ice --unexecuted
+pnpm extract:lua --prefab rock_ice --scaffold rock_ice_fn --state-drafts   # fn in the other two files
+pnpm extract:lua --prefab rock_ice --scaffold SetStage --state-drafts
+pnpm extract:lua --scaffold prefabs/ice_puddle.lua --state-drafts
+pnpm extract:lua --scaffold components/savedscale.lua --state-drafts
+pnpm extract:lua --prefab rock_ice --check
+```
+
+None has a stategraph, a brain or a skin, so there is no `--declarations` or `--replay`.
+`tests/integration/rockIce.test.ts` replays the scenarios' steps on the TypeScript prefabs and compares the clips, work,
+loot, timers, sounds, tags and removal, in order.
+
+| Scenarios | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master-dedicated` | Client; a dedicated server | The construction; without a puddle on the server. |
+| `master`, `master-spring` / `-summer` / `-autumn`, `master-snow` | The first stage | `rock_ice`: `tall`, `tall`, `dryup`, `empty`. The hazard: `tall`, `tall`, then `medium` or `short` at random. `rock_ice_temperature` sets none itself, so its scenarios call `SetStage("tall")`. |
+| `master-work*` | A character, a shadow minion, another worker, 1000 works | One stage for the first two, all of them for the others; `ice` for each stage lost and the smash sound at `empty`. The hazard also takes one stage from a boat. |
+| `master-firemelt*` | `firemelt`, `stopfiremelt` | One stage melts after 4 seconds, with an `ice_splash`, unless the fire goes out. |
+| `master-spring-*`, `master-autumn-*`, `master-winter-grow`, `master-summer-melt` | `rock_ice_change` at a season progress | One stage towards the season's. |
+| `master-cold`, `master-warm*`, `master-set-stage` | `updatestage` at 0 and 1 degrees; `SetStage`'s other callers | `rock_ice_temperature` grows at 0 or below and melts above; it is removed 2 seconds after it dries up, at once while asleep. |
+| `master-grow`, `master-cleanup`, `master-cleaned-up*`, `master-collide` | The hazard's timer, arena events and a boat | Grows every 4800 seconds; melts every 30 once the arena is cleaned up; a hard hit is `ICE_MINE` work. |
+
+`clipsNotInBank` of the first two names `idle` (rock_ice.lua:83): it plays on the puddle, whose own `puddle.clips` holds
+it. `dynamicClips` lists the `STAGES` lookups, whose clips the `master-load` recording checks against each bank.
+The stage table's `icecount` is copied from the source, as the recordings only show a random count up to it.
+
+`--unexecuted` is empty for `rock_ice` and `rock_ice_temperature`. The hazard lists nine branches: 68-70, 114-118, 126-127,
+160-168, 170-171 and 184-190 need an ice at `empty` or `dryup`, which line 154 has already removed; 200-201 the same, still
+valid; 102-103 and 110-111 are the early returns of a `SetStage` no caller makes.
 
 ## Loot Stash (`klaus_sack`)
 

@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
+import type { PlayerInstance } from './player_common';
 import { PrefabInstance, type EntityQuery, type PrefabEntityDefinition } from './prefabInstance';
 import { GetSoundListenerPosition } from './sound';
 import { SoundEmitter } from './soundEmitter';
@@ -60,25 +61,37 @@ export function PlayThunderSound(lighting: PrefabInstance): void {
   new SoundEmitter(normpos).PlaySound('dontstarve/rain/thunder_close', undefined, intensity);
 }
 
-// Not ported (Lua 45-57): ScreenFlash and ShakeCamera have no port.
-// /** Lua 45-57: `local function StartFX`. */
-// export function StartFX(inst: unknown): void {
-//   void [inst];
-//   // Lua 46-56: for i, v in ipairs(AllPlayers) do
-//   //   local distSq = v:GetDistanceSqToInst(inst)
-//   //   local k = math.max(0, math.min(1, distSq / LIGHTNING_MAX_DIST_SQ))
-//   //   local intensity = -(k-1)*(k-1)*(k-1)				--k * 0.8 * (k - 2) + 0.8
-//   //
-//   //   --print("StartFX", k, intensity)
-//   //   if intensity > 0 then
-//   //   v:ScreenFlash(intensity <= 0.05 and 0.05 or intensity)
-//   //   v:ShakeCamera(CAMERASHAKE.FULL, .7, .02, intensity / 3)
-//   //   end
-//   //   end
-// }
+/** A player StartFX shakes: player_common.lua's GetDistanceSqToInst and ShakeCamera. */
+export type LightningViewer = Pick<PlayerInstance, 'GetDistanceSqToInst' | 'ShakeCamera'>;
 
-/** Lua 59-97: `local function fn`. */
-export function fn(): PrefabInstance {
+/** TheWorld as lightning.lua reaches it: AllPlayers. */
+export interface LightningWorld {
+  AllPlayers(): readonly LightningViewer[];
+}
+
+/** Lua 45-57: `local function StartFX`. */
+export function StartFX(inst: PrefabInstance, world: LightningWorld): void {
+  // Lua 46
+  for (const v of world.AllPlayers()) {
+    // Lua 47
+    const distSq = v.GetDistanceSqToInst(inst);
+    // Lua 48
+    const k = Math.max(0, Math.min(1, distSq / LIGHTNING_MAX_DIST_SQ));
+    // Lua 49: --k * 0.8 * (k - 2) + 0.8
+    const intensity = -(k - 1) * (k - 1) * (k - 1);
+
+    // Lua 52
+    if (intensity > 0) {
+      // Not ported (Lua 53): the screen flash.
+      //   v:ScreenFlash(intensity <= 0.05 and 0.05 or intensity)
+      // Lua 54
+      v.ShakeCamera('FULL', 0.7, 0.02, intensity / 3);
+    }
+  }
+}
+
+/** Lua 59-97: `local function fn`. `world` is TheWorld, a global in the Lua. */
+export function fn(world: LightningWorld): PrefabInstance {
   // Lua 60-65; 73-75: bank and build lightning, clip anim.
   const inst = new PrefabInstance(LIGHTNING_ID, new SpriteState({ name: 'anim', billboard: true }));
   inst.AddSoundEmitter();
@@ -102,8 +115,8 @@ export function fn(): PrefabInstance {
   // Lua 82-84: no dedicated server here.
   inst.DoTaskInTime(0, PlayThunderSound);
 
-  // Not ported (Lua 92): StartFX, above.
-  //   inst:DoTaskInTime(0, StartFX)
+  // Lua 92: --so we can use the position to affect the screen flash
+  inst.DoTaskInTime(0, inst => StartFX(inst, world));
 
   // Lua 94: SetCanSleep(false) is lightningPrefab's alwaysActive.
   // Lua 95
@@ -119,9 +132,9 @@ export function fn(): PrefabInstance {
 // lightning is not ported.
 
 /** Lua 128: Prefab("lightning", fn, assets), spawned through WorldFx. */
-export function lightningPrefab(): PrefabEntityDefinition<PrefabInstance> {
+export function lightningPrefab(world: LightningWorld): PrefabEntityDefinition<PrefabInstance> {
   return {
-    fn: () => fn(),
+    fn: () => fn(world),
     assets: { animationArchive: LIGHTNING_ARCHIVE, buildArchives: [LIGHTNING_ARCHIVE], bank: 'lightning' },
     // A one-shot that only plays its clip: the shared batches draw it, as world_fx.ts does its effects.
     assetOptions: { instancedAnimations: 'all' },

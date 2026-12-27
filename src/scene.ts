@@ -1,5 +1,5 @@
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
-import { prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
+import { DynamicShadows, prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
 import type { InventoryStore } from '@dontstarve-web/inventory';
 import * as CANNON from 'cannon-es';
 import { world, worldState } from './physics';
@@ -68,9 +68,12 @@ groundDisplay.bindOceanClock(worldState.clock);
 
 scene.background = new THREE.Color(initialSave.world.prefab === 'cave' ? 0x000000 : 0xbfd1e5);
 scene.add(ground, groundDisplay.root, player);
+const dynamicShadows = new DynamicShadows(scene);
+const dynamicShadowsReady = dynamicShadows.load(`${import.meta.env.BASE_URL}dst/data`);
 
 function disposeTerrain(): void {
   groundDisplay.dispose();
+  dynamicShadows.dispose();
   turfMap.dispose();
   ground.removeFromParent();
   ground.geometry.dispose();
@@ -220,6 +223,15 @@ export async function startScene(
         SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, position);
       }),
       worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
+      // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
+      worldEvents.on('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
+      worldEvents.on('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
+      worldEvents.on('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
+      worldState.weather.BindWorld({
+        PushEvent: (event, pos) => worldEvents.emit(event, pos),
+        // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
+        SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
+      }),
     );
     const farming = createFarmingManager(
       target,
@@ -242,7 +254,7 @@ export async function startScene(
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
     // world.lua: TheWorld.components.walkableplatformmanager.
-    walkableplatformmanager = new WalkablePlatformManager(turfMap);
+    walkableplatformmanager = new WalkablePlatformManager(turfMap, () => [playerInstance]);
     world.limits = createOceanLimits(turfMap);
     prefabDisposers.push(() => {
       world.limits = undefined;
@@ -303,6 +315,8 @@ export async function startScene(
     playerInstance.BindWorld({
       ...playerInstance.worldServices,
       worldEvents,
+      // TheCamera, which player_common.lua ShakeCamera shakes.
+      TheCamera: followCamera,
       isCave,
       shard: shardLink,
       groundMap: turfMap,
@@ -447,6 +461,7 @@ export async function startScene(
             () => dstLighting.prewarm(scene, camera, preparation.signal),
             preparation.signal,
           ),
+          dynamicShadowsReady,
           PrewarmSounds(initialSave.world.prefab, initialSave.players.local.prefab),
           prewarmCachedBuilds(playerInstance.equipmentAssets, [
             'pan_flute.zip',

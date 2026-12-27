@@ -64,7 +64,7 @@ declare module '../../componets/src/entityEvents' {
 /**
  * prefabs/dragonfly.lua. Not ported: PushMusic, OnIsEngagedDirty and _playingmusic (Lua 97-122), as DynamicMusic has no
  * triggeredevent; AwardRadialAchievement (Lua 232); IsSpecialEventActive, so the builds are the ordinary ones (Lua 140,
- * 162, 466); DynamicShadow (Lua 453, 457).
+ * 162, 466).
  */
 export const DRAGONFLY_ID = CONFIG.prefab;
 
@@ -97,7 +97,7 @@ export const DRAGONFLY_ART = {
   bank: CONFIG.bank,
 };
 
-// Lua 36-74. The world spawns nothing for dragonflyfurnace_blueprint and chesspiece_dragonfly_sketch: not ported.
+// Lua 36-74. The world spawns nothing for dragonflyfurnace_blueprint: not ported.
 SetSharedLootTable(DRAGONFLY_ID, CONFIG.lootTable);
 
 /** dragonfly.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. */
@@ -127,6 +127,7 @@ export class DragonflyInstance extends PrefabInstance {
   declare sg: DragonflyGraph;
   declare brain: DragonflyBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
@@ -617,6 +618,8 @@ function fn(
 
   // Lua 451-462. MakeFlyingGiantCharacterPhysics (Lua 462) is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 454, 458
+  inst.AddDynamicShadow().SetSize(6, 3.5);
   inst.setRotation(0);
   inst.setScale(CONFIG.scale);
 
@@ -793,6 +796,7 @@ function fn(
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.onRemove(() => inst.erosion.dispose());
 

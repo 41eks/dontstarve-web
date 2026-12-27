@@ -149,8 +149,7 @@ export class FirePitInstance extends PrefabInstance {
   /** updatefuelrate: TheWorld.state.israining and no rainimmunity burns the fuel faster. */
   private updatefuelrate(): void {
     const weather = this.worldServices?.weather;
-    const raining =
-      weather?.preciptype.value === 'rain' && (this.components as { rainimmunity?: object }).rainimmunity === undefined;
+    const raining = weather?.preciptype.value === 'rain' && this.components.rainimmunity === undefined;
     this.fueled.rate = raining ? 1 + FIREPIT_RAIN_RATE * weather!.precipitationRate.value : 1;
   }
 

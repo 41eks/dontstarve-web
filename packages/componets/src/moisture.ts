@@ -256,8 +256,17 @@ export class Moisture {
 
   /** Lua 213-237. */
   private _GetMoistureRateAssumingRain(): number {
-    // Not ported (Lua 214-225): rainimmunity, sheltered and inventory waterproofness components.
-    const waterproofmult = this.inherentWaterproofness + this.waterproofnessmodifiers.Get();
+    // Lua 213: self.inst.components.rainimmunity ~= nil
+    if (this.inst.components.rainimmunity !== undefined) {
+      // Lua 214: return 0
+      return 0;
+    }
+    // Not ported (Lua 218-221): the player's sheltered component.
+    // Lua 217-229
+    const waterproofmult =
+      (this.inst.components.inventory?.GetWaterproofness() ?? 0) +
+      this.inherentWaterproofness +
+      this.waterproofnessmodifiers.Get();
     if (waterproofmult >= 1) {
       return 0;
     }
@@ -270,8 +279,13 @@ export class Moisture {
 
   /** Lua 240-252. */
   GetWaterproofness(): number {
-    // Not ported (Lua 242-244): inventory:GetWaterproofness().
-    return Math.max(0, Math.min(this.inherentWaterproofness + this.waterproofnessmodifiers.Get(), 1));
+    // Lua 240-249
+    const waterproofness =
+      (this.inst.components.inventory?.GetWaterproofness() ?? 0) +
+      this.inherentWaterproofness +
+      this.waterproofnessmodifiers.Get();
+    // Lua 251: return math.clamp(waterproofness, 0, 1)
+    return Math.max(0, Math.min(waterproofness, 1));
   }
 
   /** Lua 254-265. */

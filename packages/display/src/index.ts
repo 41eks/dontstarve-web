@@ -30,6 +30,7 @@ export { type DisplayEngine, type ArchiveSpriteSource } from './displayEngine';
 export { DisplaySprite, displayLightOverride } from './displaySprites';
 export { displayLights, type DisplayLight } from './displaySprites';
 export { LightState, type LightJson } from './lightState';
+export { DynamicShadows, type DynamicShadowJson } from './dynamicShadow';
 export { type VfxJson, type VfxEmitterJson } from './vfx';
 export { Snowfall, type SnowfallJson, type SnowfallOptions } from './snowfall';
 export { Rainfall, type RainfallJson, type RainfallOptions } from './rainfall';

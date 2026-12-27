@@ -142,7 +142,8 @@ export function common<Inst extends FruitFlyEntity>(
     SpawnPrefab: (prefab, { x, y, z }) => world.spawnPrefab?.(prefab, inst.getPosition().clone().set(x, y, z)),
   };
   inst.AddSoundEmitter();
-  // Not ported (Lua 62): DynamicShadow.
+  // Lua 62: each fly sets its size.
+  inst.AddDynamicShadow();
   inst.setRotation(0);
 
   // Lua 70-73
@@ -192,6 +193,7 @@ export function BindFruitFlyLifecycle(inst: FruitFlyEntity): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;

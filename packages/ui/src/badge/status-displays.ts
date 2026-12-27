@@ -4,6 +4,7 @@ import { UiAnimState } from '@dontstarve-web/display/uiAnimState';
 import { PlaySound } from '@dontstarve-web/prefab/sound';
 import { createEffect, createSignal, readonlySignal, watchSignal } from '@dontstarve-web/signals';
 import { EFFIGY_BREAK_SOUND, HealthBadge } from './health-badge';
+import { BoatMeter } from './boat-meter';
 import { HungerBadge } from './hunger-badge';
 import { MoistureMeter } from './moisture-meter';
 import { SanityBadge } from './sanity-badge';
@@ -12,12 +13,13 @@ import { WereBadge } from './were-badge';
 import type { BadgeOwner, BadgeEvents, StatDeltaData } from './owner';
 
 export async function loadStatusArt(animRoot: string) {
-  const [buff, hunger, health, sanity, wet, effigy] = await Promise.all([
+  const [buff, hunger, health, sanity, wet, boat, effigy] = await Promise.all([
     loadUiAnim(animRoot, 'status_abigail'),
     loadBadgeArt(animRoot, 'status_hunger'),
     loadBadgeArt(animRoot, 'status_health'),
     loadBadgeArt(animRoot, 'status_sanity'),
     loadUiAnim(animRoot, 'status_wet', false),
+    loadUiAnim(animRoot, 'status_boat'),
     loadUiAnim(animRoot, 'effigy_button'),
   ]);
   return {
@@ -26,6 +28,7 @@ export async function loadStatusArt(animRoot: string) {
     sanity,
     effigy,
     moisture: { meter: hunger.meter, icon: wet, arrow: hunger.arrow },
+    boat: { meter: hunger.meter, boat },
   };
 }
 export type StatusArt = Awaited<ReturnType<typeof loadStatusArt>> & OwnerStatusArt;
@@ -64,6 +67,7 @@ export class StatusDisplays {
   /** Woodie's, in the stomach's place while he is transformed. */
   readonly wereness?: WereBadge;
   readonly moisturemeter: MoistureMeter;
+  readonly boatmeter: BoatMeter;
   /** resurrectbuttonfx: the button's breaking animation. */
   readonly resurrectbuttonfx: UiAnimState;
   private readonly ghostState = createSignal(false);
@@ -93,6 +97,8 @@ export class StatusDisplays {
       : new HealthBadge(art.health, owner);
     // Lua 335-337
     this.moisturemeter = new MoistureMeter(art.moisture);
+    // Lua 339
+    this.boatmeter = new BoatMeter(art.boat);
     // Lua 342-348
     this.resurrectbuttonfx = new UiAnimState(art.effigy);
     this.resurrectbuttonfx.setVisible(false);
@@ -110,6 +116,17 @@ export class StatusDisplays {
       owner.ListenForEvent('werenessdelta', (_inst, data) => this.WerenessDelta(data)),
       // Lua 42-45
       owner.ListenForEvent('moisturedelta', (_inst, data) => this.MoistureDelta(data)),
+      // Lua 57-61
+      owner.ListenForEvent('got_on_platform', (_inst, platform) => {
+        if (platform.components.healthsyncer) {
+          this.boatmeter.Enable(platform);
+        }
+      }),
+      owner.ListenForEvent('got_off_platform', (_inst, platform) => {
+        if (platform.components.healthsyncer) {
+          this.boatmeter.Disable();
+        }
+      }),
       // Lua 357-368: the delay keeps the button from drawing focus from entity anims, and flattens one frame's changes.
       owner.ListenForEvent('gotnewattunement', (_inst, { proxy }) => {
         if (REZ_TAGS.some(tag => proxy.IsAttunableType(tag))) {
@@ -123,6 +140,11 @@ export class StatusDisplays {
         }
       }),
     ];
+    // Lua 49-55. The new meter is closed, so there is nothing to disable off a boat (instantboatmeterclose).
+    const my_platform = owner.GetCurrentPlatform();
+    if (my_platform?.components.healthsyncer) {
+      this.boatmeter.Enable(my_platform);
+    }
     if (owner.ghostMode) {
       const ghostMode = watchSignal(owner.ghostMode, stop => this.stops.push(stop));
       this.stops.push(createEffect(() => this.OwnerSetGhostMode(ghostMode.get())));
@@ -160,6 +182,7 @@ export class StatusDisplays {
 
   dispose(): void {
     this.stops.splice(0).forEach(stop => stop());
+    this.boatmeter.dispose();
     if (this.heart instanceof OldAgeBadge) {
       this.heart.dispose();
     }
@@ -271,6 +294,7 @@ export class StatusDisplays {
     this.stomach.advance(dt);
     this.heart.advance(dt);
     this.moisturemeter.advance();
+    this.boatmeter.advance(dt);
     this.wereness?.advance(dt);
   }
 

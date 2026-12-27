@@ -8,7 +8,7 @@ import math
 from typing import Any, Callable, TypeVar, cast
 
 from dst_save_schema import (
-    ClockPhase, ClockSave, DeerHerdingSave, DeerHerdSpawnerSave, HerdLocation, MoonSave, NightmareClockSave, NightmareLengths, NightmarePhase, Number, Precipitation,
+    ClockPhase, ClockSave, DeerHerdingSave, DeerHerdSpawnerSave, HerdLocation, MoonSave, NightmareClockSave, NightmareLengths, LightningMode, NightmarePhase, Number, Precipitation,
     Season, SeasonSave, WeatherSave, WorldPrefab, WorldSystems, WorldTemperatureSave,
 )
 
@@ -17,6 +17,7 @@ CLOCK_PHASES: tuple[ClockPhase, ...] = ('day', 'dusk', 'night')
 SEASON_MODES = ('cycle', 'endless', 'always')
 NIGHTMARE_PHASES: tuple[NightmarePhase, ...] = ('calm', 'warn', 'wild', 'dawn')
 PRECIPITATION_TYPES: tuple[Precipitation, ...] = ('none', 'rain', 'snow')
+LIGHTNING_MODES: tuple[LightningMode, ...] = ('rain', 'snow', 'any', 'always', 'never')
 
 # src/tuning.ts TUNING: SEG_TIME 30 and the fixed 10 / 4 / 2 day, dusk and night segments. seasons.lua gives each
 # season its own 16 segments, which the project does not port yet: the import keeps the source phase and its progress
@@ -166,11 +167,16 @@ def convert_weather(data: object) -> WeatherSave:
     }
     if 'snowlevel' in data:
         result['snowlevel'] = number(data['snowlevel'], 'weather snowlevel', minimum=0, maximum=1)
-    # The rest belongs to unported precipitation modes, lightning, lunar hail, wetness and snow thresholds.
+    # weather.lua's lightning; caveweather.lua saves none of it.
+    if 'lightningmode' in data:
+        result['lightningmode'] = choice(data['lightningmode'], 'weather lightningmode', LIGHTNING_MODES)
+    for key in ('minlightningdelay', 'maxlightningdelay', 'nextlightningtime'):
+        if key in data:
+            result[key] = number(data[key], f'weather {key}')
+    # The rest belongs to unported precipitation modes, lunar hail, wetness and snow thresholds.
     for key in ('temperature', 'noisetime', 'moisturerateval', 'moisturerateoffset', 'moistureratemultiplier',
                 'moisturerate', 'moistureceilmultiplier', 'moisturefloormultiplier', 'lunarhaillevel', 'wetness',
-                'startsnowthreshold', 'stopsnowthreshold', 'nextlightningtime', 'minlightningdelay',
-                'maxlightningdelay'):
+                'startsnowthreshold', 'stopsnowthreshold'):
         if key in data:
             number(data[key], f'weather {key}')
     for key in ('daylight', 'snowcovered', 'wet'):
@@ -179,7 +185,7 @@ def convert_weather(data: object) -> WeatherSave:
     for key in ('season',):
         if key in data:
             choice(data[key], f'weather {key}', SEASONS)
-    for key in ('precipmode', 'lightningmode'):
+    for key in ('precipmode',):
         if key in data and type(data[key]) is not str:
             raise ValueError(f'Unsupported weather {key}')
     return result

@@ -33,6 +33,7 @@ Held equipment items share `held-item.mjs`, which covers ground and floating art
 unequip callback:
 
 - `hat`: what the wearer's `inventory:GetEquippedItem("head")` returns; `skin`: a skin of the item to apply first;
+- `player`: the wearer is a player (`isplayer`) with a `DynamicShadow` and a `skinner`; without it, it has none of them;
 - `ownerEvents`: `[name, data]` events the wearer pushes while it wears the item;
 - `deferUnequip`: run the scenario's `steps` while the item is still equipped, and unequip after them;
 - `holdsItem`: set the item's `inventoryitem.owner` to the wearer, as when it is equipped from the inventory
@@ -40,6 +41,11 @@ unequip callback:
 
 `sourceComponents` names components that run their original Lua instead of a stand-in. `RemoveComponent` then calls the
 component's `OnRemoveFromEntity` after it left `inst.components`, as `EntityScript:RemoveComponent` does.
+
+With `componentUpdates: true`, an original component finds what it asks of its entity: `StartUpdatingComponent`,
+`AddOrRemoveTag` and the replica setters of `health` and `equippable`. `entity:GetParent()` returns the inst whose
+`entity` was given to `SetParent`. `voidcloth-umbrella-config.mjs` runs `equippable`, `fueled`, `machine` and
+`raindome` this way, so an equip, a depletion or a switch reaches the prefab's callbacks as in the game.
 
 A step names an entity argument by string. `prefab:<name>` is the entity the `fn` of a prefab in the profile's file or
 `prefabFiles` builds, the same one at each use; `doer` with `scenario.doer.inventory` records `inventory:GiveItem`.

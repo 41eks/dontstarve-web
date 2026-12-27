@@ -130,6 +130,8 @@ export function bernieItemPrefabs(world: ItemPrefabWorld): Record<string, ItemPr
           return;
         }
         inst.bernieWorld = bernieWorld;
+        // bernie_inactive.lua 240, 246
+        inst.AddDynamicShadow().SetSize(1, 0.5);
         inst.OnEntitySleep = deactivate;
         inst.OnEntityWake = activate;
         inst.ListenForEvent('onputininventory', deactivate);
@@ -148,6 +150,7 @@ export class BernieInstance extends PrefabInstance implements BernieStateInst {
   };
   declare sg: ReturnType<typeof createBernieStateGraph>;
   declare animstate: AnimPlayback;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   declare GoInactive: () => ItemEntity | undefined;
 
   bernieleader?: BerniePlayer;
@@ -276,6 +279,8 @@ function configureCreature(inst: BernieInstance): void {
 
 function activefn(world: BernieWorld): BernieInstance {
   const inst = new ActiveBernie(BERNIE_ACTIVE_ID, world);
+  // bernie_active.lua 123, 128
+  inst.AddDynamicShadow().SetSize(1, 0.5);
   configureCreature(inst);
   inst.GoBig = gobig.bind(undefined, inst);
   inst.SetStateGraph(entity => createBernieStateGraph(entity, false));
@@ -285,6 +290,8 @@ function activefn(world: BernieWorld): BernieInstance {
 
 function bigfn(world: BernieWorld): BernieInstance {
   const inst = new BigBernie(BERNIE_BIG_ID, world);
+  // bernie_big.lua 624, 629
+  inst.AddDynamicShadow().SetSize(2.75, 1.3);
   configureCreature(inst);
   inst.onLeaderChanged = onLeaderChanged.bind(undefined, inst);
   inst.OnLoad = onloadBig;

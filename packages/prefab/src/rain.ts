@@ -9,7 +9,8 @@ import {
   type SpriteState,
 } from '@dontstarve-web/display';
 import { createArchiveEntity, createEmptyEntity, type PrefabInstance } from './prefabInstance';
-import { PlaySound, type SoundHandle } from './sound';
+import type { SoundEventPath } from './sound';
+import { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
 
 /** prefabs/rain.lua's emitter. */
@@ -27,6 +28,9 @@ export const RAIN_FX: RainfallJson = {
 };
 
 const SOUND = 'dontstarve/AMB/rain';
+/** weather.lua 312 and caveweather.lua 229: StartUmbrellaRainSound's sound. */
+export const UMBRELLA_RAIN_SOUND = 'dontstarve/rain/rain_on_umbrella';
+export const CAVE_UMBRELLA_RAIN_SOUND = 'dontstarve/cave/cave_rain_on_umbrella';
 const TICK_TIME = 1 / 30;
 const MAX_TICKS_PER_FRAME = 10;
 /** weather.lua: `splashes_per_tick = 2 * preciprate`. */
@@ -46,6 +50,10 @@ export interface RainEffectOptions {
   camera: THREE.Camera;
   /** weather.lua's `CalculatePrecipitationRate()`; 0 is dry, 1 is the heaviest rain. */
   rate: ReadonlySignal<number>;
+  /** _activatedplayer.replica.inventory. */
+  inventory: { EquipHasTag(tag: string): boolean };
+  /** The rain on a worn umbrella: the surface's or the caves'. */
+  umbrellaSound: SoundEventPath;
 }
 
 /** A pooled raindrop fx entity. */
@@ -60,7 +68,8 @@ const unitRand = () => Math.random() * 2 - 1;
 
 /**
  * rain.lua + the rain-driving part of weather.lua's OnUpdate: a nonpersistent FX emitter parented to the player,
- * its pooled `raindrop` splashes, and the `dontstarve/AMB/rain` ambience whose `intensity` follows the rate.
+ * its pooled `raindrop` splashes, the `dontstarve/AMB/rain` ambience whose `intensity` follows the rate, and the rain
+ * on a worn umbrella, which quietens it.
  * Rain declares its emitter; the display draws it. The weather state machine itself is not ported; `rate` is its only input.
  */
 export class RainEffect {
@@ -74,7 +83,8 @@ export class RainEffect {
   private readonly raindrop: ArchiveSpriteSource;
   private readonly splashes: Splash[] = [];
   private readonly pool: Splash[] = [];
-  private sound?: SoundHandle;
+  /** TheWorld's and TheFocalPoint's emitters: both sound at the listener. */
+  private readonly SoundEmitter = new SoundEmitter();
   private disposed = false;
   private tickRemainder = 0;
   private splashesPerTick = 0;
@@ -102,19 +112,53 @@ export class RainEffect {
     this.stopRate = createEffect(() => this.setRate(options.rate.get()));
   }
 
-  /** weather.lua OnUpdate: splash rate and ambient sound follow the precipitation rate. */
+  /** weather.lua OnUpdate: the splash rate follows the precipitation rate. */
   private setRate(rate: number): void {
     this.splashesPerTick = SPLASHES_PER_TICK * rate;
-    if (rate <= 0) {
-      this.sound?.stop();
-      this.sound = undefined;
+  }
+
+  /** weather.lua OnUpdate, Lua 964-1002 and 1023-1026. */
+  private updateSounds(): void {
+    let preciprate_sound = this.options.rate.value;
+    if (preciprate_sound <= 0) {
+      this.StopAmbientRainSound();
+      this.StopUmbrellaRainSound();
       return;
     }
-    // StartAmbientRainSound plays once, then only updates the `intensity` parameter.
-    if (!this.sound?.isPlaying()) {
-      this.sound = PlaySound(SOUND);
+    // Not ported (Lua 978-989): the rain dome (raindomewatcher) and shelter under a tree (sheltered) come first.
+    if (this.options.inventory.EquipHasTag('umbrella')) {
+      preciprate_sound -= 0.4;
+      this.StartUmbrellaRainSound();
+    } else {
+      this.StopUmbrellaRainSound();
     }
-    this.sound.setParameter?.('intensity', rate);
+    if (preciprate_sound > 0) {
+      this.StartAmbientRainSound(preciprate_sound);
+    } else {
+      this.StopAmbientRainSound();
+    }
+  }
+
+  /** Lua 256-270. Not ported: lunar hail's sound. */
+  private StartAmbientRainSound(intensity: number): void {
+    if (!this.SoundEmitter.PlayingSound('rain')) {
+      this.SoundEmitter.PlaySound(SOUND, 'rain');
+    }
+    this.SoundEmitter.SetParameter('rain', 'intensity', intensity);
+  }
+  /** Lua 272-277. */
+  private StopAmbientRainSound(): void {
+    this.SoundEmitter.KillSound('rain');
+  }
+  /** Lua 302-322. Not ported: lunar hail's sound and those of a metal umbrella (winona_teleumbrella). */
+  private StartUmbrellaRainSound(): void {
+    if (!this.SoundEmitter.PlayingSound('umbrellarainsound')) {
+      this.SoundEmitter.PlaySound(this.options.umbrellaSound, 'umbrellarainsound');
+    }
+  }
+  /** Lua 324-329. */
+  private StopUmbrellaRainSound(): void {
+    this.SoundEmitter.KillSound('umbrellarainsound');
   }
 
   /** rain.lua's `SpawnRaindropAtXZ`, reusing pooled instances like `GetPooledFx`. */
@@ -181,6 +225,7 @@ export class RainEffect {
     if (this.disposed || !Number.isFinite(dt) || dt <= 0) {
       return;
     }
+    this.updateSounds();
     this.tickRemainder = Math.min(this.tickRemainder + dt, TICK_TIME * MAX_TICKS_PER_FRAME);
     while (this.tickRemainder >= TICK_TIME) {
       this.tickRemainder -= TICK_TIME;
@@ -203,8 +248,7 @@ export class RainEffect {
     }
     this.disposed = true;
     this.stopRate();
-    this.sound?.stop();
-    this.sound = undefined;
+    this.SoundEmitter.KillAllSounds();
     this.rainfall.dispose();
     this.emitter.instance.remove();
     this.emitter.display.dispose();

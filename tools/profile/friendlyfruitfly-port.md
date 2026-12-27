@@ -307,5 +307,5 @@ results and the tending. Also where the brain sends it, and whom `GetLeader`, `G
 answer. Not compared: the order of the brain's node visits. Each operation is within two ticks of Lua's, as in
 [the bishop](bishop-port.md).
 
-Not ported: `DynamicShadow` (62, 405), `override_combat_fx_size` and `override_combat_fx_height` (429–430), and the other
+Not ported: `override_combat_fx_size` and `override_combat_fx_height` (429–430), and the other
 prefabs of the file. Without a `fruitflyfruit` nothing in the game leads the fly.

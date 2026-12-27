@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../src/debugCommands';
+import { Weather, type LightningMode } from '../../packages/componets/src/weather';
 import { HeadSlot, InventorySlot, equipmentSlotAddress, inventorySlotAddress } from '../../packages/inventory/src';
 import { HAT_ITEM_SPECS } from '../../packages/prefab/src/hats';
 import { createPickupInventory } from '../fixtures/pickupFixture';
@@ -207,6 +208,34 @@ describe('debug command punctuation', () => {
     expect((await run(set)).ok).toBe(false);
     expect((await run('TheWorld:PushEvent("ms_setnightmarephase", "none")', clock)).ok).toBe(false);
     expect(clock.SetPhase).toHaveBeenCalledOnce();
+  });
+
+  it('sets the surface weather lightning mode with ms_setlightningmode, and rejects other modes', async () => {
+    const weather = new Weather({ totalDayTime: 480, temperature: () => 20, lightning: true });
+    const run = (command: string, set?: (mode: LightningMode) => void) =>
+      executeDebugCommand(
+        command,
+        createInventory(),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        set,
+      );
+    try {
+      const set = (mode: LightningMode) => weather.OnSetLightningMode(mode);
+      expect((await run(`TheWorld:PushEvent('ms_setlightningmode', 'always')`, set)).ok).toBe(true);
+      expect(weather.OnSave().lightningmode).toBe('always');
+      expect((await run('TheWorld:PushEvent("ms_setlightningmode", "sometimes")', set)).ok).toBe(false);
+      expect((await run('TheWorld:PushEvent("ms_setlightningmode", "never")')).ok).toBe(false);
+      expect(weather.OnSave().lightningmode).toBe('always');
+    } finally {
+      weather.dispose();
+    }
   });
 
   it('reports an unavailable c_gonext lookup', async () => {

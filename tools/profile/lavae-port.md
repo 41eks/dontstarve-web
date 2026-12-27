@@ -259,6 +259,6 @@ outcome of every `TryAttack` and what `KeepTargetFn` answers.
 
 Timing: each operation is within two ticks of Lua's, as in [the bishop](bishop-port.md).
 
-Not ported: `DynamicShadow`, `replica.health:SetIsDead` (client only) and `lavae_pet`'s states.
+Not ported: `replica.health:SetIsDead` (client only) and `lavae_pet`'s states.
 `prefabs/dragonfly.lua` `OnLavaeSpawn` calls `LockTargetFn`, see [the dragonfly](dragonfly-port.md); a lavae spawned without
 a mother resets within three seconds and goes to a lava pond.

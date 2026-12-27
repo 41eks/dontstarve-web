@@ -45,7 +45,7 @@ import { GetTime } from '../../componets/src/gameTimeScheduler';
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
 /**
- * prefabs/fruitdragon.lua. Not ported: drownable (Lua 444; no drownable component), DynamicShadow (Lua 381, 384),
+ * prefabs/fruitdragon.lua. Not ported: drownable (Lua 444; no drownable component),
  * GetDebugString (Lua 348-354, 476-477; no debug string view), and MakeHauntablePanicAndIgnite's ignite branch, which
  * the source comments out.
  */
@@ -103,6 +103,7 @@ export class FruitDragonInstance extends PrefabInstance implements FruitDragonSt
   declare sg: ReturnType<typeof FruitDragonStateGraph>;
   declare brain: FruitDragonBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   sounds: FruitDragonSounds = CONFIG.sounds;
@@ -617,9 +618,8 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
-  // Not ported (Lua 381, 384): no DynamicShadow is ported.
-  // inst.entity:AddDynamicShadow()
-  // inst.DynamicShadow:SetSize(2, 0.75)
+  // Lua 382, 385
+  inst.AddDynamicShadow().SetSize(2, 0.75);
   // Lua 385: Transform:SetFourFaced.
   inst.setRotation(0);
 
@@ -729,6 +729,7 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   inst.erosion = erosion;
   health.SetDeathFade(() => {

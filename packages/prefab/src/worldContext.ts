@@ -19,6 +19,10 @@ export interface WorldEvents {
   spawnAsh: THREE.Vector3;
   resetruins: undefined;
   ms_sendlightningstrike: THREE.Vector3;
+  /** weather.lua OnSetLightningMode: a LIGHTNING_MODE_NAMES name; any other keeps the mode. */
+  ms_setlightningmode: string;
+  /** weather.lua OnSetLightningDelay. */
+  ms_setlightningdelay: { min?: number; max?: number };
   /** TheWorld.net's warnquake: monkeybarrel calls its children home before a quake. */
   warnquake: undefined;
   ms_deltamoisture: number;

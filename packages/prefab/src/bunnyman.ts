@@ -416,6 +416,8 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
+  // Lua 352, 359
+  inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.AnimState.DeclareAnimationAssets(CONFIG.animationArchives, sprites.archives);
   inst.AnimState.SetBuild(normalArchive);
   inst.setRotation(0);
@@ -463,7 +465,9 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   // Not ported (Lua 424-427): combat replica panic_thresh and speech string callbacks.
   combat.SetShouldAggroFn((_, target) => ShouldAggro(inst, target));
   MakeMediumBurnableCharacter(inst, CONFIG.hitEffectSymbol);
-  addComponent(inst, 'named', Named, CONFIG.names).PickNewName();
+  const named = addComponent(inst, 'named', Named);
+  named.possiblenames = CONFIG.names;
+  named.PickNewName();
   addComponent(inst, 'follower', Follower<PrefabInstance>).maxfollowtime = CONFIG.maxfollowtime;
   const health = addComponent(inst, 'health', Health, undefined);
   health.StartRegen(...CONFIG.regen);
@@ -471,6 +475,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

@@ -90,6 +90,7 @@ export class GlommerInstance extends PrefabInstance {
   declare sg: GlommerGraph;
   declare brain: GlommerBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
@@ -223,7 +224,8 @@ export const fn = luaFunction(
     inst.moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));
     inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isPassableAtPoint });
     inst.AddSoundEmitter();
-    // Not ported (Lua 79, 83): DynamicShadow, which no prefab ports.
+    // Lua 79, 83
+    inst.AddDynamicShadow().SetSize(2, 0.75);
     // Lua 84: SetFourFaced is the class's setRotation.
     inst.setRotation(0);
 
@@ -331,6 +333,7 @@ function BindGlommerLifecycle(inst: GlommerInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;

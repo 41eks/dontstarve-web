@@ -24,18 +24,23 @@ ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsg
 
 # GetActionFailString(inst, action, reason): the ported actions' failure lines and each character's fallback.
 ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'ROW_FAIL', 'USEKLAUSSACKKEY', 'PICKUP',
-                     'CAST_POCKETWATCH', 'DISMANTLE_POCKETWATCH')
+                     'CAST_POCKETWATCH', 'DISMANTLE_POCKETWATCH', 'TEACH')
 
 
 # worm.lua displaynamefn: STRINGS.NAMES of what the worm looks like; nightmarefissure.lua, shadowthrall_horns.lua and
 # shadowthrall_hands.lua displaynamefn; beequeenhive.lua BaseDisplayNameFn.
 NAMES = ('WORM', 'WORM_DIRT', 'WORM_PLANT', 'DREADSTONE_STACK', 'SHADOWTHRALL_HORNS_ALLEGIANCE',
-         'SHADOWTHRALL_HANDS_ALLEGIANCE', 'BEEQUEENHIVE', 'BEEQUEENHIVEGROWING')
+         'SHADOWTHRALL_HANDS_ALLEGIANCE', 'BEEQUEENHIVE', 'BEEQUEENHIVEGROWING', 'BLUEPRINT', 'BLUEPRINT_RARE', 'UNKNOWN',
+         'SKETCH')
+# blueprint.lua names a blueprint after the recipe it teaches.
+RECIPE_NAMES = {recipe['name'].upper() for recipe in json.loads(
+    (Path(__file__).resolve().parents[2] / 'animation/recipes.json').read_text(encoding='utf8'))['recipes']}
 
 
 def wanted(path):
     # farm_plants.lua RandomSeedDescriptionFn names the plant an identified seed grows into.
-    if path[:2] == ['STRINGS', 'NAMES'] and len(path) == 3 and (path[2] in NAMES or path[2].startswith('FARM_PLANT_')):
+    if path[:2] == ['STRINGS', 'NAMES'] and len(path) == 3 and (
+            path[2] in NAMES or path[2] in RECIPE_NAMES or path[2].startswith('FARM_PLANT_')):
         return path[1:]
     if path[:2] in (['STRINGS', 'ARCHIVE_RUNE_STATUE'], ['STRINGS', 'NIGHTMARE_OVERGROWTH']):
         return path[1:]

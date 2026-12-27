@@ -6,9 +6,14 @@ import { OldAgeBadge } from '../../packages/ui/src/badge/wanda-age-badge';
 import type { UiAnimAsset } from '../../packages/animation/src/uiAnim';
 import { UiDisplay, type UiNode } from '../../packages/display/src/uiDisplay';
 import { playerStatsFixture } from '../fixtures/playerStatsFixture';
-import { bindWorldContent, createSignal } from '../../packages/signals/src';
+import { bindWorldContent, createSignal, scheduler } from '../../packages/signals/src';
 import { createTestWorldSources } from '../fixtures/worldContentFixture';
 import { addComponent } from '../../packages/prefab/src/components';
+import { Health } from '../../packages/componets/src/health';
+import { HealthSyncer } from '../../packages/componets/src/healthsyncer';
+import type { PlatformEntity } from '../../packages/prefab/src/walkablePlatformMap';
+import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { SpriteState } from '../../packages/display/src';
 import { OldAger } from '../../packages/componets/src/oldager';
 import { Wereness } from '../../packages/componets/src/wereness';
 
@@ -57,6 +62,18 @@ function statusArt(): StatusArt {
     oldage: art('status_oldage', { anim: 1, year: 1, day: 1 }),
     were: art('status_were', { frame: 23, new: 12, destroy: 22 }),
     moisture: { meter, icon: art('status_wet', {}), arrow },
+    boat: {
+      meter,
+      boat: art('status_boat', {
+        open_pre: 5,
+        open_pst: 5,
+        close_pre: 4,
+        close_pst: 6,
+        arrow_pre: 4,
+        arrow_loop: 20,
+        arrow_pst: 5,
+      }),
+    },
     hunger: { meter, pulse, icon: art('status_hunger', {}), arrow },
     health: {
       meter,
@@ -337,6 +354,7 @@ it("puts Woodie's were meter in the stomach's place while he is transformed, but
     ghostMode: player.ghostMode,
     components: player.components,
     hasTag: tag => player.hasTag(tag),
+    GetCurrentPlatform: () => player.GetCurrentPlatform(),
     ListenForEvent: (event, fn) => player.ListenForEvent(event, fn as never),
   };
   const status = new StatusDisplays(statusArt(), owner);
@@ -377,4 +395,57 @@ it("puts Woodie's were meter in the stomach's place while he is transformed, but
     status.dispose();
     player.remove();
   }
+});
+
+it('opens the boat meter aboard, shows and pulses its health, points at a leak, and closes ashore', () => {
+  const player = playerStatsFixture({});
+  const status = new StatusDisplays(statusArt(), player);
+  const meter = status.boatmeter;
+  const { display } = countingDisplay(meter.nodes);
+  const advance = (ticks: number) => {
+    for (let i = 0; i < ticks; i++) {
+      display.update(1000 / 30);
+      status.advance(1000 / 30);
+      scheduler.advance(1 / 30);
+    }
+  };
+  const boat: PrefabInstance & { readonly components: { healthsyncer?: HealthSyncer } } = new PrefabInstance(
+    'boat',
+    new SpriteState({ name: '' }),
+  );
+  const health = addComponent(boat, 'health', Health, 200);
+  addComponent(boat, 'healthsyncer', HealthSyncer).max_health = 200;
+  const platform = boat as unknown as PlatformEntity;
+  advance(2);
+  expect([meter.stateName, meter.active.value]).toEqual(['closed', false]);
+
+  player.PushEvent('got_on_platform', platform);
+  advance(2);
+  expect([meter.stateName, meter.active.value]).toEqual(['open_pre', false]);
+  advance(20);
+  expect([meter.stateName, meter.active.value, meter.number]).toEqual(['open', true, '200']);
+  expect(meter.badge.playback.value!.clip).toMatchObject({ name: 'anim', percent: 0 });
+
+  health.DoDelta(-50.5);
+  advance(1);
+  expect(meter.number).toBe('150');
+  expect(meter.icon.look.value.tint).toEqual([1, 0, 0]);
+  advance(7);
+  expect(meter.icon.look.value.tint).toEqual([1, 1, 1]);
+
+  boat.addTag('is_leaking');
+  advance(1);
+  expect(meter.leak_anim.playback.value).toMatchObject({
+    clip: { name: 'arrow_pre' },
+    queue: [{ name: 'arrow_loop' }],
+  });
+  boat.removeTag('is_leaking');
+  advance(1);
+  expect(meter.leak_anim.playback.value!.clip.name).toBe('arrow_pst');
+
+  player.PushEvent('got_off_platform', platform);
+  advance(20);
+  expect([meter.stateName, meter.active.value]).toEqual(['closed', false]);
+  display.dispose();
+  status.dispose();
 });

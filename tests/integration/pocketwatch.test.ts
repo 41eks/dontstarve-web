@@ -147,6 +147,27 @@ it('heals with the ageless watch, which then recharges', async () => {
   }
 }, 60_000);
 
+it('cuts a failed cast short', async () => {
+  const s = await setup();
+  try {
+    const watch = await s.give('pocketwatch_heal');
+    s.ticks(1);
+    watch.components.rechargeable.Discharge(120);
+    s.inst.sg.pushBufferedAction(createBufferedAction('CAST_POCKETWATCH', { doer: s.inst, invobject: watch }));
+    s.ticks(1);
+    expect(s.inst.sg.stateName).toBe('pocketwatch_cast');
+    let left = 0;
+    while (s.inst.sg.stateName === 'pocketwatch_cast' && left++ < 200) {
+      s.ticks(1);
+    }
+    expect(s.inst.sg.stateName).toBe('idle');
+    // Frame 28 of the cast jumps to its frame 34: 7 frames and the 12 of useitem_pst are left, not 61 in all.
+    expect(left).toBeLessThan(50);
+  } finally {
+    s.dispose();
+  }
+}, 60_000);
+
 it('marks a point with the backtrek watch, shows its marker and goes back there', async () => {
   const s = await setup();
   try {

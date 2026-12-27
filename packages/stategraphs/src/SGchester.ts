@@ -344,6 +344,7 @@ function OnDevoured(inst: Companion, data: Devoured | undefined): void {
   inst.sprite.clearAnimation();
   inst.StopBrain('SGchester_devoured');
   inst.Hide();
+  inst.DynamicShadow.Enable(false);
   ToggleOffPhysics(inst);
   if (attacker.isValid()) {
     inst.sg.statemem.attacker = attacker;
@@ -400,6 +401,7 @@ function OnDevouredExit(inst: Companion): void {
   }
   inst.RestartBrain('SGchester_devoured');
   inst.Show();
+  inst.DynamicShadow.Enable(true);
   if (inst.sg.statemem.isphysicstoggle) {
     ToggleOnPhysics(inst);
   }

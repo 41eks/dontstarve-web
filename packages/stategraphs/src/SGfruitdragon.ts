@@ -1,3 +1,4 @@
+import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import { isValidInst, type CombatInst } from '../../componets/src/combat';
@@ -22,7 +23,7 @@ import { PlayFootstep, type FootstepInst } from '../../prefab/src/worldtiledefs'
  * stategraphs/SGfruitdragon.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
  * CommonHandlers.OnSink / OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (Lua 18-19, 404-405; no
  * drownable), the GOHOME action handler (Lua 8; the graph declares no `gohome` state and nothing pushes GOHOME to a
- * fruit dragon) and DynamicShadow:Enable (no DynamicShadow is ported).
+ * fruit dragon).
  */
 export type FruitDragonStateName =
   | 'idle'
@@ -94,6 +95,7 @@ export interface FruitDragonFireTarget {
 /** The fruit dragon as its stategraph reads and drives it. */
 export interface FruitDragonStateInst extends StateGraphOwner, CommonStatesInst, FireDamageDoer, FootstepInst {
   readonly sg: FruitDragonStateGraph & CommonStatesInst['sg'];
+  readonly DynamicShadow: DynamicShadow;
   readonly components: CommonStatesInst['components'] & {
     health: { IsDead(): boolean };
     locomotor: {
@@ -290,8 +292,7 @@ const attack_fire_sound = luaFunction('function@165', (inst: FruitDragonStateIns
 /** Lua 166-169. */
 const attack_fire_light_on = luaFunction('function@166', (inst: FruitDragonStateInst): void => {
   inst.Light.Enable(true);
-  // Not ported (Lua 168): no DynamicShadow is ported.
-  // inst.DynamicShadow:Enable(false)
+  inst.DynamicShadow.Enable(false);
 });
 /** Lua 170-186. */
 const attack_fire_ring = luaFunction('function@170', (inst: FruitDragonStateInst): void => {
@@ -318,15 +319,13 @@ const attack_fire_ring = luaFunction('function@170', (inst: FruitDragonStateInst
 /** Lua 188-192. */
 const attack_fire_light_off = luaFunction('function@188', (inst: FruitDragonStateInst): void => {
   inst.Light.Enable(false);
-  // Not ported (Lua 190): no DynamicShadow is ported.
-  // inst.DynamicShadow:Enable(true)
+  inst.DynamicShadow.Enable(true);
   inst.sg.removeStateTag('busy');
 });
 /** Lua 200-203. */
 const attack_fire_onexit = luaFunction('attack_fire.onexit', (inst: FruitDragonStateInst): void => {
   inst.Light.Enable(false);
-  // Not ported (Lua 202): no DynamicShadow is ported.
-  // inst.DynamicShadow:Enable(true)
+  inst.DynamicShadow.Enable(true);
 });
 
 /** Lua 210-214. */

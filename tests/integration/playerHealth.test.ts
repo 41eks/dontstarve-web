@@ -225,6 +225,7 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     expect(instance.starting_inventory).toBeUndefined();
     expect(instance.ghostMode.value).toBe(true);
     expect(instance.hasTag('playerghost')).toBe(true);
+    expect(instance.sprite.sprite.value.shadow).toEqual({ width: 1.3, height: 0.6, enabled: false });
     // The amulet inst itself is the source, back on the ground.
     amulet.ReturnToScene();
     amulet.setPosition(4, 0, 0);
@@ -242,6 +243,7 @@ it('resurrects a loaded ghost from a haunted amulet, wearing that inst and retur
     expect(instance.sg.stateName).toBe('amulet_rebirth');
     expect(instance.ghostMode.value).toBe(false);
     expect(instance.hasTag('playerghost')).toBe(false);
+    expect(instance.sprite.sprite.value.shadow!.enabled).toBe(true);
     expect(instance.stats.health.penalty).toBe(0);
     // SGwilson amulet_rebirth: the worn amulet leaves the inventory and is removed, the HUD is hidden, and at
     // frame 80 the sleepers nearby go to sleep for 20 seconds.

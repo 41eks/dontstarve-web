@@ -327,6 +327,6 @@ their results, what they do to the plant or soil, the flies and weeds spawned, t
 `TryAttack`'s results, where the locomotor is sent, and what the prefab's and the brain's functions answer. Not compared:
 the order of the brain's node visits. Each operation is within two ticks of Lua's, as in [the bishop](bishop-port.md).
 
-Not ported: `DynamicShadow` (200, 304), `override_combat_fx_size` and `override_combat_fx_height` (221, 322–323),
+Not ported: `override_combat_fx_size` and `override_combat_fx_height` (221, 322–323),
 `OnSave` (103–107), which saves nothing, and `fruitflyfruit`, so the lord drops nothing for it.
 `components/lordfruitflytrigger.lua`, the only caller of the plants' `_activatefn`, is added by no prefab of this source.

@@ -463,6 +463,14 @@ export interface BookstationSaveData {
   burnt?: boolean;
 }
 
+/** bundlewrap_blueprint. */
+export interface BundlewrapBlueprintSaveData {
+  /** runtime. */
+  is_rare?: boolean;
+  /** runtime. */
+  recipetouse: string;
+}
+
 /** bunnyman. */
 export interface BunnymanSaveData {
   /** save. */
@@ -2509,16 +2517,16 @@ export interface RockAvocadoBushSaveData {
 
 /** rock_ice. */
 export interface RockIceSaveData {
-  /** static. prefabs/rock_ice.lua:285. */
-  remove_on_dryup?: unknown;
-  /** save, static. prefabs/rock_ice.lua:284. */
+  /** runtime, static. prefabs/rock_ice.lua:285. */
+  remove_on_dryup?: boolean;
+  /** runtime, save, static. prefabs/rock_ice.lua:284. */
   stage: string;
 }
 
 /** rock_ice_temperature. */
 export interface RockIceTemperatureSaveData {
-  /** static. prefabs/rock_ice_temperature.lua:223. */
-  stage: unknown;
+  /** runtime, static. prefabs/rock_ice_temperature.lua:223. */
+  stage: string;
 }
 
 /** rock_petrified_tree. */
@@ -2891,7 +2899,7 @@ export interface SharkboiSaveData {
 
 /** sharkboi_ice_hazard. */
 export interface SharkboiIceHazardSaveData {
-  /** save, static. prefabs/sharkboi_ice_hazard.lua:228. */
+  /** runtime, save, static. prefabs/sharkboi_ice_hazard.lua:228. */
   stage: string;
 }
 
@@ -3003,7 +3011,7 @@ export interface SkeletonPlayerSaveData {
 export interface SketchSaveData {
   /** static. prefabs/sketch.lua:74. */
   sketchid?: number;
-  /** save, static. prefabs/sketch.lua:76. */
+  /** runtime, save, static. prefabs/sketch.lua:76. */
   sketchitem: string;
 }
 
@@ -4162,6 +4170,7 @@ export interface PrefabSaveData {
   book_horticulture_spell: BookHorticultureSpellSaveData;
   booklight: BooklightSaveData;
   bookstation: BookstationSaveData;
+  bundlewrap_blueprint: BundlewrapBlueprintSaveData;
   bunnyman: BunnymanSaveData;
   burntground: BurntgroundSaveData;
   campfire: CampfireSaveData;

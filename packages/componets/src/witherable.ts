@@ -22,7 +22,7 @@ export interface WitherableCrop {
 export interface WitherableInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
-  readonly components?: { readonly crop?: WitherableCrop };
+  readonly components?: { readonly crop?: WitherableCrop; readonly rainimmunity?: unknown };
 }
 
 /**
@@ -159,8 +159,12 @@ export class Witherable {
     this.task.stop();
     this.delay.stop();
   }
+  /** Lua 71-73: IsExposedToRain. */
+  private IsExposedToRain(): boolean {
+    return this.rain?.value === 'rain' && this.inst.components?.rainimmunity === undefined;
+  }
   private check(): void {
-    const raining = this.rain?.value === 'rain';
+    const raining = this.IsExposedToRain();
     if (this.IsWithered()) {
       if (this.temperature() < this.rejuvenateTemp || raining) {
         this.ForceRejuvenate();
@@ -194,7 +198,7 @@ export class Witherable {
     });
     // DelayRejuvenate(TOTAL_DAY_TIME) only acts when CanRejuvenate.
     if (this.enabled && this.CanRejuvenate()) {
-      if (this.rain?.value !== 'rain') {
+      if (!this.IsExposedToRain()) {
         this.delay.start(480);
       } else {
         this.Start();

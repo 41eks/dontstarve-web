@@ -167,5 +167,5 @@ Done. The port is in `packages/prefab/src/wanda.ts`, `pocketwatch*.ts` and `staf
 
 Not ported, each marked `Not ported` at its place in the code because what it needs is missing: the riding effects (no
 rider), `pocketwatch_revive_reviver`, the recipe a recall watch teaches (the builder learns none), `foodaffinity`, corpses,
-the seamless swap, the teleport refusals of the vault and wagpunk arenas, the bloom effect, and the player shadow's own
-switch and footstep in the landing states.
+the seamless swap, the teleport refusals of the vault and wagpunk arenas, the bloom effect, and the footstep in
+`pocketwatch_portal_land`.

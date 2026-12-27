@@ -43,7 +43,9 @@
         "moistureceil": 11392.370117188,
         "preciptype": "none",
         "peakprecipitationrate": 0.73351341485977,
-        "snowlevel": 0
+        "snowlevel": 0,
+        "lightningmode": "rain",
+        "nextlightningtime": 26.117166258268
       },
       "farming_manager": {
         "nutrientgrid": [
@@ -699475,6 +699477,904 @@
           }
         }
       ],
+      "sketch": [
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111812",
+          "transform": {
+            "position": [
+              -40.2,
+              0.0,
+              -559.329
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "麋鹿鹅雕塑草图"
+            },
+            "sketchitem": "chesspiece_moosegoose"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111814",
+          "transform": {
+            "position": [
+              1435.635,
+              0.0,
+              1038.339
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "恐怖之眼雕塑草图"
+            },
+            "sketchitem": "chesspiece_eyeofterror"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111816",
+          "transform": {
+            "position": [
+              1175.796,
+              0.0,
+              -475.059
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111818",
+          "transform": {
+            "position": [
+              1207.206,
+              0.0,
+              -475.017
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111820",
+          "transform": {
+            "position": [
+              -1696.95,
+              0.0,
+              -222.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111822",
+          "transform": {
+            "position": [
+              1185.402,
+              0.0,
+              -494.547
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111824",
+          "transform": {
+            "position": [
+              -1508.379,
+              0.0,
+              -446.541
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111826",
+          "transform": {
+            "position": [
+              1335.012,
+              0.0,
+              -474.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111828",
+          "transform": {
+            "position": [
+              -1177.77,
+              0.0,
+              -341.598
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111830",
+          "transform": {
+            "position": [
+              1253.229,
+              0.0,
+              1082.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "女王雕塑草图"
+            },
+            "sketchitem": "chesspiece_muse"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111832",
+          "transform": {
+            "position": [
+              -687.648,
+              0.0,
+              -362.274
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111834",
+          "transform": {
+            "position": [
+              -1174.377,
+              0.0,
+              -391.422
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "女王雕塑草图"
+            },
+            "sketchitem": "chesspiece_muse"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111836",
+          "transform": {
+            "position": [
+              -1110.462,
+              0.0,
+              -867.171
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "拾荒疯猪雕塑草图"
+            },
+            "sketchitem": "chesspiece_daywalker2"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111838",
+          "transform": {
+            "position": [
+              62.874,
+              0.0,
+              -522.183
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111840",
+          "transform": {
+            "position": [
+              -1468.17,
+              0.0,
+              -706.665
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "帝王蟹雕塑草图"
+            },
+            "sketchitem": "chesspiece_crabking"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111842",
+          "transform": {
+            "position": [
+              421.482,
+              0.0,
+              530.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111844",
+          "transform": {
+            "position": [
+              -719.649,
+              0.0,
+              -324.336
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "麋鹿鹅雕塑草图"
+            },
+            "sketchitem": "chesspiece_moosegoose"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111846",
+          "transform": {
+            "position": [
+              -155.646,
+              0.0,
+              66.972
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "卒子雕塑草图"
+            },
+            "sketchitem": "chesspiece_pawn"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111848",
+          "transform": {
+            "position": [
+              715.089,
+              0.0,
+              581.355
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "蚁狮雕塑草图"
+            },
+            "sketchitem": "chesspiece_antlion"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111850",
+          "transform": {
+            "position": [
+              1784.82,
+              0.0,
+              1194.195
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "天体英雄雕塑草图"
+            },
+            "sketchitem": "chesspiece_guardianphase3"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111852",
+          "transform": {
+            "position": [
+              1211.523,
+              0.0,
+              -484.086
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111854",
+          "transform": {
+            "position": [
+              -263.268,
+              0.0,
+              -297.987
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "蜂王雕塑草图"
+            },
+            "sketchitem": "chesspiece_beequeen"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111856",
+          "transform": {
+            "position": [
+              -1131.195,
+              0.0,
+              558.411
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111858",
+          "transform": {
+            "position": [
+              -709.716,
+              0.0,
+              -584.898
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111860",
+          "transform": {
+            "position": [
+              1445.058,
+              0.0,
+              1037.757
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "邪天翁雕塑草图"
+            },
+            "sketchitem": "chesspiece_malbatross"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111862",
+          "transform": {
+            "position": [
+              -755.7,
+              0.0,
+              -390.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "装甲熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger_mutated"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111864",
+          "transform": {
+            "position": [
+              388.458,
+              0.0,
+              488.442
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111866",
+          "transform": {
+            "position": [
+              1057.857,
+              0.0,
+              -21.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "附身座狼雕塑草图"
+            },
+            "sketchitem": "chesspiece_warg_mutated"
+          }
+        }
+      ],
+      "blueprint": [
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117133",
+          "transform": {
+            "position": [
+              -677.85,
+              0.0,
+              -360.528
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117135",
+          "transform": {
+            "position": [
+              1217.145,
+              0.0,
+              -478.287
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117137",
+          "transform": {
+            "position": [
+              -686.571,
+              0.0,
+              -484.914
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117139",
+          "transform": {
+            "position": [
+              -787.908,
+              0.0,
+              -212.346
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117141",
+          "transform": {
+            "position": [
+              700.779,
+              0.0,
+              554.181
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "懒人传送塔蓝图"
+            },
+            "recipetouse": "townportal",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117143",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117145",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117147",
+          "transform": {
+            "position": [
+              -129.549,
+              0.0,
+              -710.934
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "inventoryitemmoisture": {
+              "wet": true,
+              "moisture": 100
+            },
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117149",
+          "transform": {
+            "position": [
+              1306.686,
+              0.0,
+              -418.002
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117151",
+          "transform": {
+            "position": [
+              1208.118,
+              0.0,
+              -485.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117153",
+          "transform": {
+            "position": [
+              -686.226,
+              0.0,
+              -484.647
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117155",
+          "transform": {
+            "position": [
+              20.295,
+              0.0,
+              629.487
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117157",
+          "transform": {
+            "position": [
+              -577.434,
+              0.0,
+              -215.646
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117159",
+          "transform": {
+            "position": [
+              -677.262,
+              0.0,
+              -361.128
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117161",
+          "transform": {
+            "position": [
+              258.978,
+              0.0,
+              -622.038
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117163",
+          "transform": {
+            "position": [
+              1155.405,
+              0.0,
+              -465.954
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117165",
+          "transform": {
+            "position": [
+              -637.86,
+              0.0,
+              -213.645
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117167",
+          "transform": {
+            "position": [
+              -637.584,
+              0.0,
+              -212.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117169",
+          "transform": {
+            "position": [
+              311.739,
+              0.0,
+              -1609.272
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "码头套装蓝图"
+            },
+            "recipetouse": "dock_kit",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117171",
+          "transform": {
+            "position": [
+              1163.274,
+              0.0,
+              -476.178
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117173",
+          "transform": {
+            "position": [
+              1190.148,
+              0.0,
+              -502.008
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙鳞火炉蓝图"
+            },
+            "recipetouse": "dragonflyfurnace",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117175",
+          "transform": {
+            "position": [
+              -620.928,
+              0.0,
+              -244.77
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "未完成的实验蓝图"
+            },
+            "recipetouse": "moon_device_construction1",
+            "is_rare": true
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_blueprint_id_117177",
+          "transform": {
+            "position": [
+              -620.244,
+              0.0,
+              -245.235
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "星象护目镜蓝图"
+            },
+            "recipetouse": "moonstorm_goggleshat",
+            "is_rare": true
+          }
+        }
+      ],
       "statue_marble_muse": [
         {
           "id": "dst_03741E1B78B29575_statue_marble_muse_id_114071",
@@ -845385,6 +846285,2166 @@
           }
         }
       ],
+      "rock_ice": [
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112597",
+          "transform": {
+            "position": [
+              -546.48,
+              0.0,
+              927.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112599",
+          "transform": {
+            "position": [
+              -496.8,
+              0.0,
+              796.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 244.99517265707,
+                  "initial_time": 1411,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112601",
+          "transform": {
+            "position": [
+              1133.43,
+              0.0,
+              8.1
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 1155.1666576527,
+                  "initial_time": 1328,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112603",
+          "transform": {
+            "position": [
+              1011.48,
+              0.0,
+              17.19
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 650.16665765271,
+                  "initial_time": 823,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112605",
+          "transform": {
+            "position": [
+              821.04,
+              0.0,
+              -460.92
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 131.99517265707,
+                  "initial_time": 1298,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112607",
+          "transform": {
+            "position": [
+              -568.65,
+              0.0,
+              952.05
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 2
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112609",
+          "transform": {
+            "position": [
+              -476.01,
+              0.0,
+              867.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 225.96186435595,
+                  "initial_time": 912,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112611",
+          "transform": {
+            "position": [
+              1553.34,
+              0.0,
+              149.85
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "short",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 480.96186435595,
+                  "initial_time": 1167,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112613",
+          "transform": {
+            "position": [
+              1312.62,
+              0.0,
+              363.27
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "short",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 462.16665765271,
+                  "initial_time": 635,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112615",
+          "transform": {
+            "position": [
+              1349.82,
+              0.0,
+              294.66
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 730.16665765271,
+                  "initial_time": 903,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112617",
+          "transform": {
+            "position": [
+              1528.41,
+              0.0,
+              3.72
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 546.96186435595,
+                  "initial_time": 1233,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112619",
+          "transform": {
+            "position": [
+              1122.99,
+              0.0,
+              -100.95
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 589.96186435595,
+                  "initial_time": 1276,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112621",
+          "transform": {
+            "position": [
+              1542.27,
+              0.0,
+              111.48
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "empty",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 695.96186435599,
+                  "initial_time": 1382,
+                  "paused": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112623",
+          "transform": {
+            "position": [
+              992.94,
+              0.0,
+              41.79
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 0.96186435595268,
+                  "initial_time": 687,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112625",
+          "transform": {
+            "position": [
+              807.69,
+              0.0,
+              -399.21
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 3
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_rock_ice_id_112627",
+          "transform": {
+            "position": [
+              1480.2,
+              0.0,
+              99.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "medium",
+            "timer": {
+              "timers": {
+                "rock_ice_change": {
+                  "timeleft": 685.16665765271,
+                  "initial_time": 858,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 3
+            }
+          }
+        }
+      ],
+      "sharkboi_ice_hazard": [
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106671",
+          "transform": {
+            "position": [
+              384.06,
+              0.0,
+              -1742.739
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106673",
+          "transform": {
+            "position": [
+              141.213,
+              0.0,
+              -1588.38
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106675",
+          "transform": {
+            "position": [
+              419.229,
+              0.0,
+              -1927.527
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106677",
+          "transform": {
+            "position": [
+              132.657,
+              0.0,
+              -2093.232
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106679",
+          "transform": {
+            "position": [
+              45.597,
+              0.0,
+              -1877.484
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106681",
+          "transform": {
+            "position": [
+              433.275,
+              0.0,
+              -1806.339
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106683",
+          "transform": {
+            "position": [
+              160.143,
+              0.0,
+              -1927.26
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106685",
+          "transform": {
+            "position": [
+              184.29,
+              0.0,
+              -2031.519
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106687",
+          "transform": {
+            "position": [
+              -90.843,
+              0.0,
+              -1942.659
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106689",
+          "transform": {
+            "position": [
+              127.2,
+              0.0,
+              -1790.913
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106691",
+          "transform": {
+            "position": [
+              300.618,
+              0.0,
+              -1909.575
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106693",
+          "transform": {
+            "position": [
+              355.986,
+              0.0,
+              -1789.668
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106695",
+          "transform": {
+            "position": [
+              -32.229,
+              0.0,
+              -1839.741
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106697",
+          "transform": {
+            "position": [
+              -79.662,
+              0.0,
+              -1832.229
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106699",
+          "transform": {
+            "position": [
+              -26.919,
+              0.0,
+              -1766.169
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106701",
+          "transform": {
+            "position": [
+              187.548,
+              0.0,
+              -1949.385
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106703",
+          "transform": {
+            "position": [
+              265.488,
+              0.0,
+              -1949.448
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106705",
+          "transform": {
+            "position": [
+              50.751,
+              0.0,
+              -1734.834
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106707",
+          "transform": {
+            "position": [
+              -5.022,
+              0.0,
+              -1778.529
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106709",
+          "transform": {
+            "position": [
+              49.242,
+              0.0,
+              -1708.722
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106711",
+          "transform": {
+            "position": [
+              -35.175,
+              0.0,
+              -1816.473
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106713",
+          "transform": {
+            "position": [
+              139.956,
+              0.0,
+              -1820.61
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106715",
+          "transform": {
+            "position": [
+              137.61,
+              0.0,
+              -1870.437
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106717",
+          "transform": {
+            "position": [
+              183.507,
+              0.0,
+              -1910.88
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106719",
+          "transform": {
+            "position": [
+              223.902,
+              0.0,
+              -1770.81
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106721",
+          "transform": {
+            "position": [
+              235.689,
+              0.0,
+              -1748.319
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106723",
+          "transform": {
+            "position": [
+              156.147,
+              0.0,
+              -1982.778
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106725",
+          "transform": {
+            "position": [
+              385.476,
+              0.0,
+              -1859.148
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106727",
+          "transform": {
+            "position": [
+              217.587,
+              0.0,
+              -2073.915
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106729",
+          "transform": {
+            "position": [
+              433.203,
+              0.0,
+              -1863.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106731",
+          "transform": {
+            "position": [
+              441.135,
+              0.0,
+              -1948.125
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106733",
+          "transform": {
+            "position": [
+              -5.271,
+              0.0,
+              -1740.282
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106735",
+          "transform": {
+            "position": [
+              182.478,
+              0.0,
+              -2007.771
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106737",
+          "transform": {
+            "position": [
+              174.897,
+              0.0,
+              -1976.208
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106739",
+          "transform": {
+            "position": [
+              294.657,
+              0.0,
+              -2090.76
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106741",
+          "transform": {
+            "position": [
+              43.992,
+              0.0,
+              -1589.355
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106743",
+          "transform": {
+            "position": [
+              407.286,
+              0.0,
+              -1994.265
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106745",
+          "transform": {
+            "position": [
+              -41.79,
+              0.0,
+              -2022.417
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106747",
+          "transform": {
+            "position": [
+              110.328,
+              0.0,
+              -1852.29
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106749",
+          "transform": {
+            "position": [
+              -48.972,
+              0.0,
+              -1775.151
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106751",
+          "transform": {
+            "position": [
+              384.195,
+              0.0,
+              -1941.219
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106753",
+          "transform": {
+            "position": [
+              345.924,
+              0.0,
+              -1727.766
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106755",
+          "transform": {
+            "position": [
+              286.422,
+              0.0,
+              -1837.536
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106757",
+          "transform": {
+            "position": [
+              332.289,
+              0.0,
+              -1893.03
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106759",
+          "transform": {
+            "position": [
+              -47.415,
+              0.0,
+              -1933.86
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106761",
+          "transform": {
+            "position": [
+              -7.593,
+              0.0,
+              -1995.885
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106763",
+          "transform": {
+            "position": [
+              180.492,
+              0.0,
+              -2096.904
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106765",
+          "transform": {
+            "position": [
+              439.02,
+              0.0,
+              -1931.769
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106767",
+          "transform": {
+            "position": [
+              13.908,
+              0.0,
+              -1805.508
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106769",
+          "transform": {
+            "position": [
+              40.233,
+              0.0,
+              -1752.957
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106771",
+          "transform": {
+            "position": [
+              219.39,
+              0.0,
+              -2100.672
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106773",
+          "transform": {
+            "position": [
+              122.646,
+              0.0,
+              -1590.648
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106775",
+          "transform": {
+            "position": [
+              94.386,
+              0.0,
+              -2035.248
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106777",
+          "transform": {
+            "position": [
+              270.816,
+              0.0,
+              -1974.228
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106779",
+          "transform": {
+            "position": [
+              -62.352,
+              0.0,
+              -2001.237
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106781",
+          "transform": {
+            "position": [
+              426.864,
+              0.0,
+              -1709.298
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106783",
+          "transform": {
+            "position": [
+              102.951,
+              0.0,
+              -1902.975
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106785",
+          "transform": {
+            "position": [
+              282.429,
+              0.0,
+              -1880.628
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106787",
+          "transform": {
+            "position": [
+              136.851,
+              0.0,
+              -1943.706
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106789",
+          "transform": {
+            "position": [
+              256.026,
+              0.0,
+              -1976.424
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106791",
+          "transform": {
+            "position": [
+              95.616,
+              0.0,
+              -1675.917
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106793",
+          "transform": {
+            "position": [
+              6.159,
+              0.0,
+              -1958.82
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106795",
+          "transform": {
+            "position": [
+              -29.727,
+              0.0,
+              -1910.214
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106797",
+          "transform": {
+            "position": [
+              19.176,
+              0.0,
+              -2012.706
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106799",
+          "transform": {
+            "position": [
+              -100.02,
+              0.0,
+              -1899.459
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stage": "tall",
+            "timer": {
+              "timers": {
+                "updatestage": {
+                  "timeleft": 1927.2950836457,
+                  "initial_time": 4800,
+                  "paused": false
+                }
+              }
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          }
+        }
+      ],
       "multiplayer_portal_moonrock": [
         {
           "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",
@@ -874600,330 +877660,6 @@
           "components": {}
         }
       ],
-      "blueprint": [
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117133",
-          "transform": {
-            "position": [
-              -677.85,
-              0.0,
-              -360.528
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117135",
-          "transform": {
-            "position": [
-              1217.145,
-              0.0,
-              -478.287
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117137",
-          "transform": {
-            "position": [
-              -686.571,
-              0.0,
-              -484.914
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117139",
-          "transform": {
-            "position": [
-              -787.908,
-              0.0,
-              -212.346
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117141",
-          "transform": {
-            "position": [
-              700.779,
-              0.0,
-              554.181
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117143",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117145",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117147",
-          "transform": {
-            "position": [
-              -129.549,
-              0.0,
-              -710.934
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117149",
-          "transform": {
-            "position": [
-              1306.686,
-              0.0,
-              -418.002
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117151",
-          "transform": {
-            "position": [
-              1208.118,
-              0.0,
-              -485.88
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117153",
-          "transform": {
-            "position": [
-              -686.226,
-              0.0,
-              -484.647
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117155",
-          "transform": {
-            "position": [
-              20.295,
-              0.0,
-              629.487
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117157",
-          "transform": {
-            "position": [
-              -577.434,
-              0.0,
-              -215.646
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117159",
-          "transform": {
-            "position": [
-              -677.262,
-              0.0,
-              -361.128
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117161",
-          "transform": {
-            "position": [
-              258.978,
-              0.0,
-              -622.038
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117163",
-          "transform": {
-            "position": [
-              1155.405,
-              0.0,
-              -465.954
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117165",
-          "transform": {
-            "position": [
-              -637.86,
-              0.0,
-              -213.645
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117167",
-          "transform": {
-            "position": [
-              -637.584,
-              0.0,
-              -212.97
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117169",
-          "transform": {
-            "position": [
-              311.739,
-              0.0,
-              -1609.272
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117171",
-          "transform": {
-            "position": [
-              1163.274,
-              0.0,
-              -476.178
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117173",
-          "transform": {
-            "position": [
-              1190.148,
-              0.0,
-              -502.008
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117175",
-          "transform": {
-            "position": [
-              -620.928,
-              0.0,
-              -244.77
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        },
-        {
-          "id": "dst_03741E1B78B29575_blueprint_id_117177",
-          "transform": {
-            "position": [
-              -620.244,
-              0.0,
-              -245.235
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        }
-      ],
       "boards": [
         {
           "id": "dst_03741E1B78B29575_boards_id_102337",
@@ -896743,344 +899479,6 @@
           "components": {
             "groundVariant": "2"
           }
-        }
-      ],
-      "sketch": [
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111812",
-          "transform": {
-            "position": [
-              -40.2,
-              0.0,
-              -559.329
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111814",
-          "transform": {
-            "position": [
-              1435.635,
-              0.0,
-              1038.339
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111816",
-          "transform": {
-            "position": [
-              1175.796,
-              0.0,
-              -475.059
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111818",
-          "transform": {
-            "position": [
-              1207.206,
-              0.0,
-              -475.017
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111820",
-          "transform": {
-            "position": [
-              -1696.95,
-              0.0,
-              -222.39
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111822",
-          "transform": {
-            "position": [
-              1185.402,
-              0.0,
-              -494.547
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111824",
-          "transform": {
-            "position": [
-              -1508.379,
-              0.0,
-              -446.541
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111826",
-          "transform": {
-            "position": [
-              1335.012,
-              0.0,
-              -474.24
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111828",
-          "transform": {
-            "position": [
-              -1177.77,
-              0.0,
-              -341.598
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111830",
-          "transform": {
-            "position": [
-              1253.229,
-              0.0,
-              1082.13
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111832",
-          "transform": {
-            "position": [
-              -687.648,
-              0.0,
-              -362.274
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111834",
-          "transform": {
-            "position": [
-              -1174.377,
-              0.0,
-              -391.422
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111836",
-          "transform": {
-            "position": [
-              -1110.462,
-              0.0,
-              -867.171
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111838",
-          "transform": {
-            "position": [
-              62.874,
-              0.0,
-              -522.183
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111840",
-          "transform": {
-            "position": [
-              -1468.17,
-              0.0,
-              -706.665
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111842",
-          "transform": {
-            "position": [
-              421.482,
-              0.0,
-              530.49
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111844",
-          "transform": {
-            "position": [
-              -719.649,
-              0.0,
-              -324.336
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111846",
-          "transform": {
-            "position": [
-              -155.646,
-              0.0,
-              66.972
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111848",
-          "transform": {
-            "position": [
-              715.089,
-              0.0,
-              581.355
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111850",
-          "transform": {
-            "position": [
-              1784.82,
-              0.0,
-              1194.195
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111852",
-          "transform": {
-            "position": [
-              1211.523,
-              0.0,
-              -484.086
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111854",
-          "transform": {
-            "position": [
-              -263.268,
-              0.0,
-              -297.987
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111856",
-          "transform": {
-            "position": [
-              -1131.195,
-              0.0,
-              558.411
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111858",
-          "transform": {
-            "position": [
-              -709.716,
-              0.0,
-              -584.898
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111860",
-          "transform": {
-            "position": [
-              1445.058,
-              0.0,
-              1037.757
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111862",
-          "transform": {
-            "position": [
-              -755.7,
-              0.0,
-              -390.891
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111864",
-          "transform": {
-            "position": [
-              388.458,
-              0.0,
-              488.442
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111866",
-          "transform": {
-            "position": [
-              1057.857,
-              0.0,
-              -21.891
-            ],
-            "rotationY": 0
-          },
-          "components": {}
         }
       ],
       "slurtle_shellpieces": [

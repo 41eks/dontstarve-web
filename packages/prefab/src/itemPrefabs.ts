@@ -37,6 +37,7 @@ import { glasscutterPrefab, GLASSCUTTER_CONFIG } from './glasscutter';
 import { gunpowderPrefabs, GUNPOWDER_ID } from './gunpowder';
 import { hatPrefabs } from './hats';
 import { MOLEHAT_ID } from './molehat';
+import { EYEBRELLAHAT_ID } from './eyebrellahat';
 import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
 import { lanternPrefabs } from './lantern';
 import { lightbulbPrefabs } from './lightbulb';
@@ -49,6 +50,9 @@ import { POCKETWATCH_DISMANTLER_ID, pocketWatchDismantlerPrefab } from './pocket
 import { POCKETWATCH_PARTS_ID, pocketWatchPartsPrefab } from './pocketwatch_parts';
 import { pocketWatchPortalItemPrefabs } from './pocketwatch_portal';
 import { POCKETWATCH_WEAPON_ID, pocketWatchWeaponPrefab } from './pocketwatch_weapon';
+import { BLUEPRINT_ID, blueprintPrefabs } from './blueprint';
+import { RENAMED_ITEM_IDS } from './renamedItems';
+import { SKETCH_ID, sketchPrefabs } from './sketch';
 import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { FRUITFLYFRUIT_ID, fruitflyfruitPrefabs } from './fruitflyfruit';
 import { HUTCH_FISHBOWL_ID, hutchFishbowlPrefabs } from './hutch_fishbowl';
@@ -138,7 +142,11 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       MUTATOR_WATER_ID,
       FRUITFLYFRUIT_ID,
       POCKETWATCH_DISMANTLER_ID,
+      BLUEPRINT_ID,
+      SKETCH_ID,
     ]),
+    blueprintPrefabs(world),
+    sketchPrefabs(world),
     plantablePrefabs(world),
     boatItemPrefabs(world),
     {
@@ -254,6 +262,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'nightsword',
       GLASSCUTTER_CONFIG.prefab,
       MOLEHAT_ID,
+      EYEBRELLAHAT_ID,
       WATERINGCAN_ID,
       OAR_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
@@ -289,7 +298,9 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'beardhair',
       'cookingrecipecard',
       'scrapbook_page',
-      'blueprint',
+      BLUEPRINT_ID,
+      SKETCH_ID,
+      ...RENAMED_ITEM_IDS,
       ...TRINKET_IDS,
       'pinecone',
       'acorn',
@@ -331,7 +342,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'ash',
     ]),
   ]);
-  const ids = new Set(itemIds);
+  // A specific blueprint or sketch is spawned under its own prefab and saved as the `blueprint` or `sketch` it is.
+  const ids = new Set([...itemIds, ...RENAMED_ITEM_IDS]);
   return {
     create(world: ItemPrefabWorld, noArtIds: Parameters<typeof itemPrefabs>[1]) {
       return Object.fromEntries(Object.entries(itemPrefabs(world, noArtIds)).filter(([id]) => ids.has(id)));

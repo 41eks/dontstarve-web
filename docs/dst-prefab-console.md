@@ -12,7 +12,7 @@
 
 2026-12-26 补充 `ruinsnightmare`（潜伏梦魇）。`prefabs/nightmarecreature.lua` 以 `MakeShadowCreature` 注册，`fn` 没有 `inventoryitem`，原版可以 `c_spawn`，不能放入物品栏。项目支持 `c_spawn("ruinsnightmare")`、`c_save()` 与读档，`c_give("ruinsnightmare")` 拒绝。`c_save()` 保留 ID、位置、`health`（上限 850）和 `knownlocations.home`；裂隙形态由世界决定，不入档。它放出的 `ruinsnightmare_horn_attack` 是 `persists = false` 的瞬时攻击，原版单独 `c_spawn` 时没有主人，项目不支持该 ID。`Cluster_1` 只有洞穴快照 `0000000152` 有 2 只，最新的地表和洞穴快照都没有。未接入：`riftspawner`（游戏中不会出现裂隙形态）、`planardamage` 的结算、玩家对 `knockback` 的反应、梦魇灯和裂缝的 `SetRareChild`。
 
-2026-12-25 补充 `glommer`（格罗姆）。`prefabs/glommer.lua:160` 以 `Prefab("glommer", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版只能 `c_spawn`。项目接入 `c_spawn("glommer")`、`c_save()` 与读档，`c_give("glommer")` 拒绝。`c_save()` 保留 ID、位置、皮肤（`glommer_fantasy`）、生命、`periodicspawner` 的剩余时间（产出 `glommerfuel`，960 + 0～960 秒）和 `ShouldLeaveWorld`；带该标志读档时，brain 发起 `GOHOME`，SG 进入 `flyaway` 并在 5 秒后移除，地皮休眠时也直接移除（Lua 43-47）。跟随带 `glommerflower` 标签的领队时获得 `companion` 标签；领队 `glommerflower` 未移植，所以游戏中它没有领队，夜里也不会睡（`ShouldSleep` 需要领队在 6 单位内且不是满月）。`Cluster_1` 地表有 1 只，洞穴没有。未验证：尸体 `glommercorpse`（`CanEntityBecomeCorpse` 未移植）、`maprevealable`、`DynamicShadow`。
+2026-12-25 补充 `glommer`（格罗姆）。`prefabs/glommer.lua:160` 以 `Prefab("glommer", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版只能 `c_spawn`。项目接入 `c_spawn("glommer")`、`c_save()` 与读档，`c_give("glommer")` 拒绝。`c_save()` 保留 ID、位置、皮肤（`glommer_fantasy`）、生命、`periodicspawner` 的剩余时间（产出 `glommerfuel`，960 + 0～960 秒）和 `ShouldLeaveWorld`；带该标志读档时，brain 发起 `GOHOME`，SG 进入 `flyaway` 并在 5 秒后移除，地皮休眠时也直接移除（Lua 43-47）。跟随带 `glommerflower` 标签的领队时获得 `companion` 标签；领队 `glommerflower` 未移植，所以游戏中它没有领队，夜里也不会睡（`ShouldSleep` 需要领队在 6 单位内且不是满月）。`Cluster_1` 地表有 1 只，洞穴没有。未验证：尸体 `glommercorpse`（`CanEntityBecomeCorpse` 未移植）、`maprevealable`。
 
 2026-12-25 补充 `staff_tornado`（天气风向标）与它召出的 `tornado`。`prefabs/staff_tornado.lua:175-176` 注册两个 prefab：`staff_fn` 添加 `inventoryitem` 和手部 `equippable`，原版可 `c_spawn` 和 `c_give`；`tornado_fn` 没有 `inventoryitem`，只能 `c_spawn`。项目与之一致，`c_give("tornado")` 被拒绝。`c_save()` 保存法杖的 ID、位置、剩余次数和皮肤；龙卷风 `persists = false`，不入档。
 
@@ -57,6 +57,10 @@
 2026-12-13 补充 `bandage`（蜂蜜药膏）。原版 `prefabs/bandage.lua` 以 `Prefab("bandage", fn, assets)` 注册，`fn` 添加 `stackable`（`STACK_SIZE_SMALLITEM`）、`inspectable`、`inventoryitem`、`healer`（`HEALING_MEDLARGE`）和 `MakeHauntableLaunch`，所以 `c_spawn("bandage")` 在鼠标位置生成、`c_give("bandage", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。
 
 2026-12-13 补充 `lunarplant_kit`（亮茄修补套件）。原版 `prefabs/forge_repair_kits.lua` 由 `MakeKit("lunarplant_kit", FORGEMATERIALS.LUNARPLANT)` 注册，`fn` 添加 `inventoryitem`、`stackable`（`STACK_SIZE_LARGEITEM`）和 `forgerepair`，所以 `c_spawn("lunarplant_kit")` 在鼠标位置生成、`c_give("lunarplant_kit", count)` 给出堆叠物品（省略数量时一个）。`c_save()` 保留位置、ID、堆叠数和湿度。同文件的 `voidcloth_kit`、`wagpunkbits_kit` 没有对应的可修复装备，未移植；`recipes.lua` 的配方需要 `lunar_forge` 科技站，同样未移植。
+
+2026-12-27 补充 `sketch.lua` 的 45 个 prefab，并把 `sketch` 从静态地面美术改为完整移植。原版 `prefabs/sketch.lua` 返回 `Prefab("sketch", fn)` 和 `SKETCHES` 每行一个 `Prefab(v.item.."_sketch", MakeSketchPrefab(i))`，`fn` 里 `SetPrefabName("sketch")` 并添加 `inventoryitem`，所以都能 `c_spawn` 和 `c_give`，得到的实体和存档 ID 是 `sketch`。`c_save()` 保留 `named` 和 `sketchitem`；`sculptingtable` 另存 `craftingstation`。`tests/integration/sketch.test.ts` 验证两条命令、地面与物品栏的 `c_save` 往返、全部 45 个 prefab 的录制对照和雕刻台。
+
+2026-12-27 补充 `bundlewrap_blueprint`，并把 `blueprint` 从静态地面美术改为完整移植。原版 `prefabs/blueprint.lua` 为每个可学配方注册 `<配方>_blueprint`，`fn` 里 `SetPrefabName("blueprint")` 并添加 `inventoryitem`，所以 `c_spawn("bundlewrap_blueprint")` 与 `c_give("bundlewrap_blueprint", count)` 都可用，得到的实体和存档 ID 是 `blueprint`。`c_save()` 保留 `named`、`recipetouse`、`is_rare`。`tests/integration/blueprint.test.ts` 验证两条命令、地面与物品栏的 `c_save` 往返和录制对照。
 
 2026-12-26 补充 `beef_bell`（皮弗娄牛铃）。原版 `prefabs/beef_bell.lua` 返回 `Prefab("beef_bell", RegularFn, ...)` 与 `Prefab("shadow_beef_bell", ShadowFn, ...)`，两者都有 `inventoryitem`，可 `c_spawn` 和 `c_give`。项目原先只有静态地面美术，现在 `beef_bell` 按 `RegularFn` 接入 `leader`、`useabletargeteditem`、`migrationpetowner`，两条命令的语法不变；`shadow_beef_bell` 未移植。`c_save()` 在铃铛记录里写 `beef_record`。`tests/integration/beefBell.test.ts` 验证 `c_spawn`、`c_give`、`c_save` 往返（地面与物品栏各一只绑着牛的铃铛）和录制对照。
 
@@ -232,7 +236,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `cutlichen` | 可生成 | 可入栏 | `prefabs/cutlichen.lua`：仅接入地面美术（`algae.zip`）、库存图标和堆叠 40；食用、腐烂和交易未实现 |
 | `hutch_fishbowl` | 可生成 | 可入栏（每格一个） | `prefabs/hutch_fishbowl.lua:174–230`。用 `c_spawn("hutch_fishbowl")`、`c_give("hutch_fishbowl")`、`c_save()` 验证世界与物品栏恢复（ID、位置、皮肤、`respawntimeremaining`、跟随者）。领导／召唤 `hutch`；哈奇死亡后 480 秒重生，等待时显示死鱼 |
 | `chester_eyebone` | 可生成 | 可入栏 | `prefabs/chester_eyebone.lua`：眼骨，领导／召唤 Chester；存档保留 `EyeboneState` 与重生剩余时间 |
-| `cookingrecipecard`、`blueprint` | 可生成 | 可入栏 | `prefabs/cookingrecipecard.lua`、`blueprint.lua`：仅接入地面美术和图标（`blueprint_rare` 作为稀有变体资源），不堆叠；随机配方、命名、教学与燃烧未实现 |
+| `cookingrecipecard` | 可生成 | 可入栏 | `prefabs/cookingrecipecard.lua`：仅接入地面美术和图标，不堆叠；随机配方、命名与教学未实现 |
+| `sketch`、`chesspiece_*_sketch`（44 种） | 可生成 | 可入栏 | `prefabs/sketch.lua` 的 `fn` 与 `MakeSketchPrefab`：实体都是 `sketch`，不堆叠；命名、图标和交给雕刻台已接入 |
+| `blueprint`、`bundlewrap_blueprint` | 可生成 | 可入栏 | `prefabs/blueprint.lua` 的 `MakeAnyBlueprint` 与 `MakeSpecificBlueprint("bundlewrap")`：实体都是 `blueprint`，不堆叠；命名、教学、作祟换配方与燃烧已接入 |
 | `trinket_1`～`trinket_46` | 可生成 | 可入栏 | `prefabs/trinkets.lua` 按 `NUM_TRINKETS = 46` 注册的实际 ID：`trinkets.zip` 的编号剪辑与 `inventoryimages.xml` 图标，堆叠 40；可交易、诱饵、弹药、海钓配件等交互未实现 |
 | `moon_tree_blossom` | 可生成 | 可入栏 | `prefabs/moontree_blossom.lua` 的 `inventoryitem` 分支 |
 | `moonbutterflywings` | 可生成 | 可入栏 | `prefabs/moonbutterflywings.lua` 的 `inventoryitem` 分支 |
@@ -590,7 +596,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rainhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `catcoonhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `watermelonhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
-| `eyebrellahat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
+| `eyebrellahat` | 可生成 | 可入栏 | `prefabs/hats.lua:1336`；`c_save()` 保存 `fueled.fuel`，佩戴时防雨、防电击 |
 | `red_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `green_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
 | `blue_mushroomhat` | 可生成 | 可入栏 | `prefabs/hats.lua:219` |
@@ -797,6 +803,9 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `rock_petrified_tree` | 可生成 | 不能入栏 | `prefabs/rocks.lua`：石化树，按 `treeSize` 选择外观、掉落与工作量；读档重设工作量 |
 | `daywalker_pillar` | 可生成 | 不能入栏 | `prefabs/daywalker_pillar.lua`：末日行者石柱，三层外观、大理石掉落、可锤倒；`c_save()` 保留工作量 |
 | `klaus_sack` | 可生成 | 不能入栏 | `prefabs/klaus_sack.lua`：赃物袋。`klaussackkey` 打开它并掉出 4 个 `bundle`；`deer_antler1`～`3` 会被消耗、弹出 `boneshard`，袋子抖动；存档 `despawnday`、`entitytracker` |
+| `rock_ice` | 可生成 | 不能入栏 | `prefabs/rock_ice.lua`：冰块，按季节在 `dryup`、`empty`、`short`、`medium`、`tall` 间变化，可开采掉 `ice`；存档 `stage`、`remove_on_dryup`、`timer`、`lunarhailbuildup` |
+| `rock_ice_temperature` | 可生成（只有水洼） | 不能入栏 | `prefabs/rock_ice_temperature.lua`：按当地温度每 5 天变化一级，干涸后移除。原版由 `deerclopseyeball_sentryward`（未移植）生成并设为 `short`；控制台生成的没有阶段，不显示冰块；存档 `stage`、`savedscale`、`timer`、`lunarhailbuildup` |
+| `sharkboi_ice_hazard` | 可生成 | 不能入栏 | `prefabs/sharkboi_ice_hazard.lua`：海上浮冰，每 10 天长一级，被开采、火烤或船撞到底后移除；存档同上一行 |
 | `deer_antler1`、`deer_antler2`、`deer_antler3`、`klaussackkey` | 可生成 | 可入栏（不堆叠） | `prefabs/deer_antler.lua`：`klaussackkey` 组件，只有 `klaussackkey` 是真钥匙，它带 `irreplaceable` |
 | `resurrectionstatue` | 可生成 | 不能入栏 | `prefabs/resurrectionstatue.lua`：肉块雕像，附体扣 40 生命，幽灵可远程复活；`c_save()` 保留皮肤、烧毁状态与附体玩家 |
 | `resurrectionstone` | 可生成 | 不能入栏 | `prefabs/resurrectionstone.lua`：重生石，20 秒冷却、10 秒复活超时修复、落雷掉落；`c_save()` 保留 touchstone id 与冷却 |
@@ -937,6 +946,8 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-10-17 Wortox 灵魂跳跃 / 回声：核对 `prefabs/wortox.lua` 的 `GetPointSpecialActions`、`CanBlinkTo`、`TryToPortalHop`、`FinishPortalHop`、`OnSave/OnLoad`，`actions.lua` 的 BLINK 与 `stategraphs/SGwilson.lua` 三个 portal_jump 状态。按项目要求跳过库存灵魂数量判定，其余基础两跳／5 秒规则保留，未启用技能树。`prefabs/wortox_portal_fx.lua` 的 `wortox_portal_jumpin_fx` 和 `wortox_portal_jumpout_fx` 可 `c_spawn`，没有 inventoryitem，不能 `c_give`；bank `wilson`、build `wortox_portal`、对应同名去掉 `_fx` 的动画，FinalOffset 3，animover 后 2 帧移除，persists=false。两个特效均不入档，回声计数与玩家落点通过 `c_save()` 保存并重载。代表性覆盖见 `packages/prefab/tests/wortox.test.ts` 与 `tests/browser/wortox_soulhop.spec.ts`。
 
 2026-10-17 补充 `cave_exit`：`prefabs/cave_exit.lua` 是没有 inventoryitem 的世界实体，只可 `c_spawn`。使用 `anim/cave_exit.zip`（`cave_stairs` bank、`cave_exit` build，两张 atlas，初始 `open` 循环；`no_access` / `over_capacity` 由 `worldmigrator` 事件触发；2026-11-06 起由 `caveExitPrefabs` 注册到全局 `PrefabEntityManager`，三个迁移事件均已接入），`MakeObstaclePhysics(inst, 2)`，小地图 `cave_open2.png`。存档只保留 ID 与位置；导入器接受原版 `worldmigrator` 的 `id/auto/linkedWorld/receivedPortal` 但不保存（2026-12-05 起保存 `id`／`receivedPortal`，见 `cave_entrance` 条目）。`packages/prefab/tests/cave_exit.test.ts` 验证渲染、障碍物理与保存 / 恢复。 2026-10-21 补充：`cave_exit` 带 `worldmigrator`（目的地 `Master`，`open` / `no_access` / `over_capacity` 随迁移事件切换），左键 `MIGRATE` 经场景注入的 `shard.migratePlayer` 重载到同目录的 `Master.json`；sprite 改由 `ResidentSprite` 随 tickingarea 加载。
+
+2026-12-27 补充 `cavelight`、`cavelight_small`、`cavelight_tiny`、`cavelight_atrium`（`prefabs/cavelight.lua`）和 `cavelightmoon`、`cavelightmoon_small`、`cavelightmoon_tiny`（`prefabs/cavelightmoon.lua`）：没有 inventoryitem 的世界实体，只可 `c_spawn`。共用 `anim/cave_exit_lightsource.zip`（`cavelight` bank，`idle_loop` 不循环）。`c_save()` 保存 ID 与位置，灯光读档后按当前洞穴昼夜重建。
 
 2026-10-17 补充 `mushtree_moon`、`mushtree_medium`（及 `_stump`）：`prefabs/mushtree.lua` / `mushtree_moon.lua` 的世界实体，没有 inventoryitem，只可 `c_spawn`。月亮树使用 `anim/mushroom_tree_tall.zip`（bank `mushroom_tree`）与 `mutatedmushroom_tree_build.zip`，红蘑菇树使用 `mushroom_tree_med.zip`（bank `mushroom_tree_med`，开花 build 为 `mushroom_tree_med_bloom.zip`）；`swap_acidglob*` 符号隐藏。`MakeObstaclePhysics(inst, .25)`、本地光 `.8 / .5`、随机明暗（`SetMultColour`）、`workable` 为 `CHOP`（月亮 `MUSHTREE_CHOPS_TALL` = 15，红蘑菇 `MUSHTREE_CHOPS_MEDIUM` = 10），完成后 `makestump`（`DIG` 1 次，掘出 `log`，30 天后腐烂）。红蘑菇树的 `growable` 为 `growonly` + `loopstages`（`Growable.growonly` 与 Lua `DoGrowth` 一致：只运行 `growfn`，14 帧后由预制体 `SetStage`），夏季随机延迟后切换到 bloom build，存档保留 `treestate`。音效：`use_axe_mushroom`（sfx 1253–1255）、`treefall`（等同 FEV `treeFall`）、`cave/mushtree_tall_grow_1..3` 与 `_shrink`（together 291–305），均由 `-i` 导出并与源目录已有 WAV 字节一致。`moon_cap` 尚无地面物品，掉落时跳过（同月亮树的做法）；`periodicspawner` 孢子、`acidinfusible`、`plantregrowth`、`simplemagicgrower` 暂未移植。命令、砍伐 / 掘桩 / 开花与保存 / 恢复由 `packages/prefab/tests/mushtree.test.ts` 验证。
 

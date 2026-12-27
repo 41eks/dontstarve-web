@@ -1,3 +1,4 @@
+import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
 import { SAVE_CATALOG } from '../save/catalog';
 import type * as CANNON from 'cannon-es';
 import type * as THREE from 'three';
@@ -81,12 +82,14 @@ export function createGroundItems(inventory: InventoryStore) {
   };
 }
 
-/** lootdropper:SpawnLootPrefab's SpawnPrefab of the items in the save catalog; it finds no other prefab. */
+/** lootdropper:SpawnLootPrefab's SpawnPrefab of the items in the save catalog, and of the specific blueprints and
+ * sketches; it finds no other prefab. */
 export function catalogLootSpawner(
   groundItems: Pick<ScenePrefabServices['groundItems'], 'spawnGroundItem'>,
 ): LootSpawn {
   const spawn = groundLootSpawner(groundItems);
-  return (prefab, position, skinId) => (SAVE_CATALOG.items[prefab] ? spawn(prefab, position, skinId) : undefined);
+  return (prefab, position, skinId) =>
+    SAVE_CATALOG.items[prefab] || RENAMED_ITEM_IDS.includes(prefab) ? spawn(prefab, position, skinId) : undefined;
 }
 
 /** lootdropper:SpawnLootPrefab's SpawnPrefab of an item, or of a world prefab with a body, such as houndfire. */

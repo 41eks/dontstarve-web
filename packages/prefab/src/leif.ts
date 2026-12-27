@@ -98,6 +98,7 @@ export class LeifInstance extends PrefabInstance {
   declare sg: LeifGraph;
   declare brain: LeifBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   world!: BrainWorld;
   animstate!: AnimPlayback;
   erosion!: ErodeAway;
@@ -131,12 +132,13 @@ export class LeifInstance extends PrefabInstance {
   }
 }
 
-// Lua 21-36. Not ported (Lua 26): DynamicShadow:SetSize(4 * scale, 1.5 * scale).
+// Lua 21-36
 const SetLeifScale: Lua.SetLeifScale = luaFunction('SetLeifScale', (inst: LeifInstance, scale: number): void => {
   inst._scale = scale !== 1 ? scale : undefined;
 
   inst.setScale(scale, scale, scale);
   inst.physics.SetCapsule(CONFIG.physics.radius * scale, 1);
+  inst.DynamicShadow.SetSize(4 * scale, 1.5 * scale);
 
   inst.components.locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed * scale);
 
@@ -217,6 +219,7 @@ function BindDeathFadeAndClock(inst: LeifInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;
@@ -263,8 +266,10 @@ function common_fn(
   });
   inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
 
-  // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics. Not ported (Lua 98, 103): DynamicShadow.
+  // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 98, 103
+  inst.AddDynamicShadow().SetSize(4, 1.5);
   inst.setRotation(0);
 
   // Lua 106-113

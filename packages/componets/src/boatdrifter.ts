@@ -8,7 +8,7 @@ export type BoatDrifterInst = PrefabInstance & { StartBoatPhysics(): void; StopB
 
 /**
  * components/boatdrifter.lua: a boat out of range keeps its physics while it moves and for a second after it stops. Not
- * ported: IsDrifting with OnStartDrifting and OnStopDrifting, which walkableplatform's players_on_platform drive, and the
+ * ported: IsDrifting with OnStartDrifting and OnStopDrifting, which walkableplatform's CommitPlayersOnPlatform drives, and the
  * PhysicsWaker wake tests a drifting boat runs.
  */
 export class BoatDrifter {

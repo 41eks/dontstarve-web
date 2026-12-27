@@ -122,6 +122,14 @@ export interface EntityEventData {
   };
   /** rechargeable.lua SetCharge. */
   rechargechange: { readonly percent: number; readonly overtime?: boolean };
+  /** umbrella.lua and hats.lua: a worn umbrella used up, so the player can equip another umbrella of its slot. */
+  umbrellaranout: {
+    readonly prefab: string;
+    readonly equipslot: import('../../inventory/src/types').EquipmentKind;
+  };
+  /** rainimmunity.lua, as it is added (before it is on inst.components) and once it is removed. */
+  gainrainimmunity: undefined;
+  loserainimmunity: undefined;
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
@@ -138,6 +146,11 @@ export interface EntityEventData {
     readonly afflicter?: { hasTag?(tag: string): boolean };
     readonly amount: number;
   };
+  /** healthsyncer.lua OnHealthPctDirty. */
+  clienthealthdirty: { readonly percent: number };
+  /** walkableplatformplayer.lua GetOnPlatform and GetOffPlatform, at the player: the platform. */
+  got_on_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
+  got_off_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
   /** hunger.lua SetCurrent. */
   hungerdelta: {
     readonly oldpercent: number;

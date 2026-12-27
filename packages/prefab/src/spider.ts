@@ -843,7 +843,8 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     const inst = world.newItem(prefab.config.prefab, (...args) => new SpiderInstance(...args));
     inst.itemWorld = world;
     inst.AddSoundEmitter();
-    // Not ported (Lua 578, 584): no DynamicShadow is ported.
+    // Lua 578, 583
+    inst.AddDynamicShadow().SetSize(1.5, 0.5);
     MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
     // Lua 585: Transform:SetFourFaced, in setRotation.
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, billboard: true });
@@ -919,6 +920,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       amount => inst.sprite.setErosion(amount),
       () => inst.remove(),
       1 / 30,
+      inst,
     );
     health.SetDeathFade(() => {
       inst.persists = false;

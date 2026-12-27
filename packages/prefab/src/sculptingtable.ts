@@ -1,3 +1,4 @@
+import { CraftingStation } from '../../componets/src/craftingstation';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent } from './components';
 import { Workable } from '../../componets/src/workable';
@@ -11,6 +12,7 @@ import definitions from './definitions.json' with { type: 'json' };
 import { buildingPlacer, buildingPrefab, SaveBuilding, type BuildingDeclaration } from './building';
 import { Pickable } from './components/pickable';
 import { Trader, type TradeAcceptance, type TradeItem } from '../../componets/src/trader';
+import type { SketchInstance } from './sketch';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import type { EntityPersistData } from './saveRecord';
 import type { PrefabWorldContext } from './worldContext';
@@ -52,11 +54,31 @@ function playsound(inst: SculptingTableInstance, path: SoundEventPath): void {
   inst._sounds.add(PlaySound(path, inst.position));
 }
 
+/** item:HasTag("sketch") */
+const isSketch = (item: TradeItem): item is TradeItem & SketchInstance => item.hasTag('sketch');
+
+/** Lua 22-32. */
+function AddSketch(inst: SculptingTableInstance, sketch: SketchInstance): void {
+  // Lua 23
+  inst.components.craftingstation.LearnItem(sketch.GetSpecificSketchPrefab(sketch), sketch.GetRecipeName(sketch));
+  // Lua 24
+  inst.sprite.playOnce('hit');
+  // Lua 25
+  playsound(inst, ITEM_SOUND);
+  // Lua 27-31
+  const on = inst.components.prototyper?.on === true;
+  inst.sprite.pushAnimation(on ? 'proximity_loop' : 'idle', on);
+}
+
 function onhammered(inst: SculptingTableInstance): void {
   inst.components.lootdropper!.DropLoot();
   const { pickable } = inst.components;
   if (pickable.canInteractWith && pickable.product) {
     inst.components.lootdropper!.SpawnLootPrefab(pickable.product);
+  }
+  // Lua 55-57
+  for (const k of inst.components.craftingstation.GetItems()) {
+    inst.components.lootdropper!.SpawnLootPrefab(k);
   }
   inst.worldServices?.fx?.collapse?.('small', inst.position, 'wood');
   inst.remove();
@@ -104,12 +126,21 @@ function giveitem(inst: SculptingTableInstance, itemname: SculptableMaterial): v
 }
 
 function ongivenitem(inst: SculptingTableInstance, _giver: unknown, item: TradeItem): void {
-  if (isSculptableMaterial(item.prefab)) {
+  if (isSketch(item)) {
+    // Lua 131
+    AddSketch(inst, item);
+  } else if (isSculptableMaterial(item.prefab)) {
     giveitem(inst, item.prefab);
   }
 }
 
 function abletoaccepttest(inst: SculptingTableInstance, item: TradeItem): TradeAcceptance {
+  // Lua 138-144
+  if (isSketch(item)) {
+    return inst.components.craftingstation.KnowsItem(item.GetSpecificSketchPrefab(item))
+      ? { ok: false, reason: 'DUPLICATE' }
+      : { ok: true };
+  }
   if (inst.components.pickable.canInteractWith) {
     return { ok: false, reason: 'SLOTFULL' };
   }
@@ -168,6 +199,7 @@ function OnRemoveEntity(inst: SculptingTableInstance): void {
 /** sculptingtable.lua's fields on the inst; fn() below registers the module callbacks on it. */
 export class SculptingTableInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & {
+    craftingstation: CraftingStation;
     pickable: Pickable;
     trader: Trader<TradeItem, unknown, SculptingTableInstance>;
   };
@@ -182,12 +214,14 @@ export class SculptingTableInstance extends PrefabInstance {
   }
 }
 
-/** sculptingtable.lua fn(), as far as it is ported: the prototyper, the held block's trader and pickable, and the hammer workable. */
+/** sculptingtable.lua fn(), as far as it is ported: the prototyper, the sketches' craftingstation, the held block's trader and pickable, and the hammer workable. */
 function fn(world: PrefabWorldContext, sprites: SpriteResources): SculptingTableInstance {
   const inst = new SculptingTableInstance(sprites);
   inst.BindWorld(world);
   inst.minimap.SetPriority(5);
   inst.addTag('structure');
+
+  addComponent(inst, 'craftingstation', CraftingStation);
 
   const prototyper = addComponent(inst, 'prototyper', Prototyper, 4 * WORLD_SCALE);
   prototyper.trees = CreateTechTree({ SCULPTING: 1 });

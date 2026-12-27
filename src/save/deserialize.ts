@@ -9,6 +9,9 @@ import type { BuildingContainerDefinition } from '@dontstarve-web/prefab/contain
 import { WORLD_TILES, isOceanTile } from '@dontstarve-web/prefab/turfMap';
 import type { TopologySave } from '@dontstarve-web/prefab/topology';
 import { GROUND_TILE_DEFINITIONS } from '@dontstarve-web/prefab/groundTiles';
+import { BLUEPRINT_ID } from '@dontstarve-web/prefab/blueprint';
+import { SKETCH_ID } from '@dontstarve-web/prefab/sketch';
+import { SKETCH_CONFIG } from '../../packages/prefab/src/generated/sketch.schema';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
 import {
@@ -66,6 +69,10 @@ const ITEM_RECORDS = [
   'needs_home_time',
   'groundVariant',
   'fossiltype',
+  'named',
+  'recipetouse',
+  'sketchitem',
+  'is_rare',
 ] as const;
 /** inventory.lua's EQUIPSLOTS names, by the equip kind of the item each takes. */
 const EQUIP_SLOTS: Readonly<Record<string, string>> = { hands: 'hand', body: 'body', head: 'head' };
@@ -781,6 +788,26 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       }
       data.fossiltype = fossiltype;
     }
+    if (has('sketchitem', prefab === SKETCH_ID)) {
+      data.sketchitem = choice(
+        o.sketchitem,
+        `${path}.sketchitem`,
+        SKETCH_CONFIG.sketches.map(({ item }) => item),
+      );
+    }
+    if (has('named', prefab === BLUEPRINT_ID || prefab === SKETCH_ID)) {
+      const named = object(o.named, `${path}.named`, ['name']);
+      data.named = { name: string(named.name, `${path}.named.name`) };
+    }
+    if (has('recipetouse', prefab === BLUEPRINT_ID)) {
+      data.recipetouse = string(o.recipetouse, `${path}.recipetouse`);
+    }
+    if (has('is_rare', prefab === BLUEPRINT_ID)) {
+      if (o.is_rare !== true) {
+        fail(`${path}.is_rare`, 'expected true');
+      }
+      data.is_rare = true;
+    }
     if (o.torch !== undefined) {
       if (object(o.torch, `${path}.torch`, ['lit']).lit !== true) {
         fail(`${path}.torch.lit`, 'expected true');
@@ -981,6 +1008,10 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'snowlevel',
       'wetness',
       'wet',
+      'lightningmode',
+      'minlightningdelay',
+      'maxlightningdelay',
+      'nextlightningtime',
     ]);
     systems.weather = {
       moisture: number(o.moisture, `${path}.moisture`),
@@ -991,6 +1022,20 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(o.snowlevel === undefined ? {} : { snowlevel: number(o.snowlevel, `${path}.snowlevel`, 0, 1) }),
       ...(o.wetness === undefined ? {} : { wetness: number(o.wetness, `${path}.wetness`, 0, 100) }),
       ...(o.wet === undefined ? {} : { wet: o.wet === true ? true : fail(`${path}.wet`, 'expected true') }),
+      ...(o.lightningmode === undefined
+        ? {}
+        : {
+            lightningmode: choice(o.lightningmode, `${path}.lightningmode`, ['rain', 'snow', 'any', 'always', 'never']),
+          }),
+      ...(o.minlightningdelay === undefined
+        ? {}
+        : { minlightningdelay: number(o.minlightningdelay, `${path}.minlightningdelay`) }),
+      ...(o.maxlightningdelay === undefined
+        ? {}
+        : { maxlightningdelay: number(o.maxlightningdelay, `${path}.maxlightningdelay`) }),
+      ...(o.nextlightningtime === undefined
+        ? {}
+        : { nextlightningtime: number(o.nextlightningtime, `${path}.nextlightningtime`) }),
     };
   }
   if (systemsData.farming_manager !== undefined) {

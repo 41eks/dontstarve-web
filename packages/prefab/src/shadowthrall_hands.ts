@@ -37,8 +37,7 @@ import type { PrefabWorldContext } from './worldContext';
 
 /**
  * prefabs/shadowthrall_hands.lua. Not ported: drownable and the void fall it drives (Lua 258), colouradder,
- * colouraddersync and OnColourChanged (Lua 183-187, 220, 238, 286; no component is ported), DynamicShadow (Lua 197,
- * 202), the scrapbook fields (Lua 217-218) and the lootdropper's winter feast ornaments (GetWintersFeastOrnaments, Lua
+ * colouraddersync and OnColourChanged (Lua 183-187, 220, 238, 286; no component is ported), the scrapbook fields (Lua 217-218) and the lootdropper's winter feast ornaments (GetWintersFeastOrnaments, Lua
  * 127-132, 281; lootdropper.lua 437-455 is not ported).
  */
 export const SHADOWTHRALL_HANDS_ID = CONFIG.prefab;
@@ -84,6 +83,7 @@ export class ShadowThrallHandsInstance extends PrefabInstance {
   declare sg: HandsGraph;
   declare brain: ShadowThrallHandsBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
@@ -279,9 +279,10 @@ function fn(
   inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, player: world.player });
   inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
 
-  // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets. Not ported (Lua 197,
-  // 202): DynamicShadow.
+  // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
+  // Lua 197, 202
+  inst.AddDynamicShadow().SetSize(2, 1);
   inst.physicsRadiusOverride = CONFIG.physics.radiusOverride;
   inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
 

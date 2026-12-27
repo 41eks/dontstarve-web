@@ -40,8 +40,8 @@ import {
 } from './standardcomponents';
 
 /**
- * prefabs/bee.lua: commonfn, workerbee and killerbee. Not ported: inst.AnimState:SetRayTestOnBB and the
- * DynamicShadow (Lua 145, 150, 166), which no TS display reads; the network and pristine calls (Lua 146, 172).
+ * prefabs/bee.lua: commonfn, workerbee and killerbee. Not ported: inst.AnimState:SetRayTestOnBB (Lua
+ * 166), which no TS display reads; the network and pristine calls (Lua 146, 172).
  */
 const { clips, variants } = CONFIG;
 
@@ -284,7 +284,8 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     const inst = world.newItem(prefab, (...args) => new BeeInstance(...args));
     inst.itemWorld = world;
     inst.AddSoundEmitter();
-    // Not ported (Lua 145, 150): the DynamicShadow.
+    // Lua 145, 150
+    inst.AddDynamicShadow().SetSize(0.8, 0.5);
     MakeFlyingCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
     // Lua 151: Transform:SetFourFaced, in setRotation.
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, billboard: true });
@@ -363,6 +364,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
       amount => inst.sprite.setErosion(amount),
       () => inst.remove(),
       1 / 30,
+      inst,
     );
     health.SetDeathFade(() => {
       inst.persists = false;

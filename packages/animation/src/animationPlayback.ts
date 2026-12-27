@@ -93,6 +93,16 @@ export class AnimationPlayback<Clip extends PlaybackClip> {
       this.events.emit('animqueueover', clip);
     }
   }
+  /** AnimState:SetTime / SetFrame: the playing clip has `seconds` left before it is over. */
+  setRemaining(seconds: number): void {
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      throw new RangeError(`Invalid remaining time: ${seconds}`);
+    }
+    if (this.cancel) {
+      this.cancel();
+      this.cancel = this.schedule(seconds, () => this.complete());
+    }
+  }
   stop(): void {
     this.revision++;
     this.cancel?.();

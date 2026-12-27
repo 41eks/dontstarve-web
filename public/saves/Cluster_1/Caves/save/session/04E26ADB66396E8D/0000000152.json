@@ -255999,6 +255999,96 @@
           }
         }
       ],
+      "sketch": [
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105732",
+          "transform": {
+            "position": [
+              2028.315,
+              0.0,
+              1082.682
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古守护者雕塑草图"
+            },
+            "sketchitem": "chesspiece_minotaur"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105734",
+          "transform": {
+            "position": [
+              1978.68,
+              0.0,
+              1073.427
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古守护者雕塑草图"
+            },
+            "sketchitem": "chesspiece_minotaur"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105736",
+          "transform": {
+            "position": [
+              536.667,
+              0.0,
+              1650.945
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古织影者雕塑草图"
+            },
+            "sketchitem": "chesspiece_stalker"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105738",
+          "transform": {
+            "position": [
+              -189.015,
+              0.0,
+              192.024
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "梦魇疯猪雕塑草图"
+            },
+            "sketchitem": "chesspiece_daywalker"
+          }
+        }
+      ],
+      "blueprint": [
+        {
+          "id": "dst_04E26ADB66396E8D_blueprint_id_115116",
+          "transform": {
+            "position": [
+              1999.056,
+              0.0,
+              1070.097
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "支柱脚手架蓝图"
+            },
+            "recipetouse": "support_pillar_scaffold",
+            "is_rare": true
+          }
+        }
+      ],
       "atrium_rubble": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_rubble_id_113795",
@@ -270194,6 +270284,2504 @@
               "receivedPortal": 3
             }
           }
+        }
+      ],
+      "cavelight": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100610",
+          "transform": {
+            "position": [
+              -1109.46,
+              0.0,
+              1299.54
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100611",
+          "transform": {
+            "position": [
+              710.91,
+              0.0,
+              -460.59
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100612",
+          "transform": {
+            "position": [
+              -1048.68,
+              0.0,
+              1540.77
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100613",
+          "transform": {
+            "position": [
+              -1107.96,
+              0.0,
+              1699.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100614",
+          "transform": {
+            "position": [
+              -1107.0,
+              0.0,
+              1660.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100615",
+          "transform": {
+            "position": [
+              -879.63,
+              0.0,
+              1429.8
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100616",
+          "transform": {
+            "position": [
+              -848.1,
+              0.0,
+              1452.06
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100617",
+          "transform": {
+            "position": [
+              -1537.32,
+              0.0,
+              1464.9
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100618",
+          "transform": {
+            "position": [
+              -1519.05,
+              0.0,
+              1427.49
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100619",
+          "transform": {
+            "position": [
+              633.57,
+              0.0,
+              -1576.47
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100620",
+          "transform": {
+            "position": [
+              622.95,
+              0.0,
+              -1602.9
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100621",
+          "transform": {
+            "position": [
+              -1520.07,
+              0.0,
+              1204.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100622",
+          "transform": {
+            "position": [
+              -1521.0,
+              0.0,
+              1243.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100623",
+          "transform": {
+            "position": [
+              987.93,
+              0.0,
+              -472.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100624",
+          "transform": {
+            "position": [
+              987.0,
+              0.0,
+              -511.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100625",
+          "transform": {
+            "position": [
+              -699.96,
+              0.0,
+              1267.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100626",
+          "transform": {
+            "position": [
+              -699.0,
+              0.0,
+              1228.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100627",
+          "transform": {
+            "position": [
+              736.68,
+              0.0,
+              -320.04
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100628",
+          "transform": {
+            "position": [
+              775.68,
+              0.0,
+              -321.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100629",
+          "transform": {
+            "position": [
+              -1368.0,
+              0.0,
+              312.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100630",
+          "transform": {
+            "position": [
+              -1339.71,
+              0.0,
+              294.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100631",
+          "transform": {
+            "position": [
+              -1397.07,
+              0.0,
+              337.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100632",
+          "transform": {
+            "position": [
+              591.81,
+              0.0,
+              -303.69
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100633",
+          "transform": {
+            "position": [
+              567.0,
+              0.0,
+              -1207.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100634",
+          "transform": {
+            "position": [
+              -1000.71,
+              0.0,
+              1179.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100635",
+          "transform": {
+            "position": [
+              -1039.71,
+              0.0,
+              1179.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100636",
+          "transform": {
+            "position": [
+              843.93,
+              0.0,
+              -403.29
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100637",
+          "transform": {
+            "position": [
+              843.0,
+              0.0,
+              -364.29
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100638",
+          "transform": {
+            "position": [
+              -1527.96,
+              0.0,
+              376.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100639",
+          "transform": {
+            "position": [
+              -1527.0,
+              0.0,
+              415.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100640",
+          "transform": {
+            "position": [
+              -1134.96,
+              0.0,
+              989.07
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100641",
+          "transform": {
+            "position": [
+              -1125.75,
+              0.0,
+              967.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100642",
+          "transform": {
+            "position": [
+              -1160.64,
+              0.0,
+              995.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100643",
+          "transform": {
+            "position": [
+              486.93,
+              0.0,
+              -1633.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100644",
+          "transform": {
+            "position": [
+              524.61,
+              0.0,
+              -1646.61
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100645",
+          "transform": {
+            "position": [
+              632.04,
+              0.0,
+              -1636.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100646",
+          "transform": {
+            "position": [
+              633.0,
+              0.0,
+              -1675.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100647",
+          "transform": {
+            "position": [
+              840.0,
+              0.0,
+              -660.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100648",
+          "transform": {
+            "position": [
+              822.93,
+              0.0,
+              -631.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100649",
+          "transform": {
+            "position": [
+              865.5,
+              0.0,
+              -689.04
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100650",
+          "transform": {
+            "position": [
+              845.52,
+              0.0,
+              -327.9
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100651",
+          "transform": {
+            "position": [
+              1242.36,
+              0.0,
+              -162.3
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100652",
+          "transform": {
+            "position": [
+              1338.15,
+              0.0,
+              -257.7
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100653",
+          "transform": {
+            "position": [
+              1359.54,
+              0.0,
+              -320.13
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100654",
+          "transform": {
+            "position": [
+              1363.95,
+              0.0,
+              -281.61
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100655",
+          "transform": {
+            "position": [
+              1240.47,
+              0.0,
+              -245.97
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100656",
+          "transform": {
+            "position": [
+              930.33,
+              0.0,
+              -436.65
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100657",
+          "transform": {
+            "position": [
+              1193.7,
+              0.0,
+              -496.44
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100658",
+          "transform": {
+            "position": [
+              1278.45,
+              0.0,
+              -459.33
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100659",
+          "transform": {
+            "position": [
+              -1687.65,
+              0.0,
+              559.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100660",
+          "transform": {
+            "position": [
+              -1673.46,
+              0.0,
+              437.13
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100661",
+          "transform": {
+            "position": [
+              -1697.01,
+              0.0,
+              377.88
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100662",
+          "transform": {
+            "position": [
+              -1617.0,
+              0.0,
+              473.31
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100663",
+          "transform": {
+            "position": [
+              -1338.3,
+              0.0,
+              391.47
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100664",
+          "transform": {
+            "position": [
+              -1288.77,
+              0.0,
+              1180.47
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100665",
+          "transform": {
+            "position": [
+              -1431.84,
+              0.0,
+              896.88
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100666",
+          "transform": {
+            "position": [
+              -1412.25,
+              0.0,
+              1840.89
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100667",
+          "transform": {
+            "position": [
+              -703.2,
+              0.0,
+              1664.82
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100668",
+          "transform": {
+            "position": [
+              -749.85,
+              0.0,
+              1469.52
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100669",
+          "transform": {
+            "position": [
+              -1696.14,
+              0.0,
+              1383.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100670",
+          "transform": {
+            "position": [
+              -1962.69,
+              0.0,
+              1349.64
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100671",
+          "transform": {
+            "position": [
+              -1901.64,
+              0.0,
+              1503.48
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100672",
+          "transform": {
+            "position": [
+              303.36,
+              0.0,
+              -1664.94
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100673",
+          "transform": {
+            "position": [
+              339.66,
+              0.0,
+              -1959.33
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100674",
+          "transform": {
+            "position": [
+              260.58,
+              0.0,
+              -1675.08
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100675",
+          "transform": {
+            "position": [
+              403.23,
+              0.0,
+              -2022.3
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100676",
+          "transform": {
+            "position": [
+              296.55,
+              0.0,
+              -1590.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100677",
+          "transform": {
+            "position": [
+              536.19,
+              0.0,
+              -307.95
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100678",
+          "transform": {
+            "position": [
+              748.29,
+              0.0,
+              -245.4
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100679",
+          "transform": {
+            "position": [
+              668.7,
+              0.0,
+              -174.72
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100680",
+          "transform": {
+            "position": [
+              747.93,
+              0.0,
+              -272.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100681",
+          "transform": {
+            "position": [
+              930.18,
+              0.0,
+              -291.69
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100682",
+          "transform": {
+            "position": [
+              414.15,
+              0.0,
+              -1373.7
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100683",
+          "transform": {
+            "position": [
+              461.28,
+              0.0,
+              -1383.18
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100684",
+          "transform": {
+            "position": [
+              363.03,
+              0.0,
+              -1291.8
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100685",
+          "transform": {
+            "position": [
+              574.74,
+              0.0,
+              -312.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100686",
+          "transform": {
+            "position": [
+              567.93,
+              0.0,
+              -1168.68
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100687",
+          "transform": {
+            "position": [
+              485.7,
+              0.0,
+              -319.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100688",
+          "transform": {
+            "position": [
+              400.8,
+              0.0,
+              -1280.76
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_id_100689",
+          "transform": {
+            "position": [
+              404.85,
+              0.0,
+              -1383.39
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelight_small": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118367",
+          "transform": {
+            "position": [
+              -1410.12,
+              0.0,
+              1672.02
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118368",
+          "transform": {
+            "position": [
+              -500.16,
+              0.0,
+              1588.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118369",
+          "transform": {
+            "position": [
+              -735.93,
+              0.0,
+              1580.91
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118370",
+          "transform": {
+            "position": [
+              -727.62,
+              0.0,
+              1400.01
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118371",
+          "transform": {
+            "position": [
+              -678.09,
+              0.0,
+              1424.94
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118372",
+          "transform": {
+            "position": [
+              -712.65,
+              0.0,
+              1395.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118373",
+          "transform": {
+            "position": [
+              -735.78,
+              0.0,
+              1409.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118374",
+          "transform": {
+            "position": [
+              -1555.26,
+              0.0,
+              1195.77
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118375",
+          "transform": {
+            "position": [
+              -1467.57,
+              0.0,
+              1180.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118376",
+          "transform": {
+            "position": [
+              -1467.45,
+              0.0,
+              1143.3
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118377",
+          "transform": {
+            "position": [
+              -1769.76,
+              0.0,
+              1552.05
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118378",
+          "transform": {
+            "position": [
+              -1794.72,
+              0.0,
+              1280.76
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118379",
+          "transform": {
+            "position": [
+              257.31,
+              0.0,
+              -1708.11
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118380",
+          "transform": {
+            "position": [
+              400.56,
+              0.0,
+              -1880.91
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118381",
+          "transform": {
+            "position": [
+              411.06,
+              0.0,
+              -1755.63
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118382",
+          "transform": {
+            "position": [
+              -1002.81,
+              0.0,
+              1143.63
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118383",
+          "transform": {
+            "position": [
+              727.53,
+              0.0,
+              -135.06
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118384",
+          "transform": {
+            "position": [
+              929.67,
+              0.0,
+              -78.48
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118385",
+          "transform": {
+            "position": [
+              954.81,
+              0.0,
+              -103.47
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118386",
+          "transform": {
+            "position": [
+              416.52,
+              0.0,
+              -1184.94
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118387",
+          "transform": {
+            "position": [
+              352.02,
+              0.0,
+              -1291.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118388",
+          "transform": {
+            "position": [
+              186.54,
+              0.0,
+              -617.61
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118389",
+          "transform": {
+            "position": [
+              1347.69,
+              0.0,
+              -570.63
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118390",
+          "transform": {
+            "position": [
+              450.96,
+              0.0,
+              -1315.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118391",
+          "transform": {
+            "position": [
+              452.4,
+              0.0,
+              -1171.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118392",
+          "transform": {
+            "position": [
+              437.91,
+              0.0,
+              -1312.17
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118393",
+          "transform": {
+            "position": [
+              500.88,
+              0.0,
+              -1276.89
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118394",
+          "transform": {
+            "position": [
+              461.91,
+              0.0,
+              -1359.93
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118395",
+          "transform": {
+            "position": [
+              592.77,
+              0.0,
+              -1143.33
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118396",
+          "transform": {
+            "position": [
+              -1140.0,
+              0.0,
+              1694.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118397",
+          "transform": {
+            "position": [
+              -1488.0,
+              0.0,
+              1209.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118398",
+          "transform": {
+            "position": [
+              1020.0,
+              0.0,
+              -477.54
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118399",
+          "transform": {
+            "position": [
+              -732.0,
+              0.0,
+              1262.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118400",
+          "transform": {
+            "position": [
+              600.0,
+              0.0,
+              -1173.54
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118401",
+          "transform": {
+            "position": [
+              -1005.57,
+              0.0,
+              1212.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118402",
+          "transform": {
+            "position": [
+              876.0,
+              0.0,
+              -398.43
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118403",
+          "transform": {
+            "position": [
+              -1560.0,
+              0.0,
+              381.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118404",
+          "transform": {
+            "position": [
+              470.04,
+              0.0,
+              -1620.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118405",
+          "transform": {
+            "position": [
+              471.93,
+              0.0,
+              -1685.04
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118406",
+          "transform": {
+            "position": [
+              540.54,
+              0.0,
+              -1666.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118407",
+          "transform": {
+            "position": [
+              539.25,
+              0.0,
+              -1608.75
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118408",
+          "transform": {
+            "position": [
+              1275.09,
+              0.0,
+              -256.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118409",
+          "transform": {
+            "position": [
+              1304.16,
+              0.0,
+              -320.13
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118410",
+          "transform": {
+            "position": [
+              1359.51,
+              0.0,
+              -388.83
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118411",
+          "transform": {
+            "position": [
+              1061.55,
+              0.0,
+              -223.2
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118412",
+          "transform": {
+            "position": [
+              990.27,
+              0.0,
+              -582.81
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118413",
+          "transform": {
+            "position": [
+              1205.58,
+              0.0,
+              -655.17
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118414",
+          "transform": {
+            "position": [
+              1170.03,
+              0.0,
+              -462.12
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118415",
+          "transform": {
+            "position": [
+              -1697.79,
+              0.0,
+              579.81
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118416",
+          "transform": {
+            "position": [
+              -1780.59,
+              0.0,
+              980.13
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118417",
+          "transform": {
+            "position": [
+              907.41,
+              0.0,
+              -653.76
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118418",
+          "transform": {
+            "position": [
+              -568.17,
+              0.0,
+              1613.64
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118419",
+          "transform": {
+            "position": [
+              366.03,
+              0.0,
+              -1975.05
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118420",
+          "transform": {
+            "position": [
+              741.54,
+              0.0,
+              -288.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118421",
+          "transform": {
+            "position": [
+              600.0,
+              0.0,
+              -1641.54
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_small_id_118422",
+          "transform": {
+            "position": [
+              425.46,
+              0.0,
+              -1338.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelight_tiny": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108513",
+          "transform": {
+            "position": [
+              1062.96,
+              0.0,
+              -510.18
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108514",
+          "transform": {
+            "position": [
+              1241.19,
+              0.0,
+              -461.37
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108515",
+          "transform": {
+            "position": [
+              -1460.4,
+              0.0,
+              280.5
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108516",
+          "transform": {
+            "position": [
+              -1494.99,
+              0.0,
+              447.84
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108517",
+          "transform": {
+            "position": [
+              -1639.89,
+              0.0,
+              474.87
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108518",
+          "transform": {
+            "position": [
+              -1782.84,
+              0.0,
+              532.95
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108519",
+          "transform": {
+            "position": [
+              -1794.51,
+              0.0,
+              990.69
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108520",
+          "transform": {
+            "position": [
+              -1445.04,
+              0.0,
+              1110.96
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108521",
+          "transform": {
+            "position": [
+              -1375.17,
+              0.0,
+              1268.1
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108522",
+          "transform": {
+            "position": [
+              931.83,
+              0.0,
+              -616.83
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108523",
+          "transform": {
+            "position": [
+              700.8,
+              0.0,
+              -356.76
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108524",
+          "transform": {
+            "position": [
+              -1075.35,
+              0.0,
+              1758.63
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108525",
+          "transform": {
+            "position": [
+              -1171.35,
+              0.0,
+              1674.6
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108526",
+          "transform": {
+            "position": [
+              -1072.32,
+              0.0,
+              1770.18
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108527",
+          "transform": {
+            "position": [
+              -1179.63,
+              0.0,
+              1767.06
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108528",
+          "transform": {
+            "position": [
+              -1251.09,
+              0.0,
+              1761.0
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108529",
+          "transform": {
+            "position": [
+              -1062.42,
+              0.0,
+              1950.18
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108530",
+          "transform": {
+            "position": [
+              -1591.62,
+              0.0,
+              1196.49
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108531",
+          "transform": {
+            "position": [
+              -1855.71,
+              0.0,
+              1347.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108532",
+          "transform": {
+            "position": [
+              -1863.42,
+              0.0,
+              1241.91
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108533",
+          "transform": {
+            "position": [
+              401.46,
+              0.0,
+              -1925.34
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108534",
+          "transform": {
+            "position": [
+              591.24,
+              0.0,
+              -1696.38
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108535",
+          "transform": {
+            "position": [
+              704.73,
+              0.0,
+              -1673.13
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108536",
+          "transform": {
+            "position": [
+              -1360.17,
+              0.0,
+              1530.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108537",
+          "transform": {
+            "position": [
+              -1239.24,
+              0.0,
+              1520.19
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108538",
+          "transform": {
+            "position": [
+              -1263.33,
+              0.0,
+              1733.16
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108539",
+          "transform": {
+            "position": [
+              -1781.61,
+              0.0,
+              1015.38
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108540",
+          "transform": {
+            "position": [
+              -1420.11,
+              0.0,
+              388.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108504",
+          "transform": {
+            "position": [
+              -1099.89,
+              0.0,
+              1133.88
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108505",
+          "transform": {
+            "position": [
+              666.78,
+              0.0,
+              -232.74
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108506",
+          "transform": {
+            "position": [
+              668.01,
+              0.0,
+              -295.98
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108507",
+          "transform": {
+            "position": [
+              872.37,
+              0.0,
+              -246.6
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108508",
+          "transform": {
+            "position": [
+              977.64,
+              0.0,
+              -148.71
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108509",
+          "transform": {
+            "position": [
+              643.23,
+              0.0,
+              -1203.12
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108510",
+          "transform": {
+            "position": [
+              -168.21,
+              0.0,
+              432.57
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108511",
+          "transform": {
+            "position": [
+              -563.82,
+              0.0,
+              227.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_tiny_id_108512",
+          "transform": {
+            "position": [
+              1143.78,
+              0.0,
+              -234.63
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelight_atrium": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelight_atrium_id_105053",
+          "transform": {
+            "position": [
+              535.68,
+              0.0,
+              1661.82
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelightmoon": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000001",
+          "transform": {
+            "position": [
+              -1879.98,
+              0.0,
+              164.19
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000002",
+          "transform": {
+            "position": [
+              -1926.81,
+              0.0,
+              152.25
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_id_104804",
+          "transform": {
+            "position": [
+              -1796.34,
+              0.0,
+              329.67
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000004",
+          "transform": {
+            "position": [
+              -1923.78,
+              0.0,
+              368.7
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000005",
+          "transform": {
+            "position": [
+              -1797.0,
+              0.0,
+              -44.28
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000006",
+          "transform": {
+            "position": [
+              -1975.77,
+              0.0,
+              367.08
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000007",
+          "transform": {
+            "position": [
+              -1973.22,
+              0.0,
+              439.86
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000008",
+          "transform": {
+            "position": [
+              -1997.1,
+              0.0,
+              379.29
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000009",
+          "transform": {
+            "position": [
+              -2057.58,
+              0.0,
+              423.66
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_id_104811",
+          "transform": {
+            "position": [
+              -1722.51,
+              0.0,
+              173.88
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_index_000011",
+          "transform": {
+            "position": [
+              -1805.31,
+              0.0,
+              66.78
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelightmoon_small": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000001",
+          "transform": {
+            "position": [
+              -1751.64,
+              0.0,
+              -35.43
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000002",
+          "transform": {
+            "position": [
+              -1979.64,
+              0.0,
+              419.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000003",
+          "transform": {
+            "position": [
+              -1835.46,
+              0.0,
+              443.64
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000004",
+          "transform": {
+            "position": [
+              -1740.39,
+              0.0,
+              275.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000005",
+          "transform": {
+            "position": [
+              -1680.39,
+              0.0,
+              143.46
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000006",
+          "transform": {
+            "position": [
+              -1864.74,
+              0.0,
+              235.26
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000007",
+          "transform": {
+            "position": [
+              -1843.26,
+              0.0,
+              304.56
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000008",
+          "transform": {
+            "position": [
+              -1791.51,
+              0.0,
+              343.92
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000009",
+          "transform": {
+            "position": [
+              -1806.96,
+              0.0,
+              42.87
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000010",
+          "transform": {
+            "position": [
+              -1699.65,
+              0.0,
+              -76.83
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000011",
+          "transform": {
+            "position": [
+              -1734.84,
+              0.0,
+              51.03
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_small_index_000012",
+          "transform": {
+            "position": [
+              -1964.55,
+              0.0,
+              607.32
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "cavelightmoon_tiny": [
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000001",
+          "transform": {
+            "position": [
+              -1697.16,
+              0.0,
+              40.77
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000002",
+          "transform": {
+            "position": [
+              -1998.87,
+              0.0,
+              617.07
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000003",
+          "transform": {
+            "position": [
+              -2007.87,
+              0.0,
+              615.06
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000004",
+          "transform": {
+            "position": [
+              -1962.24,
+              0.0,
+              639.51
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000005",
+          "transform": {
+            "position": [
+              -1901.67,
+              0.0,
+              160.41
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000006",
+          "transform": {
+            "position": [
+              -1865.16,
+              0.0,
+              199.38
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000007",
+          "transform": {
+            "position": [
+              -1831.08,
+              0.0,
+              257.25
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000008",
+          "transform": {
+            "position": [
+              -1759.17,
+              0.0,
+              198.33
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000009",
+          "transform": {
+            "position": [
+              -1625.25,
+              0.0,
+              114.33
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_cavelightmoon_tiny_index_000010",
+          "transform": {
+            "position": [
+              -1746.66,
+              0.0,
+              44.4
+            ],
+            "rotationY": 0
+          },
+          "components": {}
         }
       ],
       "cave_hole": [
@@ -382280,22 +384868,6 @@
           "components": {}
         }
       ],
-      "blueprint": [
-        {
-          "id": "dst_04E26ADB66396E8D_blueprint_id_115116",
-          "transform": {
-            "position": [
-              1999.056,
-              0.0,
-              1070.097
-            ],
-            "rotationY": 0
-          },
-          "components": {
-            "groundVariant": "rare"
-          }
-        }
-      ],
       "boneshard": [
         {
           "id": "dst_04E26ADB66396E8D_boneshard_index_000001",
@@ -393674,56 +396246,6 @@
               826.41,
               0.0,
               -1247.241
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        }
-      ],
-      "sketch": [
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105732",
-          "transform": {
-            "position": [
-              2028.315,
-              0.0,
-              1082.682
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105734",
-          "transform": {
-            "position": [
-              1978.68,
-              0.0,
-              1073.427
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105736",
-          "transform": {
-            "position": [
-              536.667,
-              0.0,
-              1650.945
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105738",
-          "transform": {
-            "position": [
-              -189.015,
-              0.0,
-              192.024
             ],
             "rotationY": 0
           },

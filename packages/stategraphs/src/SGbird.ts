@@ -1,3 +1,4 @@
+import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -23,8 +24,7 @@ import {
  * Not ported: IsStuck (honey_ammo_afflicted / gelblob_ammo_afflicted come from unported slingshot ammo), delay_glide
  * (birdspawner's SpawnBird), the wagpunk arena's noescape (IsPointInWagPunkArenaAndBarrierIsUp is always false
  * here), the floater events of the water birds, CommonHandlers.OnElectrocute / AddElectrocuteStates, the corpse states
- * and handlers (birdcorpse), lunar_eat / peck's shard fx and the mutation and swoop states of the lunar birds,
- * and DynamicShadow (no prefab ports it).
+ * and handlers (birdcorpse), lunar_eat / peck's shard fx and the mutation and swoop states of the lunar birds.
  */
 type BirdStateName =
   | 'init'
@@ -62,6 +62,7 @@ export interface BirdStateInst extends StateGraphOwner {
   };
   readonly sounds: typeof CONFIG.sounds;
   readonly SoundEmitter: SoundEmitter;
+  readonly DynamicShadow: DynamicShadow;
   readonly physics: PhysicsState;
   readonly AnimState: InstanceAnimState;
   readonly rotation: number;
@@ -239,6 +240,7 @@ const states: State[] = [
       }
       inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
       inst.setMotorVel(0, inst.random() * 10 - 20, 0);
+      inst.DynamicShadow.Enable(false);
     },
     onupdate: inst => {
       const y = height(inst);
@@ -249,6 +251,7 @@ const states: State[] = [
         inst.stopMotor();
         inst.land();
         play(inst, 'land');
+        inst.DynamicShadow.Enable(true);
         inst.sg.goToState('idle', true);
       }
     },
@@ -256,6 +259,9 @@ const states: State[] = [
     onexit: inst => {
       inst.removeTag('NOCLICK');
       inst.removeTag('NOBLOCK');
+      if (!inst.components.inventoryitem.IsHeld()) {
+        inst.DynamicShadow.Enable(true);
+      }
     },
   },
   {
@@ -289,7 +295,10 @@ const states: State[] = [
   {
     name: 'flyaway',
     tags: ['flight', 'busy', 'notarget', 'noelectrocute'],
-    timeline: [TimeEvent(2, inst => inst.remove())],
+    timeline: [
+      TimeEvent(5 * FRAMES, inst => inst.DynamicShadow.SetSize(0.6, 0.5)),
+      TimeEvent(2, inst => inst.remove()),
+    ],
     onenter: inst => {
       inst.components.locomotor.Stop();
       inst.components.locomotor.Clear();
@@ -312,10 +321,13 @@ const states: State[] = [
         push(inst, 'takeoff_diagonal_loop', true);
         inst.setMotorVel(inst.random() * 8 + 8, inst.random() * 5 + 15, inst.random() * 4 - 2);
       }
+      inst.DynamicShadow.Enable(false);
     },
     onexit: inst => {
       inst.removeTag('NOCLICK');
       inst.removeTag('NOBLOCK');
+      inst.DynamicShadow.SetSize(1, 0.75);
+      inst.DynamicShadow.Enable(true);
     },
   },
   {
@@ -354,14 +366,17 @@ const states: State[] = [
     onenter: inst => {
       inst.stopMotor();
       play(inst, 'fall_loop', true);
+      inst.DynamicShadow.Enable(false);
     },
     onupdate: inst => {
       if (height(inst) <= 0.2) {
         inst.stopMotor();
         inst.land();
+        inst.DynamicShadow.Enable(true);
         inst.sg.goToState('stunned');
       }
     },
+    onexit: inst => inst.DynamicShadow.Enable(true),
   },
   {
     name: 'trapped',

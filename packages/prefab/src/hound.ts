@@ -635,6 +635,7 @@ export function BindDeathFadeAndClock(inst: HoundInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;
@@ -700,8 +701,10 @@ function fncommon(
   inst.setPosition(position.x, 0, position.z);
   BindHoundWorld(inst, world);
 
-  // Lua 464-473. MakeCharacterPhysics is the definition's physics. Not ported (Lua 467, 472): DynamicShadow.
+  // Lua 464-473. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 467, 472
+  inst.AddDynamicShadow().SetSize(2.5, 1.5);
   inst.setRotation(0);
 
   // Lua 475-480

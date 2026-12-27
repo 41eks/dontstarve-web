@@ -113,6 +113,7 @@ import {
   registerFossilStalkers,
   registerStatues,
   registerRocks,
+  registerRockIces,
   registerMoonglassRocks,
   registerCaveHoles,
   registerVaultPillars,
@@ -141,6 +142,8 @@ import { atriumPillarRegistration } from '@dontstarve-web/prefab/atrium_pillar';
 import { archivePillarRegistration } from '@dontstarve-web/prefab/archive_pillar';
 import { monkeyPillarRegistration } from '@dontstarve-web/prefab/monkeypillar';
 import { tentaclePillarRegistration } from '@dontstarve-web/prefab/tentacle_pillar';
+import { cavelightRegistration } from '@dontstarve-web/prefab/cavelight';
+import { cavelightmoonRegistration } from '@dontstarve-web/prefab/cavelightmoon';
 import { telebaseRegistration } from '@dontstarve-web/prefab/telebase';
 import { trapStarfishRegistration } from '@dontstarve-web/prefab/trap_starfish';
 import { boatRegistration } from '@dontstarve-web/prefab/boat';
@@ -174,7 +177,7 @@ export function registerScenePrefabs(
   const buildingPlacement = registerBuildings(target, services);
   const reskinEffects = registerReskinEffects(target, services);
   registerFlowers(target, services);
-  registerPrefabFamily(target, worldFxRegistration);
+  registerPrefabFamily(target, worldFxRegistration, { AllPlayers: () => [services.playerInstance] });
   registerPrefabFamily(target, staffProjectileRegistration, { fx: services.worldFx });
   registerPrefabFamily(target, spiderWebSpitRegistration, { fx: services.worldFx });
   registerPrefabFamily(target, moonspiderSpikeRegistration);
@@ -206,6 +209,7 @@ export function registerScenePrefabs(
   registerFossilStalkers(target, services);
   registerStatues(target, services);
   registerRocks(target, services);
+  registerRockIces(target, services);
   registerMoonglassRocks(target, services);
   registerCaveHoles(target, services);
   registerPrefabFamily(target, pillarRegistration);
@@ -218,6 +222,12 @@ export function registerScenePrefabs(
   });
   registerCaveEntrances(target, services);
   registerCaveExits(target, services);
+  registerPrefabFamily(target, cavelightRegistration, {
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+  });
+  registerPrefabFamily(target, cavelightmoonRegistration, {
+    getWatchWorldContent: services.worldState.getWatchWorldContent,
+  });
   registerGrottoPools(target, services);
   registerMushtrees(target, services);
   registerMushroomPlants(target, services);

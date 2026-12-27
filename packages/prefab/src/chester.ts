@@ -200,6 +200,7 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
   declare sg: ChesterGraph;
   declare brain: ChesterBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   readonly sounds = CONFIG.sounds;
   readonly animstate: AnimPlayback;
   readonly chesterWorld: ChesterWorld;
@@ -863,6 +864,8 @@ export function CreateBrainWorld(
 function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterInstance {
   const inst = new ChesterInstance(world, sprites);
   inst.AddSoundEmitter();
+  // Lua 604, 632
+  inst.AddDynamicShadow().SetSize(2, 1.5);
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
@@ -883,6 +886,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.addTag('NOCLICK');

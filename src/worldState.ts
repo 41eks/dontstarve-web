@@ -83,6 +83,8 @@ export function createWorldState(
   const weather = new Weather({
     totalDayTime: TUNING.TOTAL_DAY_TIME,
     temperature: () => worldtemperature.temperature.get(),
+    // forest.lua adds weather, with its lightning; cave.lua adds caveweather, which has none.
+    lightning: world.prefab !== 'cave',
   });
   weather.OnLoad(world.systems.weather ?? {});
   const initialCycle = getDstCycle(world.elapsedSeconds);

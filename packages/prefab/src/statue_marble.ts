@@ -28,7 +28,7 @@ export const STATUE_MARBLE_IDS = Object.keys(CONFIG.prefabs) as readonly StatueM
 const ROCK_BREAK_SOUND = 'dontstarve/wilson/rock_break';
 
 export interface StatueMarbleWorld {
-  /** lootdropper:SpawnLootPrefab; prefabs the project has no ground art for (the chess sketches) spawn nothing. */
+  /** lootdropper:SpawnLootPrefab; a prefab the project does not have spawns nothing. */
   readonly spawnLoot: LootSpawn;
 }
 
@@ -49,8 +49,8 @@ SetSharedLootTable(
 );
 
 /**
- * OnWorked. The last strike's ms_unlockchesspiece has no listener in the project (the chess sketches and the sculpting
- * wheel are not ported), so the sketch unlock is not pushed.
+ * OnWorked. The last strike's ms_unlockchesspiece has no listener in the project (chessunlocks.lua,
+ * which tumbleweed.lua asks, is not ported), so the unlock is not pushed.
  */
 const OnWorked: OnWorkedSignature = (inst, _worker, workleft) => {
   if (workleft <= 0) {

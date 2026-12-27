@@ -214,6 +214,8 @@ function fn(
 ): LordFruitFlyInstance {
   const { lord } = CONFIG;
   const inst = common(sprite => new LordFruitFlyInstance(LORDFRUITFLY_ID, sprite), world, position);
+  // Lua 200
+  inst.AddDynamicShadow().SetSize(1 * 2, 0.375 * 2);
   inst.TheWorld = world;
   inst.season = world.getWatchWorldContent(WorldContentKey.Season, stop => inst.onRemove(stop));
 
@@ -333,6 +335,8 @@ function minifn(
 ): FruitFlyInstance {
   const { minion } = CONFIG;
   const inst = common(sprite => new FruitFlyInstance(FRUITFLY_ID, sprite), world, position);
+  // Lua 304
+  inst.AddDynamicShadow().SetSize(1 * 0.5, 0.375 * 0.5);
 
   // Lua 304. Not ported: DynamicShadow:SetSize(1 * 0.5, 0.375 * 0.5).
   // Lua 306-309: the sounds are the class's; SetBuild is the definition's.

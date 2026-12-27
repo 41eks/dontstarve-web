@@ -93,6 +93,8 @@ function friendlyfn(
   sprites: { readonly archives: unknown },
 ): FriendlyFruitFlyInstance {
   const inst = common(sprite => new FriendlyFruitFlyInstance(FRIENDLYFRUITFLY_ID, sprite), world, position);
+  // Lua 405
+  inst.AddDynamicShadow().SetSize(1 * 0.75, 0.375 * 0.75);
 
   // Lua 405. Not ported: DynamicShadow:SetSize(1 * 0.75, 0.375 * 0.75).
 

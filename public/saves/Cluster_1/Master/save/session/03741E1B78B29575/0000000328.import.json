@@ -384,7 +384,9 @@
       "moistureceil": 11392.370117188,
       "preciptype": "none",
       "peakprecipitationrate": 0.73351341485977,
-      "snowlevel": 0
+      "snowlevel": 0,
+      "lightningmode": "rain",
+      "nextlightningtime": 26.117166258268
     },
     "elapsedSeconds": 141601.26274108887,
     "farming_manager": {
@@ -430,6 +432,8 @@
     "atrium_statue",
     "atrium_overgrowth",
     "fossil_piece",
+    "sketch",
+    "blueprint",
     "fossil_stalker",
     "atrium_rubble",
     "statue_marble",
@@ -525,6 +529,13 @@
     "pighead",
     "archive_moon_statue",
     "cave_exit",
+    "cavelight",
+    "cavelight_small",
+    "cavelight_tiny",
+    "cavelight_atrium",
+    "cavelightmoon",
+    "cavelightmoon_small",
+    "cavelightmoon_tiny",
     "cave_hole",
     "pillar_ruins",
     "pillar_cave",
@@ -606,6 +617,9 @@
     "pond_cave",
     "pond_mos",
     "resurrectionstone",
+    "rock_ice",
+    "rock_ice_temperature",
+    "sharkboi_ice_hazard",
     "klaus_sack",
     "daywalker_pillar",
     "multiplayer_portal_moonrock",
@@ -706,7 +720,6 @@
     "bird_egg",
     "blowdart_pipe",
     "bluegem",
-    "blueprint",
     "boards",
     "boneshard",
     "bugnet",
@@ -815,7 +828,6 @@
     "singingshell_octave3",
     "singingshell_octave4",
     "singingshell_octave5",
-    "sketch",
     "slurtle_shellpieces",
     "slurtleslime",
     "spidergland",
@@ -970,6 +982,14 @@
     "fossil_piece": {
       "source": 1,
       "imported": 1
+    },
+    "sketch": {
+      "source": 28,
+      "imported": 28
+    },
+    "blueprint": {
+      "source": 23,
+      "imported": 23
     },
     "fossil_stalker": {
       "source": 0,
@@ -1351,6 +1371,34 @@
       "source": 0,
       "imported": 0
     },
+    "cavelight": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_small": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_tiny": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_atrium": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon_small": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon_tiny": {
+      "source": 0,
+      "imported": 0
+    },
     "cave_hole": {
       "source": 0,
       "imported": 0
@@ -1674,6 +1722,18 @@
     "resurrectionstone": {
       "source": 2,
       "imported": 2
+    },
+    "rock_ice": {
+      "source": 16,
+      "imported": 16
+    },
+    "rock_ice_temperature": {
+      "source": 0,
+      "imported": 0
+    },
+    "sharkboi_ice_hazard": {
+      "source": 65,
+      "imported": 65
     },
     "klaus_sack": {
       "source": 0,
@@ -2074,10 +2134,6 @@
     "bluegem": {
       "source": 14,
       "imported": 14
-    },
-    "blueprint": {
-      "source": 23,
-      "imported": 23
     },
     "boards": {
       "source": 4,
@@ -2511,10 +2567,6 @@
       "source": 7,
       "imported": 7
     },
-    "sketch": {
-      "source": 28,
-      "imported": 28
-    },
     "slurtle_shellpieces": {
       "source": 1,
       "imported": 1
@@ -2943,6 +2995,618 @@
         -306.33
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112496",
+      "prefab": "sketch",
+      "sourceIndex": 1,
+      "sourceId": 112496,
+      "sourcePosition": [
+        -27.4,
+        0,
+        204.443
+      ],
+      "sourceNode": "Forest hunters:3:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112498",
+      "prefab": "sketch",
+      "sourceIndex": 2,
+      "sourceId": 112498,
+      "sourcePosition": [
+        464.545,
+        0,
+        -328.113
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112500",
+      "prefab": "sketch",
+      "sourceIndex": 3,
+      "sourceId": 112500,
+      "sourcePosition": [
+        377.932,
+        0,
+        176.353
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112502",
+      "prefab": "sketch",
+      "sourceIndex": 4,
+      "sourceId": 112502,
+      "sourcePosition": [
+        388.402,
+        0,
+        176.339
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112504",
+      "prefab": "sketch",
+      "sourceIndex": 5,
+      "sourceId": 112504,
+      "sourcePosition": [
+        -579.65,
+        0,
+        92.13
+      ],
+      "sourceNode": "Speak to the king:1:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112506",
+      "prefab": "sketch",
+      "sourceIndex": 6,
+      "sourceId": 112506,
+      "sourcePosition": [
+        381.134,
+        0,
+        182.849
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112508",
+      "prefab": "sketch",
+      "sourceIndex": 7,
+      "sourceId": 112508,
+      "sourcePosition": [
+        -516.793,
+        0,
+        166.847
+      ],
+      "sourceNode": "Speak to the king:3:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112510",
+      "prefab": "sketch",
+      "sourceIndex": 8,
+      "sourceId": 112510,
+      "sourcePosition": [
+        431.004,
+        0,
+        176.08
+      ],
+      "sourceNode": "Badlands:6:DragonflyArena"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112512",
+      "prefab": "sketch",
+      "sourceIndex": 9,
+      "sourceId": 112512,
+      "sourcePosition": [
+        -406.59,
+        0,
+        131.866
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112514",
+      "prefab": "sketch",
+      "sourceIndex": 10,
+      "sourceId": 112514,
+      "sourcePosition": [
+        403.743,
+        0,
+        -342.71
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112516",
+      "prefab": "sketch",
+      "sourceIndex": 11,
+      "sourceId": 112516,
+      "sourcePosition": [
+        -243.216,
+        0,
+        138.758
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112518",
+      "prefab": "sketch",
+      "sourceIndex": 12,
+      "sourceId": 112518,
+      "sourcePosition": [
+        -405.459,
+        0,
+        148.474
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112520",
+      "prefab": "sketch",
+      "sourceIndex": 13,
+      "sourceId": 112520,
+      "sourcePosition": [
+        -384.154,
+        0,
+        307.057
+      ],
+      "sourceNode": "For a nice walk:5:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112522",
+      "prefab": "sketch",
+      "sourceIndex": 14,
+      "sourceId": 112522,
+      "sourcePosition": [
+        6.958,
+        0,
+        192.061
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112524",
+      "prefab": "sketch",
+      "sourceIndex": 15,
+      "sourceId": 112524,
+      "sourcePosition": [
+        -503.39,
+        0,
+        253.555
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112526",
+      "prefab": "sketch",
+      "sourceIndex": 16,
+      "sourceId": 112526,
+      "sourcePosition": [
+        126.494,
+        0,
+        -158.83
+      ],
+      "sourceNode": "Killer bees!:3:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112528",
+      "prefab": "sketch",
+      "sourceIndex": 17,
+      "sourceId": 112528,
+      "sourcePosition": [
+        -253.883,
+        0,
+        126.112
+      ],
+      "sourceNode": "For a nice walk:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112530",
+      "prefab": "sketch",
+      "sourceIndex": 18,
+      "sourceId": 112530,
+      "sourcePosition": [
+        -65.882,
+        0,
+        -4.324
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112532",
+      "prefab": "sketch",
+      "sourceIndex": 19,
+      "sourceId": 112532,
+      "sourcePosition": [
+        224.363,
+        0,
+        -175.785
+      ],
+      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112534",
+      "prefab": "sketch",
+      "sourceIndex": 20,
+      "sourceId": 112534,
+      "sourcePosition": [
+        580.94,
+        0,
+        -380.065
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112536",
+      "prefab": "sketch",
+      "sourceIndex": 21,
+      "sourceId": 112536,
+      "sourcePosition": [
+        389.841,
+        0,
+        179.362
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112538",
+      "prefab": "sketch",
+      "sourceIndex": 22,
+      "sourceId": 112538,
+      "sourcePosition": [
+        -101.756,
+        0,
+        117.329
+      ],
+      "sourceNode": "Beeeees!:3:BeeQueenBee"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112540",
+      "prefab": "sketch",
+      "sourceIndex": 23,
+      "sourceId": 112540,
+      "sourcePosition": [
+        -391.065,
+        0,
+        -168.137
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112542",
+      "prefab": "sketch",
+      "sourceIndex": 24,
+      "sourceId": 112542,
+      "sourcePosition": [
+        -250.572,
+        0,
+        212.966
+      ],
+      "sourceNode": "For a nice walk:BG_63:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112544",
+      "prefab": "sketch",
+      "sourceIndex": 25,
+      "sourceId": 112544,
+      "sourcePosition": [
+        467.686,
+        0,
+        -327.919
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112546",
+      "prefab": "sketch",
+      "sourceIndex": 26,
+      "sourceId": 112546,
+      "sourcePosition": [
+        -265.9,
+        0,
+        148.297
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112548",
+      "prefab": "sketch",
+      "sourceIndex": 27,
+      "sourceId": 112548,
+      "sourcePosition": [
+        115.486,
+        0,
+        -144.814
+      ],
+      "sourceNode": "Killer bees!:3:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_112550",
+      "prefab": "sketch",
+      "sourceIndex": 28,
+      "sourceId": 112550,
+      "sourcePosition": [
+        338.619,
+        0,
+        25.297
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115844",
+      "prefab": "blueprint",
+      "sourceIndex": 1,
+      "sourceId": 115844,
+      "sourcePosition": [
+        -276.636,
+        0,
+        88.782
+      ],
+      "sourceNode": "For a nice walk:BG_65:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115838",
+      "prefab": "blueprint",
+      "sourceIndex": 2,
+      "sourceId": 115838,
+      "sourcePosition": [
+        -239.95,
+        0,
+        138.176
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115840",
+      "prefab": "blueprint",
+      "sourceIndex": 3,
+      "sourceId": 115840,
+      "sourcePosition": [
+        391.715,
+        0,
+        177.429
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115842",
+      "prefab": "blueprint",
+      "sourceIndex": 4,
+      "sourceId": 115842,
+      "sourcePosition": [
+        -242.857,
+        0,
+        179.638
+      ],
+      "sourceNode": "For a nice walk:2:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115846",
+      "prefab": "blueprint",
+      "sourceIndex": 5,
+      "sourceId": 115846,
+      "sourcePosition": [
+        219.593,
+        0,
+        -166.727
+      ],
+      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115848",
+      "prefab": "blueprint",
+      "sourceIndex": 6,
+      "sourceId": 115848,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115850",
+      "prefab": "blueprint",
+      "sourceIndex": 7,
+      "sourceId": 115850,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115852",
+      "prefab": "blueprint",
+      "sourceIndex": 8,
+      "sourceId": 115852,
+      "sourcePosition": [
+        -57.183,
+        0,
+        254.978
+      ],
+      "sourceNode": "Forest hunters:BG_88:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115854",
+      "prefab": "blueprint",
+      "sourceIndex": 9,
+      "sourceId": 115854,
+      "sourcePosition": [
+        421.562,
+        0,
+        157.334
+      ],
+      "sourceNode": "Badlands:6:DragonflyArena"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115856",
+      "prefab": "blueprint",
+      "sourceIndex": 10,
+      "sourceId": 115856,
+      "sourcePosition": [
+        388.706,
+        0,
+        179.96
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115858",
+      "prefab": "blueprint",
+      "sourceIndex": 11,
+      "sourceId": 115858,
+      "sourcePosition": [
+        -242.742,
+        0,
+        179.549
+      ],
+      "sourceNode": "For a nice walk:2:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115860",
+      "prefab": "blueprint",
+      "sourceIndex": 12,
+      "sourceId": 115860,
+      "sourcePosition": [
+        -7.235,
+        0,
+        -191.829
+      ],
+      "sourceNode": "Make a pick:BG_49:BGGrass"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115862",
+      "prefab": "blueprint",
+      "sourceIndex": 13,
+      "sourceId": 115862,
+      "sourcePosition": [
+        -206.478,
+        0,
+        89.882
+      ],
+      "sourceNode": "Great Plains:7:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115864",
+      "prefab": "blueprint",
+      "sourceIndex": 14,
+      "sourceId": 115864,
+      "sourcePosition": [
+        -239.754,
+        0,
+        138.376
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115866",
+      "prefab": "blueprint",
+      "sourceIndex": 15,
+      "sourceId": 115866,
+      "sourcePosition": [
+        72.326,
+        0,
+        225.346
+      ],
+      "sourceNode": "Forest hunters:BG_85:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115868",
+      "prefab": "blueprint",
+      "sourceIndex": 16,
+      "sourceId": 115868,
+      "sourcePosition": [
+        371.135,
+        0,
+        173.318
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115870",
+      "prefab": "blueprint",
+      "sourceIndex": 17,
+      "sourceId": 115870,
+      "sourcePosition": [
+        -226.62,
+        0,
+        89.215
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115872",
+      "prefab": "blueprint",
+      "sourceIndex": 18,
+      "sourceId": 115872,
+      "sourcePosition": [
+        -226.528,
+        0,
+        88.99
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115874",
+      "prefab": "blueprint",
+      "sourceIndex": 19,
+      "sourceId": 115874,
+      "sourcePosition": [
+        89.913,
+        0,
+        554.424
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115876",
+      "prefab": "blueprint",
+      "sourceIndex": 20,
+      "sourceId": 115876,
+      "sourcePosition": [
+        373.758,
+        0,
+        176.726
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115878",
+      "prefab": "blueprint",
+      "sourceIndex": 21,
+      "sourceId": 115878,
+      "sourcePosition": [
+        382.716,
+        0,
+        185.336
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115880",
+      "prefab": "blueprint",
+      "sourceIndex": 22,
+      "sourceId": 115880,
+      "sourcePosition": [
+        -220.976,
+        0,
+        99.59
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
+    },
+    {
+      "id": "dst_03741E1B78B29575_blueprint_id_115882",
+      "prefab": "blueprint",
+      "sourceIndex": 23,
+      "sourceId": 115882,
+      "sourcePosition": [
+        -220.748,
+        0,
+        99.745
+      ],
+      "sourceNode": "Great Plains:BG_45:BGSavanna"
     },
     {
       "id": "dst_03741E1B78B29575_statue_marble_muse_id_117042",
@@ -91738,6 +92402,978 @@
       "sourceNode": "Make a pick:3:Plain"
     },
     {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111633",
+      "prefab": "rock_ice",
+      "sourceIndex": 1,
+      "sourceId": 111633,
+      "sourcePosition": [
+        -196.16,
+        0,
+        -291.27
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111635",
+      "prefab": "rock_ice",
+      "sourceIndex": 2,
+      "sourceId": 111635,
+      "sourcePosition": [
+        -179.6,
+        0,
+        -247.61
+      ],
+      "sourceNode": "Dig that rock:7:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111637",
+      "prefab": "rock_ice",
+      "sourceIndex": 3,
+      "sourceId": 111637,
+      "sourcePosition": [
+        363.81,
+        0,
+        15.3
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111639",
+      "prefab": "rock_ice",
+      "sourceIndex": 4,
+      "sourceId": 111639,
+      "sourcePosition": [
+        323.16,
+        0,
+        12.27
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111641",
+      "prefab": "rock_ice",
+      "sourceIndex": 5,
+      "sourceId": 111641,
+      "sourcePosition": [
+        259.68,
+        0,
+        171.64
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111643",
+      "prefab": "rock_ice",
+      "sourceIndex": 6,
+      "sourceId": 111643,
+      "sourcePosition": [
+        -203.55,
+        0,
+        -299.35
+      ],
+      "sourceNode": "Dig that rock:6:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111645",
+      "prefab": "rock_ice",
+      "sourceIndex": 7,
+      "sourceId": 111645,
+      "sourcePosition": [
+        -172.67,
+        0,
+        -271.19
+      ],
+      "sourceNode": "Dig that rock:7:Rocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111647",
+      "prefab": "rock_ice",
+      "sourceIndex": 8,
+      "sourceId": 111647,
+      "sourcePosition": [
+        503.78,
+        0,
+        -31.95
+      ],
+      "sourceNode": "Kill the spiders:BG_96:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111649",
+      "prefab": "rock_ice",
+      "sourceIndex": 9,
+      "sourceId": 111649,
+      "sourcePosition": [
+        423.54,
+        0,
+        -103.09
+      ],
+      "sourceNode": "Kill the spiders:BG_95:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111651",
+      "prefab": "rock_ice",
+      "sourceIndex": 10,
+      "sourceId": 111651,
+      "sourcePosition": [
+        435.94,
+        0,
+        -80.22
+      ],
+      "sourceNode": "Kill the spiders:BG_95:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111653",
+      "prefab": "rock_ice",
+      "sourceIndex": 11,
+      "sourceId": 111653,
+      "sourcePosition": [
+        495.47,
+        0,
+        16.76
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111655",
+      "prefab": "rock_ice",
+      "sourceIndex": 12,
+      "sourceId": 111655,
+      "sourcePosition": [
+        360.33,
+        0,
+        51.65
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111657",
+      "prefab": "rock_ice",
+      "sourceIndex": 13,
+      "sourceId": 111657,
+      "sourcePosition": [
+        500.09,
+        0,
+        -19.16
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111659",
+      "prefab": "rock_ice",
+      "sourceIndex": 14,
+      "sourceId": 111659,
+      "sourcePosition": [
+        316.98,
+        0,
+        4.07
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111661",
+      "prefab": "rock_ice",
+      "sourceIndex": 15,
+      "sourceId": 111661,
+      "sourcePosition": [
+        255.23,
+        0,
+        151.07
+      ],
+      "sourceNode": "The hunters:2:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_rock_ice_id_111663",
+      "prefab": "rock_ice",
+      "sourceIndex": 16,
+      "sourceId": 111663,
+      "sourcePosition": [
+        479.4,
+        0,
+        -15.08
+      ],
+      "sourceNode": "Kill the spiders:BG_94:BGRocky"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106507",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 1,
+      "sourceId": 106507,
+      "sourcePosition": [
+        114.02,
+        0,
+        598.913
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106509",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 2,
+      "sourceId": 106509,
+      "sourcePosition": [
+        33.071,
+        0,
+        547.46
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106511",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 3,
+      "sourceId": 106511,
+      "sourcePosition": [
+        125.743,
+        0,
+        660.509
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106513",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 4,
+      "sourceId": 106513,
+      "sourcePosition": [
+        30.219,
+        0,
+        715.744
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106515",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 5,
+      "sourceId": 106515,
+      "sourcePosition": [
+        1.199,
+        0,
+        643.828
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106517",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 6,
+      "sourceId": 106517,
+      "sourcePosition": [
+        130.425,
+        0,
+        620.113
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106519",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 7,
+      "sourceId": 106519,
+      "sourcePosition": [
+        39.381,
+        0,
+        660.42
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106521",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 8,
+      "sourceId": 106521,
+      "sourcePosition": [
+        47.43,
+        0,
+        695.173
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106523",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 9,
+      "sourceId": 106523,
+      "sourcePosition": [
+        -44.281,
+        0,
+        665.553
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106525",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 10,
+      "sourceId": 106525,
+      "sourcePosition": [
+        28.4,
+        0,
+        614.971
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106527",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 11,
+      "sourceId": 106527,
+      "sourcePosition": [
+        86.206,
+        0,
+        654.525
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106529",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 12,
+      "sourceId": 106529,
+      "sourcePosition": [
+        104.662,
+        0,
+        614.556
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106531",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 13,
+      "sourceId": 106531,
+      "sourcePosition": [
+        -24.743,
+        0,
+        631.247
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106533",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 14,
+      "sourceId": 106533,
+      "sourcePosition": [
+        -40.554,
+        0,
+        628.743
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106535",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 15,
+      "sourceId": 106535,
+      "sourcePosition": [
+        -22.973,
+        0,
+        606.723
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106537",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 16,
+      "sourceId": 106537,
+      "sourcePosition": [
+        48.516,
+        0,
+        667.795
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106539",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 17,
+      "sourceId": 106539,
+      "sourcePosition": [
+        74.496,
+        0,
+        667.816
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106541",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 18,
+      "sourceId": 106541,
+      "sourcePosition": [
+        2.917,
+        0,
+        596.278
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106543",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 19,
+      "sourceId": 106543,
+      "sourcePosition": [
+        -15.674,
+        0,
+        610.843
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106545",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 20,
+      "sourceId": 106545,
+      "sourcePosition": [
+        2.414,
+        0,
+        587.574
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106547",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 21,
+      "sourceId": 106547,
+      "sourcePosition": [
+        -25.725,
+        0,
+        623.491
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106549",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 22,
+      "sourceId": 106549,
+      "sourcePosition": [
+        32.652,
+        0,
+        624.87
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106551",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 23,
+      "sourceId": 106551,
+      "sourcePosition": [
+        31.87,
+        0,
+        641.479
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106553",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 24,
+      "sourceId": 106553,
+      "sourcePosition": [
+        47.169,
+        0,
+        654.96
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106555",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 25,
+      "sourceId": 106555,
+      "sourcePosition": [
+        60.634,
+        0,
+        608.27
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106557",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 26,
+      "sourceId": 106557,
+      "sourcePosition": [
+        64.563,
+        0,
+        600.773
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106559",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 27,
+      "sourceId": 106559,
+      "sourcePosition": [
+        38.049,
+        0,
+        678.926
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106561",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 28,
+      "sourceId": 106561,
+      "sourcePosition": [
+        114.492,
+        0,
+        637.716
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106563",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 29,
+      "sourceId": 106563,
+      "sourcePosition": [
+        58.529,
+        0,
+        709.305
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106565",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 30,
+      "sourceId": 106565,
+      "sourcePosition": [
+        130.401,
+        0,
+        639.01
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106567",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 31,
+      "sourceId": 106567,
+      "sourcePosition": [
+        133.045,
+        0,
+        667.375
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106569",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 32,
+      "sourceId": 106569,
+      "sourcePosition": [
+        -15.757,
+        0,
+        598.094
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106571",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 33,
+      "sourceId": 106571,
+      "sourcePosition": [
+        46.826,
+        0,
+        687.257
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106573",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 34,
+      "sourceId": 106573,
+      "sourcePosition": [
+        44.299,
+        0,
+        676.736
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106575",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 35,
+      "sourceId": 106575,
+      "sourcePosition": [
+        84.219,
+        0,
+        714.92
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106577",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 36,
+      "sourceId": 106577,
+      "sourcePosition": [
+        0.664,
+        0,
+        547.785
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106579",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 37,
+      "sourceId": 106579,
+      "sourcePosition": [
+        121.762,
+        0,
+        682.755
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106581",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 38,
+      "sourceId": 106581,
+      "sourcePosition": [
+        -27.93,
+        0,
+        692.139
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106583",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 39,
+      "sourceId": 106583,
+      "sourcePosition": [
+        22.776,
+        0,
+        635.43
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106585",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 40,
+      "sourceId": 106585,
+      "sourcePosition": [
+        -30.324,
+        0,
+        609.717
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106587",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 41,
+      "sourceId": 106587,
+      "sourcePosition": [
+        114.065,
+        0,
+        665.073
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106589",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 42,
+      "sourceId": 106589,
+      "sourcePosition": [
+        101.308,
+        0,
+        593.922
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106591",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 43,
+      "sourceId": 106591,
+      "sourcePosition": [
+        81.474,
+        0,
+        630.512
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106593",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 44,
+      "sourceId": 106593,
+      "sourcePosition": [
+        96.763,
+        0,
+        649.01
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106595",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 45,
+      "sourceId": 106595,
+      "sourcePosition": [
+        -29.805,
+        0,
+        662.62
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106597",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 46,
+      "sourceId": 106597,
+      "sourcePosition": [
+        -16.531,
+        0,
+        683.295
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106599",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 47,
+      "sourceId": 106599,
+      "sourcePosition": [
+        46.164,
+        0,
+        716.968
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106601",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 48,
+      "sourceId": 106601,
+      "sourcePosition": [
+        132.34,
+        0,
+        661.923
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106603",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 49,
+      "sourceId": 106603,
+      "sourcePosition": [
+        -9.364,
+        0,
+        619.836
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106605",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 50,
+      "sourceId": 106605,
+      "sourcePosition": [
+        -0.589,
+        0,
+        602.319
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106607",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 51,
+      "sourceId": 106607,
+      "sourcePosition": [
+        59.13,
+        0,
+        718.224
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106609",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 52,
+      "sourceId": 106609,
+      "sourcePosition": [
+        26.882,
+        0,
+        548.216
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106611",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 53,
+      "sourceId": 106611,
+      "sourcePosition": [
+        17.462,
+        0,
+        696.416
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106613",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 54,
+      "sourceId": 106613,
+      "sourcePosition": [
+        76.272,
+        0,
+        676.076
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106615",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 55,
+      "sourceId": 106615,
+      "sourcePosition": [
+        -34.784,
+        0,
+        685.079
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106617",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 56,
+      "sourceId": 106617,
+      "sourcePosition": [
+        128.288,
+        0,
+        587.766
+      ],
+      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106619",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 57,
+      "sourceId": 106619,
+      "sourcePosition": [
+        20.317,
+        0,
+        652.325
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106621",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 58,
+      "sourceId": 106621,
+      "sourcePosition": [
+        80.143,
+        0,
+        644.876
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106623",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 59,
+      "sourceId": 106623,
+      "sourcePosition": [
+        31.617,
+        0,
+        665.902
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106625",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 60,
+      "sourceId": 106625,
+      "sourcePosition": [
+        71.342,
+        0,
+        676.808
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106627",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 61,
+      "sourceId": 106627,
+      "sourcePosition": [
+        17.872,
+        0,
+        576.639
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106629",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 62,
+      "sourceId": 106629,
+      "sourcePosition": [
+        -11.947,
+        0,
+        670.94
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106631",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 63,
+      "sourceId": 106631,
+      "sourcePosition": [
+        -23.909,
+        0,
+        654.738
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106633",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 64,
+      "sourceId": 106633,
+      "sourcePosition": [
+        -7.608,
+        0,
+        688.902
+      ],
+      "sourceNode": null
+    },
+    {
+      "id": "dst_03741E1B78B29575_sharkboi_ice_hazard_id_106635",
+      "prefab": "sharkboi_ice_hazard",
+      "sourceIndex": 65,
+      "sourceId": 106635,
+      "sourcePosition": [
+        -47.34,
+        0,
+        651.153
+      ],
+      "sourceNode": null
+    },
+    {
       "id": "dst_03741E1B78B29575_multiplayer_portal_moonrock_index_000001",
       "prefab": "multiplayer_portal_moonrock",
       "sourceIndex": 1,
@@ -105866,282 +107502,6 @@
         91.26
       ],
       "sourceNode": "Speak to the king:0:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115844",
-      "prefab": "blueprint",
-      "sourceIndex": 1,
-      "sourceId": 115844,
-      "sourcePosition": [
-        -276.636,
-        0,
-        88.782
-      ],
-      "sourceNode": "For a nice walk:BG_65:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115838",
-      "prefab": "blueprint",
-      "sourceIndex": 2,
-      "sourceId": 115838,
-      "sourcePosition": [
-        -239.95,
-        0,
-        138.176
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115840",
-      "prefab": "blueprint",
-      "sourceIndex": 3,
-      "sourceId": 115840,
-      "sourcePosition": [
-        391.715,
-        0,
-        177.429
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115842",
-      "prefab": "blueprint",
-      "sourceIndex": 4,
-      "sourceId": 115842,
-      "sourcePosition": [
-        -242.857,
-        0,
-        179.638
-      ],
-      "sourceNode": "For a nice walk:2:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115846",
-      "prefab": "blueprint",
-      "sourceIndex": 5,
-      "sourceId": 115846,
-      "sourcePosition": [
-        219.593,
-        0,
-        -166.727
-      ],
-      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115848",
-      "prefab": "blueprint",
-      "sourceIndex": 6,
-      "sourceId": 115848,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115850",
-      "prefab": "blueprint",
-      "sourceIndex": 7,
-      "sourceId": 115850,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115852",
-      "prefab": "blueprint",
-      "sourceIndex": 8,
-      "sourceId": 115852,
-      "sourcePosition": [
-        -57.183,
-        0,
-        254.978
-      ],
-      "sourceNode": "Forest hunters:BG_88:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115854",
-      "prefab": "blueprint",
-      "sourceIndex": 9,
-      "sourceId": 115854,
-      "sourcePosition": [
-        421.562,
-        0,
-        157.334
-      ],
-      "sourceNode": "Badlands:6:DragonflyArena"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115856",
-      "prefab": "blueprint",
-      "sourceIndex": 10,
-      "sourceId": 115856,
-      "sourcePosition": [
-        388.706,
-        0,
-        179.96
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115858",
-      "prefab": "blueprint",
-      "sourceIndex": 11,
-      "sourceId": 115858,
-      "sourcePosition": [
-        -242.742,
-        0,
-        179.549
-      ],
-      "sourceNode": "For a nice walk:2:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115860",
-      "prefab": "blueprint",
-      "sourceIndex": 12,
-      "sourceId": 115860,
-      "sourcePosition": [
-        -7.235,
-        0,
-        -191.829
-      ],
-      "sourceNode": "Make a pick:BG_49:BGGrass"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115862",
-      "prefab": "blueprint",
-      "sourceIndex": 13,
-      "sourceId": 115862,
-      "sourcePosition": [
-        -206.478,
-        0,
-        89.882
-      ],
-      "sourceNode": "Great Plains:7:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115864",
-      "prefab": "blueprint",
-      "sourceIndex": 14,
-      "sourceId": 115864,
-      "sourcePosition": [
-        -239.754,
-        0,
-        138.376
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115866",
-      "prefab": "blueprint",
-      "sourceIndex": 15,
-      "sourceId": 115866,
-      "sourcePosition": [
-        72.326,
-        0,
-        225.346
-      ],
-      "sourceNode": "Forest hunters:BG_85:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115868",
-      "prefab": "blueprint",
-      "sourceIndex": 16,
-      "sourceId": 115868,
-      "sourcePosition": [
-        371.135,
-        0,
-        173.318
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115870",
-      "prefab": "blueprint",
-      "sourceIndex": 17,
-      "sourceId": 115870,
-      "sourcePosition": [
-        -226.62,
-        0,
-        89.215
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115872",
-      "prefab": "blueprint",
-      "sourceIndex": 18,
-      "sourceId": 115872,
-      "sourcePosition": [
-        -226.528,
-        0,
-        88.99
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115874",
-      "prefab": "blueprint",
-      "sourceIndex": 19,
-      "sourceId": 115874,
-      "sourcePosition": [
-        89.913,
-        0,
-        554.424
-      ],
-      "sourceNode": "StaticLayoutIsland:MonkeyIsland"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115876",
-      "prefab": "blueprint",
-      "sourceIndex": 20,
-      "sourceId": 115876,
-      "sourcePosition": [
-        373.758,
-        0,
-        176.726
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115878",
-      "prefab": "blueprint",
-      "sourceIndex": 21,
-      "sourceId": 115878,
-      "sourcePosition": [
-        382.716,
-        0,
-        185.336
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115880",
-      "prefab": "blueprint",
-      "sourceIndex": 22,
-      "sourceId": 115880,
-      "sourcePosition": [
-        -220.976,
-        0,
-        99.59
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
-    },
-    {
-      "id": "dst_03741E1B78B29575_blueprint_id_115882",
-      "prefab": "blueprint",
-      "sourceIndex": 23,
-      "sourceId": 115882,
-      "sourcePosition": [
-        -220.748,
-        0,
-        99.745
-      ],
-      "sourceNode": "Great Plains:BG_45:BGSavanna"
     },
     {
       "id": "dst_03741E1B78B29575_boards_id_102920",
@@ -123729,342 +125089,6 @@
       "sourceNode": null
     },
     {
-      "id": "dst_03741E1B78B29575_sketch_id_112496",
-      "prefab": "sketch",
-      "sourceIndex": 1,
-      "sourceId": 112496,
-      "sourcePosition": [
-        -27.4,
-        0,
-        204.443
-      ],
-      "sourceNode": "Forest hunters:3:DeepForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112498",
-      "prefab": "sketch",
-      "sourceIndex": 2,
-      "sourceId": 112498,
-      "sourcePosition": [
-        464.545,
-        0,
-        -328.113
-      ],
-      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112500",
-      "prefab": "sketch",
-      "sourceIndex": 3,
-      "sourceId": 112500,
-      "sourcePosition": [
-        377.932,
-        0,
-        176.353
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112502",
-      "prefab": "sketch",
-      "sourceIndex": 4,
-      "sourceId": 112502,
-      "sourcePosition": [
-        388.402,
-        0,
-        176.339
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112504",
-      "prefab": "sketch",
-      "sourceIndex": 5,
-      "sourceId": 112504,
-      "sourcePosition": [
-        -579.65,
-        0,
-        92.13
-      ],
-      "sourceNode": "Speak to the king:1:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112506",
-      "prefab": "sketch",
-      "sourceIndex": 6,
-      "sourceId": 112506,
-      "sourcePosition": [
-        381.134,
-        0,
-        182.849
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112508",
-      "prefab": "sketch",
-      "sourceIndex": 7,
-      "sourceId": 112508,
-      "sourcePosition": [
-        -516.793,
-        0,
-        166.847
-      ],
-      "sourceNode": "Speak to the king:3:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112510",
-      "prefab": "sketch",
-      "sourceIndex": 8,
-      "sourceId": 112510,
-      "sourcePosition": [
-        431.004,
-        0,
-        176.08
-      ],
-      "sourceNode": "Badlands:6:DragonflyArena"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112512",
-      "prefab": "sketch",
-      "sourceIndex": 9,
-      "sourceId": 112512,
-      "sourcePosition": [
-        -406.59,
-        0,
-        131.866
-      ],
-      "sourceNode": "Speak to the king:5:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112514",
-      "prefab": "sketch",
-      "sourceIndex": 10,
-      "sourceId": 112514,
-      "sourcePosition": [
-        403.743,
-        0,
-        -342.71
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112516",
-      "prefab": "sketch",
-      "sourceIndex": 11,
-      "sourceId": 112516,
-      "sourcePosition": [
-        -243.216,
-        0,
-        138.758
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112518",
-      "prefab": "sketch",
-      "sourceIndex": 12,
-      "sourceId": 112518,
-      "sourcePosition": [
-        -405.459,
-        0,
-        148.474
-      ],
-      "sourceNode": "Speak to the king:5:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112520",
-      "prefab": "sketch",
-      "sourceIndex": 13,
-      "sourceId": 112520,
-      "sourcePosition": [
-        -384.154,
-        0,
-        307.057
-      ],
-      "sourceNode": "For a nice walk:5:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112522",
-      "prefab": "sketch",
-      "sourceIndex": 14,
-      "sourceId": 112522,
-      "sourcePosition": [
-        6.958,
-        0,
-        192.061
-      ],
-      "sourceNode": "Forest hunters:1:ForestMole"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112524",
-      "prefab": "sketch",
-      "sourceIndex": 15,
-      "sourceId": 112524,
-      "sourcePosition": [
-        -503.39,
-        0,
-        253.555
-      ],
-      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112526",
-      "prefab": "sketch",
-      "sourceIndex": 16,
-      "sourceId": 112526,
-      "sourcePosition": [
-        126.494,
-        0,
-        -158.83
-      ],
-      "sourceNode": "Killer bees!:3:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112528",
-      "prefab": "sketch",
-      "sourceIndex": 17,
-      "sourceId": 112528,
-      "sourcePosition": [
-        -253.883,
-        0,
-        126.112
-      ],
-      "sourceNode": "For a nice walk:1:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112530",
-      "prefab": "sketch",
-      "sourceIndex": 18,
-      "sourceId": 112530,
-      "sourcePosition": [
-        -65.882,
-        0,
-        -4.324
-      ],
-      "sourceNode": "Magic meadow:3:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112532",
-      "prefab": "sketch",
-      "sourceIndex": 19,
-      "sourceId": 112532,
-      "sourcePosition": [
-        224.363,
-        0,
-        -175.785
-      ],
-      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112534",
-      "prefab": "sketch",
-      "sourceIndex": 20,
-      "sourceId": 112534,
-      "sourcePosition": [
-        580.94,
-        0,
-        -380.065
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112536",
-      "prefab": "sketch",
-      "sourceIndex": 21,
-      "sourceId": 112536,
-      "sourcePosition": [
-        389.841,
-        0,
-        179.362
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112538",
-      "prefab": "sketch",
-      "sourceIndex": 22,
-      "sourceId": 112538,
-      "sourcePosition": [
-        -101.756,
-        0,
-        117.329
-      ],
-      "sourceNode": "Beeeees!:3:BeeQueenBee"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112540",
-      "prefab": "sketch",
-      "sourceIndex": 23,
-      "sourceId": 112540,
-      "sourcePosition": [
-        -391.065,
-        0,
-        -168.137
-      ],
-      "sourceNode": "Squeltch:BG_103:BGMarsh"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112542",
-      "prefab": "sketch",
-      "sourceIndex": 24,
-      "sourceId": 112542,
-      "sourcePosition": [
-        -250.572,
-        0,
-        212.966
-      ],
-      "sourceNode": "For a nice walk:BG_63:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112544",
-      "prefab": "sketch",
-      "sourceIndex": 25,
-      "sourceId": 112544,
-      "sourcePosition": [
-        467.686,
-        0,
-        -327.919
-      ],
-      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112546",
-      "prefab": "sketch",
-      "sourceIndex": 26,
-      "sourceId": 112546,
-      "sourcePosition": [
-        -265.9,
-        0,
-        148.297
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112548",
-      "prefab": "sketch",
-      "sourceIndex": 27,
-      "sourceId": 112548,
-      "sourcePosition": [
-        115.486,
-        0,
-        -144.814
-      ],
-      "sourceNode": "Killer bees!:3:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_112550",
-      "prefab": "sketch",
-      "sourceIndex": 28,
-      "sourceId": 112550,
-      "sourcePosition": [
-        338.619,
-        0,
-        25.297
-      ],
-      "sourceNode": "Kill the spiders:BG_90:BGRocky"
-    },
-    {
       "id": "dst_03741E1B78B29575_slurtle_shellpieces_id_107498",
       "prefab": "slurtle_shellpieces",
       "sourceIndex": 1,
@@ -134443,16 +135467,6 @@
         "stackable"
       ]
     },
-    "blueprint": {
-      "entities": 23,
-      "quantity": 23,
-      "sourceComponents": [
-        "inventoryitemmoisture",
-        "is_rare",
-        "named",
-        "recipetouse"
-      ]
-    },
     "boards": {
       "entities": 4,
       "quantity": 9,
@@ -135224,15 +136238,6 @@
         "cyclable",
         "inventoryitemmoisture",
         "variation"
-      ]
-    },
-    "sketch": {
-      "entities": 28,
-      "quantity": 28,
-      "sourceComponents": [
-        "inventoryitemmoisture",
-        "named",
-        "sketchitem"
       ]
     },
     "slurtle_shellpieces": {

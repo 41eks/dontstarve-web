@@ -111,6 +111,7 @@ def main():
     assets.update([creep_art['atlas'], creep_art['texture'], creep_art['noise']])
     paper_path = 'images/minimap_paper.tex'  # prefabs/minimap.lua Asset("IMAGE", ...) used by minimapocean.ksh
     assets.add(paper_path)
+    assets.add('images/shadow.tex')  # main.lua ShadowManager:SetTexture, drawn by packages/display/src/dynamicShadow.ts
     outputs = {
         'src/groundTiles.json': definitions,
         'src/groundFalloff.json': {'atlas': falloff_atlas_path, 'texture': falloff_texture_path, 'variants': 6},

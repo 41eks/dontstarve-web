@@ -1361,6 +1361,7 @@
    "dontstarve/rabbit/beardscream",
    "dontstarve/rabbit/beardscream_short",
    "grotto/common/waterfall_LP",
+   "dontstarve/cave/cave_rain_on_umbrella",
    "dontstarve/music/music_epicfight_moonbase",
    "dontstarve/music/music_epicfight_moonbase_b"
   ],
@@ -3244,6 +3245,7 @@
    "dontstarve/rabbit/scream",
    "dontstarve/rabbit/beardscream",
    "dontstarve/rabbit/beardscream_short",
+   "dontstarve/rain/rain_on_umbrella",
    "dontstarve/AMB/rain",
    "dontstarve/music/music_epicfight_moonbase",
    "dontstarve/music/music_epicfight_moonbase_b"
@@ -6757,6 +6759,9 @@
    "dontstarve/sanity/creature2/dissappear",
    "dontstarve/sanity/creature2/idle",
    "dontstarve/sanity/creature2/taunt"
+  ],
+  "thunder_far": [
+   "dontstarve/rain/thunder_far"
   ],
   "toadstool": [
    "dontstarve_DLC001/creatures/dragonfly/death",

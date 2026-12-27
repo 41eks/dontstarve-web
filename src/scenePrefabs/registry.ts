@@ -97,6 +97,8 @@ const SCENE_LIFECYCLE_ORDER = [
   PREFAB_DEFINITIONS.tentaclePillars,
   PREFAB_DEFINITIONS.caveEntrances,
   PREFAB_DEFINITIONS.caveExits,
+  PREFAB_DEFINITIONS.cavelights,
+  PREFAB_DEFINITIONS.cavelightmoons,
   PREFAB_DEFINITIONS.grottoPools,
   PREFAB_DEFINITIONS.mushtrees,
   PREFAB_DEFINITIONS.mushroomPlants,

@@ -258,7 +258,7 @@ export function registerBeeQueens(
     isPassableAtPoint: (position, allowWater) =>
       turfMap.isPassableAtPoint(position) || (allowWater === true && turfMap.isOceanAtPoint(position)),
     isOceanAtPoint: position => turfMap.isOceanAtPoint(position),
-    spawnLoot: catalogLootSpawner(groundItems),
+    spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),

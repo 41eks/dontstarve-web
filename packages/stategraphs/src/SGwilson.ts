@@ -15,6 +15,7 @@ import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import { wortoxStates } from './SGwortox.ts';
 import { MathUtils, Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import type { InventoryStore, ItemEntity } from '../../inventory/src';
 import type { PlayerInstance } from '../../prefab/src/player_common';
@@ -401,6 +402,8 @@ export interface WilsonSoulHopHost {
  * death, fishing, sleeping and book FX.
  */
 export interface WilsonStateInst {
+  /** inst.DynamicShadow. */
+  readonly DynamicShadow?: Pick<DynamicShadow, 'Enable'>;
   readonly sg: WilsonStateGraph;
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'KillSound' | 'PlayingSound' | 'SetVolume'>;
   readonly AnimState: Pick<
@@ -414,7 +417,6 @@ export interface WilsonStateInst {
     | 'Show'
     | 'Hide'
     | 'SetMultColour'
-    | 'SetTime'
   >;
   readonly position: ReadonlyVector3;
   /** EntityScript:IsValid; a teleporter checks it on the player's arrival. */
@@ -519,7 +521,7 @@ export interface WilsonStateInst {
   /** inst.components.playercontroller:Enable. */
   controllerEnabled: boolean;
   /** The declared facing, applied by display. */
-  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void };
+  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void; setFrame?(frame: number): void };
   /** inst.components.locomotor:Stop(). */
   readonly locomotor?: { stop(): void };
   /** EntityScript:GetCurrentPlatform, which the hop's landing sound asks for. */
@@ -1003,12 +1005,13 @@ function ToggleOffPhysics(inst: WilsonStateInst): void {
   inst.physics.SetCollisionMask(COLLISION.GROUND);
 }
 
-/** Lua 376-385: `local function StartTeleporting`. inst:Hide() hides the DynamicShadow with the player. */
+/** Lua 376-385: `local function StartTeleporting` */
 function StartTeleporting(inst: WilsonStateInst): void {
   inst.sg.statemem.isteleporting = true;
   inst.components.health?.SetInvincible(true);
   inst.controllerEnabled = false;
   inst.Hide();
+  inst.DynamicShadow?.Enable(false);
 }
 
 /** Lua 387-396: `local function DoneTeleporting`. */
@@ -1017,6 +1020,7 @@ function DoneTeleporting(inst: WilsonStateInst): void {
   inst.components.health?.SetInvincible(false);
   inst.controllerEnabled = true;
   inst.Show();
+  inst.DynamicShadow?.Enable(true);
 }
 
 /** SGwilson.lua ToggleOnPhysics. */
@@ -3020,7 +3024,7 @@ const states: WilsonState[] = [
       TimeEvent(28 * FRAMES, inst => {
         // Lua 20242-20253
         if (inst.sg.statemem.action_failed) {
-          inst.AnimState.SetTime(34 * FRAMES);
+          inst.sg.SetFrame(34);
           inst.sg.statemem.stafffx?.remove();
           inst.sg.statemem.stafffx = undefined;
           inst.sg.statemem.stafflight?.remove();
@@ -3115,7 +3119,7 @@ const states: WilsonState[] = [
       TimeEvent(4 * FRAMES, inst => {
         inst.sg.addStateTag('noattack');
         inst.components.health?.SetInvincible(true);
-        // Not ported: DynamicShadow:Enable(false). The player's shadow has no switch of its own.
+        inst.DynamicShadow?.Enable(false);
       }),
       TimeEvent(4 * FRAMES, inst => {
         const { warpback_data } = inst.sg.statemem;
@@ -3177,6 +3181,7 @@ const states: WilsonState[] = [
       if (!inst.sg.statemem.portaljumping) {
         inst.AnimState.ClearOverrideSymbol('watchprop');
         inst.components.health?.SetInvincible(false);
+        inst.DynamicShadow?.Enable(true);
       }
     },
   }),
@@ -3187,6 +3192,7 @@ const states: WilsonState[] = [
     onenter: (inst, data) => {
       ToggleOffPhysics(inst);
       inst.locomotor?.stop();
+      inst.DynamicShadow?.Enable(false);
       inst.components.health?.SetInvincible(true);
       inst.sg.playClips([clip('pocketwatch_warp_pst')]);
       const { warpback_data } = data;
@@ -3209,6 +3215,7 @@ const states: WilsonState[] = [
         inst.SoundEmitter.PlaySound('wanda2/characters/wanda/watch/recall');
       }),
       TimeEvent(3 * FRAMES, inst => {
+        inst.DynamicShadow?.Enable(true);
         ToggleOnPhysics(inst);
       }),
       TimeEvent(4 * FRAMES, inst => {
@@ -3235,6 +3242,7 @@ const states: WilsonState[] = [
     onexit: inst => {
       inst.AnimState.ClearOverrideSymbol('watchprop');
       inst.components.health?.SetInvincible(false);
+      inst.DynamicShadow?.Enable(true);
       if (inst.sg.statemem.isphysicstoggle) {
         ToggleOnPhysics(inst);
       }
@@ -3328,7 +3336,8 @@ const states: WilsonState[] = [
       TimeEvent(16 * FRAMES, inst => inst.Show()),
       // Lua 20570-20572
       TimeEvent(17 * FRAMES, inst => inst.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh')),
-      // Not ported (Lua 20574-20576): DynamicShadow:Enable(true). The player's shadow has no switch of its own.
+      // Lua 20574-20576
+      TimeEvent(20 * FRAMES, inst => inst.DynamicShadow?.Enable(true)),
       // Not ported (Lua 20578-20580): PlayFootstep(inst); no player state plays footsteps.
       TimeEvent(28 * FRAMES, inst => {
         // Lua 20583-20588
@@ -3368,7 +3377,7 @@ const states: WilsonState[] = [
       // hidden by StartTeleporting
       TimeEvent(16 * FRAMES, inst => inst.Show()),
       TimeEvent(19 * FRAMES, inst => inst.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh')),
-      // Not ported (frame 23): DynamicShadow:Enable(true). The player's shadow has no switch of its own.
+      TimeEvent(23 * FRAMES, inst => inst.DynamicShadow?.Enable(true)),
       TimeEvent(27 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt')),
       TimeEvent(59 * FRAMES, inst => {
         inst.sg.removeStateTag('jumping');
@@ -4613,6 +4622,7 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
   ),
   // simplebook (cookbook_open) and aspiring_bookworm (book_peruse) readers are not ported.
   ActionHandler('READ', 'book'),
+  ActionHandler('TEACH', 'dolongaction'),
   // Only the flute branch of SGwilson's PLAY handler is ported.
   ActionHandler('PLAY', (_inst, action) => (action.invobject?.hasTag('flute') ? 'play_flute' : null)),
 ];
@@ -4957,6 +4967,15 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
     const rate = this.playback.current?.playbackRate ?? 1;
     // Frame times sum in floating point.
     return Math.floor(((GetTime() - this.clipStartedAt) * rate) / FRAMES + 1e-6);
+  }
+
+  /** AnimState:SetFrame: the playing clip goes on from that frame, and its animover comes as much sooner or later. */
+  SetFrame(frame: number): void {
+    const rate = this.playback.current?.playbackRate ?? 1,
+      seconds = (frame * FRAMES) / rate;
+    this.playback.setRemaining(this.inst.AnimState.GetCurrentAnimationLength() / rate - seconds);
+    this.clipStartedAt = GetTime() - seconds;
+    this.inst.sprite?.setFrame?.(frame);
   }
 
   /** Browser action ownership is separate from Lua's state tags. */

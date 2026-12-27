@@ -282,7 +282,7 @@ export class DstCraftingUiElement extends AssetElement {
   private GetRecipeMeta(recipe: Recipe): RecipeMeta {
     // craftingmenu_hud.lua 313-322. Builder.CanLearn owns character restrictions.
     const builder = this.owner?.components.builder;
-    if (builder && !builder.CanLearn(recipe)) {
+    if (builder && !builder.CanLearn(recipe.id)) {
       return { build_state: 'hide', can_build: false };
     }
     if (this.bufferedRecipeIds.has(recipe.id)) {

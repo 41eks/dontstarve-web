@@ -12,6 +12,7 @@ import {
   type OpenLobbyScreen,
   type OpenWardrobeScreen,
   SanityVignette,
+  DropsVignette,
   SetUIAnimRoot,
   UpdateUIAnims,
   type GameUiEventMap,
@@ -82,7 +83,10 @@ const lightingReady = DstLightingRenderer.create(renderer, `${import.meta.env.BA
 });
 input.setBlocked(true);
 
-const gameUi = mountGameUi({ assetBaseUrl: `${import.meta.env.BASE_URL}dst/data/ui/` });
+const gameUi = mountGameUi({
+  assetBaseUrl: `${import.meta.env.BASE_URL}dst/data/ui/`,
+  cave: initialSave.world.prefab === 'cave',
+});
 registerFrontTask(dt => advanceAnimatedBackgrounds(dt));
 gameUi.inventoryBar.player = playerInstance.prefab;
 gameUi.mapControls.addEventListener('game:map-toggle', event => {
@@ -216,12 +220,23 @@ try {
     cameraHeading: view.cameraHeading,
   });
   const sanityVignette = await SanityVignette.create(playerSanity.insane, animRoot);
-  const stopVignetteUpdate = registerFrontTask(dt => sanityVignette.update(dt));
+  // playerhud.lua CreateOverlays: drops_vig above vig.
+  const dropsVignette = new DropsVignette(playerInstance, animRoot);
+  const stopVignetteUpdate = registerFrontTask(dt => {
+    sanityVignette.update(dt);
+    dropsVignette.update(dt);
+  });
+  // player_common.lua ActivateHUD (Lua 746-749): the camera updates the drops each frame, except in caves. Not ported:
+  // hud:UpdateClouds(camera).
+  followCamera.SetOnUpdateFn(initialSave.world.prefab !== 'cave' ? () => dropsVignette.UpdateDrops() : undefined);
   stopVignette = () => {
+    // player_common.lua DeactivateHUD (Lua 754)
+    followCamera.SetOnUpdateFn(undefined);
     stopVignetteUpdate();
     sanityVignette.dispose();
+    dropsVignette.dispose();
   };
-  document.body.append(sanityVignette.canvas);
+  document.body.append(sanityVignette.canvas, dropsVignette.canvas);
   applicationBindings.bindScene(sceneResources);
   if (playerInstance.wortox) {
     wortox = WortoxPlayer.create({
@@ -491,6 +506,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     findNextEntity,
     worldState.nightmareclock,
     { ConsoleWorldEntityUnderMouse, print },
+    mode => sceneResources.worldEvents.emit('ms_setlightningmode', mode),
   )
     .then(result => {
       if (result.ok) {
@@ -545,7 +561,7 @@ gameUi.crafting.addEventListener('game:craft-request', event => {
   const { recipeId, skinId } = event.detail;
   const recipe = INVENTORY_RECIPES[recipeId];
   const builder = playerInstance.components.builder;
-  if (!recipe || (recipe.builderTag && !builder?.CanLearn(recipe))) {
+  if (!recipe || !builder?.CanLearn(recipeId)) {
     return;
   }
 

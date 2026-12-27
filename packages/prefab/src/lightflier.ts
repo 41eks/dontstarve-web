@@ -341,6 +341,8 @@ export function MakeLightFlier(inst: LightFlier): void {
     return;
   }
   inst.AddSoundEmitter();
+  // Lua 415, 421
+  inst.AddDynamicShadow().SetSize(1, 0.5);
   MakeGhostPhysics(inst, 1, 0.5);
   const health = addComponent(inst, 'health', Health, 25);
   health.OnLoad({ health: inst.lightflier?.health ?? 25 });
@@ -478,6 +480,8 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
       inst.erosionAmount = amount;
     },
     () => inst.remove(),
+    undefined,
+    inst,
   );
   MakeSmallFreezableCharacter(inst, 'lightbulb');
   const burnable = addComponent(inst, 'burnable', Burnable);

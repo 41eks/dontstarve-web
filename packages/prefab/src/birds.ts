@@ -132,7 +132,7 @@ type BirdComponents = ItemEntity['components'] & {
 /**
  * birds.lua makebird's inst for the canary: an inventory item whose stategraph (SGbird.lua) and brain (birdbrain.lua)
  * are its own. Not ported: halloweenmoonmutable and the lunar mutation and gestalt chances, periodicspawner's
- * SpawnPrefabChooser (player age and luck), birdspawner tracking, sleeper.watchlight, DynamicShadow, the
+ * SpawnPrefabChooser (player age and luck), birdspawner tracking, sleeper.watchlight, the
  * toadstoolspawner gas level (OnCanaryOccupied, birdpoisoned, OnCanarySave / OnCanaryLoad) and the water birds' floater.
  */
 export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdStateInst, LocoMotorInst {
@@ -141,6 +141,7 @@ export class BirdInstance extends ItemEntity implements BirdBrainInst, BirdState
   world!: BirdBrainInst['world'];
   declare sg: ReturnType<typeof BirdStateGraph>;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   DropDeathLoot!: (inst: BirdInstance) => void;
   TryDropLeavings!: (inst: BirdInstance) => void;
   animstate!: AnimPlayback;
@@ -269,6 +270,10 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
   inst.birdWorld = world.birdWorld;
   inst.world = CreateBrainWorld(inst, watch);
   inst.AddSoundEmitter();
+  // Lua 254, 285
+  inst.AddDynamicShadow().SetSize(1, 0.75);
+  // Lua 286
+  inst.DynamicShadow.Enable(false);
   const phys = inst.physics;
   phys.SetCollisionGroup(COLLISION.CHARACTERS);
   phys.SetCollisionMask(COLLISION.WORLD);
@@ -331,6 +336,8 @@ export function MakeBird(inst: BirdInstance, world: ItemPrefabWorld): void {
       inst.erosionAmount = amount;
     },
     () => inst.remove(),
+    undefined,
+    inst,
   );
   inst.onRemove(() => {
     inst.animstate.dispose();

@@ -1,8 +1,10 @@
 import type { InventoryStore } from './inventory';
+import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
 import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
 import { DumpEntity, GetDebugEntity, SetDebugEntity, tostring } from '../packages/prefab/src/debughelpers';
 import type { AnyPrefabInstance } from '../packages/prefab/src/prefabInstance';
 import type { NightmareClock, NightmarePhase } from '../packages/componets/src/nightmareclock';
+import type { LightningMode } from '../packages/componets/src/weather';
 
 export interface DebugCommandResult {
   ok: boolean;
@@ -25,7 +27,8 @@ type ParsedCommand =
   | { type: 'teleport'; x: number; z: number }
   | { type: 'gonext'; prefabId: string }
   /** No phase is ms_nextnightmarephase. */
-  | { type: 'nightmare'; phase?: NightmarePhase };
+  | { type: 'nightmare'; phase?: NightmarePhase }
+  | { type: 'lightningmode'; mode: LightningMode };
 
 const GIVE_COMMAND = /^\s*c_give\s*[(（]\s*(["'])([^"']+)\1\s*(?:[,，]\s*(\d+)\s*)?[)）]\s*;?\s*$/;
 const SPAWN_COMMAND = /^\s*c_spawn\s*[(（]\s*(["'])([^"']+)\1\s*[)）]\s*;?\s*$/;
@@ -45,12 +48,18 @@ const TELEPORT_COMMAND = new RegExp(
 const NIGHTMARE_COMMAND =
   /^\s*TheWorld\s*:\s*PushEvent\s*[（(]\s*(["'])(?:ms_nextnightmarephase\1|ms_setnightmarephase\1\s*[，,]\s*(["'])(calm|warn|wild|dawn)\2)\s*[)）]\s*;?\s*$/;
 
+/** TheWorld:PushEvent("ms_setlightningmode", mode), with one of weather.lua's LIGHTNING_MODE_NAMES. */
+const LIGHTNING_MODE_COMMAND =
+  /^\s*TheWorld\s*:\s*PushEvent\s*[（(]\s*(["'])ms_setlightningmode\1\s*[，,]\s*(["'])(rain|snow|any|always|never)\2\s*[)）]\s*;?\s*$/;
+
 /** The cave world's nightmareclock, which listens for those events. */
 export type DebugNightmareClock = Pick<NightmareClock, 'SetPhase' | 'NextPhase'>;
 export type DebugSpawnPrefab = (prefabId: string) => boolean | Promise<boolean>;
 /** TheWorld:PushEvent("ms_sendlightningstrike", ThePlayer:GetPosition()). */
 export type DebugSendLightning = () => void | Promise<void>;
 export type DebugSaveGame = () => void | Promise<void>;
+/** TheWorld:PushEvent("ms_setlightningmode", mode), which the surface's weather listens for. */
+export type DebugSetLightningMode = (mode: LightningMode) => void;
 /** ThePlayer.Transform:SetPosition(x, y, z): the player lands at y = 0, so only x and z move it. */
 export type DebugTeleportPlayer = (x: number, z: number) => void | Promise<void>;
 /** c_findnext's result: the next live instance of the prefab and where to stand. */
@@ -78,13 +87,14 @@ export async function executeDebugCommand(
   findNextEntity?: DebugFindNextEntity,
   nightmareclock?: DebugNightmareClock,
   consoleWorld?: DebugConsoleWorld,
+  setLightningMode?: DebugSetLightningMode,
 ): Promise<DebugCommandResult> {
   const commands = splitCommands(command)?.map(parseCommand);
   if (!commands?.length || commands.some(entry => entry === undefined)) {
     return {
       ok: false,
       message:
-        '无效命令：请使用 c_give("item_id", count)、c_spawn("prefab_id")、c_gonext("prefab_id")、c_setsanity(percent)、c_lightning()、c_select()、c_dump()、c_save()、ThePlayer.Transform:SetPosition(x, y, z)、TheWorld:PushEvent("ms_setnightmarephase", "wild") 或 TheWorld:PushEvent("ms_nextnightmarephase")；多条命令用分号分隔',
+        '无效命令：请使用 c_give("item_id", count)、c_spawn("prefab_id")、c_gonext("prefab_id")、c_setsanity(percent)、c_lightning()、c_select()、c_dump()、c_save()、ThePlayer.Transform:SetPosition(x, y, z)、TheWorld:PushEvent("ms_setnightmarephase", "wild")、TheWorld:PushEvent("ms_nextnightmarephase") 或 TheWorld:PushEvent("ms_setlightningmode", "always")；多条命令用分号分隔',
     };
   }
 
@@ -101,6 +111,7 @@ export async function executeDebugCommand(
       findNextEntity,
       nightmareclock,
       consoleWorld,
+      setLightningMode,
     );
     messages.push(result.message);
     if (!result.ok) {
@@ -148,6 +159,10 @@ function parseCommand(command: string): ParsedCommand | undefined {
       z = Number(teleport[3]);
     return Number.isFinite(x) && Number.isFinite(z) ? { type: 'teleport', x, z } : undefined;
   }
+  const lightningMode = LIGHTNING_MODE_COMMAND.exec(command);
+  if (lightningMode) {
+    return { type: 'lightningmode', mode: lightningMode[3] as LightningMode };
+  }
   const nightmare = NIGHTMARE_COMMAND.exec(command);
   if (nightmare) {
     return { type: 'nightmare', phase: nightmare[3] as NightmarePhase | undefined };
@@ -194,7 +209,15 @@ async function executeSingleCommand(
   findNextEntity?: DebugFindNextEntity,
   nightmareclock?: DebugNightmareClock,
   consoleWorld?: DebugConsoleWorld,
+  setLightningMode?: DebugSetLightningMode,
 ): Promise<DebugCommandResult> {
+  if (command.type === 'lightningmode') {
+    if (!setLightningMode) {
+      return { ok: false, message: '当前无法设置闪电模式' };
+    }
+    setLightningMode(command.mode);
+    return { ok: true, message: `已设置闪电模式为 ${command.mode}` };
+  }
   if (command.type === 'nightmare') {
     if (!nightmareclock) {
       return { ok: false, message: '当前世界没有梦魇循环（只有洞穴有）' };
@@ -290,6 +313,17 @@ async function executeSingleCommand(
 }
 
 function executeGive(give: GiveCommand, inventory: InventoryStore): DebugCommandResult {
+  // SpawnPrefab of a prefab whose inst is another item, then inventory:GiveItem.
+  if (RENAMED_ITEM_IDS.includes(give.itemId)) {
+    for (let i = 0; i < give.count; i++) {
+      const inst = inventory.entities.create({ itemId: give.itemId, count: 1 });
+      if (!inventory.GiveItem(inst)) {
+        inst.remove();
+        return { ok: false, message: '物品栏空间不足' };
+      }
+    }
+    return { ok: true, message: `已添加 ${give.count} 个 ${give.itemId}` };
+  }
   try {
     inventory.getItemSpec(give.itemId);
   } catch {
