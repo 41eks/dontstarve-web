@@ -22,6 +22,7 @@ test('selects nested widget sources and crafting helpers without allowing traver
   );
   assert.equal(parseSourceScaffold('screens/playerhud.lua#PlayerHud:OnControl').file, 'screens/playerhud.lua');
   assert.equal(parseSourceScaffold('input.lua#Input:ResolveVirtualControls').selector, 'Input:ResolveVirtualControls');
+  assert.equal(parseSourceScaffold('prefabutil.lua#deployablekititem_ondeploy').file, 'prefabutil.lua');
   assert.throws(() => parseSourceScaffold('widgets/../private.lua#load'), /Expected --scaffold/);
 });
 

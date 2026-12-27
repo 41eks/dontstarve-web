@@ -6125,6 +6125,38 @@ gives the entity a container with `container.lua`'s slot semantics, filled with 
 `{ work: 'SetOnWorkCallback' }` runs a workable callback; `spawnTags` tags what `SpawnPrefab` returns; `skinBuild` answers
 `GetSkinBuild`; `percentOcean` answers `CalcPercentOceanTilesAtPoint`; `random` also takes a list, answered in turn.
 
+## Lunar forge kit (`lunar_forge_kit`)
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab lunar_forge --check
+pnpm extract:lua --prefab lunar_forge_kit
+pnpm extract:lua --prefab lunar_forge_kit --unexecuted
+pnpm extract:lua --prefab lunar_forge_kit --check
+for fn in MakeDeployableKitItem deployablekititem_ondeploy MakePlacer; do
+  pnpm extract:lua --state-drafts --scaffold "prefabutil.lua#$fn"
+done
+```
+
+`prefabs/lunar_forge.lua` returns the kit with `prefabutil.lua`'s `MakeDeployableKitItem`, so the kit's constructor and its
+one callback are there and not in the prefab file. It has no stategraph, brain, child entity, skin or saved field, and
+`--declarations` and `--replay` do not apply.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank/build `lunar_forge`, clip `kit` once; inventory physics; tag `deploykititem` |
+| `master`, `master-seed-43` | MasterSim construction | the same look; `SetSinks(true)`; `deployable` with `DEFAULT` mode and spacing (2) and no grid placer; the launch haunt; no `stackable`, `fuel`, `burnable` or `floater`; `OnSave` and `OnLoad` nil |
+| `master-deploy` | `ondeploy` at (3, 0, 7), rotation 0 | `SpawnPrefab("lunar_forge")` at the point, `onbuilt` with `builder`, `pos`, `rot` and `deployable`, then the kit's `Remove` |
+| `placer` | `lunar_forge_kit_placer`, client | bank/build `lunar_forge`, `idle` looping, light override 1; no snap, scale, facing or ground orientation |
+
+`--unexecuted` lists nine functions, all of the `lunar_forge` prefab and not applicable to the kit: `onhammered` 20-26,
+`onhit` 28-36, `doonact` 38-44, `onturnon` 46-65, `onturnoff` 67-74, `doneact` 76-83, `onactivate` 85-94, `onbuilt` 96-100 and
+`fn` 102-169. The report covers the prefab file only. In `prefabutil.lua` the kit passes neither `floatable_data`, `tags`,
+`burnable`, `deployable_data`, `stack_size` nor `PostMasterSimfn`, so their branches (92-100, 103-112, 120-123, 132-135, 140-161
+and 165-167) do not apply. `clipsNotInBank` and `dynamicClips` are empty.
+
+What the port needs first: `lunar_forge` has no TS prefab or profile, and deploying the kit spawns it. The kit is not in
+`groundItems.json` yet.
+
 ## Carpentry station (`carpentry_station`)
 
 ```sh
