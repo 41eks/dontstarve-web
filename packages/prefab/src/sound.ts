@@ -4611,6 +4611,14 @@ const sounds = {
     loop: false,
     volume: 0.40738028287887573,
   },
+  // thunder_far.lua PlayThunderSound, which weather.lua spawns for a strike-less thunder.
+  'dontstarve/rain/thunder_far': {
+    bank: 'forest_stream',
+    streams: [98, 99, 100, 101],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.305492103099823,
+  },
   // sculptingtable.lua onbuilt → dontstarve.fev sounddef sfx/together/sculpting_table/sculpting_station_craft-01.wav → sfx stream 910.
   'dontstarve/common/together/sculpting_table/craft': {
     bank: 'sfx',

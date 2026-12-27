@@ -10,8 +10,12 @@ import {
   type ReadonlySignal,
   type WorldSeason,
 } from '../../signals/src';
+import { Vector3 } from 'three';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 
 export type PrecipitationType = 'none' | 'rain' | 'snow';
+/** weather.lua LIGHTNING_MODE_NAMES. */
+export type LightningMode = 'rain' | 'snow' | 'any' | 'always' | 'never';
 
 export interface WeatherSaveData {
   moisture: number;
@@ -24,6 +28,23 @@ export interface WeatherSaveData {
   /** weather.lua OnSave: `wetness` and `wet = _wet:value() or nil`; older saves omit both. */
   wetness?: number;
   wet?: true;
+  /** weather.lua OnSave lightningmode, minlightningdelay, maxlightningdelay and nextlightningtime; caves have none. */
+  lightningmode?: LightningMode;
+  minlightningdelay?: number;
+  maxlightningdelay?: number;
+  nextlightningtime?: number;
+}
+
+/** A player in `_lightningtargets`: where weather.lua aims a strike around it. */
+export interface LightningTarget {
+  getPosition(): { readonly x: number; readonly y: number; readonly z: number };
+}
+
+/** TheWorld as weather.lua's lightning uses it: its events and SpawnPrefab. */
+export interface WeatherWorld {
+  /** _world:PushEvent("ms_sendlightningstrike", pos), in world units. */
+  PushEvent(event: 'ms_sendlightningstrike', pos: Vector3): void;
+  SpawnPrefab(prefab: 'thunder_close' | 'thunder_far'): void;
 }
 
 export interface WeatherOptions {
@@ -32,6 +53,8 @@ export interface WeatherOptions {
   /** The world temperature that StartPrecipitation compares with the snow threshold. */
   temperature(): number;
   random?: () => number;
+  /** weather.lua's lightning; the caves' caveweather.lua has none, and saves none of its fields. */
+  lightning?: boolean;
 }
 
 // components/weather.lua constants.
@@ -70,6 +93,13 @@ const PEAK_PRECIPITATION_RANGES: Record<WorldSeason, { min: number; max: number 
 const MOISTURE_RATE = 0;
 
 const PRECIPITATION_TYPES: readonly PrecipitationType[] = ['none', 'rain', 'snow'];
+/** weather.lua LIGHTNING_MODE_NAMES (Lua 158-165); LIGHTNING_MODES is their index. */
+const LIGHTNING_MODE_NAMES: readonly LightningMode[] = ['rain', 'snow', 'any', 'always', 'never'];
+
+/** GetRandomMinMax (util.lua). */
+function GetRandomMinMax(min: number, max: number, random: () => number): number {
+  return min + random() * (max - min);
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -88,8 +118,10 @@ function finite(value: number, name: string): number {
  * Moisture only moves by `ForcePrecipitation` (the `ms_forceprecipitation` event, used by
  * `book_rain`), by `DeltaMoisture` (`ms_deltamoisture`, the telestaff) and by dissipating while it precipitates. Ground
  * wetness rises while it rains and dries by temperature otherwise; `wet` (worldstate.lua iswet) follows it with
- * hysteresis. Everything else in weather.lua (lightning, lunar hail, precipitation modes, the seasonal moisture rate,
- * sounds, fx, the ms_* debug events) is marked where it belongs: `Not ported (Lua a-b)` comments quote the Lua in the
+ * hysteresis. With `options.lightning` (the surface; caveweather.lua has none) it strikes near a joined player, or
+ * thunders, at the lightning mode's precipitation (`ms_setlightningmode`, `ms_setlightningdelay`); the strike itself
+ * is ms_sendlightningstrike's (lightning.ts SendLightningStrike). Everything else in weather.lua (lunar hail,
+ * precipitation modes, the seasonal moisture rate, sounds, fx, the other ms_* events) is marked where it belongs: `Not ported (Lua a-b)` comments quote the Lua in the
  * constructor, OnUpdate and OnSave, and each unported function is its scaffold method, commented out.
  */
 export class Weather {
@@ -141,6 +173,14 @@ export class Weather {
   private readonly stopTemperature: () => void;
   private readonly options: WeatherOptions;
   private readonly random: () => number;
+  // Lua 230-234
+  private _lightningmode: LightningMode = 'rain';
+  private _minlightningdelay: number | undefined;
+  private _maxlightningdelay: number | undefined;
+  private _nextlightningtime = 5;
+  private readonly _lightningtargets: LightningTarget[] = [];
+  /** TheWorld, which the scene binds; until then a strike's event has no listener and its thunder is not spawned. */
+  private world: WeatherWorld | undefined;
 
   constructor(options: WeatherOptions) {
     this.options = options;
@@ -209,12 +249,8 @@ export class Weather {
     //   local _moisturerateval
     //   local _moisturerateoffset
     //   local _moistureratemultiplier
-    // Not ported (Lua 230-235): lightning state.
-    //   local _lightningmode
-    //   local _minlightningdelay
-    //   local _maxlightningdelay
-    //   local _nextlightningtime
-    //   local _lightningtargets
+    // Lua 230-234: the lightning state is the class fields; caveweather.lua has none (`options.lightning`).
+    // Not ported (Lua 235): deprecated, read by nothing.
     //   local _lightningexcludetags -- NOTE(Omar): Deprecated, leaving this here in case any mods were upvalue hacking this variable.
     // Not ported (Lua 238): noise time.
     //   local _noisetime = net_float(inst.GUID, "weather._noisetime")
@@ -252,20 +288,12 @@ export class Weather {
     // Not ported (Lua 786-787): player activation for the rain sounds.
     //   inst:ListenForEvent("playeractivated", OnPlayerActivated, _world)
     //   inst:ListenForEvent("playerdeactivated", OnPlayerDeactivated, _world)
-    // Not ported (Lua 798-808): lightning defaults, lightning targets and the initial moisture rate.
-    //   _lightningmode = LIGHTNING_MODES.rain
-    //   _minlightningdelay = nil
-    //   _maxlightningdelay = nil
-    //   _nextlightningtime = 5
-    //   _lightningtargets = {}
-    //
-    //   for i, v in ipairs(AllPlayers) do
-    //       table.insert(_lightningtargets, v)
-    //   end
-    //
+    // Lua 798-801: the lightning defaults, the class fields' initial values.
+    // Lua 802-806: AllPlayers is empty while the world is made; the player joins through OnPlayerJoined.
+    // Not ported (Lua 808): the moisture rate.
     //   _moisturerate:set(CalculateMoistureRate())
-    // Not ported (Lua 812-813): lightning target bookkeeping.
-    //   inst:ListenForEvent("ms_playerjoined", OnPlayerJoined, _world)
+    // Lua 812: ms_playerjoined, which the scene forwards to OnPlayerJoined.
+    // Not ported (Lua 813): nothing pushes ms_playerleft (player_common.ts).
     //   inst:ListenForEvent("ms_playerleft", OnPlayerLeft, _world)
     // Not ported (Lua 815-816).
     //   inst:ListenForEvent("ms_setprecipitationmode", OnSetPrecipitationMode, _world)
@@ -274,8 +302,8 @@ export class Weather {
     //   inst:ListenForEvent("ms_deltamoistureceil", OnDeltaMoistureCeil, _world)
     //   inst:ListenForEvent("ms_setsnowlevel", OnSetSnowLevel, _world)
     //   inst:ListenForEvent("ms_deltawetness", OnDeltaWetness, _world)
-    //   inst:ListenForEvent("ms_setlightningmode", OnSetLightningMode, _world)
-    //   inst:ListenForEvent("ms_setlightningdelay", OnSetLightningDelay, _world)
+    // Lua 821-823: ms_setlightningmode, ms_setlightningdelay and ms_sendlightningstrike, which the scene forwards to
+    // OnSetLightningMode, OnSetLightningDelay and SendLightningStrike (lightning.ts).
     // Not ported (Lua 824-825).
     //   inst:ListenForEvent("ms_simunpaused", OnSimUnpaused, _world)
     //   inst:ListenForEvent("ms_startlunarhail", StartLunarHail, _world)
@@ -293,6 +321,8 @@ export class Weather {
   private startPrecipitation(): void {
     const season = this.season();
     const range = PEAK_PRECIPITATION_RANGES[season];
+    // Lua 422
+    this._nextlightningtime = GetRandomMinMax(this._minlightningdelay ?? 5, this._maxlightningdelay ?? 15, this.random);
     batch(() => {
       this.moistureState.set(this.moistureceilState.value);
       this.moisturefloorState.set(
@@ -339,6 +369,63 @@ export class Weather {
     const linear = (MAX_DRYING_RATE * temperature) / OPTIMAL_DRYING_TEMPERATURE + MIN_DRYING_RATE;
     const inExpo = wetness === 0 ? 0 : Math.pow(2, 10 * (wetness / MAX_WETNESS - 1)) - 0.001;
     return -clamp(linear + inExpo, 0.01, 1);
+  }
+
+  /** TheWorld for the lightning: its ms_sendlightningstrike event and SpawnPrefab. Returns the unbinding. */
+  BindWorld(world: WeatherWorld): () => void {
+    this.world = world;
+    return () => {
+      if (this.world === world) {
+        this.world = undefined;
+      }
+    };
+  }
+
+  /** Lua 565-575: OnPlayerJoined (ms_playerjoined). */
+  OnPlayerJoined(player: LightningTarget | undefined): void {
+    // Lua 566-570
+    for (const v of this._lightningtargets) {
+      if (v === player) {
+        return;
+      }
+    }
+
+    // Lua 572
+    if (player !== undefined) {
+      // Lua 573
+      this._lightningtargets.push(player);
+    }
+  }
+
+  // Not ported (Lua 577-584): nothing pushes ms_playerleft.
+  // /** Lua 577-584: OnPlayerLeft (ms_playerleft). */
+  // OnPlayerLeft(player: LightningTarget): void {
+  //   // Lua 578-583
+  //   //   for i, v in ipairs(_lightningtargets) do
+  //   //       if v == player then
+  //   //           table.remove(_lightningtargets, i)
+  //   //           return
+  //   //       end
+  //   //   end
+  // }
+
+  /** Lua 615-617: OnSetLightningMode (ms_setlightningmode); an unknown mode keeps the current one. */
+  OnSetLightningMode(mode: string): void {
+    // Lua 616
+    this._lightningmode = LIGHTNING_MODE_NAMES.find(name => name === mode) ?? this._lightningmode;
+  }
+
+  /** Lua 619-625: OnSetLightningDelay (ms_setlightningdelay). */
+  OnSetLightningDelay(data: { min?: number; max?: number }): void {
+    // Lua 620
+    if (this.preciptypeState.value !== 'none' && data.min !== undefined && data.max !== undefined) {
+      // Lua 621
+      this._nextlightningtime = GetRandomMinMax(data.min, data.max, this.random);
+    }
+    // Lua 623
+    this._minlightningdelay = data.min;
+    // Lua 624
+    this._maxlightningdelay = data.max;
   }
 
   /** weather.lua OnForcePrecipitation: jump moisture to its ceiling (`enable`) or floor; OnUpdate then reacts. */
@@ -548,35 +635,58 @@ export class Weather {
     //       end
     //   end
     this.updatePrecipitationType();
-    // Not ported (Lua 1094-1119): lightning.
-    //   --Update lightning
-    //   if _lightningmode == LIGHTNING_MODES.always or
-    //       LIGHTNING_MODE_NAMES[_lightningmode] == PRECIP_TYPE_NAMES[_preciptype:value()] or
-    //       (_lightningmode == LIGHTNING_MODES.any and _preciptype:value() ~= PRECIP_TYPES.none) then
-    //       if _nextlightningtime > dt then
-    //           _nextlightningtime = _nextlightningtime - dt
-    //       else
-    //           local min = _minlightningdelay or easing.linear(preciprate, 30, 10, 1)
-    //           local max = _maxlightningdelay or (min + easing.linear(preciprate, 30, 10, 1))
-    //           _nextlightningtime = GetRandomMinMax(min, max)
-    //           if (preciprate > .75 or _lightningmode == LIGHTNING_MODES.always) and next(_lightningtargets) ~= nil then
-    //               local targeti = math.min(math.floor(easing.inQuint(math.random(), 1, #_lightningtargets, 1)), #_lightningtargets)
-    //               local target = _lightningtargets[targeti]
-    //               table.remove(_lightningtargets, targeti)
-    //               table.insert(_lightningtargets, target)
-    //
-    //               local x, y, z = target.Transform:GetWorldPosition()
-    //               local radius = 2 + math.random() * 8
-    //               local theta = math.random() * TWOPI
-    //               local pos = Vector3(x + radius * math.cos(theta), y, z + radius * math.sin(theta))
-    //               _world:PushEvent("ms_sendlightningstrike", pos)
-    //           else
-    //               SpawnPrefab(preciprate > .5 and "thunder_close" or "thunder_far")
-    //           end
-    //       end
-    //   end
+    if (this.options.lightning) {
+      this.UpdateLightning(dt, rate);
+    }
     // Not ported (Lua 1122): the weathertick event.
     //   PushWeather()
+  }
+
+  /** Lua 1094-1119: the lightning part of OnUpdate, with the precipitation rate it sampled first (Lua 883). */
+  private UpdateLightning(dt: number, preciprate: number): void {
+    const preciptype = this.preciptypeState.value;
+    // Lua 1094-1097: --Update lightning
+    if (
+      this._lightningmode === 'always' ||
+      this._lightningmode === preciptype ||
+      (this._lightningmode === 'any' && preciptype !== 'none')
+    ) {
+      // Lua 1098
+      if (this._nextlightningtime > dt) {
+        // Lua 1099
+        this._nextlightningtime = this._nextlightningtime - dt;
+      } else {
+        // Lua 1101: easing.linear(preciprate, 30, 10, 1)
+        const min = this._minlightningdelay ?? 30 + 10 * preciprate;
+        // Lua 1102
+        const max = this._maxlightningdelay ?? min + (30 + 10 * preciprate);
+        // Lua 1103
+        this._nextlightningtime = GetRandomMinMax(min, max, this.random);
+        // Lua 1104
+        if ((preciprate > 0.75 || this._lightningmode === 'always') && this._lightningtargets.length > 0) {
+          const n = this._lightningtargets.length;
+          // Lua 1105: easing.inQuint(math.random(), 1, #_lightningtargets, 1), 1-based.
+          const targeti = Math.min(Math.floor(n * this.random() ** 5 + 1), n);
+          // Lua 1106-1108: the chosen target goes to the end of the list.
+          const [target] = this._lightningtargets.splice(targeti - 1, 1);
+          this._lightningtargets.push(target);
+
+          // Lua 1110
+          const { x, y, z } = target.getPosition();
+          // Lua 1111: in DST units.
+          const radius = dstUnitsToWorld(2 + this.random() * 8);
+          // Lua 1112
+          const theta = this.random() * 2 * Math.PI;
+          // Lua 1113
+          const pos = new Vector3(x + radius * Math.cos(theta), y, z + radius * Math.sin(theta));
+          // Lua 1114
+          this.world?.PushEvent('ms_sendlightningstrike', pos);
+        } else {
+          // Lua 1116
+          this.world?.SpawnPrefab(preciprate > 0.5 ? 'thunder_close' : 'thunder_far');
+        }
+      }
+    }
   }
 
   OnSave(): WeatherSaveData {
@@ -594,15 +704,11 @@ export class Weather {
     //   moisturefloormultiplier = _moisturefloormultiplier,
     // Not ported (Lua 1147).
     //   precipmode = PRECIP_MODE_NAMES[_precipmode:value()],
-    // Not ported (Lua 1151-1158).
+    // Not ported (Lua 1151-1154).
     //   lunarhaillevel = _lunarhaillevel:value(),
     //   snowcovered = _snowcovered:value() or nil,
     //   startsnowthreshold = _startsnowthreshold,
     //   stopsnowthreshold = _stopsnowthreshold,
-    //   lightningmode = LIGHTNING_MODE_NAMES[_lightningmode],
-    //   minlightningdelay = _minlightningdelay,
-    //   maxlightningdelay = _maxlightningdelay,
-    //   nextlightningtime = _nextlightningtime,
     return {
       moisture: this.moistureState.value,
       moisturefloor: this.moisturefloorState.value,
@@ -612,6 +718,15 @@ export class Weather {
       snowlevel: this.snowlevelState.value,
       wetness: this.wetnessState.value,
       ...(this.wetState.value ? { wet: true as const } : {}),
+      // Lua 1155-1158
+      ...(this.options.lightning
+        ? {
+            lightningmode: this._lightningmode,
+            ...(this._minlightningdelay === undefined ? {} : { minlightningdelay: this._minlightningdelay }),
+            ...(this._maxlightningdelay === undefined ? {} : { maxlightningdelay: this._maxlightningdelay }),
+            nextlightningtime: this._nextlightningtime,
+          }
+        : {}),
     };
   }
 
@@ -633,6 +748,16 @@ export class Weather {
     if (wetness < MIN_WETNESS || wetness > MAX_WETNESS) {
       throw new RangeError(`wetness must be between ${MIN_WETNESS} and ${MAX_WETNESS}`);
     }
+    // Lua 1186-1189
+    const lightningmode = data.lightningmode ?? 'rain';
+    if (!LIGHTNING_MODE_NAMES.includes(lightningmode)) {
+      throw new RangeError(`Invalid lightning mode: ${lightningmode}`);
+    }
+    const minlightningdelay =
+      data.minlightningdelay === undefined ? undefined : finite(data.minlightningdelay, 'minlightningdelay');
+    const maxlightningdelay =
+      data.maxlightningdelay === undefined ? undefined : finite(data.maxlightningdelay, 'maxlightningdelay');
+    const nextlightningtime = finite(data.nextlightningtime ?? 5, 'nextlightningtime');
     batch(() => {
       this.moistureState.set(moisture);
       this.moisturefloorState.set(moisturefloor);
@@ -643,6 +768,10 @@ export class Weather {
       this.wetnessState.set(wetness);
       this.wetState.set(data.wet === true);
     });
+    this._lightningmode = lightningmode;
+    this._minlightningdelay = minlightningdelay;
+    this._maxlightningdelay = maxlightningdelay;
+    this._nextlightningtime = nextlightningtime;
   }
 
   // Not ported: the remaining weather.lua functions, as the scaffold's signatures and holes

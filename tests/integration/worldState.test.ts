@@ -332,6 +332,8 @@ describe('session world temperature', () => {
           peakprecipitationrate: 1,
           wetness: 16,
           wet: true,
+          lightningmode: 'any',
+          nextlightningtime: 12,
         },
       },
     });
@@ -346,6 +348,8 @@ describe('session world temperature', () => {
       expect(wetness.value).toBeLessThan(15);
       expect(iswet.value).toBe(false);
       expect(state.weather.OnSave()).not.toHaveProperty('wet');
+      // The surface keeps weather.lua's lightning fields; with no precipitation the any mode does not count down.
+      expect(state.weather.OnSave()).toMatchObject({ lightningmode: 'any', nextlightningtime: 12 });
     } finally {
       stops.forEach(stop => stop());
       state.dispose();

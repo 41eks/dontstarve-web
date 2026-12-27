@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { clockstate, createSignal, seasonstate } from '../../signals/src';
-import { Weather } from '../src/weather';
+import type { Vector3 } from 'three';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { Weather, type WeatherSaveData } from '../src/weather';
 
 describe('weather light', () => {
   it('dims by moisture progress, quadratically while it precipitates, by the season and daylight range', () => {
@@ -152,6 +154,109 @@ describe('ground wetness', () => {
       expect(weather.wetness.value).toBe(4.9);
     } finally {
       weather.dispose();
+    }
+  });
+});
+
+describe('weather lightning', () => {
+  const rain = (moisture: number, extra: Partial<WeatherSaveData> = {}): WeatherSaveData => ({
+    moisture,
+    moisturefloor: 0,
+    moistureceil: 1000,
+    preciptype: 'rain',
+    peakprecipitationrate: 1,
+    ...extra,
+  });
+  const setup = (lightning = true) => {
+    seasonstate.set({ season: 'autumn', progress: 0.5 });
+    const strikes: Vector3[] = [];
+    const thunders: string[] = [];
+    const weather = new Weather({ totalDayTime: 480, temperature: () => 20, random: () => 0.5, lightning });
+    const unbind = weather.BindWorld({
+      PushEvent: (_event, pos) => strikes.push(pos),
+      SpawnPrefab: prefab => thunders.push(prefab),
+    });
+    return { weather, strikes, thunders, unbind };
+  };
+
+  it('strikes near a joined player in heavy rain once the delay runs out, and thunders in light rain', () => {
+    const { weather, strikes, thunders } = setup();
+    try {
+      weather.OnLoad(rain(500));
+      const player = { getPosition: () => ({ x: 10, y: 0, z: 20 }) };
+      weather.OnPlayerJoined(player);
+      weather.OnPlayerJoined(player);
+      // nextlightningtime defaults to 5 (Lua 1189); the strike comes when it is no longer above dt.
+      weather.OnUpdate(4.5);
+      expect(strikes).toEqual([]);
+      const preciprate = weather.precipitationRate.value;
+      expect(preciprate).toBeGreaterThan(0.75);
+      weather.OnUpdate(0.5);
+      expect(thunders).toEqual([]);
+      expect(strikes).toHaveLength(1);
+      // radius 2 + 0.5 * 8 DST units, theta 0.5 * TWOPI.
+      expect(strikes[0].x).toBeCloseTo(10 - dstUnitsToWorld(6));
+      expect(strikes[0].y).toBe(0);
+      expect(strikes[0].z).toBeCloseTo(20);
+      // min = easing.linear(preciprate, 30, 10, 1), max = 2 * min, GetRandomMinMax at 0.5.
+      expect(weather.OnSave().nextlightningtime).toBeCloseTo(1.5 * (30 + 10 * preciprate));
+
+      // At most 0.5 it is thunder_far, with no strike.
+      weather.OnLoad(rain(10, { nextlightningtime: 1 }));
+      weather.OnUpdate(1);
+      expect(thunders).toEqual(['thunder_far']);
+      expect(strikes).toHaveLength(1);
+    } finally {
+      weather.dispose();
+    }
+  });
+
+  it('follows the lightning mode and delay, round-trips its save, and the caves have none', () => {
+    const { weather, strikes, thunders, unbind } = setup();
+    const caves = new Weather({ totalDayTime: 480, temperature: () => 20, random: () => 0.5 });
+    try {
+      weather.OnPlayerJoined({ getPosition: () => ({ x: 0, y: 0, z: 0 }) });
+      weather.OnLoad(rain(500, { preciptype: 'none', nextlightningtime: 1 }));
+      // rain mode: no precipitation, no countdown.
+      weather.OnUpdate(10);
+      expect(weather.OnSave().nextlightningtime).toBe(1);
+      // always strikes without rain; an unknown mode keeps it.
+      weather.OnSetLightningMode('always');
+      weather.OnSetLightningMode('sometimes');
+      weather.OnSetLightningDelay({ min: 2, max: 4 });
+      weather.OnUpdate(1);
+      expect(strikes).toHaveLength(1);
+      expect(weather.OnSave()).toMatchObject({
+        lightningmode: 'always',
+        minlightningdelay: 2,
+        maxlightningdelay: 4,
+        nextlightningtime: 3,
+      });
+      weather.OnSetLightningMode('never');
+      weather.OnUpdate(100);
+      expect(strikes).toHaveLength(1);
+
+      const saved = weather.OnSave();
+      weather.OnLoad(rain(500));
+      expect(weather.OnSave().lightningmode).toBe('rain');
+      weather.OnLoad(saved);
+      expect(weather.OnSave()).toEqual(saved);
+      expect(() => weather.OnLoad({ ...saved, lightningmode: 'sometimes' as never })).toThrow(RangeError);
+
+      // Unbound, TheWorld has no listener for the strike.
+      unbind();
+      weather.OnSetLightningMode('always');
+      weather.OnLoad(rain(500, { lightningmode: 'always', nextlightningtime: 0 }));
+      weather.OnUpdate(1);
+      expect(strikes).toHaveLength(1);
+      expect(thunders).toEqual([]);
+
+      caves.OnLoad(rain(500, { nextlightningtime: 0 }));
+      caves.OnUpdate(100);
+      expect(Object.keys(caves.OnSave()).filter(key => key.includes('lightning'))).toEqual([]);
+    } finally {
+      weather.dispose();
+      caves.dispose();
     }
   });
 });

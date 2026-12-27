@@ -6729,6 +6729,9 @@
    "dontstarve/sanity/creature2/idle",
    "dontstarve/sanity/creature2/taunt"
   ],
+  "thunder_far": [
+   "dontstarve/rain/thunder_far"
+  ],
   "toadstool": [
    "dontstarve_DLC001/creatures/dragonfly/death",
    "dontstarve_DLC001/creatures/bearger/dustpoof"

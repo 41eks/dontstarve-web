@@ -491,6 +491,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     findNextEntity,
     worldState.nightmareclock,
     { ConsoleWorldEntityUnderMouse, print },
+    mode => sceneResources.worldEvents.emit('ms_setlightningmode', mode),
   )
     .then(result => {
       if (result.ok) {

@@ -5,6 +5,8 @@ import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { SpriteState } from '@dontstarve-web/display';
 import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
 import { LIGHTNING_ID, lightningPrefab } from './lightning';
+import { THUNDER_CLOSE_ID, thunderClosePrefab } from './thunder_close';
+import { THUNDER_FAR_ID, thunderFarPrefab } from './thunder_far';
 import { PlaySound, type SoundEventPath } from './sound';
 import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 
@@ -254,8 +256,16 @@ const FX_PREFABS = {
   slow_steam_fx4: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam4', finalOffset: 1 },
   slow_steam_fx5: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam5', finalOffset: 1 },
 } as const satisfies Record<string, FxDefinition>;
-/** lightning.lua and bomb_lunarplant.lua have modules of their own (lightning.ts, bomb_lunarplant.ts). */
-export type WorldFxPrefab = keyof typeof FX_PREFABS | typeof LIGHTNING_ID | typeof BOMB_LUNARPLANT_EXPLODE_FX_ID;
+/**
+ * lightning.lua, thunder_close.lua, thunder_far.lua and bomb_lunarplant.lua have modules of their own (lightning.ts,
+ * thunder_close.ts, thunder_far.ts, bomb_lunarplant.ts).
+ */
+export type WorldFxPrefab =
+  | keyof typeof FX_PREFABS
+  | typeof LIGHTNING_ID
+  | typeof THUNDER_CLOSE_ID
+  | typeof THUNDER_FAR_ID
+  | typeof BOMB_LUNARPLANT_EXPLODE_FX_ID;
 
 /** structure_collapse_fx.lua: its sounds come from the material the spawner then sets. */
 const COLLAPSE = { archive: 'structure_collapse_fx.zip', bank: 'collapse', finalOffset: 3, tags: ['NOCLICK'] };
@@ -269,7 +279,13 @@ export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | '
 const FRAMES = 1 / 30;
 
 export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
-  return Object.hasOwn(FX_PREFABS, prefab) || prefab === LIGHTNING_ID || prefab === BOMB_LUNARPLANT_EXPLODE_FX_ID;
+  return (
+    Object.hasOwn(FX_PREFABS, prefab) ||
+    prefab === LIGHTNING_ID ||
+    prefab === THUNDER_CLOSE_ID ||
+    prefab === THUNDER_FAR_ID ||
+    prefab === BOMB_LUNARPLANT_EXPLODE_FX_ID
+  );
 }
 
 function define(prefab: string, definition: FxDefinition): PrefabEntityDefinition<PrefabInstance> {
@@ -380,6 +396,8 @@ export function worldFxPrefabs(): Readonly<
     ]),
   ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
   prefabs[LIGHTNING_ID] = lightningPrefab();
+  prefabs[THUNDER_CLOSE_ID] = thunderClosePrefab();
+  prefabs[THUNDER_FAR_ID] = thunderFarPrefab();
   prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();
   return prefabs;
 }

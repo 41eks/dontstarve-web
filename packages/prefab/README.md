@@ -559,6 +559,13 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 两条命令都只在洞穴有效，可用分号和其他命令连接；阶段锁定时不生效。阶段随 `c_save()` 保存。`atrium_statue` 与四种 `ruins_statue_*` 会跟着换外观：狂暴时播放 `_night` 动画，醒着的雕像在 0～2 秒内切换并带特效，远古雕像另有光照渐变。外观由阶段得出，不存档。可以先用 `c_spawn("ruins_statue_mage")` 或 `c_gonext("atrium_statue")` 找到雕像。
 
+## 闪电与雷声调试命令
+
+- `c_lightning()`：在玩家位置落一道闪电，即 `TheWorld:PushEvent("ms_sendlightningstrike", ThePlayer:GetPosition())`。没有参数。40 单位内有避雷针时改劈到避雷针并为它充电。
+- `TheWorld:PushEvent("ms_setlightningmode", "always")`：设置地表天气的雷电模式，第二个参数为 `rain`、`snow`、`any`、`always` 或 `never`，其他值会被拒绝。
+
+地表天气按 `weather.lua` 自动打雷：雷电模式与当前降水相符（`rain` 下雨、`snow` 下雪、`any` 任一降水、`always` 不论天气，`never` 从不）时倒计时，到时后重新抽取下次间隔（降水率 r 时为 30 + 10r 到 2 × (30 + 10r) 秒）。降水率高于 0.75 或模式为 `always` 时，在随机一名已加入玩家周围 2～10 单位处落雷，走与 `c_lightning()` 相同的落雷流程；否则只打雷，不生成闪电：降水率高于 0.5 时生成 `thunder_close`（0.1～0.3 秒后在玩家周围 10 单位的随机方向播放近雷），否则生成 `thunder_far`（在玩家处播放远雷）。开始降水时下次间隔重置为 5～15 秒。项目的湿度不会随季节自然积累，所以只有读入的存档正在降水、或 `book_rain` 等让它开始降水时才会按天气打雷；`always` 模式可以直接观察。雷电模式、下次间隔和 `ms_setlightningdelay` 设定的间隔随 `c_save()` 保存。洞穴（`caveweather.lua`）没有雷电。`thunder_close`、`thunder_far` 是雷声特效，不存档，也不开放 `c_spawn`。未移植：落雷的电击与点火（`StrikeLightningAtPoint`）、`lightningblocker`、`playerlightningtarget`、月亮风暴闪电，以及闪屏和镜头震动。
+
 ## 潜伏梦魇
 
 `c_spawn("ruinsnightmare")` 在鼠标位置生成一只潜伏梦魇（`prefabs/nightmarecreature.lua` 的第三种生物），不接受额外参数；它是世界 prefab，`c_give` 会被拒绝。美术用 `anim/shadow_insanity3_basic.zip` 的 bank `shadowcreature3`、build `shadow_insanity3_basic`，点采样、半透明、隐藏 `red` 符号；平时四向，行走时八向。它从 `appear` 出现，追打玩家；被打后有概率进入 `horn_attack`：先消失，两只角（`ruinsnightmare_horn_attack`）从目标两侧相向冲来，相撞后它在相撞处重新出现。角只由它生成，没有调试命令。噩梦阶段进入黎明后，它在一段随机延迟后死亡且不掉落。

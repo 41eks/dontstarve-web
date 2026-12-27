@@ -957,6 +957,10 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       'snowlevel',
       'wetness',
       'wet',
+      'lightningmode',
+      'minlightningdelay',
+      'maxlightningdelay',
+      'nextlightningtime',
     ]);
     systems.weather = {
       moisture: number(o.moisture, `${path}.moisture`),
@@ -967,6 +971,20 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(o.snowlevel === undefined ? {} : { snowlevel: number(o.snowlevel, `${path}.snowlevel`, 0, 1) }),
       ...(o.wetness === undefined ? {} : { wetness: number(o.wetness, `${path}.wetness`, 0, 100) }),
       ...(o.wet === undefined ? {} : { wet: o.wet === true ? true : fail(`${path}.wet`, 'expected true') }),
+      ...(o.lightningmode === undefined
+        ? {}
+        : {
+            lightningmode: choice(o.lightningmode, `${path}.lightningmode`, ['rain', 'snow', 'any', 'always', 'never']),
+          }),
+      ...(o.minlightningdelay === undefined
+        ? {}
+        : { minlightningdelay: number(o.minlightningdelay, `${path}.minlightningdelay`) }),
+      ...(o.maxlightningdelay === undefined
+        ? {}
+        : { maxlightningdelay: number(o.maxlightningdelay, `${path}.maxlightningdelay`) }),
+      ...(o.nextlightningtime === undefined
+        ? {}
+        : { nextlightningtime: number(o.nextlightningtime, `${path}.nextlightningtime`) }),
     };
   }
   if (systemsData.farming_manager !== undefined) {

@@ -220,6 +220,15 @@ export async function startScene(
         SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, position);
       }),
       worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
+      // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
+      worldEvents.on('ms_playerjoined', player => worldState.weather.OnPlayerJoined(player)),
+      worldEvents.on('ms_setlightningmode', mode => worldState.weather.OnSetLightningMode(mode)),
+      worldEvents.on('ms_setlightningdelay', data => worldState.weather.OnSetLightningDelay(data)),
+      worldState.weather.BindWorld({
+        PushEvent: (event, pos) => worldEvents.emit(event, pos),
+        // SpawnPrefab without a position leaves the thunder at the origin; it plays at the listener.
+        SpawnPrefab: prefab => worldFx.spawn(prefab, new THREE.Vector3()),
+      }),
     );
     const farming = createFarmingManager(
       target,

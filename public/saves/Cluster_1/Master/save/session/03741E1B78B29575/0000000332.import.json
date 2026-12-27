@@ -383,7 +383,9 @@
       "moistureceil": 11392.370117188,
       "preciptype": "none",
       "peakprecipitationrate": 0.73351341485977,
-      "snowlevel": 0
+      "snowlevel": 0,
+      "lightningmode": "rain",
+      "nextlightningtime": 26.117166258268
     },
     "elapsedSeconds": 143388.584274292,
     "farming_manager": {
