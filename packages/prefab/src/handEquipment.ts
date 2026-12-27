@@ -33,6 +33,12 @@ import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
 import { GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
 import { configurePitchforkEntity, pitchforkVisual } from './pitchfork';
 import type { PlayerCarryItem } from './player_common';
+import {
+  configurePocketWatchWeaponEntity,
+  createPocketWatchWeaponLifecycle,
+  POCKETWATCH_WEAPON_FUEL,
+  pocketWatchWeaponVisual,
+} from './pocketwatch_weapon';
 import type { PrefabInstance } from './prefabInstance';
 import { configureReskinToolEntity, reskinToolVisual } from './reskin_tool';
 import { configureShovelEntity, shovelVisual, SHOVEL_USES } from './shovel';
@@ -172,6 +178,13 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     tags: ['shadow', 'sharp'],
     weapon: { damage: WILSON_ATTACK * 2 },
     configureEntity: configureNightswordEntity,
+  },
+  // pocketwatch_weapon.lua: only a pocketwatchcaster equips it; its weapon and nightmare fuel are configured at spawn.
+  pocketwatch_weapon: {
+    visual: pocketWatchWeaponVisual,
+    maxFuel: POCKETWATCH_WEAPON_FUEL,
+    configureEntity: configurePocketWatchWeaponEntity,
+    createLifecycle: createPocketWatchWeaponLifecycle,
   },
   glasscutter: {
     visual: glasscutterVisual,

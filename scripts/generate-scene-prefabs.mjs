@@ -36,6 +36,8 @@ const steps = [
   step('items', 'registerBundleContainer'),
   step('presentation', 'registerStaffLights'),
   step('presentation', 'registerStaffCastingLights', { args: 'target' }),
+  family('staffcastfx', 'staffCastFxRegistration'),
+  family('pocketwatch_marker', 'pocketWatchMarkerRegistration'),
   step('plants', 'registerBulbPlants'),
   step('terrain', 'registerStalagmites'),
   step('terrain', 'registerFossilStalkers'),

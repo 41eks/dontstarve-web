@@ -22,7 +22,7 @@ ARCHIVES = (
     'player_emotesxl.zip', 'player_wardrobe.zip', 'wardrobe.zip',
     'player_idles_lunacy.zip', 'player_actions_useitem.zip', 'player_actions_reversedeath.zip', 'player_pocketwatch_portal.zip',
     'wanda_basics.zip', 'wanda_attack.zip', 'wanda_casting.zip', 'wanda_casting2.zip', 'player_idles_wanda.zip',
-    'pocketwatch.zip', 'pocketwatch_portal_fx.zip',
+    'pocketwatch.zip', 'pocketwatch_portal_fx.zip', 'pocketwatch_parts.zip',
     'player_emotes_dance0.zip', 'player_emotes_sit.zip', 'player_emotes.zip', 'player_emote_extra.zip',
     'book_fx_wicker.zip', 'fx_books.zip', 'bookstation.zip', 'broken_tool.zip',
     'mushroom_tree_med.zip', 'mushroom_tree_tall.zip',

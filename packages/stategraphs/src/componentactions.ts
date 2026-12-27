@@ -45,6 +45,8 @@ export interface ComponentActionEntity extends WorkInst {
       import('../../componets/src/useabletargeteditem').UseableTargetedItem,
       'CanInteract' | 'StartUsingItem' | 'StopUsingItem'
     >;
+    pocketwatch?: ItemEntity['components']['pocketwatch'];
+    pocketwatch_dismantler?: ItemEntity['components']['pocketwatch_dismantler'];
     unwrappable?: Pick<import('../../componets/src/unwrappable').Unwrappable, 'canbeunwrapped' | 'Unwrap'>;
     /** bundlemaker.lua: a wrap that starts bundling (ACTIONS.BUNDLE). */
     trap?: Pick<import('../../prefab/src/components/trap').Trap, 'AcceptingBait' | 'SetBait' | 'Harvest' | 'IsSprung'>;
@@ -84,7 +86,7 @@ export interface ComponentActionEntity extends WorkInst {
         readonly worldServices?: { readonly map?: { isGroundTargetBlocked(position: Vector3): boolean } };
       };
     };
-    equippable?: { IsRestricted(): boolean };
+    equippable?: { IsRestricted(target: { hasTag(tag: string): boolean }): boolean };
     finiteuses?: {
       use?(amount: number): boolean;
       Use?(amount: number): void;
@@ -275,6 +277,8 @@ export type UseItemAction =
   | 'BATHBOMB'
   | 'USEKLAUSSACKKEY'
   | 'USEITEMON'
+  | 'CAST_POCKETWATCH'
+  | 'DISMANTLE_POCKETWATCH'
   | 'REPAIR'
   | 'SHAVE'
   | 'STORE';
@@ -308,6 +312,7 @@ export type InventoryAction =
   | 'PLAY'
   | 'READ'
   | 'CASTSPELL'
+  | 'CAST_POCKETWATCH'
   | 'SLEEPIN'
   | 'HEAL'
   | 'UNWRAP'
@@ -436,6 +441,16 @@ export const COMPONENT_ACTIONS: {
         actions.push('STOPUSINGITEM');
       }
     },
+    // Lua 2790-2796. The rider gate is not ported: no doer has a mount.
+    pocketwatch: (inst, doer, actions) => {
+      if (
+        inst.hasTag('pocketwatch_inactive') &&
+        doer.hasTag('pocketwatchcaster') &&
+        inst.hasTag('pocketwatch_castfrominventory')
+      ) {
+        actions.push('CAST_POCKETWATCH');
+      }
+    },
     // A wrap used from its slot, unless it is the one on the cursor.
     bundlemaker: (inst, doer, actions) => {
       if (doer.components?.inventory?.GetActiveItem?.() !== inst && inst.components.bundlemaker !== undefined) {
@@ -490,6 +505,23 @@ export const COMPONENT_ACTIONS: {
     useabletargeteditem: (inst, _doer, target, actions) => {
       if (!inst.hasTag('inuse_targeted') && inst.hasTag(`${target.prefab}_targeter`)) {
         actions.push('USEITEMON');
+      }
+    },
+    // Lua 1560-1566. The rider gate is not ported: no doer has a mount.
+    pocketwatch: (inst, doer, target, actions) => {
+      if (
+        inst.hasTag('pocketwatch_inactive') &&
+        doer.hasTag('pocketwatchcaster') &&
+        inst instanceof ItemEntity &&
+        inst.pocketwatch_CanTarget?.(inst, doer, target)
+      ) {
+        actions.push('CAST_POCKETWATCH');
+      }
+    },
+    // Lua 1568-1572
+    pocketwatch_dismantler: (_inst, doer, target, actions) => {
+      if (doer.hasTag('clockmaker') && target.hasTag('pocketwatch')) {
+        actions.push('DISMANTLE_POCKETWATCH');
       }
     },
     fillable: (_inst, _doer, target, actions) => {
@@ -841,7 +873,7 @@ export const COMPONENT_ACTIONS: {
         !map.isGroundTargetBlocked(pos) &&
         !doer.hasTag('steeringboat') &&
         !doer.hasTag('rotatingboat') &&
-        !inst.components.equippable?.IsRestricted() &&
+        !(doer && inst.components.equippable?.IsRestricted(doer)) &&
         !(inst.hasTag('special_action_toss') || inst.hasTag('deployable'))
       ) {
         actions.push('TOSS');
@@ -894,14 +926,14 @@ export const COMPONENT_ACTIONS: {
      * Lua 2234-2255: so that an entity under the pointer does not block the toss. Not ported: a client controller,
      * CanTossInWorld and ShouldPreventUnequipping.
      */
-    complexprojectile: (inst, _doer, target, actions, right) => {
+    complexprojectile: (inst, doer, target, actions, right) => {
       const map = inst.components.complexprojectile?.inst.worldServices?.map;
       if (
         right &&
         map &&
         !target.hasTag('nohighlight') &&
         !map.isGroundTargetBlocked(target.getPosition()) &&
-        !inst.components.equippable?.IsRestricted() &&
+        !(doer && inst.components.equippable?.IsRestricted(doer)) &&
         !(inst.hasTag('special_action_toss') || inst.hasTag('deployable'))
       ) {
         actions.push('TOSS');
@@ -951,7 +983,7 @@ export const COMPONENT_ACTIONS: {
         right &&
         !target.hasTag('nomagic') &&
         (inst.hasTag('castontargets') ||
-          (inst.hasTag('castonrecipes') && !!target.prefab && !!getDeconstructionRecipe(target.prefab)) ||
+          (inst.hasTag('castonrecipes') && !!target.prefab && !!getDeconstructionRecipe(target)) ||
           (target.hasTag('locomotor') &&
             inst.hasTag('castonlocomotorspvp') &&
             (Object.is(target, doer) || !(target.hasTag('player') && doer?.hasTag('player')))) ||
@@ -990,8 +1022,8 @@ export const COMPONENT_ACTIONS: {
         }
       }
     },
-    tool: (inst, _doer, target, actions, right) => {
-      if (target.hasTag('INLIMBO') || inst.components.equippable?.IsRestricted()) {
+    tool: (inst, doer, target, actions, right) => {
+      if (target.hasTag('INLIMBO') || (doer && inst.components.equippable?.IsRestricted(doer))) {
         return;
       }
       for (const action of TOOLACTIONS) {
@@ -1123,7 +1155,7 @@ export function performToolWork(
     !workable?.CanBeWorked() ||
     workable.GetWorkAction() !== action ||
     tool?.isRemoved ||
-    tool?.components.equippable?.IsRestricted()
+    tool?.components.equippable?.IsRestricted({ hasTag: tag => worker.hasTag?.(tag) === true })
   ) {
     return false;
   }

@@ -1,4 +1,4 @@
-import { createSignal, readonlySignal } from '@dontstarve-web/signals';
+import { createMemo, createSignal, readonlySignal } from '@dontstarve-web/signals';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { LuaFn } from './luaFn';
 import { SourceModifierList } from './sourcemodifierlist';
@@ -40,6 +40,8 @@ export class Rechargeable<Inst extends PrefabInstance = PrefabInstance> {
   private readonly currentState = createSignal(180);
   /** self.current, which the item tile draws its recharge wheel from. */
   readonly charge = readonlySignal(this.currentState);
+  /** What itemtile.lua's rechargechange listener gets as data.percent. */
+  readonly percent = readonlySignal(createMemo(() => this.currentState.get() / this.total));
   // Lua 24
   readonly chargetimemod = new SourceModifierList(0, (a, b) => a + b);
   // Lua 25

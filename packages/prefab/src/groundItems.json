@@ -10549,6 +10549,199 @@
         "verticalOffset": 0.05,
         "scale": 1.0
       }
+    },
+    "pocketwatch_heal": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
+      "name": "不老表",
+      "icon": "pocketwatch_heal.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch.zip",
+      "buildArchives": [
+        "pocketwatch_marble.zip"
+      ],
+      "bank": "pocketwatch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_revive": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
+      "name": "第二次机会表",
+      "icon": "pocketwatch_revive.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch.zip",
+      "buildArchives": [
+        "pocketwatch_wood.zip"
+      ],
+      "bank": "pocketwatch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_warp": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
+      "name": "倒走表",
+      "icon": "pocketwatch_warp.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch.zip",
+      "buildArchives": [
+        "pocketwatch_warp.zip"
+      ],
+      "bank": "pocketwatch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_recall": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
+      "name": "溯源表",
+      "icon": "pocketwatch_recall.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch.zip",
+      "buildArchives": [
+        "pocketwatch_recall.zip"
+      ],
+      "bank": "pocketwatch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_portal": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_portal.lua",
+      "name": "裂缝表",
+      "icon": "pocketwatch_portal.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch.zip",
+      "buildArchives": [
+        "pocketwatch_portal.zip"
+      ],
+      "bank": "pocketwatch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_weapon": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_weapon.lua",
+      "name": "警钟",
+      "icon": "pocketwatch_weapon.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch_weapon.zip",
+      "buildArchives": [
+        "pocketwatch_weapon.zip"
+      ],
+      "bank": "pocketwatch_weapon",
+      "animation": "idle",
+      "loop": true,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_dismantler": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_dismantler.lua",
+      "name": "钟表匠工具",
+      "icon": "pocketwatch_dismantler.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch_dismantler.zip",
+      "buildArchives": [
+        "pocketwatch_dismantler.zip"
+      ],
+      "bank": "pocketwatch_dismantler",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ]
+      }
+    },
+    "pocketwatch_parts": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_parts.lua",
+      "name": "时间碎片",
+      "icon": "pocketwatch_parts.tex",
+      "atlas": "images/inventoryimages2.xml",
+      "animationArchive": "pocketwatch_parts.zip",
+      "buildArchives": [
+        "pocketwatch_parts.zip"
+      ],
+      "bank": "pocketwatch_parts",
+      "animation": "idle1",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "moleBait": true,
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.25,
+        "scale": [
+          1.24,
+          1.0,
+          1.24
+        ]
+      }
     }
   },
   "staticItems": {

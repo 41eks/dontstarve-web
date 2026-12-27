@@ -59,7 +59,7 @@ export interface GroundFx {
 export interface ItemPrefabWorld
   extends Pick<
     PrefabWorldContext,
-    'topology' | 'isCave' | 'worldEvents' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'
+    'topology' | 'isCave' | 'shard' | 'worldEvents' | 'spawnPrefab' | 'reskinEffects' | 'farming_manager'
   > {
   /** TheWorld.Map as the item’s actions reach it, including passability and farm soil. */
   actionMap?: PrefabWorldContext['map'];

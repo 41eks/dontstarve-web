@@ -246,6 +246,7 @@ export type PlayerCarryItem =
   | 'fishingrod'
   | 'hammer'
   | 'nightsword'
+  | 'pocketwatch_weapon'
   | 'glasscutter'
   | 'multitool_axe_pickaxe'
   | 'pickaxe_lunarplant'

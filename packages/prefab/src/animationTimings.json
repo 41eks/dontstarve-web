@@ -3899,6 +3899,20 @@
       "frames": 26
     }
   ],
+  "pocketwatch_parts.zip": [
+    {
+      "name": "idle1",
+      "bank": 888434586,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "idle2",
+      "bank": 888434586,
+      "frameRate": 30.0,
+      "frames": 54
+    }
+  ],
   "player_emotes_dance0.zip": [
     {
       "name": "emoteXL_pre_dance0",

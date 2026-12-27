@@ -285,7 +285,10 @@ export interface RezSource {
   readonly inlimbo?: boolean;
   /** source:GetSkinBuild() */
   readonly skinId?: string;
-  readonly components?: { readonly attunable?: Pick<AttunableTarget, 'GetAttunableTag'> };
+  readonly components?: {
+    readonly attunable?: Pick<AttunableTarget, 'GetAttunableTag'>;
+    readonly inventoryitem?: object;
+  };
   /** The source's ground position. */
   readonly position: ReadonlyVector3;
   hasTag(tag: string): boolean;

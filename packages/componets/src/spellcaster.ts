@@ -409,7 +409,7 @@ export class SpellCaster<Inst extends SpellCasterInst = SpellCasterInst> impleme
         this.canuseontargets &&
         ((this.canonlyuseonrecipes &&
           target.prefab !== undefined &&
-          getDeconstructionRecipe(target.prefab) !== undefined) ||
+          getDeconstructionRecipe({ prefab: target.prefab, hasTag: tag => target.hasTag(tag) }) !== undefined) ||
           (target.components?.locomotor !== undefined &&
             ((this.canonlyuseonlocomotors && !this.canonlyuseonlocomotorspvp) ||
               (this.canonlyuseonlocomotorspvp &&

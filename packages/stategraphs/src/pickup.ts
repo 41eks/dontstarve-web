@@ -77,7 +77,7 @@ export function performPickupAction(
   }
   doer.PushEvent('onpickupitem', { item: inst });
   const equippable = inst.components.equippable;
-  if (equippable && !equippable.IsRestricted()) {
+  if (equippable && !equippable.IsRestricted(doer)) {
     const equip = inventory.GetEquippedItem(equippable.equipslot);
     if (equip && !item.cangoincontainer) {
       const previous = inventory.Unequip(equippable.equipslot);

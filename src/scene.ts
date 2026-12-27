@@ -300,7 +300,16 @@ export async function startScene(
     }
     stopDugTurf = bindDugTurf(turfMap, groundItems);
     // The player is made outside SpawnPrefab but is in Ents for TheSim queries.
-    playerInstance.BindWorld({ ...playerInstance.worldServices, worldEvents });
+    playerInstance.BindWorld({
+      ...playerInstance.worldServices,
+      worldEvents,
+      isCave,
+      shard: shardLink,
+      groundMap: turfMap,
+      spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
+    });
+    // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
+    prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     prefabs.track(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.
     const inStartupArea = GetTileAreaAtPoint(player.position);

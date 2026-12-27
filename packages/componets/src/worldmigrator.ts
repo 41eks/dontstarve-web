@@ -19,8 +19,13 @@ export interface WorldMigratorDoer {
 export interface WorldMigratorShard {
   isWorldAvailable(worldId: string): boolean;
   isWorldFull(worldId: string): boolean;
-  /** TheWorld:PushEvent("ms_playerdespawnandmigrate", { player, portalid, worldid }). */
-  migratePlayer(player: WorldMigratorDoer, portalId: number | undefined, worldId: string): void;
+  /** TheWorld:PushEvent("ms_playerdespawnandmigrate", { player, portalid, worldid, x, y, z }); `dest` is x, y, z. */
+  migratePlayer(
+    player: object,
+    portalId: number | undefined,
+    worldId: string,
+    dest?: { readonly x: number; readonly y: number; readonly z: number },
+  ): void;
   /**
    * ms_registermigrationportal: the portal joins the world's ShardPortals, which an arriving player's
    * GetMigrationPortalFromMigrationData searches. The returned function unregisters it.

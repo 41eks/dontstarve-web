@@ -82,6 +82,8 @@ export interface WorldContext extends ActionWorldContext, Partial<WorldContentCo
     GetFishPrefabAtPoint(point: ReadonlyVector3): string | undefined;
     CalcPercentOceanTilesAtPoint(point: ReadonlyVector3, radius: number): number;
   };
+  /** TheShard: this world's id, the other shards and ms_playerdespawnandmigrate. */
+  shard?: import('../../componets/src/worldmigrator').WorldMigratorShard & { readonly worldid: string };
   topology?: import('./topology').TopologySave;
   /** SpawnPrefab(prefab, skinname) then Transform:SetPosition. */
   spawnPrefab?: (

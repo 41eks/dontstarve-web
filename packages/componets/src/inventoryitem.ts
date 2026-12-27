@@ -72,6 +72,8 @@ export interface InventoryItemInstance {
   /** The other components of the inst this one calls; `inventoryphysics` is inst.Physics in flight. */
   readonly components?: {
     readonly inventoryitem?: unknown;
+    /** The items in a held or dropped container, such as a backpack. */
+    readonly container?: { ForEachItem(fn: (item: { PushEvent(name: string, data: unknown): void }) => void): void };
     readonly inventoryphysics?: { readonly flying: boolean; Launch(launch: LootLaunch): void };
     readonly burnable?: { IsSmoldering(): boolean; StopSmoldering(): void };
     readonly propagator?: { Delay(time: number): void };
@@ -814,12 +816,8 @@ export class InventoryItem<
     }
     // Lua 356: self.inst:PushEvent("onputininventory", owner)
     this.inst.PushEvent('onputininventory', owner);
-    // Not ported (Lua 358-362): nothing ported listens for it.
-    //   if self.inst.components.container ~= nil then
-    //     for _, item in pairs(self.inst.components.container.slots) do
-    //       item:PushEvent("onownerputininventory", owner)
-    //     end
-    //   end
+    // Lua 358-362
+    this.inst.components?.container?.ForEachItem(item => item.PushEvent('onownerputininventory', owner));
   }
 
   /** Lua 365-372. */
@@ -861,12 +859,8 @@ export class InventoryItem<
     }
     // Lua 388: self.inst:PushEvent("ondropped")
     this.inst.PushEvent('ondropped', undefined);
-    // Not ported (Lua 390-394): nothing ported listens for it.
-    //   if self.inst.components.container ~= nil then
-    //     for _, item in pairs(self.inst.components.container.slots) do
-    //       item:PushEvent("onownerdropped")
-    //     end
-    //   end
+    // Lua 390-394
+    this.inst.components?.container?.ForEachItem(item => item.PushEvent('onownerdropped', undefined));
     // Lua 396-397: self.inst.components.propagator:Delay(5)
     this.inst.components?.propagator?.Delay(5);
   }

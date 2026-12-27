@@ -310,6 +310,7 @@ export function itemWorldServices(world: ItemPrefabWorld): Readonly<Partial<Pref
       map: world.actionMap,
       topology: world.topology,
       isCave: world.isCave,
+      shard: world.shard,
       physics: world.physics,
       worldEvents: world.worldEvents,
       farming_manager: world.farming_manager,

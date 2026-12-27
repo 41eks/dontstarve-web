@@ -76,6 +76,7 @@ import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve
 import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
 import { configureRazorEntity, RAZOR_ID } from '@dontstarve-web/prefab/razor';
 import { configurePanfluteEntity, PANFLUTE_ID, PANFLUTE_USES } from '@dontstarve-web/prefab/panflute';
+import { isPocketWatch } from '@dontstarve-web/prefab/pocketwatch_common';
 import { configureEquipmentEntity, getHandEquipmentDefinition } from '@dontstarve-web/prefab/handEquipment';
 import { CANARY_ID, configureBirdEntity, isBirdId } from '@dontstarve-web/prefab/birds';
 import { configureBackpackEntity } from '@dontstarve-web/prefab/backpack';
@@ -305,6 +306,10 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
           ...(itemId === ONEMANBAND_ID ? { maxFuel: ONEMANBAND_FUEL, maxStack: 1 } : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
+          ...(isPocketWatch(itemId) ? { savesCharge: true as const } : {}),
+          ...(itemId === 'pocketwatch_recall' || itemId === 'pocketwatch_portal'
+            ? { savesRecallMark: true as const }
+            : {}),
           ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
           ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),
           ...(Object.hasOwn(PERISHABLE_FOODS, itemId)

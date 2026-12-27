@@ -92,6 +92,8 @@ import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_s
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { SPIDER_WATER_CONFIG } from '../packages/prefab/src/generated/spider_water.schema';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
+import { staffCastFxRegistration } from '@dontstarve-web/prefab/staffcastfx';
+import { pocketWatchMarkerRegistration } from '@dontstarve-web/prefab/pocketwatch_marker';
 import { waveShimmerRegistration } from '@dontstarve-web/prefab/wave_shimmer';
 import { waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
 import { stalagmiteRegistration, stalagmiteBank } from '@dontstarve-web/prefab/stalagmite';
@@ -3773,6 +3775,9 @@ const WORLD_PREFAB_DEFINITIONS = {
     empty,
   ),
   staffCastingLights: describePrefabs(staffCastingLightRegistration.families.staffCastingLights, empty),
+  // staffcastfx.lua and pocketwatch.lua's markers: inst.persists = false.
+  staffCastFx: describePrefabs(staffCastFxRegistration.families.staffCastFx, empty),
+  pocketWatchMarkers: describePrefabs(pocketWatchMarkerRegistration.families.pocketWatchMarkers, empty),
   // wave_shimmer.lua and wave_shore.lua: inst.persists = false.
   waveShimmers: describePrefabs(waveShimmerRegistration.families.waveShimmers, empty),
   waveShores: describePrefabs(waveShoreRegistration.families.waveShores, empty),

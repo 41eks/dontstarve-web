@@ -283,9 +283,10 @@ export interface DeconstructionLoot {
 /** staff.lua destroystructure: one recipe product, scaled by its current condition. */
 export function deconstructionLoot(target: {
   readonly prefab: string;
+  hasTag(tag: string): boolean;
   readonly components: DeconstructionComponents;
 }): DeconstructionLoot[] {
-  const recipe = getDeconstructionRecipe(target.prefab);
+  const recipe = getDeconstructionRecipe(target);
   if (!recipe) {
     return [];
   }
@@ -371,7 +372,7 @@ function destroystructure(
     return false;
   }
   // Action filters should prevent us from reaching here normally.
-  const recipe = getDeconstructionRecipe(target.prefab);
+  const recipe = getDeconstructionRecipe(target);
   if (!recipe || !target.isValid()) {
     return false;
   }

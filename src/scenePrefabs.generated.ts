@@ -105,6 +105,8 @@ import {
   registerNightmareLights,
 } from './scenePrefabs/creatures';
 import { createBernieWorld, registerItems, registerBundleContainer } from './scenePrefabs/items';
+import { staffCastFxRegistration } from '@dontstarve-web/prefab/staffcastfx';
+import { pocketWatchMarkerRegistration } from '@dontstarve-web/prefab/pocketwatch_marker';
 import {
   registerStalagmites,
   registerFossilStalkers,
@@ -191,6 +193,8 @@ export function registerScenePrefabs(
   registerBundleContainer(target, services);
   registerStaffLights(target, services);
   registerStaffCastingLights(target);
+  registerPrefabFamily(target, staffCastFxRegistration);
+  registerPrefabFamily(target, pocketWatchMarkerRegistration);
   registerBulbPlants(target, services);
   registerStalagmites(target, services);
   registerFossilStalkers(target, services);

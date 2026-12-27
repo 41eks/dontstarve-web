@@ -96,7 +96,7 @@ function validToolWork(act: PlayerAction, action: ToolAction): boolean {
   return (
     !!workable?.CanBeWorked() &&
     workable.GetWorkAction() === action &&
-    !act.invobject?.components.equippable?.IsRestricted()
+    !(act.doer && act.invobject?.components.equippable?.IsRestricted(act.doer))
   );
 }
 
@@ -365,6 +365,38 @@ export const ACTION_FNS = {
       return true;
     },
   },
+  // actions.lua 3133-3138
+  CAST_POCKETWATCH: {
+    fn: act => {
+      const caster = act.doer;
+      const pocketwatch = act.invobject?.components.pocketwatch;
+      if (pocketwatch === undefined || !caster?.hasTag('pocketwatchcaster')) {
+        return false;
+      }
+      const result = pocketwatch.CastSpell(
+        caster as PlayerInstance,
+        act.target,
+        act.pos || act.target ? actionPoint(act) : undefined,
+      );
+      return typeof result === 'boolean' ? result : { success: false, reason: result.reason };
+    },
+  },
+  // actions.lua 5668-5676
+  DISMANTLE_POCKETWATCH: {
+    fn: act => {
+      const { target } = act;
+      const dismantler = act.invobject?.components.pocketwatch_dismantler;
+      if (dismantler === undefined || !(target instanceof ItemEntity)) {
+        return false;
+      }
+      const can_dismantle = dismantler.CanDismantle(target, playerDoer(act));
+      if (can_dismantle === true) {
+        dismantler.Dismantle(target, playerDoer(act) as unknown as PlayerInstance);
+        return true;
+      }
+      return can_dismantle === false ? false : { success: false, reason: can_dismantle.reason };
+    },
+  },
   // The mounted branch is not ported: no doer has a mount.
   REPAIR: {
     fn: act => {
@@ -421,7 +453,12 @@ export const ACTION_FNS = {
     fn: act => {
       const item = act.invobject,
         inventory = playerDoer(act).components.inventory;
-      if (!item || !act.pos || !inventory.CanAccessItem(item) || item.components.equippable?.IsRestricted()) {
+      if (
+        !item ||
+        !act.pos ||
+        !inventory.CanAccessItem(item) ||
+        item.components.equippable?.IsRestricted(playerDoer(act))
+      ) {
         return false;
       }
       inventory.DropItem(item, true, undefined, act.pos);
@@ -803,7 +840,7 @@ export const ACTION_FNS = {
         return false;
       }
       // Lua 3957-3961. Not ported: ShouldPreventUnequipping; no ported equippable prevents it.
-      if (!projectile.components.complexprojectile || projectile.components.equippable?.IsRestricted()) {
+      if (!projectile.components.complexprojectile || projectile.components.equippable?.IsRestricted(doer)) {
         return false;
       }
       // Lua 3967

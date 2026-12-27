@@ -43,6 +43,11 @@ import { lightbulbPrefabs } from './lightbulb';
 import { wormlightLesserPrefabs } from './wormlight_lesser';
 import { MUTATOR_WATER_ID, spiderMutatorPrefabs } from './spider_mutators';
 import { BEEF_BELL_ID, beefBellPrefab } from './beef_bell';
+import { pocketWatchPrefabs } from './pocketwatch';
+import { POCKETWATCH_IDS } from './pocketwatch_common';
+import { POCKETWATCH_DISMANTLER_ID, pocketWatchDismantlerPrefab } from './pocketwatch_dismantler';
+import { POCKETWATCH_PARTS_ID, pocketWatchPartsPrefab } from './pocketwatch_parts';
+import { POCKETWATCH_WEAPON_ID, pocketWatchWeaponPrefab } from './pocketwatch_weapon';
 import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { FRUITFLYFRUIT_ID, fruitflyfruitPrefabs } from './fruitflyfruit';
 import { HUTCH_FISHBOWL_ID, hutchFishbowlPrefabs } from './hutch_fishbowl';
@@ -131,6 +136,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       ...PLANTABLE_IDS,
       MUTATOR_WATER_ID,
       FRUITFLYFRUIT_ID,
+      POCKETWATCH_DISMANTLER_ID,
     ]),
     plantablePrefabs(world),
     boatItemPrefabs(world),
@@ -142,6 +148,12 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       [BUNDLEWRAP_ID]: bundlewrapPrefab(world),
     },
     { [TRAP_ID]: trapPrefab(world) },
+    pocketWatchPrefabs(world),
+    {
+      [POCKETWATCH_PARTS_ID]: pocketWatchPartsPrefab(world),
+      [POCKETWATCH_DISMANTLER_ID]: pocketWatchDismantlerPrefab(world),
+      [POCKETWATCH_WEAPON_ID]: pocketWatchWeaponPrefab(world),
+    },
     wallItemPrefabs(world),
     {
       [HEATROCK_ID]: groundItemPrefab(HEATROCK_ID, world, {
@@ -209,6 +221,10 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       HEATROCK_ID,
       CHESTER_EYEBONE_ID,
       BEEF_BELL_ID,
+      ...POCKETWATCH_IDS,
+      POCKETWATCH_PARTS_ID,
+      POCKETWATCH_DISMANTLER_ID,
+      POCKETWATCH_WEAPON_ID,
       FRUITFLYFRUIT_ID,
       HUTCH_FISHBOWL_ID,
       NIGHTMARE_TIMEPIECE_ID,

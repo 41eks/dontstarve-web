@@ -43,6 +43,8 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
     <canvas class="inventory-slot__freshness" aria-hidden="true" hidden></canvas>
     <canvas class="inventory-slot__wetness" aria-hidden="true" hidden></canvas>
     <span class="inventory-slot__content" aria-hidden="true"></span>
+    <canvas class="inventory-slot__recharge-frame" aria-hidden="true" hidden></canvas>
+    <canvas class="inventory-slot__recharge" aria-hidden="true" hidden></canvas>
     <span class="inventory-slot__count" aria-hidden="true"></span>
     <span class="inventory-slot__percent" aria-hidden="true"></span>
   `;
@@ -55,6 +57,9 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
   let stopItemValues: (() => void)[] = [];
   let freshnessMeter: AnimatedBackground | undefined;
   let wetnessMeter: AnimatedBackground | undefined;
+  let rechargeFrameMeter: AnimatedBackground | undefined;
+  let rechargeMeter: AnimatedBackground | undefined;
+  let stopRecharge: (() => void) | undefined;
   let spoilBackground: HTMLElement | undefined;
   let unregister: (() => void) | undefined;
   let stopContextMenu: (() => void) | undefined;
@@ -73,6 +78,8 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
   const percent = button.querySelector<HTMLElement>('.inventory-slot__percent')!;
   const freshness = button.querySelector<HTMLCanvasElement>('.inventory-slot__freshness')!;
   const wetness = button.querySelector<HTMLCanvasElement>('.inventory-slot__wetness')!;
+  const rechargeFrame = button.querySelector<HTMLCanvasElement>('.inventory-slot__recharge-frame')!;
+  const recharge = button.querySelector<HTMLCanvasElement>('.inventory-slot__recharge')!;
   const percentText = (value: number | undefined) =>
     value === undefined ? '' : `${value > 0 ? Math.max(1, Math.round(value * 100)) : 0}%`;
 
@@ -149,6 +156,50 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
     );
     wetnessMeter.playOnce('idle');
   };
+  /**
+   * itemtile.lua SetChargePercent: the wheel turns until the item has recharged, then flashes frame_pst once. Not ported:
+   * the green of rechargeable_bonus, which no ported item has.
+   */
+  const setChargePercent = (value: number, previous: number) => {
+    const url = `${import.meta.env.BASE_URL}dst/data/anim/recharge_meter.zip`;
+    if (value < 1) {
+      if (!rechargeMeter) {
+        rechargeFrameMeter = new AnimatedBackground(rechargeFrame, url, () => {});
+        rechargeFrameMeter.SetMultColour(0, 0, 0.3, 0.54);
+        rechargeFrameMeter.playOnce('frame');
+        rechargeMeter = new AnimatedBackground(recharge, url, () => {});
+      }
+      rechargeMeter.SetMultColour(0, 0, 0.4, 0.64);
+      rechargeMeter.setPercent('recharge', value);
+      rechargeFrame.hidden = false;
+      recharge.hidden = false;
+      return;
+    }
+    rechargeFrame.hidden = true;
+    if (previous < 1 && rechargeMeter) {
+      rechargeMeter.SetMultColour(1, 1, 1, 1);
+      rechargeMeter.playOnce('frame_pst', () => {
+        recharge.hidden = true;
+      });
+    } else {
+      recharge.hidden = true;
+    }
+  };
+  const updateRecharge = (percent: SlotItem['rechargePercent']) => {
+    stopRecharge?.();
+    stopRecharge = undefined;
+    rechargeFrame.hidden = true;
+    recharge.hidden = true;
+    if (percent) {
+      let previous = 1;
+      stopRecharge = createRenderEffect(() => {
+        const value = percent.get();
+        const last = previous;
+        previous = value;
+        untrack(() => setChargePercent(value, last));
+      });
+    }
+  };
   const updateSelection = () => {
     const selected = sameSlotAddress(options.selectedSlot?.() ?? null, options.slot.address);
     button.classList.toggle('is-selected', selected);
@@ -174,6 +225,7 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
     updateDurability(item?.durabilityPercent);
     updateFreshness(item?.freshnessPercent);
     updateWetness(item?.wet ?? false);
+    updateRecharge(item?.rechargePercent);
     updateSelection();
     updateLabel();
   };
@@ -203,6 +255,9 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
       }
       if (next?.wet !== last?.wet || !last) {
         updateWetness(next?.wet ?? false);
+      }
+      if (next?.rechargePercent !== last?.rechargePercent || !last) {
+        updateRecharge(next?.rechargePercent);
       }
     };
     const tile = item?.tile;
@@ -310,6 +365,12 @@ export function createSlotRenderer(options: CreateSlotRendererOptions): SlotRend
       freshnessMeter = undefined;
       wetnessMeter?.dispose();
       wetnessMeter = undefined;
+      stopRecharge?.();
+      stopRecharge = undefined;
+      rechargeFrameMeter?.dispose();
+      rechargeFrameMeter = undefined;
+      rechargeMeter?.dispose();
+      rechargeMeter = undefined;
       unregister?.();
       unregister = undefined;
     },

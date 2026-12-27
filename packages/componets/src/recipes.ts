@@ -4,8 +4,14 @@ export interface DeconstructionRecipe {
   /** `deconstruct` (Ingredient's 5th argument) salvages the ingredient's own recipe instead of the ingredient. */
   readonly ingredients: readonly { type: string; amount: number; deconstruct?: boolean }[];
   readonly numtogive: number;
-  readonly noDeconstruction: boolean;
+  /** FunctionOrValue(recipe.no_deconstruction, inst) */
+  readonly noDeconstruction: boolean | ((inst: { hasTag(tag: string): boolean }) => boolean);
   readonly ignoresFiniteUses: boolean;
+}
+
+/** recipes.lua 360: `local function pocketwatch_nodecon`. */
+function pocketwatch_nodecon(inst: { hasTag(tag: string): boolean }): boolean {
+  return !inst.hasTag('pocketwatch_inactive');
 }
 
 // AllRecipes is keyed by recipe name, including DeconstructRecipe entries.
@@ -20,7 +26,10 @@ for (const entry of [...catalog.recipes, ...catalog.deconstructionRecipes]) {
   recipes.set(entry.name, {
     ingredients: rawIngredients as DeconstructionRecipe['ingredients'],
     numtogive: typeof config.numtogive === 'number' ? config.numtogive : 1,
-    noDeconstruction: !!config.no_deconstruction,
+    noDeconstruction:
+      (config.no_deconstruction as { lua?: string } | undefined)?.lua === 'pocketwatch_nodecon'
+        ? pocketwatch_nodecon
+        : !!config.no_deconstruction,
     ignoresFiniteUses: config.decon_ignores_finiteuses === true,
   });
 }
@@ -41,7 +50,13 @@ export function isPlacedRecipeProduct(prefab: string): boolean {
 export function getRecipe(name: string): DeconstructionRecipe | undefined {
   return recipes.get(name);
 }
-export function getDeconstructionRecipe(prefab: string): DeconstructionRecipe | undefined {
-  const recipe = recipes.get(prefab);
-  return recipe?.noDeconstruction ? undefined : recipe;
+/** AllRecipes[target.prefab], unless FunctionOrValue(recipe.no_deconstruction, target). */
+export function getDeconstructionRecipe(target: {
+  readonly prefab: string;
+  hasTag(tag: string): boolean;
+}): DeconstructionRecipe | undefined {
+  const recipe = recipes.get(target.prefab);
+  const no_deconstruction =
+    typeof recipe?.noDeconstruction === 'function' ? recipe.noDeconstruction(target) : recipe?.noDeconstruction;
+  return no_deconstruction ? undefined : recipe;
 }

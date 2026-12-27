@@ -364,7 +364,12 @@ export class InventoryStore {
   /** inventory.lua Equip of an item that currently sits in an inventory slot. */
   EquipFromInventory(entity: ItemEntity): boolean {
     const held = entity.components.inventoryitem.slot;
-    if (!held || !entity.components.equippable || this.GetEquippedItem(entity.components.equippable.equipslot)) {
+    if (
+      !held ||
+      !entity.components.equippable ||
+      entity.components.equippable.IsRestricted(this.actor) ||
+      this.GetEquippedItem(entity.components.equippable.equipslot)
+    ) {
       return false;
     }
     // inventory.lua Equip: RemoveFromOwner(equippable.equipstack).
@@ -383,6 +388,10 @@ export class InventoryStore {
     this.configureItem(entity);
     const kind = entity.components.equippable?.equipslot;
     if (!kind || entity.isRemoved || entity.components.inventoryitem.owner || this.GetEquippedItem(kind)) {
+      return false;
+    }
+    // Lua 1270
+    if (entity.components.equippable!.IsRestricted(this.actor)) {
       return false;
     }
     // Lua 1271
@@ -960,7 +969,7 @@ export class InventoryStore {
     }
 
     const spec = this.requireItemSpec(held.prefab);
-    if (!this.acceptsItem(slot, spec, held.prefab)) {
+    if (!this.acceptsItem(slot, spec, held.prefab) || this.isEquipRestricted(to, held)) {
       return undefined;
     }
 
@@ -1464,6 +1473,15 @@ export class InventoryStore {
       }
       changed.push(cloneAddress(address));
     });
+    // builder.lua GetIngredients: the insts RemoveIngredients takes, by prefab, which onPreBuilt reads.
+    const materials = new Map<string, ItemEntity[]>();
+    slots.forEach(({ slot }, index) => {
+      const entity = slot.getEntity();
+      const before = current[index];
+      if (entity && before && (next[index]?.itemId !== before.itemId || next[index]!.count < before.count)) {
+        materials.set(before.itemId, [...(materials.get(before.itemId) ?? []), entity]);
+      }
+    });
     const committed = this.snapshot();
     slots.forEach(({ address }, index) => committed.set(addressKey(address), next[index] ?? null));
     this.commit(committed);
@@ -1477,6 +1495,8 @@ export class InventoryStore {
       const { address, slot } = slots[firstProduct.slotIndex];
       const item = slot.getEntity();
       if (item) {
+        // builder.lua 787-789
+        item.onPreBuilt?.(item, this.actor, materials);
         // builder.lua 791, 833
         item.OnBuilt(this.actor);
         this.actor.PushEvent('gotnewitem', { item, slot: cloneAddress(address) });
@@ -1558,6 +1578,9 @@ export class InventoryStore {
         return false;
       }
       const entityId = current?.entityId ?? change.entityId ?? source?.entityId;
+      if (entityId !== undefined && this.isEquipRestricted(address, this.entities.get(entityId))) {
+        return false;
+      }
       const incoming = change.entityId ? this.entities.get(change.entityId)?.snapshot() : undefined;
       const variant = current ? current.variant : (change.variant ?? source?.variant ?? incoming?.variant);
       const freshnessPercent =
@@ -1689,6 +1712,14 @@ export class InventoryStore {
       (item.freshnessPercent === undefined ||
         (Number.isFinite(item.freshnessPercent) && item.freshnessPercent >= 0 && item.freshnessPercent <= 1)) &&
       (item.wet === undefined || typeof item.wet === 'boolean')
+    );
+  }
+
+  /** inventory.lua Equip (Lua 1270): an equip slot refuses what its inst may not wear. */
+  private isEquipRestricted(address: SlotAddress, entity: ItemEntity | null | undefined): boolean {
+    return (
+      address.containerId === PLAYER_EQUIPMENT_CONTAINER_ID &&
+      entity?.components.equippable?.IsRestricted(this.actor) === true
     );
   }
 
@@ -1853,7 +1884,13 @@ export class InventoryStore {
             this.notify([cloneAddress(address)]);
           }
         },
-        GiveItem: item => {
+        GiveItem: (item, preferred) => {
+          if (preferred !== undefined) {
+            this.configureItem(item);
+            if (this.receiveAt(preferred, item)) {
+              return true;
+            }
+          }
           if (!this.worldContainers.has(address.containerId) && !isBackpackContainerId(address.containerId)) {
             return this.GiveItem(item);
           }

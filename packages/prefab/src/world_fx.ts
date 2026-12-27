@@ -32,7 +32,7 @@ interface FxDefinition {
   /** AnimState:SetScale(x, y) in the entry's fn, asked for each effect. */
   readonly animScale?: () => readonly [number, number];
   readonly tint?: readonly [number, number, number];
-  /** AnimState:SetFinalOffset above the entity's layer: drawn after what shares its foot point. */
+  /** AnimState:SetFinalOffset: drawn after what shares its foot point, or before it when negative. */
   readonly finalOffset?: number;
   /** Frames between animover and Remove, as wortox_portal_fx.lua's DoTaskInTime(2 * FRAMES). */
   readonly lingerFrames?: number;
@@ -258,6 +258,20 @@ const FX_PREFABS = {
     anim: 'younger_bottom',
     finalOffset: -1,
   },
+  // fx.lua pocketwatch_heal_fx (nofaced, FinalOffset1; its bloom is not rendered): on whom the ageless watch heals.
+  pocketwatch_heal_fx: {
+    archive: 'pocketwatch_casting_fx.zip',
+    bank: 'pocketwatch_cast_fx',
+    anim: 'pocketwatch_heal_fx',
+    finalOffset: 1,
+  },
+  // fx.lua pocketwatch_ground_fx (its bloom is not rendered): under whom the second chance watch revives.
+  pocketwatch_ground_fx: {
+    archive: 'pocketwatch_casting_fx.zip',
+    bank: 'pocketwatch_cast_fx',
+    anim: 'pocketwatch_ground',
+    ground: true,
+  },
   // fx.lua wanda_attack_*: where a shadow weapon of a grown Wanda lands.
   wanda_attack_pocketwatch_old_fx: {
     ...WANDA_ATTACK_FX,
@@ -350,7 +364,9 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
       if (animScale) {
         inst.sprite.setAnimScale(...animScale());
       }
-      if (finalOffset) {
+      if (finalOffset !== undefined && finalOffset < 0) {
+        inst.sprite.setBehindFoot(true);
+      } else if (finalOffset) {
         inst.sprite.setDepthOffset(true);
       }
       for (const layer of hideLayers ?? []) {

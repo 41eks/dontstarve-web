@@ -519,6 +519,8 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...(spider ? ['debuffable'] : []),
       ...extra,
       ...(spec.savesSubmersible ? ['submersible'] : []),
+      ...(spec.savesCharge ? ['rechargeable'] : []),
+      ...(spec.savesRecallMark ? ['recallmark'] : []),
       ...(spec.savesHarvest ? ['weighable', 'from_plant', 'harvested_on_day'] : []),
     ]);
     const has = (key: string, available: unknown): boolean => {
@@ -537,6 +539,29 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
       }
       data.submersible = { force_no_repositioning: saved.force_no_repositioning };
+    }
+    if (o.rechargeable !== undefined) {
+      const p = `${path}.rechargeable`,
+        saved = object(o.rechargeable, p, ['chargetime', 'charge']);
+      data.rechargeable = {
+        ...(saved.chargetime === undefined
+          ? {}
+          : { chargetime: number(saved.chargetime, `${p}.chargetime`, 0, Number.MAX_VALUE) }),
+        ...(saved.charge === undefined ? {} : { charge: number(saved.charge, `${p}.charge`, 0, 180) }),
+      };
+    }
+    if (o.recallmark !== undefined) {
+      const p = `${path}.recallmark`,
+        saved = object(o.recallmark, p, ['recall_x', 'recall_y', 'recall_z', 'recall_worldid']);
+      data.recallmark = {};
+      for (const key of ['recall_x', 'recall_y', 'recall_z'] as const) {
+        if (saved[key] !== undefined) {
+          data.recallmark[key] = number(saved[key], `${p}.${key}`, -Number.MAX_SAFE_INTEGER);
+        }
+      }
+      if (saved.recall_worldid !== undefined) {
+        data.recallmark.recall_worldid = string(saved.recall_worldid, `${p}.recall_worldid`);
+      }
     }
     if (o.weighable !== undefined) {
       const p = `${path}.weighable`;
