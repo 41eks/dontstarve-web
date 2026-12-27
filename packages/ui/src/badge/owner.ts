@@ -1,4 +1,5 @@
 import type { ReadonlySignal } from '@dontstarve-web/signals';
+import type { MeterBoat } from './boat-meter';
 
 /** A stat component's delta event: health.lua / hunger.lua / sanity.lua DoDelta. */
 export interface StatDeltaData {
@@ -15,11 +16,14 @@ export interface BadgeEvents {
   hungerdelta: StatDeltaData;
   sanitydelta: StatDeltaData;
   werenessdelta: StatDeltaData;
+  got_on_platform: MeterBoat;
+  got_off_platform: MeterBoat;
   moisturedelta: { readonly old: number; readonly new: number };
 }
 
 export interface BadgeOwner {
   hasTag(tag: string): boolean;
+  GetCurrentPlatform(): MeterBoat | undefined;
   ListenForEvent<E extends keyof BadgeEvents>(event: E, fn: (inst: unknown, data: BadgeEvents[E]) => void): () => void;
   readonly sg?: { hasStateTag(tag: string): boolean };
   /** player_classified isghostmode. */

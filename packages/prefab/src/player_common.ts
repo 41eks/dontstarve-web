@@ -3,6 +3,7 @@ import type { CameraShakeMode } from './followcamera';
 import type { ReadonlyVector3 } from './transform';
 import { Age, type AgeSave } from '../../componets/src/age';
 import { Attuner, type AttunableProxy } from '../../componets/src/attuner';
+import { WalkablePlatformPlayer } from '../../componets/src/walkableplatformplayer';
 import { ColourTweener } from '../../componets/src/colourtweener';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent, removeComponent } from './components';
@@ -370,6 +371,8 @@ export class PlayerInstance extends PrefabInstance {
       age?: Age;
       /** player_common.lua AddComponent("attuner"): what the player is attuned to. */
       attuner?: Attuner;
+      /** player_common.lua AddComponent("walkableplatformplayer"): the platform the player is on. */
+      walkableplatformplayer?: WalkablePlatformPlayer;
       colourtweener?: ColourTweener<PlayerInstance>;
       inventory?: InventoryStore;
       areaaware?: AreaAware;
@@ -1407,7 +1410,7 @@ function fn(
 
   // Lua 2518
   addComponent(inst, 'attuner', Attuner);
-  // Not ported (Lua 2515-2541): additional player abilities, progression and event modes.
+  // Not ported (Lua 2515-2529): additional player abilities, progression and event modes.
   //   inst:AddComponent("playerspeedmult")
   //   inst.components.playerspeedmult:SetSpeedMultCap(2)
   //   inst:AddComponent("playeravatardata")
@@ -1416,7 +1419,9 @@ function fn(
   //   inst:AddComponent("cookbookupdater")
   //   inst:AddComponent("plantregistryupdater")
   //   inst:AddComponent("skilltreeupdater")
-  //   inst:AddComponent("walkableplatformplayer")
+  // Lua 2530
+  addComponent(inst, 'walkableplatformplayer', WalkablePlatformPlayer);
+  // Not ported (Lua 2531-2541):
   //   inst:AddComponent("boatcannonuser")
   //   inst:AddComponent("spellbookcooldowns")
   //   inst:AddComponent("avengingghost")

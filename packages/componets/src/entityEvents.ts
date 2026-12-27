@@ -144,6 +144,11 @@ export interface EntityEventData {
     readonly afflicter?: { hasTag?(tag: string): boolean };
     readonly amount: number;
   };
+  /** healthsyncer.lua OnHealthPctDirty. */
+  clienthealthdirty: { readonly percent: number };
+  /** walkableplatformplayer.lua GetOnPlatform and GetOffPlatform, at the player: the platform. */
+  got_on_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
+  got_off_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
   /** hunger.lua SetCurrent. */
   hungerdelta: {
     readonly oldpercent: number;

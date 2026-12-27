@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '../../animation/src/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { COLLISION } from './physicsState';
+import type { WalkablePlatformPlayer } from './walkableplatformplayer';
 
 /** walkableplatform.lua OnSave. */
 export interface WalkablePlatformSaveData {
@@ -17,6 +18,11 @@ export type WalkablePlatformInst = PrefabInstance & {
 };
 type Platform = WalkablePlatformInst;
 
+/** One of AllPlayers, as the manager tests it. */
+type PlatformPlayer = PrefabInstance & {
+  readonly components: { readonly walkableplatformplayer?: WalkablePlatformPlayer };
+};
+
 /** TheWorld.Map, as SetEntitiesOnPlatform reads it. */
 export interface WalkablePlatformMap {
   /** Map:IsVisualGroundAtPoint(x, 0, z): land and its overhang. */
@@ -31,12 +37,15 @@ export interface WalkablePlatformMap {
 export class WalkablePlatformManager {
   /** TheWorld.Map. */
   readonly map: WalkablePlatformMap;
+  /** The global AllPlayers. */
+  private readonly AllPlayers: () => readonly PlatformPlayer[];
   lastuid = -1;
   private readonly walkable_platforms = new Set<Platform>();
   private readonly platforms = new Map<number, Platform>();
 
-  constructor(map: WalkablePlatformMap) {
+  constructor(map: WalkablePlatformMap, AllPlayers: () => readonly PlatformPlayer[]) {
     this.map = map;
+    this.AllPlayers = AllPlayers;
   }
 
   GetNewUID(): number {
@@ -96,13 +105,12 @@ export class WalkablePlatformManager {
         this.walkable_platforms.delete(k);
       }
     }
-    // Not ported (Lua 66-70): walkableplatformplayer; the player follows as any other entity on the platform.
-    // for i, v in ipairs(AllPlayers) do
-    //     if v.components.walkableplatformplayer then
-    //         v.components.walkableplatformplayer:TestForPlatform()
-    //     end
-    // end
-    // Not ported (Lua 72-74): CommitPlayersOnPlatform, for boatdrifter's drifting; it needs walkableplatformplayer.
+    // Lua 66
+    for (const v of this.AllPlayers()) {
+      // Lua 67-68
+      v.components.walkableplatformplayer?.TestForPlatform();
+    }
+    // Not ported (Lua 72-74): CommitPlayersOnPlatform, for boatdrifter's drifting, which is not ported.
     // for k in pairs(self.walkable_platforms) do
     //     k.components.walkableplatform:CommitPlayersOnPlatform()
     // end
@@ -129,12 +137,13 @@ const EMBARK_DISTANCE_FROM_EDGE = 0.5;
 /**
  * components/walkableplatform.lua: the platform's radius, its UID and the entities on it, which follow it as its
  * platform followers. Every unparented entity within the radius does, buildings included; none has to opt in. Not
- * ported: the player collision prefab it spawns, and players_on_platform, which walkableplatformplayer fills, so
- * GetPlayersOnPlatform is empty.
+ * ported: the player collision prefab it spawns.
  */
 export class WalkablePlatform {
   private readonly inst: WalkablePlatformInst;
   private readonly manager: WalkablePlatformManager;
+  /** Filled by walkableplatformplayer. */
+  private readonly players_on_platform = new Set<PrefabInstance>();
   private objects_on_platform = new Set<PrefabInstance>();
   platform_radius = 4;
   player_collision_prefab?: string;
@@ -174,7 +183,18 @@ export class WalkablePlatform {
   }
 
   GetPlayersOnPlatform(): ReadonlySet<PrefabInstance> {
-    return new Set();
+    // Lua 105
+    return this.players_on_platform;
+  }
+
+  AddPlayerOnPlatform(player: PrefabInstance): void {
+    // Lua 109
+    this.players_on_platform.add(player);
+  }
+
+  RemovePlayerOnPlatform(player: PrefabInstance): void {
+    // Lua 113
+    this.players_on_platform.delete(player);
   }
 
   IsFull(): boolean {

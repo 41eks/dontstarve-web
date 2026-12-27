@@ -254,7 +254,7 @@ export async function startScene(
       window.location.search = withMigration(shardSaveSearch(window.location.search, shard), migration);
     });
     // world.lua: TheWorld.components.walkableplatformmanager.
-    walkableplatformmanager = new WalkablePlatformManager(turfMap);
+    walkableplatformmanager = new WalkablePlatformManager(turfMap, () => [playerInstance]);
     world.limits = createOceanLimits(turfMap);
     prefabDisposers.push(() => {
       world.limits = undefined;

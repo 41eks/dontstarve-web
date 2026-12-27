@@ -3,7 +3,8 @@ import { WorldClock } from './world-clock';
 import type { EntityQuery, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { StatusDisplays, loadOwnerStatusArt, loadStatusArt } from './badge/status-displays';
 import type { BadgeBase } from './badge/badge';
-import { MoistureMeter } from './badge/moisture-meter';
+import type { BoatMeter } from './badge/boat-meter';
+import type { MoistureMeter } from './badge/moisture-meter';
 import type { BadgeOwner } from './badge/owner';
 import styles from './styles/status-hud.css?inline';
 import { proportionalHudScale } from './hud-scale';
@@ -18,18 +19,19 @@ export type { BadgeOwner, StatDeltaData } from './badge/owner';
 // statusdisplays.lua: stomach (column2 -40, 20), heart (column4 40, 20), brain (column3 0, -40). Lua +y is up.
 const SIDEPANEL = { x: -80, y: -60 };
 const STATUS = { x: SIDEPANEL.x, y: SIDEPANEL.y - 110 };
-type BadgeName = 'brain' | 'stomach' | 'heart' | 'moisturemeter' | 'wereness';
+type BadgeName = 'brain' | 'stomach' | 'heart' | 'moisturemeter' | 'boatmeter' | 'wereness';
 /** Each badge canvas is a square `size` UI units wide, centred on the badge. */
 const BADGES: Record<BadgeName, { x: number; y: number; size: number; label: string }> = {
   brain: { x: STATUS.x, y: STATUS.y - 40, size: 150, label: '精神值' },
   stomach: { x: STATUS.x - 40, y: STATUS.y + 20, size: 100, label: '饱食度' },
   heart: { x: STATUS.x + 40, y: STATUS.y + 20, size: 130, label: '生命值' },
   moisturemeter: { x: STATUS.x, y: STATUS.y - 115, size: 100, label: '湿度' },
+  boatmeter: { x: STATUS.x - 80, y: STATUS.y - 40, size: 100, label: '船的耐久' },
   // Lua 477: at the stomach's position.
   wereness: { x: STATUS.x - 40, y: STATUS.y + 20, size: 130, label: '变身值' },
 };
-// StatusDisplays adds brain, stomach, heart, moisturemeter and Woodie's wereness in that order, and is added to the sidepanel before the clock.
-const BADGE_ORDER: BadgeName[] = ['brain', 'stomach', 'heart', 'moisturemeter', 'wereness'];
+// StatusDisplays adds brain, stomach, heart, moisturemeter, boatmeter and Woodie's wereness in that order, and is added to the sidepanel before the clock.
+const BADGE_ORDER: BadgeName[] = ['brain', 'stomach', 'heart', 'moisturemeter', 'boatmeter', 'wereness'];
 /** WereBadge:SpawnShatterFX's UIAnim, at the badge's position. */
 const WERE_FX_SIZE = 220;
 /** WorldClock draws in a 182×144 unit canvas whose centre sits 20 units left of the clock's. */
@@ -137,7 +139,7 @@ export class DstStatusHudElement extends AssetElement {
     this.status?.advance(dt * 1000);
   }
 
-  private badge(name: BadgeName): BadgeBase | MoistureMeter | undefined {
+  private badge(name: BadgeName): BadgeBase | MoistureMeter | BoatMeter | undefined {
     return this.status?.[name];
   }
 
@@ -174,13 +176,13 @@ export class DstStatusHudElement extends AssetElement {
           }
         }),
         createEffect(() => {
-          if (!(badge instanceof MoistureMeter)) {
+          if ('warning' in badge) {
             canvas.dataset.warning = badge.warning.look.get().visible ? 'on' : 'off';
           }
         }),
         createEffect(() => {
           hit.setAttribute('aria-label', `${BADGES[name].label} ${badge.numberSignal.get()}`);
-          if (badge instanceof MoistureMeter) {
+          if ('active' in badge) {
             hit.hidden = !badge.active.get();
           } else {
             canvas.hidden = hit.hidden = !badge.shownSignal.get();
@@ -297,7 +299,7 @@ export class DstStatusHudElement extends AssetElement {
       this.canvases.set(name, root.querySelector<HTMLCanvasElement>(`.status-badge--${name}`)!);
       const hit = root.querySelector<HTMLElement>(`.status-badge__hit--${name}`)!;
       this.hits.set(name, hit);
-      if (name === 'moisturemeter' || name === 'wereness') {
+      if (name === 'moisturemeter' || name === 'boatmeter' || name === 'wereness') {
         hit.hidden = true;
       }
       // Badge:OnGainFocus / OnLoseFocus show and hide the number.
