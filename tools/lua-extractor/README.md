@@ -3090,6 +3090,182 @@ Recorder additions (no line added to the runtime files):
 
 `tools/profile/shadow-leech.test.mjs` covers these.
 
+## Lunar grazer (`lunar_grazer`)
+
+```sh
+uv run packages/prefab/scripts/import-rocks.py --prefab lunar_grazer --check
+pnpm extract:lua --prefab lunar_grazer
+pnpm extract:lua --prefab lunar_grazer --declarations
+pnpm extract:lua --prefab lunar_grazer --replay
+pnpm extract:lua --prefab lunar_grazer --unexecuted
+pnpm extract:lua --prefab lunar_grazer --scaffold fn --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold corefn --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold debrisfn --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold RetargetFn --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold 'stategraphs/SGlunar_grazer.lua#State:spawn_actual' --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold 'brains/lunar_grazer_brain.lua#LunarGrazerBrain:OnStart' --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold 'brains/lunar_grazer_brain.lua#DoStalking' --state-drafts
+pnpm extract:lua --prefab lunar_grazer --scaffold 'behaviours/leash.lua#Leash:Visit' --state-drafts
+pnpm extract:lua --prefab lunar_grazer --check
+```
+
+Every prefab local function has its own `--scaffold <name>`. Every SG, brain and behaviour function has the selector that
+`declarations.functions[].scaffold` gives; all 139 generate.
+
+`prefabs/lunar_grazer.lua` registers three prefabs that share `anim/lunar_grazer.zip` (mirrored by `import-rocks.py`):
+
+- the grazer (`fn`);
+- its `lunar_grazer_core_fx` (`corefn`): four-faced `rock_cycle`, looped, following the grazer's `rock_cycle_follow`
+  symbol;
+- `lunar_grazer_debris` (`debrisfn`): inventory physics, `rock_0N` for a random variation 1-5.
+
+The grazer is four-faced (devour switches to six faces), runs `SGlunar_grazer` (initial `idle`) and
+`brains/lunar_grazer_brain.lua`, and has no skin. Its other two children belong to other files and are spawn stubs here:
+
+- `lunar_goop_cloud_fx`, a particle emitter parented at construction;
+- `lunar_goop_trail_fx`, spawned by `SpawnTrail`, whose `SetVariation` and `Dissipate` are recorded.
+
+`lunarrift_portal.lua` (not ported) spawns grazers through `OnSpawnedBy(portal, delay)`.
+
+Save data:
+
+- `OnSave` writes `{ debris = true }` while the debris are shown or the grazer is invisible, and `OnLoad` of it enters
+  `dissipated`.
+- knownlocations keeps the spawn point and entitytracker the portal.
+- `OnLoadPostPass` removes a grazer whose portal is gone.
+
+Construction scenarios:
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client` (42) | Client | `MakeCharacterPhysics(10, .5)` (group 1024; mask 224, 512, 8192, 1024, 16384), four faces, 6 tags, `idle` looped, mult colour (1, 1, 1, .4), bloom, point filtering, light override .1, `moon_rocks` add colour (0, 0, 0, 1), `scrapbook_anim`, the `_cloudenabled` net bool (true); pristine boundary. |
+| `client-core` / `client-debris` | The two child prefabs on the client | Core: `FX`, four faces, `rock_cycle` looped. Debris: `NOCLICK`, `DECOR`, inventory physics (mass 1, friction .1, restitution .5, sphere .5), `rock_01`, `rock_blob` mult colour .4, light override .1 and bloom. |
+| `master` (42, declarations) | `ShowDebris`, `ScatterDebris`, save, `TossDebris`, `DropDebris`, `HideDebris`, `ShowDebris`, `HideDebris`, save, `SpawnTrail(1, .5)`, `EnableCloud(false)`, `EnableCloud(true)`, `OnLoad({debris})`, `OnLoad({})`, `OnEntityWake`, three cloud ticks, `OnEntitySleep`, `newstate`, `OnCaptured`, `ShowDebris`, `OnRemoveEntity` | Components: inspectable, health (2400, min 1, `nofadeout`), combat (50, range 1.5 / 1.7, period 4, `RetargetFn` every 3 s, `KeepTargetFn`, `blob_body`), planarentity, planardamage 10, damagetyperesist (explosive × 99999), locomotor (walk 1.4, no creep, `softstop`, `ignorecreep`), knownlocations, entitytracker, gestaltcapturable (level 2, planar); the cloud and the core as children. The first idle spawns 6 debris (variations 2, 1, 3, 1, …). Scatter teleports them around, toss launches them from y = 1, drop slides them. Save gives `{ debris = true }`, then `{}` once hidden. `DoCloudTask` every 1 s puts the groggy entity (`AddGrogginess(1, 6)`) and the sleeper (`AddSleepiness(1, 6)`) to sleep, protects each for .5 s, and skips the dead one. |
+| `master-portal` (43) | `OnSpawnedBy(portal, 2)`, `OnLoadPostPass`, `OnEntitySleep`, `_onportalremoved` | `RememberLocation("spawnpoint")`, `TrackEntity("portal")`, listens to the portal's `onremove`, `spawndelay` for 2 s; when the portal goes, the awake grazer pushes `lunar_grazer_despawn { force }`. |
+| `master-orphan` (44) | Spawn point but no portal: `OnEntitySleep`, `OnLoadPostPass` | Both remove the grazer. |
+| `master-portal-asleep` (45) | `_onportalremoved` while asleep | Removes the grazer. |
+
+Replay settings:
+
+- MasterSim, start tick 90 (3 s into the 4 s attack period), `scheduler: true`, `math.random()` .5.
+- The original `knownlocations.lua` and `entitytracker.lua`.
+- Health 2400 and not hurt unless noted.
+- Animation completion follows the bank's frame counts: idle 48, spawn 111, devour 56, hit 15, walk_pre 41, walk_loop 96,
+  walk_pst 22, despawn_fall 12, despawn_splat 4, despawn_splat_pst 4, despawn_*_pst_ground 37.
+- The brain thinks every .5 s.
+
+| Replay | Steps | Expected transitions (tick:state) and results |
+| --- | --- | --- |
+| `replay-spawn` (declarations) | portal at 6, player at 3; `OnSpawnedBy(portal, .5)`; 191, animover, 2, `keeptargetfn(player)` | `0:spawndelay` (grazer and debris hidden), `16:dissipated` (`rock_0N`). At 45 `RetargetFn` wakes on the nearest player within 8 (`SetTarget(player)`). The `Debris` node's `lunar_grazer_respawn` → `50:spawn` (`rock_form_0N` then `rock_float_0N`, cloud off) → `80:spawn_actual`: `spawn`, core `rock_gather` → `rock_cycle`, debris `rock_off`; frame 24 hides the debris, frame 86 drops `noattack` and enables the cloud, frame 90 calls `SpawnTrail(.85, .5)`. Then `192:idle`. `KeepTargetFn` is true within 14 of the spawn point. |
+| `replay-attack` | player at 1 (no grogginess, no sleeper); target; 95, animover, 30, `keeptargetfn(player)` | Off cooldown at 30: `AttackNonSleeper` → ChaseAndAttack. `3:walk_start`; walk_pre's frame 35 takes the queued `doattack` → `39:devour` (six faces, `ForceFacePoint`, `devour` / `devour_rocks`); frame 12 `StartAttack`, frame 32 `CanHitTarget` + `DoAttack(player)`. While on cooldown, Leash with `DoStalking` strafes. `KeepTargetFn` is true with no spawn point (`IsNear` 14). |
+| `replay-sleeper` | player at 1, knocked out; target; 44, animover, 106, animover, 5 | `AttackSleeper`: the `Wait(2)` runs from 33 to 93 beside Leash; `45:walk`. ChaseAndAttack's `doattack` → `94:devour`. At 127: `CanHitTarget`, `DoAttack`, the player's `knockback`, and `SetCloudProtection(player, 1.5)` (its `DoTaskInTime`). |
+| `replay-despawn` | No target, no spawn point; 119, animover, 75, animover, 65 | Wander walks from 78. When the 6 s `Loiter` wait ends, `Despawn` pushes `lunar_grazer_despawn` every tick from 181 → `182:melt` (`despawn_fall`; frame 3 adds `noattack`) → `195:melt_fade` (`DropDebris`; frame 32 plays the debris' `rock_off_0N`) → `255:dissipated` (`StartRegen(80, 1, false)`). |
+| `replay-walk` | home at 8; 44, animover, 97, animover, 10, `gestaltcapturable_targeted`, 86, animover, 2 | `3:walk_start`, `45:walk`, `142:walk`, `238:walk`. In walk_loop, frames 24 / 48 / 72 start and stop the motor, 31 / 47 / 79 / 95 spawn trails, and 42 / 90 find no queued attack. The gestalt's event sets `stop`; the next `locomote` clears it because `IsTargeted` is false. |
+| `replay-hit-splat` | hurt; player at 3; `attacked` (plain), 2, `attacked` (planar 10), 16, animover, 2, `minhealth`, 5, animover, 5, animover, 65, `lunar_grazer_despawn { force }`, 31 | `OnAttacked` targets the player both times. The plain hit at full health is resisted; the planar one → `3:hit` (interruptible from frame 7) → `19:idle`. `minhealth` → `21:splat` → `26:splat_pst` (`TossDebris`) → `31:splat_fade` → `91:dissipated` (regen; hurt, so it stays). The forced despawn stops persisting, erodes the 6 debris (`ErodeCB` threads) and removes the grazer at 126. |
+| `replay-hit-melt` | health 2000, hurt; player at 3; `attacked`, 16, animover, 65 | Below 2200 a plain hit reacts: `1:hit`; frame 2 → `4:melt` → `17:melt_fade` → `77:dissipated`. |
+| `replay-captured` | `captured`, 3, `OnCaptured`, 70 | `1:hit` without sound. `OnCaptured` stops persisting and pushes `captured_despawn` → `3:captured_despawn` (invisible, `TossDebris`); its 1 s timeout → `34:dissipated`, whose `force_despawn` erodes the debris and removes the grazer at 64. |
+| `replay-portal-removed` | portal tracked; `_onportalremoved(portal)`; 12, animover, 100 | `lunar_grazer_despawn { force }` → `1:melt` → `13:melt_fade` → `73:dissipated`; removed at 103. |
+
+`lunar_grazer.schema.ts` supplies:
+
+- the archive, bank, build, initial `idle` (looped), four facings and devour's six;
+- the clip table with frame counts, and `clipSeconds`;
+- tags and the look: mult colour, bloom, point filtering, light override, add colour, scrapbook clip;
+- physics and components;
+- health (2400, min 1, regen 80, melt below 2200);
+- combat (50, 1.5 / 1.7, period 4, retarget 3 s, wake 8, aggro 10, deaggro 14, `blob_body`), planar damage 10 and the
+  explosive resist;
+- locomotor, gestaltcapturable, and the cloud's sleep (1, 6);
+- the stategraph and brain module, and the brain (.5, strafe 1.5 / 3.5, `WANDER_DIST` 4);
+- the children: the core, debris, cloud and trail prefabs, with the look and physics of the first two;
+- the module constants: 7 trail variations, 6 debris, 5 variations; the cloud (radius 2.5 plus 3, every 1 s, .5 s
+  protection); the sleeper hit (knockback 1 × .7, 1.5 s protection); the forced despawn's 1 s erosion and removal;
+  captured_despawn's 1 s timeout;
+- the sounds.
+
+`config()` checks these literals against the recordings: six debris, variations within 1-5, the .5 s and 1.5 s
+protections, regen (80, 1, false) and the 1 s removal.
+
+`clipsNotInBank` is `{}`. `dynamicClips` lists the debris variations:
+
+- `"rock_0"..variation`: debrisfn, dissipated, splat_fade, captured_despawn, and the erosions of melt_fade and splat_fade;
+- `"rock_float_0"`: TossDebris, DropDebris, spawn;
+- `"rock_form_0"`: spawn;
+- `"rock_off_0"`: the two erosion callbacks.
+
+`config()` checks that the bank has all four families for variations 1-5. Every literal clip has the four facings, and
+devour's two clips have the six faces it sets.
+
+Source quirk: `RetargetFn` returns a single value in the debris branch (the player or nil) and `v, true` when awake.
+
+### Lunar grazer coverage
+
+For `prefabs/lunar_grazer.lua`, `--unexecuted` counts only the construction scenarios. Four functions on its list run in the
+replays:
+
+- `IsTargetSleeping`: `replay-spawn`, `replay-attack`, `replay-sleeper`;
+- `RetargetFn`: every replay;
+- `KeepTargetFn`: `replay-spawn`, `replay-attack`;
+- `OnAttacked`: `replay-hit-splat`, `replay-hit-melt`.
+
+Not run:
+
+| Lua regions | Disposition |
+| --- | --- |
+| 22-32 `RecycleTrail`, 39-41, 64-66, 512 `_ontrailfinished` | The trail pool: `lunar_goop_trail_fx.lua` (not ported) calls `onfinished` when a trail dissipates. |
+| 46-47 | `SpawnTrail` with `pos`: no caller in the source passes one. |
+| 131-132, 152-153 | `TryTeleportToLaunchPos` fails only without ocean (caves); lunar rifts open on the surface. Not applicable. |
+| 183-185 `OnClearCloudProtection`, 189-190 | The protection task's callback, and a second protection within .5 s; the replays end first. |
+
+`declarations.functions` lists 139 functions:
+
+- 88 in `SGlunar_grazer.lua`;
+- 13 prefab instance functions;
+- 12 in `lunar_grazer_brain.lua`;
+- 25 in `behaviours/`: `chaseandattack` 5, `leash` 9, `wander` 11;
+- `stategraph.lua`'s `TimeEvent` helper.
+
+Each has its `--scaffold` selector, signature, `referencedBy` / `calledBy`, and the replays' `functionCall` records.
+The `--unexecuted` SG, brain and behaviour regions:
+
+| Lua regions | Disposition |
+| --- | --- |
+| `SGlunar_grazer.lua` 37-39, 54-56 | `lunar_grazer_despawn` / `captured_despawn` while invisible (spawndelay or captured_despawn): the replays push them while awake. |
+| `SGlunar_grazer.lua` 80-82 | idle with `force_despawn` set: after a captured or forced despawn the replays never return to idle. |
+| `SGlunar_grazer.lua` 140-145, 198-203, 264-266, 409-413, 477-482, 523-527, 586-591, 620-625, 865-867 | The onexit branches for a state left by interruption rather than for its own next state; only a forced state change does that. |
+| `SGlunar_grazer.lua` 228-231 | `spawn` with a debris farther away than its gather radius. |
+| `SGlunar_grazer.lua` 358-359 | `splat` with a live last trail: `replay-hit-splat` splats before any walk. |
+| `SGlunar_grazer.lua` 432-437 | `splat_fade` with unscattered debris: splat_pst always tosses them. |
+| `SGlunar_grazer.lua` 707-712, 743-744, 759-760 | walk_start's `gestaltcapturable_targeted`, and a queued attack at walk frames 42 / 90: in the replays, attacks enter through walk_start's frame 35. |
+| `SGlunar_grazer.lua` 800-803, 807-811 `walk_stop` | Wander re-paths on the tick after `Stop`, so the stop flag never lasts until the end of a walk loop. Reaching `walk_stop` needs a locomotor stop that persists, as when the target is lost mid-walk. |
+| `lunar_grazer_brain.lua` 21-22 | A target with `sleeper` and no `grogginess` (a creature rather than a player). |
+| `lunar_grazer_brain.lua` 42-43 | `DoStalking` already facing the second strafe angle. |
+| `lunar_grazer_brain.lua` 52-54 `GetTargetPos` | Defined but never referenced. |
+| `behaviours/chaseandattack.lua` 13-15, 25-34, 41-42, 50-51, 56-63, 74-80, 98-100, 104-114 | The attack-other listener, `OnStop`, a lost or dead target, ocean targets, and the run and give-up options that `ChaseAndAttack(self.inst)` does not pass. |
+| `behaviours/leash.lua` 15-16, 25-26 | Leash(0, 0) is never inside the leash. |
+| `behaviours/wander.lua` 36-37, 64-65, 127-129, 138-147, 150-154, 172-174 | Options that `Wander(self.inst, GetHome, 4)` does not pass (times, direction function, aquatic, walls), and holding position while the locomotor no longer wants to move. |
+| `behaviours/wander.lua` 160-165, 186-187 | `FindWalkableOffset` failing with walls avoided, and failing altogether (`WalkInDirection`): the replay ground is open. |
+| `ChaseAndAttack:__tostring`, `Leash:DBString`, `Wander:DBString`, `tostring_float` | Debug strings. |
+
+Recorder additions (no line added to the runtime files):
+
+- A replay entity's `GetNearestPlayer` also returns the distance squared, as `entityscript.lua`'s does.
+- A replay target with `grogginess: { knockedOut }` or `sleeper: { asleep }` answers `IsKnockedOut` / `IsAsleep` and
+  records `AddGrogginess` / `AddSleepiness`, and such a target's `DoTaskInTime` and its task's `Cancel` are recorded.
+- The combat stand-in has `CanHitTarget` (`combat.lua` 1034-1064 without fire, light or hit arc; `hitRange` sets the
+  hit range). It keeps the function passed to `SetKeepTargetFunction` as `keeptargetfn`, which a `callback` step calls.
+- A replay entity has `entityscript.lua`'s default `persists = true`; before, only the encounter set-up gave it.
+- `TheSim:GetTickTime()` is 1/30 in the sandbox (`ErodeCB`), and `StartThread` is an `instanceMethods` entry.
+- Construction:
+  - a `point:x,y,z` query answers a `Vector3`;
+  - found entities answer `GetPhysicsRadius` and record `DoTaskInTime`;
+  - gestaltcapturable's `SetOnCapturedFn` is a `run` callback;
+  - health records `SetMinHealth` and `StopRegen`, and damagetyperesist records `AddResist`;
+  - AnimState records `SetSymbolAddColour`, `SetSymbolBloom`, `SetErosionParams` and `SetDeltaTimeMultiplier`;
+  - `Physics:Stop` is recorded.
+
+`tools/profile/lunar-grazer.test.mjs` covers these.
+
 ## Nightmare creatures
 
 `nightmarecreature-config.mjs` records `prefabs/nightmarecreature.lua` for `crawlingnightmare` and `nightmarebeak`, on
