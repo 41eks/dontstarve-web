@@ -167,10 +167,9 @@ const grow: Lua.grow = luaFunction('grow', (inst: RockyInstance, dt: number): bo
   }
 });
 
-// Lua 65-84. The rainimmunity component is not ported.
+// Lua 65-84
 const on_size_update: Lua.on_size_update = luaFunction('on_size_update', (inst: RockyInstance, dt: number): void => {
-  const { rainimmunity } = inst.components as { readonly rainimmunity?: unknown };
-  if (!rainimmunity && inst.isacidraining.value) {
+  if (!inst.components.rainimmunity && inst.isacidraining.value) {
     if (inst.components.scaler.scale > tuning.ROCKY_MIN_SCALE) {
       const new_scale = Math.max(
         inst.components.scaler.scale - tuning.ROCKY_ACIDRAIN_SHRINK_RATE * dt,

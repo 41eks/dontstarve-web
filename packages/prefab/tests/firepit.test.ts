@@ -6,12 +6,14 @@ import { Update } from '../../prefab/src/update';
 import { FireFxHost } from '../src/treeFire';
 import { createSignal, scheduler } from '../../signals/src';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
+import { RainImmunity } from '../../componets/src/rainimmunity';
+import { addComponent } from '../src/components';
 import { Fuel } from '../../componets/src/fuel';
 import type { Fueled } from '../../componets/src/fueled';
 import type { WorldContext } from '../src/worldContext';
 import type { SpriteState } from '@dontstarve-web/display';
 import * as sound from '../src/sound';
-import { prefabInstance } from '../src/prefabInstance';
+import { prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import { TILE_SIZE } from '../src/tile';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 
@@ -158,8 +160,8 @@ it('burns faster in rain by its precipitation rate, and at the base rate in snow
         display: { model },
       },
     ] = workTargets('HAMMER');
-    const { components } = prefabInstance(model)!,
-      fueled = components.fueled as Fueled;
+    const pit = prefabInstance(model) as PrefabInstance,
+      fueled = pit.components.fueled as Fueled;
     const burnt = (seconds: number) => {
       const before = fueled.currentfuel;
       scheduler.advance(seconds);
@@ -175,7 +177,7 @@ it('burns faster in rain by its precipitation rate, and at the base rate in snow
     burnt(1);
     expect(burnt(10)).toBeCloseTo(10);
     preciptype.set('rain');
-    Object.assign(components, { rainimmunity: {} });
+    addComponent(pit, 'rainimmunity', RainImmunity);
     burnt(1);
     expect(burnt(10)).toBeCloseTo(10);
   } finally {

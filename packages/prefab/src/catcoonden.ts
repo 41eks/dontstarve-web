@@ -275,8 +275,7 @@ function getstatus(inst: CatcoonDenInstance): string | undefined {
  * precipitation type.
  */
 function canspawn(inst: CatcoonDenInstance): boolean {
-  const rainimmunity = (inst.components as { rainimmunity?: unknown }).rainimmunity;
-  return !(peekWorldContent(WorldContentKey.PrecipType) === 'rain' && rainimmunity === undefined);
+  return !(peekWorldContent(WorldContentKey.PrecipType) === 'rain' && inst.components.rainimmunity === undefined);
 }
 
 /** catcoonden.lua OnPreLoad: an older save carries the child spawner's timers in its spawner record. */

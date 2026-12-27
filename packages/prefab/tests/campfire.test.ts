@@ -10,6 +10,7 @@ import type { CampfireInstance } from '../src/campfire';
 import { CAMPFIRE_CONFIG as CONFIG } from '../src/generated/campfire.schema';
 import { InstanceAnimState } from '../src/instanceAnimState';
 import { addComponent } from '../src/components';
+import { RainImmunity } from '../../componets/src/rainimmunity';
 import { Propagator } from '../../componets/src/propagator';
 import snapshot from '../../../tools/profile/snapshots/campfire.json' with { type: 'json' };
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
@@ -269,7 +270,7 @@ it.each(recordings.filter(({ scenario }) => scenario.name !== 'client').map(r =>
           scheduler.advance(1);
           expect(inst.isRemoved).toBe(true);
         } else if (step.fixture.includes('rainimmunity')) {
-          addComponent(inst as PrefabInstance, 'rainimmunity' as never, class {} as never);
+          addComponent(inst as PrefabInstance, 'rainimmunity', RainImmunity);
         } else {
           fueled.TakeFuelItem({
             isRemoved: false,

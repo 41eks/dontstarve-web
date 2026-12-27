@@ -90,6 +90,8 @@ export interface PrefabComponents extends ActionComponents {
   debuff?: import('../../componets/src/debuff').DebuffComponent;
   sanity?: import('../../componets/src/sanity').Sanity;
   moisture?: import('../../componets/src/moisture').Moisture;
+  /** rainimmunity.lua, which a rain dome adds to any entity under it. */
+  rainimmunity?: import('../../componets/src/rainimmunity').RainImmunity;
   areaaware?: import('../../componets/src/areaaware').AreaAware;
   /** The player's store, or a creature's or structure's Lua inventory component. */
   inventory?: import('@dontstarve-web/inventory').InventoryStore | import('../../componets/src/inventory').Inventory;

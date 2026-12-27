@@ -125,6 +125,9 @@ export interface EntityEventData {
     readonly prefab: string;
     readonly equipslot: import('../../inventory/src/types').EquipmentKind;
   };
+  /** rainimmunity.lua, as it is added (before it is on inst.components) and once it is removed. */
+  gainrainimmunity: undefined;
+  loserainimmunity: undefined;
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */

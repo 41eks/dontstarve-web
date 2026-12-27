@@ -256,7 +256,12 @@ export class Moisture {
 
   /** Lua 213-237. */
   private _GetMoistureRateAssumingRain(): number {
-    // Not ported (Lua 213-215, 218-221): the player's rainimmunity and sheltered components.
+    // Lua 213: self.inst.components.rainimmunity ~= nil
+    if (this.inst.components.rainimmunity !== undefined) {
+      // Lua 214: return 0
+      return 0;
+    }
+    // Not ported (Lua 218-221): the player's sheltered component.
     // Lua 217-229
     const waterproofmult =
       (this.inst.components.inventory?.GetWaterproofness() ?? 0) +

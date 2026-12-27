@@ -177,12 +177,12 @@ const ontimerdone = luaFunction('ontimerdone', (inst: GrassGekkoInstance, data: 
   }
 });
 
-/** SleepTest: no follower, rainimmunity or combat target is ported beyond combat.target. */
+/** SleepTest: no follower is ported. */
 const SleepTest = luaFunction('SleepTest', (inst: GrassGekkoInstance): true | undefined => {
   if (
     inst.components.combat.target !== undefined ||
     inst.components.playerprox.IsPlayerClose() ||
-    inst.preciptype?.value === 'rain'
+    (inst.preciptype?.value === 'rain' && inst.components.rainimmunity === undefined)
   ) {
     return undefined;
   }
@@ -201,7 +201,7 @@ const WakeTest = luaFunction('WakeTest', (inst: GrassGekkoInstance): true | unde
   if (
     inst.last_sleep_time === undefined ||
     GetTime() - inst.last_sleep_time >= inst.nap_length ||
-    inst.preciptype?.value === 'rain'
+    (inst.preciptype?.value === 'rain' && inst.components.rainimmunity === undefined)
   ) {
     inst.nap_interval = randomInt(inst, CONFIG.catnap.interval);
     inst.last_wake_time = GetTime();

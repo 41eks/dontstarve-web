@@ -17,7 +17,6 @@ pnpm extract:lua --prefab voidcloth_umbrella --check
 pnpm extract:lua --prefab voidcloth_umbrella --scaffold turnon --state-drafts
 # Components to port first.
 pnpm extract:lua --scaffold components/raindome.lua --state-drafts
-pnpm extract:lua --scaffold components/rainimmunity.lua --state-drafts
 pnpm extract:lua --scaffold components/highlightchild.lua --state-drafts
 pnpm extract:lua --scaffold components/colouraddersync.lua --state-drafts
 ```
@@ -106,12 +105,11 @@ byte with its source; no import script lists it until the item is in a catalog.
 
 ## Port: missing pieces
 
-- Components without a TS version: `raindome` (with `GetRainDomesAtXZ` and `IsUnderRainDomeAtXZ`), `rainimmunity`,
+- Components without a TS version: `raindome` (with `GetRainDomesAtXZ` and `IsUnderRainDomeAtXZ`),
   `highlightchild`, `colouraddersync`.
 - `fueled.ts`: `rate_modifiers` (`util/sourcemodifierlist.lua`), the `MAGIC` fuel type and the call to
   `forgerepairable:SetRepairable`. `equippable.ts`: `SetOnEquipToModel`; no TS equippable equips to a model.
-- Readers of `rainimmunity`: `moisture.ts` marks it as not ported; `crop.ts`, `inventoryitem.ts`, `acidinfusible.ts` and
-  `torch.ts` already look for it.
+- `rainimmunity` is ported (`packages/componets/src/rainimmunity.ts`) and its TS readers check it; only the dome adds it.
 - `rain.ts`: the rain under a dome (`weather.lua` 978-982, `meta2/voidcloth_umbrella/barrier_amb`).
 - World state `isacidraining` is always false: no TS cave weather publishes it.
 - `sound.ts`: `barrier_activate`, `barrier_lp` and `barrier_close` (`meta2.fev`; streams 25-26, 27 and 23-24).

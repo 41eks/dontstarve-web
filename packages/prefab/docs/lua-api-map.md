@@ -189,6 +189,7 @@
 | 物品的 `finiteuses:SetUses(n)`、`GetUses()`、`usesdepleted` 标签 | `FiniteUsesComponent.setUses(n)`、`GetUses()`；`usesdepleted` 由用量派生（`DerivedTags`） | `wateringcan.ts` | 没有 `onfinished` 的物品用 `setOnFinished(() => true)` 留在 0 次用量；库存规格写 `keepsDepleted`，存档才接受 0 |
 | `shadowlevel:SetDefaultLevel(level)`、`GetCurrentLevel()` | `ShadowLevel` 的同名方法 | `multitool_axe_pickaxe.ts` | 组件持有等级和标签，构造的默认等级不入档 |
 | `insulator:SetInsulation(val)`、`SetSummer()`、`SetWinter()`、`GetInsulation()` | `Insulator` 的同名方法；`GetInsulation()` 返回 `[值, 类型]` | `packages/componets/src/insulator.ts` | 默认 0、`'winter'`，不入档；`Temperature:GetInsulation` 对佩戴者装备的累加（玩家体温）未移植 |
+| `inst:AddComponent("rainimmunity")`、`rainimmunity:AddSource(src)`、`RemoveSource(src)` | `addComponent(inst, 'rainimmunity', RainImmunity)` 和同名方法 | `packages/componets/src/rainimmunity.ts` | 最后一个来源移除时组件自行移除；`gainrainimmunity` 触发时组件还不在 `inst.components` 上；不入档 |
 | `planardamage:SetBaseDamage`、`AddBonus`／`RemoveBonus(src, bonus, key)`、`GetDamage()` | `PlanarDamage` 的同名方法（`componets/src/planardamage.ts`） | `pickaxe_lunarplant.ts` | 组件持有基础值、乘数和加成；`combat` 结算时经 `spdamageutil` 读取。`planardefense` 未移植，抵挡为 0 |
 | `colouradder:PushColour`／`PopColour`、`AttachChild` | `ColourAdder` 的同名方法（`componets/src/colouradder.ts`） | `lunarthrall_plant.ts` | 有该组件时 `freezable` 的染色也经过它；`colouraddersync` 未移植 |
 | `AnimState:GetVisualBB()` 的高度 | `GetVisualHeight(inst)`（`visualBounds.ts`），DST 单位 | `lunarthrall_plant.ts` | 高度来自 `scripts/import-visual-bounds.py` 导入的 anim.bin 帧框，不等待美术；归档要先加入该脚本，未加入时抛错 |
