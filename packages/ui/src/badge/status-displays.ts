@@ -1,4 +1,4 @@
-import { loadUiAnim } from '@dontstarve-web/animation/uiAnim';
+import { loadUiAnim, type UiAnimAsset } from '@dontstarve-web/animation/uiAnim';
 import { loadBadgeArt } from './badge';
 import { UiAnimState } from '@dontstarve-web/display/uiAnimState';
 import { PlaySound } from '@dontstarve-web/prefab/sound';
@@ -7,6 +7,8 @@ import { EFFIGY_BREAK_SOUND, HealthBadge } from './health-badge';
 import { HungerBadge } from './hunger-badge';
 import { MoistureMeter } from './moisture-meter';
 import { SanityBadge } from './sanity-badge';
+import { OldAgeBadge } from './wanda-age-badge';
+import { WereBadge } from './were-badge';
 import type { BadgeOwner, BadgeEvents, StatDeltaData } from './owner';
 
 export async function loadStatusArt(animRoot: string) {
@@ -26,10 +28,29 @@ export async function loadStatusArt(animRoot: string) {
     moisture: { meter: hunger.meter, icon: wet, arrow: hunger.arrow },
   };
 }
-export type StatusArt = Awaited<ReturnType<typeof loadStatusArt>>;
+export type StatusArt = Awaited<ReturnType<typeof loadStatusArt>> & OwnerStatusArt;
+
+/** The art only some characters' badges use. */
+export interface OwnerStatusArt {
+  readonly oldage?: UiAnimAsset;
+  readonly were?: UiAnimAsset;
+}
+
+export async function loadOwnerStatusArt(animRoot: string, owner: BadgeOwner): Promise<OwnerStatusArt> {
+  const [oldage, were] = await Promise.all([
+    owner.hasTag('health_as_oldage') ? loadUiAnim(animRoot, 'status_oldage') : undefined,
+    owner.hasTag('wereness') ? loadUiAnim(animRoot, 'status_were') : undefined,
+  ]);
+  return { oldage, were };
+}
 
 /** Lua 348: 15 * FRAMES, in badge milliseconds. */
 const REZ_BUTTON_DELAY = 500;
+/** woodie.lua 117-119: any mode but WEREMODES.NONE. */
+function IsWereMode(mode: number): boolean {
+  return mode !== 0;
+}
+
 const REZ_TAGS = ['remoteresurrector', 'gravestoneresurrector'] as const;
 
 /**
@@ -39,7 +60,9 @@ const REZ_TAGS = ['remoteresurrector', 'gravestoneresurrector'] as const;
 export class StatusDisplays {
   readonly brain: SanityBadge;
   readonly stomach: HungerBadge;
-  readonly heart: HealthBadge;
+  readonly heart: HealthBadge | OldAgeBadge;
+  /** Woodie's, in the stomach's place while he is transformed. */
+  readonly wereness?: WereBadge;
   readonly moisturemeter: MoistureMeter;
   /** resurrectbuttonfx: the button's breaking animation. */
   readonly resurrectbuttonfx: UiAnimState;
@@ -61,18 +84,30 @@ export class StatusDisplays {
     this.owner = owner;
     this.brain = new SanityBadge(art.sanity, owner);
     this.stomach = new HungerBadge(art.hunger, owner);
-    this.heart = new HealthBadge(art.health, owner);
+    // Lua 329: owner.CreateHealthBadge, which wanda.lua sets with this tag.
+    this.heart = owner.hasTag('health_as_oldage')
+      ? new OldAgeBadge(
+          { pulse: art.health.pulse, oldage: art.oldage!, health: art.health.icon, buff: art.health.buff },
+          owner,
+        )
+      : new HealthBadge(art.health, owner);
     // Lua 335-337
     this.moisturemeter = new MoistureMeter(art.moisture);
     // Lua 342-348
     this.resurrectbuttonfx = new UiAnimState(art.effigy);
     this.resurrectbuttonfx.setVisible(false);
-    const { health, hunger, sanity, moisture } = owner.components;
+    const { health, hunger, sanity, moisture, wereness } = owner.components;
+    // Lua 398-400
+    if (owner.hasTag('wereness')) {
+      this.wereness = this.AddWereness(art);
+    }
     // OnSetPlayerMode
     this.stops = [
       owner.ListenForEvent('healthdelta', (_inst, data) => this.HealthDelta(data)),
       owner.ListenForEvent('hungerdelta', (_inst, data) => this.HungerDelta(data)),
       owner.ListenForEvent('sanitydelta', (_inst, data) => this.SanityDelta(data)),
+      // Lua 64-68
+      owner.ListenForEvent('werenessdelta', (_inst, data) => this.WerenessDelta(data)),
       // Lua 42-45
       owner.ListenForEvent('moisturedelta', (_inst, data) => this.MoistureDelta(data)),
       // Lua 357-368: the delay keeps the button from drawing focus from entity anims, and flattens one frame's changes.
@@ -90,9 +125,21 @@ export class StatusDisplays {
     ];
     if (owner.ghostMode) {
       const ghostMode = watchSignal(owner.ghostMode, stop => this.stops.push(stop));
-      this.stops.push(createEffect(() => this.SetGhostMode(ghostMode.get())));
+      this.stops.push(createEffect(() => this.OwnerSetGhostMode(ghostMode.get())));
     } else {
-      this.SetGhostMode(false);
+      this.OwnerSetGhostMode(false);
+    }
+    if (owner.weremode) {
+      // woodie.lua 481-485: OnWereModeDirty
+      const weremode = watchSignal(owner.weremode, stop => this.stops.push(stop));
+      this.stops.push(
+        createEffect(() => {
+          const mode = weremode.get();
+          if (!owner.ghostMode?.value) {
+            this.SetWereMode(IsWereMode(mode));
+          }
+        }),
+      );
     }
     if (health) {
       this.SetHealthPercent(health.GetPercent());
@@ -106,19 +153,80 @@ export class StatusDisplays {
     if (moisture) {
       this.SetMoisturePercent(moisture.GetMoisture());
     }
+    if (wereness) {
+      this.SetWerenessPercent(wereness.GetPercent());
+    }
   }
 
   dispose(): void {
     this.stops.splice(0).forEach(stop => stop());
+    if (this.heart instanceof OldAgeBadge) {
+      this.heart.dispose();
+    }
+  }
+
+  /** Lua 474-487. */
+  private AddWereness(art: StatusArt): WereBadge {
+    const { meter, pulse, arrow } = art.hunger;
+    return new WereBadge({ meter, pulse, arrow, icon: art.were! }, this.owner);
+  }
+
+  // Not ported: nothing in the source calls it.
+  // /** Lua 489-500. */
+  // RemoveWereness(): void {
+  //   // Lua 490: if self.wereness ~= nil then
+  //   // Lua 491-494: if self.onwerenessdelta ~= nil then
+  //   //   self.inst:RemoveEventCallback("werenessdelta", self.onwerenessdelta, self.owner)
+  //   //   self.onwerenessdelta = nil
+  //   // Lua 496: self:SetWereMode(false)
+  //   // Lua 497: self.wereness:Kill()
+  //   // Lua 498: self.wereness = nil
+  // }
+
+  /** Lua 502-519. */
+  private SetWereMode(weremode: boolean, nofx = false): void {
+    if (this.ghostState.value || this.wereness === undefined) {
+      return;
+    } else if (weremode) {
+      this.stomach.Hide();
+      this.wereness.Show();
+      if (!nofx) {
+        this.wereness.SpawnNewFX();
+      }
+    } else {
+      this.stomach.Show();
+      this.wereness.Hide();
+      if (!nofx) {
+        this.wereness.SpawnShatterFX();
+      }
+    }
+  }
+
+  /** The owner's inst:SetGhostMode, which Woodie's wraps (woodie.lua 471-479) to leave and restore the were badge. */
+  private OwnerSetGhostMode(isghost: boolean): void {
+    if (isghost) {
+      this.SetWereMode(false, true);
+      this.SetGhostMode(true);
+    } else {
+      this.SetGhostMode(false);
+      this.SetWereMode(IsWereMode(this.owner.weremode?.value ?? 0), true);
+    }
   }
 
   /** Lua 539-622. */
   private SetGhostMode(ghostmode: boolean): void {
+    const changed = this.ghostState.value !== ghostmode;
     this.ghostState.set(ghostmode);
     if (ghostmode) {
       this.heart.StopWarning();
       this.stomach.StopWarning();
       this.brain.StopWarning();
+      // Lua 554-558
+      this.wereness?.Hide();
+      this.wereness?.StopWarning();
+    } else if (changed) {
+      // Lua 584-586. Lua 540-541 returns when the mode is unchanged, so a new badge is not shown here.
+      this.wereness?.Show();
     }
     // Lua 603-610
     this.rezbutton_new_task = undefined;
@@ -163,6 +271,7 @@ export class StatusDisplays {
     this.stomach.advance(dt);
     this.heart.advance(dt);
     this.moisturemeter.advance();
+    this.wereness?.advance(dt);
   }
 
   private SetMoisturePercent(pct: number): void {
@@ -180,7 +289,8 @@ export class StatusDisplays {
     const health = this.owner.components.health!;
     this.healthpenalty = health.penalty;
     this.heart.SetHealthPercent(pct, health.maxhealth, this.healthpenalty);
-    if (pct <= 0.33) {
+    // Lua 634: self.heart.warning_precent or .33
+    if (pct <= (this.heart instanceof OldAgeBadge ? this.heart.warning_precent : 0.33)) {
       this.heart.StartWarning();
     } else {
       this.heart.StopWarning();
@@ -190,6 +300,11 @@ export class StatusDisplays {
   private HealthDelta(data: StatDeltaData): void {
     const oldpenalty = this.healthpenalty;
     this.SetHealthPercent(data.newpercent);
+    // Lua 645-646
+    if (this.heart instanceof OldAgeBadge) {
+      this.heart.HealthDelta(data);
+      return;
+    }
     // The health penalty pulse takes priority.
     if (oldpenalty > this.healthpenalty) {
       this.heart.PulseGreen();
@@ -204,6 +319,25 @@ export class StatusDisplays {
       this.heart.PulseGreen();
     } else if (data.newpercent < data.oldpercent) {
       this.heart.PulseRed();
+    }
+  }
+
+  /** Lua 903-905. */
+  private SetWerenessPercent(pct: number): void {
+    this.wereness?.SetPercent(pct);
+  }
+
+  /** Lua 907-919. */
+  private WerenessDelta(data: StatDeltaData): void {
+    this.SetWerenessPercent(data.newpercent);
+    if (!data.overtime) {
+      if (data.newpercent > data.oldpercent) {
+        this.wereness?.PulseGreen();
+        PlaySound('dontstarve/HUD/health_up');
+      } else if (data.newpercent < data.oldpercent) {
+        PlaySound('dontstarve/HUD/health_down');
+        this.wereness?.PulseRed();
+      }
     }
   }
 

@@ -152,6 +152,8 @@ export interface EntityEventData {
   };
   /** moisture.lua DoDelta and SetMoistureLevel. */
   moisturedelta: { readonly old: number; readonly new: number };
+  /** wereness.lua DoDelta. */
+  werenessdelta: { readonly oldpercent: number; readonly newpercent: number; readonly overtime?: boolean };
   /** stackable.lua SetStackSize and Put. */
   stacksizechange: {
     readonly stacksize: number;

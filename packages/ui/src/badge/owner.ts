@@ -14,6 +14,7 @@ export interface BadgeEvents {
   healthdelta: StatDeltaData;
   hungerdelta: StatDeltaData;
   sanitydelta: StatDeltaData;
+  werenessdelta: StatDeltaData;
   moisturedelta: { readonly old: number; readonly new: number };
 }
 
@@ -23,6 +24,8 @@ export interface BadgeOwner {
   readonly sg?: { hasStateTag(tag: string): boolean };
   /** player_classified isghostmode. */
   readonly ghostMode?: ReadonlySignal<boolean>;
+  /** woodie.lua inst.weremode: WEREMODES.NONE (0) or the index of the form. No ported character has it yet. */
+  readonly weremode?: ReadonlySignal<number>;
   readonly components: {
     readonly health?: {
       readonly maxhealth: number;
@@ -41,6 +44,10 @@ export interface BadgeOwner {
       IsInsane(): boolean;
       IsEnlightened(): boolean;
     };
+    /** oldager.lua: Wanda's years, which player_classified's oldager_yearpercent and GetOldagerRate carry in Lua. */
+    readonly oldager?: { readonly damage_per_second: number; GetCurrentYearPercent(): number };
+    /** wereness.lua: woodie.lua's GetWereness and GetWerenessDrainRate. */
+    readonly wereness?: { readonly rate: number; GetPercent(): number };
     readonly moisture?: { GetMoisture(): number; GetMaxMoisture(): number; GetRateScale(): number };
     /** attuner.lua: a remote resurrector shows the effigy on the heart and, to a ghost, the resurrect button. */
     readonly attuner?: { HasAttunement(tag: string): boolean };

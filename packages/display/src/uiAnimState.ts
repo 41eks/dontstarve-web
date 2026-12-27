@@ -87,6 +87,22 @@ export class UiAnimState {
     }
   }
 
+  /** Widget:SetRotation, in clockwise degrees. */
+  SetRotation(rotation: number): void {
+    if (this.lookState.value.rotation !== rotation) {
+      this.lookState.set({ ...this.lookState.value, rotation });
+    }
+  }
+
+  /** AnimState:Show(layer) */
+  Show(layer: string): void {
+    const look = this.lookState.value;
+    const hash = smallHash(layer);
+    if (look.hiddenLayers?.has(hash)) {
+      this.lookState.set({ ...look, hiddenLayers: new Set([...look.hiddenLayers].filter(key => key !== hash)) });
+    }
+  }
+
   /** AnimState:Hide(layer) */
   Hide(layer: string): void {
     const look = this.lookState.value;

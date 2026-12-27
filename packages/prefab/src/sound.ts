@@ -811,6 +811,32 @@ const sounds = {
   'dontstarve_DLC001/common/HUD_wet_close': { bank: 'stuff', streams: [27], loop: false, volume: 0.25118863582611084 },
   'dontstarve/HUD/click_move': { bank: 'sfx', streams: [82], loop: false, volume: 0.5888436436653137 },
   'dontstarve/HUD/click_negative': { bank: 'sfx', streams: [83], loop: false, volume: 0.5888436436653137 },
+  // statusdisplays.lua WerenessDelta and wandaagebadge.lua Pulse: dontstarve.fev sounddefs 507 and 508.
+  'dontstarve/HUD/health_up': { bank: 'sfx', streams: [66], loop: false, volume: 0.2089296132326126 },
+  'dontstarve/HUD/health_down': {
+    bank: 'sfx',
+    streams: [65],
+    loop: false,
+    volume: 0.2089296132326126,
+    pitchOctaves: -0.0416666679084301,
+  },
+  // wandaagebadge.lua "pulse_loop": wanda2.fev sounddefs 36 and 37.
+  'wanda2/characters/wanda/up_health_LP': {
+    bank: 'wanda2',
+    streams: [107],
+    loop: true,
+    volume: 0.5128613710403442,
+    fadeIn: 0.9,
+    fadeOut: 1.5,
+  },
+  'wanda2/characters/wanda/down_health_LP': {
+    bank: 'wanda2',
+    streams: [20],
+    loop: true,
+    volume: 0.5128613710403442,
+    fadeIn: 0.9,
+    fadeOut: 1.5,
+  },
   'dontstarve/HUD/recipe_ready': { bank: 'common', streams: [38], loop: false, volume: 0.2089296132326126 },
   'dontstarve/HUD/research_available': { bank: 'common', streams: [39], loop: false, volume: 0.2951209247112274 },
   'dontstarve/HUD/collect_resource': { bank: 'sfx', streams: [441], loop: false, volume: 0.23442287743091583 },

@@ -27,6 +27,15 @@
   display: block;
 }
 
+.status-badge[hidden],
+.status-badge__hit[hidden] {
+  display: none;
+}
+
+.were-shatter-fx {
+  position: absolute;
+}
+
 .world-clock,
 .status-badge__hit {
   pointer-events: auto;
