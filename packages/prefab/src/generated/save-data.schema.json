@@ -12260,6 +12260,44 @@
       },
       "additionalProperties": false
     },
+    "wood_table_round": {
+      "title": "WoodTableRoundSaveData",
+      "type": "object",
+      "properties": {
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "controlled_burn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "wood_table_square": {
+      "title": "WoodTableSquareSaveData",
+      "type": "object",
+      "properties": {
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "controlled_burn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "worm_boss": {
       "title": "WormBossSaveData",
       "type": "object",
