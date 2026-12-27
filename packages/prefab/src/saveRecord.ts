@@ -121,6 +121,9 @@ export interface EntityPersistData {
   burnt?: true;
   /** cave_banana_tree.lua tree_onsave (a burning tree without a banana) and burnt_onsave. */
   no_banana?: true;
+  /** deer.lua onsave: the antler it carries, and whether it leaves with the herd. */
+  hasantler?: import('./deer').DeerAntler;
+  migrating?: true;
   /** klaus_sack.lua OnSave: the cycle from which the sack is taken away. */
   despawnday?: number;
   /** fruitdragon.lua OnSave: data._is_ripe, written whether or not the dragon is ripe. */
@@ -266,6 +269,8 @@ export interface EntityPersistData {
   playercombat?: true;
   /** beequeen.lua OnSave: how far she keeps her soldiers, in DST units, while a boost wears off. */
   boost?: number;
+  /** beequeenhive.lua OnBaseSave: its queen was killed and has not been removed yet. */
+  queenkilled?: true;
   rampingspawner?: import('../../componets/src/rampingspawner').RampingSpawnerSave;
   explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResistSave;
   /** rocks.lua on_save_moonglass: data.rock_type. */
@@ -350,6 +355,8 @@ export interface EntityPersistData {
   worldmigrator?: import('../../componets/src/worldmigrator').WorldMigratorSave;
   /** furnituredecortaker.lua OnSave: the decor item's saved entity ID. */
   furnituredecortaker?: import('../../componets/src/furnituredecortaker').FurnitureDecorTakerSave;
+  /** furniture_tables.lua OnSave: a controlled burner lit the table, so its decor item will not catch fire. */
+  controlled_burn?: true;
   /** teleporter.lua OnSave: the linked teleporter's saved entity ID. */
   teleporter?: import('../../componets/src/teleporter').TeleporterSave;
   /** chessjunk.lua OnSave. */

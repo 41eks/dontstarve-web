@@ -1863,6 +1863,7 @@
         "queenkilled": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/beequeenhive.lua:402"
@@ -3471,6 +3472,7 @@
         "hasantler": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/deer.lua:403"
@@ -3478,14 +3480,12 @@
         "migrating": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/deer.lua:404"
         }
       },
-      "required": [
-        "hasantler"
-      ],
       "additionalProperties": false
     },
     "diviningrod": {
@@ -12256,6 +12256,44 @@
             "static"
           ],
           "x-dst-lua": "prefabs/wobysmall.lua:205"
+        }
+      },
+      "additionalProperties": false
+    },
+    "wood_table_round": {
+      "title": "WoodTableRoundSaveData",
+      "type": "object",
+      "properties": {
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "controlled_burn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "wood_table_square": {
+      "title": "WoodTableSquareSaveData",
+      "type": "object",
+      "properties": {
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "controlled_burn": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
         }
       },
       "additionalProperties": false

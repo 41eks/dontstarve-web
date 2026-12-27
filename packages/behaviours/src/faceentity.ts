@@ -5,6 +5,7 @@ export interface FaceEntityInst extends BrainInst {
   readonly sg?: {
     hasStateTag(tag: string): boolean;
     hasState(name: string): boolean;
+    readonly stateName?: string;
     goToStateIfPresent(name: string): void;
   };
   /** EntityScript:FacePoint. */
@@ -50,7 +51,12 @@ export class FaceEntity extends BehaviourNode {
     if (this.status === RUNNING) {
       const sg = this.inst.sg;
       if (sg?.hasStateTag('idle') && !sg.hasStateTag('alert') && sg.hasState('alert')) {
-        sg.goToStateIfPresent(this.customalert ?? 'alert');
+        // Lua 35-39: an alert state without the "alert" tag is not entered again.
+        if (this.customalert && sg.stateName !== this.customalert) {
+          sg.goToStateIfPresent(this.customalert);
+        } else if (sg.stateName !== 'alert') {
+          sg.goToStateIfPresent('alert');
+        }
       }
       if (this.timeout !== undefined && this.now - this.starttime > this.timeout) {
         this.status = SUCCESS;

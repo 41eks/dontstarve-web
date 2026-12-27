@@ -2,6 +2,7 @@ import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { LUNARTHRALL_PLANT_CONFIG } from '../packages/prefab/src/generated/lunarthrall_plant.schema';
 import { ROCKY_CONFIG } from '../packages/prefab/src/generated/rocky.schema';
 import { BEEQUEENHIVEGROWN_CONFIG } from '../packages/prefab/src/generated/beequeenhivegrown.schema';
+import { BEEQUEENHIVE_CONFIG } from '../packages/prefab/src/generated/beequeenhive.schema';
 import { ROCKY_ART, rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { BUNNYMAN_CONFIG } from '../packages/prefab/src/generated/bunnyman.schema';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
@@ -77,6 +78,8 @@ import { shadowThrallHandsRegistration, SHADOWTHRALL_HANDS_ART } from '@dontstar
 import { shadowThrallHornsRegistration, SHADOWTHRALL_HORNS_ART } from '@dontstarve-web/prefab/shadowthrall_horns';
 import { shadowLeechRegistration, SHADOW_LEECH_ART } from '@dontstarve-web/prefab/shadow_leech';
 import { rookRegistration, ROOK_ART } from '@dontstarve-web/prefab/rook';
+import { deerRegistration, DEER_ART } from '@dontstarve-web/prefab/deer';
+import { DEER_CONFIG } from '../packages/prefab/src/generated/deer.schema';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
@@ -96,7 +99,6 @@ import {
   ruinsRelicRegistration,
   RUINS_RELIC_IDS,
   relicName,
-  isRelicItem,
   isRelicReplica,
   relicSkins,
   type RuinsRelicId,
@@ -209,7 +211,7 @@ import {
 import { chessJunkRegistration } from '@dontstarve-web/prefab/chessjunk';
 import { chesspieceRegistration, CHESSPIECE_MARBLE_MATERIAL_ID } from '@dontstarve-web/prefab/chesspieces';
 import { archiveCentipedeHuskRegistration } from '@dontstarve-web/prefab/archive_centipede';
-import { parseBeeGuardComponents, parseBeeQueenComponents } from './save/beequeen';
+import { parseBeeGuardComponents, parseBeeQueenComponents, parseBeeQueenHiveBaseComponents } from './save/beequeen';
 import { parseDragonflyComponents } from './save/dragonfly';
 import {
   skeletonRegistration,
@@ -372,6 +374,7 @@ import { LIVINGTREE_CONFIG } from '../packages/prefab/src/generated/livingtree.s
 import { stagehandRegistration, STAGEHAND_ART } from '@dontstarve-web/prefab/stagehand';
 import { STAGEHAND_CONFIG } from '../packages/prefab/src/generated/stagehand.schema';
 import { WOOD_CHAIR_ID } from '@dontstarve-web/prefab/furniture_chairs';
+import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/furniture_tables';
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
 import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
@@ -1884,6 +1887,33 @@ const moonbase = componentParser({ keys: ['building', 'workable', 'moonbase'] })
 /** furniture_chairs.lua OnSave writes only burnt (as building.burnt); savedrotation saves its own record. */
 const woodChair = componentParser({ keys: ['building', 'savedrotation'], burntStructure: true });
 /**
+ * furniture_tables.lua OnSave writes burnt (as building.burnt) and controlled_burn, which only a burnable table has;
+ * furnituredecortaker saves the entity ID of the item on it.
+ */
+const furnitureTable =
+  (burnable: boolean): PrefabComponentParser =>
+  (value, path, context) => {
+    const { furnituredecortaker, controlled_burn, ...rest } = object(value, path, [
+      'building',
+      'savedrotation',
+      'furnituredecortaker',
+      ...(burnable ? ['controlled_burn'] : []),
+    ]);
+    const components = componentParser({
+      keys: ['building', 'savedrotation'],
+      ...(burnable ? { burntStructure: true } : {}),
+    })(rest, path, context);
+    if (furnituredecortaker !== undefined) {
+      const at = `${path}.furnituredecortaker`;
+      const { item_guid } = object(furnituredecortaker, at, ['item_guid']);
+      components.furnituredecortaker = { item_guid: string(item_guid, `${at}.item_guid`) };
+    }
+    if (controlled_burn !== undefined) {
+      components.controlled_burn = controlled_burn === true || fail(`${path}.controlled_burn`, 'expected true');
+    }
+    return components;
+  };
+/**
  * An equipmentmodel structure: its prefab OnSave writes only burnt (as building.burnt), `buildingKeys` their own records,
  * and inventory.lua OnSave the items it wears, by EQUIPSLOTS name. It has no item slots (maxslots 0), and its onburnt
  * drops everything, so a burnt one wears nothing.
@@ -1970,7 +2000,8 @@ const BURNABLE_CATALOG_BUILDINGS = [
 /** beequeenhive.lua: the workable's savestate and timer.lua's hiveregen task, there only while work comes back. */
 const beeQueenHiveTimer = componentParser({
   keys: ['timer'],
-  timers: { [BEEQUEENHIVEGROWN_CONFIG.regen.timer]: BEEQUEENHIVEGROWN_CONFIG.regen.delay },
+  // A hive that grew back small waits longer for its first work (OnHiveGrowthTimer).
+  timers: { [BEEQUEENHIVEGROWN_CONFIG.regen.timer]: BEEQUEENHIVE_CONFIG.shortHive.regen },
 });
 const beeQueenHiveComponents: PrefabComponentParser = (value, path, context) => {
   const { workable, ...rest } = object(value, path, ['workable', 'timer']);
@@ -2004,15 +2035,11 @@ const oar: PrefabComponentParser = (value, path, context) => {
   };
 };
 
-/** ruinsrelic.lua's decor replicas save moisture; smashables.lua's relics save rubble and health. */
+/** ruinsrelic.lua's furniture saves nothing of its own; smashables.lua's relics save rubble and health. */
 function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
-  const replica = isRelicReplica(id),
-    decor = isRelicItem(id);
+  const replica = isRelicReplica(id);
   return (value, path) => {
-    const data = object(value, path, [
-      'ruinsRelic',
-      ...(replica ? (decor ? ['inventoryitemmoisture'] : []) : ['health']),
-    ]);
+    const data = object(value, path, ['ruinsRelic', ...(replica ? [] : ['health'])]);
     const components: EntityPersistData = {};
     if (data.ruinsRelic !== undefined) {
       const state = object(data.ruinsRelic, `${path}.ruinsRelic`, replica ? [] : ['rubble']);
@@ -2025,12 +2052,6 @@ function ruinsRelicParser(id: RuinsRelicId): PrefabComponentParser {
       const health = object(data.health, `${path}.health`, ['current', 'maximum']);
       const maximum = number(health.maximum, `${path}.health.maximum`, Number.MIN_VALUE);
       components.health = { maximum, current: number(health.current, `${path}.health.current`, 0, maximum) };
-    }
-    if (data.inventoryitemmoisture !== undefined) {
-      components.inventoryitemmoisture = inventoryItemMoisture(
-        data.inventoryitemmoisture,
-        `${path}.inventoryitemmoisture`,
-      );
     }
     return components;
   };
@@ -2713,6 +2734,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [TENT_ID]: tent,
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
+      ...mapPrefabs(FURNITURE_TABLE_IDS, id => furnitureTable(BURNABLE_TABLE_IDS.includes(id))),
       [SEWING_MANNEQUIN_ID]: sewingMannequin,
       [PUNCHINGBAG_ID]: punchingBag,
       // rabbithouse.lua OnSave writes only burnt (as building.burnt). spawner.lua's child (bunnyman) is not ported, so a
@@ -2982,6 +3004,36 @@ const WORLD_PREFAB_DEFINITIONS = {
     FRUITDRAGON_ART.buildArchives
       .filter(build => build !== 'frozen.zip')
       .map(build => ({ animation: FRUITDRAGON_ART.animationArchive, build })),
+  ),
+  // deer.lua: health, its place in the herd, the growantler timer, and onsave's hasantler and migrating.
+  deer: describePrefabs(
+    deerRegistration.families.deer,
+    (value, path, context) => {
+      const { hasantler, migrating, ...rest } = object(value, path, [
+        'health',
+        'knownlocations',
+        'timer',
+        'hasantler',
+        'migrating',
+      ]);
+      const components = componentParser({
+        keys: ['health', 'knownlocations', 'timer'],
+        componentHealth: true,
+        // deer.lua 129: at most (1 + math.random()) days.
+        timers: { growantler: 2 * DEER_CONFIG.dayTime },
+      })(rest, path, context);
+      if (hasantler !== undefined) {
+        components.hasantler = choice(hasantler, `${path}.hasantler`, [1, 2, 3]);
+      }
+      if (migrating !== undefined) {
+        if (migrating !== true) {
+          fail(`${path}.migrating`, 'expected true');
+        }
+        components.migrating = true;
+      }
+      return components;
+    },
+    [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
   ),
   // rook.lua: health, the home knownlocations remembers, and the player followermemory remembers.
   rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, [
@@ -3385,6 +3437,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   beeQueenHives: describePrefabs(beeQueenHiveRegistration.families.beeQueenHives, beeQueenHiveComponents, [
     'bee_queen_hive.zip',
   ]),
+  beeQueenHiveBases: describePrefabs(
+    beeQueenHiveRegistration.families.beeQueenHiveBases,
+    parseBeeQueenHiveBaseComponents,
+    ['bee_queen_hive.zip'],
+  ),
   beeQueens: describePrefabs(beeQueenRegistration.families.beeQueens, parseBeeQueenComponents, [
     { animation: 'bee_queen_basic.zip', build: 'bee_queen_build.zip' },
     { animation: 'bee_queen_actions.zip', build: 'bee_queen_build.zip' },

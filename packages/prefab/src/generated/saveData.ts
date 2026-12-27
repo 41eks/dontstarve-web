@@ -345,7 +345,7 @@ export interface BeequeenSaveData {
 
 /** beequeenhive. */
 export interface BeequeenhiveSaveData {
-  /** static. prefabs/beequeenhive.lua:402. */
+  /** runtime, static. prefabs/beequeenhive.lua:402. */
   queenkilled?: boolean;
 }
 
@@ -871,9 +871,9 @@ export interface DecorPictureframeSaveData {
 
 /** deer. */
 export interface DeerSaveData {
-  /** static. prefabs/deer.lua:403. */
-  hasantler: number;
-  /** static. prefabs/deer.lua:404. */
+  /** runtime, static. prefabs/deer.lua:403. */
+  hasantler?: number;
+  /** runtime, static. prefabs/deer.lua:404. */
   migrating?: boolean;
 }
 
@@ -3868,6 +3868,22 @@ export interface WobysmallSaveData {
   wobyrack?: unknown;
 }
 
+/** wood_table_round. */
+export interface WoodTableRoundSaveData {
+  /** runtime. */
+  burnt?: boolean;
+  /** runtime. */
+  controlled_burn?: boolean;
+}
+
+/** wood_table_square. */
+export interface WoodTableSquareSaveData {
+  /** runtime. */
+  burnt?: boolean;
+  /** runtime. */
+  controlled_burn?: boolean;
+}
+
 /** worm_boss. */
 export interface WormBossSaveData {
   /** static. prefabs/worm_boss.lua:328. */
@@ -4592,6 +4608,8 @@ export interface PrefabSaveData {
   woby_commands_classified: WobyCommandsClassifiedSaveData;
   wobybig: WobybigSaveData;
   wobysmall: WobysmallSaveData;
+  wood_table_round: WoodTableRoundSaveData;
+  wood_table_square: WoodTableSquareSaveData;
   worm_boss: WormBossSaveData;
   wormhole: WormholeSaveData;
   wurt_swamp_terraformer: WurtSwampTerraformerSaveData;

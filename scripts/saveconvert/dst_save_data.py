@@ -1402,7 +1402,7 @@ DecorPictureframeSaveData = with_config(STRICT)(TypedDict("DecorPictureframeSave
 }))
 
 DeerSaveData = with_config(STRICT)(TypedDict("DeerSaveData", {
-    "hasantler": Number,
+    "hasantler": NotRequired[Number],
     "migrating": NotRequired[StrictBool],
 }))
 
@@ -3388,6 +3388,16 @@ WobysmallSaveData = with_config(STRICT)(TypedDict("WobysmallSaveData", {
     "wobyrack": NotRequired[JsonValue],
 }))
 
+WoodTableRoundSaveData = with_config(STRICT)(TypedDict("WoodTableRoundSaveData", {
+    "burnt": NotRequired[StrictBool],
+    "controlled_burn": NotRequired[StrictBool],
+}))
+
+WoodTableSquareSaveData = with_config(STRICT)(TypedDict("WoodTableSquareSaveData", {
+    "burnt": NotRequired[StrictBool],
+    "controlled_burn": NotRequired[StrictBool],
+}))
+
 WormBossSaveData_Headlootdropped = with_config(STRICT)(TypedDict("WormBossSaveData_Headlootdropped", {
     "x": JsonValue,
     "z": JsonValue,
@@ -4040,6 +4050,8 @@ PREFAB_SAVE_DATA = {
     "woby_commands_classified": WobyCommandsClassifiedSaveData,
     "wobybig": WobybigSaveData,
     "wobysmall": WobysmallSaveData,
+    "wood_table_round": WoodTableRoundSaveData,
+    "wood_table_square": WoodTableSquareSaveData,
     "worm_boss": WormBossSaveData,
     "wormhole": WormholeSaveData,
     "wurt_swamp_terraformer": WurtSwampTerraformerSaveData,

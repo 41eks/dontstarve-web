@@ -233,8 +233,8 @@ function callback_L1680C24(act: PlayerAction): boolean {
   return false;
 }
 
-// actions.lua:2277, trader branch of ACTIONS.GIVE.
-function callback_L2277C19(act: PlayerAction): boolean {
+// actions.lua:2277, the trader, moontrader and furnituredecortaker branches of ACTIONS.GIVE.
+function callback_L2277C19(act: PlayerAction): ActionResult {
   const item = act.invobject,
     trader = act.target?.components.trader;
   // Lua 2317-2318, after the trader branch. Use the actual giver and held inst.
@@ -251,6 +251,19 @@ function callback_L2277C19(act: PlayerAction): boolean {
       }
     }
     return success;
+  }
+  // Lua 2320-2326
+  const furnituredecortaker = act.target?.components.furnituredecortaker;
+  if (item && !trader && furnituredecortaker) {
+    const giver = playerDoer(act);
+    if (!(giver instanceof PrefabInstance)) {
+      return false;
+    }
+    const [able, reason] = furnituredecortaker.AbleToAcceptDecor(item, giver);
+    if (!able) {
+      return { success: false, reason };
+    }
+    return furnituredecortaker.AcceptDecor(item, giver);
   }
   if (!item || !trader) {
     return false;

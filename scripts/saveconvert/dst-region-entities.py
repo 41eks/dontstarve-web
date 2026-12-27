@@ -21,7 +21,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
  stackable, inventory_item_moisture, perishable, submersible, scenario_runner, entity_tracker, world_migrator,
  object_spawner, teleporter, empty_table, fishable, construction_site, saved_rotation, true_flags, petrifiable, shaveable,
  periodic_spawner, beard, domesticatable, unnamed, leader, leader_followers, creature_moisture, ramping_spawner, exclusive,
- together, burnt_structure, linked_teleporter, empty_inventory, herd, spell_targets) = (C[name] for name in (
+ together, burnt_structure, linked_teleporter, empty_inventory, herd, spell_targets, furniture_decor_taker) = (C[name] for name in (
     'flag', 'boolean', 'fixed', 'integer', 'number', 'choice', 'text', 'ignored', 'keep', 'table', 'is_count',
     'in_range', 'needs_items', 'pickable', 'witherable', 'growable', 'workable', 'work_left', 'lunar_hail_buildup',
     'timers', 'ordered', 'remaining', 'running', 'defaulted', 'fraction', 'partial', 'anything', 'health', 'childspawner',
@@ -30,7 +30,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'empty_table', 'fishable', 'construction_site', 'saved_rotation', 'true_flags', 'petrifiable', 'shaveable',
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'leader_followers', 'creature_moisture',
     'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory',
-    'herd', 'spell_targets'))
+    'herd', 'spell_targets', 'furniture_decor_taker'))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
@@ -553,10 +553,10 @@ def bedazzlement(value, context):
         context.write('bedazzlement', entry)
 
 
-def relic(*, decor=False, skins=None):
-    """ruinsrelic.lua replicas: no prefab OnSave, and workable saves nothing; a decor item is an inventory item."""
-    saved = {'workable': workable, **({'inventoryitemmoisture': inventory_item_moisture('source')} if decor else {})}
-    return entity(saved, skins=skins)
+def relic(*, skins=None):
+    """ruinsrelic.lua's replica table and chair: no prefab OnSave, and workable saves nothing. The decor replicas are
+    ground items."""
+    return entity({'workable': workable}, skins=skins)
 
 
 def ancient_relic(starts_as_rubble=False):
@@ -1055,6 +1055,15 @@ ENTITIES = {
     # furniture_chairs.lua saves burnt; savedrotation.lua saves a non-zero rotation in degrees.
     'wood_chair': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation}, base={'building': {}},
                          skins=building_skins()),
+    # furniture_tables.lua saves burnt and controlled_burn, which only the wooden tables can have; savedrotation.lua a
+    # non-zero rotation; furnituredecortaker.lua the item on the table.
+    **dict.fromkeys(('wood_table_round', 'wood_table_square'), entity(
+        {'burnt': flag(('building', 'burnt')), 'controlled_burn': flag('controlled_burn'),
+         'savedrotation': saved_rotation, 'furnituredecortaker': furniture_decor_taker},
+        base={'building': {}}, skins=building_skins())),
+    **dict.fromkeys(('stone_table_round', 'stone_table_square'), entity(
+        {'savedrotation': saved_rotation, 'furnituredecortaker': furniture_decor_taker},
+        base={'building': {}}, skins=building_skins())),
     # sewing_mannequin.lua saves burnt; savedrotation.lua a non-zero rotation; inventory.lua the worn items. A burnt
     # mannequin has dropped everything (mannequin_onburnt), so it wears nothing.
     'sewing_mannequin': entity({'burnt': flag(('building', 'burnt')), 'savedrotation': saved_rotation,
@@ -1082,10 +1091,6 @@ ENTITIES = {
     'wasphive': hive(5, 250, hail_work=3),
     'ruinsrelic_table': relic(),
     'ruinsrelic_chair': relic(skins={'ruinsrelic_chair_tesla', 'ruinsrelic_chair_toilet'}),
-    'ruinsrelic_vase': relic(decor=True),
-    'ruinsrelic_chipbowl': relic(decor=True),
-    'ruinsrelic_bowl': relic(decor=True),
-    'ruinsrelic_plate': relic(decor=True),
     'ruins_table': ancient_relic(),
     'ruins_chair': ancient_relic(),
     'ruins_vase': ancient_relic(),
@@ -1370,9 +1375,17 @@ ENTITIES = {
         onload=(bulb_light('lightflierFlower', timer_required=False),)),
     # houndbone.lua OnSave: data.bonetype (1..3). The legacy `anim` field is no longer written, and workable saves nothing.
     'houndbone': entity({'bonetype': integer(1, 3, ('houndbone', 'bonetype'))}, required=('bonetype',)),
-    # beequeenhive.lua: workable.savestate = true; timer.lua saves an optional hiveregen task.
+    # beequeenhive.lua base_fn: OnBaseSave's queenkilled, the one growth being timed and the hive or queen it tracks.
+    'beequeenhive': entity({
+        'queenkilled': flag('queenkilled'),
+        'timer': timers({'firsthivegrowth': ordered(10), 'shorthivegrowth': ordered(10),
+                         **{name: ordered(3200) for name in ('hivegrowth1', 'hivegrowth2', 'hivegrowth')}}, into='timer'),
+        'entitytracker': entity_tracker(('hive', 'queen'), link=True),
+    }, empty=True),
+    # beequeenhive.lua fn: workable.savestate = true; timer.lua saves an optional hiveregen task, 8 segments after a
+    # short growth.
     'beequeenhivegrown': entity({'workable': work_left(16, maxwork=16, require_maxwork=True, keep='workable'),
-                                 'timer': timers({'hiveregen': ordered(120)}, exact=True, into='timer')}),
+                                 'timer': timers({'hiveregen': ordered(240)}, exact=True, into='timer')}),
     'cave_fern': cave_fern(),
     'cave_fern_withered': cave_fern(),
     'stalagmite': rock(),
@@ -1659,6 +1672,14 @@ ENTITIES = {
                            'entitytracker': entity_tracker(('home',), keep=True),
                            '_is_ripe': boolean('_is_ripe')},
                           defaults={'health': {'health': 900}}),
+    # deer.lua onsave (hasantler, migrating) plus the component OnSaves: health (TUNING.DEER_HEALTH), its place in the
+    # herd, an offset from deerherding.lua's herdlocation, and the growantler timer (up to two days).
+    'deer': entity({'health': health(700, shape='max', positive=True),
+                    'knownlocations': known_locations(names=('herdoffset',), unique=True, plus_zero=True,
+                                                      relative=('herdoffset',)),
+                    'timer': timers({'growantler': ordered(2 * 480)}, into='timer', write_empty=False),
+                    'hasantler': integer(1, 3, 'hasantler'), 'migrating': flag('migrating')},
+                   defaults={'health': {'health': 700}}),
     # rook.lua has no OnSave of its own: health (TUNING.ROOK_HEALTH), the home position and followermemory.lua's player.
     'rook': entity({'health': health(900, shape='max', positive=True),
                     'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},

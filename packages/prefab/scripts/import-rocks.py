@@ -197,6 +197,8 @@ ASSETS = {
     # and build.
     'ruinsnightmare': ['shadow_insanity3_basic.zip'],
     'klaus_sack': ['klaus_bag.zip'],
+    # deer.lua assets, and unshackle_assets of the deer_growantler_fx it spawns.
+    'deer': ['deer_build.zip', 'deer_basic.zip', 'deer_action.zip', 'deer_unshackle.zip'],
     # shadowthrall_horns.lua assets: the horns bank and build, and the wings archive its flame and fabric FX play.
     'shadowthrall_horns': ['shadow_thrall_horns.zip', 'shadow_thrall_wings.zip'],
     # shadowthrall_hands.lua assets: the hands bank and build, and the wings archive its flame and fabric FX play.
@@ -243,7 +245,7 @@ def main():
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
                                                 'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
-                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'shadow_leech', 'carpentry_station', 'beequeen', 'beeguard', 'honey_trail'])
+                                                'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'shadow_leech', 'carpentry_station', 'beequeen', 'beeguard', 'honey_trail'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'
     selected = ASSETS if args.prefab is None else {args.prefab: ASSETS[args.prefab]}

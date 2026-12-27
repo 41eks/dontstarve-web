@@ -119,7 +119,8 @@ export class PhysicsState {
   SetRestitution(restitution: number): void {
     this.write({ restitution });
   }
-  SetCollisionCallback(callback: CollisionCallback): void {
+  /** Physics:SetCollisionCallback(fn); nil clears it. */
+  SetCollisionCallback(callback: CollisionCallback | undefined): void {
     this.collisionCallback = callback;
   }
   HasCollisionCallback(): boolean {

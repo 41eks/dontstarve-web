@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -24,6 +24,11 @@ BASE_ARCHIVES = {
     "rabbithouse": ["anim/rabbit_house.zip"],
     # furniture_chairs.lua AddChair("wood_chair", "wood_chair", "wood_chair_chair", ...): the build, then the bank.
     "wood_chair": ["anim/wood_chair_chair.zip", "anim/wood_chair.zip"],
+    # furniture_tables.lua AddTable: the four builds share the wood_table bank.
+    "wood_table_round": ["anim/wood_table.zip", "anim/wood_table_round.zip"],
+    "wood_table_square": ["anim/wood_table.zip", "anim/wood_table_square.zip"],
+    "stone_table_round": ["anim/wood_table.zip", "anim/stone_table_round.zip"],
+    "stone_table_square": ["anim/wood_table.zip", "anim/stone_table_square.zip"],
     # boat.lua wood_assets Asset("ANIM", "anim/boat_test.zip"): the boat_01 bank and the boat_test build.
     "boat": ["anim/boat_test.zip"],
 }

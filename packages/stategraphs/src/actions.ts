@@ -200,10 +200,22 @@ export function getActionPriority(action: ActionDescription): number {
 /** BufferedAction:GetActionString -> GetActionString(action.id, action.strfn(action)). */
 export function getActionString(action: ActionDescription): string {
   const strings = getActionDef(action.action)?.strings;
-  const modifier = action.modifier ?? strfn(action);
+  const modifier = action.modifier ?? stroverridefn(action) ?? strfn(action);
   const text = (modifier && strings?.[modifier]) || strings?.GENERIC || 'ACTION';
   const item: PlayerActionTarget | undefined = action.invobject;
   return text.includes('{item}') ? text.replace('{item}', item?.getDisplayName?.() ?? '') : text;
+}
+
+/**
+ * actions.lua ACTIONS.<id>.stroverridefn, which BufferedAction:GetActionString asks before strfn: the string it formats
+ * with the item's name.
+ */
+function stroverridefn(act: ActionDescription): string | undefined {
+  // Lua 2218-2228. Not ported: the elixir, winter's feast, inventoryitemholder and Quagmire targets.
+  if (act.action === 'GIVE' && act.invobject && act.target?.hasTag('furnituredecortaker')) {
+    return 'PLACE_ITEM';
+  }
+  return undefined;
 }
 
 /** actions.lua ACTIONS.<id>.strfn, for the ported actions whose string depends on the act. */

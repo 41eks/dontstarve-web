@@ -14,6 +14,7 @@ import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScen
 import { createAnimationUpdater } from './animation';
 import { ground, groundDisplay, turfMap, pathfinder } from './building';
 import { camera, followCamera } from './camera';
+import { createDeerHerd } from './scenePrefabs/creatures';
 import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
 import type { FarmingManager } from '../packages/componets/src/farming_manager';
 import { registerScenePrefabs } from './scenePrefabs.generated';
@@ -185,6 +186,7 @@ export async function startScene(
   const klaussackloot = new KlausSackLoot();
   klaussackloot.OnLoad(initialSave.world.systems.klaussackloot);
   let farming_manager: FarmingManager;
+  let deerHerd: ReturnType<typeof createDeerHerd> | undefined;
   let walkableplatformmanager: WalkablePlatformManager;
   let worldsettingstimer: ReturnType<typeof createFarmingManager>['worldsettingstimer'];
   try {
@@ -245,6 +247,15 @@ export async function startScene(
     prefabDisposers.push(() => {
       world.limits = undefined;
     });
+    // forest.lua:651-652.
+    if (!isCave) {
+      deerHerd = createDeerHerd(
+        target,
+        { worldState, turfMap, mapHalfSize: initialSave.world.map.generator.options.size / 2, player },
+        initialSave.world.systems,
+      );
+      prefabDisposers.push(deerHerd.dispose);
+    }
     const services: ScenePrefabServices = {
       world,
       worldState,
@@ -258,6 +269,7 @@ export async function startScene(
       groundCreep,
       walkableplatformmanager,
       farming_manager,
+      deerherding: deerHerd?.deerherding,
       klaussackloot,
       groundItems,
       onBuildingInteraction,
@@ -300,6 +312,7 @@ export async function startScene(
       `${import.meta.env.BASE_URL}dst/data/anim`,
     );
     await registry.restoreAll(initialSave.world.entities);
+    deerHerd?.postInit();
     spawnMigratedPlayer();
     // groundcreep.lua OnPlayerActivated: the sources the load restored fill their creep on the next update.
     services.groundCreep.FastForward();
@@ -380,6 +393,8 @@ export async function startScene(
       nightmareclock: worldState.nightmareclock?.OnSave(),
       farming_manager: farming_manager.OnSave(),
       klaussackloot: klaussackloot.OnSave(),
+      deerherding: deerHerd?.deerherding.OnSave(),
+      deerherdspawner: deerHerd?.deerherdspawner.OnSave(),
       worldsettingstimer: worldsettingstimer.OnSave(),
       moon: { mooomphasecycle: worldState.moonPhaseCycle() },
       ...getPlayerSaveState(),

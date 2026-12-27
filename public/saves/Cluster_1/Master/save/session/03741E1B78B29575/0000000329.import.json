@@ -396,6 +396,10 @@
       "dropped": [
         "deerclops_timetoattack"
       ]
+    },
+    "deerherd": {
+      "members": 5,
+      "linkedMembers": 5
     }
   },
   "entityWhitelist": [
@@ -448,6 +452,10 @@
     "mast_malbatross",
     "stagehand",
     "wood_chair",
+    "wood_table_round",
+    "wood_table_square",
+    "stone_table_round",
+    "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
     "nightlight",
@@ -459,10 +467,6 @@
     "wasphive",
     "ruinsrelic_table",
     "ruinsrelic_chair",
-    "ruinsrelic_vase",
-    "ruinsrelic_chipbowl",
-    "ruinsrelic_bowl",
-    "ruinsrelic_plate",
     "ruins_table",
     "ruins_chair",
     "ruins_vase",
@@ -565,6 +569,7 @@
     "flower_cave_triple",
     "lightflier_flower",
     "houndbone",
+    "beequeenhive",
     "beequeenhivegrown",
     "cave_fern",
     "cave_fern_withered",
@@ -659,6 +664,7 @@
     "grassgekko",
     "mandrake_active",
     "fruitdragon",
+    "deer",
     "rook",
     "bishop",
     "shadow_leech",
@@ -1059,6 +1065,22 @@
       "source": 1,
       "imported": 1
     },
+    "wood_table_round": {
+      "source": 0,
+      "imported": 0
+    },
+    "wood_table_square": {
+      "source": 0,
+      "imported": 0
+    },
+    "stone_table_round": {
+      "source": 0,
+      "imported": 0
+    },
+    "stone_table_square": {
+      "source": 0,
+      "imported": 0
+    },
     "sewing_mannequin": {
       "source": 2,
       "imported": 2
@@ -1102,22 +1124,6 @@
     "ruinsrelic_chair": {
       "source": 1,
       "imported": 1
-    },
-    "ruinsrelic_vase": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_chipbowl": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_bowl": {
-      "source": 0,
-      "imported": 0
-    },
-    "ruinsrelic_plate": {
-      "source": 0,
-      "imported": 0
     },
     "ruins_table": {
       "source": 0,
@@ -1527,6 +1533,10 @@
       "source": 62,
       "imported": 62
     },
+    "beequeenhive": {
+      "source": 1,
+      "imported": 1
+    },
     "beequeenhivegrown": {
       "source": 1,
       "imported": 1
@@ -1902,6 +1912,10 @@
     "fruitdragon": {
       "source": 14,
       "imported": 14
+    },
+    "deer": {
+      "source": 11,
+      "imported": 11
     },
     "rook": {
       "source": 1,
@@ -81222,6 +81236,18 @@
       "sourceNode": "Lightning Bluff:BG_104:BGLightningBluff"
     },
     {
+      "id": "dst_03741E1B78B29575_beequeenhive_id_112117",
+      "prefab": "beequeenhive",
+      "sourceIndex": 1,
+      "sourceId": 112117,
+      "sourcePosition": [
+        -92.8,
+        0,
+        128.37
+      ],
+      "sourceNode": "Beeeees!:2:FlowerPatch"
+    },
+    {
       "id": "dst_03741E1B78B29575_beequeenhivegrown_id_115661",
       "prefab": "beequeenhivegrown",
       "sourceIndex": 1,
@@ -105239,6 +105265,138 @@
         -387.233
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101606",
+      "prefab": "deer",
+      "sourceIndex": 1,
+      "sourceId": 101606,
+      "sourcePosition": [
+        -423.683,
+        0,
+        115.969
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101607",
+      "prefab": "deer",
+      "sourceIndex": 2,
+      "sourceId": 101607,
+      "sourcePosition": [
+        -585.827,
+        0,
+        72.61
+      ],
+      "sourceNode": "Speak to the king:BG_72:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101608",
+      "prefab": "deer",
+      "sourceIndex": 3,
+      "sourceId": 101608,
+      "sourcePosition": [
+        -510.475,
+        0,
+        210.084
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101609",
+      "prefab": "deer",
+      "sourceIndex": 4,
+      "sourceId": 101609,
+      "sourcePosition": [
+        -484.591,
+        0,
+        131.921
+      ],
+      "sourceNode": "Speak to the king:4:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101610",
+      "prefab": "deer",
+      "sourceIndex": 5,
+      "sourceId": 101610,
+      "sourcePosition": [
+        -515.245,
+        0,
+        228.695
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101611",
+      "prefab": "deer",
+      "sourceIndex": 6,
+      "sourceId": 101611,
+      "sourcePosition": [
+        -627.496,
+        0,
+        31.998
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101612",
+      "prefab": "deer",
+      "sourceIndex": 7,
+      "sourceId": 101612,
+      "sourcePosition": [
+        -634.011,
+        0,
+        28.027
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101613",
+      "prefab": "deer",
+      "sourceIndex": 8,
+      "sourceId": 101613,
+      "sourcePosition": [
+        -627.389,
+        0,
+        31.304
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101614",
+      "prefab": "deer",
+      "sourceIndex": 9,
+      "sourceId": 101614,
+      "sourcePosition": [
+        -634.167,
+        0,
+        28.17
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101615",
+      "prefab": "deer",
+      "sourceIndex": 10,
+      "sourceId": 101615,
+      "sourcePosition": [
+        -634.007,
+        0,
+        28.024
+      ],
+      "sourceNode": "Speak to the king:BG_80:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_deer_id_101616",
+      "prefab": "deer",
+      "sourceIndex": 11,
+      "sourceId": 101616,
+      "sourcePosition": [
+        -646.373,
+        0,
+        111.646
+      ],
+      "sourceNode": "Speak to the king:BG_81:BGDeciduous"
     },
     {
       "id": "dst_03741E1B78B29575_rook_id_115220",

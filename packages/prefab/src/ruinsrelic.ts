@@ -6,13 +6,12 @@ import { Health } from '../../componets/src/health';
 import { Combat } from '../../componets/src/combat';
 import { Workable } from '../../componets/src/workable';
 import { Repairable } from '../../componets/src/repairable';
-import { InventoryItem } from '../../componets/src/inventoryitem';
 import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
 import { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { FurnitureDecor, InventoryItemMoisture, Sittable } from '../../componets/src/ruinsrelicSignatures';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
-import { MakeInventoryFloatable, MakeObstaclePhysics } from './standardcomponents';
+import { MakeObstaclePhysics } from './standardcomponents';
 import { clearPersistData, type EntityPersistData, structureHealth } from './saveRecord';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldContext } from './worldContext';
@@ -21,23 +20,25 @@ import { LootDropper } from '../../componets/src/lootdropper';
 
 export const RELIC_NAMES = ['table', 'chair', 'vase', 'chipbowl', 'bowl', 'plate'] as const;
 type RelicName = (typeof RELIC_NAMES)[number];
-export type RuinsRelicId =
-  | `ruinsrelic_${RelicName}`
-  | `ruins_${RelicName}`
-  | `ruins_rubble_${'table' | 'chair' | 'vase'}`;
-export const RUINS_RELIC_IDS: readonly RuinsRelicId[] = [
-  ...RELIC_NAMES.map(name => `ruinsrelic_${name}` as const),
-  ...RELIC_NAMES.map(name => `ruins_${name}` as const),
-  'ruins_rubble_table',
-  'ruins_rubble_chair',
-  'ruins_rubble_vase',
-];
+/** ruinsrelic.lua's decor replicas, which are inventory items; itemPrefabs.ts registers them with the other items. */
 export const RUINS_RELIC_ITEM_IDS = [
   'ruinsrelic_vase',
   'ruinsrelic_chipbowl',
   'ruinsrelic_bowl',
   'ruinsrelic_plate',
 ] as const;
+export type RuinsRelicId =
+  | `ruinsrelic_${'table' | 'chair'}`
+  | `ruins_${RelicName}`
+  | `ruins_rubble_${'table' | 'chair' | 'vase'}`;
+export const RUINS_RELIC_IDS: readonly RuinsRelicId[] = [
+  'ruinsrelic_table',
+  'ruinsrelic_chair',
+  ...RELIC_NAMES.map(name => `ruins_${name}` as const),
+  'ruins_rubble_table',
+  'ruins_rubble_chair',
+  'ruins_rubble_vase',
+];
 export const RUINS_CHAIR_SKINS = {
   ruinsrelic_chair_tesla: 'dynamic/ruinsrelic_chair_tesla.zip',
   ruinsrelic_chair_toilet: 'dynamic/ruinsrelic_chair_toilet.zip',
@@ -57,7 +58,7 @@ export function relicName(id: RuinsRelicId): RelicName {
   return name;
 }
 /** ruinsrelic.lua's replicas, as opposed to smashables.lua's natural relics and rubble. */
-export function isRelicReplica(id: RuinsRelicId): id is `ruinsrelic_${RelicName}` {
+export function isRelicReplica(id: RuinsRelicId): id is `ruinsrelic_${'table' | 'chair'}` {
   return id.startsWith('ruinsrelic_');
 }
 
@@ -79,15 +80,15 @@ function onhammered(inst: RuinsRelicInstance | ItemEntity): void {
 }
 
 /** ruinsrelic.lua item.OnPutOnFurniture and OnTakeOffFurniture. */
-function OnPutOnFurniture(inst: RuinsRelicInstance | ItemEntity): void {
+function OnPutOnFurniture(inst: ItemEntity): void {
   inst.components.workable?.SetWorkable(false);
 }
 
-function OnTakeOffFurniture(inst: RuinsRelicInstance | ItemEntity): void {
+function OnTakeOffFurniture(inst: ItemEntity): void {
   inst.components.workable?.SetWorkable(true);
 }
 
-/** The replica decor's inventory path. */
+/** ruinsrelic.lua fn of the decor replicas. */
 export function configureRuinsRelicItem(inst: ItemEntity): void {
   if (!isRelicItem(inst.prefab)) {
     return;
@@ -98,6 +99,8 @@ export function configureRuinsRelicItem(inst: ItemEntity): void {
   if ('furnituredecor' in inst.components) {
     return;
   }
+  // Lua 79: inst.entity:AddFollower()
+  inst.AddFollower();
   inst.addTag('furnituredecor');
   const decor = addComponent(inst, 'furnituredecor', FurnitureDecor<ItemEntity>);
   decor.onputonfurniture = OnPutOnFurniture;
@@ -151,20 +154,9 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(onhammered);
-    if (isRelicItem(this.prefabId)) {
-      this.addTag('furnituredecor');
-      addComponent(this, 'inventoryitem', InventoryItem);
-      // MakeInventoryFloatable(inst, "small", FLOATER_VERT_OFFSET, 0.95).
-      MakeInventoryFloatable(this, 'small', this.name === 'vase' || this.name === 'bowl' ? 0.3 : 0.1, 0.95);
-      const decor = addComponent(this, 'furnituredecor', FurnitureDecor<RuinsRelicInstance>);
-      decor.onputonfurniture = OnPutOnFurniture;
-      decor.ontakeofffurniture = OnTakeOffFurniture;
-      addComponent(this, 'inventoryitemmoisture', InventoryItemMoisture);
-    } else {
-      this.deploySmartRadius = this.name === 'chair' ? 1 : 1.6;
-      if (this.name === 'chair') {
-        MakeChair(this);
-      }
+    this.deploySmartRadius = this.name === 'chair' ? 1 : 1.6;
+    if (this.name === 'chair') {
+      MakeChair(this);
     }
   }
   private constructNatural(rubble: boolean): void {
@@ -271,16 +263,11 @@ function OnPreLoad(inst: RuinsRelicInstance, data: EntityPersistData): void {
   }
 }
 
-/** smashables.lua OnSave; replicas preserve the moisture record from ruinsrelic.lua. */
+/** smashables.lua OnSave; ruinsrelic.lua's furniture has none. */
 function OnSave(inst: RuinsRelicInstance, data: EntityPersistData): void {
   const health = inst.components.health;
-  const moisture = data.inventoryitemmoisture;
   clearPersistData(data);
-  if (inst.replica) {
-    if (moisture) {
-      data.inventoryitemmoisture = moisture;
-    }
-  } else {
+  if (!inst.replica) {
     if (inst.rubble) {
       data.ruinsRelic = { rubble: true };
     }
@@ -288,7 +275,7 @@ function OnSave(inst: RuinsRelicInstance, data: EntityPersistData): void {
   }
 }
 
-/** The Prefabs ruinsrelic.lua and smashables.lua return: six replicas, six natural relics and three rubble pieces. */
+/** The Prefabs ruinsrelic.lua and smashables.lua return: two replica furniture pieces, six natural relics and three rubble pieces. */
 export function ruinsRelicPrefabs(
   world: RuinsRelicWorld,
 ): Readonly<Record<RuinsRelicId, PrefabEntityDefinition<RuinsRelicInstance>>> {
@@ -296,8 +283,8 @@ export function ruinsRelicPrefabs(
     const name = relicName(id),
       bank = `ruins_${name}`,
       replica = isRelicReplica(id);
-    // MakeObstaclePhysics: replica chair .25 and table .5; every natural relic .25; replica decor has inventory physics.
-    const radius = replica ? (name === 'chair' ? 0.25 : name === 'table' ? 0.5 : undefined) : 0.25;
+    // MakeObstaclePhysics: replica chair .25 and table .5; every natural relic .25.
+    const radius = replica ? (name === 'chair' ? 0.25 : 0.5) : 0.25;
     const skins = relicSkins(id);
     return {
       fn: position => {
@@ -310,7 +297,7 @@ export function ruinsRelicPrefabs(
       },
       assets: { bank, animationArchive: `${bank}.zip`, buildArchives: [`${bank}.zip`] },
       assetOptions: { instancedAnimations: 'all' },
-      ...(radius === undefined ? {} : { physics: { make: MakeObstaclePhysics, radius } }),
+      physics: { make: MakeObstaclePhysics, radius },
       ...(skins ? { skins } : {}),
     };
   };

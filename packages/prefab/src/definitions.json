@@ -262,6 +262,63 @@
     }
   },
   "animatedBuildings": {
+    "stone_table_square": {
+      "archive": "wood_table.zip",
+      "buildArchive": "stone_table_square.zip",
+      "buildLabel": "方石桌",
+      "idleAnimation": "idle",
+      "name": "StoneTableSquare",
+      "skinArchives": {
+        "stonetable_square_rose": "dynamic/stonetable_square_rose.zip",
+        "stonetable_square_shell": "dynamic/stonetable_square_shell.zip",
+        "stonetable_square_victorianblack": "dynamic/stonetable_square_victorianblack.zip",
+        "stonetable_square_victorianbrass": "dynamic/stonetable_square_victorianbrass.zip",
+        "stonetable_square_victorianbronze": "dynamic/stonetable_square_victorianbronze.zip"
+      }
+    },
+    "stone_table_round": {
+      "archive": "wood_table.zip",
+      "buildArchive": "stone_table_round.zip",
+      "buildLabel": "圆石桌",
+      "idleAnimation": "idle",
+      "name": "StoneTableRound",
+      "skinArchives": {
+        "stonetable_round_shell": "dynamic/stonetable_round_shell.zip",
+        "stonetable_round_victorianblack": "dynamic/stonetable_round_victorianblack.zip",
+        "stonetable_round_victorianbrass": "dynamic/stonetable_round_victorianbrass.zip",
+        "stonetable_round_victorianbronze": "dynamic/stonetable_round_victorianbronze.zip"
+      }
+    },
+    "wood_table_square": {
+      "archive": "wood_table.zip",
+      "buildArchive": "wood_table_square.zip",
+      "buildLabel": "木方桌",
+      "idleAnimation": "idle",
+      "name": "WoodTableSquare",
+      "skinArchives": {
+        "wood_table_cawnival": "dynamic/wood_table_cawnival.zip",
+        "wood_table_fantasy": "dynamic/wood_table_fantasy.zip",
+        "wood_table_hallowed": "dynamic/wood_table_hallowed.zip",
+        "wood_table_handmade": "dynamic/wood_table_handmade.zip",
+        "wood_table_rose": "dynamic/wood_table_rose.zip",
+        "wood_table_western": "dynamic/wood_table_western.zip"
+      }
+    },
+    "wood_table_round": {
+      "archive": "wood_table.zip",
+      "buildArchive": "wood_table_round.zip",
+      "buildLabel": "木圆桌",
+      "idleAnimation": "idle",
+      "name": "WoodTableRound",
+      "skinArchives": {
+        "round_table_cawnival": "dynamic/round_table_cawnival.zip",
+        "round_table_fantasy": "dynamic/round_table_fantasy.zip",
+        "round_table_hallowed": "dynamic/round_table_hallowed.zip",
+        "round_table_handmade": "dynamic/round_table_handmade.zip",
+        "round_table_rose": "dynamic/round_table_rose.zip",
+        "round_table_western": "dynamic/round_table_western.zip"
+      }
+    },
     "carpentry_station": {
       "archive": "carpentry_station.zip",
       "idleAnimation": "idle",

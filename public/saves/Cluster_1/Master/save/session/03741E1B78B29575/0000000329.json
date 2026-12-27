@@ -161,6 +161,28 @@
           ]
         ],
         "lordfruitfly_queued_spawn": true
+      },
+      "deerherding": {
+        "herdlocation": {
+          "x": -1852.140015,
+          "z": -39.120003
+        },
+        "grazetimer": 5.8333325944841,
+        "isgrazing": true,
+        "herdhomelocation": {
+          "x": -1852.140015,
+          "z": -39.120003
+        }
+      },
+      "deerherdspawner": {
+        "_prevherdsummonday": 276,
+        "_activedeer": [
+          "dst_03741E1B78B29575_deer_id_101611",
+          "dst_03741E1B78B29575_deer_id_101612",
+          "dst_03741E1B78B29575_deer_id_101613",
+          "dst_03741E1B78B29575_deer_id_101615",
+          "dst_03741E1B78B29575_deer_id_101614"
+        ]
       }
     },
     "map": {
@@ -820607,6 +820629,29 @@
           }
         }
       ],
+      "beequeenhive": [
+        {
+          "id": "dst_03741E1B78B29575_beequeenhive_id_112117",
+          "transform": {
+            "position": [
+              -236.4,
+              0.0,
+              -331.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "hive",
+                  "GUID": "dst_03741E1B78B29575_beequeenhivegrown_id_115661"
+                }
+              ]
+            }
+          }
+        }
+      ],
       "beequeenhivegrown": [
         {
           "id": "dst_03741E1B78B29575_beequeenhivegrown_id_115661",
@@ -861695,6 +861740,245 @@
             "health": {
               "health": 900,
               "maxhealth": 900
+            }
+          }
+        }
+      ],
+      "deer": [
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101606",
+          "transform": {
+            "position": [
+              -1229.049,
+              0.0,
+              -293.907
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101607",
+          "transform": {
+            "position": [
+              -1715.481,
+              0.0,
+              -163.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101608",
+          "transform": {
+            "position": [
+              -1489.425,
+              0.0,
+              -576.252
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 660,
+              "maxhealth": 700
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101609",
+          "transform": {
+            "position": [
+              -1411.773,
+              0.0,
+              -341.763
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101610",
+          "transform": {
+            "position": [
+              -1503.735,
+              0.0,
+              -632.085
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 680,
+              "maxhealth": 700
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101611",
+          "transform": {
+            "position": [
+              -1840.488,
+              0.0,
+              -41.994
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herdoffset",
+                  "x": 11.651085,
+                  "y": 0.0,
+                  "z": -2.872669
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101612",
+          "transform": {
+            "position": [
+              -1860.033,
+              0.0,
+              -30.081
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herdoffset",
+                  "x": -7.892053,
+                  "y": 0.0,
+                  "z": 9.039663
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101613",
+          "transform": {
+            "position": [
+              -1840.167,
+              0.0,
+              -39.912
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herdoffset",
+                  "x": 11.973881,
+                  "y": 0.0,
+                  "z": -0.791316
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101614",
+          "transform": {
+            "position": [
+              -1860.501,
+              0.0,
+              -30.51
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herdoffset",
+                  "x": -8.359708,
+                  "y": 0.0,
+                  "z": 8.609023
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101615",
+          "transform": {
+            "position": [
+              -1860.021,
+              0.0,
+              -30.072
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "herdoffset",
+                  "x": -7.881735,
+                  "y": 0.0,
+                  "z": 9.04866
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_deer_id_101616",
+          "transform": {
+            "position": [
+              -1897.119,
+              0.0,
+              -280.938
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 700,
+              "maxhealth": 700
             }
           }
         }

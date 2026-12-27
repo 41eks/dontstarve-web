@@ -140,6 +140,8 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `mast_malbatross` → `mastMalbatross`（`rotation`、`is_sail_raised`；实体记录的 `skinname` 保留在导入记录上，限 `mast_malbatross_tesla`、`mast_malbatross_wagstaff`）和 `upgradeable`（`numupgrades`、`stage`）；`burnt`、`lamp_fuel`、`saved_upgraded_from_item`、`lightningrod`、`lightningrod_chargeleft` 属于未移植的分支，与其他未知字段一样报错。游戏内 `c_save()` 仍按 `onsave` 写 `burnt`（燃烧中时），但读档不恢复烧毁状态。`Cluster_62` 新地表快照 `0000000302` 有 2 条，均为 `rotation = 0`、`is_sail_raised = false`、`upgradeable = { stage = 1, numupgrades = 0 }`；该快照有 `ROPE_BRIDGE` 地皮，尚未重新导入。
 - `support_pillar` → `supportPillar`（`reinforced`，1～10 的整数，`OnSave` 只在非 0 时写入）和 `constructionsite`（`materials`，`CONSTRUCTION_PLANS.support_pillar` 只有 `rocks`，1～40 的整数）；`regen` 只属于未移植的 `support_pillar_dreadstone`，与其他未知字段、其他材料一样报错。读档时 `OnLoad` 按石料数重算等级（40 → `idle`，20～39 → `idle_1`，10～19 → `idle_2`，1～9 → `idle_3`，0 → `idle_4`）。`Cluster_65` 洞穴快照 `0000000145` 有 4 条，均为 40 块石料，`reinforced` 为 9、7、5、6。
 - `wood_chair` → `building`（`furniture_chairs.lua` `OnSave` 只写 `burnt`，存为 `building.burnt`；正常椅子为空对象）和 `savedrotation`（`rotation`，度数，-180～180 且非 0，`savedrotation.lua` 在 0 时不写）；实体记录的 `skinname` 限 `wood_chair_cawnival`、`_fantasy`、`_hallowed`、`_handmade`、`_rose`、`_western`。其他字段报错。导入记录的 `transform.rotationY` 仍为 0，朝向由 `savedrotation` 在读档后恢复。`Cluster_65` 地表快照 `0000000315` 有 1 条（`rotation = -74.999984741211`），洞穴没有。
+- `wood_table_round`、`wood_table_square`、`stone_table_round`、`stone_table_square` → `building`、`savedrotation`（同 `wood_chair`）和 `furnituredecortaker.item_guid`（源 GUID 换成导入后的实体 ID；物品未导入时不写，桌子为空）。只有木桌有 `building.burnt` 和 `controlled_burn`（只写 `true`）；石桌带这两个字段时报错。`skinname` 限各自的源皮肤。`Cluster_65` 的地表和洞穴快照都没有桌子。
+- `ruinsrelic_vase`、`ruinsrelic_chipbowl`、`ruinsrelic_bowl`、`ruinsrelic_plate` 按地面物品导入，与其他物品相同。
 - `rabbithouse` → `building`（`rabbithouse.lua` `OnSave` 只写 `burnt`，存为 `building.burnt`；正常兔屋为空对象）。`spawner:OnSave` 只写 `child`（屋内兔人的存档记录，`prefab` 必须是 `bunnyman`）、`childid`（屋外兔人的 GUID）、`startdelay`、`externaltimerfinished`（为 `true`）之一，校验后丢弃：`bunnyman` 未移植，导入的兔屋都是空的。`skinname` 限 `rabbithouse_carrat`、`rabbithouse_hallowed`、`rabbithouse_yule`。其他字段报错。`Cluster_65` 洞穴快照 `0000000154` 有 52 条（49 条 `childid`、3 条 `child`），地表没有。
 - `sewing_mannequin` → `building`（`sewing_mannequin.lua` `OnSave` 只写 `burnt`，存为 `building.burnt`）、`savedrotation`（同 `wood_chair`）和 `inventory`（`inventory.lua` `OnSave` 的 `{ items = {}, equip = {...} }`：`maxslots` 0，`items` 非空报错；`equip` 只接受 `hands`／`head`／`body`，每件按物品记录转换，必须是该槽的装备且不成堆，项目没有的物品记入 `containerItems.skipped` 并略去；没有可保留的装备时不写 `inventory`）。烧毁的假人已掉落全部装备，`building.burnt` 与装备同时出现报错。`skinname` 限 `sewing_mannequin_an`。`Cluster_65` 地表快照 `0000000333` 有 2 条（`mask_dollhat`；`skeletonhat` 与 `rotation = -77.5`），`costume_doll_body` 未导入；洞穴没有。
 - `punchingbag` → `building`（`punchingbag.lua` `on_save` 只写 `burnt`，烧毁或燃烧中时存为 `building.burnt`）、`health`（`health.lua` `OnSave` 的 `health`，按最大值 10009 校验，存为 `health`／`maxhealth`）和 `inventory`（同 `sewing_mannequin`；`should_accept_item` 只收 `head`／`body`）。烧毁的拳击袋已移除 `health` 并掉落全部装备，`building.burnt` 与装备同时出现报错。无皮肤。`Cluster_1` 没有该实体。
@@ -176,6 +178,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `dragonflychest`：`dragonfly_chest.lua` 没有自己的 `OnSave` 且不能燃烧，迁移 `container.items`（12 格，与箱子相同的物品转换）与未升级的 `upgradeable`（`numupgrades = 0`）；已升级的箱子支持超上限堆叠，转换时将该箱子记入 `skippedEntities`。导入保留未升级箱子的 `skinname`，遇到运行时派生的 `dragonflychest_upgraded_*` 皮肤则报错。
 - `dragonfly`：迁移 `playercombat`、`health`（含 `penalty`）、`moisture`、`rampingspawner`（`spawns` 换成已导入熔岩虫的实体 ID）、`knownlocations` 的 `home` 与 `spawnpoint`、`timer.groundpound_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性；物品栏必须为空，未知字段报错。
 - `beequeen`：迁移 `boost`、`health`、`knownlocations.spawnpoint`、`timer` 的 `spawnguards_cd`／`focustarget_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性。`beeguard`：迁移 `health`、`knownlocations.queenoffset`、`entitytracker.queen`（换成已导入蜂后的实体 ID）及两种抗性；带 `friendid` 的友方蜂卫未移植，遇到时报错。
+- `beequeenhive`：迁移 `queenkilled`、`timer` 的五个生长计时器，以及 `entitytracker` 的 `hive`／`queen`（换成已导入实体的 ID）；未知字段报错。`beequeenhivegrown` 的 `hiveregen` 上限为 240 秒（小蜂巢）。
 - `dragonflyfurnace`：`dragonfurnace.lua` 的普通炉子只迁移 `container.items`（4 格）；`incinerator`、`heater` 不存档，`salad` 属于未移植的 `saladfurnace`，与其他字段一样报错。`skinname` 保留在导入记录上。`Cluster_65` 最新洞穴快照 `0000000145` 导入 1 个。
 - `wardrobe`：`wardrobe.lua` 只保存 `burnt`，写入 `building.burnt`。`Cluster_65` 最新地表快照 `0000000315` 导入 1 个。
 - `mushroom_light`、`mushroom_light2`：`mushroom_light.lua` 只保存 `burnt`，写入 `building.burnt`；`container.items`（4 格）与 `lunarhailbuildup`（`workleft` 至多 3）由各自组件保存，烧毁的灯带 `container` 时报错，其他未知字段同样报错。`skinname` 保留在导入记录上。`Cluster_65` 的地表与洞穴快照中都没有。
@@ -325,6 +328,12 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 ### spider_warrior
 
 `prefabs/spider.lua:783–811`（`create_warrior`）的活体以物品 ID `spider_warrior` 存取，字段与 `spider` 相同（`create_common`），生命上限为 `SPIDER_WARRIOR_HEALTH` 400；`halloweenmoonmutable` 不存档。未知字段报错。Cluster_1 最新 Master 源与导入均为 3，Caves 均为 3。
+
+### deer
+
+`prefabs/deer.lua` 的 `onsave` 写 `hasantler`（1–3）和 `migrating`（只写 `true`）；组件字段为 `health`（上限 `DEER_HEALTH` 700，缺省为满血）、`knownlocations`（只限 `herdoffset`，它是相对鹿群位置的偏移，只随地图镜像和缩放，不加平移）和 `timer`（只限 `growantler`，至多两天）。未知字段报错。Cluster_1 最新 Master 源与导入均为 11，Caves 均为 0。
+
+森林的 `persistdata.deerherding` 与 `persistdata.deerherdspawner` 写入 `world.systems` 的同名字段：前者是 `herdlocation`、可选的 `herdhomelocation`（世界坐标）、`grazetimer` 和 `isgrazing`；后者是 `_prevherdsummonday`、可选的 `_timetospawn`、`_timetomigrate`（剩余秒数）和 `_activedeer`（成员的 GUID 换成导入后的实体 ID，未导入的丢弃）。最新 Master 的鹿群有 5 名成员，全部接上。
 
 ### rook
 

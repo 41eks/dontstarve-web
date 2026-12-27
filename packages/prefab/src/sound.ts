@@ -871,6 +871,79 @@ const sounds = {
     volume: 0.5623413324356079,
     pitchOctaves: -0.0416666679084301,
   },
+  // SGdeer.lua and deer.lua. scratch and grrr belong to the gemmed deer.
+  'dontstarve/creatures/together/deer/footstep': {
+    bank: 'beefalo',
+    streams: [60, 61, 62],
+    loop: false,
+    volume: 0.07079457491636276,
+    pitchOctaves: 0.4166666567325592,
+    layers: [
+      { bank: 'deerclops', streams: [32, 33, 34] },
+      { bank: 'sfx', streams: [269, 270, 271] },
+    ],
+  },
+  'dontstarve/creatures/together/deer/footstep_run': {
+    bank: 'beefalo',
+    streams: [60, 61, 62],
+    loop: false,
+    volume: 0.21428905427455902,
+    pitchOctaves: 0.4166666567325592,
+    layers: [{ bank: 'deerclops', streams: [33, 32, 34] }],
+  },
+  'dontstarve/creatures/together/deer/curious': {
+    bank: 'together',
+    streams: [1363, 1364, 1365, 1366, 1367, 1368, 1369, 1370, 1371],
+    loop: false,
+    volume: 0.15631476044654846,
+  },
+  'dontstarve/creatures/together/deer/eat': {
+    bank: 'beefalo',
+    streams: [84, 78, 79, 80, 81, 82, 83],
+    loop: false,
+    volume: 0.05623413249850273,
+    pitchOctaves: 0.2083333283662796,
+  },
+  'dontstarve/creatures/together/deer/hit': {
+    bank: 'together',
+    streams: [1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383, 1384],
+    loop: false,
+    volume: 0.223872110247612,
+  },
+  'dontstarve/creatures/together/deer/huff': {
+    bank: 'together',
+    streams: [1345, 1346, 1347, 1348],
+    loop: false,
+    volume: 0.10000000149011612,
+  },
+  'dontstarve/creatures/together/deer/swish': {
+    bank: 'wilson',
+    streams: [58, 59, 60, 61, 62, 63],
+    loop: false,
+    volume: 0.3981071710586548,
+    pitchOctaves: -0.0625,
+  },
+  'dontstarve/creatures/together/deer/taunt': {
+    bank: 'together',
+    streams: [1399, 1400, 1401, 1402, 1403, 1404],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/together/deer/bodyfall': {
+    bank: 'wilson',
+    streams: [2],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.2083333283662796,
+  },
+  'dontstarve/creatures/together/deer/bodyfall_2': {
+    bank: 'wilson',
+    streams: [2],
+    loop: false,
+    volume: 0.17782793939113617,
+    layers: [{ bank: 'sfx', streams: [182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192] }],
+  },
   'dontstarve/creatures/together/deer/chain': {
     bank: 'together',
     streams: [1349, 1354, 1355, 1356, 1357, 1358, 1359, 1360, 1361, 1362, 1350, 1351, 1352, 1353],
@@ -2734,6 +2807,18 @@ const sounds = {
       { bank: 'bee', streams: [24] },
       { bank: 'krampus', streams: [47, 48, 49], playMode: 'randomNoRepeat' },
       { bank: 'monkey', streams: [100, 101, 102], playMode: 'randomNoRepeat' },
+    ],
+  },
+  // beequeenhive.lua OnHiveGrowthTimer.
+  'dontstarve/creatures/together/bee_queen/hive_grow': {
+    bank: 'together',
+    streams: [127, 129, 130, 131, 132, 133, 134, 135, 136, 128],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.17782793939113617,
+    layers: [
+      { bank: 'spider', streams: [2] },
+      { bank: 'together', streams: [1504] },
     ],
   },
   // SGstagehand.lua → dontstarve.fev sounddefs 1361, 1362 and 2415+2188+2416.
@@ -5021,6 +5106,21 @@ const sounds = {
     streams: [12],
     loop: false,
     volume: 0.2426610141992569,
+  },
+  // furniture_tables.lua OnDecorGiven → wintersfeast2019.fev sounddef 18 (food_winters_feast_table_DST-001..006.wav).
+  'wintersfeast2019/winters_feast/table/food': {
+    bank: 'wintersfeast2019',
+    streams: [86, 91, 87, 88, 89, 90],
+    loop: false,
+    volume: 0.2426610141992569,
+  },
+  // furniture_tables.lua OnBuilt → dontstarve.fev sounddef 1036 (repair_furniture_stone_1..3.wav, common file_index 244–246).
+  'dontstarve/common/repair_stonefurniture': {
+    bank: 'common',
+    streams: [245, 246, 247],
+    loop: false,
+    volume: 0.5623413324356079,
+    pitchOctaves: -0.0625,
   },
   // SGwilson.lua bedroll → dontstarve.fev wilson/use_bedroll (sfx file_index 345).
   'dontstarve/wilson/use_bedroll': {

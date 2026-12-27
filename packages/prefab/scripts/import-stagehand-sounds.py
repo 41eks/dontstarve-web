@@ -31,6 +31,11 @@ EVENTS_BY_PREFAB = {
     # mushroom_light.lua sounds_1 and sounds_2.
     'mushroom_light': (('dontstarve', tuple(f'common/together/mushroom_lamp/{event}' for event in (
         'lantern_1_on', 'craft_1', 'lantern_2_on', 'change_colour', 'craft_2'))),),
+    # SGdeer.lua and deer.lua's hurt sound; the chain and bell sounds belong to the gemmed deer. common/deathpoof and the
+    # freeze sounds are common ones.
+    'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
+        'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
+        'bodyfall_2'))),),
     # klaus_sack.lua onuseklauskey: the true key opens the lock, a wrong one rattles the chain.
     'klaus_sack': (('dontstarve', (
         'creatures/together/klaus/chain_foley', 'creatures/together/klaus/lock_break',
@@ -96,6 +101,8 @@ EVENTS_BY_PREFAB = {
     # SGgrassgekko.lua scare, regrow_tail, emerge, the death and sleep timelines, and combat:SetHurtSound.
     'grassgekko': (('dontstarve', tuple(f'creatures/together/grass_gekko/{event}' for event in (
         'tail_off', 'tail_regrow', 'emerge', 'hit', 'death', 'body_fall', 'sleep_pre', 'sleep'))),),
+    # furniture_tables.lua OnDecorGiven and OnBuilt.
+    'furniture_tables': (('wintersfeast2019', ('winters_feast/table/food',)), ('dontstarve', ('common/repair_stonefurniture',))),
     # SGwilson.lua pour, and wateringcan.lua OnFill.
     'wateringcan': (('farming', ('common/watering_can/use',)), ('turnoftides', ('common/together/water/emerge/small',))),
     # tentacle.lua's tentacle.fsb, played by SGtentacle.lua: emerge, its voice, attack, disappear, death and hurt
@@ -111,6 +118,8 @@ EVENTS_BY_PREFAB = {
     # and SGbee.lua catchbreath's tired loop.
     'bee': (('dontstarve', tuple(f'bee/{kind}_{event}' for kind in ('bee', 'killerbee') for event in (
         'fly_LP', 'attack', 'hurt', 'death', 'takeoff')) + ('bee/bee_tired_LP',)),),
+    # beequeenhive.lua OnHiveGrowthTimer and OnHive*GrowAnimOver.
+    'beequeenhive': (('dontstarve', ('creatures/together/bee_queen/hive_grow',)),),
     # beequeen.lua, SGbeequeen.lua, beeguard.lua, SGbeeguard.lua, honey_trail.lua and fx.lua bee_poof_big's sound2:
     # dontstarve.fev creatures/together/bee_queen.
     'beequeen': (('dontstarve', tuple(f'creatures/together/bee_queen/{event}' for event in (

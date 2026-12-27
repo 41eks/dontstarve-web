@@ -5,6 +5,8 @@ import type { WeatherSaveData } from '../../packages/componets/src/weather';
 import type { FarmingManagerSaveData, LORDFRUITFLY_TIMERNAME } from '../../packages/componets/src/farming_manager';
 import type { WorldSettingsTimerSave } from '../../packages/componets/src/worldsettingstimer';
 import type { KlausSackLootSave } from '../../packages/componets/src/klaussackloot';
+import type { DeerHerdingSave } from '../../packages/componets/src/deerherding';
+import type { DeerHerdSpawnerSave } from '../../packages/componets/src/deerherdspawner';
 import type { NightmareClockSaveData } from '../../packages/componets/src/nightmareclock';
 
 /** One TheWorld.topology.nodes entry: node.x / node.y are the centre's world X and Z. */
@@ -69,6 +71,10 @@ export interface SaveDocument {
       farming_manager?: FarmingManagerSaveData;
       /** TheWorld.components.klaussackloot: what the next Loot Stash holds; absent in saves made before the component. */
       klaussackloot?: KlausSackLootSave;
+      /** TheWorld.components.deerherding, once a herd has come: where it is and whether it grazes. */
+      deerherding?: DeerHerdingSave;
+      /** TheWorld.components.deerherdspawner: the herd's countdowns and members; a forest's only. */
+      deerherdspawner?: DeerHerdSpawnerSave;
       /** TheWorld.components.worldsettingstimer: only the farming_manager's timer is ported. */
       worldsettingstimer?: WorldSettingsTimerSave<typeof LORDFRUITFLY_TIMERNAME>;
       /** clock.lua OnSave mooomphasecycle: one-based index into the 20-step moon cycle. */

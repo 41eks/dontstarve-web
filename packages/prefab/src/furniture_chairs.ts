@@ -130,12 +130,12 @@ const OnHammered: OnHammeredFn = inst => {
 };
 
 /**
- * Not ported: SoundEmitter:PlaySound("dontstarve/common/repair_stonefurniture"), which sound.ts does not map yet, and
- * TheWorld:PushEvent("CHEVO_makechair", { target, doer }), which only the unported Carnival event listens for.
+ * Not ported: TheWorld:PushEvent("CHEVO_makechair", { target, doer }), which only the unported Carnival event listens for.
  */
 const OnBuilt: OnBuiltFn = inst => {
   _PlayAnimation(inst, CLIPS.place.name, undefined);
   _PushAnimation(inst, CLIPS.idle.name, false);
+  inst.SoundEmitter.PlaySound('dontstarve/common/repair_stonefurniture');
 };
 
 const CancelSitterAnimOver: CancelSitterAnimOverFn = inst => {

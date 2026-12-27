@@ -439,9 +439,11 @@ def childspawner(max_children, *, max_emergency=None, fields=SPAWN_FIELDS, max_o
 
 # --- knownlocations.lua -----------------------------------------------------------------------------------------------
 
-def known_locations(*, names=None, keep=True, unique=False, plus_zero=False, write_empty=False, into='knownlocations'):
+def known_locations(*, names=None, keep=True, unique=False, plus_zero=False, write_empty=False, into='knownlocations',
+                    relative=()):
     """KnownLocations:OnSave: named world positions, written in project coordinates. `names` limits which locations may be
-    saved; `plus_zero` writes a rounded -0.0 as 0, as a project save round trip does."""
+    saved; `plus_zero` writes a rounded -0.0 as 0, as a project save round trip does. A `relative` location is an offset,
+    which turns with the world but is not moved by the map's translation."""
     def rule(value, context):
         locations = table(value, context, 'knownlocations', ('locations',)).get('locations', [])
         if not isinstance(locations, list):
@@ -453,6 +455,9 @@ def known_locations(*, names=None, keep=True, unique=False, plus_zero=False, wri
                     or (names is not None and location['name'] not in names):
                 context.fail('known location', location)
             position = context.project([location['x'], location['y'], location['z']])
+            if location['name'] in relative:
+                origin = context.project([0, 0, 0])
+                position = [round(axis - shift, 6) for axis, shift in zip(position, origin)]
             x, y, z = (axis + 0.0 for axis in position) if plus_zero else position
             projected.append({'name': location['name'], 'x': x, 'y': y, 'z': z})
         if unique and len({location['name'] for location in projected}) != len(projected):
@@ -654,6 +659,20 @@ def linked_teleporter(value, context):
             if target in imported_ids:
                 converted['target'] = imported_ids[target]
         context.link(link)
+
+
+def furniture_decor_taker(value, context):
+    """FurnitureDecorTaker:OnSave: the source GUID of the item on the furniture becomes its imported entity ID; an item
+    outside the import leaves the furniture empty."""
+    item = table(value, context, 'furnituredecortaker', ('item_guid',), ('item_guid',))['item_guid']
+    if not is_count(item):
+        context.fail('furnituredecortaker', value)
+    out = context.out
+
+    def link(imported_ids):
+        if item in imported_ids:
+            out['furnituredecortaker'] = {'item_guid': imported_ids[item]}
+    context.link(link)
 
 
 def herd(max_members):

@@ -203,6 +203,25 @@ class WorldSettingsTimerSave(TypedDict):
     timers: dict[str, WorldSettingsTimerEntry]
 
 
+class HerdLocation(TypedDict):
+    x: Number
+    z: Number
+
+
+class DeerHerdingSave(TypedDict):
+    herdhomelocation: NotRequired[HerdLocation]
+    herdlocation: HerdLocation
+    grazetimer: Number
+    isgrazing: bool
+
+
+class DeerHerdSpawnerSave(TypedDict):
+    _timetospawn: NotRequired[Number]
+    _prevherdsummonday: int
+    _timetomigrate: NotRequired[Number]
+    _activedeer: NotRequired[list[str]]
+
+
 class WorldSystems(TypedDict, total=False):
     clock: ClockSave
     season: SeasonSave
@@ -213,6 +232,8 @@ class WorldSystems(TypedDict, total=False):
     worldsettingstimer: WorldSettingsTimerSave
     moon: MoonSave
     random: RandomSave
+    deerherding: DeerHerdingSave
+    deerherdspawner: DeerHerdSpawnerSave
 
 
 class BridgeDirection(TypedDict):

@@ -537,10 +537,9 @@ const states: StateDefinition<Inst, Name, BeeQueenSpec>[] = [
         if (inst.persists) {
           inst.persists = false;
           inst.DropDeathLoot();
-          // Not ported (Lua 400-402): hivebase.queenkilled, as the beequeenhive base is missing.
-          // if inst.hivebase ~= nil then
-          //     inst.hivebase.queenkilled = true
-          // end
+          if (inst.hivebase !== undefined) {
+            inst.hivebase.queenkilled = true;
+          }
         }
       }),
       TimeEvent<Inst, Name, BeeQueenSpec>(3, inst => {

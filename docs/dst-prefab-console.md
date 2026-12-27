@@ -160,11 +160,13 @@
 
 2026-10-27 补充 `dragonfly`：`prefabs/dragonfly.lua` 注册 `Prefab("dragonfly", fn, assets, prefabs)`，`fn` 没有 `inventoryitem`，原版可 `c_spawn("dragonfly")`，不能放入物品栏。项目接入该世界实体的 `c_spawn`、`c_save()` 与读档，由 `packages/prefab/tests/dragonfly.test.ts` 核对 ID、位置和组件字段；2026-12-24 起按 `SGdragonfly.lua` 与 `dragonflybrain.lua` 行动，组件记录直接写在 `components` 下，不再嵌套在 `components.dragonfly`。当前 `Cluster_62` 最新快照只在 `dragonfly_spawner.childspawner.childreninside` 记录待生成子代，没有独立 `dragonfly` 实体，导入保持 0→0。
 
-2026-10-27 补充 `beequeenhivegrown`：`prefabs/beequeenhive.lua` 的 `Prefab("beequeenhivegrown", fn, assets, prefabs)` 注册世界实体，`fn` 没有 `inventoryitem`。原版 `c_spawn("beequeenhivegrown")` 可生成；`c_give` 会先生成实体，但不能放入物品栏。项目接入 `c_spawn`、`c_save()` 及读档，保存 `workable` 和可选的 `hiveregen` 计时器；`beequeenhivegrown.test.ts` 在 vitest 中验证 `c_spawn`、`c_save()` 导出与重载后的 ID、位置、工作量和计时器。未接入同文件的 `beequeenhive` 基座与蜂后生成路径。
+2026-10-27 补充 `beequeenhivegrown`：`prefabs/beequeenhive.lua` 的 `Prefab("beequeenhivegrown", fn, assets, prefabs)` 注册世界实体，`fn` 没有 `inventoryitem`。原版 `c_spawn("beequeenhivegrown")` 可生成；`c_give` 会先生成实体，但不能放入物品栏。项目接入 `c_spawn`、`c_save()` 及读档，保存 `workable` 和可选的 `hiveregen` 计时器；`beequeenhivegrown.test.ts` 在 vitest 中验证 `c_spawn`、`c_save()` 导出与重载后的 ID、位置、工作量和计时器。同文件的 `beequeenhive` 基座与蜂后生成路径当时未接入，见 2026-12-27 的条目。
 
 2026-12-26 按录制的 Lua 重新对齐 `beequeenhivegrown`：命令语法不变。计时器存档字段由 `beeQueenHiveTimer` 改为组件名 `timer`；锤击新增音效、`honey_splash` 和蜂蜜／蜂巢掉落，蜂蜜层级改为隐藏 `honey0`～`honey3` 图层（原先误作符号，没有显示效果）。`beequeenhivegrown.test.ts` 验证 `c_spawn`、`c_give` 拒绝、`c_save()` 重载，并逐场景对照 Lua 录制。
 
 2026-12-27 补充 `beequeen` 与 `beeguard`：`prefabs/beequeen.lua`、`prefabs/beeguard.lua` 注册的世界实体都没有 `inventoryitem`，可 `c_spawn("beequeen")`、`c_spawn("beeguard")`，不能 `c_give`。`beequeen.test.ts` 验证两者的 `c_spawn`、`c_give` 拒绝、`c_save()` 重载后的 ID、位置、生命、计时器与从属关系，并逐场景对照 Lua 录制；`honey_trail` 不入档。`beequeenhivegrown` 的锤击现在会召出蜂后，`beequeenhivegrown.test.ts` 覆盖该分支。
+
+2026-12-27 补充 `beequeenhive`（蜂巢基座）：`prefabs/beequeenhive.lua` 的 `base_fn` 注册世界实体，没有 `inventoryitem`，可 `c_spawn("beequeenhive")`，不能 `c_give`。`beequeenhive.test.ts` 验证 `c_spawn`、`c_give` 拒绝、`c_save()` 重载后的 ID、位置、生长计时与基座—蜂巢关联，并逐场景对照 Lua 录制。
 
 2026-10-25 源存档散落物品美术：`groundItems.json.staticItems` 的 63 个条目按各自 `source` 指向的 prefab Lua 核对 bank/build/clip，原版均为 inventoryitem 路径；雕塑头另外有 heavy。项目此次复用原有地面物品路径增加 `c_spawn("ID")` 展示，完整 ID 列表见 [README 调试说明](../README.md)，不为这些新美术增加库存／拾取／装备／使用交互。现有帽子等库存支持保持原路径。源 `bullkelp_beachedroot` 的拾取回调会替换成 kelp 和 bullkelp_root，本次不移植该回调；扑克牌不移植 flipdeck、playingcard 组件和库存 OverrideImage。实体按各自 prefab ID 的 components.stack 保存数量、源皮肤及白名单外观变体；`groundItemArt.test.ts` 验证 c_spawn、c_save ZIP 导出及重载，`import-ground-items.py --check` 验证全部 bank/clip 引用及源资源字节。
 
@@ -238,6 +240,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `carrat` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/carrat.lua:663–817,940`。用 `c_spawn("carrat")`、`c_give("carrat", 2)`、`c_save()` 验证世界与物品栏恢复，颜色按存档恢复 |
 | `spider` | 可生成 | 可入栏（活体、每只一槽） | `prefabs/spider.lua:572–754,756–781`（`create_common`、`create_spider`）。地面暂停腐败，入栏后计时；`canbepickedup` 在入睡或被领队牵引时打开，醒来且无领队、停止牵引时关闭。用 `c_spawn("spider")`、`c_give("spider", 2)`、`c_save()` 验证世界与物品栏恢复（ID、位置、生命、家与调查点、进食、头部装备与腐败计时） |
 | `rook` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/rook.lua:143–258,289`（`MakeRook` 与 `normal_*_postinit`）。用 `c_spawn("rook")`、`c_save()` 验证世界恢复（ID、位置、生命、`home`、记住的领队）；`c_give("rook")` 被拒绝。同文件的 `rook_nightmare` 与遗迹重生 ID 未移植 |
+| `deer` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/deer.lua:430–606,700`（`common_fn(nil)`）。用 `c_spawn("deer")`、`c_save()` 验证世界恢复（ID、位置、生命、`herdoffset`、`growantler` 计时、鹿角、迁徙）；`c_give("deer")` 被拒绝。同文件的 `deer_red`、`deer_blue` 与解锁链 FX 依赖 `klaus`，未移植；`deer_growantler_fx` 只由鹿角长出时生成 |
 | `lavae` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/lavae.lua:85–183`。用 `c_spawn("lavae")`、`c_save()` 验证世界恢复（ID、位置、生命、`selfdestruct` 剩余时间、`mother`）；`c_give("lavae")` 被拒绝。没有 `mother` 时 3 秒内重置并返回熔岩池，原地没有熔岩池则自行移除，因此存档要在生成后立即执行。拖尾 `lavae_move_fx` 不存档，也不开放 `c_spawn`；`lavae_pet` 未移植 |
 | `friendlyfruitfly` | 可生成 | 无 inventoryitem，不能入栏 | `prefabs/fruitfly.lua:402–463`。用 `c_spawn("friendlyfruitfly")`、`c_save()` 验证世界恢复（ID、位置、生命）；`c_give("friendlyfruitfly")` 被拒绝。没有主人时照料自身 20 单位内不开心且处于可照料阶段的作物，否则在附近游荡；主人是 `fruitflyfruit` |
 | `fruitflyfruit` | 可生成 | 可入栏（每格一个） | `prefabs/fruitfly.lua:460–584`（`fruitfn`）。用 `c_spawn("fruitflyfruit")`、`c_give("fruitflyfruit")`、`c_save()` 验证世界与物品栏恢复（ID、位置、`deadchild`、腐烂计时、跟随者）。生成 0 秒后找到或生成一只友好果蝇并成为它的主人；果蝇死亡后果实变为死亡形态（`idle_dead`、`fruitflyfruit_dead.tex`、暂停的腐烂、燃料、可燃）。果实在物品栏里死亡时的取下再放回（`fruitfly.lua:486-497`）未移植 |
@@ -700,6 +703,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `bearger` | 可生成 | 不能入栏 | `prefabs/bearger.lua` |
 | `dragonfly` | 可生成 | 不能入栏 | `prefabs/dragonfly.lua` |
 | `beequeen` | 可生成 | 不能入栏 | `prefabs/beequeen.lua` |
+| `beequeenhive` | 可生成 | 不能入栏 | `prefabs/beequeenhive.lua` |
 | `beeguard` | 可生成 | 不能入栏 | `prefabs/beeguard.lua` |
 | `moose` | 可生成 | 不能入栏 | `prefabs/moose.lua` |
 | `antlion` | 可生成 | 不能入栏 | `prefabs/antlion.lua` |
@@ -996,3 +1000,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-25 补充 `farm_plant_randomseed` 和 14 种 `farm_plant_<蔬果>`。`prefabs/farm_plants.lua` 对 `PLANT_DEFS` 的每一项调用 `MakePlant`，`fn` 没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏；`c_give` 拒绝。`c_spawn` 不推 `on_planted`，所以生成的作物不会按农田土壤对齐。存档字段：`growable`、`farmplantstress`、`farmsoildrinker`、`farmplanttendable`、`knownlocations.herd` 和 `farmPlant`（源 `OnSave` 的 `is_oversized`、`no_oversized`、`long_life`、`scale`、`identified_plant_type`、`magicgrowthtime`、`magic_tending`）。作物群 `domesticplantherd` 只存 `herd`。`<蔬果>_oversized` 只移植了土豆。`Cluster_65` 最新 Master 有 15 株 `farm_plant_dragonfruit` 和 8 个 `domesticplantherd`，全部导入；Caves 为 0。验证见 `packages/prefab/tests/farm_plants.test.ts` 和 `tests/integration/farm_plants.test.ts`。
 
 2026-12-25 补充 `book_horticulture`（园艺学简编版）。`prefabs/books.lua` 的 `MakeBook` 注册，5 次耐久，读一次扣 33 理智。`c_spawn("book_horticulture")` 与 `c_give("book_horticulture")` 都可用，`c_save()` 保留耐久。读书生成的 `book_horticulture_spell` 存 `targets`（尚未催熟的植物的实体 ID）和 `count`，读档后接着催熟。`book_horticulture_upgraded` 未移植。验证见 `tests/integration/book_horticulture.test.ts`。
+
+2026-12-27 补充 `wood_table_round`、`wood_table_square`、`stone_table_round`、`stone_table_square`。`prefabs/furniture_tables.lua` 的 `AddTable` 注册，没有 `inventoryitem`，原版可 `c_spawn`，不能放入物品栏；`c_give` 拒绝。`c_spawn` 不触发 `onbuilt`。`GIVE` 的摆放分支（`componentactions.lua:1322`、`actions.lua:2320`）同时接入。`ruinsrelic_vase`、`_chipbowl`、`_bowl`、`_plate` 改为普通物品 prefab，`c_spawn`、`c_give` 语法不变，存档改用物品记录。`Cluster_65` 的 Master 和 Caves 均为 0 张。验证见 `packages/prefab/tests/furnitureTables.test.ts`。

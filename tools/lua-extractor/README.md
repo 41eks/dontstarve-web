@@ -1599,15 +1599,47 @@ pnpm extract:lua --prefab beequeenhivegrown --check
 | `load-16`, `-14`, `-12`, `-9`, `-1` | `workable:OnLoad`, then `inst.OnLoad` | Honey level 3, 2, 1, 0, 0. |
 
 `clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists, beside the functions of the `beequeenhive` base
-(growth, `EnableBase`, `OnQueenRemoved`, `OnBase*`, `Base*`, `base_fn`; not applicable to this prefab):
+(growth, `EnableBase`, `OnQueenRemoved`, `OnBase*`, `Base*`, `base_fn`; the [next profile](#bee-queen-hive-base-beequeenhive) runs them):
 
 - `CreatePhysicsEntity`, `OnPhysRadDirty`, `OnCleanupPhysTask`, `PushPhysRad` (23-71): the growing hive's push, which only
   the base starts and which a client answers.
-- `DoSpawnQueen` 151-155: `hivebase`, which the base sets.
+- `DoSpawnQueen` 151-155: `hivebase`, which the base sets; recorded by the `beequeenhive` profile.
 - `OnWorked` 174-175: the early return of a hive that is not workable, which the original `workable:WorkedBy` never calls.
 
 A living call argument takes components too: `entity:<tag>,...:<component>,...` (`entity:player:health`) adds them and a
 `Transform`, with their queries in the scenario's `queries`.
+
+## Bee queen hive base (`beequeenhive`)
+
+The same Lua file and modules. The base spawns `beequeenhivegrown`, which runs its own constructor `fn`; `beequeen` is a
+stand-in with a combat, an sg and `Remove`. `workable`, `timer` and `entitytracker` run their own Lua. There is no
+stategraph, brain or skin, so `--declarations` and `--replay` do not apply.
+
+```sh
+pnpm extract:lua --prefab beequeenhive
+pnpm extract:lua --prefab beequeenhive --unexecuted
+pnpm extract:lua --state-drafts --prefab beequeenhive --scaffold OnHiveGrowthTimer
+pnpm extract:lua --state-drafts --prefab beequeenhive --scaffold base_fn
+pnpm extract:lua --prefab beequeenhive --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` / `master` | construction, status and name | `hole_idle` on `LAYER_BACKGROUND` 3, honey level 0, capsule .9 without giants; `firsthivegrowth` 10 s; "Honey Patch", no status. |
+| `grow-first`, `-asleep` | the timer, then three `animover` | Base hidden, inactive and off the map. Hive: hole→small→medium→large, capsules .9 / 1.5 / 1.9, honey 1, 2 after 4 frames, 3 after 7; workable at the end. Asleep: full size at once. |
+| `hive-removed`, `grow-short`, `-asleep` | the hive's `Remove`, then the timer | The base is back, `shorthivegrowth` 10 s; the next hive has 1 work, `hiveregen` 240 s and no honey. |
+| `queen`, `queen-fled` | 11 works and a roll of .5; her `Remove` | The queen is tracked and no growth runs; when she goes, `shorthivegrowth`. |
+| `queen-killed`, `-asleep` | `queenkilled` before her `Remove`, then each timer | `queenkilled` saved; `hivegrowth1`, `2` and `hivegrowth` of 3200 s; `small` and `medium` on `LAYER_WORLD`, status `GROWING`; the hive starts at `grow_medium_to_large`. |
+| `other-timer` | another timer's name | Nothing. |
+| `load`, `load-queenkilled`, `load-hivegrowth*`, `load-shorthivegrowth` | `OnLoad` with those timers | The stage's clip, layer, capsule and honey; `queenkilled` starts `hivegrowth1`. |
+| `post-pass`, `-hive`, `-queen` | `OnLoadPostPass` over what is tracked, then its `Remove` | The base is held back again and answers the removal. |
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists the hive's own functions (`CalcHoneyLevel`,
+`RefreshHoneyState`, `OnHiveRegenTimer`, parts of `OnWorked` and `fn`; recorded by `beequeenhivegrown`) and
+`OnCleanupPhysTask` (58-61), which clears the net value a client reads.
+
+Recorder additions other profiles can use: a step's `on` runs it on the last `SpawnPrefab` child of that name, and
+`removeEvents: true` makes an entity's `Remove` run the `onremove` listeners other entities registered on it.
 
 ## Forge repair kit (`lunarplant_kit`)
 
@@ -6100,10 +6132,43 @@ Outside the recordings, for the port to read from the source:
   `DefaultIgniteFn`), which every small burnable item shares;
 - a skin applied or cleared while the item floats (`basic_init_fn` prefabskin.lua:123-128, `basic_clear_fn` 130-142);
 - placing the item on a table: componentactions.lua:1322 offers `GIVE` for a `furnituredecortaker` target,
-  actions.lua:2320-2326 runs it, and `components/furnituredecortaker.lua` holds the item and saves its reference.
-  `packages/componets` has `furnituredecor` but not `furnituredecortaker`;
+  actions.lua:2320-2326 runs it, and `components/furnituredecortaker.lua` holds the item and saves its reference (see
+  [Furniture tables](#furniture-tables));
 - the six skin builds (`anim/dynamic/decor_portraitframe_*.zip` and `.dyn`) are not mirrored yet.
   `import-ground-items.py` mirrors them, and catalogs the icons in `inventoryimages1.xml`, once the port adds the item.
+
+## Furniture tables
+
+`wood_table_round`, `wood_table_square`, `stone_table_round` and `stone_table_square`, all made by `AddTable` in
+`prefabs/furniture_tables.lua` (107-204). Repeat the `--prefab` commands for each ID.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py
+python3 packages/prefab/scripts/import-stagehand-sounds.py
+pnpm extract:lua --prefab wood_table_round
+pnpm extract:lua --prefab wood_table_round --unexecuted
+pnpm extract:lua --prefab wood_table_round --scaffold fn --state-drafts
+pnpm extract:lua --prefab wood_table_round --scaffold OnDecorGiven --state-drafts
+pnpm extract:lua --scaffold prefabs/furniture_tables.lua --state-drafts
+pnpm extract:lua --scaffold components/furnituredecortaker.lua --state-drafts
+pnpm extract:lua --prefab wood_table_round --check
+```
+
+The tables have no stategraph, brain or child entity, so `--declarations` and `--replay` do not apply. Scenarios:
+
+| Scenario | Tables | Expected |
+| --- | --- | --- |
+| `client` | all | bank `wood_table`, `idle` once, final offset -1; round `SetNoFaced`, square `SetFourFaced` |
+| `master` (skins) | all | the components of `CONFIG.components`; each skin's build; the round stone skins set eight facings |
+| `master-decor` | all | the item set down, picked up, removed while on the table, and tossed by `ondeconstructstructure`, with `GetStatus` and `abletoaccepttest` |
+| `master-work` | all | `hit` then `idle`, collapse with `wood` or `stone`, the item tossed; `place` then `idle` on `onbuilt` |
+| `master-seed-43` | wood | the same configuration under another seed |
+| `master-burning`, `master-controlled` | wood | the item is tossed, and lit unless a controlled burner lit the table |
+| `master-load-burnt` | wood | `OnLoadPostPass` burns the table after the item is back on it |
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists, for every table, lines 13, 17, 18, 24 and 25 as
+indeterminate (one-line guards on the item, `Physics` and `Follower`) and 138-141 (`facings == 8` and `else`, which no
+table uses). The stone tables also list the burn code (63-82, 86-87, 93-94, 100-102, 185-192): they are not burnable.
 
 ## Loot Stash (`klaus_sack`)
 
@@ -6136,3 +6201,53 @@ child entity or skin. `klaussacklock.lua` and `entitytracker.lua` run as `source
 
 `--unexecuted` lists lines 150-151, `OnDropKey` without klaus while a key is tracked: only `klaussackspawner.lua` calls it
 that way. `clipsNotInBank` and `dynamicClips` are empty.
+
+## No-Eyed Deer (`deer`)
+
+```bash
+python3 packages/prefab/scripts/import-rocks.py --prefab deer --check
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab deer --check
+pnpm extract:lua --prefab deer
+pnpm extract:lua --prefab deer --unexecuted
+pnpm extract:lua --prefab deer --declarations
+pnpm extract:lua --prefab deer --replay
+pnpm extract:lua --prefab deer --state-drafts --scaffold setantlered
+pnpm extract:lua --prefab deer --state-drafts --scaffold 'stategraphs/SGdeer.lua#growantler.onenter'
+pnpm extract:lua --prefab deer --state-drafts --scaffold 'brains/deerbrain.lua#GetLocationInHerd'
+pnpm extract:lua --state-drafts --scaffold components/deerherding.lua
+pnpm extract:lua --state-drafts --scaffold components/deerherdspawner.lua
+```
+
+`--declarations` lists the `scaffold` selector of every other callback and function. The scope is `deer`, `common_fn()` without
+a gem, and the `deer_growantler_fx` its `growantler` state spawns (the `growantler-fx` scenarios). `deer_red`, `deer_blue`
+and `deer_unshackle_fx` are not applicable. The deer has no child entity or skin.
+
+The herd replays run the original `components/deerherding.lua`, installed by a `fixture` step with the recorded deer as the
+only member. The component does not update, so the herd stays where the scenario puts it.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | construction, empty save and load | tags, `idle_loop` looping, `swap_antler` and `CHAIN` hidden, the collar symbol |
+| `master-antler` | `OnLoad { hasantler = 2 }`, `SetAntlered()` | `swap_antler2` shown; saved as `hasantler` |
+| `master-grow` | `queuegrowantler` twice, `timerdone` | one timer of 1 to 2 days; an antler of 1 to 3, `growantler` pushed |
+| `master-migrate`, `-asleep` | `deerherdmigration`, sleep and wake, load | the task runs only while asleep, is cancelled on waking, and removes the deer |
+| `master-combat` | `attacked`; status with and without an antler | target, `ShareTarget(12, 3)`; `ANTLER` |
+| `replay-idle`, `-wander`, `-face` | no herd | `idle`, `idle_grazing` below .25, `Wander`, `alert` facing a player within 2 |
+| `replay-attacked-flee`, `-attackwall`, `-haunt-panic` | an attacker, a wall ahead, a haunt | `hit`, `run_*` away until 20; `attack` on the wall; `Panic` |
+| `replay-attack` | `doattack` twice; the target at 2 and 25 | `atk`, `DoAttack` at frame 12; the second is ignored; `KeepTargetFn` true, then false |
+| `replay-growantler`, `-busy` | the timer, or `growantler` during `hit` | `unshackle`, the fx, `unshackle_pst`, the antler on exit; when busy, from the next `idle` |
+| `replay-shed` | collisions with a tree, a stump, a rock | only the tree at speed: two frames later `deer_antler2`, `hit_2`, `collapse_small`, `WorkedBy(1)` |
+| `replay-death`, `-antler` | `death` | `death`; with an antler, frame 23 hides it and drops `math.random(2)` boneshards |
+| `replay-sleep`, `-freeze`, `-electrocute` | the common states | their clips and exits |
+| `replay-herd-leash`, `-roam` | 25 or 5 from its place | runs back, or walks back |
+| `replay-herd-alert`, `-graze`, `-graze-angle` | a player within 6; a grazing herd | `alert`; after 2 s `Wander` to its place plus twice the offset, then in `GetGrazingAngle`'s direction |
+
+Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `deercast`):
+
+- `ShareTargetFn` (59-61): the recorder keeps `ShareTarget`'s arguments and does not search for helpers.
+- `GetWanderDistFn` and `ShouldMoveAsHerd` of the brain: nothing in the source calls them.
+- `sink` and `washed_ashore` need `drownable` in water; `corpse*` needs `corpsepersistmanager` and `deercorpse`.
+- `AnchorToSaltlick`'s wander: no `saltlick` is within 20.
+
+The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
+`clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
