@@ -1,3 +1,4 @@
+import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import type { EventData } from '../../componets/src/entityEvents';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
@@ -18,7 +19,7 @@ import {
 
 /**
  * SGspore.lua. Not ported: CommonStates.AddFrozenStates (the charged_particle bank has no frozen clips and the spark
- * adds no freezable component), DynamicShadow (no prefab ports it), and the moonstorm spark's sound paths (not in
+ * adds no freezable component), and the moonstorm spark's sound paths (not in
  * sound.ts). The `land` state is declared but nothing in the graph enters it.
  */
 type SporeStateName = 'takeoff' | 'idle' | 'moving' | 'land' | 'land_idle' | 'death';
@@ -32,6 +33,7 @@ export interface SporeStateInst extends StateGraphOwner {
   readonly physics: PhysicsState;
   readonly light: { set(light: import('../../prefab/src/localLight').PrefabLocalLight | null): void };
   readonly SoundEmitter: SoundEmitter;
+  readonly DynamicShadow: DynamicShadow;
   /** death's inst:Remove(). */
   remove(): void;
 }
@@ -67,7 +69,7 @@ const states: State[] = [
     timeline: [
       TimeEvent(14 * FRAMES, inst => {
         inst.light.set(MOONSTORM_SPARK_LIGHT);
-        // Not ported: inst.DynamicShadow:Enable(true) (no DynamicShadow).
+        inst.DynamicShadow.Enable(true);
         // Not ported: inst.SoundEmitter:PlaySound("dontstarve/cave/mushtree_tall_spore_land") (not in sound.ts).
       }),
     ],
@@ -118,7 +120,7 @@ const states: State[] = [
     timeline: [
       TimeEvent(45 * FRAMES, inst => {
         inst.light.set(null);
-        // Not ported: inst.DynamicShadow:Enable(false).
+        inst.DynamicShadow.Enable(false);
       }),
     ],
     events: [Event('animover', inst => inst.remove())],

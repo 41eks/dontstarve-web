@@ -259,13 +259,15 @@ function CreateBrainWorld(inst: LightningGoatInstance, world: LightningGoatWorld
 /**
  * lightninggoat.lua fn(), as far as it is ported. Not ported: combat (RetargetFn, KeepTargetFn, OnAttacked and its
  * electric retaliation and ShareTarget), MakeMediumFreezableCharacter, MakeHauntablePanic,
- * spawnedforhunt, the DynamicShadow and bloom. saltlicker is minimal: salt licks are not ported.
+ * spawnedforhunt and bloom. saltlicker is minimal: salt licks are not ported.
  */
 function fn(world: LightningGoatWorld): LightningGoatInstance {
   const random = world.random ?? Math.random;
   const inst = new LightningGoatInstance();
   inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent });
   inst.AddSoundEmitter();
+  // Lua 193, 197
+  inst.AddDynamicShadow().SetSize(1.75, 0.75);
   inst.setRotation(0);
   // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
   for (const tag of ['lightninggoat', 'animal', 'lightningrod']) {

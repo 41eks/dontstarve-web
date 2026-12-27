@@ -266,6 +266,8 @@ export function MakeButterflyCreature(
     inst.randomSource = services.random;
   }
   inst.dropLootItems = services.dropLoot;
+  // butterfly.lua 80, 107
+  inst.AddDynamicShadow().SetSize(0.8, 0.5);
   for (const tag of definition.tags) {
     inst.addTag(tag);
   }

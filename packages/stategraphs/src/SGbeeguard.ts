@@ -12,7 +12,7 @@ import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateD
 
 /**
  * stategraphs/SGbeeguard.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 39) and the corpse prefab's states of
- * AddCorpseStates, as no beeguardcorpse is made; DynamicShadow (Lua 199).
+ * AddCorpseStates, as no beeguardcorpse is made.
  */
 export type BeeGuardStateName =
   | 'init'
@@ -201,6 +201,7 @@ const states: StateDefinition<Inst, Name, BeeGuardSpec>[] = [
       inst.components.health.SetInvincible(true);
       inst.AnimState.PlayAnimation(clips.walk_pre.name);
       inst.AnimState.PushAnimation(clips.walk_loop.name);
+      inst.DynamicShadow.Enable(false);
       const x = inst.random() * 3;
       inst.sg.statemem.vel = new Vector3(x, 7 + inst.random() * 2, 0);
     },

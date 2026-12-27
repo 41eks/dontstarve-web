@@ -20,7 +20,7 @@ import {
 /**
  * SGtentacle.lua with commonstates.lua's AddInitState and AddFrozenStates. Not ported: CommonHandlers.OnElectrocute /
  * AddElectrocuteStates and TryElectrocuteOnAttacked (no electrocute), the corpse states and handlers (tentaclecorpse is
- * not ported, so the death state never becomes a corpse), DynamicShadow, and AddSleepStates (the tentacle has no
+ * not ported, so the death state never becomes a corpse), and AddSleepStates (the tentacle has no
  * sleeper).
  */
 type TentacleStateName =

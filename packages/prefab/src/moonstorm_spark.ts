@@ -66,6 +66,7 @@ export class MoonstormSparkInstance extends ItemEntity implements SporeStateInst
   /** The logical animation playback whose animover events reach the graph. */
   declare animstate: AnimPlayback;
   declare readonly SoundEmitter: import('./soundEmitter').SoundEmitter;
+  declare readonly DynamicShadow: import('./dynamicShadow').DynamicShadow;
 }
 
 /** moonstorm_spark.lua dospark2: after the blast the light narrows back. */
@@ -142,7 +143,7 @@ function depleted(inst: MoonstormSparkInstance): void {
  * moonstorm_spark.lua fn, narrowed to the floating, discharge and disappearing branches: the art, light, flying
  * physics, tags, the spark task, the perishable that depletes it, and the electric source. Not ported here: the
  * inventory item's pickup / drop callbacks, the NET workable, the brain and its follow behaviour, the hauntable, the
- * inspectable, the scrapbook fields, the moonstorm manager and the dynamic shadow.
+ * inspectable, the scrapbook fields, and the moonstorm manager.
  */
 function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   const inst = world.newItem(MOONSTORM_SPARK_ID, (...item) => new MoonstormSparkInstance(...item));
@@ -151,6 +152,10 @@ function fn(world: MoonstormSparkWorld): MoonstormSparkInstance {
   inst.AnimState.BindPlayback(inst.animstate);
   inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);
   inst.AddSoundEmitter();
+  // Lua 160, 171, 179
+  const shadow = inst.AddDynamicShadow();
+  shadow.Enable(false);
+  shadow.SetSize(0.8, 0.5);
   inst.light.set(MOONSTORM_SPARK_LIGHT);
   for (const tag of CONFIG.tags) {
     inst.addTag(tag);

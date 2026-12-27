@@ -18,7 +18,7 @@ import {
 
 /**
  * stategraphs/SGdragonfly.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 120) and the corpse prefab's states of
- * AddCorpseStates, as no dragonflycorpse is made; DynamicShadow (Lua 424, 455).
+ * AddCorpseStates, as no dragonflycorpse is made.
  */
 export type DragonflyStateName =
   | 'init'
@@ -463,12 +463,13 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
     onexit: restoreFlying,
   }),
 
-  // Lua 418-457. Not ported (Lua 424, 455): DynamicShadow:Enable.
+  // Lua 418-457
   State<Inst, Name, DragonflySpec>({
     name: 'flyaway',
     tags: ['flight', 'busy', 'nosleep', 'nofreeze', 'noelectrocute'],
     onenter: inst => {
       inst.components.locomotor.Stop();
+      inst.DynamicShadow.Enable(false);
       inst.components.health.SetInvincible(true);
 
       inst.AnimState.PlayAnimation(clips.taunt_pre.name);
@@ -491,6 +492,7 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
       console.log('Dragonfly left the flyaway state! How could this happen?!');
       inst.components.health.SetInvincible(false);
       inst.ClearBufferedAction();
+      inst.DynamicShadow.Enable(true);
     },
   }),
 

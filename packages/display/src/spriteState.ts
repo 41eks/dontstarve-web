@@ -19,6 +19,7 @@ import type { AnimStateArt, AnimStateJson, SymbolBuild } from '@dontstarve-web/a
 import type { SpriteMaterialOptions } from '@dontstarve-web/animation/animationAssets';
 import type { FxJson } from './fxAttachments';
 import type { VfxJson } from './vfx';
+import type { DynamicShadowJson } from './dynamicShadow';
 import type {
   LayerAnimationController,
   LoadedBuildOverride,
@@ -250,6 +251,8 @@ export interface SpriteDeclaration {
    * OCEAN_BLEND_PARAMS.x. Absent while neither is set.
    */
   readonly oceanShading?: SpriteOceanShading;
+  /** inst.DynamicShadow: drawn while the entity is, whatever its AnimState plays. Absent without AddDynamicShadow. */
+  readonly shadow?: DynamicShadowJson;
   readonly appearance: ReadonlyMap<string, AppearanceJson>;
 }
 
@@ -281,6 +284,7 @@ export interface ArchiveSpriteCommands {
   readonly sprite: ReadonlySignal<SpriteJson>;
   setSkinId(skinId: string | undefined): void;
   setSkinSource(skin: SkinJson): void;
+  setShadow(shadow: DynamicShadowJson): void;
   readonly fx: ReadonlySignal<ReadonlyMap<string, FxJson>>;
   readonly animationSource: ReadonlySignal<ReadonlySignal<string | number> | undefined>;
   readonly art: ReadonlySignal<number>;
@@ -458,13 +462,17 @@ export class SpriteState
 
   /**
    * A new presentation of the same entity, as an item dropped on the ground again: its new visual declares the clip and
-   * appearance afresh, and the skin, which belongs to the entity, stays. The previous presentation's pending clip
+   * appearance afresh, and the skin and DynamicShadow, which belong to the entity, stay. The previous presentation's pending clip
    * callbacks, effects and followed animation are dropped with it.
    */
   resetPresentation(clip: SpriteClipDeclaration): void {
-    const { skinId } = this.state;
+    const { skinId, shadow } = this.state;
     this.initialAnimation = clip.name;
-    this.declared.set({ ...initialJson(clip), ...(skinId === undefined ? {} : { skinId }) });
+    this.declared.set({
+      ...initialJson(clip),
+      ...(skinId === undefined ? {} : { skinId }),
+      ...(shadow ? { shadow } : {}),
+    });
     // An entity that never attached an effect keeps no signal for it.
     if (this.fxDeclared.declared) {
       this.fxDeclared.set(NO_FX);
@@ -776,6 +784,13 @@ export class SpriteState
       return;
     }
     this.write({ oceanShading: hasOceanShading(shading) ? Object.freeze(shading) : undefined });
+  }
+  /** Written by the entity's DynamicShadow. */
+  setShadow(shadow: DynamicShadowJson): void {
+    const current = this.state.shadow;
+    if (current?.width !== shadow.width || current.height !== shadow.height || current.enabled !== shadow.enabled) {
+      this.write({ shadow });
+    }
   }
   setErosion(erosion: number): void {
     this.write({ erosion });

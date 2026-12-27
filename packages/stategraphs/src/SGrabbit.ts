@@ -1,3 +1,4 @@
+import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
 import type { LocoMotor } from '../../componets/src/locomotor';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
@@ -21,8 +22,8 @@ import {
 } from './stategraph';
 
 /**
- * SGrabbit.lua with commonstates.lua's AddSleepStates and AddFrozenStates. Not ported: DynamicShadow (no prefab ports
- * it), CommonHandlers.OnElectrocute / AddElectrocuteStates and
+ * SGrabbit.lua with commonstates.lua's AddSleepStates and AddFrozenStates. Not ported:
+ * CommonHandlers.OnElectrocute / AddElectrocuteStates and
  * TryElectrocuteOnAttacked, OnSink / AddSinkAndWashAshoreStates (no drownable), OnFallInVoid / AddVoidFallStates, and
  * the corpse states and handlers (rabbitcorpse is not ported, so the death state never becomes a corpse).
  */
@@ -59,6 +60,7 @@ export interface RabbitStateInst extends StateGraphOwner {
   };
   readonly sounds: typeof CONFIG.sounds | typeof CONFIG.winterSounds;
   readonly SoundEmitter: SoundEmitter;
+  readonly DynamicShadow: DynamicShadow;
   readonly physics: PhysicsState;
   readonly AnimState: InstanceAnimState;
   /** Transform:GetWorldPosition / SetPosition in world units. */
@@ -274,7 +276,7 @@ const states: State[] = [
         inst.physics.SetDamping(5);
         inst.setPosition(x, 0, z);
         inst.physics.Teleport();
-        // inst.DynamicShadow:Enable(true): no DynamicShadow, see above.
+        inst.DynamicShadow.Enable(true);
         inst.sg.goToState('stunned');
       }
     },

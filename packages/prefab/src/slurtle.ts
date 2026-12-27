@@ -250,6 +250,7 @@ function BindDeathFadeAndClock(inst: SlurtleInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;
@@ -300,8 +301,10 @@ function commonfn(
   });
   inst.spawnItem = world.spawnItem;
 
-  // Lua 112-122. MakeCharacterPhysics is the definition's physics. Not ported (Lua 115, 118): DynamicShadow.
+  // Lua 112-122. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 115, 118
+  inst.AddDynamicShadow().SetSize(2, 1.5);
   inst.setRotation(0);
 
   // Lua 124-125

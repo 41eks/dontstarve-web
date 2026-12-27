@@ -411,6 +411,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
+  // Lua 416, 419
+  inst.AddDynamicShadow().SetSize(2, 1.25);
   inst.setRotation(0);
   inst.AnimState.DeclareAnimationAssets([CONFIG.archives[0]], sprites.archives);
   inst.AnimState.SetBank(CONFIG.bank);

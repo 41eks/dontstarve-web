@@ -119,6 +119,8 @@ export class TumbleweedInstance extends PrefabInstance {
     super(TUMBLEWEED_ID, new SpriteState({ name: 'move_loop', billboard: true }));
     this.world = world;
     const random = (this.random = world.random ?? Math.random);
+    // Lua 425, 429
+    this.AddDynamicShadow().SetSize(1.7, 0.8);
     this.sprite.setFacingRotation(0, 4);
     // AddComponent("locomotor") on the inst itself.
     this.locomotor = new LocoMotor(this);

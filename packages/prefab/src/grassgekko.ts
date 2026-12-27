@@ -98,7 +98,7 @@ type GrassGekkoComponents = PrefabInstance['components'] & {
 
 /**
  * grassgekko.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. Not
- * ported: DynamicShadow, drownable, the
+ * ported: drownable, the
  * burning character fx and the grassgekkoherd / grassgekkocorpse prefabs.
  */
 export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStateInst {
@@ -262,7 +262,9 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
-  // DynamicShadow:SetSize is not ported. Transform:SetFourFaced.
+  // Lua 90, 93
+  inst.AddDynamicShadow().SetSize(2, 0.75);
+  // Transform:SetFourFaced.
   inst.setRotation(0);
   // MakeCharacterPhysics is the definition's physics. SetBank / SetBuild are the definition's assets; the layers and
   // symbols AnimState declares (Hide("tail"), swap_frozen) are drawn from inst.AnimState.
@@ -343,6 +345,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   inst.erosion = erosion;
   health.SetDeathFade(() => {

@@ -353,6 +353,7 @@
 | `inst:IsInLight()`（无 LightWatcher） | 使用世界注入的点光照查询，按 `EntityScript` 的 0.1、0.05 双阈值更新 `inst.inLight` | `stagehand.ts` | 光照值来自项目的场景光照 |
 | `MiniMapEntity:SetIcon` | 定义的 `minimapIcon` | `archive_pillar.ts` | |
 | `inst.Light` | `inst.light.set({ radius, falloff, intensity, colour })`；`Light:Enable(false)` 为 `inst.light.set(null)` | `atrium_gate.ts`、`wormlight_plant.ts` | 项目单位，见示例换算 |
+| `inst.entity:AddDynamicShadow()`、`inst.DynamicShadow:SetSize(w, h)`、`Enable(bool)` | `inst.AddDynamicShadow()`、`inst.DynamicShadow` 的同名方法 | `leif.ts`、`SGbird.ts`、`eyebrellahat.ts` | 大小为 DST 单位，不换算；状态只在 sprite json 的 `shadow`。`RemoveFromScene`／`ReturnToScene` 会开关它，`Hide()` 也使它不画。`ErodeAway` 传入 `inst` 时在开始消散时关闭。绘制见 [实体阴影](../../../docs/dst-dynamic-shadow.md) |
 | `inst.entity:AddSoundEmitter()`、`inst.SoundEmitter:PlaySound(path, name)` 等 | `inst.AddSoundEmitter()`；之后 prefab 和状态图都调用 `inst.SoundEmitter` 同名方法，状态图接口声明 `SoundEmitter: Pick<SoundEmitter, ...>` | `nightmarerock.ts`、`SGmole.ts` | 路径写源码原文；其余见 [sound](sound.md) |
 | `TheFocalPoint.Transform:GetWorldPosition()`；只为播放声音而建、随即 `Remove` 的临时实体（`CreateEntity` + `AddSoundEmitter` + `SetPosition` + `PlaySound` + `Remove`） | `GetSoundListenerPosition()`（`sound.ts`，只读）；`new SoundEmitter(position).PlaySound(path, name, volume)` | `lightning.ts` | 听者位置由 `UpdateSoundListener` 跟随玩家，`TheFocalPoint` 总是存在；未命名的一次性声音在实体移除后继续播放，所以不建实体 |
 | `inst:Hide()`、`inst:Show()` | `inst.Hide()`、`inst.Show()`（`PrefabInstance`） | `SGnightmarerock.ts` | 只停止绘制实体 |

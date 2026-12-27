@@ -171,6 +171,9 @@ export function createEquipmentViews(
       get SoundEmitter() {
         return owner.SoundEmitter;
       },
+      get DynamicShadow() {
+        return owner.DynamicShadow;
+      },
       get components() {
         return owner.components;
       },

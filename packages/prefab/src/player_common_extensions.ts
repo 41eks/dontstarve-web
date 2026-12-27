@@ -140,7 +140,7 @@ const GHOST_ACTION_FILTER_PRIORITY = 99;
 export const GHOST_LIGHT_OVERRIDE = 0.5;
 export const RESURRECT_HEALTH = 50;
 
-/** inst:Hide() / inst:Show() with the DynamicShadow. */
+/** inst:Hide() / inst:Show(). */
 function setHidden(inst: PlayerInstance, hidden: boolean): void {
   inst.sprite.setVisible(!hidden);
 }
@@ -222,6 +222,8 @@ export function OnMakePlayerGhost(inst: PlayerInstance, data?: { skeleton?: bool
   makeGhost(inst, loading);
   inst.sprite.setLightOverride(GHOST_LIGHT_OVERRIDE);
   setGhostLight(inst, true);
+  // Lua 717
+  inst.DynamicShadow?.Enable(false);
 
   // CommonPlayerDeath, Lua 642-651
   removeComponent(inst, 'slipperyfeet');
@@ -407,6 +409,8 @@ function DoActualRez(inst: PlayerInstance, source: RezSource): void {
   setHidden(inst, false);
   Teleport(inst, position);
   SetGhostMode(inst, false);
+  // Lua 360
+  inst.DynamicShadow?.Enable(true);
   inst.sprite.setLightOverride(0);
   source.PushEvent('activateresurrection', inst.transform.model);
   if (!amulet && !effigy) {

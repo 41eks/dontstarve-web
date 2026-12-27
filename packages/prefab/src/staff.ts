@@ -453,6 +453,7 @@ interface Teleportee {
     sanity?: { DoDelta(delta: number): void };
     staffsanity?: { doCastingDelta(delta: number): void };
   };
+  readonly DynamicShadow?: { Enable(enabled: boolean): void };
   hasTag(tag: string): boolean;
   setPosition(x: number, y: number, z: number): void;
   Hide(): void;
@@ -510,6 +511,7 @@ function teleport_end(teleportee: Teleportee, locpos: THREE.Vector3, world: Tele
     teleportee.SoundEmitter?.PlaySound(TELESTAFF_SOUND);
   } else {
     teleportee.Show();
+    teleportee.DynamicShadow?.Enable(true);
     teleportee.components.health?.SetInvincible(false);
     teleportee.PushEvent('teleported');
   }
@@ -559,6 +561,7 @@ function teleport_start(
       teleportee.sg.GoToState('forcetele');
     } else {
       teleportee.components.health?.SetInvincible(true);
+      teleportee.DynamicShadow?.Enable(false);
       teleportee.Hide();
     }
   }

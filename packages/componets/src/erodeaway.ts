@@ -2,6 +2,11 @@ import { createMemo } from '../../signals/src';
 import { GetTime, scheduler } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
+/** What ErodeAway reads on its inst besides the erosion: the shadow it switches off. */
+export interface ErodingInst {
+  readonly DynamicShadow?: { Enable(enabled: boolean): void };
+}
+
 /** simutil.lua ErodeAway: interpolate erosion for one game second, then remove through the scheduler. */
 export class ErodeAway {
   private readonly delayTask: ComponentTimer;
@@ -11,17 +16,20 @@ export class ErodeAway {
   readonly active;
   private readonly setErosion: (amount: number) => void;
   private readonly tickTime?: number;
+  private readonly inst?: ErodingInst;
   private stopTick?: () => void;
 
   /**
    * With `tickTime`, the erosion advances on the scheduler as ErodeAway's thread does, yielding once per
    * TheSim:GetTickTime(); without it, the owner samples `update()` itself.
    */
-  constructor(setErosion: (amount: number) => void, remove: () => void, tickTime?: number) {
+  constructor(setErosion: (amount: number) => void, remove: () => void, tickTime?: number, inst?: ErodingInst) {
     this.setErosion = setErosion;
     this.tickTime = tickTime;
+    this.inst = inst;
     this.erodeTask = new ComponentTimer(remove);
     this.delayTask = new ComponentTimer(() => {
+      this.inst?.DynamicShadow?.Enable(false);
       this.erodeTask.start(1);
       if (this.tickTime) {
         this.tick();

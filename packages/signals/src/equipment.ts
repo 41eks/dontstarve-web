@@ -44,6 +44,8 @@ export interface EquipmentOwner {
   getPosition?(): Vector3;
   /** owner.SoundEmitter */
   readonly SoundEmitter?: { PlaySound(path: string): unknown };
+  /** owner.DynamicShadow */
+  readonly DynamicShadow?: { SetSize(width: number, height: number): void };
   /** owner.components: the stats equipment reads and changes. */
   readonly components?: {
     readonly health?: { IsHurt(): boolean; DoDelta(amount: number, overtime?: boolean, cause?: string): number };

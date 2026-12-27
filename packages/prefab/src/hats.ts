@@ -36,7 +36,7 @@ import {
 import { RUINSHAT_ID, configureRuinsHatEntity, ruins_onequip, ruins_onunequip } from './ruinshat';
 import { MOLEHAT_ID, configureMoleHatEntity, moleSkinReplacesOnEquip, mole_onequip, mole_onunequip } from './molehat';
 import { MOLEHAT_CONFIG } from './generated/molehat.schema';
-import { EYEBRELLAHAT_ID, configureEyebrellaHatEntity } from './eyebrellahat';
+import { EYEBRELLAHAT_ID, configureEyebrellaHatEntity, eyebrella_onequip, eyebrella_onunequip } from './eyebrellahat';
 import { EYEBRELLAHAT_CONFIG } from './generated/eyebrellahat.schema';
 
 export type { HatEquipMode };
@@ -474,6 +474,9 @@ class WornHat implements ItemRuntimeComponent {
     if (this.inst.prefab === MOLEHAT_ID && !moleSkinReplacesOnEquip(this.inst.skinId)) {
       mole_onequip(this.inst, owner);
     }
+    if (this.inst.prefab === EYEBRELLAHAT_ID) {
+      eyebrella_onequip(this.inst, owner);
+    }
   }
   onunequip(owner: EquipmentOwner | undefined): void {
     if (!this.owner) {
@@ -492,6 +495,9 @@ class WornHat implements ItemRuntimeComponent {
     }
     if (this.inst.prefab === MOLEHAT_ID && owner) {
       mole_onunequip(this.inst, owner);
+    }
+    if (this.inst.prefab === EYEBRELLAHAT_ID && owner) {
+      eyebrella_onunequip(this.inst, owner);
     }
   }
   /**

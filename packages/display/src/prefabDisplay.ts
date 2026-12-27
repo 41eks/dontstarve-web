@@ -22,6 +22,7 @@ import { FxAttachments, type FxRenderEntry } from './fxAttachments';
 import { ArchiveEngine, NoArtEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
 import { DisplaySprite, listDisplayLight, type DisplayLight } from './displaySprites';
 import type { LightJson, LightState } from './lightState';
+import { listDisplayShadow, type DynamicShadowJson } from './dynamicShadow';
 import {
   animStateDeclarations,
   type AppearanceJson,
@@ -189,6 +190,8 @@ export class PrefabDisplay {
     meshOrder?: number;
     depthOffset?: boolean;
     visualHeight?: number;
+    /** The DynamicShadow listed now: undefined while the entity is hidden or asleep. */
+    shadow?: DynamicShadowJson;
     skinId?: string;
     source?: SpriteJson['source'];
     tint?: SpriteJson['tint'];
@@ -729,6 +732,11 @@ export class PrefabDisplay {
     this.followFrameSource(json.frameSource);
     if (json.visible !== undefined) {
       this.model.visible = json.visible;
+    }
+    const shadow = json.status === 'active' && json.visible !== false ? json.shadow : undefined;
+    if (shadow !== applied.shadow) {
+      applied.shadow = shadow;
+      listDisplayShadow(this.model, shadow);
     }
     // The declaration the archive was made from needs no art of its own: its sprites already draw it.
     const declared = json.source === this.archiveDeclares;
@@ -1414,6 +1422,7 @@ export class PrefabDisplay {
     this.state.bind(undefined);
     this.engine.dispose();
     this.listed.dispose();
+    listDisplayShadow(this.model, undefined);
     this.model.removeFromParent();
     for (const dispose of this.disposalHandlers) {
       dispose();

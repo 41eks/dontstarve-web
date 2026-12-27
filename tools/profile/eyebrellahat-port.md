@@ -74,8 +74,6 @@ The bank has one clip, `anim`, 1 frame in all eight facings. The hat's only play
 `packages/prefab/src/eyebrellahat.ts` ports the `eyebrella_` functions and `fns.eyebrella`; `hats.ts` holds `simple`, the
 open-top art and the floater. `tests/integration/eyebrellahat.test.ts` covers it. Not ported:
 
-- `DynamicShadow`: no TS implementation, so `eyebrella_onequip`, `eyebrella_onunequip` and the shadow of
-  `eyebrella_perish` (1312-1314) are commented out.
 - `temperature.lua` `GetInsulation`'s sum over the wearer's equipment: no player `temperature` reads the insulator.
 - `weather.ts` keeps the `EquipHasTag("umbrella")` rain sound as not ported.
 - `SetOnEquipToModel`: no TS equippable equips to a model.

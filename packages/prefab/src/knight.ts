@@ -175,9 +175,10 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
   });
   inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
 
-  // Lua 90-102. MakeCharacterPhysics (Lua 96-97) is the definition's physics and SetBank its assets. Not ported (Lua 93,
-  // 99): DynamicShadow.
+  // Lua 90-102. MakeCharacterPhysics (Lua 96-97) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
+  // Lua 93, 99
+  inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.SetFourFaced();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
@@ -253,6 +254,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

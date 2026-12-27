@@ -20,8 +20,7 @@ import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateD
 
 /**
  * stategraphs/SGshadowthrall_hands.lua. Not ported: CommonHandlers.OnFallInVoid with CommonStates.AddVoidFallStates
- * (Lua 50, 553; drownable is not ported), and DynamicShadow throughout (SetShadowScale and SetSpawnShadowScale, Lua
- * 99-105, and every DynamicShadow call).
+ * (Lua 50, 553; drownable is not ported).
  */
 export type ShadowThrallHandsStateName =
   | 'idle'
@@ -211,13 +210,13 @@ export const DoAOEAttack = luaFunction(
   },
 );
 
-// Not ported (Lua 99-105): SetShadowScale and SetSpawnShadowScale; DynamicShadow is not ported.
-// export const SetShadowScale = (inst, scale) => {
-//   // Lua 100: inst.DynamicShadow:SetSize(2 * scale, scale)
-// };
-// export const SetSpawnShadowScale = (inst, scale) => {
-//   // Lua 104: inst.DynamicShadow:SetSize(1.5 * scale, scale)
-// };
+// Lua 99-105
+const SetShadowScale = (inst: Inst, scale: number): void => {
+  inst.DynamicShadow.SetSize(2 * scale, scale);
+};
+const SetSpawnShadowScale = (inst: Inst, scale: number): void => {
+  inst.DynamicShadow.SetSize(1.5 * scale, scale);
+};
 
 // Lua 107
 const TEAM_ATTACK_COOLDOWN = 1;
@@ -323,7 +322,7 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
     tags: ['busy', 'noattack', 'temp_invincible', 'invisible'],
     onenter: (inst, delay) => {
       inst.components.locomotor.Stop();
-      // Not ported (Lua 174): inst.DynamicShadow:Enable(false)
+      inst.DynamicShadow.Enable(false);
       inst.physics.SetActive(false);
       inst.Hide();
       inst.addTag('NOCLICK');
@@ -334,14 +333,16 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
       inst.sg.goToState('spawn');
     },
     onexit: inst => {
-      // Not ported (Lua 187-189): if not inst.sg.statemem.spawning then inst.DynamicShadow:Enable(true) end
+      if (!inst.sg.statemem.spawning) {
+        inst.DynamicShadow.Enable(true);
+      }
       inst.physics.SetActive(true);
       inst.Show();
       inst.removeTag('NOCLICK');
     },
   }),
 
-  // Lua 196-249. Not ported: the DynamicShadow sizes and Enable calls.
+  // Lua 196-249.
   State<Inst, Name, Spec, 'spawn'>({
     name: 'spawn',
     tags: ['appearing', 'busy', 'noattack', 'temp_invincible'],
@@ -349,28 +350,43 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
       inst.components.locomotor.Stop();
       inst.AnimState.PlayAnimation(clips.appear.name);
       inst.SoundEmitter.PlaySound('rifts2/thrall_generic/appear_cloth');
+      inst.DynamicShadow.Enable(false);
       ToggleOffCharacterCollisions(inst);
       inst.sg.mem.lastattack = GetTime();
     },
     timeline: [
+      FrameEvent(7, inst => {
+        SetSpawnShadowScale(inst, 0.25);
+        inst.DynamicShadow.Enable(true);
+      }),
+      FrameEvent(8, inst => SetSpawnShadowScale(inst, 0.5)),
+      FrameEvent(9, inst => SetSpawnShadowScale(inst, 0.75)),
+      FrameEvent(10, inst => SetSpawnShadowScale(inst, 1)),
+      FrameEvent(40, inst => SetSpawnShadowScale(inst, 0.93)),
+      FrameEvent(42, inst => SetSpawnShadowScale(inst, 0.9)),
+      FrameEvent(44, inst => SetShadowScale(inst, 0.9)),
       FrameEvent(45, inst => inst.SoundEmitter.PlaySound('rifts2/thrall_hands/appear')),
       FrameEvent(46, inst => {
         inst.sg.removeStateTag('temp_invincible');
         inst.sg.removeStateTag('noattack');
         inst.sg.removeStateTag('appearing');
+        SetShadowScale(inst, 0.95);
       }),
       FrameEvent(47, ToggleOnCharacterCollisions),
+      FrameEvent(48, inst => SetShadowScale(inst, 1)),
       FrameEvent(51, inst => {
         inst.sg.addStateTag('caninterrupt');
       }),
     ],
     events: [toIdle],
     onexit: inst => {
+      SetShadowScale(inst, 1);
+      inst.DynamicShadow.Enable(true);
       ToggleOnCharacterCollisions(inst);
     },
   }),
 
-  // Lua 251-291. Not ported: the DynamicShadow sizes and Enable.
+  // Lua 251-291.
   State<Inst, Name, Spec, 'death'>({
     name: 'death',
     tags: ['busy'],
@@ -381,8 +397,16 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
       inst.SoundEmitter.PlaySound('rifts2/thrall_generic/death_cloth');
     },
     timeline: [
+      FrameEvent(18, inst => inst.DynamicShadow.SetSize(1.7, 1)),
       FrameEvent(19, RemovePhysicsColliders),
-      FrameEvent(46, inst => inst.SoundEmitter.PlaySound('rifts2/thrall_generic/death_pop')),
+      FrameEvent(20, inst => SetSpawnShadowScale(inst, 1)),
+      FrameEvent(46, inst => {
+        SetSpawnShadowScale(inst, 0.75);
+        inst.SoundEmitter.PlaySound('rifts2/thrall_generic/death_pop');
+      }),
+      FrameEvent(48, inst => SetSpawnShadowScale(inst, 0.5)),
+      FrameEvent(50, inst => SetSpawnShadowScale(inst, 0.25)),
+      FrameEvent(51, inst => inst.DynamicShadow.Enable(false)),
       FrameEvent(53, inst => {
         const pos = inst.getPosition().clone();
         pos.y = dstUnitsToWorld(3);

@@ -1,5 +1,5 @@
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
-import { prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
+import { DynamicShadows, prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
 import type { InventoryStore } from '@dontstarve-web/inventory';
 import * as CANNON from 'cannon-es';
 import { world, worldState } from './physics';
@@ -68,9 +68,12 @@ groundDisplay.bindOceanClock(worldState.clock);
 
 scene.background = new THREE.Color(initialSave.world.prefab === 'cave' ? 0x000000 : 0xbfd1e5);
 scene.add(ground, groundDisplay.root, player);
+const dynamicShadows = new DynamicShadows(scene);
+const dynamicShadowsReady = dynamicShadows.load(`${import.meta.env.BASE_URL}dst/data`);
 
 function disposeTerrain(): void {
   groundDisplay.dispose();
+  dynamicShadows.dispose();
   turfMap.dispose();
   ground.removeFromParent();
   ground.geometry.dispose();
@@ -448,6 +451,7 @@ export async function startScene(
             () => dstLighting.prewarm(scene, camera, preparation.signal),
             preparation.signal,
           ),
+          dynamicShadowsReady,
           PrewarmSounds(initialSave.world.prefab, initialSave.players.local.prefab),
           prewarmCachedBuilds(playerInstance.equipmentAssets, [
             'pan_flute.zip',

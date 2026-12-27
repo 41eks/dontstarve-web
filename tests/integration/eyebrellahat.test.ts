@@ -95,8 +95,15 @@ it('keeps its wearer dry and insulated until it is used up, when the next umbrel
   const player = playerStatsFixture({});
   testPlayer({ entity: player, inventory });
   const moisture = player.components.moisture!;
+  player.AddDynamicShadow().SetSize(1.3, 0.6);
+  const shadow = () => {
+    const { width, height } = player.sprite.sprite.value.shadow!;
+    return [width, height];
+  };
   const ranOut: unknown[] = [];
-  player.ListenForEvent('umbrellaranout', (_inst, data) => ranOut.push([data, inventory.GetEquippedItem('head')]));
+  player.ListenForEvent('umbrellaranout', (_inst, data) =>
+    ranOut.push([data, inventory.GetEquippedItem('head'), shadow()]),
+  );
   player.ListenForEvent('umbrellaranout', fns_OnUmbrellaRanOut);
   try {
     expect(moisture.GetMoistureRate()).toBeGreaterThan(0);
@@ -109,6 +116,7 @@ it('keeps its wearer dry and insulated until it is used up, when the next umbrel
     expect(moisture.GetMoistureRate()).toBe(0);
     expect(moisture.GetWaterproofness()).toBe(1);
     expect(inventory.IsInsulated()).toBe(true);
+    expect(shadow()).toEqual([2.2, 1.4]);
 
     first.components.fueled!.InitializeFuelLevel(2);
     scheduler.advanceTo(GetTime() + 1);
@@ -116,10 +124,12 @@ it('keeps its wearer dry and insulated until it is used up, when the next umbrel
     scheduler.advanceTo(GetTime() + 1);
     expect(first.isRemoved).toBe(true);
     // eyebrella_perish removes the hat before its wearer hears umbrellaranout.
-    expect(ranOut).toEqual([[{ prefab: EYEBRELLAHAT_ID, equipslot: 'head' }, null]]);
+    expect(ranOut).toEqual([[{ prefab: EYEBRELLAHAT_ID, equipslot: 'head' }, null, [1.3, 0.6]]]);
     expect(inventory.GetEquippedItem('head')).toBe(second);
+    expect(shadow()).toEqual([2.2, 1.4]);
 
     inventory.Unequip('head');
+    expect(shadow()).toEqual([1.3, 0.6]);
     expect(moisture.GetMoistureRate()).toBeGreaterThan(0);
     // Off its wearer, a used up hat only removes itself.
     second.components.fueled!.MakeEmpty();

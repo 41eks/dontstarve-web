@@ -58,7 +58,7 @@ declare module '../../componets/src/entityEvents' {
 
 /**
  * prefabs/beequeen.lua. Not ported: PushMusic and _playingmusic (Lua 340-349, 393-396), as DynamicMusic has no
- * triggeredevent; DynamicShadow (Lua 368); inspectable:RecordViews (Lua 403).
+ * triggeredevent; inspectable:RecordViews (Lua 403).
  */
 export const BEEQUEEN_ID = CONFIG.prefab;
 
@@ -128,6 +128,7 @@ export class BeeQueenInstance extends PrefabInstance {
   declare sg: BeeQueenGraph;
   declare brain: BeeQueenBrain | undefined;
   declare SoundEmitter: SoundEmitter;
+  declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
   /** The logical clip clock behind inst.AnimState, whose animover the stategraph waits on. */
   animstate!: AnimPlayback;
   /** TheWorld as the brain reads it. */
@@ -516,6 +517,8 @@ function fn(
 
   // Lua 356-370. MakeFlyingGiantCharacterPhysics (Lua 370) is the definition's physics.
   inst.AddSoundEmitter();
+  // Lua 359, 366
+  inst.AddDynamicShadow().SetSize(4, 2);
   inst.setRotation(0);
   inst.setScale(CONFIG.scale);
 
@@ -632,6 +635,7 @@ function fn(
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.onRemove(() => inst.erosion.dispose());
   pauseAsleep(inst);

@@ -397,6 +397,8 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   const random = world.random ?? Math.random;
   const inst = new BeefaloInstance();
   inst.AddSoundEmitter();
+  // Lua 1071, 1077
+  inst.AddDynamicShadow().SetSize(6, 2);
   inst.sounds = sounds;
   inst.BindWorld({
     fx: world.fx,

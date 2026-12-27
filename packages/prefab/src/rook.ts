@@ -273,9 +273,10 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.shakeCamera = world.shakeCamera;
   inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
 
-  // Lua 145-160. MakeCharacterPhysics (Lua 153) is the definition's physics and SetBank its assets. Not ported (Lua
-  // 150, 155): DynamicShadow.
+  // Lua 145-160. MakeCharacterPhysics (Lua 153) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();
+  // Lua 150, 155
+  inst.AddDynamicShadow().SetSize(3, 1.25);
   inst.setRotation(0);
   inst.setScale(CONFIG.scale);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
@@ -363,6 +364,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

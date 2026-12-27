@@ -4,6 +4,8 @@ import { WaterProofer } from '../../componets/src/waterproofer';
 import { addComponent } from './components';
 import {
   EYEBRELLAHAT_CONFIG,
+  type eyebrella_onequip as EyebrellaOnEquip,
+  type eyebrella_onunequip as EyebrellaOnUnequip,
   type eyebrella_custom_init as EyebrellaCustomInit,
   type eyebrella_perish as EyebrellaPerish,
 } from './generated/eyebrellahat.schema';
@@ -11,22 +13,23 @@ import { MakeHauntableLaunch } from './standardcomponents';
 
 export const EYEBRELLAHAT_ID = 'eyebrellahat';
 
-// Not ported (Lua 1291-1305): DynamicShadow. Without it these two only call opentop_onequip and _onunequip, which are
-// hats.ts's WornHat.
-// export const eyebrella_onequip: EyebrellaOnEquip = (inst, owner) => {
-//   // Lua 1292: fns.opentop_onequip(inst, owner)
-//   // Lua 1294: owner.DynamicShadow
-//   if (owner.DynamicShadow) {
-//     // Lua 1295: owner.DynamicShadow:SetSize(2.2, 1.4)
-//   }
-// };
-// export const eyebrella_onunequip: EyebrellaOnUnequip = (inst, owner) => {
-//   // Lua 1300: _onunequip(inst, owner)
-//   // Lua 1302: owner.DynamicShadow
-//   if (owner.DynamicShadow) {
-//     // Lua 1303: owner.DynamicShadow:SetSize(1.3, 0.6)
-//   }
-// };
+/** hats.lua 1291-1297. */
+export const eyebrella_onequip: EyebrellaOnEquip = (_inst, owner) => {
+  // Lua 1292: fns.opentop_onequip(inst, owner) runs first: hats.ts WornHat.onequip draws the hat and starts its fuel.
+  // Lua 1294-1296
+  if (owner.DynamicShadow) {
+    owner.DynamicShadow.SetSize(2.2, 1.4);
+  }
+};
+
+/** hats.lua 1299-1305. */
+export const eyebrella_onunequip: EyebrellaOnUnequip = (_inst, owner) => {
+  // Lua 1300: _onunequip(inst, owner) runs first: hats.ts WornHat.onunequip clears the art and stops the fuel.
+  // Lua 1302-1304
+  if (owner.DynamicShadow) {
+    owner.DynamicShadow.SetSize(1.3, 0.6);
+  }
+};
 
 /** hats.lua 1307-1326: fueled:SetDepletedFn(eyebrella_perish). */
 export const eyebrella_perish: EyebrellaPerish = inst => {
@@ -38,10 +41,10 @@ export const eyebrella_perish: EyebrellaPerish = inst => {
     const owner = inst.components.inventoryitem.owner;
     // Lua 1311: owner ~= nil
     if (owner) {
-      // Not ported (Lua 1312-1314): DynamicShadow.
-      //   if owner.DynamicShadow then
-      //       owner.DynamicShadow:SetSize(1.3, 0.6)
-      //   end
+      // Lua 1312-1314
+      if (owner.DynamicShadow) {
+        owner.DynamicShadow.SetSize(1.3, 0.6);
+      }
       // Lua 1315-1319: local data = { prefab = inst.prefab, equipslot = equippable.equipslot }
       const data = { prefab: inst.prefab, equipslot: equippable.equipslot };
       // Lua 1320: inst:Remove()--generic_perish(inst)

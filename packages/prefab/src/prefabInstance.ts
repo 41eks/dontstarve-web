@@ -49,6 +49,7 @@ import { watchTileActivity } from './tileActivity';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
 import { GetTileInfo, type TileInfo } from './groundTiles';
 import { isLandTile } from './groundTileQuads';
+import { DynamicShadow } from './dynamicShadow';
 import { Transform, type ReadonlyVector3 } from './transform';
 import { EntityGrid } from './entityGrid';
 import {
@@ -671,6 +672,12 @@ export class PrefabInstance<
     const emitter = (this.SoundEmitter = new SoundEmitter(atListener ? undefined : position));
     this.onRemove(() => emitter.OnRemoveEntity());
     return emitter;
+  }
+  /** inst.DynamicShadow, once AddDynamicShadow made it. */
+  DynamicShadow?: DynamicShadow;
+  /** inst.entity:AddDynamicShadow(). */
+  AddDynamicShadow(): DynamicShadow {
+    return (this.DynamicShadow ??= new DynamicShadow(this.sprite));
   }
   /** inst.Follower, once AddFollower made it. */
   Follower?: Follower;
@@ -1626,6 +1633,7 @@ export class PrefabInstance<
       return;
     }
     this.addTag('INLIMBO');
+    this.DynamicShadow?.Enable(false);
     this.minimap.SetEnabled(false);
     // entity:RemoveFromScene takes the body out of the physics world.
     if (this.physicsState?.json.value) {
@@ -1642,6 +1650,7 @@ export class PrefabInstance<
       return;
     }
     this.removeTag('INLIMBO');
+    this.DynamicShadow?.Enable(true);
     this.minimap.SetEnabled(true);
     if (this.physicsState?.json.value) {
       this.physicsState.SetActive(true);

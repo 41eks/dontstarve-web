@@ -49,7 +49,8 @@ export type BlinkFn<Inst> = LuaFn<[inst: Inst, position: THREE.Vector3, caster: 
 /**
  * components/blinkstaff.lua: Blink hides the caster in its stategraph's quicktele state and Physics:Teleports it a
  * quarter second later, with the fx and sounds at both ends. IsTeleportingPermittedFromPointToPoint always permits:
- * no vault or wagpunk arena is ported. The DynamicShadow follows Hide / Show.
+ * no vault or wagpunk arena is ported. Hide also keeps the DynamicShadow from drawing, so its Enable
+ * calls (Lua 42-44, 78-80) change nothing.
  */
 export class BlinkStaff<Inst extends BlinkStaffInst = BlinkStaffInst> {
   onblinkfn?: BlinkFn<Inst>;

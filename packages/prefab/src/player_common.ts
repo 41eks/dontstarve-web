@@ -1307,8 +1307,8 @@ function fn(
   inst.AnimState.DeclareAnimationAssets(animationArchives, resources.archives);
   // Lua 2418. The local player is the sound listener.
   inst.AddSoundEmitter({ atListener: true });
-  // Not ported (Lua 2419-2419): dynamic shadows.
-  //   inst.entity:AddDynamicShadow()
+  // Lua 2419
+  inst.AddDynamicShadow();
   // Lua 2420-2421. MiniMapEntity and Light are part of PrefabInstance.
   // Not ported (Lua 2422-2423): LightWatcher and networking.
   //   inst.entity:AddLightWatcher()
@@ -1327,8 +1327,8 @@ function fn(
   //   ex_fns.SetupOverrideSymbols(inst)
   // Lua 2440
   SetupOverrideBuilds(inst);
-  // Not ported (Lua 2442-2442): dynamic shadows.
-  //   inst.DynamicShadow:SetSize(1.3, .6)
+  // Lua 2442
+  inst.DynamicShadow?.SetSize(1.3, 0.6);
 
   // Lua 2444: inst.MiniMapEntity:SetIcon(name..".png")
   inst.minimap.SetIcon(name + '.png');

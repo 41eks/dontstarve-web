@@ -416,6 +416,8 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();
+  // Lua 352, 359
+  inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.AnimState.DeclareAnimationAssets(CONFIG.animationArchives, sprites.archives);
   inst.AnimState.SetBuild(normalArchive);
   inst.setRotation(0);
@@ -473,6 +475,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     1 / 30,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

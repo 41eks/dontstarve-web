@@ -207,9 +207,10 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   inst.wetness = world.getWatchWorldContent(WorldContentKey.Wetness, stop => inst.onRemove(stop));
   inst.SpawnMoveFx = at => world.spawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;
 
-  // Lua 88-96, 115-116. The physics (Lua 98-112) and the bank are the definition's. Not ported (Lua 91, 95):
-  // DynamicShadow.
+  // Lua 88-96, 115-116. The physics (Lua 98-112) and the bank are the definition's.
   inst.AddSoundEmitter();
+  // Lua 91, 95
+  inst.AddDynamicShadow().SetSize(2, 1);
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
@@ -284,6 +285,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   health.SetDeathFade(() => {
     inst.persists = false;

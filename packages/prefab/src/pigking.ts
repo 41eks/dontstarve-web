@@ -45,7 +45,7 @@ const ANIMATION_LENGTHS = animationLengths(PIG_KING_ARCHIVE);
 
 /**
  * pigking.lua fn: obstacle physics, minimap icon, trader, SGpigking and the isnight watcher. The minigame, hauntable,
- * DynamicShadow, music, camera focus and the special-event trades are not ported.
+ * music, camera focus and the special-event trades are not ported.
  */
 export class PigKingInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { trader: Trader<TradeItem> };
@@ -81,6 +81,8 @@ export class PigKingInstance extends PrefabInstance {
     this.animstate = new AnimPlayback(ANIMATION_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
     this.AddSoundEmitter();
+    // Lua 625, 634
+    this.AddDynamicShadow().SetSize(10, 5);
     this.SetStateGraph(inst => new PigKingStateGraph(inst));
 
     // WatchWorldState("isnight", OnIsNight) and OnIsNight(inst, TheWorld.state.isnight).

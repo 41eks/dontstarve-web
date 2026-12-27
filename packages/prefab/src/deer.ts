@@ -383,6 +383,7 @@ function BindDeathFadeAndClock(inst: DeerInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.components.health.SetDeathFade(() => {
     inst.persists = false;
@@ -427,9 +428,10 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.deerherding = world.deerherding;
   inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
 
-  // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets. Not
-  // ported (Lua 436, 439): DynamicShadow.
+  // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets.
   inst.AddSoundEmitter();
+  // Lua 436, 439
+  inst.AddDynamicShadow().SetSize(1.75, 0.75);
   inst.setRotation(0);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
@@ -527,6 +529,7 @@ function erodeAway(inst: PrefabInstance): void {
     amount => inst.sprite.setErosion(amount),
     () => inst.remove(),
     FRAMES,
+    inst,
   );
   inst.onRemove(() => erosion.dispose());
   erosion.start();

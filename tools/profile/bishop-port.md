@@ -484,6 +484,6 @@ Compared with the recordings:
 Timing: states are within one tick of Lua's and calls within two. Lua compares float sums of dt with a frame's time;
 `stategraph.ts` uses an epsilon. Work due on the tick a state changes may run on one side only.
 
-Not ported: `drownable` with the hop, sink and void states, `DynamicShadow`, the electrocute fx entity, `SetBloomEffectHandle`
+Not ported: `drownable` with the hop, sink and void states, the electrocute fx entity, `SetBloomEffectHandle`
 on whole sprites, the client's net event listeners, and befriending through gears, which needs a `leader` on players.
 `OnUpdate` runs once a rendered frame, so the hit's light flickers with the frame rate.

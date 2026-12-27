@@ -209,7 +209,7 @@ const states: StateDefinition<Inst, Name>[] = [
     tags: ['flight', 'busy', 'noelectrocute'],
     onenter: inst => {
       inst.physics.Stop();
-      // Not ported (Lua 200): inst.DynamicShadow:Enable(false); no DynamicShadow is ported.
+      inst.DynamicShadow.Enable(false);
       inst.AnimState.PlayAnimation(clips.walk_pre.name);
       StartFlap(inst);
     },
