@@ -50,6 +50,7 @@ A step names an entity argument by string. `prefab:<name>` is the entity the `fn
 From the repository root, set `DST_LUA_ROOT` to the original scripts directory and run both checks. The recorder and replay runtime are shared by every profile, so the full verification can catch changes to other snapshots.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 node --test tools/profile/*.test.mjs
 pnpm extract:lua --check
 ```

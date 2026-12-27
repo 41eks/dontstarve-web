@@ -227,7 +227,7 @@ return Prefab("zzpuff", fn)`,
   assert.match(text, /Ported: the scale fx\.spawn takes \(Lua 2\)/);
 });
 
-test('an effect parented to an entity and following its symbol, or chained to a parent, attaches through fx.attach', () => {
+test('an effect parented to an entity and following its symbol attaches through fx.attach', () => {
   const text = emitPrefabScaffold(
     `local function splash(inst)
   local fx = SpawnPrefab("splash")
@@ -235,13 +235,9 @@ test('an effect parented to an entity and following its symbol, or chained to a 
   fx.entity:AddFollower()
   fx.Follower:FollowSymbol(inst.GUID, "swap_object", 0, -20, 0)
 end
-local function ember(inst)
-  SpawnPrefab("ember_short_fx").entity:SetParent(inst.entity)
-end
 local function fn()
   local inst = CreateEntity()
   inst:ListenForEvent("attacked", splash)
-  inst:ListenForEvent("death", ember)
   return inst
 end
 return Prefab("zzsplash", fn)`,
@@ -253,5 +249,22 @@ return Prefab("zzsplash", fn)`,
     /inst\.worldServices\?\.fx\?\.attach\?\.\("splash", \{ parent: inst, follow: \{ target: inst, symbol: "swap_object", y: -20 \} \}\);/,
   );
   assert.equal(text.match(/Ported: the attachment fx\.attach takes \(Lua 2\)/g)?.length, 3);
+});
+
+// Needs the original scripts: fx.lua is what tells that ember_short_fx is an effect.
+test('an effect chained to a parent attaches through fx.attach', { skip: !process.env.DST_LUA_ROOT }, () => {
+  const text = emitPrefabScaffold(
+    `local function ember(inst)
+  SpawnPrefab("ember_short_fx").entity:SetParent(inst.entity)
+end
+local function fn()
+  local inst = CreateEntity()
+  inst:ListenForEvent("death", ember)
+  return inst
+end
+return Prefab("zzember", fn)`,
+    'prefabs/zzember.lua',
+    { luaRoot: process.env.DST_LUA_ROOT },
+  );
   assert.match(text, /inst\.worldServices\?\.fx\?\.attach\?\.\("ember_short_fx", \{ parent: inst \}\);/);
 });

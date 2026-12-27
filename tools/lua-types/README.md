@@ -212,6 +212,7 @@ peak memory, and hashes of the Lua and TS inputs. `compare` prints both counts a
 changed, grouped by kind (`unknown → known`, `scaffold known → open`, `conflict added`, …), and exits non-zero when anything changed.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm types:baseline write ../baseline-main          # on the commit before the change, about 2 minutes
 pnpm types:baseline write ../baseline-new           # with the change; --types or --scaffolds for one part
 pnpm types:baseline write ../baseline-order --types --order 1   # the same types in another walk order
