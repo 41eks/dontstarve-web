@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, glommer, shadow leech, carpentry station, bee, punching bag, frog, spider, spider warrior, spider healer, rook, bishop, ruins nightmare, knight, shadow thrall horns, shadow thrall hands, hound, malbatross mast, rope bridge, support pillar, oasis lake, farming soil moisture, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
+"""Mirror source rock, cave hole, pillar, moon fissure, water tree pillar, atrium overgrowth, atrium rubble, reeds, grass gekko, glommer, shadow leech, lunar grazer, carpentry station, bee, punching bag, frog, spider, spider warrior, spider healer, rook, bishop, ruins nightmare, knight, shadow thrall horns, shadow thrall hands, hound, malbatross mast, rope bridge, support pillar, oasis lake, farming soil moisture, hive and telelocator focus world art, retaining split animation/build archives and original bytes."""
 import argparse
 import runpy
 import zipfile
@@ -223,6 +223,8 @@ ASSETS = {
     'daywalker_pillar': ['daywalker_pillar.zip', 'daywalker_hole.zip'],
     # shadow_leech.lua Asset("ANIM", "anim/shadow_leech.zip"): one archive holds the bank and the build.
     'shadow_leech': ['shadow_leech.zip'],
+    # lunar_grazer.lua Asset("ANIM", "anim/lunar_grazer.zip"): the grazer, its core fx and debris share one archive.
+    'lunar_grazer': ['lunar_grazer.zip'],
     # carpentry_station.lua Asset("ANIM", "anim/carpentry_station.zip"): one archive holds the bank and the build.
     'carpentry_station': ['carpentry_station.zip'],
     # rocks.lua rock_petrified_tree: the four size banks/builds.
