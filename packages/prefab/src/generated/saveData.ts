@@ -463,6 +463,14 @@ export interface BookstationSaveData {
   burnt?: boolean;
 }
 
+/** bundlewrap_blueprint. */
+export interface BundlewrapBlueprintSaveData {
+  /** runtime. */
+  is_rare?: boolean;
+  /** runtime. */
+  recipetouse: string;
+}
+
 /** bunnyman. */
 export interface BunnymanSaveData {
   /** save. */
@@ -4162,6 +4170,7 @@ export interface PrefabSaveData {
   book_horticulture_spell: BookHorticultureSpellSaveData;
   booklight: BooklightSaveData;
   bookstation: BookstationSaveData;
+  bundlewrap_blueprint: BundlewrapBlueprintSaveData;
   bunnyman: BunnymanSaveData;
   burntground: BurntgroundSaveData;
   campfire: CampfireSaveData;

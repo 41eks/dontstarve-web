@@ -1148,6 +1148,11 @@ BookstationSaveData = with_config(STRICT)(TypedDict("BookstationSaveData", {
     "burnt": NotRequired[StrictBool],
 }))
 
+BundlewrapBlueprintSaveData = with_config(STRICT)(TypedDict("BundlewrapBlueprintSaveData", {
+    "is_rare": NotRequired[StrictBool],
+    "recipetouse": str,
+}))
+
 BunnymanSaveData = with_config(STRICT)(TypedDict("BunnymanSaveData", {
     "_vampireinitialized": StrictBool,
     "vampire": NotRequired[StrictBool],
@@ -3604,6 +3609,7 @@ PREFAB_SAVE_DATA = {
     "book_horticulture_spell": BookHorticultureSpellSaveData,
     "booklight": BooklightSaveData,
     "bookstation": BookstationSaveData,
+    "bundlewrap_blueprint": BundlewrapBlueprintSaveData,
     "bunnyman": BunnymanSaveData,
     "burntground": BurntgroundSaveData,
     "campfire": CampfireSaveData,

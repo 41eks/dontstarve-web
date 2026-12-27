@@ -2213,6 +2213,32 @@
       },
       "additionalProperties": false
     },
+    "bundlewrap_blueprint": {
+      "title": "BundlewrapBlueprintSaveData",
+      "type": "object",
+      "properties": {
+        "is_rare": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime"
+          ]
+        },
+        "recipetouse": {
+          "type": "string",
+          "examples": [
+            "bundlewrap",
+            "rope"
+          ],
+          "x-dst-sources": [
+            "runtime"
+          ]
+        }
+      },
+      "required": [
+        "recipetouse"
+      ],
+      "additionalProperties": false
+    },
     "bunnyman": {
       "title": "BunnymanSaveData",
       "type": "object",
