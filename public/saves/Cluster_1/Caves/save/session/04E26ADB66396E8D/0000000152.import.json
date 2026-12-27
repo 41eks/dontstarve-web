@@ -545,6 +545,7 @@
     "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
+    "campfire",
     "nightlight",
     "magician_chest",
     "rabbithouse",
@@ -1077,6 +1078,10 @@
       "imported": 0
     },
     "punchingbag": {
+      "source": 0,
+      "imported": 0
+    },
+    "campfire": {
       "source": 0,
       "imported": 0
     },
