@@ -6504,3 +6504,52 @@ and `--replay` do not apply. Its world state is `animnum` (1-3), which `set_bone
 - The strikes call the callbacks in the order of `Workable:WorkedBy_Internal` (`workable.lua` 151-164); `workable` is a
   stand-in here. `lootdropper` is one too: the third boneshard's 0.5 chance is in `lootTable`, not rolled.
 - `--unexecuted` is empty. `clipsNotInBank` and `dynamicClips` are empty, and the bank holds only the six clips played.
+
+## Driftwood trees (`driftwood_tall`, `driftwood_small1`, `driftwood_small2`)
+
+```bash
+python3 packages/prefab/scripts/import-rocks.py --prefab driftwood_trees --check
+for prefab in driftwood_tall driftwood_small1 driftwood_small2; do
+  pnpm extract:lua --prefab $prefab
+  pnpm extract:lua --prefab $prefab --unexecuted
+  pnpm extract:lua --prefab $prefab --check
+done
+for fn in on_chop dig_up_driftwood_stump make_stump on_chopped_down on_chopped_down_burnt on_burnt GetStatus onsave onload fn driftwood_tall; do
+  pnpm extract:lua --prefab driftwood_tall --state-drafts --scaffold "$fn"
+done
+pnpm extract:lua --prefab driftwood_small1 --state-drafts --scaffold driftwood_small1
+pnpm extract:lua --prefab driftwood_small2 --state-drafts --scaffold driftwood_small2
+```
+
+`prefabs/driftwood_trees.lua` returns these three, each `fn(type_name, is_large)`; [driftwood-tree-profile.mjs](../profile/driftwood-tree-profile.mjs)
+holds what their configs share. They have no stategraph, brain, child entity or skin, so `--declarations` and `--replay`
+do not apply. The scenarios call the Lua callbacks directly; `workable`, `burnable`, `lootdropper` and `hauntable` are
+stand-ins. "Small" is both small trees, whose recordings differ only in the bank, its frame counts and the constructor.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `driftwood_<type>`, Play `idle`, one facing, tags `blocker`, `plant`, `tree`, `SnowCovered`; capsule 0.25 (tall) or 1 (small) by 2 |
+| `master`, `master-seed-43`, `-44` | seeds 42-44 | CHOP work 12 (tall) or 6 (small); every master draws its own colour in 0.7-1.0, equal on the three channels, and its own propagator |
+| `master-chop` | `on_chop` with 2 left by a player, then by a ghost; save | Play `chop` twice, the chop sound for the player only; saves nothing |
+| `master-snow`, `-hail`, `-hail-snow`, `-hail-clear` | snow on the ground, a workable buildup, both, neither | the `snow` layer shown, shown, shown, hidden; symbol `snow`, `lunarhail_buildup`, `lunarhail_snow_buildup`, `snow` |
+| `master-haunt` | the haunt callback before and after burning | returns `false` and does no work; cooldown 5, then 3 |
+| `master-burning` | `Ignite`; status; save | `BURNING`; saves `{ burnt = true }`, so a burning tree loads burnt |
+| `master-burnt` | burn, status, save, finish by a player, status, save, `animover` | Play `burnt`, `BURNT`, `{ burnt = true }`; Play `chop_burnt`, `BURNT`, then `{ burnt = true }` (tall) or `{ burnt = true, stump = true }` (small, which calls `make_stump`); `Remove` |
+| `master-burnt-ghost` | burn, finish by a ghost | the crumble sound without the axe's |
+| `master-load-burnt` | `OnLoad({ burnt = true })` twice | Play `burnt` once; the second finds the tag |
+| `master-load-none` | `OnLoad(nil)`, `OnLoad({})` | nothing changes |
+| `master-load-burnt-stump`, `-ocean` | `OnLoad({ burnt = true, stump = true })` on land and on the ocean | Play `stump` (not looped), `Remove`; `ash` on land only |
+| `master-fell-right` (tall) | the last strike from the camera's right, status, save, dig | Play `fallleft`, Push `stump` (not looped), loot 1 to the left; `CHOPPED`, `{ stump = true }`; digging spawns one `driftwood_log` and removes it |
+| `master-fell-left`, `master-fell-in-line` (tall) | from the left, or where the tree stands | Play `fallright`, Push `stump`, loot 1 to the right |
+| `master-load-stump` (tall) | `OnLoad({ stump = true })`, status, save, haunt, dig | Play `stump`; as the felled stump |
+| `master-stump-burnt` (tall) | that stump ignited, status, save, burnt | `CHOPPED` while it burns; saves both fields; `ash`, `Remove` |
+| `master-fell` (small) | the last strike, status, save, `animover` | Play `fall`, `DropLoot()` in place; no status; saves nothing, so a small tree saved mid-fall loads whole; `Remove` |
+
+- `--unexecuted` lists only branches of the other size and the other two constructors. Tall: 97-103, 116-117, 209-210, 252-253,
+  263-265, 267-269. Small: 53-56, 64-72, 82-96, 250-251 and the other two of 259-269.
+- `chopper == nil` (44, 110) is a condition no scenario passes; `on_chopped_down` would index nil at 86 for the tall tree.
+- `clipsNotInBank` is `fall` for the tall tree and `fallleft`, `fallright` and `stump` for a small one. The first three are the
+  other size's branches. A small tree does play the missing `stump` at 168, when it was saved during `chop_burnt`; it is
+  removed in the same call. `dynamicClips` is empty. The tall bank's `idle_chop_burnt` is never played.
+- `TheWorld.Map:IsOceanAtPoint` comes from a scenario step (`fixture`), and `TheCamera:GetRightVec()` is fixed at +x.
+- The colour preset (0.7 + a draw of 0.3) is from line 236; the config checks that each recorded draw fits it.
