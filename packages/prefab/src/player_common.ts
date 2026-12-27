@@ -74,6 +74,8 @@ import { Leader } from '../../componets/src/leader';
 import { Moisture } from '../../componets/src/moisture';
 import { Sanity, type SanityMode } from '../../componets/src/sanity';
 import { Eater } from '../../componets/src/eater';
+import { Inspectable } from '../../componets/src/inspectable';
+import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
 
@@ -1643,9 +1645,11 @@ function fn(
   //   inst:AddComponent("inventory")
   //   inst.components.inventory:DisableDropOnDeath()
   //   inst:AddComponent("bundler")
-  // Not ported (Lua 2733-2764): construction, inspection, weather and seasonal components.
+  // Not ported (Lua 2733-2734): construction.
   //   inst:AddComponent("constructionbuilder")
-  //   inst:AddComponent("inspectable")
+  // Lua 2736
+  addComponent(inst, 'inspectable', Inspectable);
+  // Not ported (Lua 2737-2747): what another player reads of this one, and temperature.
   //   inst.components.inspectable.getstatus = GetStatus
   //   inst.components.inspectable.getspecialdescription = GetDescription
   //   inst:AddComponent("playerinspectable")
@@ -1895,4 +1899,18 @@ function bindPlayerPrefab(
   inst.onRemove(() => body.removeEventListener('collide', onCollide));
 
   return { physics: inst.physics, body, instance: inst, display, model: display.model };
+}
+
+/** Lua 722-731: AddActivePlayerComponents, once the player is in the world. */
+export function AddActivePlayerComponents(inst: PlayerInstance): void {
+  // Not ported (Lua 723-724): HUD indicators and hearing.
+  //   inst:AddComponent("hudindicatorwatcher")
+  //   inst:AddComponent("playerhearing")
+  // Lua 725
+  addComponent(inst, 'raindomewatcher', RainDomeWatcher);
+  // Not ported (Lua 726-729): strafing and the vault's music.
+  //   inst:AddComponent("strafer")
+  //   if TheWorld:HasTag("cave") then
+  //     inst:AddComponent("vaultmusiclistener")
+  //   end
 }

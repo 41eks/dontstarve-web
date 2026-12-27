@@ -427,7 +427,7 @@ export class InventoryItem<
     }
   }
 
-  // Not ported (Lua 150-154): rain domes are not ported, and nothing calls it.
+  // Not ported (Lua 150-154): nothing calls it.
   // /** Lua 150-154. */
   // InheritWorldWetnessAtXZ(x: unknown, z: unknown): void {
   //   void [x, z];

@@ -33,8 +33,9 @@ export function registerRain(
     isCave,
     camera,
     player,
+    playerInstance,
     scene,
-  }: ScenePrefabInputs<'worldState' | 'inventory' | 'isCave' | 'camera' | 'player' | 'scene'>,
+  }: ScenePrefabInputs<'worldState' | 'inventory' | 'isCave' | 'camera' | 'player' | 'playerInstance' | 'scene'>,
 ) {
   const { registry } = target;
   const rain = new RainEffect({
@@ -44,6 +45,7 @@ export function registerRain(
     getFocus: () => player.position,
     camera,
     rate: worldState.weather.rainRate,
+    player: playerInstance,
     inventory,
     umbrellaSound: isCave ? CAVE_UMBRELLA_RAIN_SOUND : UMBRELLA_RAIN_SOUND,
   });

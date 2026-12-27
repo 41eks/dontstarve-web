@@ -13,7 +13,7 @@ import { animate, backTasks, middleTasks } from './animate';
 import { prewarmThroughContextLoss } from '@dontstarve-web/animation/prewarmScene';
 import { createAnimationUpdater } from './animation';
 import { ground, groundDisplay, turfMap, pathfinder } from './building';
-import { camera, followCamera } from './camera';
+import { camera, followCamera, TheFocalPoint } from './camera';
 import { createDeerHerd } from './scenePrefabs/creatures';
 import { KlausSackLoot } from '../packages/componets/src/klaussackloot';
 import type { FarmingManager } from '../packages/componets/src/farming_manager';
@@ -50,13 +50,13 @@ import { savePlayer, type PlayerSaveState, type RuntimeSaveState } from './save/
 import { storeMigratedPlayer } from './save/migration';
 import { createWorldClockUpdater } from './worldState';
 import { Locomotor } from '@dontstarve-web/prefab/locomotor';
-import { bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
+import { AddActivePlayerComponents, bindPlayerBuilder } from '@dontstarve-web/prefab/player_common';
 import { removeComponent } from '../packages/prefab/src/components';
 import { disposeTextureAssets } from '@dontstarve-web/animation/textureLoader';
 import { preloadAnimationArchives } from '@dontstarve-web/animation/preloadArchives';
 import { savedPrefabArchives } from './prefabDefinitions';
 import { GetTileAreaAtPoint } from '../packages/componets/src/tileManager';
-import { DisposeSounds, PlaySound, PrewarmSounds } from '@dontstarve-web/prefab/sound';
+import { DisposeSounds, PrewarmSounds } from '@dontstarve-web/prefab/sound';
 import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefab/groundItems';
 import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
 import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
@@ -205,7 +205,9 @@ export async function startScene(
       findHeaters: (position, radius, ignoredTags) =>
         prefabs.FindEntities(position, radius, ['HASHEATER'], ignoredTags),
     });
-    const dynamicMusic = new DynamicMusic(path => PlaySound(path));
+    const isCave = initialSave.world.prefab === 'cave';
+    const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
+    dynamicMusic.StartPlayerListeners(playerInstance);
     sharedPrefabDisposers.push(() => dynamicMusic.dispose());
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
@@ -241,7 +243,6 @@ export async function startScene(
     prefabDisposers.push(farming.dispose);
     farming_manager = farming.farming_manager;
     worldsettingstimer = farming.worldsettingstimer;
-    const isCave = initialSave.world.prefab === 'cave';
     const shardLink = createShardLink(isCave ? CAVES_SHARD : MASTER_SHARD, (shard, migration) => {
       // SerializeUserSession: the player's record travels with it; the shard it leaves is not saved.
       if (migration) {
@@ -317,6 +318,7 @@ export async function startScene(
       worldEvents,
       // TheCamera, which player_common.lua ShakeCamera shakes.
       TheCamera: followCamera,
+      TheFocalPoint,
       isCave,
       shard: shardLink,
       groundMap: turfMap,
@@ -325,6 +327,7 @@ export async function startScene(
     // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
     prefabs.track(playerInstance);
+    AddActivePlayerComponents(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.
     const inStartupArea = GetTileAreaAtPoint(player.position);
     const position = new THREE.Vector3();
@@ -573,5 +576,5 @@ function spawnMigratedPlayer(): void {
   playerInstance.tileTracker.sync();
   playerInstance.physics.Teleport();
   playerBody.velocity.set(0, 0, 0);
-  followCamera.snap();
+  followCamera.Snap();
 }

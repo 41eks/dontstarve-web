@@ -35,6 +35,8 @@ export interface RainfallOptions {
   /** Particles nearer than the focus are not drawn larger than they would be at its depth. */
   camera: THREE.Camera;
   rate: ReadonlySignal<number>;
+  /** Asked before each tick's particles: whether one that lands at a ground point falls. Without it, all do. */
+  getEmits?: () => ((landing: THREE.Vector3) => boolean) | undefined;
 }
 
 const TICK_TIME = 1 / 30;
@@ -83,6 +85,7 @@ export class Rainfall {
   private readonly age: Float32Array;
   /** Unit direction of screen-down, in world space. */
   private readonly fall = new THREE.Vector3(0, -1, 0);
+  private readonly landing = new THREE.Vector3();
   private readonly cameraPosition = new THREE.Vector3();
   private readonly right = new THREE.Vector3();
   private readonly up = new THREE.Vector3();
@@ -154,15 +157,22 @@ export class Rainfall {
   }
 
   /** rain.lua's emit_fn: a particle in the box over the emitter (CreateBoxEmitter + UnitRand). */
-  private emitParticle(x: number, z: number): void {
+  private emitParticle(x: number, z: number, emits: ((landing: THREE.Vector3) => boolean) | undefined): void {
     if (this.count >= this.options.fx.maxParticles) {
       return;
     }
+    const px = x + EMIT_HALF_EXTENT * unitRand(),
+      py = this.options.fx.emitHeight * WORLD_SCALE,
+      pz = z + EMIT_HALF_EXTENT * unitRand();
+    // The particle falls along the camera's -up, so it lands away from the point under it.
+    if (emits && this.fall.y < 0) {
+      const reach = py / -this.fall.y;
+      if (!emits(this.landing.set(px + this.fall.x * reach, 0, pz + this.fall.z * reach))) {
+        return;
+      }
+    }
     const i = this.count++;
-    this.position.set(
-      [x + EMIT_HALF_EXTENT * unitRand(), this.options.fx.emitHeight * WORLD_SCALE, z + EMIT_HALF_EXTENT * unitRand()],
-      i * 3,
-    );
+    this.position.set([px, py, pz], i * 3);
     // vy = -2 - 8 * UnitRand(), along screen-down.
     const speed = (2 + 8 * unitRand()) * WORLD_SCALE;
     this.velocity.set([this.fall.x * speed, this.fall.y * speed, this.fall.z * speed], i * 3);
@@ -172,8 +182,9 @@ export class Rainfall {
   /** The particle half of rain.lua's 30 Hz `updateFunc`. */
   private tick(): void {
     const { x, z } = this.options.getFocus();
+    const emits = this.numParticlesToEmit > 0 ? this.options.getEmits?.() : undefined;
     while (this.numParticlesToEmit > 0) {
-      this.emitParticle(x, z);
+      this.emitParticle(x, z, emits);
       this.numParticlesToEmit -= 1;
     }
     this.numParticlesToEmit += this.particlesPerTick;

@@ -900,31 +900,7 @@ export class Weather {
 
   // Lua 324-329: StopUmbrellaRainSound is rain.ts's.
 
-  // Lua 331-336. A constructor local function: it closes over the constructor's locals.
-  // StartBarrierSound(): void {
-  //   if (
-  //     Lua 332: not _barriersound
-  //     TODO<boolean>(332)
-  //   ) {
-  //     Lua 333: _barriersound = true
-  //     TODO<void>(333);
-  //     Lua 334: TheFocalPoint.SoundEmitter:PlaySound("meta2/voidcloth_umbrella/barrier_amb", "barriersound")
-  //     TODO<void>(334);
-  //   }
-  // }
-
-  // Lua 338-343. A constructor local function: it closes over the constructor's locals.
-  // StopBarrierSound(): void {
-  //   if (
-  //     Lua 339: _barriersound
-  //     TODO<boolean>(339)
-  //   ) {
-  //     Lua 340: _barriersound = false
-  //     TODO<void>(340);
-  //     Lua 341: TheFocalPoint.SoundEmitter:KillSound("barriersound")
-  //     TODO<void>(341);
-  //   }
-  // }
+  // Lua 331-343: StartBarrierSound and StopBarrierSound are rain.ts's.
 
   // Lua 345-354. A constructor local function: it closes over the constructor's locals.
   // SetGroundOverlay(overlay: unknown, level: unknown): void {

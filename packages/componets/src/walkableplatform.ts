@@ -1,5 +1,6 @@
 import { dstUnitsToWorld } from '../../animation/src/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import type { NetBool } from './netbool';
 import { COLLISION } from './physicsState';
 import type { WalkablePlatformPlayer } from './walkableplatformplayer';
 
@@ -175,6 +176,11 @@ export class WalkablePlatform {
   private StopUpdating(): void {
     // Lua 75
     this.manager.RemovePlatform(this.inst);
+  }
+
+  HasPlatformCamera(): boolean {
+    // Lua 21
+    return (this.inst as { readonly doplatformcamerazoom?: NetBool }).doplatformcamerazoom !== undefined;
   }
 
   GetEntitiesOnPlatform(): ReadonlySet<PrefabInstance> {

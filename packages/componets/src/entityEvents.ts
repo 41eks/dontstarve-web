@@ -130,6 +130,10 @@ export interface EntityEventData {
   /** rainimmunity.lua, as it is added (before it is on inst.components) and once it is removed. */
   gainrainimmunity: undefined;
   loserainimmunity: undefined;
+  /** raindomewatcher.lua, at the player: entering, each update under them, and leaving. */
+  enterraindome: undefined;
+  underraindomes: readonly PrefabInstance[];
+  exitraindome: undefined;
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */
@@ -151,6 +155,14 @@ export interface EntityEventData {
   /** walkableplatformplayer.lua GetOnPlatform and GetOffPlatform, at the player: the platform. */
   got_on_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
   got_off_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
+  /** walkableplatformplayer.lua TestBoatMusic: the player's boat picked up speed. */
+  playboatmusic: undefined;
+  /** player_common.lua EnableBoatCamera. */
+  enableboatcamera: boolean;
+  /** walkableplatformplayer.lua player_zoom: a step in DST units. */
+  zoomcamera: { readonly zoomout?: boolean; readonly zoom?: number };
+  /** boat.lua's doplatformcamerazoom changed, at the boat. */
+  doplatformcamerazoomdirty: undefined;
   /** hunger.lua SetCurrent. */
   hungerdelta: {
     readonly oldpercent: number;

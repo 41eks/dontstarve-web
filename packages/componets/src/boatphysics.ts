@@ -1,8 +1,9 @@
-import { GetTick } from '@dontstarve-web/signals';
+import { GetTick, GetTime } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { BoatDrifter } from './boatdrifter';
+import type { NetBool } from './netbool';
 import type { CollisionContact } from './physicsState';
 import { WorldLimits } from './physicsWorld';
 import { SourceModifierList } from './sourcemodifierlist';
@@ -38,6 +39,8 @@ export interface BoatMast {
 
 export type BoatPhysicsInst = PrefabInstance & {
   readonly SoundEmitter: SoundEmitter;
+  /** boat.lua: the platform's camera zooms out while the boat sails. */
+  readonly doplatformcamerazoom?: NetBool;
   readonly sounds?: { readonly damage: Parameters<SoundEmitter['PlaySoundWithParams']>[0] };
 };
 
@@ -188,7 +191,7 @@ function on_death(inst: BoatPhysicsInst): void {
 /**
  * components/boatphysics.lua: the boat's velocity, in DST units per second, which rowing and sails feed, drag and
  * collisions take away, and the motor carries out. Not ported, as their components are not: boat drag (anchors), magnets,
- * the steering wheel's SetCanSteeringRotate and master_crewman, the platform's camera zoom and physicsmodifiedexternally.
+ * the steering wheel's SetCanSteeringRotate and master_crewman, and physicsmodifiedexternally.
  */
 export class BoatPhysics {
   private readonly inst: BoatPhysicsInst;
@@ -207,6 +210,7 @@ export class BoatPhysics {
   private readonly emergencybrakesources = new SourceModifierList(0, Math.max);
   halting = false;
   private was_moving = false;
+  private lastzoomtime?: number;
   /** OnCollide's: the objects hit lately and when, a vertical hit's removal, and the velocity the other boat reads. */
   readonly _recent_collisions = new Map<object, number>();
   invalid_collision_remove = false;
@@ -501,7 +505,18 @@ export class BoatPhysics {
         inst.removeTag('scarytoprey');
       }
     }
-    // Not ported (Lua 607-620): doplatformcamerazoom.
+
+    // Lua 607
+    const time = GetTime();
+    // Lua 608
+    if (this.lastzoomtime === undefined || time - this.lastzoomtime > 1) {
+      // Lua 609. The anchors, which would keep it in, are not ported.
+      const should_zoom_out = sail_force > 0;
+      // Lua 610-617
+      inst.doplatformcamerazoom?.set(should_zoom_out);
+      // Lua 619
+      this.lastzoomtime = time;
+    }
 
     // Lua 625-627. Not ported (Lua 622-623): steering_rotate, which turns the boat with its rudder.
     for (const mast of this.masts) {

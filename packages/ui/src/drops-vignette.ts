@@ -8,6 +8,7 @@ const RESOLUTION = { width: 1280, height: 720 };
 
 /** The player whose moisture splashes the screen: the moisturedelta event of moisture.lua DoDelta. */
 export interface DropsOwner {
+  readonly components: { readonly raindomewatcher?: { IsUnderRainDome(): boolean } };
   ListenForEvent(event: 'moisturedelta', fn: (inst: unknown, data: BadgeEvents['moisturedelta']) => void): () => void;
 }
 
@@ -59,15 +60,17 @@ export class DropsVignette {
 
     // Lua 142
     this.stopListening = owner.ListenForEvent('moisturedelta', (_inst, data) => {
-      // Not ported (Lua 143-148): raindomewatcher has no port, so the owner is never under a rain dome.
-      //   if owner.components.raindomewatcher ~= nil and owner.components.raindomewatcher:IsUnderRainDome() then
-      //     self.dropsplash = nil
-      //     if self.droptask ~= nil then
-      //       self.droptask:Cancel()
-      //       self.droptask = nil
-      //     end
-      // Lua 149
-      if (data.new > data.old) {
+      // Lua 143
+      if (owner.components.raindomewatcher?.IsUnderRainDome()) {
+        // Lua 144
+        this.dropsplash = undefined;
+        // Lua 145-148
+        this.droptask?.();
+        this.droptask = undefined;
+      } else if (
+        // Lua 149
+        data.new > data.old
+      ) {
         // Lua 150
         this.dropsplash = true;
         // Lua 151-153
