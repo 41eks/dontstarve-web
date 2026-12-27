@@ -84,6 +84,7 @@ export type FxAttachToOwner = (inst: PrefabInstance, owner: PrefabInstance) => v
 export type FollowSymbolFxFn = () => PrefabInstance;
 
 export const VOIDCLOTH_UMBRELLA_CONFIG = {
+  prefab: 'voidcloth_umbrella',
   archive: 'umbrella_voidcloth.zip',
   bank: 'umbrella_voidcloth',
   build: 'umbrella_voidcloth',

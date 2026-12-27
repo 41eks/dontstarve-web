@@ -417,6 +417,8 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("beef_bell")` 在鼠标位置生成皮弗娄牛铃，`c_give("beef_bell", count)` 放入物品栏（不堆叠）。拿着铃铛对野生皮弗娄牛使用 `USEITEMON`（建立联系），摇铃第 15 帧时绑定：牛跟随持铃者，铃铛换成 `idle2` 动画与 `beef_bell_linked` 图标，并带 `nobundling` 标签。已绑定的铃铛在物品栏右键 `STOPUSINGITEM`（断开联系）。牛已有主人、牛已死亡或身上另有已绑定的铃铛时不能绑定；捡起第二个已绑定的铃铛会丢下先前那个。`c_save()` 把绑定的牛存进铃铛的 `beef_record`（世界实体列表中不再单独出现），读档后重新生成并绑定。皮肤 `cowbell_round`。命名、骑乘、驯化和牛的服饰没有移植。
 
+`c_spawn("voidcloth_umbrella")` 在鼠标位置生成暗影伞。`c_give("voidcloth_umbrella", count)` 给予指定数量的独立暗影伞，默认一把。它装备在手部，`MAGIC` 燃料 7200 秒，佩戴时每秒消耗 1（酸雨时改为恢复 1），防水 1，佩戴者阴影变为 2.2×1.4，并带手持特效 `voidcloth_umbrella_fx`（随装备生成，不能单独 `c_spawn`）。放在地上可开关（`TURNON`／`TURNOFF`，冷却 0.5 秒）：打开时形成半径 16 的雨罩，罩内免雨，燃料每秒消耗 1.5，附近玩家掉理智，且不能捡起；放入物品栏或漂在水上时自动关闭。燃料耗尽后不消失，变为损坏形态并失去 `equippable`，手持时先放回物品栏再发 `umbrellaranout`；`forgerepairable` 只接受虚空布料修补套件 `voidcloth_kit`，该套件未移植。`c_save()` 保存剩余燃料（满燃料不写）、雨罩开关和湿度，读档后打开的雨罩直接处于展开状态。没有原版皮肤。
+
 `c_spawn("lunarplant_kit")` 在鼠标位置生成亮茄修补套件。`c_give("lunarplant_kit", count)` 给予指定数量，默认一个，每堆最多 10 个。把它拖到耐久不满的亮茄装备（当前只有 `pickaxe_lunarplant`）上右键执行 `REPAIR`（长动作）：目标耐久回满，损坏形态随之恢复，套件消耗一个，玩家收到 `repair` 事件。目标在水面漂浮或玩家搬运重物时不提供该动作；耐久已满时动作失败，不消耗套件。配方需要月亮锻造台，未移植，只能用调试命令获得。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
 
 `c_spawn("bandage")` 在鼠标位置生成蜂蜜药膏。`c_give("bandage", count)` 给予指定数量，默认一个，每堆最多 40 个。在物品栏中使用（`INVENTORY.healer`）给自己 `HEAL`，拖到其他有 `health` 的生物上（`USEITEM.healer`）给对方 `HEAL`：长动作 1 秒（带 `fasthealer` 标签时 0.5 秒）后回复 30 点生命（`HEALING_MEDLARGE`）并消耗一个。不能被治疗的对象（`health.canheal` 为假，如鬼魂）不提供该动作；目标已死亡或是鬼魂时动作失败，不消耗药膏。未移植：`efficientuser` 的倍率、`maxhealer`、骑乘分支、`ExtraHealRange`、控制器下的“治疗自己”字样。`c_save()` 保留 ID、地面位置、堆叠数和湿度。

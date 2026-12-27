@@ -123,6 +123,9 @@ export interface PrefabComponents extends ActionComponents {
   /** freezable.lua, which TheSim queries such as mandrake doareasleep check on any entity they find. */
   freezable?: import('../../componets/src/freezable').Freezable;
   colouradder?: import('../../componets/src/colouradder').ColourAdder;
+  colouraddersync?: import('../../componets/src/colouraddersync').ColourAdderSync;
+  highlightchild?: import('../../componets/src/highlightchild').HighlightChild;
+  updatelooper?: import('../../componets/src/updatelooper').UpdateLooper;
   planarentity?: import('../../componets/src/planarentity').PlanarEntity;
   planardamage?: import('../../componets/src/planardamage').PlanarDamage;
   phonograph?: import('./phonograph').PhonographController;
@@ -684,6 +687,8 @@ export class PrefabInstance<
   AddDynamicShadow(): DynamicShadow {
     return (this.DynamicShadow ??= new DynamicShadow(this.sprite));
   }
+  /** inst.highlightchildren: the entities drawn as part of this one, which highlightchild.lua also adds to. */
+  highlightchildren?: PrefabInstance[];
   /** inst.Follower, once AddFollower made it. */
   Follower?: Follower;
   /** inst.entity:AddFollower(). */
@@ -1972,6 +1977,17 @@ export interface EntityQuery {
  * call settle into their pose instead of playing a transition.
  */
 export let POPULATING = false;
+
+/** Runs `load` with POPULATING set to `populating`: the part of a saved entity's load that its prefab finishes later. */
+export function RunPopulating(populating: boolean, load: () => void): void {
+  const wasPopulating = POPULATING;
+  POPULATING = populating;
+  try {
+    load();
+  } finally {
+    POPULATING = wasPopulating;
+  }
+}
 
 /**
  * PopulateWorld's post pass, once every saved entity of the load exists: each one's EntityScript:LoadPostPass with

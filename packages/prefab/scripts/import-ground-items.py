@@ -514,6 +514,8 @@ def main():
     assets.add('anim/swap_multitool_axe_pickaxe.zip')
     # pickaxe_lunarplant.lua: one build holds the ground idle / broken clips and the held swap_pickaxe_lunarplant.
     add('pickaxe_lunarplant', 'pickaxe_lunarplant', 'pickaxe_lunarplant', 'idle', 'pickaxe_lunarplant')
+    # voidcloth_umbrella.lua: one build holds the ground clips, the dome's and the held swap_umbrella.
+    add('voidcloth_umbrella', 'umbrella_voidcloth', 'umbrella_voidcloth', 'idle', 'voidcloth_umbrella')
     # healingsalve.lua MakeHealingSalve('healingsalve'): its default bank and build are spider_gland_salve.
     add('healingsalve', 'spider_gland_salve', 'spider_gland_salve', 'idle', 'healingsalve')
     # MakeHealingSalve('healingsalve_acid' / 'healingsalve_fumarole', ...): ACID_DATA / FUMAROLE_DATA bank and build.

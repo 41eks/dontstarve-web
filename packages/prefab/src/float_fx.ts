@@ -37,18 +37,22 @@ function defaultEffects(size: Floater['size']): readonly FloatEffectDefinition[]
  * their idle_front_<size> / idle_back_<size> ripples on it, raised by the floater's vertical offset, scaled by its
  * scale and tinted by the ocean (SetOceanBlendParams); the back one is drawn behind the item (LAYER_BACKGROUND). The
  * item itself bobs and is cut at the waterline (SetFloatParams(-0.05, 1.0, bob_percent)), until it stops floating
- * (SetFloatParams(0, 0, 0)). `unitScale` converts DST units to scene units.
+ * (SetFloatParams(0, 0, 0)). `unitScale` converts DST units to scene units. An item whose floater changes size gives
+ * its `definitions` as a function, asked each time it starts to float.
  */
 export function bindFloatFx(
   inst: PrefabInstance,
   floater: Floater,
   sprites: SpriteResources,
   unitScale: number,
-  definitions: readonly FloatEffectDefinition[] = defaultEffects(floater.size),
+  definitions: readonly FloatEffectDefinition[] | (() => readonly FloatEffectDefinition[]) = defaultEffects(
+    floater.size,
+  ),
 ): void {
   let shown: (() => void) | undefined;
   const show = () => {
-    const effects = definitions.map(({ prefab, archive, bank, clip, loop, tags, tint, sortLayer }) => {
+    const shownDefinitions = typeof definitions === 'function' ? definitions() : definitions;
+    const effects = shownDefinitions.map(({ prefab, archive, bank, clip, loop, tags, tint, sortLayer }) => {
       const { instance, display } = createArchiveEntity(
         prefab,
         sprites.archive(

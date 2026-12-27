@@ -45,6 +45,45 @@
     }
   },
   "equipment": {
+    "voidcloth_umbrella": {
+      "skinArchives": {},
+      "maxFuel": 7200,
+      "ground": {
+        "animationArchive": "umbrella_voidcloth.zip",
+        "buildArchives": [
+          "umbrella_voidcloth.zip"
+        ],
+        "bank": "umbrella_voidcloth",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "nopunch",
+          "umbrella",
+          "acidrainimmune",
+          "shadow_item",
+          "show_broken_ui",
+          "lunarhailprotection",
+          "waterproofer",
+          "shadowlevel",
+          "groundonlymachine"
+        ],
+        "floater": {
+          "size": "large",
+          "verticalOffset": 0,
+          "scale": [
+            0.975,
+            0.455,
+            1
+          ],
+          "bankSwap": {
+            "floatIndex": -47,
+            "build": "umbrella_voidcloth",
+            "symbol": "swap_umbrella_float",
+            "bank": "umbrella_voidcloth"
+          }
+        }
+      }
+    },
     "bomb_lunarplant": {
       "skinArchives": {},
       "ground": {
