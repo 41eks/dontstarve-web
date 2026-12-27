@@ -15,6 +15,8 @@ def main():
                         help='mirror the three seating archives declared by player_common.lua')
     parser.add_argument('--wanda', action='store_true',
                         help='mirror the animation archives wanda.lua declares and the pocket watch portal one')
+    parser.add_argument('--woodie', action='store_true',
+                        help='mirror the animation archives woodie.lua declares for Woodie and his three were forms')
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[3] / 'public/dst/data'
     if args.chairs:
@@ -35,6 +37,23 @@ def main():
             relative = Path('anim') / f'{archive}.zip'
             mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
         description = f'{len(archives)} Wanda animation archives'
+    elif args.woodie:
+        # woodie.lua's assets and the *_basic banks it leaves to global.lua. The builds and skins come with the port.
+        kinds = {
+            'werebeaver': ('basic', 'groggy', 'dance', 'boat_jump', 'boat_plank', 'boat_sink', 'abyss_fall'),
+            'weremoose': ('basic', 'attacks', 'transform', 'groggy', 'dance', 'boat_jump', 'boat_plank', 'boat_sink',
+                          'abyss_fall'),
+            'weregoose': ('basic', 'groggy', 'dance', 'boat_jump', 'boat_plank', 'boat_sink'),
+        }
+        archives = [f'{form}_{kind}' for form, names in kinds.items() for kind in names]
+        archives += [f'player_{action}_{form}' for action in ('revive_to', 'amulet_resurrect', 'rebirth') for form in kinds]
+        archives += ['player_woodie', 'player_idles_woodie', 'player_actions_woodcarving', 'player_mount_woodcarving']
+        # The rider's clips, for the fall_off a transformation starts with.
+        archives += ['player_mount', 'player_mount_actions']
+        for archive in archives:
+            relative = Path('anim') / f'{archive}.zip'
+            mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
+        description = f'{len(archives)} Woodie animation archives'
     else:
         # skinprefabs.lua wortox_none.skins; ZIP holds build.bin, DYN holds KTEX atlases.
         with ZipFile(args.source / 'databundles/anim_dynamic.zip') as bundle:

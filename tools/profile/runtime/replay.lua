@@ -380,7 +380,7 @@ configure_banked_animation = function(inst, recorder, banks, on_play)
     local bank, clip
     recorder.extend(anim, nil, {
         SetBank = function(self, name)
-            bank = name
+            bank = name; recorder.currentBank = name -- configure_looper's clock reads `<bank>/<clip>` durations with it.
             return set_bank(self, name)
         end,
         SetBankAndPlayAnimation = function(self, name, next_clip, ...)
@@ -427,7 +427,7 @@ configure_looper = function(env, recorder, inst, replay, emit, make_target, anim
             IsCurrentAnimation = function(_, name) return clip == name end,
             GetCurrentAnimationFrame = function() return now() - started + offset end,
             GetCurrentAnimationLength = function()
-                return assert(animation_seconds[clip], "No mirrored duration for " .. tostring(clip))
+                return assert(object == inst.AnimState and recorder.currentBank and animation_seconds[recorder.currentBank .. "/" .. tostring(clip)] or animation_seconds[clip], "No mirrored duration for " .. tostring(clip))
             end,
             GetSymbolPosition = function(_, symbol)
                 local at = (replay.symbols or {})[symbol]

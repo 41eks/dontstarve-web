@@ -3448,6 +3448,19 @@ Wilson's set-up through `tools/profile/player-profile.mjs`. Her commands, scenar
 - `skins: true` records a character's base skins, which have no `init_fn`, with `base`: the build of each skin mode, the
   rarity, and the cuff, skirt and torso tuck data.
 
+## Woodie (`SGwilson`)
+
+`woodie-config.mjs` records `prefabs/woodie.lua`, a `MakePlayerCharacter` like Wanda's, into `generated/woodie.schema.ts`:
+the man and his beaver, moose and goose, which are modes of one entity. His commands, scenarios, expected results and gaps
+are in [the port checklist](../profile/woodie-port.md). `woodie.test.mjs` covers what the recorder gained for him:
+
+- `replayAnimationSeconds` may key a length by `<bank>/<clip>`. `GetCurrentAnimationLength` of the replay entity reads the key
+  of the bank `SetBank` last named, then the plain clip name. The forms' banks reuse Wilson's clip names with other lengths.
+- A replay's `actions` accepts a local function of `actions.lua` that an action calls, such as `DoToolWork`, by its name.
+- A replay entity with `toolWork: true` beside `workable` answers `ShouldRecoil` and records `WorkedBy_Internal`, which
+  `DoToolWork` calls. `worked: true` still records `WorkedBy`.
+- `run` reaches the callbacks of `drownable` and `frostybreather`.
+
 ## Wormlight plant
 
 ```sh

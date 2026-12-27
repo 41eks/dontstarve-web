@@ -15,6 +15,15 @@ const CHARACTER_ARCHIVES = [
   'player_actions_reversedeath.zip',
   'player_mount.zip',
   'player_mount_actions_useitem.zip',
+  'player_woodie.zip',
+  'player_idles_woodie.zip',
+  'player_actions_woodcarving.zip',
+  'player_mount_woodcarving.zip',
+  'player_mount_actions.zip',
+  // The were forms' own banks.
+  ...['revive_to', 'amulet_resurrect', 'rebirth'].flatMap(action =>
+    ['werebeaver', 'weremoose', 'weregoose'].map(form => `player_${action}_${form}.zip`),
+  ),
 ];
 /** The clips of a player bank across the mirrored player_*.zip archives, which split them by kind of action, and `extra`. */
 export function playerClips(extra = [], bank = 'wilson') {

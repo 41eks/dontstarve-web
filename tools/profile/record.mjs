@@ -125,11 +125,21 @@ function locateCallback(callback, readSource, sourceNodes, types) {
   return { ...callback, ...describeFunction(matches[0], file) };
 }
 
-/** Read the original assignment without executing the unrelated action registrations. Keep its Lua line numbers. */
+/**
+ * Read the original assignment without executing the unrelated action registrations. Keep its Lua line numbers.
+ * `name` can also be a local function of actions.lua that an action calls (DoToolWork), which becomes a global.
+ */
 function replayAction(name, readSource, sourceNodes, index) {
   const file = 'actions.lua';
   const source = readSource(file);
   const chunk = getSourceNodes(file, readSource, sourceNodes).find(node => node.type === 'Chunk');
+  const helper = chunk.body.find(
+    node => node.type === 'FunctionDeclaration' && node.isLocal && node.identifier.name === name,
+  );
+  if (helper) {
+    const text = index ? index.instrument(...helper.range) : luaText(source, helper);
+    return '\n'.repeat(helper.loc.start.line - 1) + text.replace('local ', '');
+  }
   const assignments = chunk.body.filter(
     node =>
       node.type === 'AssignmentStatement' &&
