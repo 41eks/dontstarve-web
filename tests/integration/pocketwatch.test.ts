@@ -3,7 +3,9 @@ import { World } from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
-import type { ItemEntity } from '../../packages/inventory/src';
+import type { Combat } from '../../packages/componets/src/combat';
+import type { InventoryStore, ItemEntity } from '../../packages/inventory/src';
+import type { PlayerInstance } from '../../packages/prefab/src/player_common';
 import { addComponent } from '../../packages/prefab/src/components';
 import type { PocketWatchInstance } from '../../packages/prefab/src/pocketwatch_common';
 import { pocketWatchMarkerPrefabs, RecallMarkerInstance } from '../../packages/prefab/src/pocketwatch_marker';
@@ -51,7 +53,9 @@ async function setup() {
   const prefab = wanda('/dst/data/anim', new World(), {});
   registerPlayer(prefab.model);
   await prefab.display.artLoaded();
-  const inst = prefab.instance;
+  const inst = prefab.instance as PlayerInstance & {
+    readonly components: { readonly inventory: InventoryStore; readonly combat: Combat };
+  };
   const inventory = createPickupInventory();
   const fx = { spawn: vi.fn(), attach: vi.fn() };
   const items = new ItemWorldFixture(
@@ -251,8 +255,20 @@ it('keeps the charge and mark of watches in the inventory and on the ground thro
       'pocketwatch_heal',
       new THREE.Vector3(3, 0, 3),
     ) as unknown as PocketWatchInstance;
-    for (const id of ['pocketwatch_parts', 'pocketwatch_dismantler']) {
-      s.items.prefabs.spawn(id, new THREE.Vector3(3, 0, 3));
+    const others = [
+      'pocketwatch_revive',
+      'pocketwatch_warp',
+      'pocketwatch_portal',
+      'pocketwatch_weapon',
+      'pocketwatch_parts',
+      'pocketwatch_dismantler',
+    ];
+    for (const id of others) {
+      const { ok } = await executeDebugCommand(`c_spawn("${id}")`, s.inventory, prefab => {
+        s.items.prefabs.spawn(prefab, new THREE.Vector3(3, 0, 3));
+        return true;
+      });
+      expect(ok, id).toBe(true);
     }
     heal.components.rechargeable.Discharge(120);
     const saved = deserializeSave(
@@ -269,8 +285,10 @@ it('keeps the charge and mark of watches in the inventory and on the ground thro
       SAVE_CATALOG,
     );
     const { entities } = saved.world as { entities: Record<string, EntitySaveRecord[]> };
-    expect(entities.pocketwatch_parts).toHaveLength(1);
-    expect(entities.pocketwatch_dismantler).toHaveLength(1);
+    for (const id of others) {
+      expect(entities[id], id).toHaveLength(1);
+      expect(reloaded.items.prefabs.restore(id, entities[id][0]).prefab).toBe(id);
+    }
     const [record] = entities.pocketwatch_heal;
     const restored = reloaded.items.prefabs.restore('pocketwatch_heal', record) as unknown as PocketWatchInstance;
     expect(restored.components.rechargeable).toMatchObject({ chargetime: 120, current: 0 });
@@ -429,7 +447,7 @@ it('strikes with the alarming clock, which burns nightmare fuel and only Wanda m
     s.ticks(2);
     expect(s.inventory.EquipFromInventory(clock)).toBe(true);
     expect(clock.hasTag('shadow_item')).toBe(true);
-    const fx = () => [...s.inst.children].filter(child => child.prefab === 'pocketwatch_weapon_fx');
+    const fx = () => [...(s.inst.children ?? [])].filter(child => child.prefab === 'pocketwatch_weapon_fx');
     expect(fx()).toHaveLength(1);
     // The equip event plays item_out first.
     s.ticks(30);

@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { scheduler } from '../../packages/signals/src/gameTimeScheduler';
+import type { InventoryStore } from '../../packages/inventory/src';
 import type { PlayerInstance } from '../../packages/prefab/src/player_common';
 import { Update } from '../../packages/prefab/src/update';
 import { wanda } from '../../packages/prefab/src/wanda';
@@ -31,7 +32,7 @@ async function newWanda(spawn = true) {
   const prefab = wanda('/dst/data/anim', new World(), {});
   registerPlayer(prefab.model);
   await prefab.display.artLoaded();
-  const inst = prefab.instance;
+  const inst = prefab.instance as PlayerInstance & { readonly components: { readonly inventory: InventoryStore } };
   const inventory = createPickupInventory();
   testPlayer({ entity: inst, inventory });
   addComponent(inst, 'talker', Talker);
