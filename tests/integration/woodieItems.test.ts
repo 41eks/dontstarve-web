@@ -141,6 +141,25 @@ it('turns into the form of the totem he eats', async () => {
   }
 }, 60_000);
 
+it('counts the monster meat he eats and turns at the second piece', async () => {
+  const s = await setup();
+  try {
+    for (const id of ['monstermeat', 'cookedmonstermeat', 'monstermeat_dried']) {
+      expect((await s.give(id, 2)).hasTag('monstermeat'), id).toBe(true);
+    }
+    const eat = () =>
+      s.inst.components.eater!.Eat(s.inventory.FindItem(item => item.prefab === 'monstermeat')!, s.inst);
+    expect(eat()).toBe(true);
+    s.ticks(150);
+    expect(s.inst.weremode.value).toBe(WEREMODES.NONE);
+    expect(eat()).toBe(true);
+    s.ticks(150);
+    expect(s.inst.weremode.value).not.toBe(WEREMODES.NONE);
+  } finally {
+    s.dispose();
+  }
+}, 60_000);
+
 it('keeps Lucy, the totems and his form through c_save', async () => {
   const s = await setup();
   const reloaded = await setup();
