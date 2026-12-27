@@ -10867,6 +10867,103 @@
           1.24
         ]
       }
+    },
+    "lucy": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/lucy.lua",
+      "name": "露西斧",
+      "icon": "lucy.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "lucy_axe.zip",
+      "buildArchives": [
+        "lucy_axe.zip",
+        "swap_lucy_axe.zip"
+      ],
+      "bank": "Lucy_axe",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "lucy_broadaxe": "dynamic/lucy_broadaxe.zip",
+        "lucy_chained": "dynamic/lucy_chained.zip",
+        "lucy_picnic": "dynamic/lucy_picnic.zip",
+        "lucy_punk": "dynamic/lucy_punk.zip"
+      },
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.2,
+          0.75,
+          1.2
+        ],
+        "bankSwap": {
+          "floatIndex": -11.0,
+          "build": "swap_lucy_axe",
+          "symbol": "swap_lucy_axe"
+        }
+      }
+    },
+    "wereitem_beaver": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
+      "name": "俗气海狸像",
+      "icon": "wereitem_beaver.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "wereitems.zip",
+      "buildArchives": [
+        "wereitems.zip"
+      ],
+      "bank": "wereitems",
+      "animation": "idle_beaver",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.2
+      }
+    },
+    "wereitem_moose": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
+      "name": "俗气鹿像",
+      "icon": "wereitem_moose.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "wereitems.zip",
+      "buildArchives": [
+        "wereitems.zip"
+      ],
+      "bank": "wereitems",
+      "animation": "idle_moose",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.2
+      }
+    },
+    "wereitem_goose": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
+      "name": "俗气鹅像",
+      "icon": "wereitem_goose.tex",
+      "atlas": "images/inventoryimages3.xml",
+      "animationArchive": "wereitems.zip",
+      "buildArchives": [
+        "wereitems.zip"
+      ],
+      "bank": "wereitems",
+      "animation": "idle_goose",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "floater": {
+        "size": "small",
+        "verticalOffset": 0.15,
+        "scale": [
+          1.3,
+          1.1,
+          1.3
+        ]
+      }
     }
   },
   "staticItems": {
@@ -13721,6 +13818,30 @@
       "itemId": "lantern",
       "name": "冬季盛宴提灯",
       "icon": "lantern_winter_alt.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "lucy_broadaxe": {
+      "itemId": "lucy",
+      "name": "阔斧",
+      "icon": "lucy_broadaxe.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "lucy_chained": {
+      "itemId": "lucy",
+      "name": "链斧",
+      "icon": "lucy_chained.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "lucy_picnic": {
+      "itemId": "lucy",
+      "name": "花格子露西尔",
+      "icon": "lucy_picnic.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
+    "lucy_punk": {
+      "itemId": "lucy",
+      "name": "朋克斧",
+      "icon": "lucy_punk.tex",
       "atlas": "images/inventoryimages2.xml"
     },
     "moonstaff_crystal": {

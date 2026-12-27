@@ -20,6 +20,8 @@ export class DynamicMusic {
   private readonly _soundemitter: SoundEmitter;
   /** TheWorld:HasTag("cave"): a cave watches no phase. */
   private readonly _iscave: boolean;
+  /** Lua 236. */
+  private _isenabled = true;
   private _isday = false;
   private _triggeredlevel?: number;
   private _busytheme?: (typeof BUSYTHEMES)[keyof typeof BUSYTHEMES];
@@ -102,7 +104,7 @@ export class DynamicMusic {
       // Lua 342
       this._extendtime = GetTime() + 15;
       // Lua 343
-    } else if (!this.dangerous && (this._extendtime === 0 || GetTime() >= this._extendtime)) {
+    } else if (!this.dangerous && (this._extendtime === 0 || GetTime() >= this._extendtime) && this._isenabled) {
       // Lua 345-348
       if (this._busytheme !== BUSYTHEMES.OCEAN) {
         this._soundemitter.KillSound('busy');
@@ -132,7 +134,7 @@ export class DynamicMusic {
     // Lua 789
     this._isday = phase === 'day';
     // Lua 790
-    if (this.dangerous) {
+    if (this.dangerous || !this._isenabled) {
       return;
     }
     // Lua 795-800
@@ -152,6 +154,10 @@ export class DynamicMusic {
   /** Lua 643-665, for a moonbase; each call keeps the music for 10 more seconds. */
   TriggerMoonbase(level: 1 | 2): void {
     if (level !== this._triggeredlevel) {
+      // Lua 648
+      if (!this._isenabled) {
+        return;
+      }
       // Lua 649-650
       this.StopBusy();
       this.StopDanger();
@@ -173,6 +179,19 @@ export class DynamicMusic {
       this._triggeredlevel = undefined;
       this._extendtime = 0;
       this._soundemitter.KillSound('danger');
+    }
+  }
+
+  /** Lua 868-878: `local function OnEnableDynamicMusic`. */
+  OnEnableDynamicMusic(enable: boolean): void {
+    if (this._isenabled !== enable) {
+      if (!enable) {
+        this.StopDanger();
+        this.StopBusy();
+        this._soundemitter.KillSound('busy');
+        this._busytheme = undefined;
+      }
+      this._isenabled = enable;
     }
   }
 

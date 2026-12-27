@@ -56,6 +56,13 @@ export interface EntityPersistData {
   /** wortox.lua OnSave, written by the character after player_common.lua. */
   freehops?: number;
   soulhopcost?: number;
+  /** woodie.lua onsave, and his wereness and wereeater records. */
+  isbeaver?: boolean;
+  ismoose?: boolean;
+  isgoose?: boolean;
+  fullmoontriggered?: boolean;
+  wereness?: import('../../componets/src/wereness').WerenessSave;
+  wereeater?: import('../../componets/src/wereeater').WereEaterSave;
   /** Player component records from EntityScript:GetPersistData. */
   age?: import('../../componets/src/age').AgeSave;
   hunger?: { hunger: number };
@@ -198,6 +205,8 @@ export interface EntityPersistData {
   /** rechargeable.lua and recallmark.lua OnSave of a pocket watch. */
   rechargeable?: import('../../componets/src/rechargeable').RechargeableSaveData;
   recallmark?: import('../../componets/src/recallmark').RecallMarkSaveData;
+  /** possessedaxe.lua OnSave, of Lucy. */
+  possessedaxe?: import('../../componets/src/possessedaxe').PossessedAxeSaveData;
   /** positionalwarp.lua OnSave of the player. */
   positionalwarp?: import('../../componets/src/positionalwarp').PositionalWarpSaveData;
   lunarhailbuildup?: import('../../componets/src/lunarhailbuildup').LunarHailBuildupSaveData;

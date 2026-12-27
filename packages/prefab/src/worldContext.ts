@@ -16,6 +16,8 @@ export interface WorldEvents {
   starvedtrapsouls: { numsouls: number; trap: import('../../inventory/src/entity').ItemEntity };
   atriumpowered: boolean;
   calling_moon_relics: { caller: { RegisterDevice(device: import('./prefabInstance').PrefabInstance): void } };
+  /** dynamicmusic.lua OnEnableDynamicMusic. */
+  enabledynamicmusic: boolean;
   spawnAsh: THREE.Vector3;
   resetruins: undefined;
   ms_sendlightningstrike: THREE.Vector3;

@@ -7,6 +7,8 @@ const MAX_TALKER_DURATION = 8;
 
 export interface TalkerInst {
   PushEvent(name: string, data?: unknown): void;
+  addTag?(tag: string): void;
+  removeTag?(tag: string): void;
   readonly components?: object;
 }
 
@@ -32,6 +34,31 @@ export class Talker {
     this.thread = new ComponentTimer(() => this.inst.PushEvent('ontalk', this.pending));
   }
 
+  /** talker.lua ignoring: the sources that silence it. */
+  private ignoring?: Set<unknown>;
+
+  /** Lua 133-142. */
+  IgnoreAll(source: unknown = this): void {
+    if (this.ignoring === undefined) {
+      this.ignoring = new Set([source]);
+      this.inst.addTag?.('ignoretalking');
+    } else {
+      this.ignoring.add(source);
+    }
+  }
+
+  /** Lua 144-155. */
+  StopIgnoringAll(source: unknown = this): void {
+    if (this.ignoring === undefined) {
+      return;
+    }
+    this.ignoring.delete(source);
+    if (this.ignoring.size === 0) {
+      this.ignoring = undefined;
+      this.inst.removeTag?.('ignoretalking');
+    }
+  }
+
   IsTalking(): boolean {
     return this.lineState.value !== undefined;
   }
@@ -42,7 +69,7 @@ export class Talker {
       health?: { IsDead(): boolean };
       sleeper?: { IsAsleep(): boolean };
     };
-    if (!force && (health?.IsDead() || sleeper?.IsAsleep())) {
+    if (!force && (this.ignoring !== undefined || health?.IsDead() || sleeper?.IsAsleep())) {
       return;
     }
     this.ShutUp();

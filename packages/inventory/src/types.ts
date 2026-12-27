@@ -57,6 +57,8 @@ export interface InventoryItemSpec {
   savesCharge?: true;
   /** recallmark.lua on the item, which saves the position it marked. */
   savesRecallMark?: true;
+  /** possessedaxe.lua on the item, which saves the axe it turns back into. */
+  savesPossessedAxe?: true;
   /** The creature state the item's prefab saves on its stack: mole.lua's `mole`, lightflier.lua's `lightflier`. */
   creatureState?: 'mole' | 'lightflier' | 'butterfly' | 'rabbit' | 'carrat' | 'canary' | 'spider' | 'bee';
   /** inventory.lua on the item: the one item it holds and how many, as the phonograph holds a record. */

@@ -20,6 +20,7 @@ const ANIMATION_ARCHIVES = [
   'player_actions_item.zip',
   'player_idles_wortox.zip',
   'player_idles_wanda.zip',
+  'player_idles_woodie.zip',
   'player_emotesxl.zip',
 ];
 
@@ -34,6 +35,7 @@ const emotes_to_choose = ['emoteXL_waving1', 'emoteXL_waving2', 'emoteXL_waving3
 const player_emotes_to_choose: Readonly<Record<string, string>> = {
   wortox: 'idle_wortox',
   wanda: 'idle_wanda',
+  woodie: 'idle_woodie',
 };
 
 // Lua 31-32
@@ -218,8 +220,16 @@ export class SkinsPuppet extends Button {
       const r = Math.random();
       // Lua 137
       if (r > 0.3) {
-        // Not ported (Lua 138-186): the idle props and builds of wendy, warly, willow, woodie, wes, webber, wanda and
+        // Not ported (Lua 138-186): the idle props and builds of wendy, warly, willow, wes, webber, wanda and
         // waxwell, which are not imported.
+        // Lua 160-171. Not ported: the last skin used for Lucy.
+        if (this.prefabname === 'woodie') {
+          this.animstate.OverrideSymbol('swap_object', 'swap_lucy_axe', 'swap_lucy_axe');
+          this.animstate.Show('ARM_carry');
+          this.animstate.Hide('ARM_normal');
+          this.animstate.PlayAnimation('item_out');
+          this.item_equip = true;
+        }
         // Not ported (Lua 188-191): wormwood and wickerbottom, which are not imported.
         // Not ported (Lua 194-199): wolfgang's idle by skin mode.
         // Lua 201

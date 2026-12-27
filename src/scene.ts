@@ -57,6 +57,7 @@ import { preloadAnimationArchives } from '@dontstarve-web/animation/preloadArchi
 import { savedPrefabArchives } from './prefabDefinitions';
 import { GetTileAreaAtPoint } from '../packages/componets/src/tileManager';
 import { DisposeSounds, PrewarmSounds } from '@dontstarve-web/prefab/sound';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { GROUND_ITEM_DEFINITIONS, GroundItemAssets } from '@dontstarve-web/prefab/groundItems';
 import { INVENTORY_RECIPES } from '@dontstarve-web/ui';
 import { CanDeployRecipeAtPoint } from '../packages/prefab/src/mapEntities';
@@ -110,7 +111,8 @@ function updateCharacterRenderOrder(registry: EntityRegistry) {
 
 /** The player's run speed, times locomotor:GetSpeedMultiplier (equipped items' walkspeedmult). */
 function getVelocity(): number {
-  return 16 * GetSpeedMultiplier(playerInstance);
+  // 16 is the living player's pace at locomotor.runspeed 6; a were form runs at its own.
+  return (16 * GetSpeedMultiplier(playerInstance) * playerInstance.components.locomotor!.runspeed) / dstUnitsToWorld(6);
 }
 
 middleTasks.push((dt: number) => {
@@ -208,7 +210,10 @@ export async function startScene(
     const isCave = initialSave.world.prefab === 'cave';
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);
-    sharedPrefabDisposers.push(() => dynamicMusic.dispose());
+    sharedPrefabDisposers.push(
+      worldEvents.on('enabledynamicmusic', enable => dynamicMusic.OnEnableDynamicMusic(enable)),
+      () => dynamicMusic.dispose(),
+    );
 
     // world.lua AddGroundCreep: TheWorld.GroundCreep, fed by the GroundCreepEntity sources; AllPlayers wake its chunks.
     const groundCreep = createGroundCreep(turfMap, () => [playerInstance]);
@@ -323,9 +328,16 @@ export async function startScene(
       shard: shardLink,
       groundMap: turfMap,
       spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
+      spawnItem: state => inventory.entities.create(state),
+      // What the player's states and callbacks SpawnPrefab at it or parented to it.
+      fx: worldFx,
     });
     // The player outlives the scene: what a removed entity would have it spawn again (its warp markers) is not.
     prefabDisposers.unshift(() => playerInstance.BindWorld(undefined));
+    const deactivatePlayer = playerInstance.OnPlayerActivated?.(playerInstance);
+    if (deactivatePlayer) {
+      prefabDisposers.unshift(deactivatePlayer);
+    }
     prefabs.track(playerInstance);
     AddActivePlayerComponents(playerInstance);
     // Warm the shared archive cache for the player's starting area while the save restores.

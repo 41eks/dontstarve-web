@@ -13,6 +13,7 @@ import {
 import { GetTime } from '../../signals/src/gameTimeScheduler';
 import type { StateActionHandler, StateDefinition } from './stategraph.ts';
 import { wortoxStates } from './SGwortox.ts';
+import { PlayMooseFootstep, woodieStates } from './SGwoodie.ts';
 import { MathUtils, Vector3 } from 'three';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { DynamicShadow } from '../../prefab/src/dynamicShadow';
@@ -27,6 +28,8 @@ import { GetString } from '../../componets/src/stringutil';
 import { POPUPS, type PopupInst, type PopupManagerWidget } from '../../componets/src/popupmanager';
 import type { OpenWardrobeData } from '../../componets/src/wardrobe';
 import { ghostActionHandlers, ghostStates, SpawnPortalExitFx } from './SGwilsonghost.ts';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import type { Tackler } from '../../componets/src/tackler';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Teleporter } from '../../componets/src/teleporter';
 
@@ -115,6 +118,21 @@ export type WilsonStateName =
   /** SGwilson.lua throw: TOSS of a held complexprojectile. */
   | 'throw'
   | 'use_beef_bell'
+  /** SGwilson.lua: Woodie's turns and what his were forms do. */
+  | 'transform_wereplayer'
+  | 'transform_werebeaver'
+  | 'transform_beaver_person'
+  | 'transform_weremoose'
+  | 'transform_moose_person'
+  | 'transform_weregoose'
+  | 'transform_goose_person'
+  | 'gnaw'
+  | 'gnaw_recoil'
+  | 'tackle_pre'
+  | 'tackle_start'
+  | 'tackle'
+  | 'tackle_collide'
+  | 'tackle_stop'
   /** SGwilson.lua: Wanda's pocket watches. */
   | 'pocketwatch_cast'
   | 'pocketwatch_warpback_pre'
@@ -158,6 +176,10 @@ export type WilsonStateName =
  */
 export type WilsonAction = PlayerActionId | 'DROP' | 'PLANT' | 'WALKTO';
 export type WilsonAnimationKey =
+  /** The were forms' banks: their states' clips are selected by name. */
+  | 'were'
+  | 'woodie_chop_pre'
+  | 'woodie_chop_loop'
   | 'dial_loop'
   | 'wortox_portal'
   | WilsonMovementState
@@ -424,7 +446,7 @@ export interface WilsonStateInst {
   /** Transform:SetPosition, which with Physics:Teleport is how a teleporter moves the player. */
   setPosition(x: number, y: number, z: number): void;
   /** inst.Physics: ToggleOffPhysics / ToggleOnPhysics set its mask; a teleporter's Physics:Teleport moves the body. */
-  readonly physics: Pick<PhysicsState, 'SetCollisionMask' | 'Teleport'>;
+  readonly physics: Pick<PhysicsState, 'SetCollisionMask' | 'CollidesWith' | 'ClearCollidesWith' | 'Teleport'>;
   /** TheSim:FindEntities, as amulet_rebirth puts the sleepers around the player to sleep. */
   readonly TheSim: {
     FindEntities(
@@ -438,7 +460,19 @@ export interface WilsonStateInst {
   readonly talksoundoverride?: SoundEventPath;
   readonly hurtsoundoverride?: SoundEventPath;
   readonly deathanimoverride?: string;
-  readonly customidleanim?: string;
+  readonly deathsoundoverride?: SoundEventPath;
+  readonly customidleanim?: string | ((inst: WilsonStateInst) => string | undefined);
+  /** Transform:GetRotation(), in degrees. */
+  readonly rotation?: number;
+  /** woodie.lua: what changes his art, shadow and debuff symbol for a skin mode. */
+  CustomSetSkinMode?(skinmode: string): void;
+  CustomSetShadowForSkinMode?(skinmode: string): void;
+  CustomSetDebuffSymbolForSkinMode?(skinmode: string): void;
+  /** drownable:IsOverWater() */
+  IsOverWater?(): boolean;
+  ShakeCamera?(mode: 'FULL', duration: number, speed: number, scale: number): void;
+  /** inst:DoPeriodicTask(time, fn). */
+  DoPeriodicTask(time: number, fn: () => void): { Cancel(): void };
   hasTag(tag: string): boolean;
   addTag(tag: string): void;
   removeTag(tag: string): void;
@@ -460,13 +494,23 @@ export interface WilsonStateInst {
     };
     readonly inventory?: Pick<
       InventoryStore,
-      'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory' | 'IsHeavyLifting' | 'DropItem'
+      | 'GetEquippedItem'
+      | 'RemoveItem'
+      | 'FindItem'
+      | 'EquipFromInventory'
+      | 'IsHeavyLifting'
+      | 'DropItem'
+      | 'DropEquipped'
+      | 'Open'
+      | 'Close'
     > &
       Partial<Pick<InventoryStore, 'ReturnActiveActionItem'>>;
     /** combat.lua: the attack state's cooldown. */
     readonly combat?: WilsonCombat;
     /** embarker.lua: moves the player across a platform hop. */
     readonly embarker?: WilsonEmbarker;
+    readonly wereness?: { GetPercent(): number };
+    readonly tackler?: Pick<Tackler, 'CheckCollision' | 'CheckEdge'>;
     readonly slipperyfeet?: { SetCurrent(value: number): void };
     /** bundler.lua: the bundling the bundle states start, finish and stop. */
     readonly bundler?: { StopBundling(): void; OnFinishBundling(): void };
@@ -649,6 +693,23 @@ export interface WilsonStateMem {
   isplayerhidden: boolean;
   /** changeinwardrobe: the landing's scheduled sound. */
   task: () => void;
+  /** The turns: transform_wereplayer went on to its form's state, and what the turn calls as it happens. */
+  transforming: boolean;
+  cb: (inst: WilsonStateInst) => void;
+  /** gnaw: the state a recoiling swing enters. */
+  recoilstate: 'gnaw_recoil';
+  /** attack: as the beaver or the moose. */
+  isbeaver: boolean;
+  ismoose: boolean;
+  /** chop: with a woodcutter's clips. */
+  iswoodcutter: boolean;
+  /** The charge: what it already hit, how long it has seen an edge, its dirt and the loops left. */
+  targets: Set<PrefabInstance>;
+  edgecount: number;
+  trailtask: { Cancel(): void };
+  loop: number;
+  tackling: boolean;
+  stopping: boolean;
   /** pocketwatch_cast, pocketwatch_warpback_pre: the watch's effect colour, the watch and its target. */
   castfxcolour: readonly [number, number, number];
   pocketwatch: ItemEntity;
@@ -670,6 +731,12 @@ export interface WilsonStateMem {
 export interface RebirthSource {
   /** source:GetSkinBuild() */
   readonly skinId?: string;
+}
+
+/** The transform_wereplayer and transform_person events: the form turned to or from, and what the turn calls. */
+export interface WereTransformData {
+  readonly mode: 'beaver' | 'moose' | 'goose';
+  readonly cb?: (inst: WilsonStateInst) => void;
 }
 
 /** The data GoToState passes the states that read it. */
@@ -694,6 +761,21 @@ export interface WilsonStateData {
   pocketwatch_warpback_pst: Partial<WilsonStateMem>;
   /** The talk voice shell_enter hands over. */
   shell_idle: (() => void) | undefined;
+  transform_wereplayer: WereTransformData;
+  transform_werebeaver: WilsonStateMem['cb'] | undefined;
+  transform_beaver_person: WilsonStateMem['cb'] | undefined;
+  transform_weremoose: WilsonStateMem['cb'] | undefined;
+  transform_moose_person: WilsonStateMem['cb'] | undefined;
+  transform_weregoose: WilsonStateMem['cb'] | undefined;
+  transform_goose_person: WilsonStateMem['cb'] | undefined;
+  tackle:
+    | {
+        readonly targets?: Set<PrefabInstance>;
+        readonly edgecount?: number;
+        readonly trail?: { Cancel(): void };
+        readonly loop: number;
+      }
+    | undefined;
   /** The impact's own sound was skipped, so hit skips its too. */
   hit: 'noimpactsound' | undefined;
 }
@@ -727,8 +809,18 @@ function CharacterSound(
     : (`${inst.talker_path_override}${inst.prefab}/${event}` as SoundEventPath);
 }
 
+/** Lua 269-276: `local function ClearStatusAilments`. Not ported: freezable and pinnable, which players lack. */
+export function ClearStatusAilments(_inst: WilsonStateInst): void {
+  //   if inst.components.freezable ~= nil and inst.components.freezable:IsFrozen() then
+  //       inst.components.freezable:Unfreeze()
+  //   end
+  //   if inst.components.pinnable ~= nil and inst.components.pinnable:IsStuck() then
+  //       inst.components.pinnable:Unstick()
+  //   end
+}
+
 /** Lua 159-165: `local function DoHurtSound`. */
-function DoHurtSound(inst: WilsonStateInst): void {
+export function DoHurtSound(inst: WilsonStateInst): void {
   if (inst.hurtsoundoverride !== undefined) {
     inst.SoundEmitter.PlaySound(inst.hurtsoundoverride);
   } else if (!inst.hasTag('mime')) {
@@ -740,6 +832,7 @@ function DoHurtSound(inst: WilsonStateInst): void {
 const talkSounds = new Map<string, SoundEventPath>([
   ['wortox', 'dontstarve/characters/wortox/talk_LP'],
   ['wilson', 'dontstarve/characters/wilson/talk_LP'],
+  ['woodie', 'dontstarve/characters/woodie/talk_LP'],
 ]);
 
 function DoTalkSound(entity: WilsonStateInst): boolean {
@@ -1053,6 +1146,16 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
       return;
     }
   }
+  // Lua 4145-4173. Not ported: groggy.
+  if (inst.hasTag('wereplayer')) {
+    const idle = { ...clip('idle', 'idle_loop'), loop: true };
+    if (pushanim) {
+      graph.pushClips([idle]);
+    } else {
+      graph.playClips([idle]);
+    }
+    return;
+  }
   // The heavy-lifting idle has no funny idles.
   const idle = IsHeavyLifting(inst)
     ? { ...heavyClip('heavy_idle'), loop: true }
@@ -1072,6 +1175,8 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
 function onEnterFunnyIdle(inst: WilsonStateInst): void {
   const { hunger, sanity } = inst.components;
   const { mem } = inst.sg;
+  // Lua 4350: FunctionOrValue(inst.customidleanim, inst)
+  const customidleanim = typeof inst.customidleanim === 'function' ? inst.customidleanim(inst) : inst.customidleanim;
   const funnyClip = (name: string) => inst.sg.playClips([clip('funnyidle', name)]);
   // Not ported (Lua 4322-4331): the player has no temperature.
   if (hunger && hunger.GetPercent() < HUNGRY_THRESH) {
@@ -1084,7 +1189,7 @@ function onEnterFunnyIdle(inst: WilsonStateInst): void {
   } else if (sanity?.IsLunacyMode() && sanity.GetPercent() > 0.5) {
     // Lua 4338
     funnyClip('idle_inaction_lunacy');
-  } else if (inst.customidleanim === undefined) {
+  } else if (customidleanim === undefined) {
     // Not ported (Lua 4339-4342): groggy. Lua 4344
     funnyClip('idle_inaction');
   } else {
@@ -1102,13 +1207,13 @@ function onEnterFunnyIdle(inst: WilsonStateInst): void {
       mem.idlerepeats = mem.usecustomidle ? 1 : Math.ceil((2 + Math.floor(Math.random() * 4)) * 0.5);
     }
     // Lua 4361-4369
-    funnyClip(mem.usecustomidle ? inst.customidleanim : 'idle_inaction');
+    funnyClip(mem.usecustomidle ? customidleanim : 'idle_inaction');
   }
 }
 
-/** SGwilson.lua GetUnequipState: item_hat off a non-hand slot, item_in otherwise (the wereplayer, slip and tool_slip branches are not ported). */
-function GetUnequipState(data: EventData<'unequip'>): 'item_hat' | 'item_in' {
-  return data.eslot === 'HANDS' ? 'item_in' : 'item_hat';
+/** Lua 424-431: `local function GetUnequipState`. Not ported: the slip and tool_slip branches. */
+function GetUnequipState(inst: WilsonStateInst, data: EventData<'unequip'>): 'item_hat' | 'item_in' {
+  return inst.hasTag('wereplayer') || data.eslot === 'HANDS' ? 'item_in' : 'item_hat';
 }
 const fishingClip = (name: string): WilsonAnimationClip => clip('fishing', name);
 const wardrobeClip = (name: string): WilsonAnimationClip => clip('wardrobe', name);
@@ -1120,7 +1225,7 @@ function IsHeavyLifting(inst: WilsonStateInst): boolean {
 }
 
 /** SGwilson.lua ForceStopHeavyLifting: the heavy body item is unequipped and dropped in a random direction. */
-function ForceStopHeavyLifting(inst: WilsonStateInst): void {
+export function ForceStopHeavyLifting(inst: WilsonStateInst): void {
   const inventory = inst.components.inventory;
   if (inventory?.IsHeavyLifting()) {
     const item = inventory.GetEquippedItem('body');
@@ -2137,7 +2242,7 @@ const states: WilsonState[] = [
   State({
     name: 'chop_start',
     tags: ['prechop', 'working'],
-    onenter: inst => inst.sg.playClips([clip('chop_pre')]),
+    onenter: inst => inst.sg.playClips([clip(inst.hasTag('woodcutter') ? 'woodie_chop_pre' : 'chop_pre')]),
     events: [
       EventHandler('unequip', inst => inst.sg.goToState('idle')),
       EventHandler('animover', inst => {
@@ -2150,10 +2255,24 @@ const states: WilsonState[] = [
   State({
     name: 'chop',
     tags: ['prechop', 'chopping', 'working'],
-    onenter: inst => inst.sg.playClips([clip('chop_loop')]),
+    onenter: inst => {
+      inst.sg.statemem.iswoodcutter = inst.hasTag('woodcutter');
+      inst.sg.playClips([clip(inst.sg.statemem.iswoodcutter ? 'woodie_chop_loop' : 'chop_loop')]);
+    },
     timeline: [
       TimeEvent(2 * FRAMES, inst => inst.sg.performBufferedAction()),
+      // Lua 4953-4982: the woodcutter's chop.
+      TimeEvent(5 * FRAMES, inst => {
+        if (inst.sg.statemem.iswoodcutter) {
+          inst.sg.removeStateTag('prechop');
+        }
+      }),
       TimeEvent(9 * FRAMES, inst => inst.sg.removeStateTag('prechop')),
+      TimeEvent(12 * FRAMES, inst => {
+        if (inst.sg.statemem.iswoodcutter) {
+          inst.sg.removeStateTag('chopping');
+        }
+      }),
       // Source frame 14: held-action repetition needs playercontroller/workable.
       TimeEvent(16 * FRAMES, inst => inst.sg.removeStateTag('chopping')),
     ],
@@ -2574,7 +2693,7 @@ const states: WilsonState[] = [
       EventHandler('ontalk', OnTalk_Override),
       EventHandler('donetalking', OnDoneTalking_Override),
       // The default unequip handler is ignored while busy.
-      EventHandler('unequip', (inst, data) => inst.sg.goToState(GetUnequipState(data))),
+      EventHandler('unequip', (inst, data) => inst.sg.goToState(GetUnequipState(inst, data))),
     ],
     ontimeout: inst => {
       // Transfer talk task to shell_idle state
@@ -2633,7 +2752,8 @@ const states: WilsonState[] = [
         inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
       }
       DoHurtSound(inst);
-      inst.sg.setTimeout(6 * FRAMES);
+      // some of the woodie's were-transforms have shorter hit anims
+      inst.sg.setTimeout(Math.min(inst.AnimState.GetCurrentAnimationLength(), 6 * FRAMES));
     },
     ontimeout: inst => {
       inst.sg.removeStateTag('keepchannelcasting');
@@ -2811,8 +2931,12 @@ const states: WilsonState[] = [
       ForceStopHeavyLifting(inst);
       inst.locomotor?.stop();
       inst.sg.releaseAction();
-      inst.SoundEmitter.PlaySound('dontstarve/wilson/death');
-      if (!inst.hasTag('mime')) {
+      if (!inst.hasTag('wereplayer')) {
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/death');
+      }
+      if (inst.deathsoundoverride !== undefined) {
+        inst.SoundEmitter.PlaySound(inst.deathsoundoverride);
+      } else if (!inst.hasTag('mime')) {
         inst.SoundEmitter.PlaySound(CharacterSound(inst, 'death_voice', 'dontstarve/characters/maxwell/death_voice'));
       }
       inst.deathHost?.dropEverything();
@@ -3466,6 +3590,19 @@ const states: WilsonState[] = [
         inst.sg.playClips([clip('atk_pre'), clip('atk')]);
         inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_weapon');
         cooldown = Math.max(cooldown, 13 * FRAMES);
+      } else if (inst.hasTag('beaver')) {
+        // Lua 10809-10814
+        inst.sg.statemem.isbeaver = true;
+        inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_whoosh');
+        cooldown = Math.max(cooldown, 13 * FRAMES);
+      } else if (inst.hasTag('weremoose')) {
+        // Lua 10815-10835. Not ported: weremoosecombo and its moose_slam, as there is no skill tree.
+        inst.sg.statemem.ismoose = true;
+        const last = inst.sg.currentClip?.name;
+        const punch = last === 'punch_a' || last === 'punch_c' ? 'punch_b' : last === 'punch_b' ? 'punch_c' : 'punch_a';
+        inst.sg.playClips([{ key: 'were', name: punch }]);
+        cooldown = Math.max(cooldown, 15 * FRAMES);
       } else {
         inst.sg.playClips([clip('punch')]);
         inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_whoosh');
@@ -3492,8 +3629,28 @@ const states: WilsonState[] = [
       }
     },
     timeline: [
+      // Lua 10869-10888
+      TimeEvent(5 * FRAMES, inst => {
+        if (inst.sg.statemem.ismoose) {
+          inst.SoundEmitter.PlaySound('dontstarve/characters/woodie/moose/punch');
+        }
+      }),
+      TimeEvent(6 * FRAMES, inst => {
+        if (inst.sg.statemem.isbeaver) {
+          inst.sg.performBufferedAction();
+          inst.sg.removeStateTag('abouttoattack');
+        }
+      }),
+      // Not ported (Lua 10889-10931): the moose's smash, as there is no skill tree.
+      TimeEvent(7 * FRAMES, inst => {
+        if (inst.sg.statemem.ismoose) {
+          inst.sg.performBufferedAction();
+          inst.sg.removeStateTag('abouttoattack');
+        }
+      }),
       TimeEvent(8 * FRAMES, inst => {
-        if (inst.sg.statemem.ispocketwatch || inst.sg.statemem.projectiledelay !== undefined) {
+        const { isbeaver, ismoose, ispocketwatch, projectiledelay } = inst.sg.statemem;
+        if (isbeaver || ismoose || ispocketwatch || projectiledelay !== undefined) {
           return;
         }
         inst.sg.performBufferedAction();
@@ -4383,8 +4540,25 @@ const applicationStates: WilsonState[] = [
       if (ConfigureHeavyRunState(inst)) {
         return;
       }
+      // Lua 444-461 ConfigureRunState.
+      if (inst.hasTag('wereplayer')) {
+        inst.sg.addStateTag('noslip');
+      }
       inst.sg.playClips([{ ...clip('run', 'run_loop'), loop: true }]);
     },
+    // Lua 11432-11437, 11503-11508: the moose's heavy steps.
+    timeline: [
+      TimeEvent(11 * FRAMES, inst => {
+        if (inst.hasTag('weremoose')) {
+          PlayMooseFootstep(inst);
+        }
+      }),
+      TimeEvent(24 * FRAMES, inst => {
+        if (inst.hasTag('weremoose')) {
+          PlayMooseFootstep(inst);
+        }
+      }),
+    ],
   }),
   State({
     name: 'jump',
@@ -4427,24 +4601,36 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
     inst.sg.hasStateTag('attack') && action.target === inst.sg.statemem.attacktarget ? null : 'attack',
   ),
   ActionHandler('MINE', inst => {
+    if (inst.hasTag('beaver')) {
+      return inst.sg.hasStateTag('gnawing') ? null : 'gnaw';
+    }
     if (inst.sg.hasStateTag('premine')) {
       return null;
     }
     return inst.sg.hasStateTag('mining') ? 'mine' : 'mine_start';
   }),
   ActionHandler('CHOP', inst => {
+    if (inst.hasTag('beaver')) {
+      return inst.sg.hasStateTag('gnawing') ? null : 'gnaw';
+    }
     if (inst.sg.hasStateTag('prechop')) {
       return null;
     }
     return inst.sg.hasStateTag('chopping') ? 'chop' : 'chop_start';
   }),
   ActionHandler('HAMMER', inst => {
+    if (inst.hasTag('beaver')) {
+      return inst.sg.hasStateTag('gnawing') ? null : 'gnaw';
+    }
     if (inst.sg.hasStateTag('prehammer')) {
       return null;
     }
     return inst.sg.hasStateTag('hammering') ? 'hammer' : 'hammer_start';
   }),
   ActionHandler('DIG', inst => {
+    if (inst.hasTag('beaver')) {
+      return inst.sg.hasStateTag('gnawing') ? null : 'gnaw';
+    }
     if (inst.sg.hasStateTag('predig')) {
       return null;
     }
@@ -4612,6 +4798,8 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
     }
     return 'castspell';
   }),
+  // Lua 1466
+  ActionHandler('TACKLE', 'tackle_pre'),
   ActionHandler('TILL', 'till_start'),
   ActionHandler('FILL', 'dolongaction'),
   // Lua 1592
@@ -4642,14 +4830,14 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
 
   constructor(
     inst: WilsonStateInst,
-    initial: 'idle' | 'appear' | 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' = 'idle',
+    initial: 'idle' | 'appear' | 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' | 'wakeup' = 'idle',
     loading = false,
     source?: RebirthSource,
   ) {
     const ghost = initial === 'appear';
     super(
       inst,
-      ghost ? ghostStates : [...states, ...wortoxStates, ...applicationStates],
+      ghost ? ghostStates : [...states, ...wortoxStates, ...woodieStates, ...applicationStates],
       ghost ? ghostActionHandlers : actionHandlers,
     );
     this.ghost = ghost;
@@ -4731,8 +4919,10 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
       if (data.weapon?.hasTag('tranquilizer') && inst.sg.hasAnyStateTag('bedroll', 'knockout')) {
         return;
       }
-      // Not ported (Lua 1811-1814): transform and dismounting.
-      if (inst.sg.hasStateTag('sleeping')) {
+      // Lua 1811-1814. Not ported: dismounting.
+      if (inst.sg.hasAnyStateTag('transform')) {
+        playHitSounds(inst);
+      } else if (inst.sg.hasStateTag('sleeping')) {
         // Lua 1816-1817
         playHitSounds(inst);
         // Lua 1818-1824
@@ -4830,7 +5020,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
         }
       } else if (inst.sg.hasAnyStateTag('idle', 'channeling')) {
         // Lua 2061
-        inst.sg.goToState(GetUnequipState(data));
+        inst.sg.goToState(GetUnequipState(inst, data));
       }
     });
     // Lua 2065-2086
@@ -4858,6 +5048,21 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
       } else if (data.duration !== undefined && !data.noanim) {
         // Lua 2111-2112
         inst.sg.mem.queuetalk_timeout = data.duration + GetTime();
+      }
+    });
+    // Lua 2206-2211
+    this.listenForEvent('transform_wereplayer', (inst, data) => {
+      if (
+        !(inst.sg.hasStateTag('transform') || inst.hasTag('wereplayer')) &&
+        (inst.components.wereness?.GetPercent() ?? 0) > 0
+      ) {
+        inst.sg.goToState('transform_wereplayer', data);
+      }
+    });
+    // Lua 2213-2218
+    this.listenForEvent('transform_person', (inst, data) => {
+      if (!inst.sg.hasStateTag('transform') && inst.hasTag('wereplayer')) {
+        inst.sg.goToState(`transform_${data.mode}_person`, data.cb);
       }
     });
     // Lua 2220-2225
@@ -5053,7 +5258,11 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
       this.stateName === 'jumpin_pre' ||
       this.stateName === 'jumpin' ||
       this.stateName === 'jumpout' ||
-      (this.stateName.startsWith('pocketwatch_') && this.hasStateTag('busy')) ||
+      ((this.stateName.startsWith('pocketwatch_') ||
+        this.stateName.startsWith('transform_') ||
+        this.stateName.startsWith('tackle')) &&
+        this.hasStateTag('busy')) ||
+      this.stateName.startsWith('gnaw') ||
       action === 'BLINK' ||
       action === 'NET' ||
       action === 'MINE' ||
@@ -5261,5 +5470,13 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
   /** inst.sg:GoToState(name) for the states staff.lua's teleport and a teleporter's arrival send the player to. */
   GoToState(state: 'forcetele' | 'wakeup' | 'appear' | 'jumpout'): void {
     this.goToState(state);
+  }
+}
+
+declare module '../../componets/src/entityEvents' {
+  interface EntityEventData {
+    /** woodie.lua: he turns into a were form, or back. */
+    transform_wereplayer: WereTransformData;
+    transform_person: WereTransformData;
   }
 }

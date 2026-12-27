@@ -25740,6 +25740,35 @@
    "wanda_western",
    "wanda_yule"
   ],
+  "woodie": [
+   "woodie_ancient",
+   "woodie_combatant",
+   "woodie_cook",
+   "woodie_formal",
+   "woodie_formalp",
+   "woodie_gladiator",
+   "woodie_hazard",
+   "woodie_hippie",
+   "woodie_hockey",
+   "woodie_ice",
+   "woodie_lunar",
+   "woodie_magma",
+   "woodie_masquerade",
+   "woodie_nature",
+   "woodie_none",
+   "woodie_pirate",
+   "woodie_rose",
+   "woodie_rosep",
+   "woodie_shadow",
+   "woodie_shadowp",
+   "woodie_survivor",
+   "woodie_survivorp",
+   "woodie_treeguard",
+   "woodie_treeguard_d",
+   "woodie_treeguard_p",
+   "woodie_victorian",
+   "woodie_yule"
+  ],
   "willow": [
    "willow_ancient",
    "willow_combatant",
@@ -25886,35 +25915,6 @@
    "wickerbottom_survivorp",
    "wickerbottom_victorian",
    "wickerbottom_yule"
-  ],
-  "woodie": [
-   "woodie_ancient",
-   "woodie_combatant",
-   "woodie_cook",
-   "woodie_formal",
-   "woodie_formalp",
-   "woodie_gladiator",
-   "woodie_hazard",
-   "woodie_hippie",
-   "woodie_hockey",
-   "woodie_ice",
-   "woodie_lunar",
-   "woodie_magma",
-   "woodie_masquerade",
-   "woodie_nature",
-   "woodie_none",
-   "woodie_pirate",
-   "woodie_rose",
-   "woodie_rosep",
-   "woodie_shadow",
-   "woodie_shadowp",
-   "woodie_survivor",
-   "woodie_survivorp",
-   "woodie_treeguard",
-   "woodie_treeguard_d",
-   "woodie_treeguard_p",
-   "woodie_victorian",
-   "woodie_yule"
   ],
   "wes": [
    "wes_clown",
@@ -27531,6 +27531,600 @@
    },
    "type": "base"
   },
+  "woodie_ancient": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 146,
+   "skin_tags": [
+    "ANCIENT",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_ancient",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_combatant": {
+   "base_prefab": "woodie",
+   "rarity": "Event",
+   "release_group": 32,
+   "skin_tags": [
+    "LAVA",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_combatant",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_cook": {
+   "base_prefab": "woodie",
+   "feet_cuff_size": {
+    "woodie_cook": 3
+   },
+   "rarity": "Event",
+   "release_group": 43,
+   "skin_tags": [
+    "VICTORIAN",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_cook",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_formal": {
+   "base_prefab": "woodie",
+   "rarity": "HeirloomElegant",
+   "release_group": 2,
+   "skin_tags": [
+    "FORMAL",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_formal",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_formalp": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie_formal",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 73,
+   "skin_tags": [
+    "FORMAL",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_formal",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_gladiator": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 32,
+   "skin_tags": [
+    "LAVA",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_gladiator",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_hazard": {
+   "base_prefab": "woodie",
+   "rarity": "Loyal",
+   "release_group": 182,
+   "share_bigportrait_name": "wilson_hazard",
+   "skin_tags": [],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_hazard",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_hippie": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 106,
+   "skin_tags": [
+    "HALLOWED",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_hippie",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_hockey": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 73,
+   "skin_tags": [
+    "HOCKEY",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_hockey",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_ice": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 138,
+   "skin_tags": [
+    "ICE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_ice",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_lunar": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 167,
+   "skin_tags": [
+    "LUNAR",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_lunar",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_magma": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 51,
+   "skin_tags": [
+    "LAVA",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_magma",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_masquerade": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 140,
+   "skin_tags": [
+    "MASQUERADE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_masquerade",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_nature": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 40,
+   "skin_tags": [
+    "VARG",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_nature",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_none": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie",
+   "feet_cuff_size": {
+    "woodie": 3
+   },
+   "rarity": "Character",
+   "release_group": 0,
+   "skin_tags": [
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_pirate": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 133,
+   "skin_tags": [
+    "PIRATE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_pirate",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_rose": {
+   "base_prefab": "woodie",
+   "rarity": "HeirloomElegant",
+   "release_group": 10,
+   "skin_tags": [
+    "ROSE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_rose",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_rosep": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie_rose",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 73,
+   "skin_tags": [
+    "ROSE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_rose",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_shadow": {
+   "base_prefab": "woodie",
+   "rarity": "HeirloomElegant",
+   "release_group": 6,
+   "skin_tags": [
+    "SHADOW",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_shadow",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_shadowp": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie_shadow",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 73,
+   "skin_tags": [
+    "SHADOW",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_shadow",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_survivor": {
+   "base_prefab": "woodie",
+   "rarity": "HeirloomElegant",
+   "release_group": 4,
+   "skin_tags": [
+    "SURVIVOR",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_survivor",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_survivorp": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie_survivor",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 73,
+   "skin_tags": [
+    "SURVIVOR",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_survivor",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_treeguard": {
+   "base_prefab": "woodie",
+   "rarity": "Event",
+   "release_group": 15,
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_treeguard",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_treeguard_d": {
+   "base_prefab": "woodie",
+   "rarity": "HeirloomElegant",
+   "release_group": 31,
+   "share_bigportrait_name": "woodie_treeguard",
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_treeguard_d",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_treeguard_p": {
+   "base_prefab": "woodie",
+   "build_name_override": "woodie_treeguard_d",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 105,
+   "share_bigportrait_name": "woodie_treeguard",
+   "skin_tags": [
+    "COSTUME",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_treeguard_d",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_victorian": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 43,
+   "skin_tags": [
+    "VICTORIAN",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_victorian",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
+  "woodie_yule": {
+   "base_prefab": "woodie",
+   "rarity": "Elegant",
+   "rarity_modifier": "Woven",
+   "release_group": 82,
+   "skin_tags": [
+    "YULE",
+    "BASE",
+    "WOODIE"
+   ],
+   "skins": {
+    "ghost_skin": "ghost_woodie_build",
+    "ghost_werebeaver_skin": "ghost_werebeaver_build",
+    "ghost_weregoose_skin": "ghost_weregoose_build",
+    "ghost_weremoose_skin": "ghost_weremoose_build",
+    "normal_skin": "woodie_yule",
+    "werebeaver_skin": "werebeaver_build",
+    "weregoose_skin": "weregoose_build",
+    "weremoose_skin": "weremoose_build"
+   },
+   "type": "base"
+  },
   "willow_none": {
    "base_prefab": "willow",
    "build_name_override": "willow",
@@ -27635,30 +28229,6 @@
    "torso_tuck_builds": [
     "wickerbottom"
    ],
-   "type": "base"
-  },
-  "woodie_none": {
-   "base_prefab": "woodie",
-   "build_name_override": "woodie",
-   "feet_cuff_size": {
-    "woodie": 3
-   },
-   "rarity": "Character",
-   "release_group": 0,
-   "skin_tags": [
-    "BASE",
-    "WOODIE"
-   ],
-   "skins": {
-    "ghost_skin": "ghost_woodie_build",
-    "ghost_werebeaver_skin": "ghost_werebeaver_build",
-    "ghost_weregoose_skin": "ghost_weregoose_build",
-    "ghost_weremoose_skin": "ghost_weremoose_build",
-    "normal_skin": "woodie",
-    "werebeaver_skin": "werebeaver_build",
-    "weregoose_skin": "weregoose_build",
-    "weremoose_skin": "weremoose_build"
-   },
    "type": "base"
   },
   "wes_none": {
@@ -28025,6 +28595,86 @@
    "wanda_western",
    "wanda_yule"
   ],
+  "woodie": [
+   "body_woodie_ancient",
+   "body_woodie_cook",
+   "body_woodie_formal",
+   "body_woodie_formalp",
+   "body_woodie_gladiator",
+   "body_woodie_hippie",
+   "body_woodie_hockey",
+   "body_woodie_ice",
+   "body_woodie_lunar",
+   "body_woodie_magma",
+   "body_woodie_masquerade",
+   "body_woodie_nature",
+   "body_woodie_pirate",
+   "body_woodie_rose",
+   "body_woodie_rosep",
+   "body_woodie_shadow",
+   "body_woodie_shadowp",
+   "body_woodie_survivor",
+   "body_woodie_survivorp",
+   "body_woodie_treeguard",
+   "body_woodie_treeguardp",
+   "body_woodie_victorian",
+   "body_woodie_yule",
+   "feet_fleece_boot_brown_sepia",
+   "feet_fleece_bootp_brown_sepia",
+   "feet_woodie_gladiator",
+   "feet_woodie_hippie",
+   "feet_woodie_hockey",
+   "feet_woodie_ice",
+   "feet_woodie_nature",
+   "hand_woodie_ancient",
+   "hand_woodie_gladiator",
+   "hand_woodie_hippie",
+   "hand_woodie_hockey",
+   "hand_woodie_ice",
+   "hand_woodie_lunar",
+   "hand_woodie_magma",
+   "hand_woodie_masquerade",
+   "hand_woodie_nature",
+   "hand_woodie_pirate",
+   "hand_woodie_victorian",
+   "hand_woodie_yule",
+   "legs_woodie_gladiator",
+   "legs_woodie_hippie",
+   "legs_woodie_hockey",
+   "legs_woodie_lunar",
+   "legs_woodie_magma",
+   "legs_woodie_masquerade",
+   "legs_woodie_nature",
+   "legs_woodie_pirate",
+   "legs_woodie_victorian",
+   "legs_woodie_yule",
+   "woodie_ancient",
+   "woodie_combatant",
+   "woodie_cook",
+   "woodie_formal",
+   "woodie_formalp",
+   "woodie_gladiator",
+   "woodie_hazard",
+   "woodie_hippie",
+   "woodie_hockey",
+   "woodie_ice",
+   "woodie_lunar",
+   "woodie_magma",
+   "woodie_masquerade",
+   "woodie_nature",
+   "woodie_pirate",
+   "woodie_rose",
+   "woodie_rosep",
+   "woodie_shadow",
+   "woodie_shadowp",
+   "woodie_survivor",
+   "woodie_survivorp",
+   "woodie_treeguard",
+   "woodie_treeguard_d",
+   "woodie_treeguard_p",
+   "woodie_victorian",
+   "woodie_yule"
+  ],
   "willow": [
    "body_willow_ancient",
    "body_willow_cook",
@@ -28276,60 +28926,6 @@
    "hand_wickerbottom_victorian",
    "legs_wickerbottom_spiderwitch",
    "legs_wickerbottom_yule"
-  ],
-  "woodie": [
-   "body_woodie_ancient",
-   "body_woodie_cook",
-   "body_woodie_formal",
-   "body_woodie_formalp",
-   "body_woodie_gladiator",
-   "body_woodie_hippie",
-   "body_woodie_hockey",
-   "body_woodie_ice",
-   "body_woodie_lunar",
-   "body_woodie_magma",
-   "body_woodie_masquerade",
-   "body_woodie_nature",
-   "body_woodie_pirate",
-   "body_woodie_rose",
-   "body_woodie_rosep",
-   "body_woodie_shadow",
-   "body_woodie_shadowp",
-   "body_woodie_survivor",
-   "body_woodie_survivorp",
-   "body_woodie_treeguard",
-   "body_woodie_treeguardp",
-   "body_woodie_victorian",
-   "body_woodie_yule",
-   "feet_fleece_boot_brown_sepia",
-   "feet_fleece_bootp_brown_sepia",
-   "feet_woodie_gladiator",
-   "feet_woodie_hippie",
-   "feet_woodie_hockey",
-   "feet_woodie_ice",
-   "feet_woodie_nature",
-   "hand_woodie_ancient",
-   "hand_woodie_gladiator",
-   "hand_woodie_hippie",
-   "hand_woodie_hockey",
-   "hand_woodie_ice",
-   "hand_woodie_lunar",
-   "hand_woodie_magma",
-   "hand_woodie_masquerade",
-   "hand_woodie_nature",
-   "hand_woodie_pirate",
-   "hand_woodie_victorian",
-   "hand_woodie_yule",
-   "legs_woodie_gladiator",
-   "legs_woodie_hippie",
-   "legs_woodie_hockey",
-   "legs_woodie_lunar",
-   "legs_woodie_magma",
-   "legs_woodie_masquerade",
-   "legs_woodie_nature",
-   "legs_woodie_pirate",
-   "legs_woodie_victorian",
-   "legs_woodie_yule"
   ],
   "wes": [
    "body_wes_clown",
@@ -28759,6 +29355,7 @@
  "PLAYER_CHARACTERS": [
   "wilson",
   "wortox",
-  "wanda"
+  "wanda",
+  "woodie"
  ]
 }

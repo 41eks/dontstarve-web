@@ -28,7 +28,7 @@ export interface BadgeOwner {
   readonly sg?: { hasStateTag(tag: string): boolean };
   /** player_classified isghostmode. */
   readonly ghostMode?: ReadonlySignal<boolean>;
-  /** woodie.lua inst.weremode: WEREMODES.NONE (0) or the index of the form. No ported character has it yet. */
+  /** woodie.lua inst.weremode: WEREMODES.NONE (0) or the index of the form. */
   readonly weremode?: ReadonlySignal<number>;
   readonly components: {
     readonly health?: {

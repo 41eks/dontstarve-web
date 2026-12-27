@@ -181,6 +181,8 @@ type IsValidFn = (inst: ComponentActionTarget, action: string, right: boolean) =
 
 /** The acting player as SCENE entries read it: its tags and inventory. */
 export interface SceneActionDoer {
+  /** Absent, or true, for a doer who can look at things: a were form cannot. */
+  readonly CanExamine?: () => boolean;
   hasTag(tag: string): boolean;
   readonly sg?: { hasStateTag(tag: string): boolean };
   readonly components?: {
@@ -711,6 +713,7 @@ export const COMPONENT_ACTIONS: {
     inspectable: (inst, doer, actions) => {
       if (
         inst !== doer &&
+        (!doer.CanExamine || doer.CanExamine()) &&
         (!doer.sg ||
           (doer.sg.hasStateTag('idle') && !doer.sg.hasStateTag('moving')) ||
           doer.sg.hasStateTag('channeling'))
@@ -1179,7 +1182,8 @@ export function performToolWork(
   const workTool = action === 'NET' ? undefined : tool?.components.tool;
   // actions.lua 1696-1711. Not ported (Lua 1716-1718): ResolveSpecialWorkAmount, wolfgang's.
   const numworks =
-    (workTool?.GetEffectiveness(action) ?? 1) * (worker.components?.workmultiplier?.GetMultiplier(action) ?? 1);
+    (workTool?.GetEffectiveness(action) ?? worker.components?.worker?.GetEffectiveness(action) ?? 1) *
+    (worker.components?.workmultiplier?.GetMultiplier(action) ?? 1);
   const worked = workable.WorkedBy(worker, numworks, workTool);
   // BufferedAction:Do → inst:OnUsedAsItem → finiteuses:OnUsedAsItem, after successful work.
   if (worked) {

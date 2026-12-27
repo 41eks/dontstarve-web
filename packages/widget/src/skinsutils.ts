@@ -471,8 +471,21 @@ const ghost_mode: SkinMode = {
   offset: [0, ghost_preview_y_offset],
 };
 
-/** Lua 1856-1904. Not ported: the modes of woodie, wolfgang, wormwood, wurt and wanda, which are not imported. */
-export function GetSkinModes(_character: string): readonly SkinMode[] {
+/** Lua 1859-1864: woodie's forms and their ghosts. */
+const woodie_modes: readonly SkinMode[] = [
+  { type: 'normal_skin', play_emotes: true },
+  ghost_mode,
+  ...(['werebeaver', 'weregoose', 'weremoose'] as const).flatMap((form): SkinMode[] => [
+    { type: `${form}_skin`, anim_bank: form, scale: 0.82 },
+    { ...ghost_mode, type: `ghost_${form}_skin` },
+  ]),
+];
+
+/** Lua 1856-1904. Not ported: the modes of wolfgang, wormwood, wurt and wanda. */
+export function GetSkinModes(character: string): readonly SkinMode[] {
+  if (character === 'woodie') {
+    return woodie_modes;
+  }
   return [{ type: 'normal_skin', play_emotes: true }, ghost_mode];
 }
 

@@ -121,7 +121,13 @@ function heldTree(entities: readonly ItemEntity[]): Set<ItemEntity> {
 }
 
 /** inventory.inst: the actor whose inventory it is, and the parent of what it holds. */
-export type InventoryHolder = import('../../componets/src/inventoryitem').InventoryActor & ItemOwner;
+export type InventoryHolder = import('../../componets/src/inventoryitem').InventoryActor &
+  ItemOwner & {
+    /** inst.HUD, while a front end shows the owner. */
+    readonly HUD?: {
+      readonly controls?: { HideCraftingAndInventory(): void; ShowCraftingAndInventory(): void };
+    };
+  };
 
 /**
  * inventory.lua CanTakeItemInSlot: no item slot takes an inst with cangoincontainer off, such as a giant veggie. This
@@ -507,6 +513,15 @@ export class InventoryStore {
     for (const entity of items) {
       if (entity && !entity.isRemoved && !(ondeath && entity.components.inventoryitem.keepondeath)) {
         this.DropItem(entity, true, true);
+      }
+    }
+  }
+  /** inventory.lua DropEquipped. Not ported: keepPreventUnequipping, as no equippable prevents its unequipping. */
+  DropEquipped(keepBackpack?: boolean): void {
+    for (const { address, slot } of this.registrations) {
+      const v = address.containerId === PLAYER_EQUIPMENT_CONTAINER_ID ? slot.getEntity() : undefined;
+      if (v && !v.isRemoved && !(keepBackpack && v.hasTag('backpack'))) {
+        this.DropItem(v, true, true);
       }
     }
   }
@@ -1014,6 +1029,41 @@ export class InventoryStore {
       return { kind: 'swap' };
     }
     return undefined;
+  }
+
+  /** inventory.lua isopen: whether the owner can reach its inventory. */
+  isopen = true;
+
+  /** inventory.lua Open (Lua 2037-2058). */
+  Open(): void {
+    if (this.isopen) {
+      return;
+    }
+    // Lua 2044-2046
+    this.actor.HUD?.controls?.ShowCraftingAndInventory();
+    this.isopen = true;
+    // Lua 2051-2057. Not ported: the HUD's pending rebuild.
+    this.GetEquippedItem('body')?.components.container?.Open(this);
+  }
+
+  /** inventory.lua Close (Lua 2090-2116). */
+  Close(keepactiveitem?: boolean): void {
+    // Lua 2093-2095
+    if (!this.isopen) {
+      return;
+    }
+    // Lua 2097-2099
+    if (!keepactiveitem) {
+      this.ReturnActiveItem();
+    }
+    // Lua 2101-2108
+    this.GetEquippedItem('body')?.components.container?.Close(this);
+    for (const container of [...this.opencontainers]) {
+      container.components.container?.Close(this);
+    }
+    // Lua 2110-2112
+    this.actor.HUD?.controls?.HideCraftingAndInventory();
+    this.isopen = false;
   }
 
   /** inventory.lua ReturnActiveItem: GiveItem prefers the slot the item was taken from (inst.prevslot). */
@@ -1872,7 +1922,12 @@ export class InventoryStore {
     const equipped = this.getEntity(equipmentSlotAddress('body'));
     for (const backpack of backpacks) {
       const container = backpack.components.container!;
-      if (backpack === equipped && container.canbeopened && (container.IsOpenedBy(this) || container.CanOpen())) {
+      if (
+        this.isopen &&
+        backpack === equipped &&
+        container.canbeopened &&
+        (container.IsOpenedBy(this) || container.CanOpen())
+      ) {
         container.Open(this);
       } else {
         container.Close(this);

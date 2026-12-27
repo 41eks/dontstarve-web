@@ -38,6 +38,7 @@ export interface Worker {
     combat?: Pick<import('./combat').Combat, 'GetAttacked'>;
     health?: Pick<import('./health').Health, 'IsDead'>;
     workmultiplier?: Pick<import('./workmultiplier').WorkMultiplier, 'GetMultiplier'>;
+    worker?: Pick<import('./worker').Worker, 'GetEffectiveness'>;
     inventory?: {
       GiveItem?(entity: unknown, source?: { x: number; y: number; z: number }): boolean;
       IsInsulated?(): boolean;

@@ -19,6 +19,7 @@ export const EMOTES = {
     archive: 'player_emotes_dance0.zip',
     variants: [['emoteXL_pre_dance0', 'emoteXL_loop_dance0']],
     loop: true,
+    were: true,
   },
   sit: {
     label: '坐下',
@@ -58,6 +59,8 @@ export interface EmoteDefinition {
   readonly label: string;
   readonly group: EmoteGroup;
   readonly archive: string;
+  /** emotes.lua beaver, moose and goose, which go together: a were form can do it. */
+  readonly were?: true;
   readonly variants: readonly (readonly string[])[];
   readonly loop?: boolean;
 }

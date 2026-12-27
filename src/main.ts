@@ -13,6 +13,7 @@ import {
   type OpenWardrobeScreen,
   SanityVignette,
   DropsVignette,
+  WereOverlay,
   SetUIAnimRoot,
   UpdateUIAnims,
   type GameUiEventMap,
@@ -222,6 +223,7 @@ try {
   const sanityVignette = await SanityVignette.create(playerSanity.insane, animRoot);
   // playerhud.lua CreateOverlays: drops_vig above vig.
   const dropsVignette = new DropsVignette(playerInstance, animRoot);
+  const wereOverlay = new WereOverlay(playerInstance.weremode);
   const stopVignetteUpdate = registerFrontTask(dt => {
     sanityVignette.update(dt);
     dropsVignette.update(dt);
@@ -235,8 +237,9 @@ try {
     stopVignetteUpdate();
     sanityVignette.dispose();
     dropsVignette.dispose();
+    wereOverlay.dispose();
   };
-  document.body.append(sanityVignette.canvas, dropsVignette.canvas);
+  document.body.append(sanityVignette.canvas, dropsVignette.canvas, wereOverlay.element);
   applicationBindings.bindScene(sceneResources);
   if (playerInstance.wortox) {
     wortox = WortoxPlayer.create({

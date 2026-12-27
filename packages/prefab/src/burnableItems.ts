@@ -119,6 +119,10 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   mutator_water: { burnTime: MUTATOR_WATER_CONFIG.burnable.burnTime, tags: [], propagatorSize: null },
   // pocketwatch_dismantler.lua: MakeSmallBurnable(inst, SMALL_BURNTIME) and MakeSmallPropagator.
   pocketwatch_dismantler: { burnTime: 30 * 0.25, tags: [] },
+  // wereitems.lua: MakeSmallBurnable(inst), whose burn time defaults to 10, and MakeSmallPropagator.
+  wereitem_beaver: { burnTime: 10, tags: [] },
+  wereitem_moose: { burnTime: 10, tags: [] },
+  wereitem_goose: { burnTime: 10, tags: [] },
   // fruitfly.lua OnLoseChild: only a dead fruit is MakeSmallBurnable(SMALL_BURNTIME) and MakeSmallPropagator.
   fruitflyfruit: { burnTime: FRUITFLYFRUIT_CONFIG.dead.burnable.burnTime, tags: [] },
 };

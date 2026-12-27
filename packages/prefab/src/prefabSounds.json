@@ -363,7 +363,13 @@
   "turnoftides/common/together/moon_glass/mine",
   "lunarhail_event/creatures/lunar_buzzard/flame_extinguish_S",
   "lunarhail_event/creatures/lunar_buzzard/flame_extinguish_M",
-  "lunarhail_event/creatures/lunar_buzzard/flame_extinguish_L"
+  "lunarhail_event/creatures/lunar_buzzard/flame_extinguish_L",
+  "dontstarve/characters/woodie/lucy_transform",
+  "dontstarve/characters/woodie/lucy_warn_1",
+  "dontstarve/characters/woodie/lucy_warn_3",
+  "dontstarve/characters/woodie/moose/footstep",
+  "dontstarve/characters/woodie/moose/punch",
+  "dontstarve/characters/woodie/moose/slide"
  ],
  "prefabs": {
   "acorn": [
@@ -4245,6 +4251,12 @@
    "farming/creatures/minion_fruitfly/spin",
    "farming/creatures/minion_fruitfly/plant_attack"
   ],
+  "lucy": [
+   "dontstarve/characters/woodie/lucytalk_LP"
+  ],
+  "lucy_classified": [
+   "dontstarve/characters/woodie/lucy_warn_2"
+  ],
   "lunarthrall_plant": [
    "rifts/lunarthrall/vine_breach",
    "rifts/lunarthrall/vine_attack",
@@ -7386,6 +7398,23 @@
   "wood_table_square_placer": [
    "wintersfeast2019/winters_feast/table/food",
    "dontstarve/common/repair_stonefurniture"
+  ],
+  "woodie": [
+   "dontstarve/characters/woodie/hurt",
+   "dontstarve/characters/woodie/death_voice",
+   "dontstarve/characters/woodie/hurt_beaver",
+   "dontstarve/characters/woodie/moose/bounce",
+   "dontstarve/characters/woodie/moose/death_voice",
+   "dontstarve/characters/woodie/moose/hurt",
+   "dontstarve/characters/woodie/moose/roar",
+   "dontstarve/characters/woodie/goose/death_voice",
+   "dontstarve/characters/woodie/goose/flap",
+   "dontstarve/characters/woodie/goose/honk_LP",
+   "dontstarve/characters/woodie/goose/hurt",
+   "dontstarve/music/music_hoedown",
+   "dontstarve/music/music_hoedown_moose",
+   "dontstarve/music/music_hoedown_goose",
+   "dontstarve/characters/woodie/talk_LP"
   ],
   "worm": [
    "dontstarve/creatures/worm/emerge",

@@ -276,6 +276,7 @@ export type PlayerCarryItem =
   | 'hammer'
   | 'nightsword'
   | 'pocketwatch_weapon'
+  | 'lucy'
   | 'glasscutter'
   | 'multitool_axe_pickaxe'
   | 'pickaxe_lunarplant'
@@ -377,10 +378,42 @@ export class PlayerInstance extends PrefabInstance {
   talksoundoverride?: SoundEventPath;
   hurtsoundoverride?: SoundEventPath;
   /** SGwilson funnyidle's and death's clips of the character's own. */
-  customidleanim?: string;
+  customidleanim?: string | (() => string | undefined);
   deathanimoverride?: string;
+  deathsoundoverride?: SoundEventPath;
   /** player_common_extensions.lua DoActualRez: the skin mode it comes back to life in, and its health's scale. */
   overrideskinmode?: string;
+  /** player_common_extensions.lua OnMakePlayerGhost: the skin mode of its ghost. */
+  overrideghostskinmode?: string;
+  /** woodie.lua net_tinybyte("woodie.weremode"): the were form he is in, 0 as a human. */
+  readonly weremode = createSignal(0);
+  fullmoontriggered?: boolean;
+  stopwatchingfullmoon?: () => void;
+  /** The character's "playeractivated" listener, run once the player is in the world; the returned stop is its deactivation. */
+  OnPlayerActivated?: (inst: PlayerInstance) => () => void;
+  _getstatus?: (inst?: unknown, viewer?: unknown) => string | undefined;
+  hasgetwerestatus?: boolean;
+  _beaverworking?: EntityTask;
+  _beaverworkinglevel?: number;
+  _moosefighting?: EntityTask;
+  _moosefightinglevel?: number;
+  _gooserunning?: EntityTask;
+  _gooserunninglevel?: number;
+  gooserippletask?: EntityTask;
+  /** drownable.enabled == false: he may cross the water. */
+  _overwater?: boolean;
+  CustomSetSkinMode?: (skinmode: string) => void;
+  CustomSetShadowForSkinMode?: (skinmode: string) => void;
+  CustomSetDebuffSymbolForSkinMode?: (skinmode: string) => void;
+  /** Nil lets the player examine. */
+  CanExamine?: () => boolean;
+  /** playeractionpicker.leftclickoverride and rightclickoverride, which the picker reads from its player. */
+  clickoverrides?: import('../../stategraphs/src/playeractionpicker').ClickOverrides;
+  /** drownable:IsOverWater() */
+  // conventions-allow instance-method: components/drownable.lua IsOverWater, whose component players do not have yet
+  IsOverWater(): boolean {
+    return this.worldServices?.groundMap?.isVisualGroundAtPoint(this.position) === false;
+  }
   resurrect_multiplier?: number;
   /** player_common_extensions.lua OnPlayerDeath: where a second chance watch takes the ghost. */
   last_death_position?: THREE.Vector3;
@@ -430,8 +463,13 @@ export class PlayerInstance extends PrefabInstance {
       staffsanity?: import('../../componets/src/staffsanity').StaffSanity;
       /** wanda.lua master_postinit AddComponent("oldager"). */
       oldager?: import('../../componets/src/oldager').OldAger;
-      /** woodie.lua master_postinit AddComponent("wereness"); no ported character has it yet. */
+      /** woodie.lua master_postinit. */
       wereness?: import('../../componets/src/wereness').Wereness;
+      wereeater?: import('../../componets/src/wereeater').WereEater<PlayerInstance>;
+      tackler?: import('../../componets/src/tackler').Tackler<PlayerInstance>;
+      beard?: import('../../componets/src/beard').Beard;
+      /** woodie.lua SetWereWorker, while he is a beaver. */
+      worker?: import('../../componets/src/worker').Worker;
       /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
       embarker?: Embarker;
       /** player_common.lua master_postinit AddComponent("skinner"): the base skin and clothing it wears. */
@@ -1003,7 +1041,8 @@ export function wakeFromBed(inst: PlayerInstance): void {
 
 export function playEmote(inst: PlayerInstance, id: EmoteName): boolean {
   const definition: EmoteDefinition | undefined = EMOTES[id];
-  if (!definition || !inst.sg.canEmote()) {
+  // SGwilson.lua EventHandler("emote"): data.beaver, data.moose or data.goose for a were form.
+  if (!definition || !inst.sg.canEmote() || (inst.hasTag('wereplayer') && !definition.were)) {
     return false;
   }
   cancelEmote(inst);

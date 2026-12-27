@@ -18,7 +18,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const read = path => readFileSync(join(scripts, path), 'utf8').replaceAll('\r\n', '\n');
 
 /** The player prefabs this project has; each has its PREFAB_SKINS, affinity list and base builds. */
-const CHARACTERS = ['wilson', 'wortox', 'wanda'];
+const CHARACTERS = ['wilson', 'wortox', 'wanda', 'woodie'];
 /** SkinsPuppet and SGwilson banks, and the item frame's bank and its rarity backgrounds. */
 const ANIM_ARCHIVES = [
   'player_wardrobe',
@@ -42,7 +42,6 @@ const HEAD_CHARACTERS = [
   'wendy',
   'wx78',
   'wickerbottom',
-  'woodie',
   'wes',
   'waxwell',
   'wathgrithr',
@@ -54,7 +53,7 @@ const HEAD_CHARACTERS = [
   'walter',
 ];
 /** The characters whose skins' big portraits the wardrobe shows; the others keep their default portrait. */
-const PORTRAIT_CHARACTERS = ['wortox', 'wanda'];
+const PORTRAIT_CHARACTERS = ['wortox', 'wanda', 'woodie'];
 const UNUSED_FIELDS = ['marketable'];
 
 const stale = [];

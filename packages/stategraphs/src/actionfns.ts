@@ -381,6 +381,10 @@ export const ACTION_FNS = {
       return typeof result === 'boolean' ? result : { success: false, reason: result.reason };
     },
   },
+  // actions.lua: ACTIONS.TACKLE.fn
+  TACKLE: {
+    fn: act => (act.doer as PlayerInstance | undefined)?.components.tackler?.StartTackle() === true,
+  },
   // actions.lua 5668-5676
   DISMANTLE_POCKETWATCH: {
     fn: act => {

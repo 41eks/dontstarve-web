@@ -29,6 +29,7 @@ import {
 import { PICKAXE_LUNARPLANT_CONFIG } from './generated/pickaxe_lunarplant.schema';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { configureNightswordEntity, nightswordVisual } from './nightsword';
+import { configureLucyEntity, lucyVisual } from './lucy';
 import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
 import { GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
 import { configurePitchforkEntity, pitchforkVisual } from './pitchfork';
@@ -256,6 +257,7 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     configureEntity: configurePickaxeEntity,
   },
   axe: { visual: axeVisual, maxUses: AXE_USES, configureEntity: configureAxeEntity },
+  lucy: { visual: lucyVisual, configureEntity: configureLucyEntity },
   goldenaxe: { visual: axeVisual, maxUses: AXE_USES, useStep: GOLDEN_USE_STEP, configureEntity: configureAxeEntity },
   moonglassaxe: { visual: axeVisual, maxUses: AXE_USES, configureEntity: configureAxeEntity },
   pitchfork: {

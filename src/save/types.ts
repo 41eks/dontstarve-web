@@ -38,6 +38,11 @@ export interface SavedPlayer {
   ghost?: true;
   /** wortox.lua OnSave counters; the transient finishportalhoptask is not saved. */
   wortox?: import('../../packages/prefab/src/wortox').WortoxSave;
+  /** woodie.lua onsave, and his wereness and wereeater components' records. */
+  woodie?: Pick<
+    import('@dontstarve-web/prefab/saveRecord').EntityPersistData,
+    'isbeaver' | 'ismoose' | 'isgoose' | 'fullmoontriggered' | 'wereness' | 'wereeater'
+  >;
   /** positionalwarp.lua OnSave: the points a backstep watch goes back through, in world units. */
   positionalwarp?: import('../../packages/componets/src/positionalwarp').PositionalWarpSaveData;
   /** bundler.lua OnSave: the wrap being bundled, and the bundling container's items when it has any. */

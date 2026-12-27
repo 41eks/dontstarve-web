@@ -22,6 +22,14 @@ ARCHIVES = (
     'player_emotesxl.zip', 'player_wardrobe.zip', 'wardrobe.zip',
     'player_idles_lunacy.zip', 'player_actions_useitem.zip', 'player_actions_reversedeath.zip', 'player_pocketwatch_portal.zip',
     'wanda_basics.zip', 'wanda_attack.zip', 'wanda_casting.zip', 'wanda_casting2.zip', 'player_idles_wanda.zip',
+    'player_woodie.zip', 'player_idles_woodie.zip',
+    'werebeaver_basic.zip', 'werebeaver_groggy.zip', 'werebeaver_dance.zip',
+    'weremoose_basic.zip', 'weremoose_attacks.zip', 'weremoose_transform.zip', 'weremoose_groggy.zip', 'weremoose_dance.zip',
+    'weregoose_basic.zip', 'weregoose_groggy.zip', 'weregoose_dance.zip',
+    'werebeaver_boat_jump.zip', 'weremoose_boat_jump.zip', 'weregoose_boat_jump.zip',
+    'player_revive_to_werebeaver.zip', 'player_amulet_resurrect_werebeaver.zip', 'player_rebirth_werebeaver.zip',
+    'player_revive_to_weremoose.zip', 'player_amulet_resurrect_weremoose.zip', 'player_rebirth_weremoose.zip',
+    'player_revive_to_weregoose.zip', 'player_amulet_resurrect_weregoose.zip', 'player_rebirth_weregoose.zip',
     'pocketwatch.zip', 'pocketwatch_portal_fx.zip', 'pocketwatch_parts.zip',
     'player_emotes_dance0.zip', 'player_emotes_sit.zip', 'player_emotes.zip', 'player_emote_extra.zip',
     'book_fx_wicker.zip', 'fx_books.zip', 'bookstation.zip', 'broken_tool.zip',
@@ -39,7 +47,10 @@ ARCHIVES = (
 # beefalo walk_pre is 12 frames facing down or sideways and 7 facing up; switch is unused by SGBeefalo.
 # beefalo run2_pst is 21/22/20 frames across its three authored facings.
 # lightning_goat walk is 18/17/18 frames and walk_pst 15/14/14 by facing.
-FACING_DEPENDENT = {('beefalo_basic.zip', 'walk_pre'), ('beefalo_basic.zip', 'switch'),
+FACING_DEPENDENT = {('weregoose_boat_jump.zip', 'boat_jump_pst'),
+                    ('weregoose_boat_jump.zip', 'boat_jump_loop'),
+                    ('weremoose_boat_jump.zip', 'boat_jump_pst'),
+                    ('beefalo_basic.zip', 'walk_pre'), ('beefalo_basic.zip', 'switch'),
                     ('beefalo_actions_quirky.zip', 'run2_pst'),
                     ('lightning_goat_basic.zip', 'walk'), ('lightning_goat_basic.zip', 'walk_pst')}
 OUTPUT = pathlib.Path(__file__).resolve().parents[1] / 'src/animationTimings.json'

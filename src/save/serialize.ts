@@ -30,8 +30,8 @@ export type PlayerSaveState = Pick<RuntimeSaveState, 'playerTransform' | 'invent
 
 /** Restore the session's flat stats as component records after master_postinit sets the character's maximum health. */
 export function playerPersistData(player: SavedPlayer, maxhealth: number): EntityPersistData {
-  const { age, stats, bundler, ghost, wortox, positionalwarp, skinner } = player;
-  const data: EntityPersistData = { ...wortox };
+  const { age, stats, bundler, ghost, wortox, woodie, positionalwarp, skinner } = player;
+  const data: EntityPersistData = { ...wortox, ...woodie };
   if (age) {
     data.age = age;
   }
@@ -61,6 +61,20 @@ export function playerPersistData(player: SavedPlayer, maxhealth: number): Entit
   return data;
 }
 
+/** woodie.lua onsave and his own components' records, when there is something to save. */
+function woodieRecord(data: EntityPersistData | undefined): Pick<SavedPlayer, 'woodie'> {
+  const { isbeaver, ismoose, isgoose, fullmoontriggered, wereness, wereeater } = data ?? {};
+  const woodie = {
+    ...(isbeaver ? { isbeaver } : {}),
+    ...(ismoose ? { ismoose } : {}),
+    ...(isgoose ? { isgoose } : {}),
+    ...(fullmoontriggered ? { fullmoontriggered } : {}),
+    ...(wereness ? { wereness: { ...wereness } } : {}),
+    ...(wereeater ? { wereeater: { ...wereeater } } : {}),
+  };
+  return Object.keys(woodie).length > 0 ? { woodie } : {};
+}
+
 /** The player's save record: the loaded record's identity with the current position, stats, inventory and builds. */
 export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlayer {
   // is_ghost follows the current state: a player loaded as a ghost and since revived saves alive.
@@ -69,6 +83,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
   const data = state.playerData;
   if (data) {
     delete identity.wortox;
+    delete identity.woodie;
     delete identity.positionalwarp;
     delete identity.bundler;
     delete identity.skinner;
@@ -82,6 +97,7 @@ export function savePlayer(base: SavedPlayer, state: PlayerSaveState): SavedPlay
     ...(data?.freehops !== undefined && data.soulhopcost !== undefined
       ? { wortox: { freehops: data.freehops, soulhopcost: data.soulhopcost } }
       : {}),
+    ...woodieRecord(data),
     ...(data?.positionalwarp === undefined ? {} : { positionalwarp: structuredClone(data.positionalwarp) }),
     ...(data?.bundler === undefined ? {} : { bundler: structuredClone(data.bundler) }),
     ...(data?.skinner === undefined ? {} : { skinner: structuredClone(data.skinner) }),

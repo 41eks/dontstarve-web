@@ -25,6 +25,7 @@ export type { GameUiEventMap } from './events';
 export { CursorLabelUi, type CursorPointer } from './cursor-label';
 export { SanityVignette } from './sanity-vignette';
 export { DropsVignette, type DropsOwner } from './drops-vignette';
+export { WereOverlay } from './were-overlay';
 export { advanceAnimatedBackgrounds } from './animated-background';
 export { createFollowText, type FollowText, type FollowTextOptions } from './follow-text';
 

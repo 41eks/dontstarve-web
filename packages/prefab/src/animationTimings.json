@@ -3841,6 +3841,1088 @@
       "frames": 93
     }
   ],
+  "player_woodie.zip": [
+    {
+      "name": "transform_weregoose_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "transform_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "misc",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "woodie_chop_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "woodie_chop_lag",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 21
+    },
+    {
+      "name": "woodie_chop_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 22
+    },
+    {
+      "name": "woodie_chop_atk_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "transform_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 29
+    },
+    {
+      "name": "revert_weregoose_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 25
+    }
+  ],
+  "player_idles_woodie.zip": [
+    {
+      "name": "idle_woodie",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 66
+    }
+  ],
+  "werebeaver_basic.zip": [
+    {
+      "name": "idle_loop",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 22
+    },
+    {
+      "name": "run_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "run_loop",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "run_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "hit",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "death",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 31
+    },
+    {
+      "name": "atk_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "atk_lag",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "atk",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 14
+    },
+    {
+      "name": "eat_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "eat_lag",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 14
+    },
+    {
+      "name": "eat",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "transform_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 18
+    },
+    {
+      "name": "idle_inaction",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 22
+    },
+    {
+      "name": "wakeup",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 96
+    },
+    {
+      "name": "shock",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "frozen",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "frozen_loop_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "mindcontrol_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "mindcontrol_loop",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "mindcontrol_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "empty",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "tail_slap_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "tail_slap_lag",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "tail_slap",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 28
+    },
+    {
+      "name": "corpse",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "corpse_hit",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 11
+    }
+  ],
+  "werebeaver_groggy.zip": [
+    {
+      "name": "idle_groggy_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "idle_groggy",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 42
+    },
+    {
+      "name": "idle_groggy_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "idle_walk_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "idle_walk",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "idle_walk_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 14
+    },
+    {
+      "name": "dozy",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 40
+    },
+    {
+      "name": "sleep_loop",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 58
+    },
+    {
+      "name": "yawn",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 60
+    },
+    {
+      "name": "transform_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 22
+    }
+  ],
+  "werebeaver_dance.zip": [
+    {
+      "name": "emoteXL_pre_dance0",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "emoteXL_loop_dance0",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 64
+    },
+    {
+      "name": "emoteXL_pst_dance0",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 12
+    }
+  ],
+  "weremoose_basic.zip": [
+    {
+      "name": "xx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "idle_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 66
+    },
+    {
+      "name": "run_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "run_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 26
+    },
+    {
+      "name": "run_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "run2_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "run2_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 24
+    },
+    {
+      "name": "run2_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "hit",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "death",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 31
+    },
+    {
+      "name": "shock",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "frozen",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "frozen_loop_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "mindcontrol_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "mindcontrol_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "mindcontrol_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "empty",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 3
+    },
+    {
+      "name": "corpse",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "corpse_hit",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 11
+    }
+  ],
+  "weremoose_attacks.zip": [
+    {
+      "name": "xx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "punch_a_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "punch_a",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "punch_b_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "punch_b",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "punch_c",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "charge_lag_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "charge_lag",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "charge_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "charge_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "charge_pst_x",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "charge_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 26
+    },
+    {
+      "name": "charge_bash",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 37
+    },
+    {
+      "name": "moose_slam",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 23
+    },
+    {
+      "name": "moose_slam_fx_front",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "moose_slam_fx_back",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 16
+    }
+  ],
+  "weremoose_transform.zip": [
+    {
+      "name": "xx",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "weremoose_transform",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 50
+    },
+    {
+      "name": "weremoose_revert",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 38
+    }
+  ],
+  "weremoose_groggy.zip": [
+    {
+      "name": "xx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "idle_groggy_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "idle_groggy",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 66
+    },
+    {
+      "name": "idle_groggy_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "idle_walk_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "idle_walk",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 32
+    },
+    {
+      "name": "idle_walk_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "dozy",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 40
+    },
+    {
+      "name": "sleep_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 58
+    },
+    {
+      "name": "wakeup",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 90
+    },
+    {
+      "name": "yawn",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 60
+    }
+  ],
+  "weremoose_dance.zip": [
+    {
+      "name": "xx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "emoteXL_pre_dance0",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 10
+    },
+    {
+      "name": "emoteXL_loop_dance0",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 72
+    },
+    {
+      "name": "emoteXL_pst_dance0",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 11
+    }
+  ],
+  "weregoose_basic.zip": [
+    {
+      "name": "idle_loop",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "run_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "run_loop",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "run_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 5
+    },
+    {
+      "name": "transform_weregoose_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "revert_weregoose_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 24
+    },
+    {
+      "name": "frozen",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "frozen_loop_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "hit",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "death",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 31
+    },
+    {
+      "name": "shock",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "shock_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "mindcontrol_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "mindcontrol_loop",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 17
+    },
+    {
+      "name": "mindcontrol_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "empty",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 9
+    },
+    {
+      "name": "takeoff_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "takeoff_lag",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "takeoff",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 62
+    },
+    {
+      "name": "land",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 32
+    },
+    {
+      "name": "land_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 18
+    },
+    {
+      "name": "corpse",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "corpse_hit",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 11
+    }
+  ],
+  "weregoose_groggy.zip": [
+    {
+      "name": "idle_groggy_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "idle_groggy",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 32
+    },
+    {
+      "name": "idle_groggy_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "idle_walk_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "idle_walk",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 28
+    },
+    {
+      "name": "idle_walk_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "yawn",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 60
+    },
+    {
+      "name": "dozy",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 42
+    },
+    {
+      "name": "sleep_loop",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 58
+    },
+    {
+      "name": "wakeup",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 63
+    }
+  ],
+  "weregoose_dance.zip": [
+    {
+      "name": "emoteXL_pre_dance0",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 8
+    },
+    {
+      "name": "emoteXL_loop_dance0",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "emoteXL_pst_dance0",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 8
+    }
+  ],
+  "werebeaver_boat_jump.zip": [
+    {
+      "name": "xxx",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "boat_jump_pre",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 5
+    },
+    {
+      "name": "boat_jump",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "boat_jump_loop",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "boat_jump_pst",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 15
+    }
+  ],
+  "weremoose_boat_jump.zip": [
+    {
+      "name": "xxx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "boat_jump_pre",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 5
+    },
+    {
+      "name": "boat_jump",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "boat_jump_loop",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 16
+    },
+    {
+      "name": "boat_jump_pst",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 15
+    }
+  ],
+  "weregoose_boat_jump.zip": [
+    {
+      "name": "boat_jump_pre",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "boat_jump",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 4
+    },
+    {
+      "name": "boat_jump_loop",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "boat_jump_pst",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 10
+    }
+  ],
+  "player_revive_to_werebeaver.zip": [
+    {
+      "name": "werebeaver",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "transform_end",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 37
+    },
+    {
+      "name": "grave_spawn",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 147
+    }
+  ],
+  "player_amulet_resurrect_werebeaver.zip": [
+    {
+      "name": "amulet_rebirth",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 100
+    },
+    {
+      "name": "item_in",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 22
+    }
+  ],
+  "player_rebirth_werebeaver.zip": [
+    {
+      "name": "rebirth",
+      "bank": 4196503110,
+      "frameRate": 30.0,
+      "frames": 139
+    }
+  ],
+  "player_revive_to_weremoose.zip": [
+    {
+      "name": "transform_end",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 37
+    },
+    {
+      "name": "grave_spawn",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 150
+    }
+  ],
+  "player_amulet_resurrect_weremoose.zip": [
+    {
+      "name": "xx",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 6
+    },
+    {
+      "name": "amulet_rebirth",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 100
+    }
+  ],
+  "player_rebirth_weremoose.zip": [
+    {
+      "name": "rebirth",
+      "bank": 3838300670,
+      "frameRate": 30.0,
+      "frames": 139
+    }
+  ],
+  "player_revive_to_weregoose.zip": [
+    {
+      "name": "weregoose",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "transform_end",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 35
+    },
+    {
+      "name": "grave_spawn",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 130
+    }
+  ],
+  "player_amulet_resurrect_weregoose.zip": [
+    {
+      "name": "amulet_rebirth",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 100
+    },
+    {
+      "name": "item_in",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 22
+    }
+  ],
+  "player_rebirth_weregoose.zip": [
+    {
+      "name": "rebirth",
+      "bank": 1295882232,
+      "frameRate": 30.0,
+      "frames": 139
+    }
+  ],
   "pocketwatch.zip": [
     {
       "name": "idle",

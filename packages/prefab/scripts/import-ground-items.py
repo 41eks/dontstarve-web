@@ -657,6 +657,12 @@ def main():
     add('pocketwatch_weapon', 'pocketwatch_weapon', 'pocketwatch_weapon', 'idle', 'pocketwatch_weapon', loop=True)
     add('pocketwatch_dismantler', 'pocketwatch_dismantler', 'pocketwatch_dismantler', 'idle', 'pocketwatch_dismantler')
     add('pocketwatch_parts', 'pocketwatch_parts', 'pocketwatch_parts', 'idle1', 'pocketwatch_parts')
+    # lucy.lua and wereitems.lua: MakeWereItem(were_mode) plays "idle_"..were_mode.
+    add('lucy', 'Lucy_axe', 'lucy_axe', 'idle', 'lucy')
+    for mode in ('beaver', 'moose', 'goose'):
+        add('wereitem_' + mode, 'wereitems', 'wereitems', 'idle_' + mode, 'wereitems')
+    # What Lucy swaps in the hand and turns with, and the effects of the turns.
+    assets.update(['anim/swap_lucy_axe.zip', 'anim/axe_transform_fx.zip', 'anim/weremoose_poof_fx.zip'])
     # The effects and markers of the watches, the portal and the weapon.
     assets.update(['anim/pocketwatch_casting_fx.zip', 'anim/pocketwatch_warp_casting_fx.zip',
                    'anim/pocketwatch_warp_marker.zip', 'anim/pocketwatch_portal_fx.zip',

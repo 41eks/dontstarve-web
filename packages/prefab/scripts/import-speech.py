@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 # wilson speaks STRINGS.CHARACTERS.GENERIC; only playable characters with their own speech are kept.
-CHARACTERS = ('GENERIC', 'WORTOX', 'WANDA')
+CHARACTERS = ('GENERIC', 'WORTOX', 'WANDA', 'WOODIE')
 CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_SMOLDERING',
                   # SGwilson.lua tent: GetString(inst, failreason).
                   'ANNOUNCE_DESPAWN', 'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP',

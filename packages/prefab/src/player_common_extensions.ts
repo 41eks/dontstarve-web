@@ -148,7 +148,7 @@ function setHidden(inst: PlayerInstance, hidden: boolean): void {
 }
 
 /** inst.Physics:Teleport(x, y, z): the transform moves, the body follows at once and stops. */
-function Teleport(inst: PlayerInstance, position: ReadonlyVector3): void {
+export function Teleport(inst: PlayerInstance, position: ReadonlyVector3): void {
   inst.setPosition(position.x, inst.position.y, position.z);
   inst.physics.Teleport();
   inst.physicsBody?.velocity.set(0, inst.physicsBody.velocity.y, 0);
@@ -175,22 +175,26 @@ export function makeGhost(inst: PlayerInstance, loading = false): void {
   }
   cancelEmote(inst);
   inst.AnimState.SetBank('ghost');
-  inst.components.skinner!.SetSkinMode('ghost_skin');
+  inst.components.skinner!.SetSkinMode(inst.overrideghostskinmode ?? 'ghost_skin');
   inst.SetStateGraph(inst => new WilsonStateGraph(inst, 'appear', loading));
 }
 
 /** DoActualRez: the living bank and skin, SetStateGraph("SGwilson") and the source's rebirth state. */
 export function makeAlive(
   inst: PlayerInstance,
-  state: 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' = 'portal_rez',
+  state: 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' | 'wakeup' = 'portal_rez',
   source?: RezSource,
 ): void {
   if (!inst.sg.isGhost) {
     return;
   }
-  inst.AnimState.SetBank('wilson');
   // player_common.lua ApplySkinOverrides
-  inst.components.skinner!.SetSkinMode(inst.overrideskinmode ?? 'normal_skin', 'wilson');
+  if (inst.CustomSetSkinMode) {
+    inst.CustomSetSkinMode(inst.overrideskinmode ?? 'normal_skin');
+  } else {
+    inst.AnimState.SetBank('wilson');
+    inst.components.skinner!.SetSkinMode(inst.overrideskinmode ?? 'normal_skin', 'wilson');
+  }
   inst.SetStateGraph(inst => new WilsonStateGraph(inst, state, false, source));
 }
 
@@ -476,7 +480,7 @@ function DoActualRez(inst: PlayerInstance, source: RezSource | undefined, item?:
     makeAlive(inst, amulet ? 'amulet_rebirth' : effigy ? 'rebirth' : 'portal_rez', source);
   } else {
     // Lua 401-409. Not ported: the telltale heart's reviver_rebirth, and wereplayer.
-    makeAlive(inst, 'rewindtime_rebirth');
+    makeAlive(inst, inst.hasTag('wereplayer') ? 'wakeup' : 'rewindtime_rebirth');
     inst.worldServices?.fx?.spawn('pocketwatch_ground_fx', position);
   }
 

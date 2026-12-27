@@ -11,6 +11,7 @@ import {
 } from './componentactions.ts';
 import type { ItemEntity } from '../../inventory/src/entity';
 import type { PlayerActionTarget } from './actionfns.ts';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { findActionEntity } from '../../prefab/src/actionEntity';
 import { collectInventoryActions, collectUseItemActions } from './componentactions';
 
@@ -26,6 +27,13 @@ export interface MouseActionCandidate {
 
 /** playeractionpicker.lua actionfilter: the action is kept when this returns true. */
 export type ActionFilter = (action: ActionDescription) => boolean;
+
+/** playeractionpicker.leftclickoverride / rightclickoverride (inst, target, pos): the actions it offers instead. */
+export type ClickOverride = (inst: object, target: PrefabInstance | undefined) => readonly string[] | undefined;
+export interface ClickOverrides {
+  readonly left: ClickOverride;
+  readonly right: ClickOverride;
+}
 
 export type MouseControlPointer = Pick<PointerEvent, 'clientX' | 'clientY'> & { readonly altKey?: boolean };
 
@@ -263,6 +271,7 @@ export class PlayerActionPicker {
         event?.altKey &&
         doer &&
         entity?.hasTag('inspectable') &&
+        (!doer.CanExamine || doer.CanExamine()) &&
         (!doer.sg || ['moving', 'idle', 'channeling'].some(tag => doer.sg!.hasStateTag(tag)))
       ) {
         const inspect = { action: 'LOOKAT', doer, target: entity };
@@ -289,6 +298,13 @@ export class PlayerActionPicker {
    * ground's point actions when the target has none.
    */
   private selectActions(target: THREE.Object3D | undefined, entityOnly: boolean): MouseActions {
+    // DoGetMouseActions: a player's click overrides stand for every other source of actions.
+    const doer = this.player?.doer as
+      | (SceneActionDoer & PointActionDoer & { readonly clickoverrides?: ClickOverrides })
+      | undefined;
+    if (doer?.clickoverrides) {
+      return this.overrideActions(doer, doer.clickoverrides, target);
+    }
     const candidates = [...this.componentActions(target), ...[...this.providers].flatMap(provider => provider(target))];
     const filter = this.actionFilter;
     const activeItem = !!this.player?.doer.components?.inventory?.GetActiveItem?.();
@@ -315,6 +331,22 @@ export class PlayerActionPicker {
       result[button] = actions[0]?.action;
     }
     return result;
+  }
+
+  /** GetLeftClickActions / GetRightClickActions with their overrides: the first action, on the target or the ground. */
+  private overrideActions(
+    doer: SceneActionDoer & PointActionDoer,
+    overrides: ClickOverrides,
+    model: THREE.Object3D | undefined,
+  ): MouseActions {
+    const target = findActionEntity(model) as PrefabInstance | undefined;
+    const pos = this.pointer.groundPoint()?.clone();
+    const describe = (override: ClickOverride): ActionDescription | undefined => {
+      const action = override(doer, target)?.[0];
+      const description = action && { action, doer, target, pos };
+      return description && (!this.actionFilter || this.actionFilter(description)) ? description : undefined;
+    };
+    return { left: describe(overrides.left), right: describe(overrides.right) };
   }
 
   dispose(): void {

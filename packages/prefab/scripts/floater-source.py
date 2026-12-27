@@ -254,6 +254,9 @@ def floater(scripts, item, source, read):
     if source in ('pocketwatch', 'pocketwatch_portal'):
         # PocketWatchCommon.common_fn floats every watch it makes.
         return settings(call_args(re.search(CALL, read('pocketwatch_common'))[1]))
+    if source == 'wereitems':
+        # MakeWereItem: the goose's own floater, then the others'.
+        return settings(call_args(re.findall(CALL, text)[0 if item == 'wereitem_goose' else 1]))
     if 'MakeInventoryFloatable' not in text:
         return None
     if source in ('axe', 'pickaxe', 'shovel', 'hammer', 'farm_hoe'):

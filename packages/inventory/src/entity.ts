@@ -322,6 +322,8 @@ export interface ItemComponents {
   >;
   rechargeable?: import('../../componets/src/rechargeable').Rechargeable<ItemEntity>;
   recallmark?: import('../../componets/src/recallmark').RecallMark;
+  /** lucy.lua. */
+  possessedaxe?: import('../../componets/src/possessedaxe').PossessedAxe;
   /** pocketwatch_parts.lua: takes a watch apart. */
   pocketwatch_dismantler?: import('../../componets/src/pocketwatch_dismantler').PocketWatch_Dismantler<ItemEntity>;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
@@ -907,6 +909,7 @@ const ITEM_COMPONENT_RECORDS = new Set([
   'workable',
   'rechargeable',
   'recallmark',
+  'possessedaxe',
 ]);
 function isComponentRecord(name: string): boolean {
   return ITEM_COMPONENT_RECORDS.has(name);

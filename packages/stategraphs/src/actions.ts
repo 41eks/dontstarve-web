@@ -80,6 +80,8 @@ export const ACTIONS = {
     rmb: true,
     strings: { GENERIC: '施放法术', SCIENCE: '使用小工具', RESKIN: '打扫' },
   },
+  // Lua 588. Not ported: customarrivecheck and invalid_hold_action; a held button does not repeat it.
+  TACKLE: { priority: 0, rmb: true, distance: Infinity, strings: { GENERIC: '冲撞' } },
   // Lua 456, 625. Not ported: mount_valid; no doer has a mount. The verbs without a string of their own fall to GENERIC.
   CAST_POCKETWATCH: {
     priority: -1,

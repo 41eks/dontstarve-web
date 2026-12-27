@@ -56,8 +56,28 @@ const NIGHTVISION_PHASEFN: PlayerVisionCCPhaseFn = {
 //   local NIGHTMARE_COLORCUBES = { calm = "images/colour_cubes/ruins_dark_cc.tex", warn = ..., wild = ..., dawn = ... }
 //   local NIGHTMARE_PHASEFN = { blendtime = 8, events = { "nightmarephasechanged" }, fn = ... }
 
+/** woodie.lua BEAVERVISION_COLOURCUBES, which his were forms push. */
+export const BEAVERVISION_COLOURCUBES: PlayerVisionCCTable = {
+  day: 'images/colour_cubes/beaver_vision_cc.tex',
+  dusk: 'images/colour_cubes/beaver_vision_cc.tex',
+  night: 'images/colour_cubes/beaver_vision_cc.tex',
+  full_moon: 'images/colour_cubes/beaver_vision_cc.tex',
+};
+
 /** Every cc table UpdateCCTable can choose, for the colour cube's owner to load. */
-export const PLAYERVISION_CCTABLES: readonly PlayerVisionCCTable[] = [GHOSTVISION_COLOURCUBES, NIGHTVISION_COLOURCUBES];
+export const PLAYERVISION_CCTABLES: readonly PlayerVisionCCTable[] = [
+  GHOSTVISION_COLOURCUBES,
+  NIGHTVISION_COLOURCUBES,
+  BEAVERVISION_COLOURCUBES,
+];
+
+/** An entry of the forced night vision stack. */
+interface ForcedNightVision {
+  readonly source: object;
+  readonly priority: number;
+  readonly cctable?: PlayerVisionCCTable;
+  readonly blend?: boolean;
+}
 
 /** Lua 41-80. */
 function OnEquipChanged(inst: PlayerVisionInst): void {
@@ -125,6 +145,11 @@ export class PlayerVision {
   /** HasNightVision(), whose changes are the "nightvision" events ambientlighting.lua's OnNightVision follows. */
   readonly nightvisionView: Memo<boolean> = createMemo(() => this.HasNightVision());
 
+  // Lua 120, 124-125
+  private overridecctable?: PlayerVisionCCTable;
+  private blendcctable?: boolean;
+  private readonly forcednightvisionstack: ForcedNightVision[] = [];
+
   constructor(inst: PlayerVisionInst) {
     // Lua 103: self.inst = inst
     this.inst = inst;
@@ -139,15 +164,11 @@ export class PlayerVision {
     // visions, as nothing ported sets them.
     //   self.nonightvisioncc = false
     //   self.gogglevision = false ... self.forceroseglassesvision = false
-    // Not ported (Lua 120): self.overridecctable = nil, as SetCustomCCTable is not ported.
     // Lua 121: self.currentcctable = nil
     this.currentcctable = undefined;
     // Lua 122: self.currentccphasefn = nil
     this.currentccphasefn = undefined;
-    // Not ported (Lua 124-126): the forced night vision stack and its blend and ambient tables, as nothing ported
-    // pushes forced night vision.
-    //   self.blendcctable = nil
-    //   self.forcednightvisionstack = {}
+    // Not ported (Lua 126): the forced night vision's ambient table, as nothing ported passes one.
     //   self.forcednightvisionambienttable = nil
     // Lua 128: inst:DoTaskInTime(0, OnInit, self)
     inst.DoTaskInTime(0, inst => OnInit(inst, this));
@@ -228,17 +249,18 @@ export class PlayerVision {
     //   or ((self.nightvision or self.forcenightvision) and not self.nonightvisioncc and NIGHTVISION_COLOURCUBES)
     //   or (self.nightmarevision and NIGHTMARE_COLORCUBES)
     //   or nil
-    // Not ported: self.overridecctable, self.nonightvisioncc and self.nightmarevision, which nothing ported sets.
+    // Not ported: self.nonightvisioncc and self.nightmarevision, which nothing ported sets.
     const cctable =
       (this.ghostvision && GHOSTVISION_COLOURCUBES) ||
+      this.overridecctable ||
       ((this.nightvision || this.forcenightvision) && NIGHTVISION_COLOURCUBES) ||
       undefined;
     // Lua 180-183: local ccphasefn =
     //   ((cctable == NIGHTVISION_COLOURCUBES or self.blendcctable) and NIGHTVISION_PHASEFN)
     //   or (cctable == NIGHTMARE_COLORCUBES and NIGHTMARE_PHASEFN)
     //   or nil
-    // Not ported: self.blendcctable and NIGHTMARE_PHASEFN, as above.
-    const ccphasefn = (cctable === NIGHTVISION_COLOURCUBES && NIGHTVISION_PHASEFN) || undefined;
+    // Not ported: NIGHTMARE_PHASEFN, as above.
+    const ccphasefn = ((cctable === NIGHTVISION_COLOURCUBES || this.blendcctable) && NIGHTVISION_PHASEFN) || undefined;
     // Lua 185: cctable ~= self.currentcctable
     if (cctable !== this.currentcctable) {
       // Lua 186: self.currentcctable = cctable
@@ -271,21 +293,77 @@ export class PlayerVision {
   //   //   self.nightmarevision = enabled == true; self:UpdateCCTable(); self.inst:PushEvent("nightmarevision", ...)
   // }
 
-  // Not ported (Lua 209-217): ForceNightVision, as only the forced night vision stack, WX-78's module, Woodie and the
-  // ancient fruit call it.
-  // ForceNightVision(force: boolean): void {
-  //   // Lua 210-216: if not self.forcenightvision ~= not force then
-  //   //   self.forcenightvision = force == true
-  //   //   if not self.nightvision then self:UpdateCCTable(); self.inst:PushEvent("nightvision", self.forcenightvision) end
+  /** Lua 209-217. */
+  ForceNightVision(force: boolean): void {
+    // Lua 210
+    if (!this.forcenightvision !== !force) {
+      // Lua 211
+      this.forcenightvision = force === true;
+      // Lua 212-215
+      if (!this.nightvision) {
+        this.UpdateCCTable();
+        this.inst.PushEvent('nightvision', this.forcenightvision);
+      }
+    }
+  }
+
+  // Not ported (Lua 219-224): ForceNoNightVisionCC, as nothing ported passes PushForcedNightVision a nonightvisioncc.
+  // ForceNoNightVisionCC(force: boolean): void {
+  //   // Lua 220-223: if not self.nonightvisioncc ~= not force then
+  //   //   self.nonightvisioncc = force == true; self:UpdateCCTable() end
   // }
 
-  // Not ported (Lua 219-336): ForceNoNightVisionCC, PushForcedNightVision, PopForcedNightVision,
-  // SetForcedNightVisionAmbientOverrides, GetNightVisionAmbientOverrides, ForceGoggleVision, ForceNutrientVision,
-  // ForceScrapMonoleVision, ForceInspectaclesVision, ForceRoseGlassesVision and SetCustomCCTable, which only
+  /** Lua 226-246. Not ported: customambienttable and nonightvisioncc, which nothing ported passes. */
+  PushForcedNightVision(source: object, priority = 0, customcctable?: PlayerVisionCCTable, blend?: boolean): void {
+    // Lua 230: only one entry per source
+    this.PopForcedNightVision(source);
+    // Lua 232
+    const [current] = this.forcednightvisionstack;
+    // Lua 234-235
+    this.forcednightvisionstack.push({ source, priority, cctable: customcctable, blend });
+    this.forcednightvisionstack.sort((l, r) => r.priority - l.priority);
+    // Lua 237-244
+    const [top] = this.forcednightvisionstack;
+    if (current === undefined || current !== top) {
+      this.ForceNightVision(true);
+      this.SetCustomCCTable(top.cctable, top.blend);
+    }
+  }
+
+  /** Lua 248-276. */
+  PopForcedNightVision(source: object): void {
+    // Lua 249-253
+    const [current] = this.forcednightvisionstack;
+    const index = this.forcednightvisionstack.findIndex(data => data.source === source);
+    if (index < 0) {
+      return;
+    }
+    this.forcednightvisionstack.splice(index, 1);
+    // Lua 255-261
+    if (this.forcednightvisionstack.length === 0) {
+      this.ForceNightVision(false);
+      this.SetCustomCCTable(undefined);
+      return;
+    }
+    // Lua 263-268
+    const [top] = this.forcednightvisionstack;
+    if (current !== top) {
+      this.SetCustomCCTable(top.cctable, top.blend);
+    }
+  }
+
+  // Not ported (Lua 278-334): SetForcedNightVisionAmbientOverrides, GetNightVisionAmbientOverrides, ForceGoggleVision,
+  // ForceNutrientVision, ForceScrapMonoleVision, ForceInspectaclesVision and ForceRoseGlassesVision, which only
   // unported characters, buffs and items call.
-  // PushForcedNightVision(source, priority, customcctable, blend, customambienttable, nonightvisioncc): void {
-  //   // Lua 227-244: priority = priority or 0; self:PopForcedNightVision(source); ...
-  // }
+
+  /** Lua 336-342. */
+  SetCustomCCTable(cctable: PlayerVisionCCTable | undefined, blend?: boolean): void {
+    if (this.overridecctable !== cctable) {
+      this.overridecctable = cctable;
+      this.blendcctable = blend;
+      this.UpdateCCTable();
+    }
+  }
 
   dispose(): void {
     this.nightvisionView.dispose();

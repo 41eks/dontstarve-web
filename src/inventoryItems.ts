@@ -312,6 +312,7 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === 'pocketwatch_recall' || itemId === 'pocketwatch_portal'
             ? { savesRecallMark: true as const }
             : {}),
+          ...(itemId === 'lucy' ? { savesPossessedAxe: true as const } : {}),
           ...(itemId === HEATROCK_ID ? { maxFuel: HEATROCK_FUEL, savesTemperature: true as const } : {}),
           ...(handEquipment?.maxFuel === undefined ? {} : { maxFuel: handEquipment.maxFuel }),
           ...(Object.hasOwn(PERISHABLE_FOODS, itemId)

@@ -49,6 +49,8 @@ import { POCKETWATCH_IDS } from './pocketwatch_common';
 import { POCKETWATCH_DISMANTLER_ID, pocketWatchDismantlerPrefab } from './pocketwatch_dismantler';
 import { POCKETWATCH_PARTS_ID, pocketWatchPartsPrefab } from './pocketwatch_parts';
 import { pocketWatchPortalItemPrefabs } from './pocketwatch_portal';
+import { LUCY_ID, lucyPrefab } from './lucy';
+import { WEREITEM_IDS, wereItemPrefabs } from './wereitems';
 import { POCKETWATCH_WEAPON_ID, pocketWatchWeaponPrefab } from './pocketwatch_weapon';
 import { BLUEPRINT_ID, blueprintPrefabs } from './blueprint';
 import { RENAMED_ITEM_IDS } from './renamedItems';
@@ -144,6 +146,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       MUTATOR_WATER_ID,
       FRUITFLYFRUIT_ID,
       POCKETWATCH_DISMANTLER_ID,
+      ...WEREITEM_IDS,
       BLUEPRINT_ID,
       SKETCH_ID,
     ]),
@@ -159,6 +162,8 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       [BUNDLEWRAP_ID]: bundlewrapPrefab(world),
     },
     { [TRAP_ID]: trapPrefab(world) },
+    { [LUCY_ID]: lucyPrefab(world) },
+    wereItemPrefabs(world),
     pocketWatchPrefabs(world),
     pocketWatchPortalItemPrefabs(world),
     {
@@ -237,6 +242,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       POCKETWATCH_PARTS_ID,
       POCKETWATCH_DISMANTLER_ID,
       POCKETWATCH_WEAPON_ID,
+      LUCY_ID,
+      ...WEREITEM_IDS,
       FRUITFLYFRUIT_ID,
       HUTCH_FISHBOWL_ID,
       NIGHTMARE_TIMEPIECE_ID,

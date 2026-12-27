@@ -40,6 +40,8 @@ interface FxDefinition {
   /** Frames between animover and Remove, as wortox_portal_fx.lua's DoTaskInTime(2 * FRAMES). */
   readonly lingerFrames?: number;
   readonly tags?: readonly string[];
+  /** AnimState:OverrideSymbol(symbol, build, source) in the entry's fn. */
+  readonly overrideSymbol?: readonly [symbol: string, build: string, source: string];
   /** AnimState:Hide(layer) in the entry's fn. */
   readonly hideLayers?: readonly string[];
   /** shatterfx.lua levels: the clip waits for SetLevel, which plays levels[level - 1]. */
@@ -58,6 +60,13 @@ const WANDA_ATTACK_FX = {
   bank: 'pocketwatch_weapon_fx',
   facings: 4,
   finalOffset: 1,
+} as const;
+
+const WEREGOOSE_SPLASH = {
+  archive: 'splash_water_drop.zip',
+  animArchive: 'splash_weregoose_fx.zip',
+  bank: 'splash_weregoose_fx',
+  facings: 4,
 } as const;
 
 /**
@@ -297,6 +306,43 @@ const FX_PREFABS = {
     anim: () => `idle_med_${1 + Math.floor(Math.random() * 3)}`,
     sound: 'wanda2/characters/wanda/watch/weapon/nightmare_FX',
   },
+  // fx.lua weregoose_*: spawned where he stands, as their fn leaves a parent at once. Not ported: SetOceanBlendParams, and
+  // the ripples' LAYER_WORLD_BACKGROUND.
+  weregoose_feathers1: { archive: 'weregoose_fx.zip', bank: 'weregoose_fx', anim: 'trail1', facings: 4 },
+  weregoose_feathers2: { archive: 'weregoose_fx.zip', bank: 'weregoose_fx', anim: 'trail2', facings: 4 },
+  weregoose_feathers3: { archive: 'weregoose_fx.zip', bank: 'weregoose_fx', anim: 'trail3', facings: 4 },
+  weregoose_splash: { ...WEREGOOSE_SPLASH, anim: 'idle', sound: 'turnoftides/common/together/water/splash/bird' },
+  weregoose_splash_med1: {
+    ...WEREGOOSE_SPLASH,
+    anim: 'stationary',
+    sound: 'turnoftides/common/together/water/splash/bird',
+  },
+  weregoose_splash_med2: {
+    ...WEREGOOSE_SPLASH,
+    anim: 'stationary2',
+    sound: 'turnoftides/common/together/water/splash/bird',
+  },
+  weregoose_splash_less1: {
+    ...WEREGOOSE_SPLASH,
+    anim: 'stationary_small',
+    sound: 'turnoftides/common/together/water/splash/bird',
+  },
+  weregoose_splash_less2: {
+    ...WEREGOOSE_SPLASH,
+    anim: 'stationary_small2',
+    sound: 'turnoftides/common/together/water/splash/bird',
+  },
+  weregoose_ripple1: { ...WEREGOOSE_SPLASH, anim: 'no_splash' },
+  weregoose_ripple2: { ...WEREGOOSE_SPLASH, anim: 'no_splash2' },
+  weregoose_transform_fx: {
+    archive: 'werebeaver_fx.zip',
+    animArchive: 'weregoose_fx.zip',
+    bank: 'weregoose_fx',
+    anim: 'transform_back',
+    sound: 'dontstarve/common/deathpoof',
+    facings: 4,
+    overrideSymbol: ['were_fur01', 'weregoose_fx', 'were_fur01'],
+  },
   // fx.lua crater_steam_fx1..4 / slow_steam_fx1..5 (hotspring.lua push_special_idle): bank = build, anim steam<N>, FinalOffset1.
   crater_steam_fx1: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam1', finalOffset: 1 },
   crater_steam_fx2: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam2', finalOffset: 1 },
@@ -357,6 +403,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     finalOffset,
     lingerFrames,
     tags,
+    overrideSymbol,
     hideLayers,
     levels,
     ground,
@@ -386,6 +433,9 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
       } else if (finalOffset) {
         inst.sprite.setDepthOffset(true);
       }
+      if (overrideSymbol) {
+        inst.AnimState.OverrideSymbol(...overrideSymbol);
+      }
       for (const layer of hideLayers ?? []) {
         inst.sprite.hideLayer(layer);
       }
@@ -414,7 +464,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     },
     // A one-shot that only plays its clip in the archive's tint is drawn by the shared batches; hidden layers make the
     // frame the entity's own, which the batches cannot share, and ground art lies flat outside them.
-    ...(hideLayers || ground ? {} : { assetOptions: { instancedAnimations: 'all' } as const }),
+    ...(hideLayers || ground || overrideSymbol ? {} : { assetOptions: { instancedAnimations: 'all' } as const }),
     targetable: false,
     alwaysActive: true,
     loadsWithDependents: true,
