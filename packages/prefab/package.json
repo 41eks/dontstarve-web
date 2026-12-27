@@ -220,6 +220,7 @@
     "./pocketwatch_portal": "./src/pocketwatch_portal.ts",
     "./stafflight": "./src/stafflight.ts",
     "./lantern": "./src/lantern.ts",
+    "./voidcloth_umbrella": "./src/voidcloth_umbrella.ts",
     "./torch": "./src/torch.ts",
     "./handEquipment": "./src/handEquipment.ts",
     "./bernie": "./src/bernie.ts",

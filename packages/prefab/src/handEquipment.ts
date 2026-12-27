@@ -46,6 +46,12 @@ import { configureRuinsBatEntity, RUINS_BAT_CONFIG, ruinsBatVisual } from './rui
 import { configureStaffTornadoEntity, STAFF_TORNADO_CONFIG, staffTornadoVisual } from './staff_tornado';
 import { configureTorchEntity, createTorchHandLifecycle, onattack as torchOnAttack, torchVisual } from './torch';
 import { configureTridentEntity, tridentVisual, TRIDENT_DAMAGE, TRIDENT_USES } from './trident';
+import {
+  configureVoidclothUmbrellaEntity,
+  createVoidclothUmbrellaLifecycle,
+  voidclothUmbrellaVisual,
+} from './voidcloth_umbrella';
+import { VOIDCLOTH_UMBRELLA_CONFIG } from './generated/voidcloth_umbrella.schema';
 import { configureWateringCanEntity, wateringcanVisual, WATERINGCAN_USES } from './wateringcan';
 import {
   configureIceStaffEntity,
@@ -79,6 +85,8 @@ export interface HandEquipmentContext {
   lightParent?: PrefabInstance;
   /** The holder's sprite: the held item declares its art in a slot of its own there. */
   sprite?: EquipmentSprite;
+  /** The art the fx entities the item attaches to its holder load from. */
+  sprites?: import('@dontstarve-web/display').SpriteResources;
 }
 export interface HandEquipmentDefinition {
   /** Item spec metadata the inventory and save validation read before an inst exists; the prefab's fn sets the component. */
@@ -221,6 +229,13 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
   },
   // bomb_lunarplant.lua: a stack in the hand (equipstack); its weapon and complexprojectile are configured at spawn.
   bomb_lunarplant: { visual: bombLunarplantVisual, configureEntity: configureBombLunarplantEntity },
+  // voidcloth_umbrella.lua: out of fuel it breaks and loses its equippable until it is repaired.
+  voidcloth_umbrella: {
+    visual: voidclothUmbrellaVisual,
+    maxFuel: VOIDCLOTH_UMBRELLA_CONFIG.fueled.maxFuel,
+    configureEntity: configureVoidclothUmbrellaEntity,
+    createLifecycle: createVoidclothUmbrellaLifecycle,
+  },
   // wateringcan.lua: its uses are water, kept when they run out; its weapon is configured at spawn.
   wateringcan: {
     visual: wateringcanVisual,
@@ -338,6 +353,7 @@ class HeldEquipment implements ItemRuntimeComponent {
             lightParent: presentation.lightParent,
             soundPosition: presentation.soundPosition,
             sprite: presentation.sprite,
+            sprites: presentation.hats.sprites,
           }
         : {}),
       AnimState: worn?.AnimState,

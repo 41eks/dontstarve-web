@@ -124,6 +124,7 @@ import {
   TRAP_STARFISH_RESET_MAX,
   trapStarfishRegistration,
 } from '@dontstarve-web/prefab/trap_starfish';
+import { VOIDCLOTH_UMBRELLA_ID } from '@dontstarve-web/prefab/voidcloth_umbrella';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { FARM_PLANT_IDS, FARM_PLANT_RANDOMSEED_ID, farmPlantRegistration } from '@dontstarve-web/prefab/farm_plants';
 import { farmRegistration } from '@dontstarve-web/prefab/farm_plow';
@@ -3930,6 +3931,7 @@ export const PREFAB_DEFINITIONS = {
       [HUTCH_FISHBOWL_ID]: fishbowl,
       [TORCH_ID]: itemRecord(['torch']),
       [LANTERN_ID]: itemRecord(['machine']),
+      [VOIDCLOTH_UMBRELLA_ID]: itemRecord(['machine']),
       [PHONOGRAPH_ID]: itemRecord(['phonograph']),
     }),
     groundItemArchives,

@@ -6955,6 +6955,16 @@
    "rifts2/thrall_generic/vocalization_small",
    "rifts2/thrall_generic/vocalization_big"
   ],
+  "voidcloth_umbrella": [
+   "meta2/voidcloth_umbrella/barrier_activate",
+   "meta2/voidcloth_umbrella/barrier_lp",
+   "meta2/voidcloth_umbrella/barrier_close"
+  ],
+  "voidcloth_umbrella_fx": [
+   "meta2/voidcloth_umbrella/barrier_activate",
+   "meta2/voidcloth_umbrella/barrier_lp",
+   "meta2/voidcloth_umbrella/barrier_close"
+  ],
   "w_radio": [
    "dontstarve/music/gramaphone_end"
   ],

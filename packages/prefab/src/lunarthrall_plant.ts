@@ -100,7 +100,7 @@ export class LunarThrallPlantInstance extends PrefabInstance {
   animstate!: AnimPlayback;
   /** health.lua's ErodeAway, which starts two seconds after a death the plant is still there from. */
   erosion!: ErodeAway;
-  highlightchildren: PrefabInstance[] = [];
+  override highlightchildren: PrefabInstance[] = [];
   targetsize: TargetSize = CONFIG.targetsize;
   flame?: PrefabInstance;
   back?: PrefabInstance;

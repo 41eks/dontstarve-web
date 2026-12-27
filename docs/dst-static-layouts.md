@@ -253,6 +253,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 亮茄粉碎者 `pickaxe_lunarplant` 的地面与物品栏记录保留 `finiteuses.uses`（0～600，步长 1/11，与原版浮点存值的误差在 1e-9 内即接受）和可选的湿度，没有皮肤；省略耐久字段时恢复满耐久，0 耐久按 `finiteuses:OnLoad` 的 `SetUses` 恢复损坏形态。目录行的 `keepsDepleted` 让地面导入、物品导入和 `deserializeSave` 都接受 0。最新 Master（`0000000333`）和 Caves（`0000000154`）快照的源与导入均为 0；较早的地表快照 `0000000328`、`0000000329` 各导入 1 把（源 1）。6 份玩家快照原先丢弃的耐久现在保留（`109.63636363637` 或 `250.54545454546`）。
 
+暗影伞 `voidcloth_umbrella` 的地面记录保留 `fueled.fuel`（0～7200，满燃料时省略，0 恢复为损坏形态）、`machine.ison` 和可选的湿度，没有皮肤。物品栏记录保留燃料和湿度；收起的伞总是关闭的，`machine` 不导入。
+
 亮茄炸弹 `bomb_lunarplant` 的地面与物品栏记录只有 `stackable.stack`（2～20，单个时省略）和可选的湿度，没有皮肤和自身状态，未知字段报错。最新 Master（`0000000333`）快照的源与导入均为 0，Caves（`0000000154`）均为 1。
 
 皮弗娄牛铃 `beef_bell` 的项目存档在绑着牛时写 `beef_record`：`id`、`prefab`（只能是 `beefalo`）、牛自己的 `components`（与世界中的牛相同的校验）以及 `x`、`z`；未知字段报错。`Cluster_65` 的地面铃铛没有绑定，按空记录导入。玩家物品栏里的那只绑着一头已驯化、有鞍、有名字的牛：驯化、骑乘、命名和服饰未移植，导入成野牛会改变它的身份，所以转换器不导入 `beef_record`、`leader`、`clothing`，并在 `*.import.json` 的 `droppedComponents` 里列出。

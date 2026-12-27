@@ -212,7 +212,6 @@ export class PondInstance extends PrefabInstance {
   acidinfused?: boolean;
   nitreformations?: [number, number, number, number][];
   nitreformation_ents?: PrefabInstance[];
-  highlightchildren?: PrefabInstance[];
   displaynamefn?: (inst: PondInstance) => string | undefined;
   /** The sprite resources of this prefab's definition, for the nitre child's own archive. */
   sprites?: SpriteResources;

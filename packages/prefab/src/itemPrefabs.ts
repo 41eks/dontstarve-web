@@ -60,6 +60,7 @@ import { moonstormSparkPrefabs } from './moonstorm_spark';
 import { lightflierPrefabs } from './lightflier';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
 import { multitoolAxePickaxePrefab } from './multitool_axe_pickaxe';
+import { VOIDCLOTH_UMBRELLA_ID, voidclothUmbrellaPrefab } from './voidcloth_umbrella';
 import { BOMB_LUNARPLANT_CONFIG, bombLunarplantPrefab } from './bomb_lunarplant';
 import { PICKAXE_LUNARPLANT_CONFIG, pickaxeLunarplantPrefab } from './pickaxe_lunarplant';
 import { LUNARPLANT_KIT_CONFIG, lunarplantKitPrefab } from './lunarplant_kit';
@@ -118,6 +119,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       [STAFF_TORNADO_CONFIG.prefab]: staffTornadoPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
       [PICKAXE_LUNARPLANT_CONFIG.prefab]: pickaxeLunarplantPrefab(world),
+      [VOIDCLOTH_UMBRELLA_ID]: voidclothUmbrellaPrefab(world),
       [BOMB_LUNARPLANT_CONFIG.prefab]: bombLunarplantPrefab(world),
       [BEEF_BELL_ID]: beefBellPrefab(world),
       [LUNARPLANT_KIT_CONFIG.prefab]: lunarplantKitPrefab(world),
@@ -267,6 +269,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       OAR_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,
       PICKAXE_LUNARPLANT_CONFIG.prefab,
+      VOIDCLOTH_UMBRELLA_ID,
       BOMB_LUNARPLANT_CONFIG.prefab,
       LUNARPLANT_KIT_CONFIG.prefab,
       OCEAN_TRAWLER_KIT_CONFIG.prefab,
