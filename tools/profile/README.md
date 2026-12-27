@@ -42,6 +42,11 @@ unequip callback:
 `sourceComponents` names components that run their original Lua instead of a stand-in. `RemoveComponent` then calls the
 component's `OnRemoveFromEntity` after it left `inst.components`, as `EntityScript:RemoveComponent` does.
 
+With `componentUpdates: true`, an original component finds what it asks of its entity: `StartUpdatingComponent`,
+`AddOrRemoveTag` and the replica setters of `health` and `equippable`. `entity:GetParent()` returns the inst whose
+`entity` was given to `SetParent`. `voidcloth-umbrella-config.mjs` runs `equippable`, `fueled`, `machine` and
+`raindome` this way, so an equip, a depletion or a switch reaches the prefab's callbacks as in the game.
+
 A step names an entity argument by string. `prefab:<name>` is the entity the `fn` of a prefab in the profile's file or
 `prefabFiles` builds, the same one at each use; `doer` with `scenario.doer.inventory` records `inventory:GiveItem`.
 `SpawnSaveRecord` builds the record's prefab the same way. `carpentry-station-config.mjs` uses all of them.

@@ -682,7 +682,7 @@ create_entity = function()
         return child
     end
 
-    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep", "Hide" }) engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol", "StopFollowing" })) fields.Follower = follower return follower end
+    local engine_methods = recorded_methods(entity, "entity", { "SetPristine", "SetParent", "SetAABB", "SetCanSleep", "Hide" }) local parent engine_methods.SetParent = function(_, ...) parent = (...) record(entity, "entity", "call", "SetParent", ...) end engine_methods.GetParent = function() return parent and proxy_values[parent] and proxy_values[parent].owner end engine_methods.AddFollower = function() record(entity, "entity", "call", "AddFollower") local follower = proxy(entity, "Follower", {}, recorded_methods(entity, "Follower", { "FollowSymbol", "StopFollowing" })) fields.Follower = follower return follower end
     local engine_objects = {
         Transform = { "SetNoFaced", "SetTwoFaced", "SetFourFaced", "SetSixFaced", "SetEightFaced", "SetPosition", "SetScale", "SetRotation", "SetFromProxy" },
         AnimState = {
@@ -755,7 +755,7 @@ create_entity = function()
         fields.sg = proxy(entity, "sg", { currentstate = { name = "idle" }, statemem = proxy(entity, "sg.statemem", {}, {}), mem = proxy(entity, "sg.mem", {}, {}) }, sg_methods)
     end
     fields.entity = proxy(entity, "entity", {}, engine_methods)
-    local inst = proxy(entity, "inst", fields, methods)
+    local inst = proxy(entity, "inst", fields, methods) proxy_values[fields.entity].owner = inst -- GetParent answers the inst whose entity SetParent was given.
     entity_fields[inst] = fields if on_create then on_create(inst) end
     return inst
 end
@@ -1290,7 +1290,7 @@ end
 
 -- scenario.componentUpdates: what the original components of sourceComponents ask of their entity. Each one's
 -- StartUpdatingComponent is recorded under its own name (replay.looper runs the updates), `replica` is there for the
--- components that mirror into it, health's replica setters are recorded, and the entity is visible unless `hidden`.
+-- components that mirror into it, health's and equippable's replica setters are recorded, and the entity is visible unless `hidden`.
 api_component_updates = function(inst, entity, components, name)
     local fields = entity_fields[inst]
     fields.replica = fields.replica or {}
@@ -1299,7 +1299,7 @@ api_component_updates = function(inst, entity, components, name)
             "SetMax", "SetCurrent", "SetIsDead", "SetIsTakingFireDamage", "SetIsTakingFireDamageLow",
             "SetLunarBurnFlags", "SetPenalty", "SetCanMurder", "SetCanHeal",
         })
-    end
+    end if name == "equippable" then fields.replica.equippable = recorded_methods(entity, "replica.equippable", { "SetEquipSlot", "SetPreventUnequipping" }) end
     proxy_methods[fields.entity].IsVisible = function() return scenario.hidden ~= true end
     local function name_of(component)
         for key, value in pairs(components) do
