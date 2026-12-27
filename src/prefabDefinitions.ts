@@ -93,6 +93,7 @@ import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/rui
 import { SPIDER_WATER_CONFIG } from '../packages/prefab/src/generated/spider_water.schema';
 import { staffCastingLightRegistration } from '@dontstarve-web/prefab/staff_castinglight';
 import { staffCastFxRegistration } from '@dontstarve-web/prefab/staffcastfx';
+import { pocketWatchPortalRegistration, PORTAL_ENTRANCE_TIMERS } from '@dontstarve-web/prefab/pocketwatch_portal';
 import { pocketWatchMarkerRegistration } from '@dontstarve-web/prefab/pocketwatch_marker';
 import { waveShimmerRegistration } from '@dontstarve-web/prefab/wave_shimmer';
 import { waveShoreRegistration } from '@dontstarve-web/prefab/wave_shore';
@@ -1705,6 +1706,15 @@ const wormhole: PrefabComponentParser = (value, path) => {
   const p = `${path}.teleporter`;
   const { target } = object(teleporter, p, ['target']);
   return { teleporter: target === undefined ? {} : { target: string(target, `${p}.target`) } };
+};
+const pocketWatchPortalTimer = componentParser({ keys: ['timer'], timers: PORTAL_ENTRANCE_TIMERS });
+/** pocketwatch_portal.lua portal_entrance_fn: its timers and teleporter. Its exit does not persist. */
+const pocketWatchPortal: PrefabComponentParser = (value, path, context) => {
+  const { teleporter, ...rest } = object(value, path, ['teleporter', 'timer']);
+  return {
+    ...pocketWatchPortalTimer(rest, path, context),
+    ...(teleporter === undefined ? {} : wormhole({ teleporter }, path, context)),
+  };
 };
 const archiveStatue = componentParser({ keys: ['archiveProp'], archivePropVariants: 4 });
 const archiveRune = componentParser({ keys: ['archiveProp'], archivePropVariants: 3, archiveStoryLines: 5 });
@@ -3777,6 +3787,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   staffCastingLights: describePrefabs(staffCastingLightRegistration.families.staffCastingLights, empty),
   // staffcastfx.lua and pocketwatch.lua's markers: inst.persists = false.
   staffCastFx: describePrefabs(staffCastFxRegistration.families.staffCastFx, empty),
+  pocketWatchPortals: describePrefabs(pocketWatchPortalRegistration.families.pocketWatchPortals, pocketWatchPortal),
   pocketWatchMarkers: describePrefabs(pocketWatchMarkerRegistration.families.pocketWatchMarkers, empty),
   // wave_shimmer.lua and wave_shore.lua: inst.persists = false.
   waveShimmers: describePrefabs(waveShimmerRegistration.families.waveShimmers, empty),

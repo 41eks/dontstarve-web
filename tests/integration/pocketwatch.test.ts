@@ -7,6 +7,12 @@ import type { ItemEntity } from '../../packages/inventory/src';
 import { addComponent } from '../../packages/prefab/src/components';
 import type { PocketWatchInstance } from '../../packages/prefab/src/pocketwatch_common';
 import { pocketWatchMarkerPrefabs, RecallMarkerInstance } from '../../packages/prefab/src/pocketwatch_marker';
+import {
+  PortalEntranceInstance,
+  PortalExitFxInstance,
+  PortalExitInstance,
+  pocketWatchPortalPrefabs,
+} from '../../packages/prefab/src/pocketwatch_portal';
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import { staffCastingLightPrefabs } from '../../packages/prefab/src/staff_castinglight';
 import { staffCastFxPrefabs } from '../../packages/prefab/src/staffcastfx';
@@ -67,10 +73,14 @@ async function setup() {
     ...staffCastingLightPrefabs(),
   });
   const migratePlayer = vi.fn();
-  inst.BindWorld({
-    spawnPrefab: items.world.spawnPrefab,
-    shard: { worldid: 'Master', isWorldAvailable: () => true, isWorldFull: () => false, migratePlayer },
-  });
+  const shard = { worldid: 'Master', isWorldAvailable: vi.fn(() => true), isWorldFull: () => false, migratePlayer };
+  const spawnPrefab = (name: string, position: { x: number; y: number; z: number }) =>
+    items.prefabs.spawn(name, new THREE.Vector3(position.x, position.y, position.z));
+  items.prefabs.register(
+    pocketWatchPortalPrefabs({ shard, spawnPrefab, groundMap: { isLandTileAtPoint: () => true } as never }),
+  );
+  Object.assign(items.world, { shard });
+  inst.BindWorld({ spawnPrefab: items.world.spawnPrefab, shard });
   inst.SpawnPrefab = (name, position) => items.prefabs.spawn(name, position);
   testPlayer({ entity: inst, inventory });
   addComponent(inst, 'talker', Talker);
@@ -81,6 +91,7 @@ async function setup() {
     items,
     fx,
     migratePlayer,
+    shard,
     async give(id: string): Promise<PocketWatchInstance> {
       await executeDebugCommand(`c_give("${id}")`, inventory);
       return inventory.FindItem(item => item.prefab === id) as PocketWatchInstance;
@@ -273,6 +284,141 @@ it('keeps the charge and mark of watches in the inventory and on the ground thro
   } finally {
     s.dispose();
     reloaded.dispose();
+  }
+}, 60_000);
+
+type Setup = Awaited<ReturnType<typeof setup>>;
+const all = <T>(s: Setup, id: string) =>
+  [...s.items.prefabs.instances(id)].filter(inst => inst.isValid()) as unknown as T[];
+
+it('opens a rift to the mark, leaves the recall watch behind and lands whoever jumps in', async () => {
+  const s = await setup();
+  try {
+    const watch = await s.give('pocketwatch_portal');
+    watch.components.recallmark!.MarkPosition(300, 0, 9);
+    s.ticks(1);
+    s.inst.sg.pushBufferedAction(createBufferedAction('CAST_POCKETWATCH', { doer: s.inst, invobject: watch }));
+    s.ticks(1);
+    expect(s.inst.sg.stateName).toBe('pocketwatch_openportal');
+    s.ticks(19);
+    const [entrance] = all<PortalEntranceInstance>(s, 'pocketwatch_portal_entrance');
+    const [exit] = all<PortalExitInstance>(s, 'pocketwatch_portal_exit');
+    expect(entrance.components.teleporter.GetTarget()).toBe(exit);
+    expect(exit.position).toMatchObject({ x: 300, z: 9 });
+    expect(all(s, 'pocketwatch_portal_entrance_overlay')).toHaveLength(1);
+    // The rift watch is spent: a backtrek watch with its mark, recharging, takes its slot.
+    expect(watch.isValid()).toBe(false);
+    const left = s.inventory.FindItem(item => item.prefab === 'pocketwatch_recall') as PocketWatchInstance;
+    expect(left.components.recallmark!.GetMarkedPosition()).toMatchObject({ x: 300, z: 9 });
+    expect(left.components.rechargeable.IsCharged()).toBe(false);
+    s.ticks(60);
+    expect(entrance.light.json.value?.radius).toBeCloseTo(7.5);
+
+    const act = createBufferedAction('JUMPIN', { doer: s.inst, target: entrance });
+    s.inst.setPosition(entrance.position.x, 0, entrance.position.z);
+    s.inst.sg.pushBufferedAction(act);
+    const seen = new Set<string>();
+    for (let i = 0; i < 300 && !(seen.has('pocketwatch_portal_land') && s.inst.sg.stateName === 'idle'); i++) {
+      s.ticks(1);
+      seen.add(s.inst.sg.stateName);
+      if (s.inst.sg.stateName === 'pocketwatch_portal_land' && all(s, 'pocketwatch_portal_exit_fx').length > 0) {
+        seen.add('fx');
+      }
+    }
+    expect([...seen]).toEqual(expect.arrayContaining(['jumpin', 'pocketwatch_portal_land', 'fx', 'idle']));
+    expect(s.inst.position).toMatchObject({ x: 300, z: 9 });
+    expect(s.inst.IsVisible()).toBe(true);
+    expect(s.inst.components.health.IsInvincible()).toBe(false);
+
+    // It closes after ten seconds and takes its exit and layers along.
+    s.ticks(330);
+    for (const id of ['entrance', 'entrance_overlay', 'entrance_underlay', 'exit']) {
+      expect(all(s, `pocketwatch_portal_${id}`)).toHaveLength(0);
+    }
+    expect(all<PortalExitFxInstance>(s, 'pocketwatch_portal_exit_fx')).toHaveLength(0);
+  } finally {
+    s.dispose();
+  }
+}, 60_000);
+
+it('opens a rift to the other shard, and none while that shard is down', async () => {
+  const s = await setup();
+  try {
+    const watch = await s.give('pocketwatch_portal');
+    watch.components.recallmark!.MarkPosition(6, 0, 3, 'Caves');
+    s.ticks(1);
+    s.shard.isWorldAvailable.mockReturnValue(false);
+    const act = () => createBufferedAction('CAST_POCKETWATCH', { doer: s.inst, invobject: watch });
+    s.inst.sg.pushBufferedAction(act());
+    s.ticks(80);
+    expect(all(s, 'pocketwatch_portal_entrance')).toHaveLength(0);
+    expect(watch.isValid()).toBe(true);
+
+    s.shard.isWorldAvailable.mockReturnValue(true);
+    s.inst.sg.pushBufferedAction(act());
+    s.ticks(80);
+    const [entrance] = all<PortalEntranceInstance>(s, 'pocketwatch_portal_entrance');
+    expect(entrance.hasTag('teleporter')).toBe(true);
+    expect(entrance.components.inspectable!.getstatus!(entrance as never, s.inst as never)).toBe('DIFFERENTSHARD');
+    expect(entrance.components.teleporter.Activate(s.inst)).toBe(true);
+    expect(s.migratePlayer).toHaveBeenCalledWith(s.inst, undefined, 'Caves', { x: 6, y: 0, z: 3 });
+  } finally {
+    s.dispose();
+  }
+}, 60_000);
+
+it('makes a rift watch that keeps the mark and the charge of its backtrek watch', async () => {
+  const s = await setup();
+  try {
+    const recall = await s.give('pocketwatch_recall');
+    recall.components.recallmark!.MarkPosition(12, 0, 9);
+    recall.components.rechargeable.Discharge(480);
+    recall.components.rechargeable.SetPercent(0.5);
+    const portal = await s.give('pocketwatch_portal');
+    portal.onPreBuilt!(portal, s.inst, new Map([['pocketwatch_recall', [recall]]]));
+    expect(portal.components.recallmark!.GetMarkedPosition()).toMatchObject({ x: 12, z: 9 });
+    expect(portal.components.rechargeable).toMatchObject({ chargetime: 480, current: 90 });
+    expect(portal.hasTag('pocketwatch_inactive')).toBe(false);
+  } finally {
+    s.dispose();
+  }
+}, 60_000);
+
+it('saves an open rift with its timers but not its exit', async () => {
+  const s = await setup();
+  try {
+    const entrance = s.items.prefabs.spawn(
+      'pocketwatch_portal_entrance',
+      new THREE.Vector3(3, 0, 3),
+    ) as unknown as PortalEntranceInstance;
+    entrance.SpawnExit(undefined, 30, 0, 30);
+    s.ticks(90);
+    const save = () =>
+      deserializeSave(
+        serializeSave(
+          deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
+          {
+            entities: s.items.exportEntities(),
+            inventory: s.inventory.exportSaved(),
+            elapsedSeconds: 0,
+            playerTransform: { position: [6, 0, 9], rotationY: 0 },
+          },
+          SAVE_CATALOG,
+        ),
+        SAVE_CATALOG,
+      ).world as { entities: Record<string, EntitySaveRecord[]> };
+    const { entities } = save();
+    expect(entities.pocketwatch_portal_exit).toBeUndefined();
+    const [record] = entities.pocketwatch_portal_entrance;
+    entrance.remove();
+    const restored = s.items.prefabs.restore(
+      'pocketwatch_portal_entrance',
+      record,
+    ) as unknown as PortalEntranceInstance;
+    expect(restored.components.timer.GetTimeLeft('closeportal')).toBeCloseTo(7, 1);
+    expect(restored.components.teleporter.IsActive()).toBe(false);
+  } finally {
+    s.dispose();
   }
 }, 60_000);
 

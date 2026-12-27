@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
 import {
   ActionHandler as DefineActionHandler,
   EventHandler,
@@ -15,6 +16,12 @@ import type {
 } from './SGwilson.ts';
 
 const State = <N extends WilsonStateName>(definition: WilsonState<N>) => DefineState(definition);
+/** SpawnPrefab("pocketwatch_portal_exit_fx") at (x, 4, z), above who comes out of it. */
+export function SpawnPortalExitFx(inst: WilsonStateInst): void {
+  const { x, z } = inst.position;
+  inst.SpawnPrefab?.('pocketwatch_portal_exit_fx', inst.position.clone())?.setPosition(x, dstUnitsToWorld(4), z);
+}
+
 /** ghost.zip's clips are selected by name from the `ghost` bank. */
 const ghostClip = (name: string, loop = false): WilsonAnimationClip => ({
   key: 'ghost',
@@ -230,6 +237,23 @@ export const ghostStates: WilsonState[] = [
     onenter: inst => {
       inst.locomotor?.stop();
       inst.sg.playClips([ghostClip('appear')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilsonghost.lua 550-572
+    name: 'pocketwatch_portal_land',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([ghostClip('appear')]);
+      SpawnPortalExitFx(inst);
     },
     events: [
       EventHandler('animover', inst => {

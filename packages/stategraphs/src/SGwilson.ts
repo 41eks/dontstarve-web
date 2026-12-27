@@ -25,7 +25,7 @@ import { clockstate } from '@dontstarve-web/signals';
 import { GetString } from '../../componets/src/stringutil';
 import { POPUPS, type PopupInst, type PopupManagerWidget } from '../../componets/src/popupmanager';
 import type { OpenWardrobeData } from '../../componets/src/wardrobe';
-import { ghostActionHandlers, ghostStates } from './SGwilsonghost.ts';
+import { ghostActionHandlers, ghostStates, SpawnPortalExitFx } from './SGwilsonghost.ts';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Teleporter } from '../../componets/src/teleporter';
 
@@ -119,6 +119,9 @@ export type WilsonStateName =
   | 'pocketwatch_warpback_pre'
   | 'pocketwatch_warpback'
   | 'pocketwatch_warpback_pst'
+  | 'pocketwatch_openportal'
+  | 'pocketwatch_portal_land'
+  | 'pocketwatch_portal_fallout'
   /** SGwilsonghost.lua states; `idle`, `walk` and `run` are shared names in a separate state table. */
   | 'appear'
   | 'hit'
@@ -246,6 +249,11 @@ export type WilsonAnimationKey =
   | 'pocketwatch_warp_pre'
   | 'pocketwatch_warp'
   | 'pocketwatch_warp_pst'
+  | 'pocketwatch_portal'
+  /** player_pocketwatch_portal.zip */
+  | 'jumpportal_out'
+  | 'jumpportal2_out'
+  | 'jumpportal2_out_pst'
   /** player_actions_reversedeath.zip */
   | 'death_reverse'
   /** ghost.zip (bank `ghost`): SGwilsonghost's clips are selected by name. */
@@ -650,6 +658,8 @@ export interface WilsonStateMem {
   warpback_data: WarpBackData;
   /** pocketwatch_warpback(_pre): the next warp state goes on, so the exit restores nothing. */
   portaljumping: boolean;
+  /** pocketwatch_openportal: the portal leads to where the caster is. */
+  same_shard: boolean;
   snap_camera: boolean;
   queued_snap_camera: boolean;
 }
@@ -991,6 +1001,22 @@ function RestoreHopCollisionMask(inst: WilsonStateInst): void {
 function ToggleOffPhysics(inst: WilsonStateInst): void {
   inst.sg.statemem.isphysicstoggle = true;
   inst.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/** Lua 376-385: `local function StartTeleporting`. inst:Hide() hides the DynamicShadow with the player. */
+function StartTeleporting(inst: WilsonStateInst): void {
+  inst.sg.statemem.isteleporting = true;
+  inst.components.health?.SetInvincible(true);
+  inst.controllerEnabled = false;
+  inst.Hide();
+}
+
+/** Lua 387-396: `local function DoneTeleporting`. */
+function DoneTeleporting(inst: WilsonStateInst): void {
+  inst.sg.statemem.isteleporting = false;
+  inst.components.health?.SetInvincible(false);
+  inst.controllerEnabled = true;
+  inst.Show();
 }
 
 /** SGwilson.lua ToggleOnPhysics. */
@@ -3215,6 +3241,155 @@ const states: WilsonState[] = [
     },
   }),
   State({
+    // Lua 20483-20541
+    name: 'pocketwatch_openportal',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      // Lua 20488-20490
+      inst.sg.playClips([clip('useitem_pre'), clip('pocketwatch_portal'), clip('useitem_pst')]);
+      // Lua 20492
+      inst.locomotor?.stop();
+      // Lua 20494-20499. Not ported (Lua 20497): statemem.castsound, which no watch has and the state never plays.
+      const watch = inst.sg.getBufferedAction()?.invobject;
+      if (watch) {
+        OverrideWatchProp(inst, watch);
+        inst.sg.statemem.same_shard = watch.components.recallmark?.IsMarkedForSameShard();
+      }
+    },
+    timeline: [
+      TimeEvent(18 * FRAMES, inst => {
+        // Lua 20505-20511
+        if (!inst.sg.performBufferedAction()) {
+          inst.sg.statemem.action_failed = true;
+          inst.AnimState.Hide('gemshard');
+          inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+        } else {
+          inst.SoundEmitter.PlaySound('turnoftides/common/together/moon_glass/mine');
+        }
+      }),
+      TimeEvent(32 * FRAMES, inst => {
+        // Lua 20514-20519
+        if (inst.sg.statemem.action_failed) {
+          inst.AnimState.Show('gemshard');
+        } else {
+          const line = GetString(
+            inst,
+            inst.sg.statemem.same_shard
+              ? 'ANNOUNCE_POCKETWATCH_OPEN_PORTAL'
+              : 'ANNOUNCE_POCKETWATCH_OPEN_PORTAL_DIFFERENTSHARD',
+          );
+          inst.DoTaskInTime(6 * FRAMES, () => {
+            if (line !== undefined) {
+              inst.components.talker?.Say(line);
+            }
+          });
+        }
+      }),
+      // Lua 20521-20523
+      TimeEvent(37 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+    ],
+    events: [
+      // Lua 20528-20532
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 20536-20539
+      inst.AnimState.ClearOverrideSymbol('watchprop');
+      if (inst.sg.statemem.action_failed) {
+        inst.AnimState.Show('gemshard');
+      }
+    },
+  }),
+  State({
+    // Lua 20543-20606
+    name: 'pocketwatch_portal_land',
+    tags: ['busy', 'nopredict', 'nomorph', 'nodangle', 'jumping', 'noattack'],
+    onenter: inst => {
+      // Lua 20548-20551
+      if (!inst.hasTag('pocketwatchcaster')) {
+        inst.sg.goToState('pocketwatch_portal_fallout');
+        return;
+      }
+      // Lua 20553-20555
+      inst.locomotor?.stop();
+      ForceStopHeavyLifting(inst);
+      StartTeleporting(inst);
+      // Lua 20557
+      inst.sg.playClips([clip('jumpportal_out')]);
+      // Lua 20559-20561
+      SpawnPortalExitFx(inst);
+    },
+    timeline: [
+      // Lua 20566-20568: hidden by StartTeleporting
+      TimeEvent(16 * FRAMES, inst => inst.Show()),
+      // Lua 20570-20572
+      TimeEvent(17 * FRAMES, inst => inst.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh')),
+      // Not ported (Lua 20574-20576): DynamicShadow:Enable(true). The player's shadow has no switch of its own.
+      // Not ported (Lua 20578-20580): PlayFootstep(inst); no player state plays footsteps.
+      TimeEvent(28 * FRAMES, inst => {
+        // Lua 20583-20588
+        for (const tag of ['jumping', 'busy', 'nomorph', 'noattack']) {
+          inst.sg.removeStateTag(tag);
+        }
+        DoneTeleporting(inst);
+      }),
+    ],
+    events: [
+      // Lua 20594-20598
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 20602-20604
+      if (inst.sg.statemem.isteleporting) {
+        DoneTeleporting(inst);
+      }
+    },
+  }),
+  State({
+    // Lua 20608-20662
+    name: 'pocketwatch_portal_fallout',
+    tags: ['busy', 'nopredict', 'nomorph', 'nodangle', 'jumping', 'noattack'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      ForceStopHeavyLifting(inst);
+      StartTeleporting(inst);
+      inst.sg.playClips([clip('jumpportal2_out'), clip('jumpportal2_out_pst')]);
+      SpawnPortalExitFx(inst);
+    },
+    timeline: [
+      // hidden by StartTeleporting
+      TimeEvent(16 * FRAMES, inst => inst.Show()),
+      TimeEvent(19 * FRAMES, inst => inst.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh')),
+      // Not ported (frame 23): DynamicShadow:Enable(true). The player's shadow has no switch of its own.
+      TimeEvent(27 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt')),
+      TimeEvent(59 * FRAMES, inst => {
+        inst.sg.removeStateTag('jumping');
+        inst.sg.removeStateTag('busy');
+        DoneTeleporting(inst);
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.isteleporting) {
+        DoneTeleporting(inst);
+      }
+    },
+  }),
+  State({
     // SGwilson.lua attack: the unmounted toolpunch / weapon / light-nopunch / punch branches.
     name: 'attack',
     tags: ['attack', 'notalking', 'abouttoattack', 'autopredict'],
@@ -4379,7 +4554,10 @@ const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, Wilso
       ? 'dolongaction'
       : action.invobject?.hasTag('pocketwatch_warp_casting')
         ? 'pocketwatch_warpback_pre'
-        : 'pocketwatch_cast',
+        : // conventions-allow prefab-id-branch: SGwilson.lua 1276 compares the same prefab.
+          action.invobject?.prefab === 'pocketwatch_portal'
+          ? 'pocketwatch_openportal'
+          : 'pocketwatch_cast',
   ),
   // Lua 1604
   ActionHandler('DISMANTLE_POCKETWATCH', 'dolongaction'),

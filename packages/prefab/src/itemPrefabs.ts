@@ -47,6 +47,7 @@ import { pocketWatchPrefabs } from './pocketwatch';
 import { POCKETWATCH_IDS } from './pocketwatch_common';
 import { POCKETWATCH_DISMANTLER_ID, pocketWatchDismantlerPrefab } from './pocketwatch_dismantler';
 import { POCKETWATCH_PARTS_ID, pocketWatchPartsPrefab } from './pocketwatch_parts';
+import { pocketWatchPortalItemPrefabs } from './pocketwatch_portal';
 import { POCKETWATCH_WEAPON_ID, pocketWatchWeaponPrefab } from './pocketwatch_weapon';
 import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { FRUITFLYFRUIT_ID, fruitflyfruitPrefabs } from './fruitflyfruit';
@@ -149,6 +150,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
     },
     { [TRAP_ID]: trapPrefab(world) },
     pocketWatchPrefabs(world),
+    pocketWatchPortalItemPrefabs(world),
     {
       [POCKETWATCH_PARTS_ID]: pocketWatchPartsPrefab(world),
       [POCKETWATCH_DISMANTLER_ID]: pocketWatchDismantlerPrefab(world),

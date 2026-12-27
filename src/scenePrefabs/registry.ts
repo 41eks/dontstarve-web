@@ -54,6 +54,7 @@ const SCENE_LIFECYCLE_ORDER = [
   PREFAB_DEFINITIONS.staffCastingLights,
   PREFAB_DEFINITIONS.staffCastFx,
   PREFAB_DEFINITIONS.pocketWatchMarkers,
+  PREFAB_DEFINITIONS.pocketWatchPortals,
   PREFAB_DEFINITIONS.bulbPlants,
   PREFAB_DEFINITIONS.molehills,
   PREFAB_DEFINITIONS.beefalos,

@@ -209,6 +209,7 @@
     "./staffcastfx": "./src/staffcastfx.ts",
     "./pocketwatch_common": "./src/pocketwatch_common.ts",
     "./pocketwatch_marker": "./src/pocketwatch_marker.ts",
+    "./pocketwatch_portal": "./src/pocketwatch_portal.ts",
     "./stafflight": "./src/stafflight.ts",
     "./lantern": "./src/lantern.ts",
     "./torch": "./src/torch.ts",

@@ -2,6 +2,13 @@ import { createMemo, createSignal, readonlySignal, type ReadonlySignal } from '@
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { NO_TAGS, type DerivedTags } from './derivedTags';
 import type { LuaFn } from './luaFn';
+import { FindWalkableOffset } from '../../behaviours/src/simutil';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { IsPointNearHole } from '../../prefab/src/mapEntities';
+import type { EntityQuery } from '../../prefab/src/prefabInstance';
+import type { TurfMap } from '../../prefab/src/turfMap';
+import type { WorldMigratorShard } from './worldmigrator';
+import { Vector3 } from 'three';
 
 /** The cancellable task inst:DoTaskInTime returns. */
 interface Task {
@@ -39,9 +46,27 @@ export interface TeleporterInst {
   PushEvent(name: string, data?: unknown): void;
   /** inst:ListenForEvent("onremove", fn, doer); the returned function is RemoveEventCallback for it. */
   ListenForEvent(event: 'onremove', fn: () => void, source: TeleporterTraveller): () => void;
+  /** TheSim of the world the entity is in. */
+  readonly boundSim?: EntityQuery;
+  /** TheWorld.Map, for the offset search, and TheShard with ms_playerdespawnandmigrate, for migration_data. */
+  readonly worldServices?: {
+    readonly groundMap?: Pick<TurfMap, 'isLandTileAtPoint'>;
+    readonly shard?: WorldMigratorShard & { readonly worldid: string };
+  };
 }
 
-/** Teleporter:OnSave: the linked target's saved entity ID. Carried items and migration_data are not ported. */
+/** Teleporter:MigrationTarget: where on another shard the teleporter leads. */
+export interface TeleporterMigrationData {
+  readonly worldid: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/**
+ * Teleporter:OnSave: the linked target's saved entity ID. Not ported: carried items, and migration_data, which Lua writes
+ * only beside a target and never reads back.
+ */
 export interface TeleporterSave {
   target?: string;
 }
@@ -58,20 +83,25 @@ function isPlayer(doer: TeleporterTraveller): doer is TeleporterPlayer {
 
 /**
  * components/teleporter.lua for a pair of linked teleporters. The `teleporter` tag follows IsActive, as its property
- * setters add and remove it. Not ported: migration_data (no shard migration through a teleporter), temporary exits and
- * selfmanaged, item travel (ReceiveItem: nothing gives a teleporter an item), the followers Activate brings along (no
- * leader component), overrideteleportarrivestate, and the offset search (FindWalkableOffset), as every ported
- * teleporter sets offset 0, and the ocean checks that follow it.
+ * setters add and remove it. Not ported: temporary exits and selfmanaged, item travel (ReceiveItem: nothing gives a
+ * teleporter an item), the followers Activate brings along (no leader component), and the ocean branches of the offset
+ * search: no ported teleporter leads out to sea and no ported traveller is aquatic.
  */
 export class Teleporter implements DerivedTags {
   private readonly inst: TeleporterInst;
   private readonly targetState = createSignal<TeleporterInst | undefined>(undefined);
   private readonly enabledState = createSignal(true);
+  private readonly migrationState = createSignal<TeleporterMigrationData | undefined>(undefined);
   readonly derivedTags: ReadonlySignal<readonly string[]>;
   onActivate?: TeleporterOnActivateFn;
   onActivateByOther?: TeleporterOnActivateByOtherFn;
   OnDoneTeleporting?: TeleporterOnDoneTeleportingFn;
+  /** DST units. */
   offset = 2;
+  /** Arrive on the exit itself when nobody and no hole is there. */
+  trynooffset?: boolean;
+  /** The state an arriving player goes to instead of its sg.statemem.teleportarrivestate. */
+  overrideteleportarrivestate?: string;
   numteleporting = 0;
   private readonly teleportees = new Map<TeleporterTraveller, () => void>();
   /** This only toggles saving targetTeleporter. */
@@ -81,19 +111,25 @@ export class Teleporter implements DerivedTags {
 
   constructor(inst: TeleporterInst) {
     this.inst = inst;
-    const active = createMemo(() => this.enabledState.get() && this.targetState.get() !== undefined);
+    const active = createMemo(
+      () =>
+        this.enabledState.get() && (this.targetState.get() !== undefined || this.migrationState.get() !== undefined),
+    );
     this.derivedTags = readonlySignal(createMemo(() => (active.get() ? TELEPORTER_TAGS : NO_TAGS)));
   }
 
   get targetTeleporter(): TeleporterInst | undefined {
     return this.targetState.value;
   }
+  get migration_data(): TeleporterMigrationData | undefined {
+    return this.migrationState.value;
+  }
   get enabled(): boolean {
     return this.enabledState.value;
   }
 
   IsActive(): boolean {
-    return this.enabled && this.targetTeleporter !== undefined;
+    return this.enabled && (this.targetTeleporter !== undefined || this.migration_data !== undefined);
   }
 
   IsBusy(): boolean {
@@ -127,6 +163,17 @@ export class Teleporter implements DerivedTags {
       return false;
     }
     this.onActivate?.(this.inst, doer);
+
+    const data = this.migration_data;
+    if (data !== undefined) {
+      const shard = this.inst.worldServices?.shard;
+      if (shard !== undefined && data.worldid !== shard.worldid && shard.isWorldAvailable(data.worldid)) {
+        shard.migratePlayer(doer, undefined, data.worldid, { x: data.x, y: data.y, z: data.z });
+        return true;
+      }
+      return false;
+    }
+
     this.Teleport(doer);
     const targetTeleporter = this.targetTeleporter!;
     if (isPlayer(doer)) {
@@ -141,9 +188,40 @@ export class Teleporter implements DerivedTags {
     if (!targetTeleporter) {
       return;
     }
-    const { x, y, z } = targetTeleporter.position;
+    const { x, y, z } = this.FindArrivalPoint(targetTeleporter);
     obj.setPosition(x, y, z);
     obj.physics?.Teleport();
+  }
+
+  /** The offset search of Teleporter:Teleport around the target. */
+  private FindArrivalPoint(targetTeleporter: TeleporterInst): ReadonlyVector3 {
+    const pt = targetTeleporter.position;
+    const map = this.inst.worldServices?.groundMap;
+    const sim = this.inst.boundSim;
+    const { offset = 0, trynooffset } = targetTeleporter.components.teleporter ?? {};
+    if (offset === 0 || map === undefined || sim === undefined) {
+      return pt;
+    }
+    const NoHoles = (point: Vector3) => !IsPointNearHole(sim, point);
+    const NoPlayersOrHoles = (point: Vector3) =>
+      sim.FindEntities(point, dstUnitsToWorld(2), ['player']).length === 0 && NoHoles(point);
+    const world = {
+      isAboveGroundAtPoint: (x: number, y: number, z: number) => map.isLandTileAtPoint(new Vector3(x, y, z)),
+    };
+    const find = (angle: number, radius: number, attempts: number, check: (point: Vector3) => boolean) =>
+      FindWalkableOffset(world, pt, angle, radius, attempts, ({ x, y, z }) => check(new Vector3(x, y, z)));
+
+    if (trynooffset && find(0, 0, 1, NoPlayersOrHoles) !== undefined) {
+      return pt;
+    }
+    const angle = Math.random() * Math.PI * 2;
+    const radius = dstUnitsToWorld(offset);
+    const found =
+      find(angle, radius, 8, NoPlayersOrHoles) ??
+      find(angle, radius * 0.5, 6, NoPlayersOrHoles) ??
+      find(angle, radius, 8, NoHoles) ??
+      find(angle, radius * 0.5, 6, NoHoles);
+    return found === undefined ? pt : new Vector3(pt.x + found.offset.x, pt.y, pt.z + found.offset.z);
   }
 
   PushDoneTeleporting(obj: TeleporterTraveller | undefined): void {
@@ -165,7 +243,7 @@ export class Teleporter implements DerivedTags {
     if (!doer.isValid()) {
       arrived = undefined;
     } else {
-      const state = doer.sg?.statemem.teleportarrivestate;
+      const state = this.overrideteleportarrivestate ?? doer.sg?.statemem.teleportarrivestate;
       if (state !== undefined) {
         doer.sg!.GoToState(state);
       }
@@ -176,6 +254,10 @@ export class Teleporter implements DerivedTags {
 
   Target(otherTeleporter: TeleporterInst | undefined): void {
     this.targetState.set(otherTeleporter);
+  }
+
+  MigrationTarget(worldid: string | undefined, x = 0, y = 0, z = 0): void {
+    this.migrationState.set(worldid === undefined ? undefined : { worldid, x, y, z });
   }
 
   GetTarget(): TeleporterInst | undefined {

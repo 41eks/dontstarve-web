@@ -38,6 +38,11 @@ const steps = [
   step('presentation', 'registerStaffCastingLights', { args: 'target' }),
   family('staffcastfx', 'staffCastFxRegistration'),
   family('pocketwatch_marker', 'pocketWatchMarkerRegistration'),
+  family(
+    'pocketwatch_portal',
+    'pocketWatchPortalRegistration',
+    '{ shard: services.shardLink, groundMap: services.turfMap, spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position) }',
+  ),
   step('plants', 'registerBulbPlants'),
   step('terrain', 'registerStalagmites'),
   step('terrain', 'registerFossilStalkers'),

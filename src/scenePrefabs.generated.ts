@@ -107,6 +107,7 @@ import {
 import { createBernieWorld, registerItems, registerBundleContainer } from './scenePrefabs/items';
 import { staffCastFxRegistration } from '@dontstarve-web/prefab/staffcastfx';
 import { pocketWatchMarkerRegistration } from '@dontstarve-web/prefab/pocketwatch_marker';
+import { pocketWatchPortalRegistration } from '@dontstarve-web/prefab/pocketwatch_portal';
 import {
   registerStalagmites,
   registerFossilStalkers,
@@ -195,6 +196,11 @@ export function registerScenePrefabs(
   registerStaffCastingLights(target);
   registerPrefabFamily(target, staffCastFxRegistration);
   registerPrefabFamily(target, pocketWatchMarkerRegistration);
+  registerPrefabFamily(target, pocketWatchPortalRegistration, {
+    shard: services.shardLink,
+    groundMap: services.turfMap,
+    spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
+  });
   registerBulbPlants(target, services);
   registerStalagmites(target, services);
   registerFossilStalkers(target, services);
