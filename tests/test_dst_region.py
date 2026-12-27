@@ -705,6 +705,8 @@ end
             'dragonflyfurnace': [{'id': 8, 'x': 8, 'z': 8,
                                   'data': {'container': {'items': {4: {'prefab': 'log'}}}}}],
             'wardrobe': [{'id': 9, 'x': 9, 'z': 9}],
+            'campfire': [{'id': 14, 'x': 4, 'z': 9, 'skinname': 'campfire_cabin',
+                          'data': {'fueled': {'fuel': 62.5}, 'queued_charcoal': True}}],
             'mushroom_light2': [
                 {'id': 11, 'x': 1, 'z': 9, 'skinname': 'mushroom_light2_lily', 'data': {
                     'container': {'items': {4: {'prefab': 'log'}}}, 'lunarhailbuildup': {'workleft': 2}}},
@@ -717,6 +719,8 @@ end
                                      'elapsedsleeptime': 12.5}}}],
         }
         entities, provenance = PREFAB['convert_entities'](terrain, source, {'translation': [0, 0, 0]}, 'CONT', catalog)
+        self.assertEqual(entities['campfire'][0]['components'],
+                         {'building': {}, 'fueled': {'fuel': 62.5}, 'queued_charcoal': True})
         cooked, empty, burnt, harvested = entities['cookpot']
         # cookpot.lua keeps only burnt; stewer.lua OnSave writes the product and its cooking state.
         self.assertEqual(cooked['components'], {
@@ -777,6 +781,8 @@ end
                 ('dragonflyfurnace', {}, 'dragonflyfurnace_unknown'),
                 ('mushroom_light', {'burnt': True, 'container': {'items': {}}}, None),
                 ('mushroom_light2', {'light_str': 1}, None),
+                ('campfire', {'fueled': {'fuel': 271}}, None),
+                ('campfire', {'disable_charcoal': True}, None),
                 ('ocean_trawler', {'oceantrawler': {'lowered': True}}, None),
                 ('ocean_trawler', {'oceantrawler': {'overflowfish': ['oceanfish_small_1_inv'], 'lowered': True,
                                                     'fishescaped': False, 'elapsedsleeptime': 0}}, None)]:

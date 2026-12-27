@@ -104,7 +104,7 @@ local component_methods = {
     inspectable = { "RecordViews" }, container = { "WidgetSetup", "Close", "DropEverything", "DropItem" }, container_proxy = { "Close", "SetCanBeOpened", "SetMaster", "SetOnOpenFn", "SetOnCloseFn", "GetMaster" }, maprevealable = { "SetIconPrefab", "SetIcon" }, embarker = {}, pointofinterest = { "SetHeight" }, -- sculptures.lua.
     workable = { "SetWorkAction", "SetMaxWork", "SetWorkLeft", "SetOnWorkCallback", "SetOnFinishCallback", "SetWorkable", "SetRequiresToughWork", "SetOnLoadFn", "WorkedBy", "SetShouldRecoilFn" },
     ghostgestalter = {},
-    burnable = { "SetFXLevel", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
+    burnable = { "SetFXLevel", "FixFX", "SetBurnTime", "AddBurnFX", "SetOnIgniteFn", "SetOnExtinguishFn", "SetOnBurntFn" }, explosive = { "SetOnExplodeFn" },
     propagator = { "SetOnFlashPoint" },
     hauntable = { "SetOnHauntFn", "SetHauntValue" },
     -- componentutil.lua MakeRoseTarget_CreateFuel / _IncreasedHorror.
@@ -143,7 +143,7 @@ local component_methods = {
     childspawner = { "SetRegenPeriod", "SetSpawnPeriod", "SetMaxChildren", "SetMaxEmergencyChildren",
         "SetEmergencyRadius", "StartSpawning", "StopSpawning", "ReleaseAllChildren", "SetRareChild", "StartRegen", "StopRegen", "SetSpawnedFn" },
     timer = {}, plantresearchable = { "SetResearchFn" }, farmsoildrinker = {}, farmplanttendable = { "SetTendable", "TendTo" }, -- weed_plants.lua.
-    sanityaura = {}, damagereflect = { "SetDefaultDamage" },
+    sanityaura = {}, cooker = {}, storytellingprop = {}, damagereflect = { "SetDefaultDamage" },
     moonaltarlinktarget = { "TryEstablishLink" },
     prototyper = {},
     -- walls.lua.
@@ -586,7 +586,7 @@ create_entity = function()
                 record(entity, target, "call", "Ignite")
                 burning = true
             end
-            component_calls.IsBurning = function() return burning end
+            component_calls.IsBurning = function() return burning end if scenario.burnFxChild then component_calls.fxchildren = { { Transform = { SetPosition = function(_, ...) record(entity, target .. ".fxchildren", "call", "SetPosition", ...) end } } } end -- burnFxChild: the fire SpawnFX made, which prefabskin.lua campfire_init_fn moves.
             component_calls.GetLargestLightRadius = function() return light_radius end
         elseif name == "fueled" then
             -- components/fueled.lua: the section queries follow the recorded fuel level; no callback runs by itself.

@@ -385,6 +385,8 @@ import { SCULPTING_TABLE_ID } from '@dontstarve-web/prefab/sculptingtable';
 import { BIRDCAGE_ID } from '@dontstarve-web/prefab/birdcage';
 import { MOONBASE_ID } from '@dontstarve-web/prefab/moonbase';
 import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
+import { CAMPFIRE_CONFIG } from '../packages/prefab/src/generated/campfire.schema';
+import { CAMPFIRE_ID } from '@dontstarve-web/prefab/campfire';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
 import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
@@ -1863,6 +1865,11 @@ const birdcage = componentParser({
 });
 const lightningRod = componentParser({ keys: ['building', 'lightningrod'] });
 const firepit = componentParser({ keys: ['building', 'firepit'] });
+/** campfire.lua OnSave writes queued_charcoal; fueled.lua saves a level other than full. */
+const campfire = componentParser({
+  keys: ['building', 'fueled', 'queued_charcoal'],
+  maxFuel: CAMPFIRE_CONFIG.fueled.maxfuel,
+});
 /** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
 const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGHT_LIGHT_FUEL_MAX });
 /** resurrectionstatue.lua onsave writes burnt; attunable.lua the userids linked to it, which a burnt one has lost. */
@@ -2742,6 +2749,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       [RABBITHOUSE_ID]: burntBuilding,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
+      [CAMPFIRE_ID]: campfire,
       [NIGHT_LIGHT_ID]: nightlight,
       [RESURRECTIONSTATUE_ID]: resurrectionStatue,
       [MAGICIAN_CHEST_ID]: componentParser({

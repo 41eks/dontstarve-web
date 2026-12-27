@@ -6251,3 +6251,31 @@ Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `dee
 
 The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
 `clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
+
+## Campfire (`campfire`)
+
+```bash
+pnpm extract:lua --prefab campfire
+pnpm extract:lua --prefab campfire --unexecuted
+pnpm extract:lua --prefab campfire --state-drafts --scaffold onfuelchange
+```
+
+The other callbacks (`onhammered`, `onextinguish`, `ontakefuel`, `updatefuelrate`, `onupdatefueled`, `onbuilt`, `getstatus`,
+`OnHaunt`, `OnInit`, `OnSave`, `OnLoad`, `fn`) scaffold the same way. The campfire has no stategraph or brain; its fire,
+`campfirefire`, is the child `Burnable:SpawnFX` makes. `fueled.lua` runs as a `sourceComponents` entry, so its levels and
+sections call the prefab's callbacks.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | construction; `skins: true` on the master | tags, `idle`, section 3 lights the fire; skin `campfire_cabin` moves the fire by (0, .25, 0) |
+| `master-burn-out` | `OnInit`, a full fire, 270 s of fuel | sections 4, 3, 1, 0 with their range and heat; `dead`, `charcoal`, three components removed, `ErodeAway` after 1 s |
+| `master-extinguish` | `onextinguish` before a full section | `dead`, `ash` |
+| `master-rain` | `precipitationrate` .5, then a `rainimmunity` | one second burns 2.25, then 1 |
+| `master-fuel` | `onbuilt`, 45 of fuel, haunts at .75 and .25 | `place` then `idle`, the fuel sound twice; `false`, then 7.5 of fuel and `true` |
+| `master-hammered` | the finish callback | `ash`, `collapse_small`, `Remove` |
+| `master-load` | `OnLoad` with nothing, an empty table and `queued_charcoal`; `fueled:OnLoad` | the saved `queued_charcoal` leaves `charcoal` |
+
+- `burnFxChild: true` gives the recorded `burnable` one `fxchildren` entry, the fire `campfire_init_fn` moves.
+- The recorded `burnable` only notes `Ignite`; the scenarios call `fueled:StartConsuming` as burnable.lua 380-382 does.
+
+`--unexecuted` lists `quagmire_fn`, another game mode's prefab. `clipsNotInBank` and `dynamicClips` are empty.

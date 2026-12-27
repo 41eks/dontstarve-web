@@ -219,6 +219,13 @@ def nightlight_fuel(value, context):
     context.write('fueled', {'fuel': value['fuel']})
 
 
+def campfire_fuel(value, context):
+    """fueled.lua OnSave: the fuel below CAMPFIRE_FUEL_MAX, (night_time + dusk_time) * 1.5."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 270):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
 def molehat_fuel(value, context):
     """fueled.lua OnSave: the fuel below TUNING.MOLEHAT_PERISHTIME (720); a full hat saves none."""
     if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 720):
@@ -1074,6 +1081,9 @@ ENTITIES = {
     # neither. It has no skins.
     'punchingbag': entity({'burnt': flag(('building', 'burnt')), 'health': health(10009, shape='max'),
                            'inventory': mannequin_equipment}, base={'building': {}}, onload=(mannequin_burnt,)),
+    # campfire.lua saves queued_charcoal; fueled.lua fuel when it is not full. A fire that has gone out does not persist.
+    'campfire': entity({'fueled': campfire_fuel, 'queued_charcoal': flag('queued_charcoal')}, base={'building': {}},
+                       skins=building_skins()),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},

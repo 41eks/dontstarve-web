@@ -483,7 +483,7 @@ export interface BurntgroundSaveData {
 
 /** campfire. */
 export interface CampfireSaveData {
-  /** static. prefabs/campfire.lua:119. */
+  /** runtime, static. prefabs/campfire.lua:119. */
   queued_charcoal?: boolean;
 }
 
@@ -1651,7 +1651,7 @@ export interface LordfruitflySaveData {
 
 /** lunar_grazer. */
 export interface LunarGrazerSaveData {
-  /** save, static. prefabs/lunar_grazer.lua:364. */
+  /** runtime, save, static. prefabs/lunar_grazer.lua:364. */
   debris?: boolean;
 }
 
