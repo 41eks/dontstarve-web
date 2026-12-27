@@ -1,0 +1,977 @@
+{
+  "creatures": {
+    "hutch": {
+      "archive": "hutch.zip",
+      "buildArchive": "hutch_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "hutch_fantasy": "dynamic/hutch_fantasy.zip",
+        "hutch_swamp": "dynamic/hutch_swamp.zip"
+      }
+    },
+    "chester": {
+      "archive": "chester.zip",
+      "buildArchive": "chester_build.zip",
+      "idleAnimation": "idle_loop",
+      "skinArchives": {
+        "chester_horn": "dynamic/chester_horn.zip",
+        "chester_lamb": "dynamic/chester_lamb.zip",
+        "chester_mystical": "dynamic/chester_mystical.zip",
+        "chester_walrus": "dynamic/chester_walrus.zip"
+      }
+    }
+  },
+  "aquaticPlants": {
+    "bullkelp_plant": {
+      "archive": "bullkelp.zip",
+      "animation": "idle",
+      "leaves": {
+        "prefab": "bullkelp_plant_leaves",
+        "archive": "bullkelp_underwater.zip",
+        "animation": "idle"
+      }
+    }
+  },
+  "plantedSaplings": {
+    "pinecone_sapling": {
+      "archive": "pinecone.zip",
+      "animation": "idle_planted",
+      "growth": {
+        "timer": "grow",
+        "event": "timerdone",
+        "base": 225,
+        "random": 75
+      }
+    }
+  },
+  "equipment": {
+    "bomb_lunarplant": {
+      "skinArchives": {},
+      "ground": {
+        "animationArchive": "bomb_lunarplant.zip",
+        "buildArchives": [
+          "bomb_lunarplant.zip"
+        ],
+        "bank": "bomb_lunarplant",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "toughworker",
+          "explosive",
+          "projectile",
+          "complexprojectile",
+          "weapon"
+        ],
+        "floater": {
+          "size": "small",
+          "verticalOffset": 0.1,
+          "scale": 0.8
+        }
+      }
+    },
+    "ruins_bat": {
+      "skinArchives": {
+        "ruins_bat_an": "dynamic/ruins_bat_an.zip",
+        "ruins_bat_arcane": "dynamic/ruins_bat_arcane.zip",
+        "ruins_bat_heavy": "dynamic/ruins_bat_heavy.zip"
+      },
+      "maxUses": 200,
+      "useStep": 1,
+      "ground": {
+        "animationArchive": "ruins_bat.zip",
+        "buildArchives": [
+          "swap_ruins_bat.zip"
+        ],
+        "bank": "ruins_bat",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "sharp",
+          "weapon",
+          "shadowlevel"
+        ],
+        "sinks": true
+      }
+    },
+    "staff_tornado": {
+      "skinArchives": {
+        "tornado_stick_crow": "dynamic/tornado_stick_crow.zip"
+      },
+      "maxUses": 15,
+      "useStep": 1,
+      "ground": {
+        "animationArchive": "tornado_stick.zip",
+        "buildArchives": [
+          "tornado_stick.zip",
+          "swap_tornado_stick.zip"
+        ],
+        "bank": "tornado_stick",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "nopunch",
+          "quickcast"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            1,
+            0.4,
+            1
+          ],
+          "bankSwap": {
+            "floatIndex": -20,
+            "build": "swap_tornado_stick",
+            "symbol": "swap_tornado_stick"
+          }
+        }
+      }
+    },
+    "pickaxe_lunarplant": {
+      "skinArchives": {},
+      "maxUses": 600,
+      "useStep": 0.09090909090909091,
+      "minUses": 0,
+      "ground": {
+        "animationArchive": "pickaxe_lunarplant.zip",
+        "buildArchives": [
+          "pickaxe_lunarplant.zip"
+        ],
+        "bank": "pickaxe_lunarplant",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "show_broken_ui",
+          "hammer",
+          "tool",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            0.75,
+            0.4,
+            0.75
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "pickaxe_lunarplant",
+            "symbol": "swap_pickaxe_lunarplant"
+          }
+        }
+      },
+      "keepsDepleted": true
+    },
+    "oar": {
+      "skinArchives": {
+        "oar_invisible": "dynamic/oar_invisible.zip",
+        "oar_swamp": "dynamic/oar_swamp.zip"
+      },
+      "maxUses": 500,
+      "ground": {
+        "animationArchive": "oar.zip",
+        "buildArchives": [
+          "oar.zip"
+        ],
+        "bank": "oar",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "allow_action_on_impassable"
+        ],
+        "floater": {
+          "size": "small",
+          "scale": 0.68
+        }
+      }
+    },
+    "multitool_axe_pickaxe": {
+      "skinArchives": {
+        "multitool_axe_pickaxe_pickaxeaxe": "dynamic/multitool_axe_pickaxe_pickaxeaxe.zip"
+      },
+      "maxUses": 800,
+      "useStep": 1,
+      "ground": {
+        "animationArchive": "multitool_axe_pickaxe.zip",
+        "buildArchives": [
+          "multitool_axe_pickaxe.zip",
+          "swap_multitool_axe_pickaxe.zip"
+        ],
+        "bank": "multitool_axe_pickaxe",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "sharp",
+          "tool",
+          "weapon",
+          "shadowlevel"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            0.7,
+            0.4,
+            0.7
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "swap_multitool_axe_pickaxe",
+            "symbol": "swap_multitool_axe_pickaxe"
+          }
+        }
+      }
+    },
+    "glasscutter": {
+      "skinArchives": {
+        "glasscutter_mystical": "dynamic/glasscutter_mystical.zip",
+        "glasscutter_terraprisma": "dynamic/glasscutter_terraprisma.zip"
+      },
+      "maxUses": 75,
+      "useStep": 0.5,
+      "ground": {
+        "animationArchive": "glasscutter.zip",
+        "buildArchives": [
+          "glasscutter.zip",
+          "swap_glasscutter.zip"
+        ],
+        "bank": "glasscutter",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "sharp",
+          "pointy"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            1.21,
+            0.4,
+            1.21
+          ],
+          "bankSwap": {
+            "floatIndex": -22,
+            "build": "swap_glasscutter",
+            "symbol": "swap_glasscutter"
+          }
+        }
+      }
+    }
+  },
+  "animatedBuildings": {
+    "carpentry_station": {
+      "archive": "carpentry_station.zip",
+      "idleAnimation": "idle",
+      "burntAnimation": "burnt",
+      "radius": 0.5
+    },
+    "magician_chest": {
+      "archive": "magician_chest.zip",
+      "idleAnimation": "closed",
+      "radius": 0.4,
+      "skinArchives": {
+        "magician_chest_shadow": "dynamic/magician_chest_shadow.zip",
+        "magician_chest_shadow_resurrected": "dynamic/magician_chest_shadow.zip"
+      },
+      "burntAnimation": "burnt",
+      "name": "魔术师箱子",
+      "buildLabel": "建造魔术师箱子"
+    },
+    "moon_altar": {
+      "archive": "moon_altar.zip",
+      "idleAnimation": "idle1"
+    },
+    "boat": {
+      "archive": "boat_test.zip",
+      "idleAnimation": "idle_full",
+      "skinArchives": {
+        "boat_nautical": "dynamic/boat_nautical.zip",
+        "boat_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "boat_tesla": "dynamic/boat_tesla.zip",
+        "boat_wagstaff": "dynamic/boat_wagstaff.zip"
+      },
+      "plankSkinArchives": {
+        "walkingplank_nautical": "dynamic/boat_nautical.zip",
+        "walkingplank_pirate_skin": "dynamic/boat_pirate_skin.zip",
+        "walkingplank_tesla": "dynamic/boat_tesla.zip",
+        "walkingplank_wagstaff": "dynamic/boat_wagstaff.zip"
+      }
+    },
+    "stagehand": {
+      "archive": "stagehand.zip",
+      "idleAnimation": "idle",
+      "skinArchives": {
+        "stagehand_carpet": "dynamic/endtable_carpet.zip",
+        "stagehand_cawnival": "dynamic/endtable_cawnival.zip",
+        "stagehand_cawnival_alt": "dynamic/endtable_cawnival.zip",
+        "stagehand_dragonfly": "dynamic/endtable_dragonfly.zip",
+        "stagehand_vintage": "dynamic/endtable_vintage.zip"
+      },
+      "skinSymbolOverrides": [
+        "stagehand_fingers",
+        "fx",
+        "dark_spew"
+      ]
+    },
+    "wardrobe": {
+      "archive": "wardrobe.zip",
+      "buildLabel": "衣柜",
+      "idleAnimation": "closed",
+      "name": "Wardrobe"
+    },
+    "moonbase": {
+      "archive": "moonbase.zip",
+      "buildLabel": "月亮石",
+      "idleAnimation": "med",
+      "name": "MoonBase"
+    },
+    "firepit": {
+      "archive": "firepit.zip",
+      "buildLabel": "火坑",
+      "idleAnimation": "idle",
+      "previewAnimation": "preview",
+      "name": "FirePit",
+      "skinArchives": {
+        "firepit_fanged": "dynamic/firepit_fanged.zip",
+        "firepit_fangedp": "dynamic/firepit_fanged.zip",
+        "firepit_firebird": "dynamic/firepit_firebird.zip",
+        "firepit_hole": "dynamic/firepit_hole.zip",
+        "firepit_hole_alt": "dynamic/firepit_hole.zip",
+        "firepit_kiln": "dynamic/firepit_kiln.zip",
+        "firepit_kiln_alt": "dynamic/firepit_kiln.zip",
+        "firepit_lava": "dynamic/firepit_lava.zip",
+        "firepit_stonehenge": "dynamic/firepit_stonehenge.zip",
+        "firepit_victorian": "dynamic/firepit_victorian.zip"
+      }
+    },
+    "icebox": {
+      "archive": "ice_box.zip",
+      "buildLabel": "冰箱",
+      "idleAnimation": "closed",
+      "name": "IceBox",
+      "skinArchives": {
+        "icebox_coffin": "dynamic/icebox_coffin.zip",
+        "icebox_crystal": "dynamic/icebox_crystal.zip",
+        "icebox_kitchen": "dynamic/icebox_kitchen.zip",
+        "icebox_porcelain": "dynamic/icebox_porcelain.zip",
+        "icebox_victorian": "dynamic/icebox_victorian.zip"
+      },
+      "container": {
+        "type": "chest",
+        "slotCount": 9,
+        "columns": 3,
+        "singleItems": false,
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
+      }
+    },
+    "cookpot": {
+      "archive": "cook_pot.zip",
+      "buildLabel": "烹饪锅",
+      "idleAnimation": "idle_empty",
+      "name": "CookPot",
+      "skinArchives": {
+        "cookpot_candy": "dynamic/cookpot_candy.zip",
+        "cookpot_cauldron": "dynamic/cookpot_cauldron.zip",
+        "cookpot_cauldronp": "dynamic/cookpot_cauldron.zip",
+        "cookpot_clay": "dynamic/cookpot_clay.zip",
+        "cookpot_kitchen": "dynamic/cookpot_kitchen.zip",
+        "cookpot_planet": "dynamic/cookpot_planet.zip",
+        "cookpot_survival": "dynamic/cookpot_survival.zip",
+        "cookpot_tureen": "dynamic/cookpot_tureen.zip"
+      },
+      "container": {
+        "type": "cooker",
+        "slotCount": 4,
+        "columns": 1,
+        "singleItems": true,
+        "panelArchive": "ui_cookpot_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 },
+        "slotGrid": {
+          "x": 0,
+          "y": 108,
+          "columnSpacing": 0,
+          "rowSpacing": 72
+        },
+        "button": {
+          "action": "COOK",
+          "text": "烹饪",
+          "validfn": "full",
+          "y": -165
+        }
+      }
+    },
+    "researchlab": {
+      "archive": "researchlab.zip",
+      "buildLabel": "科学机器",
+      "name": "ResearchLab",
+      "skinArchives": {
+        "researchlab_gothic": "dynamic/researchlab_gothic.zip",
+        "researchlab_green": "dynamic/researchlab_green.zip",
+        "researchlab_party": "dynamic/researchlab_party.zip",
+        "researchlab_retro": "dynamic/researchlab_retro.zip"
+      },
+      "baseSymbols": [
+        "bolt_b",
+        "bolt_c",
+        "rayFX",
+        "glowFX",
+        "sparkleFX",
+        "shadow_plume",
+        "shadow_wisp"
+      ]
+    },
+    "researchlab2": {
+      "archive": "researchlab2.zip",
+      "buildLabel": "炼金引擎",
+      "name": "ResearchLab2",
+      "skinArchives": {
+        "researchlab2_alchemytable": "dynamic/researchlab2_alchemytable.zip",
+        "researchlab2_crystal": "dynamic/researchlab2_crystal.zip",
+        "researchlab2_gothic": "dynamic/researchlab2_gothic.zip",
+        "researchlab2_pod": "dynamic/researchlab2_pod.zip",
+        "researchlab2_science": "dynamic/researchlab2_science.zip",
+        "researchlab2_science_resurrected": "dynamic/researchlab2_science.zip"
+      },
+      "baseSymbols": [
+        "shadow_plume",
+        "shadow_wisp"
+      ],
+      "skinAnimationBanks": {
+        "researchlab2_pod": [
+          "researchlab2_pod_fx"
+        ]
+      }
+    },
+    "researchlab3": {
+      "archive": "researchlab3.zip",
+      "buildLabel": "暗影操控器",
+      "name": "ResearchLab3",
+      "skinArchives": {
+        "researchlab3_adventure": "dynamic/researchlab3_adventure.zip",
+        "researchlab3_ancient": "dynamic/researchlab3_ancient.zip",
+        "researchlab3_crystal": "dynamic/researchlab3_crystal.zip",
+        "researchlab3_monster": "dynamic/researchlab3_monster.zip",
+        "researchlab3_nature": "dynamic/researchlab3_nature.zip"
+      }
+    },
+    "researchlab4": {
+      "archive": "researchlab4.zip",
+      "skinSymbols": ["machine_hat"],
+      "buildLabel": "灵子分解器",
+      "name": "ResearchLab4",
+      "skinArchives": {
+        "researchlab4_catcoon_costume": "dynamic/researchlab4_catcoon_costume.zip",
+        "researchlab4_catcoon_costumep": "dynamic/researchlab4_catcoon_costume.zip",
+        "researchlab4_chef": "dynamic/researchlab4_chef.zip",
+        "researchlab4_chester_costume": "dynamic/researchlab4_chester_costume.zip",
+        "researchlab4_chester_costumep": "dynamic/researchlab4_chester_costume.zip",
+        "researchlab4_derby": "dynamic/researchlab4_derby.zip",
+        "researchlab4_festive_bell_red_firehound": "dynamic/researchlab4_festive_bell_red_firehound.zip",
+        "researchlab4_fish": "dynamic/researchlab4_fish.zip",
+        "researchlab4_glommer_costume": "dynamic/researchlab4_glommer_costume.zip",
+        "researchlab4_glommer_costumep": "dynamic/researchlab4_glommer_costume.zip",
+        "researchlab4_hutch_costume": "dynamic/researchlab4_hutch_costume.zip",
+        "researchlab4_hutch_costumep": "dynamic/researchlab4_hutch_costume.zip",
+        "researchlab4_merchant": "dynamic/researchlab4_merchant.zip",
+        "researchlab4_minigolf_green": "dynamic/researchlab4_minigolf_green.zip",
+        "researchlab4_minigolf_purple": "dynamic/researchlab4_minigolf_purple.zip",
+        "researchlab4_minigolf_red": "dynamic/researchlab4_minigolf_red.zip",
+        "researchlab4_tophat_circus": "dynamic/researchlab4_tophat_circus.zip",
+        "researchlab4_tophat_harlequin": "dynamic/researchlab4_tophat_harlequin.zip",
+        "researchlab4_tophat_spiked": "dynamic/researchlab4_tophat_spiked.zip",
+        "researchlab4_tophat_wizard": "dynamic/researchlab4_tophat_wizard.zip",
+        "researchlab4_western": "dynamic/researchlab4_western.zip",
+        "researchlab4_witch_pyre": "dynamic/researchlab4_witch_pyre.zip"
+      }
+    },
+    "treasurechest": {
+      "archive": "treasure_chest.zip",
+      "buildLabel": "箱子",
+      "idleAnimation": "closed",
+      "name": "TreasureChest",
+      "skinArchives": {
+        "treasurechest_ancient": "dynamic/treasurechest_ancient.zip",
+        "treasurechest_upgraded_ancient": "dynamic/treasurechest_ancient.zip",
+        "treasurechest_cake": "dynamic/treasurechest_cake.zip",
+        "treasurechest_upgraded_cake": "dynamic/treasurechest_cake.zip",
+        "treasurechest_carpetbag": "dynamic/treasurechest_carpetbag.zip",
+        "treasurechest_upgraded_carpetbag": "dynamic/treasurechest_carpetbag.zip",
+        "treasurechest_clock": "dynamic/treasurechest_clock.zip",
+        "treasurechest_upgraded_clock": "dynamic/treasurechest_clock.zip",
+        "treasurechest_corruption": "dynamic/treasurechest_corruption.zip",
+        "treasurechest_upgraded_corruption": "dynamic/treasurechest_corruption.zip",
+        "treasurechest_cotl_basic": "dynamic/treasurechest_cotl_basic.zip",
+        "treasurechest_upgraded_cotl_basic": "dynamic/treasurechest_cotl_basic.zip",
+        "treasurechest_cotl_fancy": "dynamic/treasurechest_cotl_fancy.zip",
+        "treasurechest_upgraded_cotl_fancy": "dynamic/treasurechest_cotl_fancy.zip",
+        "treasurechest_crimson": "dynamic/treasurechest_crimson.zip",
+        "treasurechest_upgraded_crimson": "dynamic/treasurechest_crimson.zip",
+        "treasurechest_cupid": "dynamic/treasurechest_cupid.zip",
+        "treasurechest_upgraded_cupid": "dynamic/treasurechest_cupid.zip",
+        "treasurechest_gingerbread": "dynamic/treasurechest_gingerbread.zip",
+        "treasurechest_upgraded_gingerbread": "dynamic/treasurechest_gingerbread.zip",
+        "treasurechest_monster": "dynamic/treasurechest_monster.zip",
+        "treasurechest_upgraded_monster": "dynamic/treasurechest_monster.zip",
+        "treasurechest_posh": "dynamic/treasurechest_posh.zip",
+        "treasurechest_upgraded_posh": "dynamic/treasurechest_posh.zip",
+        "treasurechest_poshprint": "dynamic/treasurechest_poshprint.zip",
+        "treasurechest_upgraded_poshprint": "dynamic/treasurechest_poshprint.zip",
+        "treasurechest_sacred": "dynamic/treasurechest_sacred.zip",
+        "treasurechest_upgraded_sacred": "dynamic/treasurechest_sacred.zip",
+        "treasurechest_steamertrunk": "dynamic/treasurechest_steamertrunk.zip",
+        "treasurechest_upgraded_steamertrunk": "dynamic/treasurechest_steamertrunk.zip",
+        "treasurechest_traincase": "dynamic/treasurechest_traincase.zip",
+        "treasurechest_upgraded_traincase": "dynamic/treasurechest_traincase.zip",
+        "treasurechest_traveltrunk": "dynamic/treasurechest_traveltrunk.zip",
+        "treasurechest_upgraded_traveltrunk": "dynamic/treasurechest_traveltrunk.zip",
+        "treasurechest_vintage": "dynamic/treasurechest_vintage.zip",
+        "treasurechest_upgraded_vintage": "dynamic/treasurechest_vintage.zip",
+        "treasurechest_cupidalt": "dynamic/treasurechest_cupid.zip"
+      },
+      "container": {
+        "type": "chest",
+        "slotCount": 9,
+        "columns": 3,
+        "singleItems": false,
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
+      }
+    },
+    "pandoraschest": {
+      "archive": "pandoras_chest.zip",
+      "buildLabel": "华丽箱子",
+      "idleAnimation": "closed",
+      "name": "PandorasChest",
+      "container": {
+        "type": "chest",
+        "slotCount": 9,
+        "columns": 3,
+        "singleItems": false,
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
+      }
+    },
+    "tent": {
+      "archive": "tent.zip",
+      "buildLabel": "帐篷",
+      "name": "Tent"
+    },
+    "dragonflyfurnace": {
+      "archive": "dragonfly_furnace.zip",
+      "buildLabel": "龙鳞火炉",
+      "idleAnimation": "hi",
+      "previewAnimation": "idle",
+      "name": "DragonflyFurnace",
+      "skinArchives": {
+        "dragonflyfurnace_adventure": "dynamic/dragonflyfurnace_adventure.zip",
+        "dragonflyfurnace_antique": "dynamic/dragonflyfurnace_antique.zip",
+        "dragonflyfurnace_crystal": "dynamic/dragonflyfurnace_crystal.zip"
+      },
+      "container": {
+        "type": "cooker",
+        "slotCount": 4,
+        "columns": 2,
+        "singleItems": false,
+        "panelArchive": "ui_dragonflyfurnace_2x2.zip",
+        "hudPosition": { "x": 200, "y": 0 },
+        "slotGrid": {
+          "x": -37.5,
+          "y": 36,
+          "columnSpacing": 75,
+          "rowSpacing": 72
+        },
+        "slotBackground": {
+          "asset": "inv_slot_dragonflyfurnace.tex",
+          "atlas": "images/hud2.xml"
+        },
+        "button": {
+          "action": "INCINERATE",
+          "text": "摧毁",
+          "validfn": "notempty",
+          "y": -100
+        }
+      }
+    },
+    "dragonflychest": {
+      "archive": "dragonfly_chest.zip",
+      "buildLabel": "龙鳞宝箱",
+      "idleAnimation": "closed",
+      "name": "DragonflyChest",
+      "skinArchives": {
+        "dragonflychest_fantasy": "dynamic/dragonflychest_fantasy.zip",
+        "dragonflychest_kraken": "dynamic/dragonflychest_kraken.zip",
+        "dragonflychest_upgraded_fantasy": "dynamic/dragonflychest_fantasy.zip",
+        "dragonflychest_upgraded_kraken": "dynamic/dragonflychest_kraken.zip"
+      },
+      "container": {
+        "type": "chest",
+        "slotCount": 12,
+        "columns": 3,
+        "singleItems": false,
+        "panelArchive": "ui_chester_shadow_3x4.zip",
+        "hudPosition": { "x": 0, "y": 220 }
+      }
+    },
+    "bookstation": {
+      "archive": "bookstation.zip",
+      "buildLabel": "书架",
+      "idleAnimation": "idle",
+      "name": "Bookstation",
+      "skinArchives": {
+        "bookstation_house": "dynamic/bookstation_house.zip"
+      },
+      "container": {
+        "type": "chest",
+        "slotCount": 20,
+        "columns": 4,
+        "singleItems": false,
+        "panelArchive": "ui_bookstation_4x5.zip",
+        "hudPosition": { "x": 0, "y": 280 },
+        "slotGrid": {
+          "x": -114,
+          "y": 37,
+          "columnSpacing": 75,
+          "rowSpacing": 79
+        }
+      }
+    },
+    "campfire": {
+      "archive": "campfire.zip",
+      "buildLabel": "营火",
+      "idleAnimation": "idle",
+      "name": "Campfire",
+      "skinArchives": {
+        "campfire_cabin": "dynamic/campfire_cabin.zip"
+      },
+      "previewAnimation": "preview"
+    },
+    "saltbox": {
+      "archive": "saltbox.zip",
+      "buildLabel": "盐盒",
+      "idleAnimation": "closed",
+      "name": "SaltBox",
+      "skinArchives": {
+        "saltbox_kitchen": "dynamic/saltbox_kitchen.zip",
+        "saltbox_nautical": "dynamic/saltbox_nautical.zip",
+        "saltbox_shaker": "dynamic/saltbox_shaker.zip",
+        "saltbox_victorian": "dynamic/saltbox_victorian.zip"
+      },
+      "container": {
+        "type": "chest",
+        "slotCount": 9,
+        "columns": 3,
+        "singleItems": false,
+        "panelArchive": "ui_chest_3x3.zip",
+        "hudPosition": { "x": 0, "y": 200 }
+      }
+    },
+    "nightlight": {
+      "archive": "nightmare_torch.zip",
+      "buildLabel": "暗夜灯",
+      "idleAnimation": "idle",
+      "name": "NightLight",
+      "skinArchives": {
+        "nightmare_torch_relic": "dynamic/nightmare_torch_relic.zip"
+      }
+    },
+    "resurrectionstatue": {
+      "archive": "wilsonstatue.zip",
+      "buildLabel": "肉块雕像",
+      "idleAnimation": "idle",
+      "name": "ResurrectionStatue",
+      "skinArchives": {
+        "resurrectionstatue_barber": "dynamic/resurrectionstatue_barber.zip",
+        "resurrectionstatue_monster": "dynamic/resurrectionstatue_monster.zip"
+      }
+    },
+    "pighouse": {
+      "archive": "pig_house.zip",
+      "buildLabel": "猪屋",
+      "idleAnimation": "idle",
+      "name": "PigHouse",
+      "skinArchives": {
+        "pighouse_cabin": "dynamic/pighouse_cabin.zip",
+        "pighouse_gothic": "dynamic/pighouse_gothic.zip",
+        "pighouse_logcabin": "dynamic/pighouse_logcabin.zip"
+      }
+    },
+    "rabbithouse": {
+      "archive": "rabbit_house.zip",
+      "buildLabel": "兔屋",
+      "idleAnimation": "idle",
+      "name": "RabbitHouse",
+      "skinArchives": {
+        "rabbithouse_carrat": "dynamic/rabbithouse_carrat.zip",
+        "rabbithouse_hallowed": "dynamic/rabbithouse_hallowed.zip",
+        "rabbithouse_yule": "dynamic/rabbithouse_yule.zip"
+      }
+    },
+    "ocean_trawler": {
+      "archive": "ocean_trawler.zip",
+      "buildLabel": "海洋拖网捕鱼器",
+      "idleAnimation": "idle",
+      "name": "OceanTrawler",
+      "skinArchives": {
+        "ocean_trawler_pirate": "dynamic/ocean_trawler_pirate.zip"
+      },
+      "baseSymbols": ["water_shadow"],
+      "container": {
+        "type": "cooker",
+        "slotCount": 4,
+        "columns": 1,
+        "singleItems": true,
+        "panelArchive": "ui_cookpot_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 }
+      }
+    },
+    "mushroom_light": {
+      "archive": "mushroom_light.zip",
+      "buildLabel": "蘑菇灯",
+      "idleAnimation": "idle",
+      "name": "MushroomLight",
+      "skinArchives": {
+        "mushroom_light_an": "dynamic/mushroom_light_an.zip",
+        "mushroom_light_cawnival": "dynamic/mushroom_light_cawnival.zip",
+        "mushroom_light_festive": "dynamic/mushroom_light_festive.zip",
+        "mushroom_light_hallowed": "dynamic/mushroom_light_hallowed.zip",
+        "mushroom_light_tiffany": "dynamic/mushroom_light_tiffany.zip"
+      },
+      "container": {
+        "type": "cooker",
+        "slotCount": 4,
+        "columns": 1,
+        "singleItems": true,
+        "panelArchive": "ui_lamp_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 }
+      }
+    },
+    "mushroom_light2": {
+      "archive": "mushroom_light2.zip",
+      "buildLabel": "菌伞灯",
+      "idleAnimation": "idle",
+      "name": "MushroomLight2",
+      "skinArchives": {
+        "mushroom_light2_an": "dynamic/mushroom_light2_an.zip",
+        "mushroom_light2_cawnival": "dynamic/mushroom_light2_cawnival.zip",
+        "mushroom_light2_hallowed": "dynamic/mushroom_light2_hallowed.zip",
+        "mushroom_light2_lily": "dynamic/mushroom_light2_lily.zip",
+        "mushroom_light2_victorian": "dynamic/mushroom_light2_victorian.zip"
+      },
+      "container": {
+        "type": "cooker",
+        "slotCount": 4,
+        "columns": 1,
+        "singleItems": true,
+        "panelArchive": "ui_lamp_1x4.zip",
+        "hudPosition": { "x": 200, "y": 0 }
+      }
+    },
+    "sculptingtable": {
+      "archive": "sculpting_station.zip",
+      "buildLabel": "陶轮",
+      "idleAnimation": "idle",
+      "name": "SculptingTable",
+      "skinArchives": {
+        "sculptingtable_gothic": "dynamic/sculptingtable_gothic.zip",
+        "sculptingtable_swamp": "dynamic/sculptingtable_swamp.zip"
+      }
+    },
+    "moondial": {
+      "archive": "moondial.zip",
+      "buildArchive": "moondial_build.zip",
+      "buildLabel": "月晷",
+      "idleAnimation": "idle_new",
+      "name": "Moondial",
+      "skinArchives": {
+        "moondial_an": "dynamic/moondial_an.zip"
+      },
+      "skinSymbols": ["basin"]
+    },
+    "sewing_mannequin": {
+      "archive": "sewing_mannequin.zip",
+      "buildLabel": "假人",
+      "idleAnimation": "idle",
+      "name": "SewingMannequin",
+      "skinArchives": {
+        "sewing_mannequin_an": "dynamic/sewing_mannequin_an.zip"
+      }
+    },
+    "punchingbag": {
+      "archive": "punchingbag.zip",
+      "buildLabel": "拳击袋",
+      "idleAnimation": "idle",
+      "name": "PunchingBag"
+    },
+    "wood_chair": {
+      "archive": "wood_chair.zip",
+      "buildArchive": "wood_chair_chair.zip",
+      "buildLabel": "木椅",
+      "idleAnimation": "idle",
+      "name": "WoodChair",
+      "skinArchives": {
+        "wood_chair_cawnival": "dynamic/wood_chair_cawnival.zip",
+        "wood_chair_fantasy": "dynamic/wood_chair_fantasy.zip",
+        "wood_chair_hallowed": "dynamic/wood_chair_hallowed.zip",
+        "wood_chair_handmade": "dynamic/wood_chair_handmade.zip",
+        "wood_chair_rose": "dynamic/wood_chair_rose.zip",
+        "wood_chair_western": "dynamic/wood_chair_western.zip"
+      }
+    },
+    "lightning_rod": {
+      "archive": "lightning_rod.zip",
+      "buildLabel": "避雷针",
+      "idleAnimation": "idle",
+      "name": "LightningRod",
+      "skinArchives": {
+        "lightning_rod_adventure": "dynamic/lightning_rod_adventure.zip",
+        "lightning_rod_gothic": "dynamic/lightning_rod_gothic.zip",
+        "lightning_rod_nautical": "dynamic/lightning_rod_nautical.zip",
+        "lightning_rod_retro": "dynamic/lightning_rod_retro.zip",
+        "lightning_rod_robot": "dynamic/lightning_rod_robot.zip"
+      }
+    },
+    "winterometer": {
+      "archive": "winter_meter.zip",
+      "buildLabel": "温度测量仪",
+      "idleAnimation": "idle",
+      "name": "Winterometer",
+      "skinArchives": {
+        "winterometer_circus": "dynamic/winterometer_circus.zip",
+        "winterometer_mystical": "dynamic/winterometer_mystical.zip"
+      }
+    },
+    "pighead": {
+      "archive": "pig_head.zip",
+      "buildLabel": "猪头",
+      "idleAnimation": "idle_asleep",
+      "name": "PigHead"
+    },
+    "mermhead": {
+      "archive": "merm_head.zip",
+      "buildLabel": "人鱼头",
+      "idleAnimation": "idle_asleep",
+      "name": "MermHead"
+    },
+    "birdcage": {
+      "archive": "bird_cage.zip",
+      "buildLabel": "鸟笼",
+      "idleAnimation": "idle_empty",
+      "name": "Birdcage",
+      "skinArchives": {
+        "birdcage_adventure": "dynamic/birdcage_adventure.zip",
+        "birdcage_circus": "dynamic/birdcage_circus.zip",
+        "birdcage_curly": "dynamic/birdcage_curly.zip",
+        "birdcage_gothic": "dynamic/birdcage_gothic.zip",
+        "birdcage_gothicp": "dynamic/birdcage_gothic.zip",
+        "birdcage_ornamental": "dynamic/birdcage_ornamental.zip",
+        "birdcage_pirate": "dynamic/birdcage_pirate.zip",
+        "birdcage_romantic": "dynamic/birdcage_romantic.zip"
+      }
+    }
+  },
+  "walls": {
+    "wall_stone": {
+      "archive": "wall_stone.zip",
+      "buildLabel": "石墙",
+      "name": "WallStone",
+      "maxhealth": 400,
+      "skinArchives": {
+        "wall_stone_an": "dynamic/wall_stone_an.zip",
+        "wall_stone_ancient": "dynamic/wall_stone_ancient.zip",
+        "wall_stone_ancient_alt": "dynamic/wall_stone_ancient.zip",
+        "wall_stone_gothic": "dynamic/wall_stone_gothic.zip",
+        "wall_stone_rose": "dynamic/wall_stone_rose.zip",
+        "wall_stone_shell": "dynamic/wall_stone_shell.zip",
+        "wall_stone_victorian": "dynamic/wall_stone_victorian.zip"
+      }
+    },
+    "wall_stone_2": {
+      "archive": "wall_stone_2.zip",
+      "buildLabel": "档案馆石墙",
+      "name": "WallStone2",
+      "maxhealth": 400,
+      "skinArchives": {}
+    },
+    "wall_wood": {
+      "archive": "wall_wood.zip",
+      "buildLabel": "木墙",
+      "name": "WallWood",
+      "maxhealth": 200,
+      "skinArchives": {
+        "wall_wood_ornate": "dynamic/wall_wood_ornate.zip"
+      }
+    },
+    "wall_hay": {
+      "archive": "wall_hay.zip",
+      "buildLabel": "草墙",
+      "multColour": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "name": "WallHay",
+      "maxhealth": 100,
+      "skinArchives": {
+        "wall_hay_corn": "dynamic/wall_hay_corn.zip"
+      }
+    },
+    "wall_ruins": {
+      "archive": "wall_ruins.zip",
+      "buildLabel": "铥墙",
+      "name": "WallRuins",
+      "maxhealth": 800,
+      "skinArchives": {
+        "wall_ruins_thulecite": "dynamic/wall_ruins_thulecite.zip",
+        "wall_ruins_thulecite2": "dynamic/wall_ruins_thulecite2.zip",
+        "wall_ruins_thulecite2_alt": "dynamic/wall_ruins_thulecite2.zip",
+        "wall_ruins_thulecite_alt": "dynamic/wall_ruins_thulecite.zip",
+        "wall_ruins_victorian": "dynamic/wall_ruins_victorian.zip"
+      }
+    },
+    "wall_ruins_2": {
+      "archive": "wall_ruins_2.zip",
+      "buildLabel": "档案馆铥墙",
+      "name": "WallRuins2",
+      "maxhealth": 800,
+      "skinArchives": {}
+    },
+    "wall_moonrock": {
+      "archive": "wall_moonrock.zip",
+      "buildLabel": "月岩墙",
+      "name": "WallMoonrock",
+      "maxhealth": 600,
+      "skinArchives": {
+        "wall_moonrock_victorian": "dynamic/wall_moonrock_victorian.zip"
+      }
+    },
+    "wall_dreadstone": {
+      "animationArchive": "wall_dreadstone.zip",
+      "archive": "wall_dreadstone.zip",
+      "buildLabel": "绝望石墙",
+      "name": "WallDreadstone",
+      "maxhealth": 800,
+      "skinArchives": {
+        "wall_dreadstone_relic": "dynamic/wall_dreadstone_relic.zip"
+      }
+    },
+    "wall_scrap": {
+      "archive": "wall_scrap.zip",
+      "buildLabel": "废料墙",
+      "name": "WallScrap",
+      "maxhealth": 600,
+      "skinArchives": {}
+    }
+  },
+  "moonTree": {
+    "archive": "moon_tree.zip",
+    "animationName": "sway1_loop_tall"
+  },
+  "pigKing": {
+    "archive": "pig_king.zip",
+    "animationName": "idle"
+  }
+}

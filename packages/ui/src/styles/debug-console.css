@@ -1,0 +1,132 @@
+:host {
+  display: contents;
+  --console-bottom: clamp(78px, 10vh, 112px);
+  --console-width: min(1320px, calc(100vw - 72px));
+  --console-height: clamp(52px, 6vw, 66px);
+}
+
+.debug-console-stdout {
+  position: fixed;
+  z-index: 120;
+  bottom: calc(var(--console-bottom) + var(--console-height) + 8px);
+  left: 50%;
+  box-sizing: border-box;
+  width: var(--console-width);
+  max-height: 50vh;
+  margin: 0;
+  padding: 4px 12px;
+  overflow: hidden;
+  color: #fff;
+  font:
+    600 16px / 1.35 Consolas,
+    'DejaVu Sans Mono',
+    'Noto Sans CJK SC',
+    monospace;
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.debug-console-stdout--open {
+  overflow-y: auto;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.debug-console-stdout[hidden] {
+  display: none;
+}
+
+.debug-console,
+.debug-console * {
+  box-sizing: border-box;
+}
+
+.debug-console {
+  position: fixed;
+  z-index: 120;
+  bottom: var(--console-bottom);
+  left: 50%;
+  width: var(--console-width);
+  height: var(--console-height);
+  filter: drop-shadow(3px 5px 2px rgb(0 0 0 / 48%));
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+.debug-console[hidden] {
+  display: none;
+}
+
+.debug-console__background {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.debug-console__background::part(sprite) {
+  width: 100%;
+  height: 100%;
+}
+
+.debug-console__form {
+  position: absolute;
+  inset: 8px 56px 9px;
+  display: flex;
+  align-items: center;
+}
+
+.debug-console__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.debug-console__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #f4f1e8;
+  background: transparent;
+  caret-color: #f4f1e8;
+  font:
+    500 clamp(22px, 2.2vw, 31px) / 1.2 'Trebuchet MS',
+    Arial,
+    sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow:
+    -1px -1px 0 #171715,
+    1px -1px 0 #171715,
+    -1px 1px 0 #171715,
+    1px 1px 0 #171715,
+    0 2px 1px rgb(0 0 0 / 45%);
+}
+
+.debug-console__input::selection {
+  color: #fff;
+  background: rgb(67 54 39 / 72%);
+}
+
+@media (max-width: 700px) {
+  :host {
+    --console-bottom: 63px;
+    --console-width: calc(100vw - 20px);
+    --console-height: 48px;
+  }
+
+  .debug-console__form {
+    inset: 7px 32px;
+  }
+}

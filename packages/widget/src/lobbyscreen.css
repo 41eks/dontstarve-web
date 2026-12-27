@@ -1,0 +1,38 @@
+/* screens/redux/lobbyscreen.lua: the character and loadout panels, over the sidebar background. */
+.widget-screen.widget-lobbyscreen {
+  background: #000;
+  pointer-events: auto;
+}
+.widget-lobby-panel {
+  width: 0;
+  height: 0;
+}
+
+/* characterselect.lua: each cell of the grid holds a character's button. */
+.character-cell {
+  overflow: visible;
+}
+.widget-screen .character-cell > .character-button {
+  translate: -50% -50%;
+}
+
+/* templates.lua BackButton: the text left-aligned right of the arrow (Lua 508-519). */
+.widget-screen .widget-back-button > .widget-back-button-text {
+  translate: 0 -50%;
+  left: 100%;
+  white-space: nowrap;
+}
+/* MakeStartingInventoryWidget's title: its region's top left (or top centre) at the root (Lua 2105-2106). */
+.widget-screen .widget-title-topleft {
+  translate: 0 0;
+  left: 0;
+  top: 0;
+}
+.widget-screen .widget-title-top {
+  translate: -50% 0;
+  top: 0;
+}
+/* The frame's highlight image marks the focus, as in Lua. */
+.widget-screen .character-button:focus-visible {
+  outline: none;
+}

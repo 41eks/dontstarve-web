@@ -1,0 +1,5973 @@
+{
+  "version": 1,
+  "prefab": "chester_eyebone",
+  "file": "prefabs/chester_eyebone.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/chester_eyebone.lua",
+      "sha256": "41460a22f7f2b9452a0a9afc910a5cfe806172c7e8dcdffcced64b32ce6e055c"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "SetEye",
+      "parameters": [
+        "inst",
+        "inv_img"
+      ],
+      "startLine": 17,
+      "endLine": 23,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "OpenEye",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 25,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "CloseEye",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 33,
+      "endLine": 39,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "RefreshEye",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 41,
+      "endLine": 44,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "SetBuild",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 46,
+      "endLine": 70,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "MorphShadowEyebone",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 72,
+      "endLine": 79,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "MorphSnowEyebone",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 81,
+      "endLine": 88,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "MorphNormalEyebone",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 90,
+      "endLine": 98,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "GetSpawnPoint",
+      "parameters": [
+        "pt"
+      ],
+      "startLine": 100,
+      "endLine": 105,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "SpawnChester",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 107,
+      "endLine": 128,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "StopRespawn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 132,
+      "endLine": 138,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "RebindChester",
+      "parameters": [
+        "inst",
+        "chester"
+      ],
+      "startLine": 140,
+      "endLine": 151,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "RespawnChester",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 153,
+      "endLine": 156,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 162
+        }
+      ]
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "FixChester",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 167,
+      "endLine": 178,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 182
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 273
+        }
+      ]
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "OnPutInInventory",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 180,
+      "endLine": 184,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 186,
+      "endLine": 194,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 196,
+      "endLine": 212,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "GetStatus",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 214,
+      "endLine": 216,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/chester_eyebone.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 218,
+      "endLine": 279,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 281
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "SetBuild",
+      "startLine": 50,
+      "endLine": 51,
+      "text": "if inst.EyeboneState == \"SHADOW\" then"
+    },
+    {
+      "kind": "branch",
+      "clause": "elseif",
+      "within": "SetBuild",
+      "startLine": 52,
+      "endLine": 53,
+      "text": "elseif inst.EyeboneState == \"SNOW\" then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "SpawnChester",
+      "startLine": 114,
+      "endLine": 122,
+      "text": "if spawn_pt ~= nil then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "RebindChester",
+      "startLine": 142,
+      "endLine": 149,
+      "text": "if chester ~= nil then"
+    },
+    {
+      "kind": "function",
+      "name": "OnPutInInventory",
+      "startLine": 180,
+      "endLine": 184,
+      "text": "local function OnPutInInventory(inst)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/chester_eyebone.lua",
+      "line": 29,
+      "within": "OpenEye",
+      "ran": true
+    },
+    {
+      "clip": "dead",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/chester_eyebone.lua",
+      "line": 37,
+      "within": "CloseEye",
+      "ran": true
+    },
+    {
+      "clip": "dead",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/chester_eyebone.lua",
+      "line": 237,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "CHESTER_RESPAWN_TIME"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 248
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 249
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 184,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnPutInInventory",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 180
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 253
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 254
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 255
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 216,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 214
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 258
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 259
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 261
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 98,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphNormalEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphNormalEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 88,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphSnowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 81
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphSnowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 266
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 79,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphShadowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphShadowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 267
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "StopRespawn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "StopRespawn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 212,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 196
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 270
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 194,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 186
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "endColumn": 3,
+              "endLine": 178,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "FixChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RefreshEye",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 41
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "RefreshEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 275
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "SetBuild",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 276
+          },
+          "target": "inst"
+        }
+      ],
+      "tuning": {
+        "CHESTER_RESPAWN_TIME": 480
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-skinned",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "CHESTER_RESPAWN_TIME"
+        ],
+        "skins": true,
+        "skinNames": true
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 248
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 249
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 184,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnPutInInventory",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 180
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 253
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 254
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 255
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 216,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 214
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 258
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 259
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 261
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 98,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphNormalEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphNormalEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 88,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphSnowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 81
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphSnowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 266
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 79,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphShadowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphShadowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 267
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "StopRespawn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "StopRespawn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 212,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 196
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 270
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 194,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 186
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "endColumn": 3,
+              "endLine": 178,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "FixChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RefreshEye",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 41
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "RefreshEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 275
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "SetBuild",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 276
+          },
+          "target": "inst"
+        }
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "chester_eyebone_horn",
+          "operations": [
+            {
+              "args": [
+                "chester_eyebone_horn_closed"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 22
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "eyeball",
+                "chester_eyebone_horn",
+                "eyeball",
+                2,
+                "chester_eyebone"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 56
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "eyebone01",
+                "chester_eyebone_horn",
+                "eyebone01",
+                2,
+                "chester_eyebone"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 57
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "lids",
+                "chester_eyebone_horn",
+                "lids",
+                2,
+                "chester_eyebone"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 58
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "chester_horn"
+              ],
+              "entity": 2,
+              "kind": "write",
+              "name": "linked_skinname",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2075
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "chester_eyebone_lamb",
+          "operations": [
+            {
+              "args": [
+                "chester_eyebone_lamb_closed"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 22
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "eyeball",
+                "chester_eyebone_lamb",
+                "eyeball",
+                3,
+                "chester_eyebone"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 56
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "eyebone01",
+                "chester_eyebone_lamb",
+                "eyebone01",
+                3,
+                "chester_eyebone"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 57
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "lids",
+                "chester_eyebone_lamb",
+                "lids",
+                3,
+                "chester_eyebone"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 58
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "chester_lamb"
+              ],
+              "entity": 3,
+              "kind": "write",
+              "name": "linked_skinname",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2075
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "chester_eyebone_mystical",
+          "operations": [
+            {
+              "args": [
+                "chester_eyebone_mystical_closed"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 22
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "eyeball",
+                "chester_eyebone_mystical",
+                "eyeball",
+                4,
+                "chester_eyebone"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 56
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "eyebone01",
+                "chester_eyebone_mystical",
+                "eyebone01",
+                4,
+                "chester_eyebone"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 57
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "lids",
+                "chester_eyebone_mystical",
+                "lids",
+                4,
+                "chester_eyebone"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 58
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "chester_mystical"
+              ],
+              "entity": 4,
+              "kind": "write",
+              "name": "linked_skinname",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2075
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 5,
+          "name": "chester_eyebone_walrus",
+          "operations": [
+            {
+              "args": [
+                "chester_eyebone_walrus_closed"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 22
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "eyeball",
+                "chester_eyebone_walrus",
+                "eyeball",
+                5,
+                "chester_eyebone"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 56
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "eyebone01",
+                "chester_eyebone_walrus",
+                "eyebone01",
+                5,
+                "chester_eyebone"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 57
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "lids",
+                "chester_eyebone_walrus",
+                "lids",
+                5,
+                "chester_eyebone"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabs/chester_eyebone.lua",
+                "line": 58
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "chester_walrus"
+              ],
+              "entity": 5,
+              "kind": "write",
+              "name": "linked_skinname",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 2075
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "CHESTER_RESPAWN_TIME": 480
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-states",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "CHESTER_RESPAWN_TIME"
+        ],
+        "steps": [
+          {
+            "call": [
+              "MorphShadowEyebone"
+            ]
+          },
+          {
+            "call": [
+              "MorphSnowEyebone"
+            ]
+          },
+          {
+            "call": [
+              "MorphNormalEyebone"
+            ]
+          },
+          {
+            "call": [
+              "RefreshEye"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 248
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 249
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 184,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnPutInInventory",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 180
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 253
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 254
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 255
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 216,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 214
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 258
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 259
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 261
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 98,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphNormalEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphNormalEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 88,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphSnowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 81
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphSnowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 266
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 79,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphShadowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphShadowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 267
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "StopRespawn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "StopRespawn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 212,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 196
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 270
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 194,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 186
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "endColumn": 3,
+              "endLine": 178,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "FixChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RefreshEye",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 41
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "RefreshEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 275
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "SetBuild",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 276
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_shadow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_shadow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_shadow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "SHADOW"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearAllOverrideSymbols",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 60
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_shadow_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_snow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_snow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "SNOW"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearAllOverrideSymbols",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 60
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_snow_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 91
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 93
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 94
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        }
+      ],
+      "tuning": {
+        "CHESTER_RESPAWN_TIME": 480
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-load",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "CHESTER_RESPAWN_TIME"
+        ],
+        "steps": [
+          {
+            "call": [
+              "OnLoad",
+              {}
+            ]
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "EyeboneState": "SHADOW",
+                "respawntimeremaining": 5
+              }
+            ]
+          },
+          {
+            "save": {}
+          },
+          {
+            "call": [
+              "OnLoad",
+              {
+                "EyeboneState": "SNOW"
+              }
+            ]
+          },
+          {
+            "call": [
+              "OnLoad"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 248
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 249
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 184,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnPutInInventory",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 180
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 253
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 254
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 255
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 216,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 214
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 258
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 259
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 261
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 98,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphNormalEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphNormalEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 88,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphSnowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 81
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphSnowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 266
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 79,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphShadowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphShadowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 267
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "StopRespawn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "StopRespawn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 212,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 196
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 270
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 194,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 186
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "endColumn": 3,
+              "endLine": 178,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "FixChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RefreshEye",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 41
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "RefreshEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 275
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "SetBuild",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 276
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 27
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_loop",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_shadow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 73
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_shadow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_shadow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "SHADOW"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearAllOverrideSymbols",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 60
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_shadow_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "respawntime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 208
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "EyeboneState": "SHADOW",
+              "respawntimeremaining": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 186
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_snow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed_snow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "SNOW"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 86
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearAllOverrideSymbols",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 60
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_snow_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        }
+      ],
+      "tuning": {
+        "CHESTER_RESPAWN_TIME": 480
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-inventory",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "CHESTER_RESPAWN_TIME"
+        ],
+        "taskHandles": true,
+        "steps": [
+          {
+            "call": [
+              "OnLoad",
+              {}
+            ]
+          },
+          {
+            "set": [
+              "inventoryitem",
+              "owner",
+              "self"
+            ]
+          },
+          {
+            "taskAt": 1
+          },
+          {
+            "save": {}
+          },
+          {
+            "taskAt": 0
+          },
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "save": {}
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/chester_eyebone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_snow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/chester_eyebone_shadow_build.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "chester_eyebone",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_closed_snow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_shadow",
+          "type": "INV_IMAGE"
+        },
+        {
+          "path": "chester_eyebone_snow",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 221
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 222
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 223
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 224
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "chester_eyebone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 228
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPriority",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 229
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 232
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 235
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "chester_eyebone_build"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 236
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 237
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "dead"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "EYEBONE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 239
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 241
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "NORMAL"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "EyeboneState",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 247
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "openEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 248
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "closedEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 249
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 184,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnPutInInventory",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 180
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPutInInventoryFn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 253
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 254
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSinks",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 255
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 216,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "GetStatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 214
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 258
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 259
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 261
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 98,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphNormalEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphNormalEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 265
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 88,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphSnowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 81
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphSnowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 266
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 79,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "MorphShadowEyebone",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "MorphShadowEyebone",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 267
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 138,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "StopRespawn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "StopRespawn",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 268
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 212,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 196
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 270
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 194,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 186
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 271
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "endColumn": 3,
+              "endLine": 178,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "FixChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RefreshEye",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 41
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "RefreshEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 275
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "SetBuild",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 276
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 27
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_loop",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 29
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixtask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 168
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "isOpenEye",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 35
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "chester_eyebone_closed"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 22
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "dead",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 37
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 156,
+              "file": "prefabs/chester_eyebone.lua",
+              "kind": "callback",
+              "name": "RespawnChester",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 153
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 162
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "task"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "respawntask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 162
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "respawntime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 163
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "EyeboneState": "NORMAL"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 186
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Cancel",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 134
+          },
+          "target": "task"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "respawntask",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 135
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "respawntime",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 136
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            5.848465400802044,
+            30,
+            12,
+            true
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindWalkableOffset",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 103
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 214
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            {
+              "EyeboneState": "NORMAL"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/chester_eyebone.lua",
+            "line": 186
+          },
+          "target": "inst"
+        }
+      ],
+      "tuning": {
+        "CHESTER_RESPAWN_TIME": 480
+      }
+    }
+  ]
+}

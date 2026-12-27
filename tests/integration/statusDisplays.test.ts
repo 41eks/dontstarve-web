@@ -1,0 +1,273 @@
+import { expect, it } from 'vitest';
+import { StatusDisplays, type StatusArt } from '../../packages/ui/src/badge/status-displays';
+import type { UiAnimAsset } from '../../packages/animation/src/uiAnim';
+import { UiDisplay, type UiNode } from '../../packages/display/src/uiDisplay';
+import { playerStatsFixture } from '../fixtures/playerStatsFixture';
+import { bindWorldContent, createSignal } from '../../packages/signals/src';
+import { createTestWorldSources } from '../fixtures/worldContentFixture';
+
+/**
+ * Art with the source clips' frame counts and no images: these tests read the badges' state, not their pixels. Each
+ * frame places its own (missing) image, so frames stay distinct pictures.
+ */
+function art(name: string, clips: Record<string, number>): UiAnimAsset {
+  return {
+    buildPackage: { build: { name, atlasNames: [], symbols: new Map() }, atlases: [] },
+    atlases: [],
+    animations: new Map(
+      Object.entries(clips).map(([clip, frames]) => [
+        clip,
+        {
+          name: clip,
+          facing: 0,
+          bankHash: 0,
+          frameRate: 30,
+          frames: Array.from({ length: frames }, (_, index) => ({
+            elements: [{ imageHash: index, imageIndex: 0, layerHash: 0, matrix: [1, 0, 0, 1, 0, 0], z: 0 }],
+          })),
+        },
+      ]),
+    ),
+    tinted: new Map(),
+  };
+}
+
+const EFFIGY_CLIPS = { effigy_activate: 10, effigy_idle: 1, effigy_deactivate: 12 };
+
+function statusArt(): StatusArt {
+  const meter = art('status_meter', { bg: 1, anim: 100, frame: 23, open: 6, close: 6 });
+  const pulse = art('hunger_health_pulse', { pulse: 24 });
+  const arrow = art('sanity_arrow', {
+    neutral: 4,
+    arrow_loop_increase_most: 10,
+    arrow_loop_decrease: 10,
+    arrow_loop_decrease_most: 10,
+  });
+  // sanity_arrow's "neutral" is four identical empty frames.
+  arrow.animations.get('neutral')!.frames = Array.from({ length: 4 }, () => ({ elements: [] }));
+  return {
+    effigy: art('effigy_button', { break: 10 }),
+    moisture: { meter, icon: art('status_wet', {}), arrow },
+    hunger: { meter, pulse, icon: art('status_hunger', {}), arrow },
+    health: {
+      meter,
+      pulse,
+      icon: art('status_health', EFFIGY_CLIPS),
+      arrow,
+      buff: art('status_abigail', { buff_none: 2 }),
+    },
+    sanity: {
+      meter,
+      pulse,
+      icon: art('status_sanity', { frame: 23, transition_sanity: 11, transition_lunacy: 11 }),
+      arrow,
+    },
+  };
+}
+
+/** Draws `nodes` on a canvas that paints nothing (the stub art has no images), counting its repaints. */
+function countingDisplay(nodes: readonly UiNode[]) {
+  let draws = 0;
+  const context = new Proxy(
+    {},
+    { get: (_target, key) => () => (key === 'clearRect' ? draws++ : undefined), set: () => true },
+  );
+  const canvas = { width: 1, height: 1, getContext: () => context } as unknown as HTMLCanvasElement;
+  const size = createSignal({ width: 100, height: 100 });
+  const display = new UiDisplay({ canvas, nodes, size, view: { width: 100, height: 100 } });
+  return { display, draws: () => draws };
+}
+
+const PULSE_MS = (24 / 30) * 1000;
+
+it('follows the stat delta events: numbers, pulse-delayed warnings and arrows', () => {
+  const player = playerStatsFixture({ health: 100, hunger: 50, sanity: 150 });
+  const status = new StatusDisplays(statusArt(), player);
+  expect([status.heart.number, status.stomach.number, status.brain.number]).toEqual(['100', '50', '150']);
+
+  // A hit below a third of max health pulses red, and the warning waits for the pulse to finish.
+  player.stats.health.DoDelta(-60);
+  expect(status.heart.number).toBe('40');
+  status.advance(PULSE_MS - 50);
+  expect(status.heart.warningVisible).toBe(false);
+  status.advance(100);
+  expect(status.heart.warningVisible).toBe(true);
+
+  // Starving over time warns at once (no pulse) and turns the health arrow down.
+  player.stats.hunger.DoDelta(-50, true);
+  status.advance(1);
+  expect(status.stomach.warningVisible).toBe(true);
+  expect(status.heart.arrow).toBe('arrow_loop_decrease_most');
+
+  // sanity.lua's rate scale drives the brain's arrow.
+  player.stats.sanity.dapperness = 0.5;
+  player.stats.sanity.OnUpdate(1);
+  status.advance(1);
+  expect(status.brain.arrow).toBe('arrow_loop_increase_most');
+  status.dispose();
+});
+
+it('swaps the sanity badge to lunacy six frames after the mode change, and stops listening on dispose', () => {
+  const player = playerStatsFixture({ sanity: 100 });
+  const status = new StatusDisplays(statusArt(), player);
+  player.stats.sanity.EnableLunacy(true, 'test');
+  expect(status.brain.mode).toBe(0);
+  status.advance(5 * (1000 / 30));
+  expect(status.brain.mode).toBe(0);
+  status.advance(2 * (1000 / 30));
+  expect(status.brain.mode).toBe(1);
+
+  status.dispose();
+  player.stats.hunger.DoDelta(-30);
+  expect(status.stomach.number).not.toBe(String(Math.ceil(player.stats.hunger.current)));
+});
+
+it('redraws a badge only when its picture changes, not on every clock tick', async () => {
+  const player = playerStatsFixture({ health: 100, hunger: 50, sanity: 150 });
+  const status = new StatusDisplays(statusArt(), player);
+  const { display, draws } = countingDisplay(status.heart.nodes);
+  const advance = (dt: number) => {
+    display.update(dt);
+    status.advance(dt);
+  };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  const frame = 1000 / 30;
+  // circleframe2 plays its "frame" animation once and the bufficon its buff_none, then both hold.
+  advance(1000);
+  await settle();
+  const idle = draws();
+
+  // Idle: no pulse, no warning and the neutral arrow looping identical frames, so advancing draws nothing new.
+  advance(10 * frame);
+  await settle();
+  expect(draws()).toBe(idle);
+
+  // A hit pulses red and redraws once per pulse frame, never within a frame.
+  player.stats.health.DoDelta(-10);
+  await settle();
+  const hit = draws();
+  expect(hit).toBe(idle + 1);
+  advance(1);
+  await settle();
+  expect(draws()).toBe(hit);
+  advance(frame);
+  await settle();
+  expect(draws()).toBe(hit + 1);
+  // Once the pulse holds its last frame, the badge is still again.
+  advance(PULSE_MS);
+  await settle();
+  const settled = draws();
+  advance(PULSE_MS);
+  await settle();
+  expect(draws()).toBe(settled);
+
+  // Badge:OnGainFocus shows the number.
+  status.heart.focused = true;
+  await settle();
+  expect(draws()).toBe(settled + 1);
+  display.dispose();
+  status.dispose();
+});
+
+it('opens the moisture meter in rain, settles dry, and only redraws when its picture changes', async () => {
+  const rainRate = createSignal(0);
+  const unbind = bindWorldContent({ ...createTestWorldSources(), rainRate });
+  const player = playerStatsFixture({});
+  const moisture = player.components.moisture!;
+  const status = new StatusDisplays(statusArt(), player);
+  const meter = status.moisturemeter;
+  const { display, draws } = countingDisplay(meter.nodes);
+  const advance = (dt: number) => {
+    display.update(dt);
+    status.advance(dt);
+  };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  try {
+    expect(meter.active.value).toBe(false);
+    rainRate.set(1);
+    moisture.OnUpdate(20);
+    expect(moisture.GetMoisture()).toBeCloseTo(15);
+    expect(meter.active.value).toBe(true);
+    expect(meter.number).toBe('15');
+    expect(meter.arrow).toBe('arrow_loop_increase_most');
+    advance(1000);
+    await settle();
+
+    rainRate.set(0);
+    moisture.OnUpdate(1);
+    expect(moisture.GetMoisture()).toBeLessThan(15);
+    expect(meter.arrow).toBe('arrow_loop_decrease');
+    moisture.DoDelta(-100);
+    expect(meter.active.value).toBe(false);
+    expect(meter.arrow).toBe('neutral');
+    advance(1000);
+    await settle();
+    const closed = draws();
+    moisture.OnUpdate(1);
+    advance(1000);
+    await settle();
+    expect(draws()).toBe(closed);
+
+    moisture.SetMoistureLevel(42);
+    expect(meter.active.value).toBe(true);
+    moisture.ForceDry(true);
+    expect(meter.active.value).toBe(false);
+    rainRate.set(1);
+    moisture.OnUpdate(10);
+    expect(moisture.GetMoisture()).toBe(0);
+    moisture.ForceDry(false);
+    moisture.OnUpdate(10);
+    expect(meter.active.value).toBe(true);
+    const saved = player.GetPersistData();
+    const restored = playerStatsFixture({});
+    restored.SetPersistData(saved);
+    expect(restored.components.moisture!.GetMoisture()).toBeCloseTo(moisture.GetMoisture());
+    restored.remove();
+  } finally {
+    display.dispose();
+    status.dispose();
+    player.remove();
+    unbind();
+  }
+});
+
+it('shows the effigy to an attuned player, and gives an attuned ghost the resurrect button until it is lost', async () => {
+  const player = playerStatsFixture({ health: 40 });
+  const tags = new Set<string>();
+  player.components.attuner = { HasAttunement: (tag: string) => tags.has(tag) } as never;
+  const proxy = { IsAttunableType: (tag: string) => tag === 'remoteresurrector' } as never;
+  const status = new StatusDisplays(statusArt(), player);
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  try {
+    await settle();
+    expect(status.heart.effigy).toBe(false);
+    tags.add('remoteresurrector');
+    player.PushEvent('gotnewattunement', { proxy });
+    status.advance(499);
+    expect(status.heart.effigy).toBe(false);
+    status.advance(1);
+    expect(status.heart.effigy).toBe(true);
+    // The living see it on the heart only.
+    expect(status.resurrectbuttonShown.value).toBe(false);
+
+    player.ghostMode.set(true);
+    await settle();
+    expect(status.isghostmode.value).toBe(true);
+    expect(status.resurrectbuttonShown.value).toBe(true);
+
+    // Losing one of two effigies keeps the button.
+    player.PushEvent('attunementlost', { proxy });
+    status.advance(600);
+    expect(status.resurrectbuttonShown.value).toBe(true);
+    tags.clear();
+    player.PushEvent('attunementlost', { proxy });
+    status.advance(500);
+    expect(status.resurrectbuttonShown.value).toBe(false);
+    expect(status.resurrectbuttonfx.shown).toBe(true);
+    expect(status.heart.effigy).toBe(false);
+  } finally {
+    status.dispose();
+    player.remove();
+  }
+});

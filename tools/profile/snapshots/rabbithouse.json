@@ -1,0 +1,3924 @@
+{
+  "version": 1,
+  "prefab": "rabbithouse",
+  "file": "prefabs/rabbithouse.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/rabbithouse.lua",
+      "sha256": "f6afe0a7976b0dba53c12caa767fd9ee14feda0bf85715241123bfdb60bc7f88"
+    },
+    {
+      "path": "prefabs/rabbithouse_yule_glow_fx.lua",
+      "sha256": "0e3c61705cd134310489fb4241a88dae1694f443be533cdbe2eead892ac64cf9"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    },
+    {
+      "path": "worldsettingsutil.lua",
+      "sha256": "ca3fb8e3782d89ba4f4577ec4db28fda7705608c81ecc9155cf86b6a0e64cf58"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "getstatus",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 16,
+      "endLine": 23,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onvacate",
+      "parameters": [
+        "inst",
+        "child"
+      ],
+      "startLine": 30,
+      "endLine": 47,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onhammered",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 49,
+      "endLine": 65,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onhit",
+      "parameters": [
+        "inst",
+        "worker"
+      ],
+      "startLine": 67,
+      "endLine": 77,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onstopcavedaydoortask",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 79,
+      "endLine": 82,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "OnStopCaveDay",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 84,
+      "endLine": 92,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "OnAcidRainingChanged",
+      "parameters": [
+        "inst",
+        "isacidraining"
+      ],
+      "startLine": 94,
+      "endLine": 98,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "SpawnCheckCaveDay",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 100,
+      "endLine": 110,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 113
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "oninit",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 112,
+      "endLine": 124,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 234
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onsave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 126,
+      "endLine": 130,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onload",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 132,
+      "endLine": 136,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onbuilt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 138,
+      "endLine": 142,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onburntup",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 144,
+      "endLine": 157,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "onignite",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 159,
+      "endLine": 163,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "OnPreLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 165,
+      "endLine": 167,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rabbithouse.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 169,
+      "endLine": 241,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 243
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "getstatus",
+      "startLine": 16,
+      "endLine": 23,
+      "text": "local function getstatus(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onvacate",
+      "startLine": 30,
+      "endLine": 47,
+      "text": "local function onvacate(inst, child)"
+    },
+    {
+      "kind": "function",
+      "name": "onhammered",
+      "startLine": 49,
+      "endLine": 65,
+      "text": "local function onhammered(inst, worker)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "onhit",
+      "startLine": 72,
+      "endLine": 74,
+      "text": "if inst.glow_fx ~= nil then"
+    },
+    {
+      "kind": "function",
+      "name": "onstopcavedaydoortask",
+      "startLine": 79,
+      "endLine": 82,
+      "text": "local function onstopcavedaydoortask(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnStopCaveDay",
+      "startLine": 84,
+      "endLine": 92,
+      "text": "local function OnStopCaveDay(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnAcidRainingChanged",
+      "startLine": 94,
+      "endLine": 98,
+      "text": "local function OnAcidRainingChanged(inst, isacidraining)"
+    },
+    {
+      "kind": "function",
+      "name": "SpawnCheckCaveDay",
+      "startLine": 100,
+      "endLine": 110,
+      "text": "local function SpawnCheckCaveDay(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "oninit",
+      "startLine": 112,
+      "endLine": 124,
+      "text": "local function oninit(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onsave",
+      "startLine": 126,
+      "endLine": 130,
+      "text": "local function onsave(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "onload",
+      "startLine": 132,
+      "endLine": 136,
+      "text": "local function onload(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "onbuilt",
+      "startLine": 138,
+      "endLine": 142,
+      "text": "local function onbuilt(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onburntup",
+      "startLine": 144,
+      "endLine": 157,
+      "text": "local function onburntup(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onignite",
+      "startLine": 159,
+      "endLine": 163,
+      "text": "local function onignite(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnPreLoad",
+      "startLine": 165,
+      "endLine": 167,
+      "text": "local function OnPreLoad(inst, data)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 69,
+      "within": "onhit",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 70,
+      "within": "onhit",
+      "ran": true
+    },
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst.glow_fx",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 73,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst.glow_fx",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 74,
+      "within": "onhit",
+      "ran": false
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 139,
+      "within": "onbuilt",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 140,
+      "within": "onbuilt",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/rabbithouse.lua",
+      "line": 191,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+      "line": 14,
+      "within": "glowfn"
+    },
+    {
+      "clip": "burnt",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "standardcomponents.lua",
+      "line": 56,
+      "within": "DefaultBurntStructureFn"
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/rabbit_house.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rabbit_house",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 172
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 173
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 174
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 175
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 176
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rabbit_house.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 183
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 184
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 185
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 186
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7058823529411765,
+            0.7647058823529411,
+            0.19607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 187
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "rabbithouse"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rabbit_house"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 190
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 191
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "cavedweller"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 198
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "bunnyman",
+        "splash_sink"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "skins": true
+      },
+      "assets": [
+        {
+          "path": "anim/rabbit_house.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rabbit_house",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 172
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 173
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 174
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 175
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 176
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rabbit_house.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 183
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 184
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 185
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 186
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7058823529411765,
+            0.7647058823529411,
+            0.19607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 187
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "rabbithouse"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rabbit_house"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 190
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 191
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "cavedweller"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 198
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 204
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 206
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "4",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 65,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 49
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "spawner"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "worldsettingstimer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "useexternaltimer",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 203
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 162,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Start_Spawner_StartDelay_Timer",
+              "parameters": [
+                "inst",
+                "delay"
+              ],
+              "startColumn": 0,
+              "startLine": 158
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "starttimerfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 204
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 166,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Stop_Spawner_StartDelay_Timer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 163
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "stoptimerfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 205
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 169,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Spawner_StartDelay_Timer_Exists",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "timertestfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 206
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            "Spawner_SpawnDelay",
+            480,
+            true,
+            {
+              "endColumn": 3,
+              "endLine": 180,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "On_Spawner_StartDelay_TimerFinished",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 171
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTimer",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 208
+          },
+          "target": "components.worldsettingstimer"
+        },
+        {
+          "args": [
+            "bunnyman",
+            480
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Configure",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 213
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 47,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onvacate",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 30
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onvacate",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 215
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "CancelSpawning",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 216
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 218
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 16
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 220
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 917
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 918
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 232
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 233
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            54.30812178039568
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 234
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 235
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.903567798718486
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 236
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            7.914090893519752
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 237
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 239
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 240
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "burntup",
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onburntup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 227
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onignite",
+            {
+              "endColumn": 3,
+              "endLine": 163,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onignite",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 159
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 228
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 126
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 136,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 138
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 124,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "oninit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 112
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 234
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "inittask",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 234
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 167,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 165
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 238
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "bunnyman",
+        "splash_sink"
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "rabbithouse_carrat",
+          "operations": [
+            {
+              "args": [
+                "rabbithouse_carrat",
+                "rabbit_house"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "burnt"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "HasTag",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1710
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "rabbithouse_hallowed",
+          "operations": [
+            {
+              "args": [
+                "rabbithouse_hallowed",
+                "rabbit_house"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "burnt"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "HasTag",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1710
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 4,
+          "name": "rabbithouse_yule",
+          "operations": [
+            {
+              "args": [
+                "rabbithouse_yule",
+                "rabbit_house"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "burnt"
+              ],
+              "entity": 4,
+              "kind": "call",
+              "name": "HasTag",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1710
+              },
+              "target": "inst"
+            },
+            {
+              "args": [],
+              "entity": 5,
+              "kind": "call",
+              "name": "AddTransform",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 8
+              },
+              "target": "entity"
+            },
+            {
+              "args": [],
+              "entity": 5,
+              "kind": "call",
+              "name": "AddAnimState",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 9
+              },
+              "target": "entity"
+            },
+            {
+              "args": [],
+              "entity": 5,
+              "kind": "call",
+              "name": "AddNetwork",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 10
+              },
+              "target": "entity"
+            },
+            {
+              "args": [
+                "rabbithouse_glowfx"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetBank",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 12
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "rabbit_house"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetBuild",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 13
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "idle",
+                true
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "PlayAnimation",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 14
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                0.7
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetLightOverride",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 15
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                1
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetFinalOffset",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 16
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "FX"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "AddTag",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 18
+              },
+              "target": "inst"
+            },
+            {
+              "args": [],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetPristine",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 20
+              },
+              "target": "entity"
+            },
+            {
+              "args": [
+                false
+              ],
+              "entity": 5,
+              "kind": "write",
+              "name": "persists",
+              "source": {
+                "file": "prefabs/rabbithouse_yule_glow_fx.lua",
+                "line": 22
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                "rabbithouse_yule_glow_fx",
+                {
+                  "entity": 5,
+                  "kind": "reference",
+                  "target": "inst"
+                }
+              ],
+              "entity": 0,
+              "kind": "call",
+              "name": "SpawnPrefab",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1714
+              },
+              "target": "global"
+            },
+            {
+              "args": [
+                {
+                  "entity": 5,
+                  "kind": "reference",
+                  "target": "inst"
+                }
+              ],
+              "entity": 4,
+              "kind": "write",
+              "name": "glow_fx",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1714
+              },
+              "target": "inst"
+            },
+            {
+              "args": [
+                {
+                  "entity": 4,
+                  "kind": "reference",
+                  "target": "entity"
+                }
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "SetParent",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1715
+              },
+              "target": "entity"
+            },
+            {
+              "args": [
+                "glow",
+                "rabbithouse_yule",
+                "glow",
+                4,
+                "rabbit_house"
+              ],
+              "entity": 5,
+              "kind": "call",
+              "name": "OverrideItemSkinSymbol",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 1716
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "master": true,
+        "seed": 43,
+        "workCallbacks": [
+          {
+            "setter": "SetOnWorkCallback",
+            "x": 1
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/rabbit_house.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rabbit_house",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 172
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 173
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 174
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 175
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 176
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 177
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rabbit_house.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 183
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 184
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 185
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 186
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.7058823529411765,
+            0.7647058823529411,
+            0.19607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 187
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "rabbithouse"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rabbit_house"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 190
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 191
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "cavedweller"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 193
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 198
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 204
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 205
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 206
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "4",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 207
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 65,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onhammered",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 49
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 208
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "worker"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 209
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "spawner"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "worldsettingstimer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 197
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "useexternaltimer",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 203
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 162,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Start_Spawner_StartDelay_Timer",
+              "parameters": [
+                "inst",
+                "delay"
+              ],
+              "startColumn": 0,
+              "startLine": 158
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "starttimerfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 204
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 166,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Stop_Spawner_StartDelay_Timer",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 163
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "stoptimerfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 205
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 169,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "Spawner_StartDelay_Timer_Exists",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "timertestfn",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 206
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            "Spawner_SpawnDelay",
+            480,
+            true,
+            {
+              "endColumn": 3,
+              "endLine": 180,
+              "file": "worldsettingsutil.lua",
+              "kind": "callback",
+              "name": "On_Spawner_StartDelay_TimerFinished",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 171
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTimer",
+          "source": {
+            "file": "worldsettingsutil.lua",
+            "line": 208
+          },
+          "target": "components.worldsettingstimer"
+        },
+        {
+          "args": [
+            "bunnyman",
+            480
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Configure",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 213
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 47,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onvacate",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 30
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onvacate",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 215
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "CancelSpawning",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 216
+          },
+          "target": "components.spawner"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 218
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 16
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 220
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 917
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 918
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 232
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 233
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            52.67356236826948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 234
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 235
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            7.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 236
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.532589662061297
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 237
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 239
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 240
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "burntup",
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onburntup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 227
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onignite",
+            {
+              "endColumn": 3,
+              "endLine": 163,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onignite",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 159
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 228
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onsave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 126
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 136,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onload",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 132
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 138
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 233
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 124,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "oninit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 112
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 234
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "inittask",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 234
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 167,
+              "file": "prefabs/rabbithouse.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 165
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 238
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 68
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 69
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/rabbithouse.lua",
+            "line": 70
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "bunnyman",
+        "splash_sink"
+      ]
+    }
+  ]
+}

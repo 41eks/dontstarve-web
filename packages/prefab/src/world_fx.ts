@@ -1,0 +1,487 @@
+import { Vector3 } from 'three';
+import { definePrefabIds } from './prefabRegistration';
+import { FX_LUA_PREFABS } from './generated/fxDefinitions';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import { SpriteState } from '@dontstarve-web/display';
+import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
+import { LIGHTNING_ID, lightningPrefab } from './lightning';
+import { PlaySound, type SoundEventPath } from './sound';
+import { PrefabEntityManager, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+
+interface FxDefinition {
+  /** The build's archive, fx.lua `build`; also the clip's unless `animArchive` names another. */
+  readonly archive: string;
+  /** The archive of fx.lua `bank` when the clip is not in the build's (ocean_splash_small1: splash_weregoose_fx). */
+  readonly animArchive?: string;
+  readonly bank: string;
+  readonly anim: string;
+  readonly sound?: SoundEventPath;
+  /** fx.lua `sounddelay`: seconds before `sound` plays. */
+  readonly soundDelay?: number;
+  /** fx.lua `sound2` and `sounddelay2`, a second sound with its own delay. */
+  readonly sound2?: SoundEventPath;
+  readonly sound2Delay?: number;
+  /**
+   * fx.lua's Transform:SetFourFaced (its default), SetSixFaced or SetEightFaced: a rotation given to `spawn` turns the
+   * view as a faced transform does. Unset on an entry that is not faced (fx.lua `nofaced`, or not from fx.lua).
+   */
+  readonly facings?: 4 | 6 | 8;
+  readonly opacity?: number;
+  readonly scale?: number;
+  /** AnimState:SetScale(x, y) in the entry's fn, asked for each effect. */
+  readonly animScale?: () => readonly [number, number];
+  readonly tint?: readonly [number, number, number];
+  /** AnimState:SetFinalOffset above the entity's layer: drawn after what shares its foot point. */
+  readonly finalOffset?: number;
+  /** Frames between animover and Remove, as wortox_portal_fx.lua's DoTaskInTime(2 * FRAMES). */
+  readonly lingerFrames?: number;
+  readonly tags?: readonly string[];
+  /** AnimState:Hide(layer) in the entry's fn. */
+  readonly hideLayers?: readonly string[];
+  /** shatterfx.lua levels: the clip waits for SetLevel, which plays levels[level - 1]. */
+  readonly levels?: readonly string[];
+  /** fx.lua GroundOrientation: SetOrientation(OnGround) and SetLayer(LAYER_BACKGROUND), flat under what stands on it. */
+  readonly ground?: boolean;
+  /** A DoTaskInTime(frames * FRAMES, inst.Remove) that removes it if its animover has not, as boat_water_fx.lua's. */
+  readonly removeAfterFrames?: number;
+}
+
+/** fx.lua: SetScale(math.random() < .5 and scale or -scale, scale). */
+const RandomFlip = (scale: number): readonly [number, number] => [Math.random() < 0.5 ? scale : -scale, scale];
+
+/**
+ * prefabs/fx.lua entries that play one animation at a world position, optionally play a sound and remove
+ * themselves on animover. `opacity` is fx.lua's `tintalpha`.
+ */
+const FX_PREFABS = {
+  // fx.lua entries the generator maps field by field (generated/fxDefinitions.ts); the ones below win.
+  ...FX_LUA_PREFABS,
+  // wortox_portal_fx.lua: wilson bank, wortox_portal build, animover + 2 FRAMES.
+  wortox_portal_jumpin_fx: {
+    archive: 'wortox_portal.zip',
+    bank: 'wilson',
+    anim: 'wortox_portal_jumpin',
+    finalOffset: 3,
+    lingerFrames: 2,
+  },
+  wortox_portal_jumpout_fx: {
+    archive: 'wortox_portal.zip',
+    bank: 'wilson',
+    anim: 'wortox_portal_jumpout',
+    finalOffset: 3,
+    lingerFrames: 2,
+  },
+  // explode_small.lua MakeExplosion(): bank/build `explode`, clip `small`, blackpowder_explo sound.
+  explode_small: {
+    archive: 'explode.zip',
+    bank: 'explode',
+    anim: 'small',
+    sound: 'dontstarve/common/blackpowder_explo',
+  },
+  // explode_small.lua explode_small_slurtle and explode_small_slurtlehole: MakeExplosion with their own sounds.
+  explode_small_slurtle: {
+    archive: 'explode.zip',
+    bank: 'explode',
+    anim: 'small',
+    sound: 'dontstarve/creatures/slurtle/explode',
+  },
+  explode_small_slurtlehole: {
+    archive: 'explode.zip',
+    bank: 'explode',
+    anim: 'small',
+    sound: 'dontstarve/creatures/slurtle/mound_explode',
+  },
+  // staff_projectile.lua OnHitFire → fx.lua fire_fail_fx: bank/build fire_fail_fx, clip fx, fireOut sound.
+  fire_fail_fx: { archive: 'fire_fail_fx.zip', bank: 'fire_fail_fx', anim: 'fx', sound: 'dontstarve/common/fireOut' },
+  // fx.lua halloween_moonpuff: bank fx_moon_tea, build moon_tea_fx, clip puff, FinalOffset3, fireAddFuel (bloom is not rendered).
+  halloween_moonpuff: {
+    archive: 'moon_tea_fx.zip',
+    bank: 'fx_moon_tea',
+    anim: 'puff',
+    sound: 'dontstarve/common/fireAddFuel',
+    finalOffset: 3,
+  },
+  // fx.lua splash_green: Transform:SetScale(2, 2, 2) and SetFinalOffset(1). SGspider_water's hop states spawn it.
+  splash_green: {
+    archive: 'pond_splash_fx.zip',
+    bank: 'pond_splash_fx',
+    anim: 'pond_splash',
+    sound: 'turnoftides/common/together/water/splash/medium',
+    scale: 2,
+    finalOffset: 1,
+  },
+  // fx.lua ocean_splash_small1: bank splash_weregoose_fx, build splash_water_drop, SetFinalOffset(3). Not ported:
+  // SetOceanBlendParams(TUNING.OCEAN_SHADER.EFFECT_TINT_AMOUNT), the ocean tint no ported world FX takes.
+  ocean_splash_small1: {
+    archive: 'splash_water_drop.zip',
+    animArchive: 'splash_weregoose_fx.zip',
+    bank: 'splash_weregoose_fx',
+    anim: 'stationary_small',
+    sound: 'turnoftides/common/together/water/splash/bird',
+    finalOffset: 3,
+  },
+  // fx.lua ocean_splash_med1 / med2, SGbeeguard's spawnin over water, and ocean_splash_ripple1 / ripple2, where
+  // beequeen.lua would drip honey. Not ported: SetOceanBlendParams, and the ripples' LAYER_WORLD_BACKGROUND.
+  ocean_splash_med1: {
+    archive: 'splash_water_drop.zip',
+    animArchive: 'splash_weregoose_fx.zip',
+    bank: 'splash_weregoose_fx',
+    anim: 'stationary',
+    sound: 'turnoftides/common/together/water/splash/bird',
+    finalOffset: 3,
+    facings: 4,
+  },
+  ocean_splash_med2: {
+    archive: 'splash_water_drop.zip',
+    animArchive: 'splash_weregoose_fx.zip',
+    bank: 'splash_weregoose_fx',
+    anim: 'stationary2',
+    sound: 'turnoftides/common/together/water/splash/bird',
+    finalOffset: 3,
+    facings: 4,
+  },
+  ocean_splash_ripple1: {
+    archive: 'splash_water_drop.zip',
+    animArchive: 'splash_weregoose_fx.zip',
+    bank: 'splash_weregoose_fx',
+    anim: 'no_splash',
+    facings: 4,
+  },
+  ocean_splash_ripple2: {
+    archive: 'splash_water_drop.zip',
+    animArchive: 'splash_weregoose_fx.zip',
+    bank: 'splash_weregoose_fx',
+    anim: 'no_splash2',
+    facings: 4,
+  },
+  // fx.lua bee_poof_big: a beeguard turning puffy. Not ported: sound2's volume, .6.
+  bee_poof_big: {
+    archive: 'bee_poof.zip',
+    bank: 'bee_poof',
+    anim: 'anim',
+    sound: 'dontstarve/common/deathpoof',
+    sound2: 'dontstarve/creatures/together/bee_queen/beeguard/puff',
+    facings: 4,
+    scale: 1.4,
+    finalOffset: 1,
+  },
+  // fx.lua spider_mutate_fx (nofaced): SGspider_water's mutate state spawns it.
+  spider_mutate_fx: { archive: 'mutate_fx.zip', bank: 'mutate_fx', anim: 'mutate' },
+  // fx.lua dreadstone_spawn_fx (nofaced): SetMultColour(0, 0, 0, 1) and SetFinalOffset(1). nightmarefissure.lua.
+  dreadstone_spawn_fx: {
+    archive: 'mutate_fx.zip',
+    bank: 'mutate_fx',
+    anim: 'mutate',
+    tint: [0, 0, 0],
+    finalOffset: 1,
+  },
+  // prefabs/fireringfx.lua: the dragonfly's ground pound. The proxy and the entity PlayRingAnim draws are one here, so
+  // the proxy's DoTaskInTime(3, inst.Remove) has nothing left to remove. Not ported: SetBloomEffectHandle.
+  firering_fx: {
+    archive: 'dragonfly_ring_fx.zip',
+    bank: 'dragonfly_ring_fx',
+    anim: 'idle',
+    ground: true,
+    finalOffset: 3,
+  },
+  // prefabs/boat_water_fx.lua: OnGround, removed on animover or after 80 frames. Not ported: SetOceanBlendParams and
+  // boattrailmover, whose Setup SGspider_water never calls, so it never moves the wake.
+  boat_water_fx: {
+    archive: 'boat_water_fx2.zip',
+    bank: 'boat_water_fx',
+    anim: 'idle_loop_1',
+    ground: true,
+    removeAfterFrames: 80,
+    tags: ['NOBLOCK', 'ignorewalkableplatforms'],
+  },
+  // fx.lua mole_move_fx: bank mole_fx, build mole_move_fx, clip move (SGmole.lua's SpawnMoveFx).
+  mole_move_fx: { archive: 'mole_move_fx.zip', bank: 'mole_fx', anim: 'move' },
+  // shatter.lua PlayShatterAnim: bank/build frozen_shatter, FinalOffset3, break_iceblock; shatterfx:SetLevel picks the
+  // clip (shatterlevels) and animover removes it.
+  shatter: {
+    archive: 'frozen_shatter.zip',
+    bank: 'frozen_shatter',
+    anim: 'tiny',
+    sound: 'dontstarve/common/break_iceblock',
+    finalOffset: 3,
+    levels: ['tiny', 'small', 'medium', 'large', 'huge'],
+  },
+  // fx.lua sand_puff_large_front / _back (blinkstaff SetFX): bank/build sand_puff, clip forage_out, scale 1.5; the
+  // front hides the back layer, plays deathpoof and has FinalOffset2; the back hides the front layer.
+  sand_puff_large_front: {
+    archive: 'sand_puff.zip',
+    bank: 'sand_puff',
+    anim: 'forage_out',
+    sound: 'dontstarve/common/deathpoof',
+    scale: 1.5,
+    finalOffset: 2,
+    hideLayers: ['back'],
+  },
+  sand_puff_large_back: {
+    archive: 'sand_puff.zip',
+    bank: 'sand_puff',
+    anim: 'forage_out',
+    scale: 1.5,
+    hideLayers: ['front'],
+  },
+  // fx.lua planar_resist_fx / planar_hit_fx (planarentity.lua): a random size, mirrored half of the time.
+  planar_resist_fx: {
+    archive: 'planar_resist_fx.zip',
+    bank: 'planar_resist_fx',
+    anim: 'deflect',
+    sound: 'rifts/fx/planar_resist_fx',
+    facings: 4,
+    animScale: () => RandomFlip(0.8 + Math.random() * 0.4),
+  },
+  planar_hit_fx: {
+    archive: 'planar_damage_fx.zip',
+    bank: 'planar_damage_fx',
+    anim: 'damage2',
+    facings: 4,
+    finalOffset: 7,
+    animScale: () => RandomFlip(1.2 + Math.random() * 0.2),
+  },
+  // brokentool.lua PlayBrokenAnim. Its MakeInventoryPhysics is not ported: the art stays where the tool broke.
+  brokentool: { archive: 'broken_tool.zip', bank: 'broketool', anim: 'used' },
+  // fx.lua crater_steam_fx1..4 / slow_steam_fx1..5 (hotspring.lua push_special_idle): bank = build, anim steam<N>, FinalOffset1.
+  crater_steam_fx1: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam1', finalOffset: 1 },
+  crater_steam_fx2: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam2', finalOffset: 1 },
+  crater_steam_fx3: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam3', finalOffset: 1 },
+  crater_steam_fx4: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam4', finalOffset: 1 },
+  slow_steam_fx1: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam1', finalOffset: 1 },
+  slow_steam_fx2: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam2', finalOffset: 1 },
+  slow_steam_fx3: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam3', finalOffset: 1 },
+  slow_steam_fx4: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam4', finalOffset: 1 },
+  slow_steam_fx5: { archive: 'slow_steam.zip', bank: 'slow_steam', anim: 'steam5', finalOffset: 1 },
+} as const satisfies Record<string, FxDefinition>;
+/** lightning.lua and bomb_lunarplant.lua have modules of their own (lightning.ts, bomb_lunarplant.ts). */
+export type WorldFxPrefab = keyof typeof FX_PREFABS | typeof LIGHTNING_ID | typeof BOMB_LUNARPLANT_EXPLODE_FX_ID;
+
+/** structure_collapse_fx.lua: its sounds come from the material the spawner then sets. */
+const COLLAPSE = { archive: 'structure_collapse_fx.zip', bank: 'collapse', finalOffset: 3, tags: ['NOCLICK'] };
+const COLLAPSE_PREFABS = {
+  collapse_small: { ...COLLAPSE, anim: 'collapse_small' },
+  collapse_big: { ...COLLAPSE, anim: 'collapse_large' },
+} as const satisfies Record<string, FxDefinition>;
+type CollapsePrefab = keyof typeof COLLAPSE_PREFABS;
+export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot';
+
+const FRAMES = 1 / 30;
+
+export function isWorldFx(prefab: string): prefab is WorldFxPrefab {
+  return Object.hasOwn(FX_PREFABS, prefab) || prefab === LIGHTNING_ID || prefab === BOMB_LUNARPLANT_EXPLODE_FX_ID;
+}
+
+function define(prefab: string, definition: FxDefinition): PrefabEntityDefinition<PrefabInstance> {
+  const {
+    archive,
+    animArchive = archive,
+    bank,
+    anim,
+    sound,
+    soundDelay = 0,
+    sound2,
+    sound2Delay = 0,
+    opacity = 1,
+    scale,
+    animScale,
+    tint = [1, 1, 1],
+    finalOffset,
+    lingerFrames,
+    tags,
+    hideLayers,
+    levels,
+    ground,
+    removeAfterFrames,
+  } = definition;
+  return {
+    fn: () => {
+      // One with levels plays nothing until SetLevel, whose clip is then drawn even while the art loads.
+      const inst = new PrefabInstance(
+        prefab,
+        new SpriteState({ name: anim, billboard: true, none: levels !== undefined }),
+      );
+      inst.persists = false;
+      inst.addTag('FX');
+      for (const tag of tags ?? []) {
+        inst.addTag(tag);
+      }
+      if (scale !== undefined) {
+        inst.setScale(scale);
+      }
+      if (animScale) {
+        inst.sprite.setAnimScale(...animScale());
+      }
+      if (finalOffset) {
+        inst.sprite.setDepthOffset(true);
+      }
+      for (const layer of hideLayers ?? []) {
+        inst.sprite.hideLayer(layer);
+      }
+      if (ground) {
+        inst.sprite.setGround(0);
+      }
+      if (removeAfterFrames !== undefined) {
+        inst.DoTaskInTime(removeAfterFrames * FRAMES, inst => inst.remove());
+      }
+      if (!levels) {
+        inst.sprite.playOnce(anim, () => {
+          if (!lingerFrames) {
+            inst.remove();
+            return;
+          }
+          inst.DoTaskInTime(lingerFrames * FRAMES, inst => inst.remove());
+        });
+      }
+      return inst;
+    },
+    assets: {
+      animationArchive: animArchive,
+      buildArchives: [archive],
+      bank,
+      multColour: [tint[0], tint[1], tint[2], opacity],
+    },
+    // A one-shot that only plays its clip in the archive's tint is drawn by the shared batches; hidden layers make the
+    // frame the entity's own, which the batches cannot share, and ground art lies flat outside them.
+    ...(hideLayers || ground ? {} : { assetOptions: { instancedAnimations: 'all' } as const }),
+    targetable: false,
+    alwaysActive: true,
+    loadsWithDependents: true,
+    onSpawned:
+      sound || sound2
+        ? inst => {
+            // MakeFx: DoTaskInTime(t.sounddelay or 0, PlaySound, t.sound), and the same for sound2.
+            for (const [path, delay] of [
+              [sound, soundDelay],
+              [sound2, sound2Delay],
+            ] as const) {
+              if (!path) {
+                continue;
+              }
+              if (delay > 0) {
+                inst.DoTaskInTime(delay, inst => PlaySound(path, inst.position));
+              } else {
+                PlaySound(path, inst.position);
+              }
+            }
+          }
+        : undefined,
+  };
+}
+
+/** The transient effects fx.lua and its siblings return, always awake for the moment they play: they draw wherever they are spawned. */
+export function worldFxPrefabs(): Readonly<
+  Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>
+> {
+  const prefabs = Object.fromEntries(
+    Object.entries<FxDefinition>({ ...FX_PREFABS, ...COLLAPSE_PREFABS }).map(([prefab, definition]) => [
+      prefab,
+      define(prefab, definition),
+    ]),
+  ) as Record<WorldFxPrefab | CollapsePrefab, PrefabEntityDefinition<PrefabInstance>>;
+  prefabs[LIGHTNING_ID] = lightningPrefab();
+  prefabs[BOMB_LUNARPLANT_EXPLODE_FX_ID] = bombLunarplantExplodeFxPrefab();
+  return prefabs;
+}
+
+export const worldFxRegistration = {
+  create: worldFxPrefabs,
+  families: {
+    worldFx: definePrefabIds([], ['wortox_portal_jumpin_fx', 'wortox_portal_jumpout_fx', 'halloween_moonpuff']),
+  },
+};
+
+/** structure_collapse_fx.lua SetMaterial, which the source's playfx sounds from; rock has its own event. */
+function SetMaterial(inst: PrefabInstance, material?: CollapseMaterial): void {
+  PlaySound('dontstarve/common/destroy_smoke', inst.position);
+  if (material) {
+    PlaySound(
+      material === 'rock' ? 'dontstarve/wilson/rock_break' : `dontstarve/common/destroy_${material}`,
+      inst.position,
+    );
+  }
+}
+
+/** SpawnPrefab for the prefabs that spawn these effects; a collapse is spawned and given its material, as the sources do. */
+/** Follower:FollowSymbol(target.GUID, symbol, x, y, z): the offset is in the symbol's animation pixels. */
+export interface FxFollow {
+  readonly target: PrefabInstance;
+  readonly symbol: string;
+  readonly x?: number;
+  readonly y?: number;
+  readonly z?: number;
+}
+
+/** What WorldFx.attach ties an effect to: a parent, a followed symbol, or both. */
+export type FxAttachment = {
+  readonly scale?: readonly [number, number, number];
+} & (
+  | { readonly parent: PrefabInstance; readonly follow?: FxFollow }
+  | { readonly parent?: undefined; readonly follow: FxFollow }
+);
+
+export interface WorldFx {
+  /**
+   * `scale` is the spawner's fx.Transform:SetScale(x, y, z), `rotation` its Transform:SetRotation in degrees and
+   * `animScale` its AnimState:SetScale(x, y).
+   */
+  spawn(
+    prefab: WorldFxPrefab,
+    position: ReadonlyVector3,
+    scale?: readonly [number, number, number],
+    rotation?: number,
+    animScale?: readonly [number, number],
+  ): void;
+  /**
+   * The spawner's fx.entity:SetParent(parent.entity) and fx.Follower:FollowSymbol(target.GUID, symbol, x, y, z), two
+   * separate operations (follower.ts): the effect sits at its parent's origin, or at the followed target, retires with
+   * its parent and keeps to the symbol. `scale` is its Transform:SetScale(x, y, z).
+   */
+  attach(prefab: WorldFxPrefab, attachment: FxAttachment): void;
+  collapse(size: 'small' | 'big', position: ReadonlyVector3, material?: CollapseMaterial): void;
+  /** SpawnPrefab("shatter") and shatterfx:SetLevel(level). */
+  shatter(position: ReadonlyVector3, level: number): void;
+}
+
+/** shatterfx.lua SetLevel: min(level, #levels) picks the clip; looping, it is removed on its first animover. */
+function SetShatterLevel(inst: PrefabInstance, level: number): void {
+  const levels = FX_PREFABS.shatter.levels;
+  const anim = levels[Math.max(1, Math.min(level, levels.length)) - 1];
+  inst.sprite.playOnce(anim, () => inst.remove());
+}
+
+export function worldFxSpawner(manager: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawn'>): WorldFx {
+  return {
+    spawn: (prefab, position, scale, rotation, animScale) => {
+      const fx = manager.spawn(prefab, position);
+      if (scale) {
+        fx.setScale(...scale);
+      }
+      if (rotation !== undefined) {
+        fx.setRotation(rotation);
+        const facings = (FX_PREFABS as Readonly<Record<string, FxDefinition>>)[prefab]?.facings;
+        if (facings) {
+          fx.sprite.setFacingRotation(rotation, facings);
+        }
+      }
+      if (animScale) {
+        fx.sprite.setAnimScale(...animScale);
+      }
+    },
+    attach: (prefab, { parent, follow, scale }) => {
+      // SpawnPrefab leaves it at the origin, which entity:SetParent makes the parent's own position.
+      const fx = manager.spawn(prefab, parent ? new Vector3() : follow!.target.getPosition());
+      if (scale) {
+        fx.setScale(...scale);
+      }
+      if (parent) {
+        fx.entityParent = parent;
+      }
+      if (follow) {
+        fx.AddFollower().FollowSymbol(follow.target, follow.symbol, follow.x, follow.y, follow.z);
+      }
+    },
+    collapse: (size, position, material) => SetMaterial(manager.spawn(`collapse_${size}`, position), material),
+    shatter: (position, level) => SetShatterLevel(manager.spawn('shatter', position), level),
+  };
+}

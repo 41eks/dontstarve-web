@@ -1,0 +1,3377 @@
+{
+  "version": 1,
+  "prefab": "resurrectionstone",
+  "file": "prefabs/resurrectionstone.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/raindome.lua",
+      "sha256": "3acc87333544e222229b5ad78d904267b3db2f2ecd4a66c8fbe9325c6775a451"
+    },
+    {
+      "path": "components/temperatureoverrider.lua",
+      "sha256": "271c286a7c08b787e0e2ceffd6ff2f213d2b37f448d17986e7056655d91a2ca8"
+    },
+    {
+      "path": "componentutil.lua",
+      "sha256": "ba136bf639bd46393d35591436b52cef2880f79d1489758cf1f4c34bc022cbc7"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/resurrectionstone.lua",
+      "sha256": "15d423b89c06d1889a0a77c13a5dfae276d42efba9ea9d8e54b50062383b3edd"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/trap_fumarole_util.lua",
+      "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
+    },
+    {
+      "path": "prefabs/vaultroom_defs.lua",
+      "sha256": "e3a82d945e27d905c6ac1bd7940f230cbef562e56bf590b922e0aa08a2486b04"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    },
+    {
+      "path": "worldtiledefs.lua",
+      "sha256": "7c831abad1094e5bf8fe3291615e3994ad7e0ec42a5ff99694ef81ff3c98bf82"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnTimeout",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 18,
+      "endLine": 29,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnHaunt",
+      "parameters": [
+        "inst",
+        "haunter"
+      ],
+      "startLine": 31,
+      "endLine": 43,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnStartCharging",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 45,
+      "endLine": 60,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "HasPhysics",
+      "parameters": [
+        "obj"
+      ],
+      "startLine": 62,
+      "endLine": 64,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnCharged",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 67,
+      "endLine": 85,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnAnimOver",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 87,
+      "endLine": 94,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnActivateResurrection",
+      "parameters": [
+        "inst",
+        "guy"
+      ],
+      "startLine": 96,
+      "endLine": 106,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnLightAnimOver",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 118,
+      "endLine": 140,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "EndLight",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 142,
+      "endLine": 147,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "CreateLight",
+      "parameters": [
+        "parent"
+      ],
+      "startLine": 149,
+      "endLine": 179,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "TryRandomLightFX",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 181,
+      "endLine": 191,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 188
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 238
+        }
+      ]
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnSleep",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 193,
+      "endLine": 205,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnWake",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 207,
+      "endLine": 212,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnEnableLightsDirty",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 214,
+      "endLine": 226,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "SetupLights",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 228,
+      "endLine": 279,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnPlayerDeactivated",
+      "parameters": [
+        "world",
+        "player"
+      ],
+      "startLine": 252,
+      "endLine": 258,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnPlayerActivated",
+      "parameters": [
+        "world",
+        "player"
+      ],
+      "startLine": 260,
+      "endLine": 271,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "SetTouchStoneID",
+      "parameters": [
+        "inst",
+        "id"
+      ],
+      "startLine": 286,
+      "endLine": 294,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "GetTouchStoneID",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 296,
+      "endLine": 298,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 300,
+      "endLine": 302,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 304,
+      "endLine": 308,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "OnInit",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 310,
+      "endLine": 329,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 374
+        }
+      ]
+    },
+    {
+      "file": "prefabs/resurrectionstone.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 331,
+      "endLine": 406,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 408
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "OnTimeout",
+      "startLine": 18,
+      "endLine": 29,
+      "text": "local function OnTimeout(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnHaunt",
+      "startLine": 31,
+      "endLine": 43,
+      "text": "local function OnHaunt(inst, haunter)"
+    },
+    {
+      "kind": "function",
+      "name": "HasPhysics",
+      "startLine": 62,
+      "endLine": 64,
+      "text": "local function HasPhysics(obj)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnCharged",
+      "startLine": 70,
+      "endLine": 74,
+      "text": "if FindEntity(inst, inst:GetPhysicsRadius(0), HasPhysics, nil, CHANGED_CANT_TAGS) ~= nil then"
+    },
+    {
+      "kind": "function",
+      "name": "OnActivateResurrection",
+      "startLine": 96,
+      "endLine": 106,
+      "text": "local function OnActivateResurrection(inst, guy)"
+    },
+    {
+      "kind": "function",
+      "name": "OnLightAnimOver",
+      "startLine": 118,
+      "endLine": 140,
+      "text": "local function OnLightAnimOver(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "EndLight",
+      "startLine": 142,
+      "endLine": 147,
+      "text": "local function EndLight(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "CreateLight",
+      "startLine": 149,
+      "endLine": 179,
+      "text": "local function CreateLight(parent)"
+    },
+    {
+      "kind": "function",
+      "name": "TryRandomLightFX",
+      "startLine": 181,
+      "endLine": 191,
+      "text": "local function TryRandomLightFX(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnSleep",
+      "startLine": 193,
+      "endLine": 205,
+      "text": "local function OnSleep(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnWake",
+      "startLine": 207,
+      "endLine": 212,
+      "text": "local function OnWake(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnEnableLightsDirty",
+      "startLine": 214,
+      "endLine": 226,
+      "text": "local function OnEnableLightsDirty(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "inst._onghostvision",
+      "startLine": 233,
+      "endLine": 250,
+      "text": "inst._onghostvision = function(player, ghostvision)"
+    },
+    {
+      "kind": "function",
+      "name": "OnPlayerDeactivated",
+      "startLine": 252,
+      "endLine": 258,
+      "text": "local function OnPlayerDeactivated(world, player)"
+    },
+    {
+      "kind": "function",
+      "name": "OnPlayerActivated",
+      "startLine": 260,
+      "endLine": 271,
+      "text": "local function OnPlayerActivated(world, player)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "SetupLights",
+      "startLine": 276,
+      "endLine": 277,
+      "text": "if ThePlayer ~= nil then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "SetTouchStoneID",
+      "startLine": 288,
+      "endLine": 289,
+      "text": "if USED_IDS[id] then"
+    },
+    {
+      "kind": "function",
+      "name": "GetTouchStoneID",
+      "startLine": 296,
+      "endLine": 298,
+      "text": "local function GetTouchStoneID(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnLoad",
+      "startLine": 304,
+      "endLine": 308,
+      "text": "local function OnLoad(inst, data)"
+    },
+    {
+      "kind": "loop",
+      "within": "OnInit",
+      "startLine": 313,
+      "endLine": 314,
+      "text": "while USED_IDS[NEXT_ID] do"
+    },
+    {
+      "kind": "branch",
+      "clause": "else",
+      "within": "OnInit",
+      "startLine": 320,
+      "endLine": 321,
+      "text": "else"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "repair",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 24,
+      "within": "OnTimeout",
+      "ran": false
+    },
+    {
+      "clip": "idle_activate",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 25,
+      "within": "OnTimeout",
+      "ran": false
+    },
+    {
+      "clip": "resurrect",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 36,
+      "within": "OnHaunt",
+      "ran": false
+    },
+    {
+      "clip": "idle_broken",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 37,
+      "within": "OnHaunt",
+      "ran": false
+    },
+    {
+      "clip": "idle_off",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 47,
+      "within": "OnStartCharging",
+      "ran": true
+    },
+    {
+      "clip": "activate",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 77,
+      "within": "OnCharged",
+      "ran": true
+    },
+    {
+      "clip": "idle_activate",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 78,
+      "within": "OnCharged",
+      "ran": true
+    },
+    {
+      "clip": "idle_pst",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 123,
+      "within": "OnLightAnimOver",
+      "ran": false
+    },
+    {
+      "dynamic": "LIGHT_ANIM_LOOP[math.random(#LIGHT_ANIM_LOOP)]",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 128,
+      "within": "OnLightAnimOver",
+      "ran": false
+    },
+    {
+      "clip": "idle_pre",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 130,
+      "within": "OnLightAnimOver",
+      "ran": false
+    },
+    {
+      "clip": "idle_pst",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 138,
+      "within": "OnLightAnimOver",
+      "ran": false
+    },
+    {
+      "clip": "idle_activate",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/resurrectionstone.lua",
+      "line": 351,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42,
+        "steps": [
+          {
+            "task": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/resurrection_stone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/resurrection_stone_fx.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "resurrection_stone",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 334
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 336
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 337
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 338
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 339
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 342
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 343
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 349
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 350
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_activate",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 351
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 352
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 353
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 355
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "resurrector"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 357
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "antlion_sinkhole_blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 358
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_touchstoneid",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 360
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_enablelights",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 361
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 298,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "GetTouchStoneID",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 296
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "GetTouchStoneID",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 363
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idle_activate"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 365
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "pointofinterest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 368
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            320
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHeight",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 369
+          },
+          "target": "components.pointofinterest"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 372
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 329,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 310
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 374
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lightplayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 229
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lighttask",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lightfx",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 250,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "parameters": [
+                "player",
+                "ghostvision"
+              ],
+              "startColumn": 26,
+              "startLine": 233
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_onghostvision",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "playeractivated",
+            {
+              "endColumn": 7,
+              "endLine": 271,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnPlayerActivated",
+              "parameters": [
+                "world",
+                "player"
+              ],
+              "startColumn": 4,
+              "startLine": 260
+            },
+            {
+              "ismastersim": false,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "playerdeactivated",
+            {
+              "endColumn": 7,
+              "endLine": 258,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnPlayerDeactivated",
+              "parameters": [
+                "world",
+                "player"
+              ],
+              "startColumn": 4,
+              "startLine": 252
+            },
+            {
+              "ismastersim": false,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 274
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "marble",
+        "nightmarefuel"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "HAUNT_INSTANT_REZ"
+        ],
+        "componentMethods": {
+          "cooldown": [
+            "StartCharging"
+          ]
+        },
+        "steps": [
+          {
+            "task": true
+          },
+          {
+            "event": [
+              "animover"
+            ]
+          },
+          {
+            "call": [
+              "RemoveComponent",
+              "hauntable"
+            ]
+          },
+          {
+            "event": [
+              "animover"
+            ]
+          },
+          {
+            "field": [
+              "cooldown",
+              "startchargingfn",
+              "self"
+            ]
+          },
+          {
+            "field": [
+              "cooldown",
+              "onchargedfn",
+              "self"
+            ]
+          },
+          {
+            "save": {}
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/resurrection_stone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/resurrection_stone_fx.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "resurrection_stone",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 334
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 336
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 337
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 338
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 339
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 342
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 343
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 349
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 350
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_activate",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 351
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 352
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 353
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 355
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "resurrector"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 357
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "antlion_sinkhole_blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 358
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_touchstoneid",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 360
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_enablelights",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 361
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 298,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "GetTouchStoneID",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 296
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "GetTouchStoneID",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 363
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idle_activate"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 365
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "pointofinterest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 368
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            320
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHeight",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 369
+          },
+          "target": "components.pointofinterest"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 372
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 329,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 310
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 374
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 380
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            [
+              "rocks",
+              "rocks",
+              "marble",
+              "nightmarefuel",
+              "marble"
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLoot",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 381
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 383
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 384
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 386
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            9999
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 387
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnHaunt",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 0,
+              "startLine": 31
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 388
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "cooldown"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 390
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown_duration",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 391
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 85,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnCharged",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onchargedfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 392
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 60,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnStartCharging",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "startchargingfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 393
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "charged",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 394
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_task",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 396
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnAnimOver",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 87
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 398
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "activateresurrection",
+            {
+              "endColumn": 3,
+              "endLine": 106,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnActivateResurrection",
+              "parameters": [
+                "inst",
+                "guy"
+              ],
+              "startColumn": 0,
+              "startLine": 96
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 399
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 302,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 300
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 401
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 308,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 304
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 402
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "roseinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 598
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 593,
+              "file": "componentutil.lua",
+              "kind": "callback",
+              "name": "OnResidueActivated_Fuel",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 591
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResidueActivated",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 599
+          },
+          "target": "components.roseinspectable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetForcedInduceCooldownOnActivate",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 600
+          },
+          "target": "components.roseinspectable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lightplayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 229
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lighttask",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_lightfx",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 231
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 250,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "parameters": [
+                "player",
+                "ghostvision"
+              ],
+              "startColumn": 26,
+              "startLine": 233
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_onghostvision",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "playeractivated",
+            {
+              "endColumn": 7,
+              "endLine": 271,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnPlayerActivated",
+              "parameters": [
+                "world",
+                "player"
+              ],
+              "startColumn": 4,
+              "startLine": 260
+            },
+            {
+              "ismastersim": true,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 273
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "playerdeactivated",
+            {
+              "endColumn": 7,
+              "endLine": 258,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnPlayerDeactivated",
+              "parameters": [
+                "world",
+                "player"
+              ],
+              "startColumn": 4,
+              "startLine": 252
+            },
+            {
+              "ismastersim": true,
+              "state": {}
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 274
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            9999
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 91
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnHaunt",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 0,
+              "startLine": 31
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 92
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "idle_off",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 47
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 48
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 49
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 53
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ClearCollidesWith",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 54
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "startchargingfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 45
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            "activate"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 77
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_activate",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 78
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 79
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 80
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "CollidesWith",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 81
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "dontstarve/common/resurrectionstone_activate"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 82
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onchargedfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 67
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "touchstoneid": 1
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 300
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "marble",
+        "nightmarefuel"
+      ],
+      "tuning": {
+        "HAUNT_INSTANT_REZ": 9999
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-skinned",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "HAUNT_INSTANT_REZ"
+        ],
+        "componentMethods": {
+          "cooldown": [
+            "StartCharging"
+          ]
+        },
+        "skins": true,
+        "skinNames": true
+      },
+      "assets": [
+        {
+          "path": "anim/resurrection_stone.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/resurrection_stone_fx.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "resurrection_stone",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 334
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 336
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 337
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 338
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 339
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 342
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 343
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 349
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 350
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_activate",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 351
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 352
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 353
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "resurrection_stone.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 355
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "resurrector"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 357
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "antlion_sinkhole_blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 358
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_touchstoneid",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 360
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_enablelights",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 361
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 298,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "GetTouchStoneID",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 296
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "GetTouchStoneID",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 363
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idle_activate"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 365
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "pointofinterest"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 368
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            320
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHeight",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 369
+          },
+          "target": "components.pointofinterest"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 372
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 329,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 310
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 374
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 380
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            [
+              "rocks",
+              "rocks",
+              "marble",
+              "nightmarefuel",
+              "marble"
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLoot",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 381
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 383
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "RecordViews",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 384
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 386
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            9999
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 387
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 43,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnHaunt",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 0,
+              "startLine": 31
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 388
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "cooldown"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 390
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown_duration",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 391
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 85,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnCharged",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 67
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onchargedfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 392
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 60,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnStartCharging",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 45
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "startchargingfn",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 393
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "charged",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 394
+          },
+          "target": "components.cooldown"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_task",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 396
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "endColumn": 3,
+              "endLine": 94,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnAnimOver",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 87
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 398
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "activateresurrection",
+            {
+              "endColumn": 3,
+              "endLine": 106,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnActivateResurrection",
+              "parameters": [
+                "inst",
+                "guy"
+              ],
+              "startColumn": 0,
+              "startLine": 96
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 399
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 302,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 300
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 401
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 308,
+              "file": "prefabs/resurrectionstone.lua",
+              "kind": "callback",
+              "name": "OnLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 304
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/resurrectionstone.lua",
+            "line": 402
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "roseinspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 598
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 593,
+              "file": "componentutil.lua",
+              "kind": "callback",
+              "name": "OnResidueActivated_Fuel",
+              "parameters": [
+                "inst",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 591
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnResidueActivated",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 599
+          },
+          "target": "components.roseinspectable"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetForcedInduceCooldownOnActivate",
+          "source": {
+            "file": "componentutil.lua",
+            "line": 600
+          },
+          "target": "components.roseinspectable"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "marble",
+        "nightmarefuel"
+      ],
+      "skins": [
+        {
+          "entity": 2,
+          "name": "resurrectionstone_fantasy",
+          "operations": [
+            {
+              "args": [
+                "resurrectionstone_fantasy",
+                "resurrection_stone"
+              ],
+              "entity": 2,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        },
+        {
+          "entity": 3,
+          "name": "resurrectionstone_gothic",
+          "operations": [
+            {
+              "args": [
+                "resurrectionstone_gothic",
+                "resurrection_stone"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "HAUNT_INSTANT_REZ": 9999
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+/* gamelogic.lua anchors the loading widget bottom-left with SCALEMODE_PROPORTIONAL over 1280x720. */
+.page {
+  /* One 1280x720 UI pixel. */
+  --ui-px: min(100vw / 1280, 100vh / 720);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: auto;
+  overflow: hidden;
+  background: #f5e8cc;
+}
+
+/* SCALEMODE_FILLSCREEN */
+.fillScreen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ShadowedText(HEADERFONT, 35): 250x44 region centred at (170, 60), left/bottom aligned, shadow at (2, -2). */
+.loading {
+  position: absolute;
+  left: calc(45 * var(--ui-px));
+  bottom: calc(38 * var(--ui-px));
+  width: calc(250 * var(--ui-px));
+  height: calc(44 * var(--ui-px));
+  display: flex;
+  align-items: flex-end;
+  color: rgb(243 244 243);
+  font:
+    900 calc(35 * var(--ui-px)) / 1 'Noto Sans SC',
+    system-ui,
+    sans-serif;
+  text-shadow: calc(2 * var(--ui-px)) calc(2 * var(--ui-px)) 0 rgb(26 26 26);
+  white-space: nowrap;
+}
+
+.error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  color: rgb(243 244 243);
+  font:
+    700 14px/1.4 'Noto Sans SC',
+    system-ui,
+    sans-serif;
+  text-shadow: 2px 2px 0 rgb(26 26 26);
+}
+
+.error span {
+  max-width: min(80vw, 640px);
+  text-align: center;
+}

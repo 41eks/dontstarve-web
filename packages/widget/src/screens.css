@@ -1,0 +1,177 @@
+/*
+ * The front end's screens (the wardrobe, the lobby) lay widgets out as the engine does: each widget sits at its parent's origin, its centre, and
+ * SetPosition moves it from there in UI units with y up. The screen root is the 1280x720 UI, anchored in the middle
+ * and scaled proportionally (SCALEMODE_PROPORTIONAL).
+ */
+.widget-screen {
+  position: fixed;
+  inset: 0;
+  /* Over the HUD, as a screen pushed above it. */
+  z-index: 1100;
+  pointer-events: none;
+  color: #fff;
+  font: 20px/1.2 var(--sans, system-ui, sans-serif);
+}
+.widget-screen .widget-screen-root {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  scale: var(--ui-scale, 1);
+}
+.widget-screen [data-widget] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  box-sizing: border-box;
+}
+/* Widgets added to a button after its state images, such as an icon, are drawn over them. */
+.widget-screen
+  .widget-image-button
+  > [data-widget]:not(
+    .widget-button-normal,
+    .widget-button-highlight,
+    .widget-button-disabled,
+    .widget-button-down,
+    .widget-button-selected
+  ) {
+  z-index: 3;
+}
+/* A button's state images cover it, and the scrolling grid places its cells itself. */
+.widget-screen
+  .widget-image-button
+  > .widget-image:is(
+    .widget-button-normal,
+    .widget-button-highlight,
+    .widget-button-disabled,
+    .widget-button-down,
+    .widget-button-selected
+  ),
+.widget-screen .widget-scroll-content > [data-widget] {
+  translate: none;
+}
+.widget-screen
+  .widget-image-button
+  > .widget-image:is(
+    .widget-button-normal,
+    .widget-button-highlight,
+    .widget-button-disabled,
+    .widget-button-down,
+    .widget-button-selected
+  ) {
+  inset: 0;
+}
+.widget-screen button,
+.widget-screen input,
+.widget-screen .craft-recipes-area {
+  pointer-events: auto;
+}
+.widget-screen [data-widget][hidden] {
+  display: none;
+}
+.widget-screen .widget-text {
+  display: block;
+  white-space: pre;
+  text-align: center;
+  align-content: center;
+  pointer-events: none;
+}
+.widget-screen .widget-button-text {
+  z-index: 3;
+}
+.widget-text-outline {
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000;
+}
+.widget-font-titlefont,
+.widget-font-headerfont {
+  font-family: var(--heading, var(--sans, system-ui, sans-serif));
+}
+.widget-font-talkingfont {
+  font-style: italic;
+}
+
+/*
+ * An item frame's view is larger than the button that holds it; the button takes the input, so the frame's empty view
+ * does not cover its neighbours.
+ */
+.widget-screen .widget-accountitemframe {
+  pointer-events: none;
+}
+/* A UIAnim's canvas covers its view; widgets added to it are drawn over the canvas. */
+.widget-uianim > .widget-uianim-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* menu.lua carny_long: the button's image at scale .7 of its 280x88 texture. */
+.widget-button-carny-long {
+  width: 196px;
+  height: 62px;
+}
+/* menu.lua carny_xlong: the same at scale .7, its texture 1.35 times as wide. */
+.widget-button-carny-xlong {
+  width: 264px;
+  height: 62px;
+}
+.widget-image-button:disabled > .widget-button-disabled,
+.widget-image-button:active > .widget-button-down {
+  visibility: visible;
+  z-index: 3;
+}
+.widget-button-disabled,
+.widget-button-down {
+  visibility: hidden;
+}
+
+/* templates.lua WardrobeButtonMinimal: the button is its frame icon. */
+.widget-wardrobe-button-minimal {
+  width: 60px;
+  height: 60px;
+}
+
+/* The item grid: ScrollingGrid's viewport and scrollbar, centred on the explorer. */
+.widget-screen .widget-itemexplorer-grid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: calc(-50% + 12px) -50%;
+  padding-left: 0;
+}
+.widget-itemimage {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.widget-textentry .widget-textedit {
+  border: 0;
+  padding: 0;
+  outline: 0;
+  background: transparent;
+  color: #000;
+  text-align: left;
+}
+.widget-textentry .widget-textedit::placeholder {
+  color: rgb(145 145 145);
+  text-align: center;
+}
+
+/* templates.lua BackgroundTint: the tint fills the screen and takes the clicks meant for the screens under it. */
+.widget-screen .widget-background-tint {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  translate: none;
+  pointer-events: auto;
+}

@@ -1,0 +1,5622 @@
+{
+  "version": 1,
+  "prefab": "staff_tornado",
+  "file": "prefabs/staff_tornado.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "behaviours/leash.lua",
+      "sha256": "44feb2ac2850e9ada7b064961a63737ab1fa9f114250e800e4ebc36cb8958b36"
+    },
+    {
+      "path": "behaviours/wander.lua",
+      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+    },
+    {
+      "path": "behaviourtree.lua",
+      "sha256": "8777ed3e593180c8c161485a263c7f605a95d73d702a636ee5525ba810274f0e"
+    },
+    {
+      "path": "brain.lua",
+      "sha256": "5bd13c7c41c9c6d76e9c0ba2efda2c6a0d39c12fa849a0508006b13fdd3ffcc0"
+    },
+    {
+      "path": "brains/tornadobrain.lua",
+      "sha256": "7586339536ad445b2a3de91323a86c1342ff906d197d1af8748c6b5630ca56db"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/floater.lua",
+      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/float_fx.lua",
+      "sha256": "c4c700cca4331d72322f03889a1ed3b3fe021021b3874f12d5b6ec496547da3d"
+    },
+    {
+      "path": "prefabs/skinprefabs.lua",
+      "sha256": "133c8e00c2a73ffd57491fab9548d4fe8d92072554cbe83a39a8d79138c5c9c9"
+    },
+    {
+      "path": "prefabs/staff_tornado.lua",
+      "sha256": "7bd1d83691f921877acb93a44ddf09e7d6fdfc8ce7294e1cc66d0d14172c69d9"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskin.lua",
+      "sha256": "0fa4f5adfa4e2a74549f9e4234623e9804cc387efb39c81801e130894e61560e"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "simutil.lua",
+      "sha256": "a1b1b978d00cd93cfa30d76c501f8a2ba6c41db77d0a509409aad48848c4aeff"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "getspawnlocation",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 13,
+      "endLine": 17,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "spawntornado",
+      "parameters": [
+        "staff",
+        "target",
+        "pos"
+      ],
+      "startLine": 19,
+      "endLine": 32,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "onequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 34,
+      "endLine": 44,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "onunequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 46,
+      "endLine": 53,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "staff_fn",
+      "parameters": [],
+      "startLine": 55,
+      "endLine": 116,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 175
+        }
+      ]
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "ontornadolifetime",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 120,
+      "endLine": 123,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "SetDuration",
+      "parameters": [
+        "inst",
+        "duration"
+      ],
+      "startLine": 125,
+      "endLine": 130,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/staff_tornado.lua",
+      "name": "tornado_fn",
+      "parameters": [],
+      "startLine": 132,
+      "endLine": 173,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 176
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "ontornadolifetime",
+      "startLine": 120,
+      "endLine": 123,
+      "text": "local function ontornadolifetime(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "SetDuration",
+      "startLine": 125,
+      "endLine": 130,
+      "text": "local function SetDuration(inst, duration)"
+    },
+    {
+      "kind": "function",
+      "name": "tornado_fn",
+      "startLine": 132,
+      "endLine": 173,
+      "text": "local function tornado_fn()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/staff_tornado.lua",
+      "line": 67,
+      "within": "staff_fn",
+      "ran": true
+    },
+    {
+      "clip": "tornado_pre",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/staff_tornado.lua",
+      "line": 143,
+      "within": "tornado_fn",
+      "ran": false
+    },
+    {
+      "clip": "tornado_loop",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/staff_tornado.lua",
+      "line": 144,
+      "within": "tornado_fn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "staff_tornado",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "staff_tornado",
+        "master": true,
+        "seed": 42,
+        "skins": true,
+        "equip": {},
+        "tuning": [
+          "TORNADOSTAFF_USES",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 93
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 94
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 95
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 34
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 102
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 53,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 103
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "spellcaster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canuseontargets",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 106
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseonworkable",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 107
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseoncombat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 108
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "quickcast",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 109
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 32,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "spawntornado",
+              "parameters": [
+                "staff",
+                "target",
+                "pos"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 110
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "castspell_tornado"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "castingstate",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 111
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 209
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 210
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "swap_object",
+            "swap_tornado_stick",
+            "swap_tornado_stick"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 40
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_carry"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 42
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_normal"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 43
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_carry"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 51
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_normal"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 52
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ],
+      "skins": [
+        {
+          "entity": 3,
+          "name": "tornado_stick_crow",
+          "operations": [
+            {
+              "args": [
+                "tornado_stick_crow",
+                "tornado_stick"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "SetSkin",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 111
+              },
+              "target": "AnimState"
+            },
+            {
+              "args": [
+                "tornado_stick_crow"
+              ],
+              "entity": 3,
+              "kind": "call",
+              "name": "ChangeImageName",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 120
+              },
+              "target": "components.inventoryitem"
+            },
+            {
+              "args": [
+                "tornado_crow"
+              ],
+              "entity": 3,
+              "kind": "write",
+              "name": "linked_skinname",
+              "source": {
+                "file": "prefabskin.lua",
+                "line": 345
+              },
+              "target": "inst"
+            }
+          ],
+          "spawned": []
+        }
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "TORNADOSTAFF_USES": 15
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-skinned-floating",
+        "prefab": "staff_tornado",
+        "master": true,
+        "seed": 42,
+        "equip": {
+          "skin": "tornado_stick_crow"
+        },
+        "floating": true
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 93
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 94
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 95
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 34
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 102
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 53,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 103
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "spellcaster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canuseontargets",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 106
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseonworkable",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 107
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseoncombat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 108
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "quickcast",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 109
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 32,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "spawntornado",
+              "parameters": [
+                "staff",
+                "target",
+                "pos"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 110
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "castspell_tornado"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "castingstate",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 111
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "tornado_stick_crow",
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSkin",
+          "source": {
+            "file": "prefabskin.lua",
+            "line": 111
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick_crow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabskin.lua",
+            "line": 120
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "tornado_crow"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "linked_skinname",
+          "source": {
+            "file": "prefabskin.lua",
+            "line": 345
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 209
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 210
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "equipskinneditem",
+            "tornado_stick_crow"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 37
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_object",
+            "tornado_stick_crow",
+            "swap_tornado_stick",
+            1,
+            "swap_tornado_stick"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "OverrideItemSkinSymbol",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 38
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_carry"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 42
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_normal"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 43
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "unequipskinneditem",
+            "tornado_stick_crow"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 49
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ARM_carry"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 51
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "ARM_normal"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Show",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 52
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "on_landed",
+            {
+              "endColumn": 82,
+              "endLine": 6,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 46,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_no_longer_landed",
+            {
+              "endColumn": 100,
+              "endLine": 7,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 56,
+              "startLine": 7
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 89,
+              "endLine": 8,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 45,
+              "startLine": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "landeddirty",
+            {
+              "endColumn": 11,
+              "endLine": 18,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 48,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "erodetimedirty",
+            {
+              "endColumn": 11,
+              "endLine": 27,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 51,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 19
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floating_item",
+            "left"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankAndPlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 126
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 130
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Pause",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 131
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "swap_spear",
+            "tornado_stick_crow",
+            "swap_tornado_stick",
+            1,
+            "swap_tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideItemSkinSymbol",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 137
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_front"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_front",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 181
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.05,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            1,
+            0.4,
+            1
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_front_med",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_back"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 31
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 32
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_back",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 187
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.05,
+            0
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            1,
+            0.4,
+            1
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_back_med",
+            true
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -0.05,
+            1,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFloatParams",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 192
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "cast-player",
+        "prefab": "staff_tornado",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "tornado"
+        ],
+        "spawnComponents": {
+          "tornado": [
+            "knownlocations"
+          ]
+        },
+        "steps": [
+          {
+            "set": [
+              "inventoryitem",
+              "owner",
+              "doer"
+            ]
+          },
+          {
+            "set": [
+              "inst",
+              "linked_skinname",
+              "tornado_crow"
+            ]
+          },
+          {
+            "set": [
+              "inst",
+              "skin_id",
+              7
+            ]
+          },
+          {
+            "run": [
+              "spellcaster",
+              "SetSpellFn",
+              "self",
+              "target:10,0,-20"
+            ]
+          }
+        ],
+        "doer": {
+          "tags": [
+            "player"
+          ],
+          "name": "Wilson"
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 93
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 94
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 95
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 34
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 102
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 53,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 103
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "spellcaster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canuseontargets",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 106
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseonworkable",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 107
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseoncombat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 108
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "quickcast",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 109
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 32,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "spawntornado",
+              "parameters": [
+                "staff",
+                "target",
+                "pos"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 110
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "castspell_tornado"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "castingstate",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 111
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "knownlocations"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tornado",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            },
+            "tornado_crow",
+            7
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 20
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER_ISPLAYER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.5,
+            0,
+            -3
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 23
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "target",
+            {
+              "x": 10,
+              "y": 0,
+              "z": -20
+            }
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "RememberLocation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 24
+          },
+          "target": "components.knownlocations"
+        },
+        {
+          "args": [
+            "Wilson"
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "overridepkname",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 27
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "overridepkpet",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 28
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Use",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 31
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 19
+          },
+          "target": "components.spellcaster"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "cast-creature",
+        "prefab": "staff_tornado",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "tornado"
+        ],
+        "spawnComponents": {
+          "tornado": [
+            "knownlocations"
+          ]
+        },
+        "steps": [
+          {
+            "set": [
+              "inventoryitem",
+              "owner",
+              "doer"
+            ]
+          },
+          {
+            "run": [
+              "spellcaster",
+              "SetSpellFn",
+              "self",
+              "target:10,0,-20"
+            ]
+          }
+        ],
+        "doer": {
+          "tags": []
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 93
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 94
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 95
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 34
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 102
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 53,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 103
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "spellcaster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canuseontargets",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 106
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseonworkable",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 107
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseoncombat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 108
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "quickcast",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 109
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 32,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "spawntornado",
+              "parameters": [
+                "staff",
+                "target",
+                "pos"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 110
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "castspell_tornado"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "castingstate",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 111
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "knownlocations"
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tornado",
+            {
+              "entity": 4,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 20
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER_ISPLAYER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.5,
+            0,
+            -3
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 23
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "target",
+            {
+              "x": 10,
+              "y": 0,
+              "z": -20
+            }
+          ],
+          "entity": 4,
+          "kind": "call",
+          "name": "RememberLocation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 24
+          },
+          "target": "components.knownlocations"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Use",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 31
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 19
+          },
+          "target": "components.spellcaster"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "cast-unheld",
+        "prefab": "staff_tornado",
+        "master": true,
+        "seed": 42,
+        "spawnStubs": [
+          "tornado"
+        ],
+        "spawnComponents": {
+          "tornado": [
+            "knownlocations"
+          ]
+        },
+        "steps": [
+          {
+            "run": [
+              "spellcaster",
+              "SetSpellFn",
+              "self",
+              "target:10,0,-20"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/tornado.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/tornado_stick.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/swap_tornado_stick.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 58
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 59
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 60
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 61
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 65
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "tornado_stick"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 66
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 67
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "nopunch"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "quickcast"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_use_attack_distance",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "controller_should_use_attack_target",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "SCIENCE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "spelltype",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 77
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.05
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            [
+              1,
+              0.4,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            true,
+            -20,
+            {
+              "bank": "tornado_stick",
+              "sym_build": "swap_tornado_stick"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBankSwapOnFloat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1785
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "weapon"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_subcat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "STAFFTORNADO"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_specialinfo",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 85
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 92
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 93
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 94
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 95
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equippable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 101
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 34
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEquip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 102
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 53,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "onunequip",
+              "parameters": [
+                "inst",
+                "owner"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnUnequip",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 103
+          },
+          "target": "components.equippable"
+        },
+        {
+          "args": [
+            "spellcaster"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 105
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canuseontargets",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 106
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseonworkable",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 107
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canonlyuseoncombat",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 108
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "quickcast",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 109
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 32,
+              "file": "prefabs/staff_tornado.lua",
+              "kind": "callback",
+              "name": "spawntornado",
+              "parameters": [
+                "staff",
+                "target",
+                "pos"
+              ],
+              "startColumn": 0,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 110
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "castspell_tornado"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "castingstate",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 111
+          },
+          "target": "components.spellcaster"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "knownlocations"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tornado",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 20
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "WINDSTAFF_CASTER_ISPLAYER",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.5,
+            0,
+            -3
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 23
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "target",
+            {
+              "x": 10,
+              "y": 0,
+              "z": -20
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "RememberLocation",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 24
+          },
+          "target": "components.knownlocations"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Use",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 31
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetSpellFn",
+          "source": {
+            "file": "prefabs/staff_tornado.lua",
+            "line": 19
+          },
+          "target": "components.spellcaster"
+        }
+      ],
+      "prefabDependencies": [
+        "tornado"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1739 @@
+{
+  "version": 1,
+  "prefab": "lavae_move_fx",
+  "file": "prefabs/lavae_move_fx.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/lavae_move_fx.lua",
+      "sha256": "1664d3e8f87f43097c9db00a98d1afb7666c7e0b3725670ae0ae7062496df13c"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "PlayFX",
+      "parameters": [
+        "proxy",
+        "variation",
+        "scale"
+      ],
+      "startLine": 6,
+      "endLine": 31,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 39
+        }
+      ]
+    },
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "OnRandDirty",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 33,
+      "endLine": 41,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "SetVariation",
+      "parameters": [
+        "inst",
+        "rand",
+        "scale"
+      ],
+      "startLine": 43,
+      "endLine": 47,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "common_fn",
+      "parameters": [],
+      "startLine": 49,
+      "endLine": 78,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "lavae_fn",
+      "parameters": [],
+      "startLine": 80,
+      "endLine": 85,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 95
+        }
+      ]
+    },
+    {
+      "file": "prefabs/lavae_move_fx.lua",
+      "name": "hutch_fn",
+      "parameters": [],
+      "startLine": 87,
+      "endLine": 93,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 96
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnRandDirty",
+      "startLine": 34,
+      "endLine": 35,
+      "text": "if inst._complete or inst._rand:value() <= 0 then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "dynamic": "\"trail\"..tostring(variation)",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/lavae_move_fx.lua",
+      "line": 22,
+      "within": "PlayFX",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "lavae_move_fx",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/lavae_move_fx.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_rand",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "randdirty",
+            {
+              "endColumn": 3,
+              "endLine": 41,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "OnRandDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 63
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_min_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_max_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 83
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "lavae_move_fx",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "call": [
+              "SetVariation",
+              3,
+              0.9
+            ]
+          },
+          {
+            "event": [
+              "randdirty"
+            ]
+          },
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/lavae_move_fx.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_rand",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "randdirty",
+            {
+              "endColumn": 3,
+              "endLine": 41,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "OnRandDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 63
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 47,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "SetVariation",
+              "parameters": [
+                "inst",
+                "rand",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 43
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetVariation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_min_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_max_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "PlayFX",
+              "parameters": [
+                "proxy",
+                "variation",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            3,
+            0.9571428571428571
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 39
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 40
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 9
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 11
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFromProxy",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 17
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.9571428571428571,
+            0.9571428571428571,
+            0.9571428571428571
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 18
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "lava_trail_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 20
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lavae_move_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 21
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "trail3"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 30
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-large",
+        "prefab": "lavae_move_fx",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "call": [
+              "SetVariation",
+              7,
+              2
+            ]
+          },
+          {
+            "event": [
+              "randdirty"
+            ]
+          },
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/lavae_move_fx.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_rand",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "randdirty",
+            {
+              "endColumn": 3,
+              "endLine": 41,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "OnRandDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 63
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 47,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "SetVariation",
+              "parameters": [
+                "inst",
+                "rand",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 43
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetVariation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_min_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_max_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "PlayFX",
+              "parameters": [
+                "proxy",
+                "variation",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            7,
+            1.3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 39
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 40
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 9
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 11
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFromProxy",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 17
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            1.3,
+            1.3,
+            1.3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 18
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "lava_trail_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 20
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lavae_move_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 21
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "trail7"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 30
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-hutch",
+        "prefab": "hutch_move_fx",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "call": [
+              "SetVariation",
+              1,
+              0.3
+            ]
+          },
+          {
+            "event": [
+              "randdirty"
+            ]
+          },
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/lavae_move_fx.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 52
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 53
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 55
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_rand",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 57
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 0,
+              "kind": "reference",
+              "target": "net"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 62
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "randdirty",
+            {
+              "endColumn": 3,
+              "endLine": 41,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "OnRandDirty",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 33
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 63
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 47,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "SetVariation",
+              "parameters": [
+                "inst",
+                "rand",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 43
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "SetVariation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 72
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 75
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_min_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 89
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_max_scale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 90
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            [
+              0.6,
+              1,
+              1,
+              1
+            ]
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_colour",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 91
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "prefabs/lavae_move_fx.lua",
+              "kind": "callback",
+              "name": "PlayFX",
+              "parameters": [
+                "proxy",
+                "variation",
+                "scale"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            1,
+            0.3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 39
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_complete",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 40
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 9
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 11
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetFromProxy",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 17
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.3,
+            0.3,
+            0.3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 18
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "lava_trail_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 20
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lavae_move_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 21
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "trail1"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 22
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetSortOrder",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6,
+            1,
+            1,
+            1
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/lavae_move_fx.lua",
+            "line": 30
+          },
+          "target": "inst"
+        }
+      ]
+    }
+  ]
+}

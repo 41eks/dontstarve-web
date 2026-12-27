@@ -1,0 +1,1783 @@
+import { TimeEvent } from './stategraph';
+import {
+  CalcEntityElectrocuteDuration,
+  CanEntityBeElectrocuted,
+  ELECTROCUTE_DEFAULT_DELAY,
+  EntityHasCorpse,
+  InventoryIsInsulated,
+  IsEntityElectricImmune,
+  type ElectrocuteInst,
+} from '../../componets/src/componentutil';
+import type { EventData } from '../../componets/src/entityEvents';
+import { luaFunction } from '../../componets/src/luaTrace';
+import { COLLISION } from '../../componets/src/physicsState';
+import type { SoundEventPath } from '../../prefab/src/sound';
+import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
+import {
+  EventHandler,
+  FRAMES,
+  State,
+  type DefaultStateGraphSpec,
+  type StateDefinition,
+  type StateGraphMem,
+  type StateGraphSpec,
+  type TimelineEvent,
+} from './stategraph';
+
+/**
+ * stategraphs/commonstates.lua: the CommonHandlers and CommonStates a stategraph builds from, kept under their Lua
+ * names with `inst` first. Each graph that uses one adds the states and handlers it builds; nothing here is copied
+ * into a graph. Ported as far as a ported graph uses them (SGgrassgekko, SGspider). Not ported: sink / wash-ashore,
+ * void fall, and of AddCorpseStates all but the dying creature's corpse state (no drownable, corpsepersistmanager or
+ * creature corpse prefabs, so TryEntityToCorpse makes none); the electrocute_fx prefab (spawn_electrocute_fx returns
+ * no fx); pinnable (no prefab ports it).
+ */
+
+/** tuning.lua DEFAULT_HIT_RECOVERY and the projectile multipliers hit_recovery_delay reads. */
+const DEFAULT_HIT_RECOVERY = 0.75;
+const DEFAULT_PROJECTILE_HIT_RECOVERY_MULTIPLIER = 2;
+const DEFAULT_PROJECTILE_MAX_HITREACTS_MULTIPLIER = 0;
+
+/** inst.sg as commonstates.lua drives it. */
+export interface CommonStatesSG {
+  readonly statemem: { thawing?: boolean; data?: unknown; fx?: unknown; not_interrupted?: boolean };
+  readonly mem: StateGraphMem;
+  readonly stateName: string;
+  hasState(name: string): boolean;
+  hasStateTag(tag: string): boolean;
+  hasAnyStateTag(...tags: readonly string[]): boolean;
+  goToState(name: string, data?: unknown): void;
+  setTimeout(duration: number): void;
+}
+
+/** The skip_cooldown_fn a creature may give hit_recovery_delay. */
+export type HitReactSkipCooldownFn = (inst: CommonStatesInst, lasttime: number | undefined, delay?: number) => boolean;
+
+/** The inst commonstates.lua reads: its components, AnimState, SoundEmitter and the fields it keeps on it. */
+export interface CommonStatesInst extends ElectrocuteInst {
+  readonly sg: CommonStatesSG;
+  readonly components: ElectrocuteInst['components'] & {
+    health?: { IsDead(): boolean; readonly is_corpsing?: boolean };
+    freezable?: { IsFrozen(): boolean; IsThawing(): boolean; Unfreeze(): void };
+    pinnable?: { IsStuck(): boolean; Unstick(): void };
+    sleeper?: { IsAsleep(): boolean; WakeUp(): void };
+    locomotor?: { StopMoving(): void };
+    burnable?: { IsBurning(): boolean; Ignite(immediate?: boolean, source?: unknown, doer?: unknown): void };
+    combat?: {
+      readonly lastattacktype?: string;
+      readonly laststimuli?: string;
+      InCooldown(): boolean;
+      StartAttack(): void;
+    };
+  };
+  readonly AnimState: {
+    PlayAnimation(name: string, loop?: boolean): void;
+    AnimDone(): boolean;
+    OverrideSymbol(symbol: string, build: string, sourceSymbol: string): void;
+    ClearOverrideSymbol(symbol: string): void;
+  };
+  readonly SoundEmitter?: { PlaySound(path: SoundEventPath, name?: string): void; KillSound(name: string): void };
+  readonly sounds?: { readonly hit?: SoundEventPath };
+  readonly physics: Parameters<typeof RemovePhysicsColliders>[0]['physics'];
+  /** EntityScript:DropDeathLoot. */
+  DropDeathLoot(): void;
+  /** EntityScript:GetDeathLootLevel: deathloothandler is not ported, so 0. */
+  GetDeathLootLevel(): number;
+  PushEvent(event: string, data?: unknown): void;
+  /** GetTime(). */
+  getTime(): number;
+  /** math.random(). */
+  random(): number;
+  readonly is_corpse?: boolean;
+  readonly hit_recovery?: number;
+  readonly _max_hitreacts?: number;
+  readonly _hitreact_skip_cooldown_fn?: HitReactSkipCooldownFn;
+  readonly electrocute_delay?: { readonly min: number; readonly max: number };
+  _last_hitreact_time?: number;
+  _hitreact_count?: number;
+  _electrocute_resist?: number;
+  _last_electrocute_time?: number;
+  _last_electrocute_delay?: number;
+}
+
+/** The data `attacked` and `electrocute` hand the electrocute checks. */
+export interface ElectrocuteEventData {
+  readonly attacker?: { readonly components: { electricattacks?: unknown } };
+  readonly weapon?: {
+    readonly inst?: unknown;
+    readonly components: {
+      weapon?: {
+        readonly stimuli?: string;
+        overridestimulifn?(weapon: unknown, attacker: unknown, target: unknown): string;
+      };
+    };
+  };
+  readonly stimuli?: string;
+  readonly duration?: number;
+  readonly noburn?: boolean;
+  readonly noresist?: boolean;
+  /** SGlunarthrall_plant.lua: the plant and its vines electrocute each other. */
+  readonly synced?: boolean;
+  readonly numforks?: number;
+  readonly targets?: unknown;
+  readonly attackdata?: ElectrocuteEventData;
+}
+
+/** GetRandomMinMax(min, max). */
+const GetRandomMinMax = (inst: CommonStatesInst, min: number, max: number) => min + inst.random() * (max - min);
+
+export const ClearStatusAilments = luaFunction('ClearStatusAilments', (inst: CommonStatesInst): void => {
+  if (inst.components.freezable && inst.components.freezable.IsFrozen()) {
+    inst.components.freezable.Unfreeze();
+  }
+  if (inst.components.pinnable && inst.components.pinnable.IsStuck()) {
+    inst.components.pinnable.Unstick();
+  }
+});
+
+/** onsleep: drownable's falling reason is not ported, so a jumping inst sleeps as any other. */
+export const onsleep = luaFunction('onsleep', (inst: CommonStatesInst): void => {
+  if (!((inst.components.health && inst.components.health.IsDead()) || inst.sg.hasStateTag('electrocute'))) {
+    inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
+  }
+});
+
+export const onfreeze = luaFunction('onfreeze', (inst: CommonStatesInst): void => {
+  if (inst.components.health !== undefined && !inst.components.health.IsDead()) {
+    inst.sg.goToState('frozen');
+  }
+});
+
+/** hit_recovery_delay: true while inst is still in a hit reaction cooldown. */
+export const hit_recovery_delay = luaFunction(
+  'hit_recovery_delay',
+  (inst: CommonStatesInst, delay?: number, max_hitreacts?: number, skip_cooldown_fn?: HitReactSkipCooldownFn) => {
+    let on_cooldown = false;
+    let was_projectile = false,
+      was_electric = false;
+    const combat = inst.components.combat;
+    if (combat) {
+      was_projectile = combat.lastattacktype === 'projectile';
+      was_electric = combat.laststimuli === 'electric';
+    }
+
+    let delaytime = delay ?? inst.hit_recovery ?? DEFAULT_HIT_RECOVERY;
+    if (was_projectile && !(was_electric && !IsEntityElectricImmune(inst))) {
+      delaytime = delaytime * DEFAULT_PROJECTILE_HIT_RECOVERY_MULTIPLIER;
+    }
+
+    if (inst._last_hitreact_time !== undefined && inst._last_hitreact_time + delaytime >= inst.getTime()) {
+      let max: number | undefined = max_hitreacts ?? inst._max_hitreacts;
+      if (max) {
+        if (was_projectile) {
+          const mult = DEFAULT_PROJECTILE_MAX_HITREACTS_MULTIPLIER;
+          max = mult > 0 ? max * mult : undefined;
+        }
+        if (max) {
+          if (inst._hitreact_count === undefined) {
+            inst._hitreact_count = 2;
+            return false;
+          } else if (inst._hitreact_count < max) {
+            inst._hitreact_count = inst._hitreact_count + 1;
+            return false;
+          }
+        }
+      }
+
+      const skip = skip_cooldown_fn ?? inst._hitreact_skip_cooldown_fn;
+      if (skip !== undefined) {
+        on_cooldown = !skip(inst, inst._last_hitreact_time, delay);
+      } else if (combat) {
+        // Skip the hit react cooldown if the creature is idle but not ready to attack.
+        on_cooldown = !(combat.InCooldown() && inst.sg.hasStateTag('idle'));
+      } else {
+        on_cooldown = true;
+      }
+    }
+
+    if (inst._hitreact_count !== undefined && !on_cooldown) {
+      inst._hitreact_count = 1;
+    }
+    return on_cooldown;
+  },
+);
+
+export const electrocute_recovery_delay = luaFunction('electrocute_recovery_delay', (inst: CommonStatesInst) => {
+  const delay = inst.electrocute_delay ?? ELECTROCUTE_DEFAULT_DELAY;
+  const resist = inst._electrocute_resist ?? 0;
+  const t = inst.getTime();
+  if (
+    inst._last_electrocute_time === undefined ||
+    inst._last_electrocute_time + Math.max(10 * delay.max, delay.max + resist) < t
+  ) {
+    return false; // first hit, no delay
+  } else if (inst._last_electrocute_delay === undefined) {
+    inst._last_electrocute_delay = GetRandomMinMax(inst, delay.min, delay.max) + resist;
+  }
+  return inst._last_electrocute_time + inst._last_electrocute_delay > t;
+});
+
+export const update_hit_recovery_delay = luaFunction('update_hit_recovery_delay', (inst: CommonStatesInst): void => {
+  inst._last_hitreact_time = inst.getTime();
+});
+
+export const update_electrocute_recovery_delay = luaFunction(
+  'update_electrocute_recovery_delay',
+  (inst: CommonStatesInst): void => {
+    const t = inst.getTime();
+    if (inst._electrocute_resist !== undefined) {
+      if (inst._last_electrocute_time !== undefined) {
+        const delay = inst.electrocute_delay ?? ELECTROCUTE_DEFAULT_DELAY;
+        const dt = t - inst._last_electrocute_time;
+        if (dt > delay.max) {
+          inst._electrocute_resist = Math.max(0, inst._electrocute_resist - (dt - delay.max) / 10);
+        }
+      }
+      inst._electrocute_resist = inst._electrocute_resist + 1;
+    } else if (inst.hasTag('epic')) {
+      inst._electrocute_resist = 1;
+    }
+    inst._last_electrocute_time = t;
+    inst._last_electrocute_delay = undefined;
+  },
+);
+
+export const attack_can_electrocute = luaFunction(
+  'attack_can_electrocute',
+  (inst: CommonStatesInst, data: ElectrocuteEventData | undefined): boolean => {
+    if (data && data.stimuli === 'electric') {
+      if (data.weapon) {
+        const weapon = data.weapon.components.weapon;
+        if (
+          weapon &&
+          ((weapon.overridestimulifn && weapon.overridestimulifn(data.weapon, data.attacker, inst)) ||
+            weapon.stimuli) === 'electric'
+        ) {
+          return true;
+        }
+      }
+      if (data.attacker && data.attacker.components.electricattacks) {
+        return true;
+      }
+    }
+    return false;
+  },
+);
+
+/**
+ * spawn_electrocute_fx: the duration and the fx data are worked out as in Lua; the electrocute_fx prefab
+ * (SpawnPrefab and fx:SetFxTarget) is not ported, so nothing is spawned and no fx is returned.
+ */
+export const spawn_electrocute_fx = luaFunction(
+  'spawn_electrocute_fx',
+  (inst: CommonStatesInst, data: ElectrocuteEventData | undefined, duration?: number): undefined => {
+    duration = duration ?? CalcEntityElectrocuteDuration(inst, data && data.duration);
+    void duration;
+    return undefined;
+  },
+);
+
+/** The data try_goto_electrocute_state enters the electrocute state with. */
+function electrocuteStateData(data: ElectrocuteEventData | undefined): ElectrocuteEventData | undefined {
+  return (
+    (data &&
+      data.stimuli === 'electric' && {
+        attackdata: data,
+        duration: data.duration,
+        noburn: data.noburn,
+        numforks: data.numforks, // pass 0 (not nil) for no forking
+      }) ||
+    data
+  );
+}
+
+/** state & statedata are optional overrides if you don't want it to use the default electrocute or hit states. */
+export const try_goto_electrocute_state = luaFunction(
+  'try_goto_electrocute_state',
+  (
+    inst: CommonStatesInst,
+    data: ElectrocuteEventData | undefined,
+    state?: string,
+    statedata?: unknown,
+    ongotostatefn?: (inst: CommonStatesInst) => void,
+  ): boolean => {
+    if (state === undefined) {
+      if (inst.hasTag('creaturecorpse') && inst.sg.hasState('corpse_hit')) {
+        state = 'corpse_hit';
+      } else if (inst.sg.hasState('electrocute')) {
+        state = 'electrocute';
+        statedata = electrocuteStateData(data);
+      } else if (inst.sg.hasState('hit')) {
+        state = 'hit';
+      } else {
+        return false;
+      }
+    }
+
+    if (state !== 'electrocute') {
+      update_electrocute_recovery_delay(inst);
+      spawn_electrocute_fx(inst, data);
+      ClearStatusAilments(inst);
+      inst.components.sleeper?.WakeUp();
+      if (
+        inst.sg.mem.burn_on_electrocute &&
+        !(data && data.noburn) &&
+        inst.components.burnable &&
+        !inst.components.burnable.IsBurning()
+      ) {
+        const attackdata = (data && data.attackdata) || data;
+        inst.components.burnable.Ignite(
+          undefined,
+          attackdata && (attackdata.weapon || attackdata.attacker),
+          attackdata && attackdata.attacker,
+        );
+      }
+    }
+    if (ongotostatefn) {
+      ongotostatefn(inst);
+    }
+    inst.sg.goToState(state, statedata);
+    return true;
+  },
+);
+
+/** state & statedata are optional overrides if you don't want it to use the default electrocute or hit states. */
+export const try_electrocute_onattacked = luaFunction(
+  'try_electrocute_onattacked',
+  (
+    inst: CommonStatesInst,
+    data: ElectrocuteEventData | undefined,
+    state?: string,
+    statedata?: unknown,
+    ongotostatefn?: (inst: CommonStatesInst) => void,
+  ): boolean =>
+    CanEntityBeElectrocuted(inst) &&
+    attack_can_electrocute(inst, data) &&
+    !InventoryIsInsulated(inst.components.inventory) &&
+    (!inst.sg.hasAnyStateTag('nointerrupt', 'noelectrocute') || inst.sg.hasStateTag('canelectrocute')) &&
+    !electrocute_recovery_delay(inst) &&
+    try_goto_electrocute_state(inst, data, state, statedata, ongotostatefn),
+);
+
+export const onattacked = luaFunction(
+  'onattacked',
+  (
+    inst: CommonStatesInst,
+    data: ElectrocuteEventData | undefined,
+    hitreact_cooldown?: number,
+    max_hitreacts?: number,
+    skip_cooldown_fn?: HitReactSkipCooldownFn,
+  ): void => {
+    if (inst.components.health && !inst.components.health.IsDead()) {
+      if (try_electrocute_onattacked(inst, data)) {
+        return;
+      } else if (
+        !hit_recovery_delay(inst, hitreact_cooldown, max_hitreacts, skip_cooldown_fn) &&
+        (!inst.sg.hasStateTag('busy') || inst.sg.hasAnyStateTag('caninterrupt', 'frozen'))
+      ) {
+        inst.sg.goToState('hit');
+      }
+    }
+  },
+);
+
+/** state & statedata are optional overrides if you don't want it to use the default electrocute or hit states. */
+export const try_electrocute_onevent = luaFunction(
+  'try_electrocute_onevent',
+  (
+    inst: CommonStatesInst,
+    data: ElectrocuteEventData | undefined,
+    state?: string,
+    statedata?: unknown,
+    ongotostatefn?: (inst: CommonStatesInst) => void,
+  ): boolean =>
+    !InventoryIsInsulated(inst.components.inventory) &&
+    !inst.sg.mem.noelectrocute &&
+    (!inst.sg.hasAnyStateTag('dead', 'nointerrupt', 'noelectrocute') || inst.sg.hasStateTag('canelectrocute')) &&
+    !(data && data.attacker && !data.noresist && electrocute_recovery_delay(inst)) &&
+    try_goto_electrocute_state(inst, data, state, statedata, ongotostatefn),
+);
+
+export const onelectrocute = luaFunction(
+  'onelectrocute',
+  (inst: CommonStatesInst, data: ElectrocuteEventData | undefined): void => {
+    if (!(inst.components.health && inst.components.health.IsDead())) {
+      try_electrocute_onevent(inst, data);
+    }
+  },
+);
+
+export const should_use_corpse_state_on_load = luaFunction(
+  'should_use_corpse_state_on_load',
+  (inst: CommonStatesInst, cause: string | undefined): boolean =>
+    cause === 'file_load' && EntityHasCorpse(inst) && inst.GetDeathLootLevel() > 0,
+);
+
+export const ondeath = luaFunction('ondeath', (inst: CommonStatesInst, data: EventData<'death'>): void => {
+  if (!inst.sg.hasStateTag('dead')) {
+    const use_corpse_state = should_use_corpse_state_on_load(inst, data?.cause);
+    if (use_corpse_state) {
+      inst.sg.goToState('corpse', true);
+    } else {
+      inst.sg.goToState('death', data);
+    }
+  }
+});
+
+/** What the animover and sleep helpers read: the clip state and the graph they move on. */
+interface AnimationStateHost {
+  readonly AnimState: { AnimDone(): boolean; PlayAnimation(name: string, loop?: boolean): void };
+}
+interface CommonStateHost<Name extends string> extends AnimationStateHost {
+  readonly sg: { goToState(name: Name): void; hasStateTag(tag: string): boolean };
+}
+
+export const idleonanimover = luaFunction('idleonanimover', (inst: CommonStateHost<'idle'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('idle');
+  }
+});
+
+export const sleeponanimover = luaFunction('sleeponanimover', (inst: CommonStateHost<'sleeping'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('sleeping');
+  }
+});
+
+export const onwakeup = luaFunction('onwakeup', (inst: CommonStateHost<'wake'>): void => {
+  if (!inst.sg.hasStateTag('nowake')) {
+    inst.sg.goToState('wake');
+  }
+});
+
+export const onentersleeping = luaFunction('onentersleeping', (inst: AnimationStateHost): void => {
+  inst.AnimState.PlayAnimation('sleep_loop');
+});
+
+export const walkonanimover = luaFunction('walkonanimover', (inst: CommonStateHost<'walk'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('walk');
+  }
+});
+
+export const walkontimeout = luaFunction('walkontimeout', (inst: CommonStateHost<'walk'>): void => {
+  inst.sg.goToState('walk');
+});
+
+export const onstep = luaFunction(
+  'onstep',
+  (inst: { readonly SoundEmitter?: { PlaySound(name: string): void } }): void => {
+    inst.SoundEmitter?.PlaySound('dontstarve/movement/run_dirt');
+  },
+);
+
+export const onunfreeze = luaFunction('onunfreeze', (inst: CommonStatesInst): void => {
+  inst.sg.goToState(inst.sg.hasState('hit') ? 'hit' : 'idle');
+});
+
+export const onthaw = luaFunction('onthaw', (inst: CommonStatesInst): void => {
+  inst.sg.statemem.thawing = true;
+  inst.sg.goToState('thaw');
+});
+
+/** onenterfrozenpre: swap_frozen comes from frozen.zip, which a prefab with frozen states declares among its builds. */
+export const onenterfrozenpre = luaFunction('onenterfrozenpre', (inst: CommonStatesInst): void => {
+  inst.components.locomotor?.StopMoving();
+  inst.AnimState.PlayAnimation('frozen', true);
+  inst.SoundEmitter?.PlaySound('dontstarve/common/freezecreature');
+  inst.AnimState.OverrideSymbol('swap_frozen', 'frozen', 'frozen');
+});
+
+/**
+ * onenterfrozenpst: the freezable component and the SG need to match state, but messages to the SG are queued, so it
+ * is not great when the freezable component tries to change state several times within one frame.
+ */
+export const onenterfrozenpst = luaFunction('onenterfrozenpst', (inst: CommonStatesInst): void => {
+  if (inst.components.freezable === undefined) {
+    onunfreeze(inst);
+  } else if (inst.components.freezable.IsThawing()) {
+    onthaw(inst);
+  } else if (!inst.components.freezable.IsFrozen()) {
+    onunfreeze(inst);
+  }
+});
+
+export const onenterfrozen = luaFunction('onenterfrozen', (inst: CommonStatesInst): void => {
+  onenterfrozenpre(inst);
+  onenterfrozenpst(inst);
+});
+
+export const onexitfrozen = luaFunction('onexitfrozen', (inst: CommonStatesInst): void => {
+  if (!inst.sg.statemem.thawing) {
+    inst.AnimState.ClearOverrideSymbol('swap_frozen');
+  }
+});
+
+export const onenterthawpre = luaFunction('onenterthawpre', (inst: CommonStatesInst): void => {
+  inst.components.locomotor?.StopMoving();
+  inst.AnimState.PlayAnimation('frozen_loop_pst', true);
+  inst.SoundEmitter?.PlaySound('dontstarve/common/freezethaw', 'thawing');
+  inst.AnimState.OverrideSymbol('swap_frozen', 'frozen', 'frozen');
+});
+
+export const onenterthawpst = luaFunction('onenterthawpst', (inst: CommonStatesInst): void => {
+  if (inst.components.freezable === undefined || !inst.components.freezable.IsFrozen()) {
+    onunfreeze(inst);
+  }
+});
+
+export const onenterthaw = luaFunction('onenterthaw', (inst: CommonStatesInst): void => {
+  onenterthawpre(inst);
+  onenterthawpst(inst);
+});
+
+export const onexitthaw = luaFunction('onexitthaw', (inst: CommonStatesInst): void => {
+  inst.SoundEmitter?.KillSound('thawing');
+  inst.AnimState.ClearOverrideSymbol('swap_frozen');
+});
+
+/** oncorpsedeathanimover: is_corpsing needs CanEntityBecomeCorpse, which is not ported, so it is never set. */
+export const oncorpsedeathanimover = luaFunction('oncorpsedeathanimover', (inst: CommonStatesInst): void => {
+  const is_corpsing = inst.components.health?.is_corpsing;
+  if (inst.AnimState.AnimDone() && is_corpsing) {
+    inst.sg.goToState('corpse');
+  }
+});
+
+// The builders: what a graph's CommonHandlers.* / CommonStates.* calls add, over the graph's own state names.
+
+type Timeline<Inst, Name extends string, Spec extends StateGraphSpec> = readonly TimelineEvent<Inst, Name, Spec>[];
+
+/** EventHandler(name, fn) calling a commonstates function with inst and the event's data. */
+function handler<Inst, Name extends string, Spec extends StateGraphSpec, E extends string>(
+  name: E,
+  fn: (inst: Inst, data: EventData<E>) => void,
+) {
+  return EventHandler<Inst, Name, E, Spec>(name, fn);
+}
+
+/** What CommonHandlers.OnHop reaches on its inst. */
+interface HopHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasStateTag' | 'hasAnyStateTag'>;
+  readonly components: {
+    health?: { IsDead(): boolean };
+    embarker?: { readonly antic?: boolean; Cancel(): void };
+  };
+  hasTag(tag: string): boolean;
+}
+
+/** CommonHandlers.OnHop, Lua 767-782: the locomotor's onhop. */
+export const onhop = luaFunction('onhop', (inst: HopHost): void => {
+  if (
+    // Lua 770
+    (inst.components.health === undefined || !inst.components.health.IsDead()) &&
+    inst.sg.hasAnyStateTag('moving', 'idle')
+  ) {
+    if (
+      // Lua 771
+      !inst.sg.hasStateTag('jumping')
+    ) {
+      if (
+        // Lua 772
+        inst.components.embarker !== undefined &&
+        inst.components.embarker.antic &&
+        inst.hasTag('swimming')
+      ) {
+        // Lua 773
+        inst.sg.goToState('hop_antic');
+      } else {
+        // Lua 775
+        inst.sg.goToState('hop_pre');
+      }
+    }
+  } else if (
+    // Lua 778
+    inst.components.embarker !== undefined
+  ) {
+    // Lua 779
+    inst.components.embarker.Cancel();
+  }
+});
+
+/** CommonHandlers.OnSleep, OnFreeze, OnElectrocute, OnAttacked() and OnDeath, in that order. */
+// Lua 344-355
+export const onattack = luaFunction('onattack', (inst: CommonStatesInst): void => {
+  if (
+    inst.components.health !== undefined &&
+    !inst.components.health.IsDead() &&
+    (!inst.sg.hasStateTag('busy') || (inst.sg.hasStateTag('hit') && !inst.sg.hasStateTag('electrocute')))
+  ) {
+    inst.sg.goToState('attack');
+  }
+});
+
+export const CommonHandlers = {
+  OnLocomote,
+  OnAttack: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'doattack'>('doattack', onattack),
+  OnHop: <Inst extends HopHost, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'onhop'>('onhop', onhop),
+  TryElectrocuteOnAttacked: try_electrocute_onattacked,
+  OnSleepEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleepex),
+  OnWakeEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
+    handler<Inst, Name, Spec, 'onwakeup'>('onwakeup', onwakeex),
+  OnSleep: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleep),
+  OnFreeze: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'freeze'>('freeze', onfreeze),
+  OnElectrocute: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'electrocute'>('electrocute', (inst, data) => onelectrocute(inst, asData(data))),
+  /** CommonHandlers.OnAttacked(hitreact_cooldown, max_hitreacts, skip_cooldown_fn), Lua 311-323: all optional. */
+  OnAttacked: <Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+    hitreact_cooldown?: number,
+    max_hitreacts?: number,
+    skip_cooldown_fn?: HitReactSkipCooldownFn,
+  ) =>
+    handler<Inst, Name, Spec, 'attacked'>('attacked', (inst, data) =>
+      onattacked(inst, asData(data), hitreact_cooldown, max_hitreacts, skip_cooldown_fn),
+    ),
+  /** CommonHandlers.HitRecoveryDelay(inst, delay, max_hitreacts, skip_cooldown_fn). */
+  HitRecoveryDelay: hit_recovery_delay,
+  UpdateHitRecoveryDelay: update_hit_recovery_delay,
+  /** CommonHandlers.OnNoSleepTimeEvent(t, fn), Lua 1688-1696. */
+  OnNoSleepTimeEvent,
+  OnNoSleepAnimOver,
+  /** CommonHandlers.OnNoSleepFrameEvent(frame, fn), Lua 1698-1700. */
+  OnNoSleepFrameEvent: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
+    frame: number,
+    fn?: TimelineEvent<Inst, Name, Spec>['fn'],
+  ) => OnNoSleepTimeEvent<Inst, Name, Spec>(frame * FRAMES, fn),
+  OnDeath: <
+    Inst extends CommonStatesInst,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'death'>('death', ondeath),
+};
+
+/** CommonHandlers.OnNoSleepAnimOver(nextstate), Lua 1660-1672: a function `nextstate` is not ported, no graph has one. */
+function OnNoSleepAnimOver<Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
+  nextstate: Name,
+) {
+  return handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+    const host: SleepExHost = inst;
+    if (host.AnimState.AnimDone()) {
+      host.sg.goToState(host.sg.mem.sleeping ? 'sleep' : nextstate);
+    }
+  });
+}
+
+/** Lua 1688-1696: a request to sleep made during a "nosleep" state is taken here instead of `fn`. */
+function OnNoSleepTimeEvent<Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
+  t: number,
+  fn?: TimelineEvent<Inst, Name, Spec>['fn'],
+): TimelineEvent<Inst, Name, Spec> {
+  return TimeEvent<Inst, Name, Spec>(t, inst => {
+    const host: SleepExHost = inst;
+    if (host.sg.mem.sleeping && !host.components.health?.IsDead()) {
+      host.sg.goToState('sleep');
+    } else if (fn !== undefined) {
+      fn(inst);
+    }
+  });
+}
+
+/** An event's data as the electrocute checks read it. */
+function asData(data: unknown): ElectrocuteEventData | undefined {
+  return data === undefined || data === null ? undefined : (data as ElectrocuteEventData);
+}
+
+/**
+ * CommonStates.AddSleepStates(states, timelines, fns), Lua 1199-1264. Not ported: fns.onsleepexit (Lua 1229); no
+ * ported graph passes it.
+ */
+function AddSleepStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    sleeptimeline?: Timeline<Inst, Name, Spec>;
+    waketimeline?: Timeline<Inst, Name, Spec>;
+  },
+  fns?: { onsleep?: (inst: Inst) => void; onwake?: (inst: Inst) => void },
+): void {
+  const on = <E extends string>(name: E, fn: (inst: Inst) => void) => handler<Inst, Name, Spec, E>(name, fn);
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'sleep' as Name,
+      tags: ['busy', 'sleeping'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation('sleep_pre');
+        // Lua 1208-1210.
+        if (fns !== undefined && fns.onsleep !== undefined) {
+          fns.onsleep(inst);
+        }
+      },
+      timeline: timelines?.starttimeline,
+      events: [on('animover', sleeponanimover), on('onwakeup', onwakeup)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'sleeping' as Name,
+      tags: ['busy', 'sleeping'],
+      onenter: onentersleeping,
+      timeline: timelines?.sleeptimeline,
+      events: [on('animover', sleeponanimover), on('onwakeup', onwakeup)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'wake' as Name,
+      tags: ['busy', 'waking'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation('sleep_pst');
+        if (inst.components.sleeper !== undefined && inst.components.sleeper.IsAsleep()) {
+          inst.components.sleeper.WakeUp();
+        }
+        // Lua 1251-1253.
+        if (fns !== undefined && fns.onwake !== undefined) {
+          fns.onwake(inst);
+        }
+      },
+      timeline: timelines?.waketimeline,
+      events: [on('animover', idleonanimover)],
+    }),
+  );
+}
+
+/** OnLocomote's movement intent and the three destinations shared by the walk and run state sets. */
+interface LocomoteHost {
+  readonly sg: Pick<CommonStatesSG, 'hasStateTag' | 'goToState'>;
+  readonly components: {
+    locomotor: { WantsToMoveForward(): boolean; WantsToRun(): boolean };
+  };
+}
+
+function OnLocomote<Inst extends LocomoteHost, Name extends string, Spec extends StateGraphSpec>(
+  can_run: boolean,
+  can_walk: boolean,
+) {
+  return handler<Inst, Name, Spec, 'locomote'>(
+    'locomote',
+    luaFunction('OnLocomote', (inst: Inst) => {
+      const {
+        sg,
+        components: { locomotor },
+      } = inst;
+      const is_moving = sg.hasStateTag('moving');
+      const is_running = sg.hasStateTag('running');
+      const is_idling = sg.hasStateTag('idle');
+      const should_move = locomotor.WantsToMoveForward();
+      const should_run = locomotor.WantsToRun();
+
+      if (is_moving && !should_move) {
+        sg.goToState(is_running ? 'run_stop' : 'walk_stop');
+      } else if (should_move && (is_idling || (is_moving && is_running !== should_run && can_run && can_walk))) {
+        if (can_run && (should_run || !can_walk)) {
+          sg.goToState('run_start');
+        } else if (can_walk) {
+          sg.goToState('walk_start');
+        }
+      }
+    }),
+  );
+}
+
+interface WalkHost extends CommonStateHost<'walk' | 'idle'> {
+  readonly sg: CommonStateHost<'walk' | 'idle'>['sg'] & Pick<CommonStatesSG, 'setTimeout'>;
+  readonly AnimState: AnimationStateHost['AnimState'] & {
+    GetCurrentAnimationLength(): number;
+    PushAnimation(name: string, loop?: boolean): void;
+  };
+  readonly components: { locomotor: { WalkForward(): void; StopMoving(): void } };
+}
+
+/** Lua 560-564: `local function get_loco_anim`; an override clip is a name or a function of the inst. */
+const get_loco_anim = luaFunction(
+  'get_loco_anim',
+  <Inst>(inst: Inst, override: string | ((inst: Inst) => string) | undefined, defaultAnim: string): string => {
+    if (override === undefined) {
+      return defaultAnim;
+    }
+    return typeof override !== 'function' ? override : override(inst);
+  },
+);
+
+/**
+ * CommonStates.AddWalkStates(states, timelines, anims, softstop, delaystart, fns), Lua 677-759. Not ported: a softstop
+ * function (Lua 741) and the onupdate `fns` hooks (Lua 696, 725, 750); no ported graph passes them.
+ */
+function AddWalkStates<Inst extends WalkHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    walktimeline?: Timeline<Inst, Name, Spec>;
+    endtimeline?: Timeline<Inst, Name, Spec>;
+  },
+  anims?: { startwalk?: string; walk?: string; stopwalk?: string },
+  softstop = false,
+  delaystart = false,
+  fns?: {
+    startonenter?: (inst: Inst) => void;
+    startonexit?: (inst: Inst) => void;
+    walkonenter?: (inst: Inst) => void;
+    walkonexit?: (inst: Inst) => void;
+    endonenter?: (inst: Inst) => void;
+    endonexit?: (inst: Inst) => void;
+  },
+): void {
+  const walk_start_onenter = luaFunction('walk_start.onenter', (inst: Inst) => {
+    // Lua 683-685: this has to run before WalkForward so that startonenter has a chance to update the walk speed
+    fns?.startonenter?.(inst);
+    // Lua 686-690.
+    if (delaystart) {
+      inst.components.locomotor.StopMoving();
+    } else {
+      inst.components.locomotor.WalkForward();
+    }
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.startwalk, 'walk_pre'));
+  });
+  const walk_onenter = luaFunction('walk.onenter', (inst: Inst) => {
+    fns?.walkonenter?.(inst);
+    inst.components.locomotor.WalkForward();
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.walk, 'walk_loop'), true);
+    inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+  });
+  const walk_stop_onenter = luaFunction('walk_stop.onenter', (inst: Inst) => {
+    fns?.endonenter?.(inst);
+    inst.components.locomotor.StopMoving();
+    // Lua 741-745
+    if (softstop) {
+      inst.AnimState.PushAnimation(get_loco_anim(inst, anims?.stopwalk, 'walk_pst'), false);
+    } else {
+      inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.stopwalk, 'walk_pst'));
+    }
+  });
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'walk_start' as Name,
+      tags: ['moving', 'canrotate'],
+      onenter: walk_start_onenter,
+      timeline: timelines?.starttimeline,
+      onexit: fns?.startonexit,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', walkonanimover)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'walk' as Name,
+      tags: ['moving', 'canrotate'],
+      onenter: walk_onenter,
+      timeline: timelines?.walktimeline,
+      onexit: fns?.walkonexit,
+      ontimeout: walkontimeout,
+    }),
+    State<Inst, Name, Spec>({
+      name: 'walk_stop' as Name,
+      tags: ['canrotate'],
+      onenter: walk_stop_onenter,
+      timeline: timelines?.endtimeline,
+      onexit: fns?.endonexit,
+      events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
+    }),
+  );
+}
+
+export const runonanimover = luaFunction('runonanimover', (inst: CommonStateHost<'run'>): void => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState('run');
+  }
+});
+
+export const runontimeout = luaFunction('runontimeout', (inst: CommonStateHost<'run'>): void => {
+  inst.sg.goToState('run');
+});
+
+interface RunHost extends CommonStateHost<'run' | 'idle'> {
+  readonly sg: CommonStateHost<'run' | 'idle'>['sg'] & Pick<CommonStatesSG, 'setTimeout'>;
+  readonly AnimState: AnimationStateHost['AnimState'] & {
+    GetCurrentAnimationLength(): number;
+    PushAnimation(name: string, loop?: boolean): void;
+  };
+  readonly components: { locomotor: { RunForward(): void; StopMoving(): void } };
+}
+
+/**
+ * CommonStates.AddRunStates(states, timelines, anims, softstop, delaystart, fns), Lua 577-659. Not ported: a softstop
+ * function (Lua 641) and the onupdate `fns` hooks (Lua 596, 625, 650); no ported graph passes them.
+ */
+function AddRunStates<Inst extends RunHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    runtimeline?: Timeline<Inst, Name, Spec>;
+    endtimeline?: Timeline<Inst, Name, Spec>;
+  },
+  anims?: { startrun?: string; run?: string; stoprun?: string },
+  softstop = false,
+  delaystart = false,
+  fns?: {
+    startonenter?: (inst: Inst) => void;
+    startonexit?: (inst: Inst) => void;
+    runonenter?: (inst: Inst) => void;
+    runonexit?: (inst: Inst) => void;
+    endonenter?: (inst: Inst) => void;
+    endonexit?: (inst: Inst) => void;
+  },
+): void {
+  const run_start_onenter = luaFunction('run_start.onenter', (inst: Inst) => {
+    // Lua 583-585: this has to run before RunForward so that startonenter has a chance to update the run speed
+    fns?.startonenter?.(inst);
+    // Lua 586-590.
+    if (delaystart) {
+      inst.components.locomotor.StopMoving();
+    } else {
+      inst.components.locomotor.RunForward();
+    }
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.startrun, 'run_pre'));
+  });
+  const run_onenter = luaFunction('run.onenter', (inst: Inst) => {
+    fns?.runonenter?.(inst);
+    inst.components.locomotor.RunForward();
+    inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.run, 'run_loop'), true);
+    inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+  });
+  const run_stop_onenter = luaFunction('run_stop.onenter', (inst: Inst) => {
+    fns?.endonenter?.(inst);
+    inst.components.locomotor.StopMoving();
+    // Lua 641-645
+    if (softstop) {
+      inst.AnimState.PushAnimation(get_loco_anim(inst, anims?.stoprun, 'run_pst'), false);
+    } else {
+      inst.AnimState.PlayAnimation(get_loco_anim(inst, anims?.stoprun, 'run_pst'));
+    }
+  });
+  states.push(
+    // Lua 578-604.
+    State<Inst, Name, Spec>({
+      name: 'run_start' as Name,
+      tags: ['moving', 'running', 'canrotate'],
+      onenter: run_start_onenter,
+      timeline: timelines?.starttimeline,
+      onexit: fns?.startonexit,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', runonanimover)],
+    }),
+    // Lua 606-630.
+    State<Inst, Name, Spec>({
+      name: 'run' as Name,
+      tags: ['moving', 'running', 'canrotate'],
+      onenter: run_onenter,
+      timeline: timelines?.runtimeline,
+      onexit: fns?.runonexit,
+      ontimeout: runontimeout,
+    }),
+    // Lua 632-658.
+    State<Inst, Name, Spec>({
+      name: 'run_stop' as Name,
+      tags: ['idle'],
+      onenter: run_stop_onenter,
+      timeline: timelines?.endtimeline,
+      onexit: fns?.endonexit,
+      events: [handler<Inst, Name, Spec, 'animqueueover'>('animqueueover', idleonanimover)],
+    }),
+  );
+}
+
+interface SleepExHost extends AnimationStateHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasStateTag' | 'hasAnyStateTag'> & {
+    readonly mem: { sleeping?: boolean };
+    readonly statemem: { continuesleeping?: boolean; exitingSleep?: boolean };
+  };
+  readonly components: {
+    health?: { IsDead(): boolean };
+    locomotor?: { StopMoving(): void };
+    sleeper?: { IsAsleep(): boolean; WakeUp(): void };
+  };
+}
+
+export const onsleepex = luaFunction('onsleepex', (inst: SleepExHost) => {
+  inst.sg.mem.sleeping = true;
+  if (!inst.components.health?.IsDead() && !inst.sg.hasAnyStateTag('nosleep', 'sleeping')) {
+    inst.sg.goToState('sleep');
+  }
+});
+
+export const onwakeex = luaFunction('onwakeex', (inst: SleepExHost) => {
+  inst.sg.mem.sleeping = false;
+  if (
+    !inst.sg.statemem.exitingSleep &&
+    inst.sg.hasStateTag('sleeping') &&
+    !inst.sg.hasStateTag('nowake') &&
+    !inst.components.health?.IsDead()
+  ) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState('wake');
+  }
+});
+
+export const sleepexonanimover = luaFunction('sleepexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState(inst.sg.mem.sleeping ? 'sleeping' : 'wake');
+  }
+});
+
+export const sleepingexonanimover = luaFunction('sleepingexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.statemem.continuesleeping = true;
+    inst.sg.goToState('sleeping');
+  }
+});
+
+export const wakeexonanimover = luaFunction('wakeexonanimover', (inst: SleepExHost) => {
+  if (inst.AnimState.AnimDone()) {
+    inst.sg.goToState(inst.sg.mem.sleeping ? 'sleep' : 'idle');
+  }
+});
+
+/**
+ * CommonStates.AddSleepExStates(states, timelines, fns), Lua 1722-1812. Not ported: every `fns` hook but onsleep (Lua
+ * 1749-1751, 1761-1763, 1779-1781, 1799-1801, 1812); no ported graph passes them.
+ */
+function AddSleepExStates<Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    starttimeline?: Timeline<Inst, Name, Spec>;
+    sleeptimeline?: Timeline<Inst, Name, Spec>;
+    waketimeline?: Timeline<Inst, Name, Spec>;
+  },
+  fns?: {
+    onsleep?: (inst: Inst) => void;
+    onexitsleep?: (inst: Inst) => void;
+    onsleeping?: (inst: Inst) => void;
+    onexitsleeping?: (inst: Inst) => void;
+    onwake?: (inst: Inst) => void;
+    onexitwake?: (inst: Inst) => void;
+  },
+): void {
+  const sleep_onenter = luaFunction('sleep.onenter', (inst: Inst) => {
+    inst.components.locomotor?.StopMoving();
+    inst.AnimState.PlayAnimation('sleep_pre');
+    // Lua 1732-1734
+    fns?.onsleep?.(inst);
+  });
+  const sleeping_onenter = luaFunction('sleeping.onenter', (inst: Inst) => {
+    inst.AnimState.PlayAnimation('sleep_loop');
+    // Lua 1758-1760
+    fns?.onsleeping?.(inst);
+  });
+  const wake_onenter = luaFunction('wake.onenter', (inst: Inst) => {
+    inst.components.locomotor?.StopMoving();
+    inst.AnimState.PlayAnimation('sleep_pst');
+    if (inst.components.sleeper?.IsAsleep()) {
+      inst.components.sleeper.WakeUp();
+    }
+    // Lua 1791-1793
+    fns?.onwake?.(inst);
+  });
+  const exitSleep = (inst: Inst) => {
+    if (!inst.sg.statemem.continuesleeping && inst.components.sleeper?.IsAsleep()) {
+      // Entity events are synchronous in TS. WakeUp clears mem.sleeping while the old state is still current.
+      inst.sg.statemem.exitingSleep = true;
+      inst.components.sleeper.WakeUp();
+    }
+  };
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'sleep' as Name,
+      tags: ['busy', 'sleeping', 'nowake'],
+      onenter: sleep_onenter,
+      timeline: timelines?.starttimeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepexonanimover)],
+      onexit: inst => {
+        exitSleep(inst);
+        // Lua 1745-1747
+        fns?.onexitsleep?.(inst);
+      },
+    }),
+    State<Inst, Name, Spec>({
+      name: 'sleeping' as Name,
+      tags: ['busy', 'sleeping'],
+      onenter: sleeping_onenter,
+      timeline: timelines?.sleeptimeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', sleepingexonanimover)],
+      onexit: inst => {
+        exitSleep(inst);
+        // Lua 1773-1775
+        fns?.onexitsleeping?.(inst);
+      },
+    }),
+    State<Inst, Name, Spec>({
+      name: 'wake' as Name,
+      tags: ['busy', 'waking', 'nosleep'],
+      onenter: wake_onenter,
+      timeline: timelines?.waketimeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', wakeexonanimover)],
+      // Lua 1803
+      onexit: fns?.onexitwake,
+    }),
+  );
+}
+
+/** CommonStates.AddFrozenStates(states, onoverridesymbols, onclearsymbols), Lua 1339-1382. */
+function AddFrozenStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  onoverridesymbols?: (inst: Inst) => void,
+  onclearsymbols?: (inst: Inst) => void,
+): void {
+  const on = <E extends string>(name: E, fn: (inst: Inst) => void) => handler<Inst, Name, Spec, E>(name, fn);
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'frozen' as Name,
+      tags: ['busy', 'frozen'],
+      onenter:
+        onoverridesymbols !== undefined
+          ? inst => {
+              onenterfrozenpre(inst);
+              onoverridesymbols(inst);
+              onenterfrozenpst(inst);
+            }
+          : onenterfrozen,
+      events: [on('unfreeze', onunfreeze), on('onthaw', onthaw)],
+      onexit:
+        onclearsymbols !== undefined
+          ? inst => {
+              onexitfrozen(inst);
+              onclearsymbols(inst);
+            }
+          : onexitfrozen,
+    }),
+    State<Inst, Name, Spec>({
+      name: 'thaw' as Name,
+      tags: ['busy', 'thawing'],
+      onenter:
+        onoverridesymbols !== undefined
+          ? inst => {
+              onenterthawpre(inst);
+              onoverridesymbols(inst);
+              onenterthawpst(inst);
+            }
+          : onenterthaw,
+      events: [on('unfreeze', onunfreeze)],
+      onexit:
+        onclearsymbols !== undefined
+          ? inst => {
+              onexitthaw(inst);
+              onclearsymbols(inst);
+            }
+          : onexitthaw,
+    }),
+  );
+}
+
+/**
+ * CommonStates.AddCombatStates(states, timelines, anims, fns, data), Lua 1385-1468. Not ported: anims.attack and
+ * anims.death, and the fns attackanimfn, attackexit, deathenter and deathexit, which no ported graph passes.
+ */
+function AddCombatStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: {
+    hittimeline?: Timeline<Inst, Name, Spec>;
+    attacktimeline?: Timeline<Inst, Name, Spec>;
+    deathtimeline?: Timeline<Inst, Name, Spec>;
+  },
+  anims?: { hit?: string | ((inst: Inst) => string) },
+  fns?: {
+    deathanimfn?: (inst: Inst, data: unknown) => string | undefined;
+    onhitanimover?: (inst: Inst) => void;
+  },
+  data?: { has_corpse_handler?: boolean },
+): void {
+  const on = <E extends string>(name: E, fn: (inst: Inst) => void) => handler<Inst, Name, Spec, E>(name, fn);
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'hit' as Name,
+      tags: ['hit', 'busy'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+        const hit = anims?.hit ?? 'hit';
+        inst.AnimState.PlayAnimation(typeof hit === 'function' ? hit(inst) : hit);
+        if (inst.SoundEmitter !== undefined && inst.sounds?.hit !== undefined) {
+          inst.SoundEmitter.PlaySound(inst.sounds.hit);
+        }
+        update_hit_recovery_delay(inst);
+      },
+      timeline: timelines?.hittimeline,
+      events: [on('animover', fns?.onhitanimover ?? idleonanimover)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'attack' as Name,
+      tags: ['attack', 'busy'],
+      onenter: (inst, target) => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation('atk');
+        inst.components.combat?.StartAttack();
+        // Cached to force the target to be the same one later in the timeline.
+        (inst.sg.statemem as { target?: unknown }).target = target;
+      },
+      timeline: timelines?.attacktimeline,
+      events: [on('animover', idleonanimover)],
+    }),
+    State<Inst, Name, Spec>({
+      name: 'death' as Name,
+      tags: ['busy'],
+      onenter: (inst, params) => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(fns?.deathanimfn?.(inst, params) ?? 'death');
+        RemovePhysicsColliders(inst);
+        inst.DropDeathLoot();
+      },
+      events: data?.has_corpse_handler ? [on('animover', oncorpsedeathanimover)] : undefined,
+      timeline: timelines?.deathtimeline,
+    }),
+  );
+}
+
+/** CommonStates.AddHitState(states, timeline, anim), Lua 1471-1502. Not ported: an `anim` function (Lua 1482). */
+function AddHitState<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timeline?: Timeline<Inst, Name, Spec>,
+  anim?: string,
+): void {
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'hit' as Name,
+      tags: ['hit', 'busy'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+
+        const hitanim = anim === undefined ? 'hit' : anim;
+
+        inst.AnimState.PlayAnimation(hitanim);
+
+        if (inst.SoundEmitter !== undefined && inst.sounds !== undefined && inst.sounds.hit !== undefined) {
+          inst.SoundEmitter.PlaySound(inst.sounds.hit);
+        }
+
+        update_hit_recovery_delay(inst);
+      },
+      timeline,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', idleonanimover)],
+    }),
+  );
+}
+
+/** CommonStates.AddDeathState(states, timeline, anim, fns, data), Lua 1595-1622. Not ported: the `fns` hooks (Lua 1606-1608, 1620). */
+function AddDeathState<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timeline?: Timeline<Inst, Name, Spec>,
+  anim?: string,
+  _fns?: undefined,
+  data?: { has_corpse_handler?: boolean },
+): void {
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'death' as Name,
+      tags: ['busy'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(anim ?? 'death');
+        RemovePhysicsColliders(inst);
+        inst.DropDeathLoot();
+      },
+      timeline,
+      events: data?.has_corpse_handler
+        ? [handler<Inst, Name, Spec, 'animover'>('animover', oncorpsedeathanimover)]
+        : undefined,
+    }),
+  );
+}
+
+/** An electrocute clip: a name, or a function of the inst that may leave the default. */
+type ElectrocuteAnim<Inst> = string | ((inst: Inst) => string | undefined);
+
+/** CommonStates.AddElectrocuteStates(states, timelines, anims, fns), Lua 1505-1594. */
+function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: { loop?: Timeline<Inst, Name, Spec>; pst?: Timeline<Inst, Name, Spec> },
+  anims?: { loop?: ElectrocuteAnim<Inst>; pst?: ElectrocuteAnim<Inst> },
+  fns?: {
+    loop_onenter?: (inst: Inst) => void;
+    loop_onexit?: (inst: Inst) => void;
+    pst_onenter?: (inst: Inst) => void;
+    pst_onexit?: (inst: Inst) => void;
+    onanimover?: (inst: Inst) => void;
+  },
+): void {
+  const animOf = (inst: Inst, anim: ElectrocuteAnim<Inst> | undefined, fallback: string): string =>
+    (typeof anim === 'function' ? anim(inst) : anim) ?? fallback;
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'electrocute' as Name,
+      tags: ['electrocute', 'hit', 'busy', 'noelectrocute', 'nosleep'],
+      onenter: (inst, raw) => {
+        const data = asData(raw);
+        ClearStatusAilments(inst);
+        inst.components.sleeper?.WakeUp();
+        inst.components.locomotor?.StopMoving();
+
+        inst.sg.statemem.data = data;
+
+        inst.AnimState.PlayAnimation(animOf(inst, anims?.loop, 'shock_loop'), true);
+
+        if (inst.SoundEmitter && inst.sounds?.hit) {
+          inst.SoundEmitter.PlaySound(inst.sounds.hit);
+        }
+
+        const duration = CalcEntityElectrocuteDuration(inst, data && data.duration);
+
+        update_hit_recovery_delay(inst);
+        update_electrocute_recovery_delay(inst);
+        inst.sg.statemem.fx = spawn_electrocute_fx(inst, data, duration);
+
+        inst.sg.setTimeout(duration);
+
+        fns?.loop_onenter?.(inst);
+        inst.PushEvent('startelectrocute');
+      },
+      timeline: timelines?.loop,
+      ontimeout: inst => {
+        inst.components.sleeper?.WakeUp();
+        inst.sg.statemem.not_interrupted = true;
+        inst.sg.goToState('electrocute_pst');
+      },
+      onexit: inst => {
+        if (inst.sg.mem.burn_on_electrocute) {
+          const data = asData(inst.sg.statemem.data);
+          if (!(data && data.noburn) && inst.components.burnable && !inst.components.burnable.IsBurning()) {
+            const attackdata = (data && data.attackdata) || data;
+            inst.components.burnable.Ignite(
+              undefined,
+              attackdata && (attackdata.weapon || attackdata.attacker),
+              attackdata && attackdata.attacker,
+            );
+          }
+        }
+        fns?.loop_onexit?.(inst);
+      },
+    }),
+    State<Inst, Name, Spec>({
+      name: 'electrocute_pst' as Name,
+      tags: ['electrocute', 'hit', 'busy', 'noelectrocute'],
+      onenter: inst => {
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(animOf(inst, anims?.pst, 'shock_pst'));
+        fns?.pst_onenter?.(inst);
+      },
+      timeline: timelines?.pst,
+      events: [handler<Inst, Name, Spec, 'animover'>('animover', fns?.onanimover ?? idleonanimover)],
+      onexit: fns?.pst_onexit,
+    }),
+  );
+}
+
+/** CommonStates.AddInitState(states, default_state). */
+function AddInitState<Inst extends object, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  default_state: Name,
+): void {
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'init' as Name,
+      onenter: inst => {
+        const graph: CommonStatesSG = inst.sg;
+        graph.goToState('is_corpse' in inst && inst.is_corpse ? 'corpse_idle' : default_state);
+      },
+    }),
+  );
+}
+
+interface IdleHost {
+  AnimState: {
+    PlayAnimation(clip: string, loop: boolean): void;
+    PushAnimation(clip: string, loop: boolean): void;
+    IsCurrentAnimation(clip: string): boolean;
+    AnimDone(): boolean;
+    GetCurrentAnimationLength(): number;
+  };
+  components: { locomotor: { StopMoving(): void } };
+}
+// commonstates.lua AddIdle, with a static anim_override.
+function AddIdle<I extends IdleHost, N extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>(
+  states: StateDefinition<I, N, Spec>[],
+  funny: N,
+  clip: string,
+  random: () => number,
+  timeline?: StateDefinition<I, N, Spec>['timeline'],
+) {
+  const next = () => (random() < 0.1 ? funny : ('idle' as N));
+  states.push({
+    name: 'idle' as N,
+    tags: ['idle', 'canrotate'],
+    onenter(inst, pushanim) {
+      inst.components.locomotor.StopMoving();
+      if (pushanim) {
+        if (typeof pushanim === 'string') {
+          inst.AnimState.PlayAnimation(pushanim, false);
+        }
+        inst.AnimState.PushAnimation(clip, true);
+      } else {
+        if (!inst.AnimState.IsCurrentAnimation(clip)) {
+          inst.AnimState.PlayAnimation(clip, true);
+        }
+        inst.sg.setTimeout(inst.AnimState.GetCurrentAnimationLength());
+      }
+    },
+    timeline,
+    ontimeout: inst => (inst.sg as CommonStatesSG).goToState(next()),
+    events: [
+      {
+        name: 'animover',
+        fn: inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState(next());
+          }
+        },
+      },
+    ],
+  });
+}
+// Lua 487-521
+const performbufferedaction = luaFunction('performbufferedaction', (inst: { PerformBufferedAction(): unknown }) => {
+  inst.PerformBufferedAction();
+});
+function AddSimpleActionState<I extends IdleHost & { PerformBufferedAction(): unknown }, N extends string>(
+  states: StateDefinition<I, N>[],
+  name: N,
+  anim: string,
+  time: number,
+  tags: string[],
+) {
+  states.push({
+    name,
+    tags,
+    onenter(inst) {
+      inst.components.locomotor.StopMoving();
+      inst.AnimState.PlayAnimation(anim, false);
+    },
+    timeline: [TimeEvent<I, N>(time, inst => performbufferedaction(inst))],
+    events: [
+      {
+        name: 'animover',
+        fn: inst => {
+          if (inst.AnimState.AnimDone()) {
+            (inst.sg as CommonStatesSG).goToState('idle');
+          }
+        },
+      },
+    ],
+  });
+}
+/** The inst AddCorpseStates' corpse state reads besides CommonStatesInst. */
+export interface CorpseInst extends CommonStatesInst {
+  persists: boolean;
+  addTag(tag: string): void;
+  readonly AnimState: CommonStatesInst['AnimState'] & { GetCurrentAnimationNumFrames(): number };
+  readonly components: CommonStatesInst['components'] & {
+    health?: { readonly destroytime?: number };
+    locomotor?: { Stop(): void };
+  };
+  /** The inst's ErodeAway, which DoCorpseErode starts now. */
+  readonly erosion: { start(delay?: number): void };
+}
+
+/**
+ * CommonStates.AddCorpseStates(states, anims, fns, overridecorpseprefab), Lua 2498-2563: the mob's `corpse` state.
+ * Not ported: `anims` and `fns` (no ported graph passes them), and the states of the corpse prefab (Lua 2565-2700,
+ * corpse_idle onwards); no creature corpse prefab is ported.
+ */
+function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  anims?: { corpse?: (inst: Inst) => readonly [anim: string, loop: boolean] | undefined },
+  fns?: undefined,
+  overridecorpseprefab?: string,
+): void {
+  void [fns, overridecorpseprefab];
+  // Lua 2501-2507. Not ported (Lua 2504-2506): fns.corpseonerode.
+  const DoCorpseErode = (inst: Inst): void => {
+    inst.erosion.start();
+  };
+  // Lua 2509-2527
+  const TryReplaceWithCorpsePrefab = (inst: Inst): void => {
+    // Not ported (Lua 2510-2511): TryEntityToCorpse(inst, corpseprefab). CanEntityBecomeCorpse needs the
+    // corpsepersistmanager or a lunar rift mutation, neither ported, so no corpse is made.
+    //     local corpseprefab = overridecorpseprefab or inst.sg.sg.name.."corpse"
+    //     local corpse = TryEntityToCorpse(inst, corpseprefab) or nil
+    inst.addTag('NOCLICK');
+    inst.persists = false;
+    RemovePhysicsColliders(inst);
+    // time since death anim started
+    const delay =
+      (inst.components.health?.destroytime ?? 2) - (inst.sg.statemem as { deathtimeelapsed: number }).deathtimeelapsed;
+    if (delay > 0) {
+      inst.sg.setTimeout(delay);
+    } else {
+      DoCorpseErode(inst);
+    }
+  };
+  // Lua 2529-2563
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'corpse' as Name,
+      tags: ['dead', 'busy', 'noattack'],
+      onenter: inst => {
+        // Not ported (Lua 2534-2536): fns.corpseonenter.
+        // Assuming the death animation is one animation. Is there a case where it's split up?
+        (inst.sg.statemem as { deathtimeelapsed?: number }).deathtimeelapsed =
+          (inst.AnimState.GetCurrentAnimationNumFrames() + 1) * FRAMES;
+        if (inst.components.locomotor !== undefined) {
+          inst.components.locomotor.Stop();
+        }
+        if (inst.components.health?.is_corpsing) {
+          // Lua 2546-2547: FunctionOrValue(anims.corpse, inst).
+          const [anim, loop] = anims?.corpse?.(inst) ?? [undefined, undefined];
+          inst.AnimState.PlayAnimation(anim ?? 'corpse', loop);
+        }
+      },
+      events: [
+        // For sleep cases.
+        handler<Inst, Name, Spec, 'forcecorpsereplace'>('forcecorpsereplace', TryReplaceWithCorpsePrefab),
+      ],
+      timeline: [TimeEvent<Inst, Name, Spec>(1 * FRAMES, TryReplaceWithCorpsePrefab)], // a 1 frame delay in case we are loading
+      ontimeout: DoCorpseErode,
+    }),
+  );
+}
+/** What AddAmphibiousCreatureHopStates reaches on its inst. Positions are world units. */
+export interface AmphibiousHopHost extends AnimationStateHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'setTimeout'> & {
+    readonly statemem: { swimming?: boolean; timeout?: boolean; tryexit?: boolean; embarked?: boolean };
+  };
+  readonly AnimState: AnimationStateHost['AnimState'] & { IsCurrentAnimation(name: string): boolean };
+  readonly components: {
+    readonly embarker: { HasDestination(): boolean; StartMoving(): void; Embark(): void; Cancel(): void };
+    readonly locomotor: {
+      runspeed: number;
+      readonly dest?: unknown;
+      RunForward(): void;
+      StopMoving(): void;
+      WantsToMoveForward(): boolean;
+    };
+    readonly amphibiouscreature: { OnEnterOcean(): void; OnExitOcean(): void };
+  };
+  readonly physics: { ClearCollidesWith(group: number): void; CollidesWith(group: number): void };
+  /** inst.landspeed: the run speed hop_pre sets when it has no destination. */
+  readonly landspeed?: number;
+  hasTag(tag: string): boolean;
+  getPosition(): { readonly x: number; readonly y: number; readonly z: number };
+  GetCurrentPlatform(): unknown;
+  /** TheWorld.Map:IsVisualGroundAtPoint(x, y, z). */
+  IsVisualGroundAtPoint(point: { readonly x: number; readonly y: number; readonly z: number }): boolean;
+}
+
+type HopStateName = 'hop_pre' | 'hop_pst' | 'hop_antic';
+
+/**
+ * CommonStates.AddAmphibiousCreatureHopStates(states, config, anims, timelines, updates), Lua 1012-1180. `updates` is
+ * a parameter the Lua never reads.
+ */
+function AddAmphibiousCreatureHopStates<
+  Inst extends AmphibiousHopHost,
+  Name extends string,
+  Spec extends StateGraphSpec,
+>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  config?: {
+    swimming_clear_collision_frame?: number;
+    onenters?: Partial<Record<HopStateName, (inst: Inst) => void>>;
+    onexits?: Partial<Record<HopStateName, (inst: Inst) => void>>;
+  },
+  anims?: { pre?: string; loop?: string; pst?: string; antic?: string },
+  timelines?: Partial<Record<HopStateName, Timeline<Inst, Name, Spec>>>,
+  updates?: unknown,
+): void {
+  void updates;
+  // Lua 1013-1015
+  config = config ?? {};
+  anims = anims ?? {};
+  timelines = { ...(timelines ?? {}) };
+  // Lua 1017-1018
+  const onenters = config.onenters;
+  const onexits = config.onexits;
+  // Lua 1020-1026
+  const base_hop_pre_timeline = [
+    TimeEvent<Inst, Name, Spec>(config.swimming_clear_collision_frame ?? 0, inst => {
+      if (inst.sg.statemem.swimming) {
+        inst.physics.ClearCollidesWith(COLLISION.LIMITS);
+      }
+    }),
+  ];
+  // Lua 1027
+  timelines.hop_pre =
+    timelines.hop_pre === undefined ? base_hop_pre_timeline : [...timelines.hop_pre, ...base_hop_pre_timeline];
+  const { pre = 'jump', loop = 'jump_loop', pst = 'jump_pst', antic = 'jump_antic' } = anims;
+  const landing = (inst: Inst) => {
+    const p = inst.getPosition();
+    return !inst.IsVisualGroundAtPoint(p) && inst.GetCurrentPlatform() === undefined;
+  };
+
+  // Lua 1029-1114
+  states.push(
+    State<Inst, Name, Spec>({
+      name: 'hop_pre' as Name,
+      tags: ['doing', 'busy', 'jumping', 'canrotate'],
+      onenter: inst => {
+        inst.sg.statemem.swimming = inst.hasTag('swimming');
+        inst.AnimState.PlayAnimation(pre);
+        if (!inst.sg.statemem.swimming) {
+          inst.physics.ClearCollidesWith(COLLISION.LIMITS);
+        }
+        if (inst.components.embarker.HasDestination()) {
+          inst.sg.setTimeout(18 * FRAMES);
+          inst.components.embarker.StartMoving();
+        } else {
+          inst.sg.setTimeout(18 * FRAMES);
+          if (inst.landspeed) {
+            inst.components.locomotor.runspeed = inst.landspeed;
+          }
+          inst.components.locomotor.RunForward();
+        }
+
+        if (onenters?.hop_pre !== undefined) {
+          onenters.hop_pre(inst);
+        }
+      },
+      onupdate: luaFunction('hop_pre.onupdate', (inst: Inst, _dt?: number) => {
+        if (inst.components.embarker.HasDestination()) {
+          if (inst.sg.statemem.embarked) {
+            inst.components.embarker.Embark();
+            inst.sg.goToState('hop_pst', false);
+          } else if (inst.sg.statemem.timeout) {
+            inst.components.embarker.Cancel();
+
+            inst.sg.goToState('hop_pst', landing(inst));
+          }
+        } else if (
+          inst.sg.statemem.timeout ||
+          (inst.sg.statemem.tryexit && inst.sg.statemem.swimming === inst.IsVisualGroundAtPoint(inst.getPosition())) ||
+          (!inst.components.locomotor.dest && !inst.components.locomotor.WantsToMoveForward())
+        ) {
+          inst.components.embarker.Cancel();
+          inst.sg.goToState('hop_pst', landing(inst));
+        }
+      }),
+      timeline: timelines.hop_pre,
+      ontimeout: inst => {
+        inst.sg.statemem.timeout = true;
+      },
+      events: [
+        EventHandler<Inst, Name, 'done_embark_movement', Spec>('done_embark_movement', inst => {
+          if (!inst.AnimState.IsCurrentAnimation('jump_loop')) {
+            inst.AnimState.PlayAnimation(loop, false);
+            inst.components.amphibiouscreature.OnExitOcean();
+          }
+          inst.sg.statemem.embarked = true;
+        }),
+        EventHandler<Inst, Name, 'animover', Spec>('animover', inst => {
+          if (!inst.AnimState.IsCurrentAnimation('jump_loop')) {
+            if (inst.AnimState.AnimDone()) {
+              if (!inst.components.embarker.HasDestination()) {
+                inst.sg.statemem.tryexit = true;
+              }
+            }
+            inst.AnimState.PlayAnimation(loop, false);
+
+            inst.components.amphibiouscreature.OnExitOcean();
+          }
+        }),
+      ],
+      onexit: inst => {
+        inst.physics.CollidesWith(COLLISION.LIMITS);
+        if (inst.components.embarker.HasDestination()) {
+          inst.components.embarker.Cancel();
+        }
+
+        if (onexits?.hop_pre !== undefined) {
+          onexits.hop_pre(inst);
+        }
+      },
+    }),
+    // Lua 1116-1150
+    State<Inst, Name, Spec>({
+      name: 'hop_pst' as Name,
+      tags: ['busy', 'jumping'],
+      onenter: (inst, land_in_water) => {
+        if (land_in_water) {
+          inst.components.amphibiouscreature.OnEnterOcean();
+        } else {
+          inst.components.amphibiouscreature.OnExitOcean();
+        }
+
+        if (onenters?.hop_pst !== undefined) {
+          onenters.hop_pst(inst);
+        }
+
+        inst.AnimState.PlayAnimation(pst);
+      },
+      timeline: timelines.hop_pst,
+      events: [
+        EventHandler<Inst, Name, 'animover', Spec>('animover', inst => {
+          if (inst.AnimState.AnimDone()) {
+            inst.sg.goToState('idle');
+          }
+        }),
+      ],
+      onexit: inst => {
+        if (onexits?.hop_pst !== undefined) {
+          onexits.hop_pst(inst);
+        }
+      },
+    }),
+    // Lua 1152-1179
+    State<Inst, Name, Spec>({
+      name: 'hop_antic' as Name,
+      tags: ['doing', 'busy', 'jumping', 'canrotate'],
+      onenter: inst => {
+        inst.components.locomotor.StopMoving();
+        inst.sg.statemem.swimming = inst.hasTag('swimming');
+
+        inst.AnimState.PlayAnimation(antic);
+
+        inst.sg.setTimeout(30 * FRAMES);
+
+        if (onenters?.hop_antic !== undefined) {
+          onenters.hop_antic(inst);
+        }
+      },
+      timeline: timelines.hop_antic,
+      ontimeout: inst => {
+        inst.sg.goToState('hop_pre');
+      },
+      onexit: inst => {
+        if (onexits?.hop_antic !== undefined) {
+          onexits.hop_antic(inst);
+        }
+      },
+    }),
+  );
+}
+
+export const CommonStates = {
+  AddAmphibiousCreatureHopStates,
+  AddIdle,
+  AddSimpleActionState,
+  AddWalkStates,
+  AddRunStates,
+  AddHitState,
+  AddDeathState,
+  AddSleepStates,
+  AddSleepExStates,
+  AddFrozenStates,
+  AddCombatStates,
+  AddElectrocuteStates,
+  AddInitState,
+  AddCorpseStates,
+};

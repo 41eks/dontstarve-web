@@ -1,0 +1,40 @@
+import { addComponent } from './components';
+import { handEquipmentVisual, skinArchive, type EquipmentVisualFactory } from './equipmentVisual';
+import { GROUND_ITEM_DEFINITIONS } from './groundItems';
+
+import type { ItemEntity } from '@dontstarve-web/inventory';
+import { FarmTiller } from '../../componets/src/farmtiller';
+import { AddWeapon, GOLDENTOOLFACTOR, WILSON_ATTACK } from './handTool';
+
+const FARM_HOE_DAMAGE = WILSON_ATTACK * 0.5; // tuning.lua FARM_HOE_DAMAGE
+
+export type FarmHoeTool = 'farm_hoe' | 'golden_farm_hoe';
+
+/**
+ * farm_hoe.lua MakeFarmHoe fn, with golden's attackwear. Its finiteuses (FARM_HOE_USES, TILL consumption) is not
+ * ported: BufferedAction:Do's OnUsedAsItem does not wear the invobject for TILL yet.
+ */
+export function configureFarmHoeEntity(inst: ItemEntity): void {
+  inst.addTag('sharp');
+  const weapon = AddWeapon(inst, FARM_HOE_DAMAGE, false);
+  const farmtiller = addComponent(inst, 'farmtiller', FarmTiller);
+  farmtiller.map = inst.worldServices?.map;
+  if (inst.prefab === 'golden_farm_hoe') {
+    weapon.attackwear = 1 / GOLDENTOOLFACTOR;
+  }
+}
+
+const SWAPS = {
+  farm_hoe: { build: 'quagmire_hoe', symbol: 'swap_quagmire_hoe' },
+  golden_farm_hoe: { build: 'swap_goldenhoe', symbol: 'swap_goldenhoe' },
+} as const;
+
+/** Source prefab onequip/onunequip: the hoe's swap build, or only the skin's, named on the owner's AnimState. */
+export const farmHoeVisual: EquipmentVisualFactory = item => {
+  const tool = item.prefab as FarmHoeTool,
+    swap = SWAPS[tool];
+  // OverrideItemSkinSymbol replaces this specific held symbol even when a skin
+  // omits it entirely (the invisible skins). Do not recover the base tool.
+  const skin = skinArchive(tool, GROUND_ITEM_DEFINITIONS[tool].skinArchives, item.skinId);
+  return handEquipmentVisual(item, skin, swap.build, swap.symbol, [], true, false);
+};

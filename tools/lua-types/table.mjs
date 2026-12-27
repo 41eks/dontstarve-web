@@ -1,0 +1,182 @@
+// A type table: the functions of the declaration index with the evidence for each slot merged. A declaration wins;
+// otherwise the runtime samples and the static flow, and only without either a scenario's or stand-in's sample.
+import { luaSignatures } from '../lua-extractor/lua-signatures.mjs';
+import { solveFlow } from './solver.mjs';
+import { COMPONENT_DEPTH, componentResult } from './component-results.mjs';
+import { globalResult } from './globals.mjs';
+import { byUsage } from './uses.mjs';
+import { mergeSlot, typeText } from './slots.mjs';
+
+/** Lua tables come back as objects, and a sequence as an array or an object keyed by index: either reads as a list. */
+const list = value => (Array.isArray(value) ? value : Object.values(value ?? {}));
+
+/** Keep source distributions separate even if two scenarios call the same function with the same value. */
+function mergeSamples(into, samples) {
+  into ??= {};
+  for (const [source, slot] of Object.entries(samples)) {
+    into[source] = mergeSlot(into[source], slot);
+  }
+  return into;
+}
+
+/**
+ * The type of one slot. A declaration wins. Otherwise the Lua evidence: what the hook sampled in Lua (`runtime`) and
+ * what the code passes, assigns or returns (`static`); a static type adds to the runtime one. Only without either
+ * does a scenario's or stand-in's sample give the type, labelled with that source.
+ */
+function summary(samples = {}, declaration, returned = 0, usage = undefined) {
+  let { static: code, ...recordedSamples } = samples;
+  const sources = Object.keys(recordedSamples);
+  const all = sources.length ? Object.values(recordedSamples).reduce(mergeSlot, undefined) : undefined;
+  if (declaration) {
+    return { type: declaration, source: 'declaration', ...(all ? { observed: typeText(all) } : {}) };
+  }
+  const { runtime } = recordedSamples;
+  // What its uses narrow it to types a slot that no recording or code does.
+  if (!runtime && byUsage(code && typeText(code), usage)) {
+    return { type: usage, source: 'usage', ...(all ? { observed: typeText(all) } : {}) };
+  }
+  if (!all && !code) {
+    return { type: 'unknown', source: 'unknown' };
+  }
+  // What the code gives without evidence does not widen what the hook saw, nor stand for what a scenario recorded.
+  if (all && !runtime && code && Object.keys(code.atoms).every(atom => atom === 'unknown')) {
+    code = undefined;
+  }
+  if (runtime && code?.atoms.unknown) {
+    const { unknown, ...atoms } = code.atoms;
+    code = Object.keys(atoms).length ? { ...code, atoms, count: code.count - unknown } : undefined;
+  }
+  let selected;
+  let source;
+  if (runtime || code) {
+    selected = mergeSlot(mergeSlot(undefined, runtime), code);
+    const adds = code && Object.keys(code.atoms).some(atom => !runtime?.atoms[atom]);
+    source = !runtime ? 'static' : adds ? 'runtime+static' : 'runtime';
+  } else {
+    selected = all;
+    source = sources.length === 1 ? sources[0] : 'mixed';
+  }
+  // A shorter return leaves later positions nil, regardless of observation order. Keep raw counts intact.
+  const missing = all && returned > all.count && !selected.atoms.nil;
+  const type = typeText(selected) + (missing ? ' | undefined' : '');
+  return { type, source, ...(sources.length > 1 ? { observed: typeText(all) } : {}) };
+}
+
+/** The recorded samples of a slot with the static ones under `static`. */
+const withStatic = (samples, code) => (code ? { ...samples, static: code } : samples);
+
+// Wasmoon turns contiguous keys beginning at one into an array, including numeric string keys.
+function arities(counts) {
+  return Array.isArray(counts) ? Object.fromEntries(counts.map((count, i) => [i + 1, count])) : (counts ?? {});
+}
+
+/** Convert Lua sequences and debug names once, retaining the unmerged counts and shapes for inspection. */
+function observation(scenario, entry, declaration) {
+  const locals = Object.fromEntries(
+    declaration.locals.flatMap(({ key, debugName }) =>
+      Object.hasOwn(entry.locals, debugName) ? [[key, entry.locals[debugName]]] : [],
+    ),
+  );
+  const stubReturns = Object.entries(entry.stubReturns ?? {})
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, call]) => ({ ...call, arities: arities(call.arities), returns: list(call.returns) }));
+  return {
+    scenario,
+    calls: entry.calls,
+    params: list(entry.params),
+    ...(declaration.variadic ? { varargs: list(entry.varargs) } : {}),
+    returned: entry.returned ?? 0,
+    arities: arities(entry.arities),
+    returns: list(entry.returns),
+    locals,
+    ...(stubReturns.length ? { stubReturns } : {}),
+  };
+}
+
+/** Merge observations into declarations. A missing slot has no evidence, unlike an observed Lua nil. */
+/**
+ * `sourceRoot`, the DST scripts, types calls of the globals other files define (globals.mjs) and of the components'
+ * methods (component-results.mjs, `componentDepth` files deep); without it they have no evidence.
+ */
+export function mergeTables(declarations, tables, { sourceRoot, solver, componentDepth = COMPONENT_DEPTH } = {}) {
+  const merged = new Map(
+    declarations.map(declaration => [
+      declaration.id,
+      { declaration, observations: [], calls: 0, returned: 0, params: [], varargs: [], returns: [], locals: new Map() },
+    ]),
+  );
+  const explored = new Map();
+  for (const { scenario, functions, outcomes } of tables) {
+    for (const [id, outcome] of Object.entries(outcomes ?? {})) {
+      explored.set(id, outcome);
+    }
+    for (const [key, entry] of Object.entries(functions)) {
+      const into = merged.get(key);
+      if (!into) {
+        throw new Error(`No declaration for recorded function ${key}`);
+      }
+      const sample = observation(scenario, entry, into.declaration);
+      into.observations.push(sample);
+      into.calls += sample.calls;
+      into.returned += sample.returned;
+      for (const field of ['params', 'varargs', 'returns']) {
+        sample[field]?.forEach((samples, i) => {
+          into[field][i] = mergeSamples(into[field][i], samples);
+        });
+      }
+      for (const [name, samples] of Object.entries(sample.locals)) {
+        into.locals.set(name, mergeSamples(into.locals.get(name), samples));
+      }
+    }
+  }
+  const flow = solveFlow(declarations, merged, {
+    globalResult: sourceRoot && (name => globalResult(sourceRoot, name, mergeTables)),
+    componentResult:
+      sourceRoot &&
+      ((component, method, position) =>
+        componentResult(sourceRoot, component, method, position, { depth: componentDepth, merge: mergeTables })),
+    // The constants are known once loadLuaConstants has run the scripts.
+    constantType: sourceRoot && (path => luaSignatures(sourceRoot)?.constant(path)?.type),
+    ...solver,
+  });
+  return [...merged.values()].map(entry => {
+    const { params, locals, selfType, declaredReturns = [], flow: _flow, ...fn } = entry.declaration;
+    const code = flow.get(fn.id) ?? { params: [], locals: new Map(), returns: [] };
+    const length = Math.max(entry.returns.length, declaredReturns.length, code.returns.length);
+    const returns = Array.from({ length }, (_, i) =>
+      summary(withStatic(entry.returns[i], code.returns[i]), declaredReturns[i], entry.returned),
+    );
+    const hasReturns = entry.returned || declaredReturns.length || code.returns.length;
+    const varargs = entry.varargs.map(samples => summary(samples));
+    const localTypes = locals.map(({ key, declaredType }) => [
+      key,
+      summary(withStatic(entry.locals.get(key), code.locals.get(key)), declaredType, 0, code.usage?.locals.get(key)),
+    ]);
+    return {
+      ...fn,
+      calls: entry.calls,
+      params: params.map(({ name, declaredType }, i) => ({
+        name,
+        ...summary(
+          withStatic(entry.params[i], code.params[i]),
+          (i === 0 && selfType) || declaredType,
+          0,
+          code.usage?.params[i],
+        ),
+      })),
+      ...(fn.variadic ? { varargs: varargs.map(slot => slot.type) } : {}),
+      returns: hasReturns ? returns.map(slot => slot.type) : null,
+      locals: Object.fromEntries(localTypes.map(([key, slot]) => [key, slot.type])),
+      sources: {
+        ...(fn.variadic ? { varargs: varargs.map(slot => slot.source) } : {}),
+        returns: hasReturns ? returns.map(slot => slot.source) : null,
+        locals: Object.fromEntries(localTypes.map(([key, slot]) => [key, slot.source])),
+      },
+      ...(code.conflicts?.length ? { conflicts: code.conflicts } : {}),
+      ...(code.evidence ? { evidence: code.evidence } : {}),
+      ...(explored.has(fn.id) ? { explored: explored.get(fn.id) } : {}),
+      observations: entry.observations,
+    };
+  });
+}

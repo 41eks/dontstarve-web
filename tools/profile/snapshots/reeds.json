@@ -1,0 +1,2033 @@
+{
+  "version": 1,
+  "prefab": "reeds",
+  "file": "prefabs/reeds.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/reeds.lua",
+      "sha256": "c5c5cc17aef3481623ae6bd070ebfac148d535f1c0aed35de1bbad13876df7af"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/reeds.lua",
+      "name": "onpickedfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 15,
+      "endLine": 19,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/reeds.lua",
+      "name": "onregenfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 21,
+      "endLine": 24,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/reeds.lua",
+      "name": "makeemptyfn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 26,
+      "endLine": 28,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/reeds.lua",
+      "name": "MakeReeds",
+      "parameters": [
+        "name",
+        "build",
+        "icon"
+      ],
+      "startLine": 30,
+      "endLine": 83,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/reeds.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 31,
+      "endLine": 80,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 82
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "onpickedfn",
+      "startLine": 15,
+      "endLine": 19,
+      "text": "local function onpickedfn(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onregenfn",
+      "startLine": 21,
+      "endLine": 24,
+      "text": "local function onregenfn(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "makeemptyfn",
+      "startLine": 26,
+      "endLine": 28,
+      "text": "local function makeemptyfn(inst)"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "picking",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 17,
+      "within": "onpickedfn",
+      "ran": false
+    },
+    {
+      "clip": "picked",
+      "kind": "push",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 18,
+      "within": "onpickedfn",
+      "ran": false
+    },
+    {
+      "clip": "grow",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 22,
+      "within": "onregenfn",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 23,
+      "within": "onregenfn",
+      "ran": false
+    },
+    {
+      "clip": "picked",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 27,
+      "within": "makeemptyfn",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/reeds.lua",
+      "line": 47,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/grass.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/reeds.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        },
+        {
+          "path": "reeds",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 34
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 36
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 37
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 38
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "reeds.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 40
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "plant"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 42
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "silviculture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 43
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "grass"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 45
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "reeds"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 46
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 47
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 49
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "cutreeds"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "REEDS_REGROW_TIME",
+          "SMALL_FUEL"
+        ],
+        "animationFrames": {
+          "grass": 2,
+          "idle": 84,
+          "picking": 19,
+          "picked": 2,
+          "idle_dead": 1,
+          "empty": 1,
+          "rustle": 14,
+          "grow": 41,
+          "dropped": 2,
+          "dug": 26,
+          "full_to_dead": 20,
+          "empty_to_dead": 12,
+          "dead_to_empty": 12,
+          "rustle_empty": 12,
+          "rustle_dead": 12,
+          "grass_part": 38,
+          "snowman_decor": 16,
+          "snowman_decor_flip": 16
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/grass.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/reeds.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        },
+        {
+          "path": "reeds",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 34
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 36
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 37
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 38
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "reeds.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 40
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "plant"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 42
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "silviculture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 43
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "grass"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 45
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "reeds"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 46
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 47
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            49
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.8867207781085538,
+            0.8867207781085538,
+            0.8867207781085538,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 57
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pickable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dontstarve/wilson/pickup_reeds"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "picksound",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 60
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "cutreeds",
+            1440
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUp",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 61
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 24,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "onregenfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onregenfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 62
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 19,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "onpickedfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 15
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onpickedfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 63
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 28,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "makeemptyfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 26
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 64
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 70
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 3,
+              "endLine": 1837,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnStartRegrowth",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 1834
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1844
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "despawnedfromhaunt",
+            {
+              "endColumn": 3,
+              "endLine": 1842,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "RemoveFromRegrowthManager",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1838
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1837,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnStartRegrowth",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 1834
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnStartRegrowth",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1846
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.967946763191364
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.234635271916945
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.0192013731013674
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "iswinter",
+            {
+              "endColumn": 3,
+              "endLine": 828,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "TogglePickable",
+              "parameters": [
+                "pickable",
+                "iswinter"
+              ],
+              "startColumn": 0,
+              "startLine": 822
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WatchWorldState",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 831
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Resume",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 826
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1175
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1188,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1176
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1176
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "cutreeds"
+      ],
+      "tuning": {
+        "REEDS_REGROW_TIME": 1440,
+        "SMALL_FUEL": 15
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "master": true,
+        "seed": 43,
+        "tuning": [
+          "REEDS_REGROW_TIME",
+          "SMALL_FUEL"
+        ],
+        "animationFrames": {
+          "grass": 2,
+          "idle": 84,
+          "picking": 19,
+          "picked": 2,
+          "idle_dead": 1,
+          "empty": 1,
+          "rustle": 14,
+          "grow": 41,
+          "dropped": 2,
+          "dug": 26,
+          "full_to_dead": 20,
+          "empty_to_dead": 12,
+          "dead_to_empty": 12,
+          "rustle_empty": 12,
+          "rustle_dead": 12,
+          "grass_part": 38,
+          "snowman_decor": 16,
+          "snowman_decor_flip": 16
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/grass.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "anim/reeds.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "sound/common.fsb",
+          "type": "SOUND"
+        },
+        {
+          "path": "reeds",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 34
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 36
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 37
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 38
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "reeds.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 40
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "plant"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 42
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "silviculture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 43
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "grass"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 45
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "reeds"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 46
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 47
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 49
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            9
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFrame",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 55
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.9483546976069135,
+            0.9483546976069135,
+            0.9483546976069135,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 57
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "pickable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "dontstarve/wilson/pickup_reeds"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "picksound",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 60
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "cutreeds",
+            1440
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUp",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 61
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 24,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "onregenfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 21
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onregenfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 62
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 19,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "onpickedfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 15
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onpickedfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 63
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 28,
+              "file": "prefabs/reeds.lua",
+              "kind": "callback",
+              "name": "makeemptyfn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 26
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "makeemptyfn",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 64
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 66
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 69
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/reeds.lua",
+            "line": 70
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 3,
+              "endLine": 1837,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnStartRegrowth",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 1834
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1844
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "despawnedfromhaunt",
+            {
+              "endColumn": 3,
+              "endLine": 1842,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "RemoveFromRegrowthManager",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 1838
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1845
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 1837,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnStartRegrowth",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 1834
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnStartRegrowth",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1846
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.760842374373282
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.762981454644368
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.000782318090911
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "iswinter",
+            {
+              "endColumn": 3,
+              "endLine": 828,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "TogglePickable",
+              "parameters": [
+                "pickable",
+                "iswinter"
+              ],
+              "startColumn": 0,
+              "startLine": 822
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "WatchWorldState",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 831
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Resume",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 826
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1175
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1188,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1176
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1176
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "cutreeds"
+      ],
+      "tuning": {
+        "REEDS_REGROW_TIME": 1440,
+        "SMALL_FUEL": 15
+      }
+    }
+  ]
+}

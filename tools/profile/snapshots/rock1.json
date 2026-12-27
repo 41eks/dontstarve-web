@@ -1,0 +1,3714 @@
+{
+  "version": 1,
+  "prefab": "rock1",
+  "file": "prefabs/rocks.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/rocks.lua",
+      "sha256": "d5bb56015b249398dc60d242bfe3d935312118810e8d705526405e81c84ad868"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "OnWork",
+      "parameters": [
+        "inst",
+        "worker",
+        "workleft"
+      ],
+      "startLine": 168,
+      "endLine": 200,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "setPetrifiedTreeSize",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 202,
+      "endLine": 228,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "onsave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 230,
+      "endLine": 232,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "onload",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 234,
+      "endLine": 241,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "baserock_fn",
+      "parameters": [
+        "bank",
+        "build",
+        "anim",
+        "minimapicon",
+        "tag",
+        "multcolour"
+      ],
+      "startLine": 243,
+      "endLine": 313,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock1_fn",
+      "parameters": [],
+      "startLine": 315,
+      "endLine": 325,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 524
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock2_fn",
+      "parameters": [],
+      "startLine": 327,
+      "endLine": 337,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 525
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_flintless_fn",
+      "parameters": [],
+      "startLine": 339,
+      "endLine": 349,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 526
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_flintless_med",
+      "parameters": [],
+      "startLine": 351,
+      "endLine": 363,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 527
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_flintless_low",
+      "parameters": [],
+      "startLine": 365,
+      "endLine": 376,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 528
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_moon",
+      "parameters": [],
+      "startLine": 378,
+      "endLine": 389,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 529
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "OnRockMoonCapsuleWorkFinished",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 391,
+      "endLine": 405,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_moon_shell",
+      "parameters": [],
+      "startLine": 407,
+      "endLine": 423,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 530
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "on_save_moonglass",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 425,
+      "endLine": 427,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "set_moonglass_type",
+      "parameters": [
+        "inst",
+        "new_type"
+      ],
+      "startLine": 429,
+      "endLine": 434,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "on_load_moonglass",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 436,
+      "endLine": 440,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_moon_glass",
+      "parameters": [],
+      "startLine": 442,
+      "endLine": 463,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 531
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree_common",
+      "parameters": [
+        "size"
+      ],
+      "startLine": 465,
+      "endLine": 502,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree",
+      "parameters": [],
+      "startLine": 504,
+      "endLine": 506,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 532
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree_short",
+      "parameters": [],
+      "startLine": 508,
+      "endLine": 510,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 535
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree_med",
+      "parameters": [],
+      "startLine": 512,
+      "endLine": 514,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 533
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree_tall",
+      "parameters": [],
+      "startLine": 516,
+      "endLine": 518,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 534
+        }
+      ]
+    },
+    {
+      "file": "prefabs/rocks.lua",
+      "name": "rock_petrified_tree_old",
+      "parameters": [],
+      "startLine": 520,
+      "endLine": 522,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 536
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnWork",
+      "startLine": 174,
+      "endLine": 176,
+      "text": "if inst.showCloudFXwhenRemoved then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnWork",
+      "startLine": 188,
+      "endLine": 195,
+      "text": "if --IsSpecialEventActive(SPECIAL_EVENTS.HALLOWED_NIGHTS) and"
+    },
+    {
+      "kind": "function",
+      "name": "setPetrifiedTreeSize",
+      "startLine": 202,
+      "endLine": 228,
+      "text": "local function setPetrifiedTreeSize(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "onsave",
+      "startLine": 230,
+      "endLine": 232,
+      "text": "local function onsave(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "onload",
+      "startLine": 234,
+      "endLine": 241,
+      "text": "local function onload(inst, data)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "baserock_fn",
+      "startLine": 261,
+      "endLine": 269,
+      "text": "if type(anim) == \"table\" then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "baserock_fn",
+      "startLine": 278,
+      "endLine": 279,
+      "text": "if tag then"
+    },
+    {
+      "kind": "function",
+      "name": "rock2_fn",
+      "startLine": 327,
+      "endLine": 337,
+      "text": "local function rock2_fn()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_flintless_fn",
+      "startLine": 339,
+      "endLine": 349,
+      "text": "local function rock_flintless_fn()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_flintless_med",
+      "startLine": 351,
+      "endLine": 363,
+      "text": "local function rock_flintless_med()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_flintless_low",
+      "startLine": 365,
+      "endLine": 376,
+      "text": "local function rock_flintless_low()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_moon",
+      "startLine": 378,
+      "endLine": 389,
+      "text": "local function rock_moon()"
+    },
+    {
+      "kind": "function",
+      "name": "OnRockMoonCapsuleWorkFinished",
+      "startLine": 391,
+      "endLine": 405,
+      "text": "local function OnRockMoonCapsuleWorkFinished(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "rock_moon_shell",
+      "startLine": 407,
+      "endLine": 423,
+      "text": "local function rock_moon_shell()"
+    },
+    {
+      "kind": "function",
+      "name": "on_save_moonglass",
+      "startLine": 425,
+      "endLine": 427,
+      "text": "local function on_save_moonglass(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "set_moonglass_type",
+      "startLine": 429,
+      "endLine": 434,
+      "text": "local function set_moonglass_type(inst, new_type)"
+    },
+    {
+      "kind": "function",
+      "name": "on_load_moonglass",
+      "startLine": 436,
+      "endLine": 440,
+      "text": "local function on_load_moonglass(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "rock_moon_glass",
+      "startLine": 442,
+      "endLine": 463,
+      "text": "local function rock_moon_glass()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree_common",
+      "startLine": 465,
+      "endLine": 502,
+      "text": "local function rock_petrified_tree_common(size)"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree",
+      "startLine": 504,
+      "endLine": 506,
+      "text": "local function rock_petrified_tree()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree_short",
+      "startLine": 508,
+      "endLine": 510,
+      "text": "local function rock_petrified_tree_short()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree_med",
+      "startLine": 512,
+      "endLine": 514,
+      "text": "local function rock_petrified_tree_med()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree_tall",
+      "startLine": 516,
+      "endLine": 518,
+      "text": "local function rock_petrified_tree_tall()"
+    },
+    {
+      "kind": "function",
+      "name": "rock_petrified_tree_old",
+      "startLine": 520,
+      "endLine": 522,
+      "text": "local function rock_petrified_tree_old()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "low",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rocks.lua",
+      "line": 198,
+      "within": "OnWork",
+      "ran": true
+    },
+    {
+      "clip": "med",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rocks.lua",
+      "line": 198,
+      "within": "OnWork",
+      "ran": true
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rocks.lua",
+      "line": 198,
+      "within": "OnWork",
+      "ran": true
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 316,
+      "within": "rock1_fn",
+      "ran": true
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 328,
+      "within": "rock2_fn",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 340,
+      "within": "rock_flintless_fn",
+      "ran": false
+    },
+    {
+      "clip": "med",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 352,
+      "within": "rock_flintless_med",
+      "ran": false
+    },
+    {
+      "clip": "low",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 366,
+      "within": "rock_flintless_low",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 379,
+      "within": "rock_moon",
+      "ran": false
+    },
+    {
+      "clip": "break",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/rocks.lua",
+      "line": 403,
+      "within": "OnRockMoonCapsuleWorkFinished",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 408,
+      "within": "rock_moon_shell",
+      "ran": false
+    },
+    {
+      "clip": "full",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 443,
+      "within": "rock_moon_glass",
+      "ran": false
+    },
+    {
+      "dynamic": "{ \"petrify_in\", \"full\" }",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "via": "baserock_fn",
+      "file": "prefabs/rocks.lua",
+      "line": 466,
+      "within": "rock_petrified_tree_common",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/rock.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rock",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "rock1",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "nitre",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 65
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock2",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "goldnugget",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "goldnugget",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 76
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 87
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_med",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.4
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 96
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_low",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.2
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 104
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.6
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 111
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_shell",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 121
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_glass",
+            [
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 131
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.75
+              ],
+              [
+                "nitre",
+                0.4
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 138
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_tall",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.65
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 145
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_short",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 153
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_old",
+            [
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 160
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 246
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 247
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 248
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 249
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 250
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rock.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 255
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 258
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 259
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 271
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 272
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "boulder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 277
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 282
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "nitre",
+        "flint",
+        "goldnugget",
+        "moonrocknugget",
+        "moonglass",
+        "moonrockseed",
+        "rock_break_fx",
+        "collapse_small",
+        "spooked_spider_rock_fx"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "ROCKS_MINE",
+          "ROCKS_MINE_MED",
+          "ROCKS_MINE_LOW",
+          "PETRIFIED_TREE_OLD",
+          "PETRIFIED_TREE_TALL",
+          "PETRIFIED_TREE_SMALL",
+          "PETRIFIED_TREE_NORMAL",
+          "MINE_SPOOKED_MULT_HIGH",
+          "MINE_SPOOKED_MULT_LOW"
+        ],
+        "spawnStubs": [
+          "rock_break_fx"
+        ],
+        "steps": [
+          {
+            "work": [
+              "SetOnWorkCallback",
+              3
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              1
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback",
+              0
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/rock.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rock",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "rock1",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "nitre",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 65
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock2",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "goldnugget",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "goldnugget",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 76
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 87
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_med",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.4
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 96
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_low",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.2
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 104
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.6
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 111
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_shell",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 121
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_glass",
+            [
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 131
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.75
+              ],
+              [
+                "nitre",
+                0.4
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 138
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_tall",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.65
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 145
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_short",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 153
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_old",
+            [
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 160
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 246
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 247
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 248
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 249
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 250
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rock.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 255
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 258
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 259
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 271
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 272
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "boulder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 277
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 282
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_deps",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 289
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 291
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 293
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.MINE"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 294
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 295
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 200,
+              "file": "prefabs/rocks.lua",
+              "kind": "callback",
+              "name": "OnWork",
+              "parameters": [
+                "inst",
+                "worker",
+                "workleft"
+              ],
+              "startColumn": 0,
+              "startLine": 168
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 296
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            0.9654060890197841,
+            0.9654060890197841,
+            0.9654060890197841,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 301
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 304
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ROCK"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 305
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 903
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 904
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "rock1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 322
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 198
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "low"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 198
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "rock_break_fx",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 171
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 171
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 172
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 180
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "nitre",
+        "flint",
+        "goldnugget",
+        "moonrocknugget",
+        "moonglass",
+        "moonrockseed",
+        "rock_break_fx",
+        "collapse_small",
+        "spooked_spider_rock_fx"
+      ],
+      "tuning": {
+        "MINE_SPOOKED_MULT_HIGH": 0.315,
+        "MINE_SPOOKED_MULT_LOW": 0.1,
+        "PETRIFIED_TREE_NORMAL": 3,
+        "PETRIFIED_TREE_OLD": 1,
+        "PETRIFIED_TREE_SMALL": 2,
+        "PETRIFIED_TREE_TALL": 4,
+        "ROCKS_MINE": 6,
+        "ROCKS_MINE_LOW": 2,
+        "ROCKS_MINE_MED": 4
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "master": true,
+        "seed": 43,
+        "tuning": [
+          "ROCKS_MINE",
+          "ROCKS_MINE_MED",
+          "ROCKS_MINE_LOW",
+          "PETRIFIED_TREE_OLD",
+          "PETRIFIED_TREE_TALL",
+          "PETRIFIED_TREE_SMALL",
+          "PETRIFIED_TREE_NORMAL",
+          "MINE_SPOOKED_MULT_HIGH",
+          "MINE_SPOOKED_MULT_LOW"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/rock.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "rock",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "rock1",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "nitre",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 65
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock2",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "goldnugget",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "goldnugget",
+                0.25
+              ],
+              [
+                "flint",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 76
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.6
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 87
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_med",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.4
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 96
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_flintless_low",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.2
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 104
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.6
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 111
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_shell",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "flint",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                1
+              ],
+              [
+                "moonrocknugget",
+                0.3
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 121
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_moon_glass",
+            [
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                1
+              ],
+              [
+                "moonglass",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 131
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.75
+              ],
+              [
+                "nitre",
+                0.4
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 138
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_tall",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.65
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 145
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_short",
+            [
+              [
+                "rocks",
+                1
+              ],
+              [
+                "rocks",
+                0.35
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.25
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 153
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            "rock_petrified_tree_old",
+            [
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "rocks",
+                0.5
+              ],
+              [
+                "nitre",
+                0.25
+              ],
+              [
+                "flint",
+                0.75
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 160
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 246
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 247
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 248
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 249
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 250
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 651
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 652
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 653
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            512
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 654
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024,
+            16384
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 655
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 660
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "rock.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 255
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 258
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "rock"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 259
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 271
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "full"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 272
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow",
+            "snow",
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 836
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 837
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 839
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "boulder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 277
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 282
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_deps",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 289
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 291
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 293
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.MINE"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 294
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 295
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 200,
+              "file": "prefabs/rocks.lua",
+              "kind": "callback",
+              "name": "OnWork",
+              "parameters": [
+                "inst",
+                "worker",
+                "workleft"
+              ],
+              "startColumn": 0,
+              "startLine": 168
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 296
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            0.8836781184134739,
+            0.8836781184134739,
+            0.8836781184134739,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMultColour",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 301
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 304
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ROCK"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "nameoverride",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 305
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "SnowCovered"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 843
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "snow"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 850
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "lunarhailbuildup"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 888
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lunarhailbuildupworkablestatechanged",
+            {
+              "endColumn": 3,
+              "endLine": 885,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "OnLunarHailBuildupWorkableStateChanged",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 883
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 889
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 881,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "UpdateLunarHailBuildup",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 857
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "updatelunarhailbuilduptask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 890
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetTotalWorkAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 903
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMoonGlassAmount",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 904
+          },
+          "target": "components.lunarhailbuildup"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1108
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1109
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1121,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1110
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1110
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "rock1"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetChanceLootTable",
+          "source": {
+            "file": "prefabs/rocks.lua",
+            "line": 322
+          },
+          "target": "components.lootdropper"
+        }
+      ],
+      "prefabDependencies": [
+        "rocks",
+        "nitre",
+        "flint",
+        "goldnugget",
+        "moonrocknugget",
+        "moonglass",
+        "moonrockseed",
+        "rock_break_fx",
+        "collapse_small",
+        "spooked_spider_rock_fx"
+      ],
+      "tuning": {
+        "MINE_SPOOKED_MULT_HIGH": 0.315,
+        "MINE_SPOOKED_MULT_LOW": 0.1,
+        "PETRIFIED_TREE_NORMAL": 3,
+        "PETRIFIED_TREE_OLD": 1,
+        "PETRIFIED_TREE_SMALL": 2,
+        "PETRIFIED_TREE_TALL": 4,
+        "ROCKS_MINE": 6,
+        "ROCKS_MINE_LOW": 2,
+        "ROCKS_MINE_MED": 4
+      }
+    }
+  ]
+}

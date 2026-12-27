@@ -1,0 +1,387 @@
+:host {
+  display: contents;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+.craft-panel,
+.craft-panel * {
+  box-sizing: border-box;
+}
+
+.craft-panel {
+  --wood: #765332;
+  --wood-dark: #2a1d15;
+  --ink: #191a18;
+  --night: #192329;
+  --paper: #c8bfaa;
+  /* constants.lua BROWN. */
+  --brown: rgb(97 73 46);
+  /* left_root's SCALEMODE_PROPORTIONAL scale, set from the window size. */
+  --craft-hud-scale: 1;
+  /* craftingmenu_hud.lua opened_pos: the 500-unit frame is centred 275 units right of the left-middle anchor. */
+  --craft-panel-offset-x: 25px;
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  left: 0;
+  /* craftingmenu_widget.lua MakeFrame(500, HEIGHT = 600), in UI units. */
+  width: 500px;
+  height: 600px;
+  display: grid;
+  /*
+   * MakeFilterPanel's 147 units (top row, divider and two filter rows), the recipe grid's 3.5 rows of 66 (231),
+   * its bottom divider, then the details.
+   */
+  grid-template-rows: var(--craft-filter-height, 147px) var(--craft-grid-height, 231px) 10px 1fr;
+  color: var(--ink);
+  text-align: left;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(var(--craft-hud-scale)) translateX(var(--craft-panel-offset-x));
+  transform-origin: left center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+}
+
+/* CraftingMenuWidget owns the filter panel and recipe grid styles. */
+.craft-arrow,
+.craft-build {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.craft-recipe-asset {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 34px;
+  padding: 8px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.craft-placeholder {
+  --placeholder-color: #777;
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 34px;
+  place-items: center;
+  overflow: hidden;
+  color: rgb(255 255 255 / 86%);
+  border: 2px solid rgb(0 0 0 / 48%);
+  border-radius: 3px 12px 4px 9px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 28%), transparent 45%), var(--placeholder-color);
+  font: 800 17px/1 var(--sans);
+  text-shadow: 1px 1px 1px #151515;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 8%);
+  transform: rotate(-2deg);
+}
+
+.craft-placeholder::after {
+  content: '';
+  position: absolute;
+  right: 7%;
+  bottom: 10%;
+  width: 32%;
+  height: 8%;
+  background: rgb(20 20 20 / 24%);
+  transform: rotate(-35deg);
+}
+
+.craft-scroll-marker {
+  position: relative;
+}
+
+.craft-detail {
+  /*
+   * craftingmenu_details.lua with panel_width 460: the left half (230, centred 115 units left of the middle) holds the
+   * name, divider and description; the right root, centred 120 units right, stacks the skins selector (110 × 0.85),
+   * the ingredients (45) and the build button (65 × 0.7).
+   */
+  position: relative;
+  display: grid;
+  grid-template-columns: 230px 230px;
+  grid-template-rows: 6px 94px 13px 48px 6px 45px;
+  grid-template-areas:
+    'copy .'
+    'copy preview'
+    'copy .'
+    'copy materials'
+    'copy .'
+    'copy build';
+  column-gap: 5px;
+  padding: 0 15px 0 20px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.craft-copy {
+  grid-area: copy;
+  align-self: start;
+  min-width: 0;
+}
+
+.craft-detail-heading {
+  /* The name (UIFONT 30) is centred over the half, then a 4-unit BROWN line 40 units below the top. */
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 16px 4px;
+  border-bottom: 4px solid var(--brown);
+}
+
+.craft-detail-favorite {
+  /* The favourite button is centred 2 units from the half's left edge. */
+  position: absolute;
+  top: 5px;
+  left: -12.5px;
+  display: block;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.craft-detail-favorite [data-atlas] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.craft-detail-favorite-checked {
+  opacity: 0;
+}
+
+.craft-detail-favorite[aria-pressed='true'] .craft-detail-favorite-unchecked {
+  opacity: 0;
+}
+
+.craft-detail-favorite[aria-pressed='true'] .craft-detail-favorite-checked {
+  opacity: 1;
+}
+
+.craft-detail h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #eee7d7;
+  text-align: center;
+  text-shadow: 1px 1px 2px #000;
+  font: 800 30px/1 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.craft-copy p {
+  /* BODYTEXTFONT 25, at most two lines, centred. */
+  display: -webkit-box;
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: #eee7d7;
+  text-align: center;
+  text-shadow: 1px 1px 2px #000;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 25px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.craft-preview {
+  /* craftingmenu_skinselector.lua: a 220 × 110 spinner at SCALE 0.85 between two BROWN lines; its text is hidden. */
+  position: relative;
+  grid-area: preview;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  width: 187px;
+  min-width: 0;
+  align-items: center;
+  border-block: 2px solid var(--brown);
+  background: rgb(113 91 61 / 20%);
+}
+
+.craft-selected-icon {
+  /* The spinner's fgimage: a 64-unit image at 1.2 × 0.85. */
+  height: 65px;
+}
+
+.craft-placeholder-large {
+  font-size: 31px;
+}
+
+.craft-preview strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.craft-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 64px;
+  padding: 0;
+  background: transparent;
+}
+
+.craft-arrow img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.craft-arrow:hover {
+  transform: scale(1.1);
+}
+
+.craft-arrow:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.craft-arrow:disabled:hover {
+  transform: none;
+}
+
+.craft-arrow:active img {
+  transform: translateY(1px);
+}
+
+.craft-materials {
+  /* craftingmenu_ingredients.lua: 64-unit ingredients 10 apart at INGREDIENTS_SCALE 0.75, shrunk past four. */
+  display: flex;
+  grid-area: materials;
+  justify-self: center;
+  align-items: center;
+  gap: 7.5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.craft-materials:has(> :nth-child(5)) {
+  transform: scale(calc(4 / 5));
+}
+
+.craft-materials:has(> :nth-child(6)) {
+  transform: scale(calc(4 / 6));
+}
+
+.craft-material {
+  position: relative;
+  display: flex;
+  width: 48px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.craft-material-asset {
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border: 2px solid #34251b;
+  background: #dfd5bc;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.craft-material.missing-materials .craft-material-asset,
+.craft-material.missing-materials .craft-placeholder-material {
+  background: #a73129;
+}
+
+.craft-placeholder-material {
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  border-radius: 2px;
+  background-color: #eee4cb;
+}
+
+.craft-material-count {
+  /* ingredientui.lua: the quantity (24 × 0.75) sits 7 right of and 32 below the image centre. */
+  position: absolute;
+  top: 39px;
+  left: 5px;
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 18px;
+  text-shadow:
+    -1px -1px 0 #eee,
+    1px -1px 0 #eee,
+    -1px 1px 0 #eee,
+    1px 1px 0 #eee;
+}
+
+.has-materials {
+  color: #20251d;
+}
+
+.missing-materials {
+  color: #aa2f29;
+}
+
+.craft-build {
+  /* An ImageButton at 0.7: 145–300 × 65 around its 40-unit text. */
+  grid-area: build;
+  align-self: center;
+  justify-self: center;
+  min-width: 102px;
+  max-width: 210px;
+  height: 45px;
+  color: #1d211e;
+  border: 3px solid #3b3328;
+  border-radius: 3px;
+  background: #b9b8a7;
+  font-size: 28px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 2px #e0ddcb,
+    2px 2px 0 rgb(0 0 0 / 35%);
+}
+
+.craft-build:disabled {
+  color: #67655d;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.craft-build:not(:disabled):hover {
+  background: #d2cfb8;
+  transform: translateY(-1px);
+}
+
+.craft-panel.is-collapsed {
+  /* closed_pos is 530 units left of opened_pos: only the right side piece stays on screen. */
+  --craft-panel-offset-x: -505px;
+  pointer-events: none;
+}
+
+.craft-panel button:focus-visible {
+  outline: 3px solid #f5d36d;
+  outline-offset: 2px;
+}

@@ -1,0 +1,2978 @@
+{
+  "version": 1,
+  "prefab": "wormlight_lesser",
+  "file": "prefabs/wormlight.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/floater.lua",
+      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/float_fx.lua",
+      "sha256": "c4c700cca4331d72322f03889a1ed3b3fe021021b3874f12d5b6ec496547da3d"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabs/wormlight.lua",
+      "sha256": "0c688f26c383425e4d7fd57dc8a72f8a74a80f04ead505d6b428bb16b3df1485"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "create_light",
+      "parameters": [
+        "eater",
+        "lightprefab"
+      ],
+      "startLine": 30,
+      "endLine": 50,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "item_oneaten",
+      "parameters": [
+        "inst",
+        "eater"
+      ],
+      "startLine": 52,
+      "endLine": 54,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lesseritem_oneaten",
+      "parameters": [
+        "inst",
+        "eater"
+      ],
+      "startLine": 56,
+      "endLine": 58,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "item_commonfn",
+      "parameters": [
+        "bank",
+        "build",
+        "masterfn"
+      ],
+      "startLine": 60,
+      "endLine": 115,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "itemfn",
+      "parameters": [],
+      "startLine": 117,
+      "endLine": 131,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 426
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lesseritemfn",
+      "parameters": [],
+      "startLine": 133,
+      "endLine": 147,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 427
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_resume",
+      "parameters": [
+        "inst",
+        "time"
+      ],
+      "startLine": 166,
+      "endLine": 168,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_start",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 170,
+      "endLine": 172,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "pushbloom",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 174,
+      "endLine": 180,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "popbloom",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 182,
+      "endLine": 188,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "OnOwnerChange",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 191,
+      "endLine": 244,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_ontarget",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 246,
+      "endLine": 276,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "forceremove",
+      "parameters": [],
+      "startLine": 252,
+      "endLine": 254,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_onfinish",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 278,
+      "endLine": 292,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_onremove",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 294,
+      "endLine": 296,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "light_commonfn",
+      "parameters": [
+        "duration",
+        "fxprefab"
+      ],
+      "startLine": 298,
+      "endLine": 326,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lightfn",
+      "parameters": [],
+      "startLine": 328,
+      "endLine": 330,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 428
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lesserlightfn",
+      "parameters": [],
+      "startLine": 332,
+      "endLine": 334,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 429
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "greaterlightfn",
+      "parameters": [],
+      "startLine": 336,
+      "endLine": 338,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 430
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "OnUpdateLight",
+      "parameters": [
+        "inst",
+        "dframes"
+      ],
+      "startLine": 342,
+      "endLine": 357,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "OnLightDirty",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 359,
+      "endLine": 364,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "setprogress",
+      "parameters": [
+        "inst",
+        "percent"
+      ],
+      "startLine": 366,
+      "endLine": 369,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "setdead",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 371,
+      "endLine": 374,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lightfx_commonfn",
+      "parameters": [
+        "duration"
+      ],
+      "startLine": 376,
+      "endLine": 412,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lightfxfn",
+      "parameters": [],
+      "startLine": 414,
+      "endLine": 416,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 431
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "lesserlightfxfn",
+      "parameters": [],
+      "startLine": 418,
+      "endLine": 420,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 432
+        }
+      ]
+    },
+    {
+      "file": "prefabs/wormlight.lua",
+      "name": "greaterlightfxfn",
+      "parameters": [],
+      "startLine": 422,
+      "endLine": 424,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 433
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "create_light",
+      "startLine": 30,
+      "endLine": 50,
+      "text": "local function create_light(eater, lightprefab)"
+    },
+    {
+      "kind": "function",
+      "name": "item_oneaten",
+      "startLine": 52,
+      "endLine": 54,
+      "text": "local function item_oneaten(inst, eater)"
+    },
+    {
+      "kind": "function",
+      "name": "lesseritem_oneaten",
+      "startLine": 56,
+      "endLine": 58,
+      "text": "local function lesseritem_oneaten(inst, eater)"
+    },
+    {
+      "kind": "function",
+      "name": "itemfn",
+      "startLine": 117,
+      "endLine": 131,
+      "text": "local function itemfn()"
+    },
+    {
+      "kind": "function",
+      "name": "light_resume",
+      "startLine": 166,
+      "endLine": 168,
+      "text": "local function light_resume(inst, time)"
+    },
+    {
+      "kind": "function",
+      "name": "light_start",
+      "startLine": 170,
+      "endLine": 172,
+      "text": "local function light_start(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "pushbloom",
+      "startLine": 174,
+      "endLine": 180,
+      "text": "local function pushbloom(inst, target)"
+    },
+    {
+      "kind": "function",
+      "name": "popbloom",
+      "startLine": 182,
+      "endLine": 188,
+      "text": "local function popbloom(inst, target)"
+    },
+    {
+      "kind": "function",
+      "name": "OnOwnerChange",
+      "startLine": 191,
+      "endLine": 244,
+      "text": "local function OnOwnerChange(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "light_ontarget",
+      "startLine": 246,
+      "endLine": 276,
+      "text": "local function light_ontarget(inst, target)"
+    },
+    {
+      "kind": "function",
+      "name": "light_onfinish",
+      "startLine": 278,
+      "endLine": 292,
+      "text": "local function light_onfinish(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "light_onremove",
+      "startLine": 294,
+      "endLine": 296,
+      "text": "local function light_onremove(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "light_commonfn",
+      "startLine": 298,
+      "endLine": 326,
+      "text": "local function light_commonfn(duration, fxprefab)"
+    },
+    {
+      "kind": "function",
+      "name": "lightfn",
+      "startLine": 328,
+      "endLine": 330,
+      "text": "local function lightfn()"
+    },
+    {
+      "kind": "function",
+      "name": "lesserlightfn",
+      "startLine": 332,
+      "endLine": 334,
+      "text": "local function lesserlightfn()"
+    },
+    {
+      "kind": "function",
+      "name": "greaterlightfn",
+      "startLine": 336,
+      "endLine": 338,
+      "text": "local function greaterlightfn()"
+    },
+    {
+      "kind": "function",
+      "name": "OnUpdateLight",
+      "startLine": 342,
+      "endLine": 357,
+      "text": "local function OnUpdateLight(inst, dframes)"
+    },
+    {
+      "kind": "function",
+      "name": "OnLightDirty",
+      "startLine": 359,
+      "endLine": 364,
+      "text": "local function OnLightDirty(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "setprogress",
+      "startLine": 366,
+      "endLine": 369,
+      "text": "local function setprogress(inst, percent)"
+    },
+    {
+      "kind": "function",
+      "name": "setdead",
+      "startLine": 371,
+      "endLine": 374,
+      "text": "local function setdead(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "lightfx_commonfn",
+      "startLine": 376,
+      "endLine": 412,
+      "text": "local function lightfx_commonfn(duration)"
+    },
+    {
+      "kind": "function",
+      "name": "lightfxfn",
+      "startLine": 414,
+      "endLine": 416,
+      "text": "local function lightfxfn()"
+    },
+    {
+      "kind": "function",
+      "name": "lesserlightfxfn",
+      "startLine": 418,
+      "endLine": 420,
+      "text": "local function lesserlightfxfn()"
+    },
+    {
+      "kind": "function",
+      "name": "greaterlightfxfn",
+      "startLine": 422,
+      "endLine": 424,
+      "text": "local function greaterlightfxfn()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/wormlight.lua",
+      "line": 70,
+      "within": "item_commonfn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42,
+        "prefab": "wormlight_lesser"
+      },
+      "assets": [
+        {
+          "path": "anim/worm_light_lesser.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 63
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 64
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 65
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 69
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 70
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 71
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 75
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 76
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 77
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.6627450980392157,
+            0.9058823529411765,
+            0.9607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 78
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 79
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "lightbattery"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 81
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "vasedecoration"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "light"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.9
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 87
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "wormlight_light_lesser"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "prefab": "wormlight_lesser",
+        "tuning": [
+          "PERISH_MED",
+          "STACK_SIZE_LARGEITEM",
+          "HEALING_SMALL",
+          "CALORIES_SMALL",
+          "SANITY_SMALL",
+          "MED_FUEL"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/worm_light_lesser.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 63
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 64
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 65
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 69
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 70
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 71
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 75
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 76
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 77
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.6627450980392157,
+            0.9058823529411765,
+            0.9607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 78
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 79
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "lightbattery"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 81
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "vasedecoration"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "light"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.9
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 87
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 93
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 94
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tradable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 95
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "vasedecoration"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "edible"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4800
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 100
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartPerishing",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 101
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "spoiled_food"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onperishreplacement",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 102
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "WORMLIGHT"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fueltype",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 105
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 108
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            "VEGGIE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "foodtype",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 138
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "healthvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 139
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            12.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hungervalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 140
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            -10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sanityvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 141
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 58,
+              "file": "prefabs/wormlight.lua",
+              "kind": "callback",
+              "name": "lesseritem_oneaten",
+              "parameters": [
+                "inst",
+                "eater"
+              ],
+              "startColumn": 0,
+              "startLine": 56
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEatenFn",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 142
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 144
+          },
+          "target": "components.fuel"
+        }
+      ],
+      "prefabDependencies": [
+        "wormlight_light_lesser"
+      ],
+      "tuning": {
+        "CALORIES_SMALL": 12.5,
+        "HEALING_SMALL": 3,
+        "MED_FUEL": 45,
+        "PERISH_MED": 4800,
+        "SANITY_SMALL": 10,
+        "STACK_SIZE_LARGEITEM": 10
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-floating",
+        "master": true,
+        "seed": 43,
+        "prefab": "wormlight_lesser",
+        "tuning": [
+          "PERISH_MED",
+          "STACK_SIZE_LARGEITEM",
+          "HEALING_SMALL",
+          "CALORIES_SMALL",
+          "SANITY_SMALL",
+          "MED_FUEL"
+        ],
+        "floating": true
+      },
+      "assets": [
+        {
+          "path": "anim/worm_light_lesser.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 63
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 64
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddLight",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 65
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 66
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 68
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "worm_light_lesser"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 69
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 70
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "shaders/anim.ksh"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBloomEffectHandle",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 71
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFalloff",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 75
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIntensity",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 76
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRadius",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 77
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            0.6627450980392157,
+            0.9058823529411765,
+            0.9607843137254902
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetColour",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 78
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Enable",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 79
+          },
+          "target": "Light"
+        },
+        {
+          "args": [
+            "lightbattery"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 81
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "vasedecoration"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 82
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "light"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 83
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetVerticalOffset",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1777
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.9
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 87
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 93
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 94
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "tradable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 95
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "vasedecoration"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "edible"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 97
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 99
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            4800
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 100
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartPerishing",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 101
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "spoiled_food"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onperishreplacement",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 102
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 104
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "WORMLIGHT"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fueltype",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 105
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "stackable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 107
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxsize",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 108
+          },
+          "target": "components.stackable"
+        },
+        {
+          "args": [
+            "VEGGIE"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "foodtype",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 138
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "healthvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 139
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            12.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hungervalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 140
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            -10
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "sanityvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 141
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 58,
+              "file": "prefabs/wormlight.lua",
+              "kind": "callback",
+              "name": "lesseritem_oneaten",
+              "parameters": [
+                "inst",
+                "eater"
+              ],
+              "startColumn": 0,
+              "startLine": 56
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnEatenFn",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 142
+          },
+          "target": "components.edible"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/wormlight.lua",
+            "line": 144
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "on_landed",
+            {
+              "endColumn": 82,
+              "endLine": 6,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 46,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_no_longer_landed",
+            {
+              "endColumn": 100,
+              "endLine": 7,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 56,
+              "startLine": 7
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 89,
+              "endLine": 8,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 45,
+              "startLine": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "landeddirty",
+            {
+              "endColumn": 11,
+              "endLine": 18,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 48,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "erodetimedirty",
+            {
+              "endColumn": 11,
+              "endLine": 27,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 51,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 19
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_front"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_front",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 181
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.1,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_back"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 31
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 32
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_back",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 187
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0.1,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.9,
+            0.9,
+            0.9
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -0.05,
+            1,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFloatParams",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 192
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "wormlight_light_lesser"
+      ],
+      "tuning": {
+        "CALORIES_SMALL": 12.5,
+        "HEALING_SMALL": 3,
+        "MED_FUEL": 45,
+        "PERISH_MED": 4800,
+        "SANITY_SMALL": 10,
+        "STACK_SIZE_LARGEITEM": 10
+      }
+    }
+  ]
+}

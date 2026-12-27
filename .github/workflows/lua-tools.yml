@@ -1,0 +1,47 @@
+name: Lua tools
+
+# The scaffold and type tools read the DST Lua scripts, which are not in the repository: the job runs on the
+# self-hosted runner that has them under DST_LUA_ROOT.
+# Not enabled yet: it runs only when started by hand. To run it on pushes again, add a `push` trigger for
+# tools/**, packages/prefab/src/**, packages/componets/src/** and scripts/saveconvert/**.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  save-data:
+    runs-on: [self-hosted, linux, x64, n100]
+    timeout-minutes: 60
+    env:
+      DST_LUA_ROOT: /data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+
+      - name: Check the DST Lua scripts
+        shell: bash
+        run: |
+          if [ ! -d "$DST_LUA_ROOT/prefabs" ]; then
+            echo "::error::DST Lua scripts not found under $DST_LUA_ROOT on this runner"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Save data schema is up to date
+        run: pnpm save:schema --check
+
+      - name: Save callback scaffold coverage
+        run: pnpm save:coverage --check

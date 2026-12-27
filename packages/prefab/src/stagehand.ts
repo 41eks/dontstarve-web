@@ -1,0 +1,273 @@
+import { definePrefabIds } from './prefabRegistration';
+import { SpriteState } from '@dontstarve-web/display';
+import {
+  GetTime,
+  createRenderEffect,
+  untrack,
+  WorldContentKey,
+  type ReadonlySignal,
+  type WorldMoonState,
+  type WorldPhase,
+} from '@dontstarve-web/signals';
+import type { Vector3 } from 'three';
+import { StagehandBrain } from '../../brains/src/stagehandbrain';
+import { AnimPlayback } from '../../componets/src/animPlayback';
+import { Burnable } from '../../componets/src/burnable';
+import { Hauntable } from '../../componets/src/hauntable';
+import { Inspectable } from '../../componets/src/inspectable';
+import { LocoMotor } from '../../componets/src/locomotor';
+import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
+import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
+import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Workable } from '../../componets/src/workable';
+import { StagehandStateGraph, type StagehandStateInst } from '../../stategraphs/src/SGstagehand';
+import { addComponent } from './components';
+import {
+  STAGEHAND_CONFIG as CONFIG,
+  type CanStandUp as CanStandUpCallback,
+  type ChangePhysics as ChangePhysicsCallback,
+  type fn as StagehandConstructor,
+  type getstatus as GetStatusCallback,
+  type onworked as OnWorkedCallback,
+} from './generated/stagehand.schema';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
+import type { SoundEmitter } from './soundEmitter';
+import { MakeSnowCovered, SetLunarHailBuildupAmountSmall } from './standardcomponents';
+import { WORLD_SCALE } from './tile';
+import type { ReadonlyVector3 } from './transform';
+import type { PrefabWorldContext } from './worldContext';
+
+export const STAGEHAND_ID = CONFIG.prefab;
+
+type StagehandWorld = Pick<PrefabWorldContext, 'fire' | 'physics' | 'pathfinder' | 'fx' | 'getWatchWorldContent'> & {
+  getLightLevel(position: Vector3): number;
+  spawnLoot: LootSpawn;
+};
+
+const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
+const SNOW_ARCHIVE = `${CONFIG.snow.build}.zip`;
+export const STAGEHAND_ART = {
+  animationArchive: CONFIG.archive,
+  buildArchives: [CONFIG.archive, SNOW_ARCHIVE],
+  bank: CONFIG.bank,
+};
+SetSharedLootTable(CONFIG.loot.table, [[CONFIG.loot.prefab, CONFIG.loot.chance]]);
+
+export class StagehandInstance extends PrefabInstance implements StagehandStateInst {
+  declare readonly components: PrefabInstance['components'] & {
+    burnable: Burnable;
+    propagator: Propagator;
+    lunarhailbuildup: LunarHailBuildup;
+    workable: Workable<StagehandInstance>;
+    locomotor: LocoMotor;
+    inspectable: Inspectable;
+    lootdropper: LootDropper;
+  };
+  declare sg: ReturnType<typeof StagehandStateGraph>;
+  declare SoundEmitter: SoundEmitter;
+  animstate!: AnimPlayback;
+  sounds!: typeof CONFIG.sounds;
+  scrapbook_speechstatus?: string;
+  CanStandUp!: CanStandUpCallback;
+  ChangePhysics!: ChangePhysicsCallback;
+  cycle?: ReadonlySignal<WorldPhase>;
+  moon?: ReadonlySignal<WorldMoonState>;
+  inLight = true;
+  getLightLevel!: StagehandWorld['getLightLevel'];
+  collapseAt!: StagehandStateInst['collapseAt'];
+
+  // conventions-allow instance-method: GetTime(), read by the entity's brain.
+  getTime(): number {
+    return GetTime();
+  }
+
+  // conventions-allow instance-method: math.random(), read by the entity's brain.
+  random(): number {
+    return Math.random();
+  }
+
+  // conventions-allow instance-method: the world phase read by the entity's Lua stategraph and brain.
+  get phase(): WorldPhase {
+    return this.cycle?.value ?? 'day';
+  }
+
+  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
+  override setRotation(degrees: number): void {
+    super.setRotation(degrees);
+    this.sprite.setFacingRotation(degrees, CONFIG.facings);
+  }
+}
+
+const onworked: OnWorkedCallback = inst => {
+  inst.components.workable.SetWorkLeft(CONFIG.workable.workLeft);
+};
+
+const getstatus: GetStatusCallback = inst => (inst.sg.hasStateTag('hiding') ? CONFIG.scrapbookSpeechStatus : 'AWAKE');
+
+const CanStandUp: CanStandUpCallback = inst => {
+  // EntityScript:IsInLight without a LightWatcher uses the default dual thresholds.
+  const level = inst.getLightLevel(inst.getPosition());
+  inst.inLight = inst.inLight ? level > 0.05 : level >= 0.1;
+  return (
+    !inst.inLight ||
+    (inst.phase === 'night' &&
+      inst.moon?.value.phase !== 'full' &&
+      inst.TheSim.FindEntities(inst.position, 30 * WORLD_SCALE, ['player']).length === 0)
+  );
+};
+
+const ChangePhysics: ChangePhysicsCallback = (inst, standing) => {
+  const { blocker, hiding, standing: awake } = CONFIG.physics;
+  if (standing) {
+    if (inst.hasTag(blocker)) {
+      inst.removeTag(blocker);
+      inst.physics.SetMass(awake.mass);
+      inst.physics.SetCollisionGroup(awake.group);
+      inst.physics.CollidesWith(awake.collidesWith);
+    }
+  } else if (!inst.hasTag(blocker)) {
+    inst.addTag(blocker);
+    inst.physics.SetMass(hiding.mass);
+    inst.physics.SetCollisionGroup(hiding.group);
+    inst.physics.SetCollisionMask(...hiding.mask);
+  }
+};
+
+/** The engine's physics step moving the Transform with the body; the locomotor and brain update themselves. */
+function OnUpdate(inst: StagehandInstance): void {
+  if (inst.status.value !== 'active') {
+    return;
+  }
+  const body = inst.physicsBody;
+  if (
+    body &&
+    inst.physics.GetMass() > 0 &&
+    (inst.position.x !== body.position.x || inst.position.z !== body.position.z)
+  ) {
+    inst.setPosition(body.position.x, 0, body.position.z);
+  }
+}
+
+/** The factory receives the world and position from the shared manager. */
+function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<StagehandConstructor> {
+  const { fire } = world;
+  if (!fire) {
+    throw new Error('Stagehand needs the world fire effects');
+  }
+
+  const inst = new StagehandInstance(
+    STAGEHAND_ID,
+    new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, billboard: true }),
+  );
+  inst.setPosition(position.x, 0, position.z);
+  inst.AddSoundEmitter();
+  inst.setRotation(0);
+  inst.physics.SetFriction(CONFIG.physics.friction);
+  inst.physics.SetDamping(CONFIG.physics.damping);
+  ChangePhysics(inst, false);
+  inst.physics.SetCapsule(...CONFIG.physics.capsule);
+  if (world.physics) {
+    inst.bindPhysics(world.physics);
+  }
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
+  inst.AnimState.BindPlayback(inst.animstate);
+  inst.onRemove(() => inst.animstate.dispose());
+  inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, false);
+
+  for (const tag of CONFIG.tags) {
+    inst.addTag(tag);
+  }
+  inst.sprite.setSymbolOverride(CONFIG.snow.symbol, SNOW_ARCHIVE, CONFIG.snow.source);
+  inst.addTag(CONFIG.snow.tag);
+  inst.sprite.hideLayer(CONFIG.snow.layer);
+
+  inst.scrapbook_speechstatus = CONFIG.scrapbookSpeechStatus;
+  addComponent(
+    inst,
+    'propagator',
+    Propagator,
+    CONFIG.propagator,
+    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
+    WORLD_SCALE,
+    world.getWatchWorldContent,
+  );
+  const hauntable = addComponent(inst, 'hauntable', Hauntable);
+  hauntable.SetCooldown(CONFIG.hauntCooldown);
+  hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.
+
+  const cleanup = (stop: () => void) => inst.onRemove(stop);
+  MakeSnowCovered(inst);
+  SetLunarHailBuildupAmountSmall(inst);
+
+  const burnable = addComponent(inst, 'burnable', Burnable);
+  burnable.SetFXLevel(CONFIG.burnable.fxLevel);
+  burnable.SetBurnTime(CONFIG.burnable.burnTime);
+  burnable.AddBurnFX(CONFIG.burnable.fxPrefab, CONFIG.burnable.offset, CONFIG.burnable.followSymbol);
+  burnable.SetFXSpawner(data => fire.spawnCampfire(inst, data));
+  burnable.SetSmokeSpawner(data => fire.spawnSmoke(inst, data));
+
+  const workable = addComponent(inst, 'workable', Workable<StagehandInstance>);
+  workable.SetWorkAction(CONFIG.workable.action);
+  workable.SetWorkLeft(CONFIG.workable.workLeft);
+  workable.SetOnWorkCallback(onworked);
+
+  const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
+    arriveDistance: 0.15 * WORLD_SCALE,
+    pathfinder: world.pathfinder,
+    pathcaps: CONFIG.locomotor.pathCaps,
+  });
+  locomotor.walkspeed = CONFIG.locomotor.walkSpeed * WORLD_SCALE;
+  locomotor.SetTriggersCreep(CONFIG.locomotor.triggersCreep);
+  inst.sounds = CONFIG.sounds;
+  inst.CanStandUp = CanStandUp;
+  inst.ChangePhysics = ChangePhysics;
+  inst.getLightLevel = world.getLightLevel;
+  inst.collapseAt = position => world.fx?.collapse?.('small', position, 'pot');
+  inst.cycle = world.getWatchWorldContent?.(WorldContentKey.Cycle, cleanup);
+  inst.moon = world.getWatchWorldContent?.(WorldContentKey.Moon, cleanup);
+
+  inst.SetStateGraph(entity => StagehandStateGraph(entity));
+  inst.SetBrain(entity => new StagehandBrain(entity));
+
+  addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
+  addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable(CONFIG.loot.table);
+
+  let shownStatus = inst.status.value;
+  inst.onRemove(
+    createRenderEffect(() => {
+      const status = inst.status.get();
+      if (status === shownStatus) {
+        return;
+      }
+      shownStatus = status;
+      untrack(() => {
+        if (status === 'asleep') {
+          inst.animstate.pause();
+        } else if (status === 'active') {
+          inst.animstate.resume();
+        }
+      });
+    }),
+  );
+  inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst) });
+  return inst;
+}
+
+export function stagehandPrefabs(
+  world: StagehandWorld,
+): Record<typeof STAGEHAND_ID, PrefabEntityDefinition<StagehandInstance>> {
+  return {
+    [STAGEHAND_ID]: {
+      fn: position => fn(world, position),
+      assets: STAGEHAND_ART,
+      skins: CONFIG.skins,
+      baseSymbols: CONFIG.skinSymbolOverrides,
+      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
+    },
+  };
+}
+
+export const stagehandRegistration = {
+  create: stagehandPrefabs,
+  families: { stagehand: definePrefabIds([STAGEHAND_ID], true) },
+};

@@ -1,0 +1,41 @@
+{
+  "name": "@dontstarve-web/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cursor-label": "./src/cursor-label.ts"
+  },
+  "scripts": {
+    "image-atlases:generate": "node scripts/generate-image-atlases.mjs",
+    "image-atlases:check": "node scripts/generate-image-atlases.mjs --check",
+    "self-inspect:import": "node scripts/import-self-inspect-icons.mjs",
+    "self-inspect:check": "node scripts/import-self-inspect-icons.mjs --check",
+    "minimap-ocean:render": "node scripts/render-minimap-ocean.mjs",
+    "minimap-ocean:check": "node scripts/render-minimap-ocean.mjs --check",
+    "categories:check": "node scripts/generate-categories.mjs --check",
+    "categories:generate": "node scripts/generate-categories.mjs",
+    "typecheck": "tsc --noEmit",
+    "controller-font:import": "python3 scripts/import-controller-font.py",
+    "controller-font:check": "python3 scripts/import-controller-font.py --check",
+    "item-meters:import": "python3 scripts/import-item-meters.py",
+    "item-meters:check": "python3 scripts/import-item-meters.py --check"
+  },
+  "dependencies": {
+    "@dontstarve-web/stategraphs": "workspace:*",
+    "@dontstarve-web/animation": "workspace:*",
+    "@dontstarve-web/display": "workspace:*",
+    "@dontstarve-web/inventory": "workspace:*",
+    "@dontstarve-web/prefab": "workspace:*",
+    "@dontstarve-web/signals": "workspace:*",
+    "@dontstarve-web/widget": "workspace:*"
+  },
+  "peerDependencies": {
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.184.1",
+    "typescript": "~6.0.2"
+  }
+}

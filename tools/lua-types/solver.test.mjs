@@ -1,0 +1,299 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { walkLua } from '../lua-extractor/lua-source.mjs';
+
+import { indexDeclarations } from './declarations.mjs';
+import { fileTypes } from './file-types.mjs';
+import { typeText } from './types.mjs';
+import { solverStats } from './solver.mjs';
+import { mergeTables } from './table.mjs';
+
+/** The static table of a source, by function name. */
+function solve(source, file = 'components/example.lua') {
+  const table = mergeTables(indexDeclarations(file, source).functions, []);
+  return Object.fromEntries(table.map(fn => [fn.name, fn]));
+}
+
+test('evaluating an expression does not change the type of a slot it reads', () => {
+  // `x and self.penalty` once merged its false into the field it read.
+  const fns = solve(`local Health = Class(function(self, inst) self.inst = inst self.penalty = 0 end)
+function Health:Save() return { penalty = self.penalty > 0 and self.penalty or nil } end
+function Health:GetPenaltyPercent() return self.penalty end`);
+  assert.deepEqual(fns['Health:GetPenaltyPercent'].returns, ['number']);
+  assert.deepEqual(fns['Health:Save'].returns, ['{ penalty: number | undefined }']);
+});
+
+/** The table of a source as the worklist (or `mode`) solves it, with the solver's walks. */
+function solveWith(source, solver = {}) {
+  const before = { ...solverStats };
+  const table = mergeTables(indexDeclarations('prefabs/example.lua', source).functions, [], { solver });
+  const fns = Object.fromEntries(table.map(fn => [fn.name, fn]));
+  return { fns, walks: solverStats.walks - before.walks };
+}
+
+/** f1 … fn: each passes its parameter to the next and returns what the next returns; the last doubles it. */
+function chain(n, value) {
+  const lines = [`local function f${n}(x) return x * 2 end`];
+  for (let i = n - 1; i >= 1; i--) {
+    lines.push(`local function f${i}(x) return f${i + 1}(x) end`);
+  }
+  lines.push(`local function run(inst) return f1(${value}) end`);
+  return lines.join('\n');
+}
+
+test('a value flows down a chain of 100 calls and the result back up, in any order', () => {
+  const vector = solveWith(chain(100, 'inst:GetPosition()'));
+  assert.deepEqual(vector.fns.f100.params[0].type, 'Vector3');
+  assert.deepEqual(vector.fns.run.returns, ['Vector3']);
+  const text = fns =>
+    JSON.stringify(Object.values(fns).map(({ params, returns, locals }) => [params, returns, locals]));
+  const number = solveWith(chain(100, '1'));
+  assert.deepEqual(number.fns.run.returns, ['number']);
+  for (const order of [1, 2, 3]) {
+    assert.equal(text(solveWith(chain(100, '1'), { order }).fns), text(number.fns));
+  }
+});
+
+test('a narrower constraint reaches the returned local even when the constraint union stays the same', () => {
+  // Concatenation accepts a number or string. Once the field is known, the comparison requires a number.
+  const source = `local Thing = Class(function(self) self.value = 1 end)
+function Thing:get()
+  local depth = 0
+  if flag then depth = values[key] end
+  return depth
+end
+function Thing:describe() local depth = self:get() return "depth: " .. depth end
+function Thing:update() local depth = self:get() return self.value >= depth end`;
+  for (const order of [undefined, 8153]) {
+    const { fns } = solveWith(source, { order });
+    assert.deepEqual(fns['Thing:get'].returns, ['number']);
+    assert.equal(fns['Thing:get'].locals.depth, 'number');
+    assert.equal(fns['Thing:describe'].locals.depth, 'number');
+    assert.equal(fns['Thing:update'].sources.locals.depth, 'static');
+  }
+});
+
+test('a recursive function and a recursive table settle', () => {
+  const { fns } = solveWith(`local function loop(x) return loop(x) end
+local function grow(t) return { next = grow(t), value = t } end
+local function run() loop(1) return grow(2) end`);
+  assert.equal(fns.loop.params[0].type, 'number');
+  assert.deepEqual(fns.loop.returns, ['unknown']);
+  // Nested no deeper than the limit.
+  assert.ok((fns.grow.returns[0].match(/\{/g) ?? []).length <= 3, fns.grow.returns[0]);
+});
+
+test('a function is walked again only when what it read changed', () => {
+  // Its own locals settle within one walk.
+  const local = solveWith('local function f() local a = 123 local b = a local c = b return c end');
+  assert.deepEqual(local.fns.f.returns, ['number']);
+  assert.equal(local.walks, 1);
+  // Two functions that do not read each other: one walk each.
+  assert.equal(solveWith('local function f() return 1 end\nlocal function g() return "a" end').walks, 2);
+});
+
+test('a solve that does not settle names the function and the slot it changed', () => {
+  assert.throws(
+    () => solveWith(chain(5, '1'), { maxWalks: 1 }),
+    /The types of .* did not settle after 1 walks; it last changed/,
+  );
+});
+
+test('what a use requires flows back up through calls, locals and returns', () => {
+  const { fns } = solveWith(`local function calculate(pos) return pos:HasTag("x") end
+local function process(value) local p = value return calculate(p) end
+local function run(data) return process(data) end
+local function make() return nil end
+local function use() local made = make() calculate(made) end`);
+  assert.equal(fns.process.params[0].type, 'EntityScript');
+  assert.equal(fns.process.locals.p, 'EntityScript');
+  assert.equal(fns.run.params[0].type, 'EntityScript');
+  // A requirement does not remove the values a slot is given: make returns nil.
+  assert.deepEqual(fns.make.returns, ['undefined']);
+});
+
+test('requirements that disagree narrow nothing, and a requirement reaches only the version it reads', () => {
+  const { fns } = solveWith(`local function entity(e) return e:HasTag("x") end
+local function text(s) table.insert(s, 1) end
+local function both(v) entity(v) text(v) end
+local function reassigns(v) v = v or {} entity(v) end
+local function twice(v) local a = v a = nil entity(a) end`);
+  assert.equal(fns.both.params[0].type, 'unknown');
+  assert.equal(fns.reassigns.params[0].type, 'unknown');
+  assert.equal(fns.twice.params[0].type, 'unknown');
+});
+
+test('a read takes the assignments that reach it', () => {
+  const { fns } = solveWith(`local function later() local a = 123 local b = a a = "later" return b end
+local function select(out) out = out or {} table.insert(out, 1) return out end
+local function count() local i = 0 while i < 3 do i = i + 1 end return i end`);
+  assert.deepEqual(fns.later.returns, ['number']);
+  assert.equal(fns.later.locals.a, 'number | string');
+  // A parameter assigned in the function: its later reads take the assignment.
+  assert.deepEqual(fns.select.returns, ['(unknown)[]']);
+  // A loop's reads take the assignments of its body.
+  assert.deepEqual(fns.count.returns, ['number']);
+});
+
+test('a condition narrows the reads it guards, and only those', () => {
+  const { fns } = solveWith(`local function guard(x) if x ~= nil then return x end return 1 end
+local function early(x) if not x then return end local y = x return y end
+local function text(v) if type(v) == "string" then return v end end
+local function both(x) local a = x and x .. "" return x end
+local function run() guard(nil) guard("s") early(nil) early(1) both(nil) both("s") end`);
+  assert.equal(fns.guard.params[0].type, 'string | undefined');
+  assert.deepEqual(fns.guard.returns, ['number | string']);
+  assert.equal(fns.early.locals.y, 'number');
+  assert.deepEqual(fns.text.returns, ['string | undefined']);
+  // Outside the branch the nil a caller passes stays.
+  assert.deepEqual(fns.both.returns, ['string | undefined']);
+});
+
+test('fields of a table, and functions held in fields, parameters and locals', () => {
+  const { fns } = solveWith(`local function calculate(pos) return pos:HasTag("x") end
+local function run(data) calculate(data.position) return data.target:HasTag("y") end
+local function make() return { position = 1, name = "a" } end
+local function reads() local t = make() return t.name end
+local function apply(fn) return fn(1) end
+local function double(x) return x * 2 end
+local function useapply() return apply(double) end
+local Thing = Class(function(self, inst) self.fn = double end)
+function Thing:Run() return self.fn(3) end
+local function swap(child) child = child.entity calculate(child) end`);
+  // What the uses of its fields require of a table.
+  assert.equal(fns.run.params[0].type, '{ position: EntityScript; target: EntityScript }');
+  assert.deepEqual(fns.reads.returns, ['string']);
+  // A callback's result, and the arguments it is called with.
+  assert.deepEqual(fns.useapply.returns, ['number']);
+  assert.equal(fns.double.params[0].type, 'number');
+  assert.deepEqual(fns['Thing:Run'].returns, ['number']);
+  // Versions of a local can need different things: a table with an entity field, then an entity.
+  assert.equal(fns.swap.params[0].type, '{ entity: EntityScript }');
+});
+
+test('the code uses a value as a kind: methods, operators, defaults and the fields of its class', () => {
+  const source = `local Thing = Class(function(self, inst) self.inst = inst self.damage = 0 end)
+function Thing:SetDamage(damage) self.damage = damage end
+function Thing:Tag() self.inst:AddTag("x") end
+local function far(a, b) return (a - b):LengthSq() end
+local function scaled(v, n) local x, y, z = v:Get() return n * 2, x end
+local function count(t, s) return #t, #s, s .. "x" end
+local function tested(x) if type(x) == "table" then return #x end end
+local function default(r) if r == nil then r = 4 end return r end
+local function first(list) local best = 0 for _, v in ipairs(list) do if v > best then best = v end end return best end
+local function holder(inst) inst.x = inst.x or make() inst:ListenForEvent("e", function(src) src:Remove() end) end
+local function other(inst) inst.x = inst.x or inst end
+function make() return CreateEntity() end`;
+  const fns = solveWith(source).fns;
+  // `self.inst` of an entity method makes the constructor's `inst` one, and `self.damage = 0` the value written.
+  assert.equal(fns['function@1'].params[1].type, 'EntityScript');
+  assert.equal(fns['Thing:SetDamage'].params[1].type, 'number');
+  // A difference a vector's method is called on: both sides are vectors.
+  assert.deepEqual(
+    fns.far.params.map(param => param.type),
+    ['Vector3', 'Vector3'],
+  );
+  // Three coordinates of `v:Get()`; a number or a vector, which `n * 2` takes, types nothing.
+  assert.equal(fns.scaled.params[0].type, 'Vector3');
+  assert.equal(fns.scaled.params[1].type, 'unknown');
+  // `#t` alone a list; with `..` a string; tested with `type()` neither.
+  assert.deepEqual(
+    fns.count.params.map(param => param.type),
+    ['(unknown)[]', 'string'],
+  );
+  assert.equal(fns.tested.params[0].type, 'unknown');
+  // `if r == nil then r = 4 end`: of the kind of its default.
+  assert.equal(fns.default.params[0].type, 'number');
+  // `v > best` of `best = 0`: the loop value is a number.
+  assert.deepEqual(fns.first.returns, ['number']);
+  // A listener's first parameter is the entity that pushed the event, as the TS registration declares it.
+  assert.equal(fns['function@10'].params[0].type, 'PrefabInstance');
+  // Writes that read their own field (`inst.x = inst.x or ...`) settle on the same types in any order.
+  const types = table => JSON.stringify(Object.values(table).map(fn => [fn.params, fn.returns, fn.locals]));
+  for (const order of [1, 2, 3]) {
+    assert.equal(types(solveWith(source, { order }).fns), types(fns));
+  }
+});
+
+test('a value the code calls is a function, also a field set elsewhere that the file reads through its component', () => {
+  const source = `local Thing = Class(function(self, inst) self.inst = inst self.onhit = nil end)
+function Thing:SetOnHit(fn) self.onhit = fn end
+function Thing:Hit(attacker) if attacker.components.thing.onhit ~= nil then attacker.components.thing.onhit(attacker) end end
+local function apply(cb, x) return cb(x) end
+return Thing`;
+  const fns = solve(source, 'components/thing.lua');
+  assert.equal(fns['Thing:SetOnHit'].params[1].type, 'function');
+  assert.equal(fns.apply.params[0].type, 'function');
+  // `attacker.components.thing` in components/thing.lua is the file's class: its field, given only nil here, holds
+  // what the call requires otherwise.
+  const types = fileTypes('components/thing.lua', source);
+  const reads = [];
+  walkLua(indexDeclarations('components/thing.lua', source).chunk, node => {
+    if (node.type === 'MemberExpression' && node.identifier.name === 'onhit') {
+      reads.push(node);
+    }
+  });
+  assert.deepEqual([...new Set(reads.map(node => typeText(types.typeOf(node))))], ['function | undefined']);
+});
+
+test('a function kept by an entity slot or a ported component gets the parameters the TS callback type declares', () => {
+  const fns = solve(
+    `local function onsleep(inst) end
+local function onequip(inst, owner) end
+local function keeptarget(inst, target) end
+local function fn()
+  local inst = CreateEntity()
+  inst.OnEntitySleep = onsleep
+  inst:AddComponent("equippable")
+  inst.components.equippable:SetOnEquip(onequip)
+  local combat = inst:AddComponent("combat")
+  combat:SetKeepTargetFunction(keeptarget)
+  return inst
+end`,
+    'prefabs/example.lua',
+  );
+  assert.deepEqual(
+    fns.onsleep.params.map(p => p.type),
+    ['PrefabInstance'],
+  );
+  assert.deepEqual(
+    fns.onequip.params.map(p => p.type),
+    ['PrefabInstance', 'PrefabInstance'],
+  );
+  assert.deepEqual(
+    fns.keeptarget.params.map(p => p.type),
+    ['PrefabInstance', 'PrefabInstance'],
+  );
+});
+
+test('an engine global returns what TS declares: TheSim:FindEntities an entity list, TheSim:GetTickTime a number', () => {
+  const fns = solve(`local function near(inst)
+  local x, y, z = inst.Transform:GetWorldPosition()
+  local found = TheSim:FindEntities(x, y, z, 4)
+  for _, each in ipairs(found) do each:Remove() end
+  for key in pairs(found) do print(key) end
+  return TheSim:GetTickTime(), GetTick()
+end`);
+  assert.equal(fns.near.locals.found, 'PrefabInstance[]');
+  assert.deepEqual(fns.near.returns, ['number', 'number']);
+  assert.equal(fns.near.sources.locals.found, 'declaration');
+  // ipairs gives the declared element type. pairs gives no key type: Lua may key the same table by its elements.
+  assert.equal(fns.near.locals.each, 'PrefabInstance');
+  assert.equal(fns.near.locals.key, 'unknown');
+});
+
+test('a global or component call returns what TS declares: same exports, SpawnPrefab and a re-exported component', () => {
+  const fns = solve(`local function f(inst)
+  local fx = SpawnPrefab("collapse_small")
+  local dead = IsEntityDead(inst)
+  local hat = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
+  return fx, dead, hat
+end`);
+  // SpawnPrefab is the world's spawnPrefab; IsEntityDead a PUBLIC_FUNCTIONS `same` export of componentutil.ts.
+  assert.equal(fns.f.locals.fx, 'PrefabInstance | undefined');
+  assert.equal(fns.f.locals.dead, 'boolean');
+  // inventory.ts re-exports CreatureInventory as Inventory.
+  assert.equal(fns.f.locals.hat, 'ItemEntity | null');
+  assert.deepEqual(Object.values(fns.f.sources.locals), ['declaration', 'declaration', 'declaration']);
+});

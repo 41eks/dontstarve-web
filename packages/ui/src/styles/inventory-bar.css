@@ -1,0 +1,203 @@
+:host {
+  display: contents;
+}
+
+:host([hidden]) {
+  display: none !important;
+}
+
+.inventory-bar,
+.inventory-bar * {
+  box-sizing: border-box;
+}
+
+.inventory-bar {
+  /* bottom_root's proportional scale times Inv's base_scale 0.6, set from the window size. */
+  --inventory-bar-scale: 0.6;
+
+  /*
+   * inventorybar.lua RebuildLayout in Inv units: 15 item slots and 3 equip slots, W = 68 apart by SEP = 12, with
+   * INTERSEP = 28 after every fifth item slot and before the equip slots; total_w = 1572 counts the inspect button.
+   */
+  position: fixed;
+  z-index: 55;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  width: 1572px;
+  height: 68px;
+  gap: 28px;
+  pointer-events: auto;
+  /*
+   * Inv sits at (0, -16) and its root at out_pos (0, W = 68): the row's centre is 68 - 16 / 0.6 = 41.33 Inv units
+   * above the bottom edge, so the 68-unit row starts 7.33 units up.
+   */
+  transform: translateX(-50%) scale(var(--inventory-bar-scale)) translateY(-7.333px);
+  transform-origin: bottom center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.inventory-bar__backdrop,
+.inventory-bar__cover {
+  position: absolute;
+  z-index: -1;
+  /* SetScale(1.22, 1) with the inspect button: 1351 × 1.22 wide, centred on the row. */
+  left: calc(50% - 824.1px);
+  display: block;
+  width: 1648.2px;
+  pointer-events: none;
+}
+
+/* SetScale(1.22, 1) stretches the art rather than letterboxing it. */
+.inventory-bar__backdrop::part(sprite),
+.inventory-bar__cover::part(sprite) {
+  width: 100%;
+  height: 100%;
+}
+
+.inventory-bar__backdrop {
+  /* inventory_bg.tex (1351 × 249), centred 64 units below the row. */
+  top: -26.5px;
+  height: 249px;
+}
+
+.inventory-bar__cover {
+  /* inventory_bg_cover.tex (1351 × 329), centred 100 units below the row. */
+  top: -30.5px;
+  height: 329px;
+}
+
+.inventory-bar__items,
+.inventory-bar__item-group,
+.inventory-bar__equipment {
+  display: flex;
+}
+
+.inventory-bar__items {
+  gap: 28px;
+}
+
+.inventory-bar__item-group,
+.inventory-bar__equipment {
+  gap: 12px;
+}
+
+.inventory-slot,
+.inventory-bar__inspect {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.inventory-slot {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex: none;
+  touch-action: none;
+}
+
+.inventory-slot__background,
+.inventory-bar__inspect img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition:
+    filter 90ms ease,
+    transform 90ms ease;
+}
+
+.inventory-slot__content {
+  position: absolute;
+  inset: 9%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.inventory-slot__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.inventory-slot__count {
+  position: absolute;
+  right: 9%;
+  bottom: 5%;
+  z-index: 2;
+  color: #fff;
+  font: 700 28px / 1 sans-serif;
+  pointer-events: none;
+  text-shadow:
+    -1px -1px 0 #21180e,
+    1px -1px 0 #21180e,
+    -1px 1px 0 #21180e,
+    1px 1px 0 #21180e,
+    0 2px 2px rgb(0 0 0 / 80%);
+}
+
+.inventory-bar__inspect {
+  /*
+   * TEMPLATES.IconButton at 1.25 placed at ((total_w - W) / 2 + 3, -7), its 97-unit icon at 0.7 offset by (-4, 6):
+   * an 85-unit image centred 750 units right of the middle and 0.5 above the row.
+   */
+  position: absolute;
+  top: -9px;
+  left: calc(50% + 707.5px);
+  width: 85px;
+  height: 85px;
+}
+
+.inventory-slot:hover .inventory-slot__background,
+.inventory-slot:focus-visible .inventory-slot__background,
+.inventory-bar__inspect:hover img,
+.inventory-bar__inspect:focus-visible img {
+  filter: brightness(1.14) drop-shadow(0 0 3px rgb(255 221 151 / 52%));
+  transform: translateY(-2px) scale(1.035);
+}
+
+.inventory-slot:active .inventory-slot__background,
+.inventory-bar__inspect:active img {
+  filter: brightness(0.9);
+  transform: translateY(1px) scale(0.97);
+}
+
+.inventory-slot.is-selected::after,
+.inventory-slot.is-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  z-index: 3;
+  border: 3px solid rgb(245 214 142 / 92%);
+  border-radius: 10%;
+  box-shadow: 0 0 7px rgb(255 223 144 / 75%);
+  pointer-events: none;
+}
+
+.inventory-slot.is-drop-target::after {
+  border-color: rgb(157 231 126 / 96%);
+  box-shadow: 0 0 9px rgb(115 232 94 / 90%);
+}
+
+.inventory-slot.is-dragging .inventory-slot__content {
+  opacity: 0.48;
+}
+
+.inventory-slot:focus-visible,
+.inventory-bar__inspect:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid rgb(245 214 142 / 95%);
+  outline-offset: -5px;
+}

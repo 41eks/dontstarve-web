@@ -1,0 +1,7708 @@
+{
+  "version": 1,
+  "prefab": "punchingbag",
+  "file": "prefabs/punchingbag.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/punchingbag.lua",
+      "sha256": "b95d661c42322cafe9427becd3fe721ea529fa6143f02987e684dce07ccedb20"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "db5d4723e21acfd7aad4a3aea2e94991d4553a2936b8258f8fe264d3d620f458"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "do_digits",
+      "parameters": [
+        "inst",
+        "number",
+        "initspawn"
+      ],
+      "startLine": 33,
+      "endLine": 45,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_health_delta",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 48,
+      "endLine": 52,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_blocked",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 54,
+      "endLine": 56,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "do_hit_presentation",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 58,
+      "endLine": 66,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "onhit",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 68,
+      "endLine": 70,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "should_accept_item",
+      "parameters": [
+        "inst",
+        "item",
+        "doer"
+      ],
+      "startLine": 72,
+      "endLine": 77,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_get_item",
+      "parameters": [
+        "inst",
+        "giver",
+        "item"
+      ],
+      "startLine": 79,
+      "endLine": 87,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_finished_hammering",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 90,
+      "endLine": 99,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_hammered",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 101,
+      "endLine": 105,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "onbuilt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 108,
+      "endLine": 112,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "onequipped",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 114,
+      "endLine": 118,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_burnt",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 121,
+      "endLine": 142,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_save",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 144,
+      "endLine": 149,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "on_load",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 151,
+      "endLine": 157,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "basefn",
+      "parameters": [
+        "build",
+        "tags"
+      ],
+      "startLine": 160,
+      "endLine": 266,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "defaultfn",
+      "parameters": [],
+      "startLine": 269,
+      "endLine": 271,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 305
+        }
+      ]
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "lunarfn",
+      "parameters": [],
+      "startLine": 275,
+      "endLine": 287,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 308
+        }
+      ]
+    },
+    {
+      "file": "prefabs/punchingbag.lua",
+      "name": "shadowfn",
+      "parameters": [],
+      "startLine": 291,
+      "endLine": 303,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 311
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "on_burnt",
+      "startLine": 125,
+      "endLine": 126,
+      "text": "if inst.components.activatable then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "basefn",
+      "startLine": 189,
+      "endLine": 192,
+      "text": "if tags then"
+    },
+    {
+      "kind": "function",
+      "name": "lunarfn",
+      "startLine": 275,
+      "endLine": 287,
+      "text": "local function lunarfn()"
+    },
+    {
+      "kind": "function",
+      "name": "shadowfn",
+      "startLine": 291,
+      "endLine": 303,
+      "text": "local function shadowfn()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "hit",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/punchingbag.lua",
+      "line": 61,
+      "within": "do_hit_presentation",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/punchingbag.lua",
+      "line": 62,
+      "within": "do_hit_presentation",
+      "ran": true
+    },
+    {
+      "clip": "place",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/punchingbag.lua",
+      "line": 109,
+      "within": "onbuilt",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "push",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/punchingbag.lua",
+      "line": 111,
+      "within": "onbuilt",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/punchingbag.lua",
+      "line": 185,
+      "within": "basefn",
+      "ran": true
+    },
+    {
+      "clip": "burnt",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "standardcomponents.lua",
+      "line": 56,
+      "within": "DefaultBurntStructureFn"
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "punchingbag",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/punchingbag.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "punchingbag",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 170
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 684
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 685
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 686
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 687
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 688
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 692
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equipmentmodel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 176
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wooden"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3,
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 179
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [
+            "punchingbag.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 184
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 185
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 195
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_big"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "placer",
+        "prefab": "punchingbag_placer",
+        "master": false,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 5
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCanSleep",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 9
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 10
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 12
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 13
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 15
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 16
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "placer",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 17
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLightOverride",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 18
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "placer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 31
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snaptogrid",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 32
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "snap_to_meters",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 33
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fixedcameraoffset",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 38
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onground",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 40
+          },
+          "target": "components.placer"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onfailedplacement",
+          "source": {
+            "file": "prefabutil.lua",
+            "line": 43
+          },
+          "target": "components.placer"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "punchingbag",
+        "master": true,
+        "seed": 42,
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "componentMethods": {
+          "debuffable": [],
+          "health": [
+            "SetMinHealth"
+          ]
+        },
+        "spawnStubs": [
+          "collapse_big"
+        ],
+        "steps": [
+          {
+            "event": [
+              "healthdelta",
+              {
+                "amount": -37
+              }
+            ]
+          },
+          {
+            "event": [
+              "healthdelta",
+              {
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "event": [
+              "healthdelta",
+              {
+                "amount": -12345.6
+              }
+            ]
+          },
+          {
+            "event": [
+              "blocked",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "attacked",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "attacked",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "onbuilt",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "equip",
+              {}
+            ]
+          },
+          {
+            "set": [
+              "inventory",
+              "isloading",
+              true
+            ]
+          },
+          {
+            "event": [
+              "equip",
+              {}
+            ]
+          },
+          {
+            "set": [
+              "inventory",
+              "isloading",
+              false
+            ]
+          },
+          {
+            "run": [
+              "trader",
+              "SetAbleToAcceptTest",
+              "self",
+              "equip:footballhat:head",
+              "tagged:player"
+            ]
+          },
+          {
+            "run": [
+              "trader",
+              "SetAbleToAcceptTest",
+              "self",
+              "equip:armorwood:body",
+              "tagged:player"
+            ]
+          },
+          {
+            "run": [
+              "trader",
+              "SetAbleToAcceptTest",
+              "self",
+              "equip:spear:hands",
+              "tagged:player"
+            ]
+          },
+          {
+            "run": [
+              "trader",
+              "SetAbleToAcceptTest",
+              "self",
+              "item:rocks:",
+              "tagged:player"
+            ]
+          },
+          {
+            "field": [
+              "trader",
+              "onaccept",
+              "self",
+              "tagged:player",
+              "equip:footballhat:head"
+            ]
+          },
+          {
+            "field": [
+              "trader",
+              "onaccept",
+              "self",
+              "tagged:player",
+              "equip:beefalohat:head"
+            ]
+          },
+          {
+            "work": [
+              "SetOnWorkCallback"
+            ]
+          },
+          {
+            "work": [
+              "SetOnFinishCallback"
+            ]
+          },
+          {
+            "save": true
+          },
+          {
+            "run": [
+              "burnable",
+              "SetOnBurntFn",
+              "self"
+            ]
+          },
+          {
+            "save": true
+          },
+          {
+            "work": [
+              "SetOnWorkCallback"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/punchingbag.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "punchingbag",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 170
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 684
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 685
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 686
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 687
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 688
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 692
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equipmentmodel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 176
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wooden"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3,
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 179
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [
+            "punchingbag.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 184
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 185
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 195
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_hidehealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 203
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "torso_comp"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hiteffectsymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 204
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "debuffable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 207
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "colouradder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 210
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bloomer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10009
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 215
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMinHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 216
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            10009,
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartRegen",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 217
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 223
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventory"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 226
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxslots",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 227
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "should_accept_item",
+              "parameters": [
+                "inst",
+                "item",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 231
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_get_item",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 79
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 232
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "deleteitemonaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 233
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptnontradable",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 234
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 237
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 238
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 239
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_finished_hammering",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 240
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_hammered",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 241
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1048
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1049
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1050
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_burnt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 246
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            24.30812178039568
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.903567798718486
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.914090893519752
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 251
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocked",
+            {
+              "endColumn": 3,
+              "endLine": 56,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_blocked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 54
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 253
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 254
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 149,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 151
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 258
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number7_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number3_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 43
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number9_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number9_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number9_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number9_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 43
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "farming/common/farm/veggie_scale/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 43
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 61
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 64
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 64
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 109
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/place"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 110
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 111
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/swap"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 116
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 72
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 72
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 72
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 72
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Equip",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 86
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 79
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            },
+            true,
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropItem",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 83
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            {
+              "entity": 7,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Equip",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 86
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 79
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 61
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 64
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 104
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropLoot",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 92
+          },
+          "target": "components.lootdropper"
+        },
+        {
+          "args": [],
+          "entity": 8,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "collapse_big",
+            {
+              "entity": 8,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 94
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 8,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 95
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "wood"
+          ],
+          "entity": 8,
+          "kind": "call",
+          "name": "SetMaterial",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 96
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 98
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 146
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 123
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 129
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 135
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 139
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 140
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 53
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canlight",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 54
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "burnt",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "burntup",
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idlesound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 60
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "sound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 61
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 62
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "snd"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 63
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetEnabled",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 66
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 69
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 128
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 121
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 146
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "burnt": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 104
+          },
+          "target": "components.inventory"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_big"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-seed-43",
+        "prefab": "punchingbag",
+        "master": true,
+        "seed": 43,
+        "queries": {
+          "burnable": {
+            "IsBurning": true
+          }
+        },
+        "componentMethods": {
+          "debuffable": [],
+          "health": [
+            "SetMinHealth"
+          ]
+        },
+        "currentFrame": 5,
+        "steps": [
+          {
+            "event": [
+              "attacked",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "attacked",
+              {}
+            ]
+          },
+          {
+            "event": [
+              "healthdelta",
+              {
+                "amount": -8
+              }
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/punchingbag.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "punchingbag",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 170
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 684
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 685
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 686
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 687
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 688
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 692
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equipmentmodel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 176
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wooden"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3,
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 179
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [
+            "punchingbag.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 184
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 185
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 195
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_hidehealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 203
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "torso_comp"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hiteffectsymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 204
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "debuffable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 207
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "colouradder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 210
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bloomer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10009
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 215
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMinHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 216
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            10009,
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartRegen",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 217
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 223
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventory"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 226
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxslots",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 227
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "should_accept_item",
+              "parameters": [
+                "inst",
+                "item",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 231
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_get_item",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 79
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 232
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "deleteitemonaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 233
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptnontradable",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 234
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 237
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 238
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 239
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_finished_hammering",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 240
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_hammered",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 241
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1048
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1049
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1050
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_burnt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 246
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            22.67356236826948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.532589662061297
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 251
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocked",
+            {
+              "endColumn": 3,
+              "endLine": 56,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_blocked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 54
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 253
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 254
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 149,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 151
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 258
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 61
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 64
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 59
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 61
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle",
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 62
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "stageplay_set/mannequin/hit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlaySound",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 64
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number8_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            {
+              "burnt": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 144
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_big"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-load-burnt",
+        "prefab": "punchingbag",
+        "master": true,
+        "seed": 44,
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "componentMethods": {
+          "debuffable": [],
+          "health": [
+            "SetMinHealth"
+          ]
+        },
+        "steps": [
+          {
+            "call": [
+              "OnLoad",
+              {
+                "burnt": true
+              }
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/punchingbag.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "punchingbag",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 170
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 684
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 685
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 686
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 687
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 688
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 692
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equipmentmodel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 176
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wooden"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3,
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 179
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [
+            "punchingbag.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 184
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 185
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 195
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_hidehealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 203
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "torso_comp"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hiteffectsymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 204
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "debuffable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 207
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "colouradder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 210
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bloomer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10009
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 215
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMinHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 216
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            10009,
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartRegen",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 217
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 223
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventory"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 226
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxslots",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 227
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "should_accept_item",
+              "parameters": [
+                "inst",
+                "item",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 231
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_get_item",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 79
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 232
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "deleteitemonaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 233
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptnontradable",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 234
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 237
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 238
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 239
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_finished_hammering",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 240
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_hammered",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 241
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1048
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1049
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1050
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_burnt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 246
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            24.42027266840136
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.706588065262948
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.760464474154199
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 251
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocked",
+            {
+              "endColumn": 3,
+              "endLine": 56,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_blocked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 54
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 253
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 254
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 149,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 151
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 258
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 123
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "DropEverything",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 129
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 132
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 135
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 137
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 138
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 139
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveEventCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 140
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "burnt"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 53
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "canlight",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 54
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "burnt",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 56
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "burntup",
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 58
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "idlesound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 60
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "sound"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 61
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "loop"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 62
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            "snd"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "KillSound",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 63
+          },
+          "target": "SoundEmitter"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetEnabled",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 66
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "literalArgument": "1",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 69
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 128
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_big"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master-lavaarena",
+        "prefab": "punchingbag",
+        "master": true,
+        "seed": 45,
+        "queries": {
+          "burnable": {
+            "IsBurning": false
+          }
+        },
+        "componentMethods": {
+          "debuffable": [],
+          "health": [
+            "SetMinHealth"
+          ]
+        },
+        "gameMode": "lavaarena"
+      },
+      "assets": [
+        {
+          "path": "anim/punchingbag.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "punchingbag",
+          "type": "MINIMAP_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 165
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 167
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddMiniMapEntity",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 168
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddDynamicShadow",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 170
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDeploySmartRadius",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 172
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocker"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 684
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 685
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 686
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 687
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256,
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 688
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.25,
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 692
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "structure"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 175
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equipmentmodel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 176
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wooden"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1.3,
+            0.6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 179
+          },
+          "target": "DynamicShadow"
+        },
+        {
+          "args": [
+            "punchingbag.png"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetIcon",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 181
+          },
+          "target": "MiniMapEntity"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "punchingbag"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 184
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 185
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column4",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column3",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column2",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "column1",
+            "punchingbag",
+            "number0_black"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "OverrideSymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 39
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 195
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_hidehealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 200
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "combat"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 203
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "torso_comp"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "hiteffectsymbol",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 204
+          },
+          "target": "components.combat"
+        },
+        {
+          "args": [
+            "debuffable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 207
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "colouradder"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 210
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bloomer"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 211
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 214
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10009
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 215
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMinHealth",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 216
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            10009,
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "StartRegen",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 217
+          },
+          "target": "components.health"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 220
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "lootdropper"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 223
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventory"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 226
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "maxslots",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 227
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "trader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 230
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 77,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "should_accept_item",
+              "parameters": [
+                "inst",
+                "item",
+                "doer"
+              ],
+              "startColumn": 0,
+              "startLine": 72
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetAbleToAcceptTest",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 231
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 87,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_get_item",
+              "parameters": [
+                "inst",
+                "giver",
+                "item"
+              ],
+              "startColumn": 0,
+              "startLine": 79
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 232
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "deleteitemonaccept",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 233
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptnontradable",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 234
+          },
+          "target": "components.trader"
+        },
+        {
+          "args": [
+            "workable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 237
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "symbol",
+              "name": "ACTIONS.HAMMER"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkAction",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 238
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetWorkLeft",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 239
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_finished_hammering",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 90
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinishCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 240
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 105,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_hammered",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 101
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnWorkCallback",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 241
+          },
+          "target": "components.workable"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1048
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1049
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHauntValue",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1050
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 178
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            20
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 179
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 180
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 181
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 182
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntStructureFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 52
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 183
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 142,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_burnt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 121
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 246
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 216
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 217
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 218
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            21.490852429822297
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 219
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 220
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            6.803920352965866
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 221
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            5.071102697349359
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 222
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 224
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 225
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "attacked",
+            {
+              "endColumn": 3,
+              "endLine": 70,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onhit",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 68
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 250
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onbuilt",
+            {
+              "endColumn": 3,
+              "endLine": 112,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onbuilt",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 108
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 251
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "healthdelta",
+            {
+              "endColumn": 3,
+              "endLine": 52,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_health_delta",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 48
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 252
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "blocked",
+            {
+              "endColumn": 3,
+              "endLine": 56,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_blocked",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 54
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 253
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "equip",
+            {
+              "endColumn": 3,
+              "endLine": 118,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "onequipped",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 114
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 254
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 149,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_save",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 144
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 257
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 157,
+              "file": "prefabs/punchingbag.lua",
+              "kind": "callback",
+              "name": "on_load",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 151
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoad",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 258
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ms_register_for_damage_tracking",
+            {
+              "inst": {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "PushEvent",
+          "source": {
+            "file": "prefabs/punchingbag.lua",
+            "line": 262
+          },
+          "target": "TheWorld"
+        }
+      ],
+      "prefabDependencies": [
+        "collapse_big"
+      ]
+    }
+  ]
+}

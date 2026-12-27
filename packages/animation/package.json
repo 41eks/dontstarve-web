@@ -1,0 +1,56 @@
+{
+  "name": "@dontstarve-web/animation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./imageAtlas": "./src/imageAtlas.ts",
+    "./parseKtex": "./src/parseKtex.ts",
+    "./textureLoader": "./src/textureLoader.ts",
+    "./animationAssets": "./src/animationAssets.ts",
+    "./atlasFormat": "./src/atlasFormat.ts",
+    "./preloadArchives": "./src/preloadArchives.ts",
+    "./hatAssets": "./src/hatAssets.ts",
+    "./renderOrder": "./src/renderOrder.ts",
+    "./sceneRenderPass": "./src/sceneRenderPass.ts",
+    "./rgbaSpriteAtlas": "./src/rgbaSpriteAtlas.ts",
+    "./sprite": "./src/sprite.ts",
+    "./archiveSprite": "./src/archiveSprite.ts",
+    "./instancedArchiveSprites": "./src/instancedArchiveSprites.ts",
+    "./residentSprite": "./src/residentSprite.ts",
+    "./spriteRaycast": "./src/spriteRaycast.ts",
+    "./prefabskin": "./src/prefabskin.ts",
+    "./animationPlayback": "./src/animationPlayback.ts",
+    "./facing": "./src/facing.ts",
+    "./recipes.json": "./recipes.json",
+    "./bitmapFont": "./src/bitmapFont.ts",
+    "./atlasImage": "./src/atlasImage.ts",
+    "./animState": "./src/animState.ts",
+    "./transformRoot": "./src/transformRoot.ts",
+    "./units": "./src/units.ts",
+    "./oceanShading": "./src/oceanShading.ts",
+    "./compileScene": "./src/compileScene.ts",
+    "./prewarmScene": "./src/prewarmScene.ts",
+    "./uiAnim": "./src/uiAnim.ts",
+    "./uiAnimPlayer": "./src/uiAnimPlayer.ts"
+  },
+  "scripts": {
+    "recipes:check": "node scripts/extract-recipes.mjs --check",
+    "recipes:generate": "node scripts/extract-recipes.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  },
+  "peerDependencies": {
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "@types/three": "^0.184.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.1"
+  }
+}

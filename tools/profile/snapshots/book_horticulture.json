@@ -1,0 +1,7948 @@
+{
+  "version": 1,
+  "prefab": "book_horticulture",
+  "file": "prefabs/books.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/book.lua",
+      "sha256": "60206a89564a74f30bea04bcbe77bd153ecc1232bbebc3a2eca56d12a5fbdcd4"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/books.lua",
+      "sha256": "4df9cbc2dee1e731b5bfaa13fe4c27ea38e04e2a49a707ca495237f05e3278f5"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/books.lua",
+      "name": "MaximizePlant",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 33,
+      "endLine": 46,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "trygrowth",
+      "parameters": [
+        "inst",
+        "maximize"
+      ],
+      "startLine": 49,
+      "endLine": 113,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 456
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 540
+        }
+      ]
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "GrowNext",
+      "parameters": [
+        "spell"
+      ],
+      "startLine": 115,
+      "endLine": 128,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 121
+        },
+        {
+          "kind": "DoTaskInTime",
+          "line": 153
+        }
+      ]
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "book_horticulture_spell_OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 130,
+      "endLine": 139,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "book_horticulture_spell_OnLoadPostPass",
+      "parameters": [
+        "inst",
+        "newents",
+        "data"
+      ],
+      "startLine": 141,
+      "endLine": 154,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "book_horticulture_spell_fn",
+      "parameters": [],
+      "startLine": 156,
+      "endLine": 177,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 1094
+        }
+      ]
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "do_book_horticulture_spell",
+      "parameters": [
+        "x",
+        "z",
+        "max_targets",
+        "maximize"
+      ],
+      "startLine": 179,
+      "endLine": 201,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "SpawnCorpse",
+      "parameters": [],
+      "startLine": 301,
+      "endLine": 306,
+      "startColumn": 16,
+      "endColumn": 19,
+      "topLevel": false,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 308
+        }
+      ]
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "MakeBook",
+      "parameters": [
+        "def"
+      ],
+      "startLine": 963,
+      "endLine": 1051,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 992,
+      "endLine": 1048,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "MakeFX",
+      "parameters": [
+        "name",
+        "anim",
+        "ismount"
+      ],
+      "startLine": 1053,
+      "endLine": 1092,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/books.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 1059,
+      "endLine": 1089,
+      "startColumn": 4,
+      "endColumn": 7,
+      "topLevel": false,
+      "returnsValue": true
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "MaximizePlant",
+      "startLine": 33,
+      "endLine": 46,
+      "text": "local function MaximizePlant(inst)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "trygrowth",
+      "startLine": 57,
+      "endLine": 59,
+      "text": "if inst:HasTag(\"leif\") then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "trygrowth",
+      "startLine": 62,
+      "endLine": 63,
+      "text": "if maximize then"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 217,
+      "endLine": 262,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 263,
+      "endLine": 269,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 279,
+      "endLine": 338,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 339,
+      "endLine": 345,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 354,
+      "endLine": 372,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 373,
+      "endLine": 379,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 389,
+      "endLine": 428,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 429,
+      "endLine": 438,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 446,
+      "endLine": 461,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 462,
+      "endLine": 468,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 483,
+      "endLine": 489,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 500,
+      "endLine": 503,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 505,
+      "endLine": 511,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 521,
+      "endLine": 547,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 548,
+      "endLine": 554,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 564,
+      "endLine": 603,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 604,
+      "endLine": 610,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 621,
+      "endLine": 679,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 681,
+      "endLine": 687,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 696,
+      "endLine": 701,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 702,
+      "endLine": 708,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 717,
+      "endLine": 746,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 747,
+      "endLine": 753,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 763,
+      "endLine": 772,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 773,
+      "endLine": 779,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 789,
+      "endLine": 798,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 799,
+      "endLine": 805,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 815,
+      "endLine": 834,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 835,
+      "endLine": 841,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 851,
+      "endLine": 866,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 867,
+      "endLine": 873,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 887,
+      "endLine": 922,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 924,
+      "endLine": 930,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 939,
+      "endLine": 952,
+      "text": "fn = function(inst, reader)"
+    },
+    {
+      "kind": "function",
+      "name": "perusefn",
+      "startLine": 953,
+      "endLine": 959,
+      "text": "perusefn = function(inst,reader)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "fn",
+      "startLine": 1069,
+      "endLine": 1070,
+      "text": "if ismount then"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "fn",
+      "startLine": 1081,
+      "endLine": 1082,
+      "text": "if not TheWorld.ismastersim then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "dynamic": "def.name",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/books.lua",
+      "line": 1003,
+      "within": "fn",
+      "ran": true
+    },
+    {
+      "dynamic": "anim",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/books.lua",
+      "line": 1077,
+      "within": "fn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "book_horticulture",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "book_horticulture",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "book": [
+            "SetOnRead",
+            "SetOnPeruse",
+            "SetReadSanity",
+            "SetPeruseSanity",
+            "SetFx"
+          ]
+        },
+        "tuning": [
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY",
+          "LAUNCH_SPEED_SMALL"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "deps": [
+                "book_horticulture_spell"
+              ],
+              "fn": {
+                "endColumn": 5,
+                "endLine": 481,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 13,
+                "startLine": 478
+              },
+              "fx_under": "plants_small",
+              "fx_under_prefab": "fx_plants_small_under_book",
+              "name": "book_horticulture",
+              "peruse_sanity": -33,
+              "perusefn": {
+                "endColumn": 11,
+                "endLine": 489,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 19,
+                "startLine": 483
+              },
+              "read_sanity": -33,
+              "uses": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "def",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1019
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_books"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_build",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_prefix",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1021
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1023
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1024
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 5,
+              "endLine": 481,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "reader"
+              ],
+              "startColumn": 13,
+              "startLine": 478
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnRead",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1025
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 11,
+              "endLine": 489,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "reader"
+              ],
+              "startColumn": 19,
+              "startLine": 483
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPeruse",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1026
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            -33
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReadSanity",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1027
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            -33
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPeruseSanity",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1028
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFx",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1029
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1031
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1033
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1034
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1035
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1036
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1038
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1039
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3
+      }
+    },
+    {
+      "scenario": {
+        "name": "second-seed",
+        "prefab": "book_horticulture",
+        "master": true,
+        "seed": 43,
+        "componentMethods": {
+          "book": [
+            "SetOnRead",
+            "SetOnPeruse",
+            "SetReadSanity",
+            "SetPeruseSanity",
+            "SetFx"
+          ]
+        },
+        "tuning": [
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY",
+          "LAUNCH_SPEED_SMALL"
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "deps": [
+                "book_horticulture_spell"
+              ],
+              "fn": {
+                "endColumn": 5,
+                "endLine": 481,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 13,
+                "startLine": 478
+              },
+              "fx_under": "plants_small",
+              "fx_under_prefab": "fx_plants_small_under_book",
+              "name": "book_horticulture",
+              "peruse_sanity": -33,
+              "perusefn": {
+                "endColumn": 11,
+                "endLine": 489,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 19,
+                "startLine": 483
+              },
+              "read_sanity": -33,
+              "uses": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "def",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1019
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_books"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_build",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_prefix",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1021
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1023
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1024
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 5,
+              "endLine": 481,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "reader"
+              ],
+              "startColumn": 13,
+              "startLine": 478
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnRead",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1025
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 11,
+              "endLine": 489,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "reader"
+              ],
+              "startColumn": 19,
+              "startLine": 483
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnPeruse",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1026
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            -33
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetReadSanity",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1027
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            -33
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPeruseSanity",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1028
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFx",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1029
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1031
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1033
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1034
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1035
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1036
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1038
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1039
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.83678118413474
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.3043369497493127
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3
+      }
+    },
+    {
+      "scenario": {
+        "name": "read-nothing",
+        "prefab": "book_horticulture",
+        "master": true,
+        "seed": 42,
+        "doer": {
+          "tags": [
+            "player"
+          ]
+        },
+        "sourceComponents": [
+          "book"
+        ],
+        "findEntities": [],
+        "steps": [
+          {
+            "component": [
+              "book",
+              "OnRead",
+              "doer"
+            ],
+            "capture": true
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "deps": [
+                "book_horticulture_spell"
+              ],
+              "fn": {
+                "endColumn": 5,
+                "endLine": 481,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 13,
+                "startLine": 478
+              },
+              "fx_under": "plants_small",
+              "fx_under_prefab": "fx_plants_small_under_book",
+              "name": "book_horticulture",
+              "peruse_sanity": -33,
+              "perusefn": {
+                "endColumn": 11,
+                "endLine": 489,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 19,
+                "startLine": 483
+              },
+              "read_sanity": -33,
+              "uses": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "def",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1019
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_books"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_build",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_prefix",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1021
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1023
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1024
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1031
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1033
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1034
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1035
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1036
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1038
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1039
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0,
+            30,
+            {
+              "kind": "nil"
+            },
+            [
+              "magicgrowth",
+              "player",
+              "FX",
+              "leif",
+              "pickable",
+              "stump",
+              "withered",
+              "barren",
+              "INLIMBO",
+              "silviculture",
+              "tree",
+              "winter_tree"
+            ],
+            [
+              "plant",
+              "lichen",
+              "oceanvine",
+              "mushroom_farm",
+              "kelp"
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindEntities",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 180
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            false,
+            "NOHORTICULTURE"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnRead",
+          "source": {
+            "file": "components/book.lua",
+            "line": 61
+          },
+          "target": "components.book"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "read-branches",
+        "prefab": "book_horticulture",
+        "master": true,
+        "seed": 42,
+        "doer": {
+          "tags": [
+            "player"
+          ]
+        },
+        "sourceComponents": [
+          "book"
+        ],
+        "findEntities": [
+          {
+            "tags": [
+              "plant"
+            ]
+          },
+          {
+            "inlimbo": true,
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              },
+              "witherable": {
+                "returns": {
+                  "IsWithered": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true
+                },
+                "returns": {
+                  "DoGrowth": false
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {},
+              "pickable": {
+                "fields": {
+                  "caninteractwith": true
+                },
+                "returns": {
+                  "CanBePicked": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "pickable": {
+                "returns": {
+                  "CanBePicked": false,
+                  "FinishGrowing": false
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "crop": {
+                "fields": {
+                  "rate": 0
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "crop": {
+                "fields": {
+                  "rate": 0.5
+                },
+                "returns": {
+                  "DoGrow": false
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "harvestable": {
+                "returns": {
+                  "CanBeHarvested": false
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              },
+              "simplemagicgrower": {
+                "returns": {
+                  "StartGrowing": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true
+                },
+                "returns": {
+                  "DoGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "tags": [
+              "tree"
+            ],
+            "components": {
+              "growable": {
+                "returns": {
+                  "DoGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "pickable": {
+                "returns": {
+                  "CanBePicked": false,
+                  "FinishGrowing": true,
+                  "ConsumeCycles": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "crop": {
+                "fields": {
+                  "rate": 0.5
+                },
+                "returns": {
+                  "DoGrow": true
+                }
+              }
+            }
+          },
+          {
+            "tags": [
+              "mushroom_farm"
+            ],
+            "components": {
+              "harvestable": {
+                "returns": {
+                  "CanBeHarvested": true,
+                  "IsMagicGrowable": true,
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "tags": [
+              "mushroom_farm"
+            ],
+            "components": {
+              "harvestable": {
+                "returns": {
+                  "CanBeHarvested": true,
+                  "IsMagicGrowable": false,
+                  "Grow": true
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "component": [
+              "book",
+              "OnRead",
+              "doer"
+            ],
+            "capture": true
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "deps": [
+                "book_horticulture_spell"
+              ],
+              "fn": {
+                "endColumn": 5,
+                "endLine": 481,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 13,
+                "startLine": 478
+              },
+              "fx_under": "plants_small",
+              "fx_under_prefab": "fx_plants_small_under_book",
+              "name": "book_horticulture",
+              "peruse_sanity": -33,
+              "perusefn": {
+                "endColumn": 11,
+                "endLine": 489,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 19,
+                "startLine": 483
+              },
+              "read_sanity": -33,
+              "uses": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "def",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1019
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_books"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_build",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_prefix",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1021
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1023
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1024
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1031
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1033
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1034
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1035
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1036
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1038
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1039
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0,
+            30,
+            {
+              "kind": "nil"
+            },
+            [
+              "magicgrowth",
+              "player",
+              "FX",
+              "leif",
+              "pickable",
+              "stump",
+              "withered",
+              "barren",
+              "INLIMBO",
+              "silviculture",
+              "tree",
+              "winter_tree"
+            ],
+            [
+              "plant",
+              "lichen",
+              "oceanvine",
+              "mushroom_farm",
+              "kelp"
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindEntities",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 180
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 20,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 20,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 139,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 130
+            }
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 154,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 141
+            }
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture_spell",
+            {
+              "entity": 20,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 192
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 193
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            [
+              {
+                "entity": 4,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 5,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 6,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 7,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 8,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 9,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 10,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 11,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 12,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 13,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 14,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 15,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 16,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 17,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 18,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 19,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ]
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_targets",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_maximize",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 196
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 5,
+          "kind": "call",
+          "name": "IsWithered",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 52
+          },
+          "target": "components.witherable"
+        },
+        {
+          "args": [],
+          "entity": 6,
+          "kind": "call",
+          "name": "DoGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 118
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [],
+          "entity": 7,
+          "kind": "call",
+          "name": "CanBePicked",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 85
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 8,
+          "kind": "call",
+          "name": "CanBePicked",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 85
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 8,
+          "kind": "call",
+          "name": "FinishGrowing",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 88
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            2,
+            true
+          ],
+          "entity": 10,
+          "kind": "call",
+          "name": "DoGrow",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 95
+          },
+          "target": "components.crop"
+        },
+        {
+          "args": [],
+          "entity": 11,
+          "kind": "call",
+          "name": "CanBeHarvested",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 100
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 12,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 12,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            9
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3380768057914818,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Use",
+          "source": {
+            "file": "components/book.lua",
+            "line": 28
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            true,
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnRead",
+          "source": {
+            "file": "components/book.lua",
+            "line": 61
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [],
+          "entity": 13,
+          "kind": "call",
+          "name": "StartGrowing",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 70
+          },
+          "target": "components.simplemagicgrower"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.2851952907875418,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 14,
+          "kind": "call",
+          "name": "DoGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 118
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.10288020596520514,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 118
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3891692194402663,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 16,
+          "kind": "call",
+          "name": "CanBePicked",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 85
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [],
+          "entity": 16,
+          "kind": "call",
+          "name": "FinishGrowing",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 88
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 16,
+          "kind": "call",
+          "name": "ConsumeCycles",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 89
+          },
+          "target": "components.pickable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3132930689846528,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2,
+            true
+          ],
+          "entity": 17,
+          "kind": "call",
+          "name": "DoGrow",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 95
+          },
+          "target": "components.crop"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.18236709807625695,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 18,
+          "kind": "call",
+          "name": "CanBeHarvested",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 100
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [],
+          "entity": 18,
+          "kind": "call",
+          "name": "IsMagicGrowable",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 101
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [],
+          "entity": 18,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 102
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.15806458391318826,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 19,
+          "kind": "call",
+          "name": "CanBeHarvested",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 100
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [],
+          "entity": 19,
+          "kind": "call",
+          "name": "IsMagicGrowable",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 101
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [],
+          "entity": 19,
+          "kind": "call",
+          "name": "Grow",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 105
+          },
+          "target": "components.harvestable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 20,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.10686289047098421,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 20,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 20,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 127
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "read-limit",
+        "prefab": "book_horticulture",
+        "master": true,
+        "seed": 42,
+        "doer": {
+          "tags": [
+            "player"
+          ]
+        },
+        "sourceComponents": [
+          "book"
+        ],
+        "findEntities": [
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          },
+          {
+            "components": {
+              "growable": {
+                "fields": {
+                  "magicgrowable": true,
+                  "domagicgrowthfn": true
+                },
+                "returns": {
+                  "DoMagicGrowth": true
+                }
+              }
+            }
+          }
+        ],
+        "steps": [
+          {
+            "component": [
+              "book",
+              "OnRead",
+              "doer"
+            ],
+            "capture": true
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          },
+          {
+            "spawnedTask": "book_horticulture_spell"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 996
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 997
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1001
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1002
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1003
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "scrapbook_anim",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1004
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.75
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1008
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "bookcabinet_item"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1009
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1011
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            {
+              "deps": [
+                "book_horticulture_spell"
+              ],
+              "fn": {
+                "endColumn": 5,
+                "endLine": 481,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 13,
+                "startLine": 478
+              },
+              "fx_under": "plants_small",
+              "fx_under_prefab": "fx_plants_small_under_book",
+              "name": "book_horticulture",
+              "peruse_sanity": -33,
+              "perusefn": {
+                "endColumn": 11,
+                "endLine": 489,
+                "file": "prefabs/books.lua",
+                "kind": "callback",
+                "parameters": [
+                  "inst",
+                  "reader"
+                ],
+                "startColumn": 19,
+                "startLine": 483
+              },
+              "read_sanity": -33,
+              "uses": 5
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "def",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1019
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "swap_books"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_build",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1020
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture"
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "swap_prefix",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1021
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1023
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1024
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1031
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "finiteuses"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1033
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMaxUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1034
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetUses",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1035
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFinished",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1036
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1038
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            45
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1039
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0,
+            30,
+            {
+              "kind": "nil"
+            },
+            [
+              "magicgrowth",
+              "player",
+              "FX",
+              "leif",
+              "pickable",
+              "stump",
+              "withered",
+              "barren",
+              "INLIMBO",
+              "silviculture",
+              "tree",
+              "winter_tree"
+            ],
+            [
+              "plant",
+              "lichen",
+              "oceanvine",
+              "mushroom_farm",
+              "kelp"
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindEntities",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 180
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 15,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 15,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 139,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 130
+            }
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 154,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 141
+            }
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "book_horticulture_spell",
+            {
+              "entity": 15,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 192
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 193
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            [
+              {
+                "entity": 3,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 4,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 5,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 6,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 7,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 8,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 9,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 10,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 11,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 12,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 13,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "entity": 14,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ]
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_targets",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 194
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            10
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 195
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_maximize",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 196
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            9
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3380768057914818,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "Use",
+          "source": {
+            "file": "components/book.lua",
+            "line": 28
+          },
+          "target": "components.finiteuses"
+        },
+        {
+          "args": [
+            true,
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnRead",
+          "source": {
+            "file": "components/book.lua",
+            "line": 61
+          },
+          "target": "components.book"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 4,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 4,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            8
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.2851952907875418,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 5,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 5,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            7
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.10288020596520514,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 6,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 6,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            6
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3891692194402663,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 7,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 7,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.3132930689846528,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 8,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 8,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.18236709807625695,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 9,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 9,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.15806458391318826,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 10,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 10,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.10686289047098421,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 11,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 11,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 15,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 120
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.23905055216552454,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 15,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 121
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 12,
+          "kind": "write",
+          "name": "magic_growth_delay",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 74
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 12,
+          "kind": "call",
+          "name": "DoMagicGrowth",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 75
+          },
+          "target": "components.growable"
+        },
+        {
+          "args": [],
+          "entity": 15,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 127
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "book_horticulture_spell",
+        "fx_plants_small_under_book",
+        "fx_plants_small_under_book_mount"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "spell-client",
+        "prefab": "book_horticulture_spell",
+        "master": false,
+        "seed": 42
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            0,
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 161
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "spell-load",
+        "prefab": "book_horticulture_spell",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "call": [
+              "OnLoadPostPass",
+              {
+                "a": {
+                  "entity": {
+                    "GUID": "a"
+                  }
+                }
+              },
+              {
+                "targets": [
+                  "a",
+                  "gone"
+                ],
+                "count": 3,
+                "maximize": true
+              }
+            ]
+          },
+          {
+            "save": true
+          }
+        ]
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 139,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 130
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 154,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 141
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 142
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_maximize",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 143
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_targets",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.27924365341187046,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 153
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "count": 3,
+              "targets": [
+                "a"
+              ]
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 130
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "spell-load-empty",
+        "prefab": "book_horticulture_spell",
+        "master": true,
+        "seed": 42,
+        "steps": [
+          {
+            "call": [
+              "OnLoadPostPass",
+              {
+                "a": {
+                  "entity": {
+                    "GUID": "a"
+                  }
+                }
+              },
+              {}
+            ]
+          },
+          {
+            "task": true
+          }
+        ]
+      },
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 166
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Hide",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 169
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "CLASSIFIED"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 171
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 139,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 130
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 173
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 154,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "book_horticulture_spell_OnLoadPostPass",
+              "parameters": [
+                "inst",
+                "newents",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 141
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnLoadPostPass",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 174
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_count",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 142
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_maximize",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 143
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "_targets",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 144
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0.27924365341187046,
+            {
+              "endColumn": 3,
+              "endLine": 128,
+              "file": "prefabs/books.lua",
+              "kind": "callback",
+              "name": "GrowNext",
+              "parameters": [
+                "spell"
+              ],
+              "startColumn": 0,
+              "startLine": 115
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 153
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "Remove",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 127
+          },
+          "target": "inst"
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "fx",
+        "prefab": "fx_plants_small_under_book",
+        "master": true,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/fx_books.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1062
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1063
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddFollower",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1064
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1065
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1067
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFourFaced",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1072
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "fx_books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1075
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fx_books"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1076
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "plants_small"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1077
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1079
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "animover",
+            {
+              "kind": "engineCallback",
+              "name": "inst.Remove"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1085
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/books.lua",
+            "line": 1086
+          },
+          "target": "inst"
+        }
+      ]
+    }
+  ]
+}

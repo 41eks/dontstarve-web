@@ -1,0 +1,89 @@
+:host {
+  display: contents;
+}
+
+.survival-hud,
+.survival-hud * {
+  box-sizing: border-box;
+}
+
+/* topright_root: children are placed in UI units from the screen's top-right corner. */
+.survival-hud {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.status-badge,
+.world-clock,
+.status-badge__hit {
+  position: absolute;
+}
+
+.status-badge {
+  display: block;
+}
+
+.world-clock,
+.status-badge__hit {
+  pointer-events: auto;
+}
+
+.status-badge__hit {
+  z-index: 1;
+  border-radius: 50%;
+  outline: none;
+}
+
+/* StatusDisplays:SetGhostMode hides the badges; the resurrect button takes their place. */
+.survival-hud[data-ghost] .status-badge,
+.survival-hud[data-ghost] .status-badge__hit {
+  display: none;
+}
+
+.resurrect-button,
+.resurrect-button-fx {
+  position: absolute;
+}
+
+.resurrect-button {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.resurrect-button[hidden] {
+  display: none;
+}
+
+.resurrect-button__image {
+  position: absolute;
+  inset: 0;
+}
+
+/* imagebutton.lua: focus_scale 1.2 */
+.resurrect-button:hover,
+.resurrect-button:focus-visible {
+  scale: 1.2;
+}
+
+.world-clock__animation,
+.world-clock__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world-clock:focus-visible,
+.status-badge__hit:focus-visible {
+  outline: 1px dashed #d4caa9;
+  outline-offset: 2px;
+}

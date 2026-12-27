@@ -1,0 +1,4447 @@
+import type { EventData } from '../../componets/src/entityEvents';
+import { AnimationPlayback } from '@dontstarve-web/animation/animationPlayback';
+import { getActionDef } from './actions.ts';
+import type { PlayerAction, PlayerActionId, PlayerActionTarget } from './actionfns.ts';
+import {
+  ActionHandler as DefineActionHandler,
+  EventHandler,
+  FRAMES,
+  State as DefineState,
+  StateGraphInstance,
+  TimeEvent,
+} from './stategraph.ts';
+import { GetTime } from '../../signals/src/gameTimeScheduler';
+import type { StateActionHandler, StateDefinition } from './stategraph.ts';
+import { wortoxStates } from './SGwortox.ts';
+import { MathUtils, Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
+import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
+import type { InventoryStore, ItemEntity } from '../../inventory/src';
+import type { SoundEmitter } from '../../prefab/src/soundEmitter';
+import type { SoundEventPath } from '../../prefab/src/sound';
+import { snapToTileCenter, WORLD_SCALE } from '../../prefab/src/tile';
+import { clockstate } from '@dontstarve-web/signals';
+import { GetString } from '../../componets/src/stringutil';
+import { POPUPS, type PopupInst, type PopupManagerWidget } from '../../componets/src/popupmanager';
+import type { OpenWardrobeData } from '../../componets/src/wardrobe';
+import { ghostActionHandlers, ghostStates } from './SGwilsonghost.ts';
+import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
+import type { Teleporter } from '../../componets/src/teleporter';
+
+export type WilsonMovementState = 'idle' | 'walk' | 'run' | 'jump';
+export type WilsonOneShotState = 'item_in' | 'item_out' | 'item_hat' | 'pickup';
+export type WilsonStateName =
+  | WilsonMovementState
+  | WilsonOneShotState
+  | 'emote'
+  | 'talk'
+  | 'mine_start'
+  | 'mine'
+  | 'chop_start'
+  | 'chop'
+  | 'hammer_start'
+  | 'hammer'
+  | 'bugnet_start'
+  | 'bugnet'
+  | 'terraform'
+  /** commonstates.lua AddRowStates: rowing from a boat. */
+  | 'row'
+  | 'row_fail'
+  | 'row_idle'
+  | 'castspell'
+  | 'quickcastspell'
+  | 'veryquickcastspell'
+  | 'quickeat'
+  | 'eat'
+  | 'migrate'
+  | 'doshortaction'
+  | 'dochannelaction'
+  | 'dolongaction'
+  | 'domediumaction'
+  | 'bundle'
+  | 'bundling'
+  | 'bundle_pst'
+  | 'usewardrobe'
+  | 'openwardrobe'
+  | 'changeinwardrobe'
+  | 'till_start'
+  | 'pour'
+  | 'till'
+  | 'dig_start'
+  | 'dig'
+  | 'catchonfire'
+  | 'book'
+  | 'book2'
+  | 'attack'
+  | 'give'
+  | 'toolbroke'
+  | 'shave'
+  | 'tent'
+  | 'wakeup'
+  | 'bedroll'
+  | 'play_flute'
+  | 'play_strum'
+  | 'slip'
+  | 'slip_pst'
+  | 'slip_fall'
+  | 'slip_fall_loop'
+  | 'slip_fall_pst'
+  | 'fishing_pre'
+  | 'fishing'
+  | 'fishing_pst'
+  | 'fishing_nibble'
+  | 'fishing_strain'
+  | 'catchfish'
+  | 'loserod'
+  | 'shell_enter'
+  | 'shell_idle'
+  | 'shell_hit'
+  | 'death'
+  /** SGwilson.lua forcetele: hidden while staff.lua's telestaff moves the player. */
+  | 'forcetele'
+  /** SGwilson.lua quicktele: the swing a blinkstaff (orangestaff) blinks from. */
+  | 'quicktele'
+  /** SGwilson.lua throw: TOSS of a held complexprojectile. */
+  | 'throw'
+  | 'use_beef_bell'
+  /** SGwilsonghost.lua states; `idle`, `walk` and `run` are shared names in a separate state table. */
+  | 'appear'
+  | 'hit'
+  | 'remoteresurrect'
+  | 'haunt_pre'
+  | 'haunt'
+  /** SGwilson.lua portal_rez: the player stepping out of the multiplayer portal after a haunt resurrection. */
+  | 'portal_rez'
+  | 'portal_jumpin_pre'
+  | 'portal_jumpin'
+  | 'portal_jumpout'
+  /** SGwilson.lua amulet_rebirth: the player rising from a red amulet after a haunt resurrection. */
+  | 'amulet_rebirth'
+  /** SGwilson.lua rebirth: the player stepping out of a meat effigy. */
+  | 'rebirth'
+  /** SGwilson.lua / SGwilsonghost.lua: jumping into a teleporter, and out of its exit. */
+  | 'jumpin_pre'
+  | 'jumpin'
+  | 'jumpout'
+  /** commonstates.lua AddHopStates, as SGwilson.lua adds them: hopping onto or off a boat. */
+  | 'hop_pre'
+  | 'hop_loop'
+  | 'hop_pst'
+  | 'hop_pst_complete'
+  /** SGwilson.lua heavy lifting: picking up, putting down and dropping a heavy body item. */
+  | 'heavylifting_start'
+  | 'heavylifting_stop'
+  | 'heavylifting_item_hat'
+  | 'heavylifting_drop';
+/**
+ * The actions SGwilson buffers: every ported actions.lua fn, and DROP / PLANT / BUILD, which the player's inst makes
+ * itself (BUILD from builder:MakeRecipe).
+ */
+export type WilsonAction = PlayerActionId | 'DROP' | 'PLANT' | 'WALKTO';
+export type WilsonAnimationKey =
+  | 'dial_loop'
+  | 'wortox_portal'
+  | WilsonMovementState
+  | WilsonOneShotState
+  | 'emote'
+  | 'pickaxe_pre'
+  | 'pickaxe_loop'
+  | 'pickaxe_pst'
+  | 'chop_pre'
+  | 'chop_loop'
+  | 'bugnet_pre'
+  | 'bugnet'
+  | 'shovel_pre'
+  | 'shovel_loop'
+  | 'shovel_pst'
+  | 'staff_pre'
+  | 'staff'
+  | 'atk_pre'
+  | 'atk'
+  /** player_actions_boomerang.zip: throw's clips. */
+  | 'throw_pre'
+  | 'throw'
+  | 'eat_pre'
+  | 'eat'
+  | 'quick_eat_pre'
+  | 'quick_eat'
+  | 'quick_drink_pre'
+  | 'quick_drink'
+  | 'pickup_pst'
+  | 'till_pre'
+  | 'till_loop'
+  | 'till_pst'
+  | 'water_pre'
+  | 'water'
+  | 'channel_pre'
+  | 'channel_loop'
+  | 'channel_dial_loop'
+  | 'channel_pst'
+  | 'build_pre'
+  | 'build_loop'
+  | 'build_pst'
+  | 'wrap_pre'
+  | 'wrap_loop'
+  | 'wrap_pst'
+  | 'light_fire'
+  | 'light_fire_pst'
+  | 'action_uniqueitem_pre'
+  | 'book'
+  | 'punch'
+  | 'toolpunch'
+  | 'give'
+  | 'give_pst'
+  | 'hit'
+  | 'wakeup'
+  | 'bedroll'
+  | 'bedroll_sleep_loop'
+  | 'bedroll_wakeup'
+  | 'cowbell'
+  | 'flute'
+  | 'strum_pre'
+  | 'strum'
+  | 'slip_pre'
+  | 'slip_loop'
+  | 'slip_pst'
+  | 'slip_fall_pre'
+  | 'slip_fall_idle'
+  | 'slip_fall_pst'
+  /** player_actions_fishing.zip: the fishing states' clips are selected by name. */
+  | 'fishing'
+  /** player_slurtle_armor.zip: armorsnurtleshell's hiding clips. */
+  | 'hideshell'
+  | 'hideshell_idle'
+  | 'hitshell'
+  /** player_actions.zip: SGwilson death's `death` clip. */
+  | 'death'
+  /** ghost.zip (bank `ghost`): SGwilsonghost's clips are selected by name. */
+  | 'ghost'
+  /** player_amulet_resurrect.zip: amulet_rebirth's clip. */
+  | 'amulet_rebirth'
+  /** player_rebirth.zip: rebirth's clip. */
+  | 'rebirth'
+  /** player_jump.zip: the jumpin states' clips (jumpin itself plays `jump`). */
+  | 'jump_pre'
+  | 'jumpout'
+  /** player_boat_jump.zip: SGwilson.lua hop_anims, without the heavy-lifting and teetering clips. */
+  | 'boat_jump_pre'
+  | 'boat_jump_loop'
+  | 'boat_jump_pst'
+  /** player_oar.zip: AddRowStates' clips. */
+  | 'row_pre'
+  | 'row_medium'
+  | 'row_medium_off'
+  | 'row_fail_pre'
+  | 'row_fail'
+  | 'row_fail_off'
+  | 'row_idle_pst'
+  /** player_encumbered.zip: the heavy-lifting clips are selected by name. */
+  | 'heavylifting'
+  /** player_wardrobe.zip: the wardrobe states' clips are selected by name. */
+  | 'wardrobe';
+
+/**
+ * SGwilson.lua GetIceStaffProjectileSound. Its icestaff_coldness > 1 branches (attack_deepfreezestaff and _lvl2) belong
+ * to icestaff2 and icestaff3, which are not ported.
+ */
+function GetIceStaffProjectileSound(): SoundEventPath {
+  return 'dontstarve/wilson/attack_icestaff';
+}
+
+/** SGwilson.lua portal_rez colourtweener duration. */
+const PORTAL_REZ_TWEEN_TIME = 14 * FRAMES;
+
+export const WILSON_ACTION_TIMES = {
+  mine: 7 * FRAMES,
+  net: 10 * FRAMES,
+  terraform: 25 * FRAMES,
+  castSound: 13 * FRAMES,
+  cast: 53 * FRAMES,
+  reskin: 9 * FRAMES,
+  quickEat: 12 * FRAMES,
+  plant: 6 * FRAMES,
+  till: 11 * FRAMES,
+  dig: 15 * FRAMES,
+  light: 13 * FRAMES,
+} as const;
+
+export interface WilsonAnimationClip {
+  key: WilsonAnimationKey;
+  name: string;
+  loop?: boolean;
+  /** AnimState:SetDeltaTimeMultiplier for this clip. */
+  playbackRate?: number;
+}
+
+/** A spawned FX inst owned by a state until it is detached or removed. */
+export interface WilsonFx {
+  isValid(): boolean;
+  remove(): void;
+  /** entity:SetParent(nil) at the current world position and rotation. */
+  detach(): void;
+  pushEvent(name: 'fail_fx'): void;
+}
+
+// TUNING.CALORIES_MED
+const CALORIES_MED = 25;
+
+/** The talker strings SGwilson.lua's tent state says through GetString(inst, failreason). */
+export type WilsonSleepAnnounce =
+  | 'ANNOUNCE_NODAYSLEEP'
+  | 'ANNOUNCE_NONIGHTSIESTA'
+  | 'ANNOUNCE_NOSLEEPONFIRE'
+  | 'ANNOUNCE_NOHUNGERSLEEP';
+
+/** What SGwilson.lua's death state reaches: DropAllItemsForDeath and the controller. */
+export interface WilsonDeathHost {
+  /** inventory:DropEverything(true) */
+  dropEverything(): void;
+  /** TheWorld.Map:IsPassableAtPoint at the player's feet: only then does the death leave a skeleton. */
+  isPassableAtPoint(): boolean;
+}
+
+/** What SGwilson.lua's fishing states reach: the equipped rod's component. */
+export interface WilsonFishingHost {
+  /** equippedTool.components.fishingrod:WaitForFish() */
+  waitForFish(): void;
+  /** equippedTool.components.fishingrod:Collect() */
+  collect(): void;
+  /** fishingrod:Release() then equippedTool:Remove() */
+  loseRod(): void;
+}
+
+/** The teleporter SGwilson's jumpin state jumps into: its position, its travel sound event and its teleporter. */
+export interface JumpInTeleporter {
+  isValid(): boolean;
+  readonly position: ReadonlyVector3;
+  PushEvent(name: 'starttravelsound', data: WilsonStateInst): void;
+  readonly components: {
+    readonly teleporter?: Pick<Teleporter, 'RegisterTeleportee' | 'UnregisterTeleportee' | 'Activate'>;
+  };
+}
+
+/** GoToState("jumpin", { teleporter }). The teleporterexit of a temporary exit is not ported. */
+export interface JumpInData {
+  teleporter?: JumpInTeleporter;
+}
+
+export interface PortalJumpData {
+  dest: Vector3;
+  from_map: boolean;
+}
+
+export interface WilsonSoulHopHost {
+  tryToPortalHop(): boolean;
+  facePoint(position: Vector3): void;
+  teleport(position: Vector3): void;
+  resetMinimapOffset?(): void;
+  snapCamera?(): void;
+  setPhysicsEnabled(enabled: boolean): void;
+  setTint(value: number): void;
+  spawnFx(prefab: 'wortox_portal_jumpin_fx' | 'wortox_portal_jumpout_fx'): void;
+}
+
+/**
+ * The player entity SGwilson's states act on, as `inst` in the source: its SoundEmitter, AnimState, components and the
+ * entity functions they call, the movement facts the slip states read, and what the application binds for soul hops,
+ * death, fishing, sleeping and book FX.
+ */
+export interface WilsonStateInst {
+  readonly sg: WilsonStateGraph;
+  readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'KillSound' | 'PlayingSound' | 'SetVolume'>;
+  readonly AnimState: Pick<
+    InstanceAnimState,
+    | 'PlayAnimation'
+    | 'GetCurrentAnimationLength'
+    | 'SetDeltaTimeMultiplier'
+    | 'OverrideSymbol'
+    | 'OverrideItemSkinSymbol'
+    | 'ClearOverrideSymbol'
+    | 'Show'
+    | 'Hide'
+    | 'SetMultColour'
+  >;
+  readonly position: ReadonlyVector3;
+  /** EntityScript:IsValid; a teleporter checks it on the player's arrival. */
+  isValid(): boolean;
+  /** Transform:SetPosition, which with Physics:Teleport is how a teleporter moves the player. */
+  setPosition(x: number, y: number, z: number): void;
+  /** inst.Physics: ToggleOffPhysics / ToggleOnPhysics set its mask; a teleporter's Physics:Teleport moves the body. */
+  readonly physics: Pick<PhysicsState, 'SetCollisionMask' | 'Teleport'>;
+  /** TheSim:FindEntities, as amulet_rebirth puts the sleepers around the player to sleep. */
+  readonly TheSim: {
+    FindEntities(
+      position: ReadonlyVector3,
+      radius: number,
+    ): readonly { readonly components: { sleeper?: { GoToSleep(seconds: number): void } } }[];
+  };
+  readonly prefab: string;
+  hasTag(tag: string): boolean;
+  addTag(tag: string): void;
+  removeTag(tag: string): void;
+  readonly components: {
+    readonly health?: {
+      IsDead(): boolean;
+      SetInvincible(invincible: boolean): void;
+      readonly takingfiredamage?: boolean;
+    };
+    readonly hunger?: { readonly current: number };
+    /** The player's burnable, which bedroll reads; players do not have one yet. */
+    readonly burnable?: { IsBurning(): boolean };
+    readonly talker?: { Say(script: string): void };
+    /** sleepingbaguser.lua: inst.sleepingbag is the bed the sleeper lies in. */
+    readonly sleepingbaguser?: {
+      readonly bed?: { DoWakeUp(nostatechange?: boolean): void };
+      ShouldSleep(): readonly [success: boolean, reason?: string];
+    };
+    readonly inventory?: Pick<
+      InventoryStore,
+      'GetEquippedItem' | 'RemoveItem' | 'FindItem' | 'EquipFromInventory' | 'IsHeavyLifting' | 'DropItem'
+    > &
+      Partial<Pick<InventoryStore, 'ReturnActiveActionItem'>>;
+    /** combat.lua: the attack state's cooldown. */
+    readonly combat?: WilsonCombat;
+    /** embarker.lua: moves the player across a platform hop. */
+    readonly embarker?: WilsonEmbarker;
+    readonly slipperyfeet?: { SetCurrent(value: number): void };
+    /** bundler.lua: the bundling the bundle states start, finish and stop. */
+    readonly bundler?: { StopBundling(): void; OnFinishBundling(): void };
+  };
+  PushEvent(name: string, data?: unknown): void;
+  /** inst.Transform:SetRotation(inst:GetAngleToPoint(x, y, z)). */
+  ForceFacePoint(point: { readonly x: number; readonly y: number; readonly z: number }): void;
+  /** inst:Hide() / inst:Show() / inst.entity:IsVisible(). */
+  Hide(): void;
+  Show(): void;
+  IsVisible(): boolean;
+  ShowHUD(show: boolean): void;
+  /** inst.Light:Enable(enabled) for the light a ghost carries. */
+  EnableGhostLight?(enabled: boolean): void;
+  /** inst:ScreenFade(isfadein, time): the front end fades to black, or back in. */
+  ScreenFade?(isfadein: boolean, time: number): void;
+  /** inst.HUD.controls: inventory:Hide() / Show() hide and show crafting and the inventory bar. */
+  readonly HUD?: PopupInst['HUD'] & {
+    readonly controls?: { HideCraftingAndInventory(): void; ShowCraftingAndInventory(): void };
+  };
+  SpawnPrefab?(
+    prefab: string,
+    position: Vector3,
+  ):
+    | { remove(): void; SetUp?(colour: readonly [number, number, number], duration: number, delay: number): void }
+    | undefined;
+  /** inst:ShowPopUp(popup, show, ...). */
+  ShowPopUp(popup: PopupManagerWidget, show: boolean, target?: object): void;
+  /** inst.components.playercontroller:Enable. */
+  controllerEnabled: boolean;
+  /** The declared facing, applied by display. */
+  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void };
+  /** inst.components.locomotor:Stop(). */
+  readonly locomotor?: { stop(): void };
+  /** EntityScript:GetCurrentPlatform, which the hop's landing sound asks for. */
+  GetCurrentPlatform?(): unknown;
+  /** inst:DoTaskInTime(time, fn). */
+  DoTaskInTime(time: number, fn: () => void): unknown;
+  /** inst.components.locomotor:GetRunSpeed(), in DST units. */
+  readonly runSpeed: number;
+  /** Physics:SetMotorVel(speed, 0, 0) along the current heading, in DST units; undefined releases the motor. */
+  motorSpeed?: number;
+  /** inst.components.locomotor:WantsToMoveForward(). */
+  readonly wantsToMoveForward: boolean;
+  readonly soulHopHost?: WilsonSoulHopHost;
+  readonly deathHost?: WilsonDeathHost;
+  readonly fishingHost?: WilsonFishingHost;
+  /** SpawnPrefab parented to the player, optionally Follower:FollowSymbol on a player symbol. */
+  readonly bookFx?: { spawn(prefab: string, followSymbol?: string): WilsonFx };
+}
+
+/** The embarker.lua calls the hop states make. */
+export interface WilsonEmbarker {
+  embark_speed: number;
+  GetEmbarkPosition(): { x: number; z: number };
+  StartMoving(): void;
+  Embark(): void;
+  Cancel(): void;
+}
+
+export interface WilsonBrokenTool {
+  readonly prefab: string;
+  readonly nobrokentoolfx?: boolean;
+}
+
+export interface WilsonCombat {
+  readonly min_attack_period: number;
+  InCooldown(): boolean;
+  StartAttack(): void;
+  CancelAttack(): void;
+  SetTarget(target: PlayerActionTarget | undefined): void;
+}
+
+/** sg.statemem as SGwilson.lua's states keep it while they run; a field is nil until its state sets it. */
+export interface WilsonStateMem {
+  /** The buffered action a long action, a channel or a book state started with. */
+  action: PlayerAction<WilsonAction> | null;
+  /** bundle, bundling: the bundler moved on to the next bundling state, which keeps the sound and the bundling. */
+  bundling: boolean;
+  /** bundle_pst: the timeout wrapped the items. */
+  finished: boolean;
+  /** sleeping: the wakeup was asked for, not an interruption. */
+  iswaking: boolean;
+  /** eat: the eating sound is still owned by the state and is killed at frame 70 or on exit (all food but GEARS). */
+  doeatingsfx: boolean;
+  /** use_beef_bell: the bell's _sound, rung at each timeline event. */
+  sound: SoundEventPath;
+  /** toolbroke: the broken tool's prefab, equipped again from the inventory on exit. */
+  toolname: string;
+  /** The slip states: the speed they slow down from. */
+  speed: number;
+  checkfall: boolean;
+  slipping: boolean;
+  unequipped: boolean;
+  /** The talk overrides: stops the voice the state plays over its own clips. */
+  talktask: () => void;
+  /** sg.mem: game time until which a line said outside idle lasts, so that idle goes on with talk. */
+  queuetalk_timeout: number;
+  tweenElapsed: number;
+  istweencomplete: boolean;
+  usedamulet: boolean;
+  /** remoteresurrect: the screen is black until the ghost reaches the resurrector or the state is cancelled. */
+  faded: boolean;
+  isresurrecting: boolean;
+  castsound: SoundEventPath;
+  stafflight: ReturnType<typeof SpawnCastingLight>;
+  projectiledelay: number;
+  projectilesound: SoundEventPath;
+  attacktarget: PlayerActionTarget;
+  /** throw: the target of the last throw. */
+  retarget: PlayerActionTarget;
+  /** throw: the projectile has left the hand, so its own unequip does not interrupt the state. */
+  thrown: boolean;
+  book_fx: WilsonFx;
+  fx_over: WilsonFx;
+  fx_under: WilsonFx;
+  not_interrupted: boolean;
+  /** book2: the layer sound's scheduled play, cancelled on exit. */
+  soundtask: () => void;
+  symbolsoverridden: boolean;
+  action_failed: boolean;
+  /** portal_jumpin: where portal_jumpout teleports to. */
+  dest: PortalJumpData;
+  /** forcetele: staff.lua's pending teleport_continue / teleport_end, cancelled when the state is interrupted. */
+  teleport_task: { Cancel(): void };
+  /** quicktele: what blinkstaff.lua calls as the caster vanishes and reappears, and the deferred end of busy. */
+  onstartblinking: () => void;
+  onstopblinking: () => void;
+  endbusy: boolean;
+  /** pour: the can is empty, so no water shows and no sound plays. */
+  nosound: boolean;
+  /** jumpin: the teleporter jumped into, until it goes invalid. */
+  target: JumpInTeleporter;
+  /** jumpin: the teleporter took the player, who is hidden until it arrives. */
+  isteleporting: boolean;
+  /** ToggleOffPhysics: the state collides with the ground only until ToggleOnPhysics. */
+  isphysicstoggle: boolean;
+  /** jumpin: the state the teleporter sends the player to on arrival. */
+  teleportarrivestate: 'jumpout';
+  /** hop_pre / hop_loop: the hop collides with the ground only until the loop exits. */
+  collisionmask: boolean;
+  /** hop_pst: the state its animover goes to. */
+  nextstate: 'hop_pst_complete';
+  /** migrate: the player entered it heavy lifting. */
+  heavy: boolean;
+  /** openwardrobe: the player is changing, so changeinwardrobe gives back the controls. */
+  ischanging: boolean;
+  /** openwardrobe, changeinwardrobe: the wardrobe has been told that the player is done. */
+  isclosingwardrobe: boolean;
+  /** changeinwardrobe: the player is inside, out of sight. */
+  isplayerhidden: boolean;
+  /** changeinwardrobe: the landing's scheduled sound. */
+  task: () => void;
+}
+
+/** rebirth: the effigy, whose skin the player steps out of. */
+export interface RebirthSource {
+  /** source:GetSkinBuild() */
+  readonly skinId?: string;
+}
+
+/** The data GoToState passes the states that read it. */
+export interface WilsonStateData {
+  idle: boolean | undefined;
+  talk: boolean | undefined;
+  toolbroke: WilsonBrokenTool | undefined;
+  slip: number | undefined;
+  slip_pst: number | undefined;
+  slip_fall: number | undefined;
+  book2: { readonly book_fx?: WilsonFx } | undefined;
+  fishing: string | undefined;
+  catchfish: string;
+  portal_jumpin: PortalJumpData;
+  portal_jumpout: PortalJumpData | undefined;
+  jumpin: JumpInData;
+  openwardrobe: OpenWardrobeData;
+  changeinwardrobe: number;
+  rebirth: RebirthSource | undefined;
+  /** The talk voice shell_enter hands over. */
+  shell_idle: (() => void) | undefined;
+  /** The impact's own sound was skipped, so hit skips its too. */
+  hit: 'noimpactsound' | undefined;
+}
+
+export interface WilsonStateSpec {
+  mem: WilsonStateMem;
+  data: WilsonStateData;
+  action: PlayerAction;
+}
+
+export type WilsonState<N extends WilsonStateName = WilsonStateName> = StateDefinition<
+  WilsonStateInst,
+  WilsonStateName,
+  WilsonStateSpec,
+  N
+>;
+/** State({ name, ... }): the name picks the data its onenter reads. */
+const State = <N extends WilsonStateName>(definition: WilsonState<N>) => DefineState(definition);
+const ActionHandler = DefineActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>;
+/**
+ * SGwilson.lua DoHurtSound: dontstarve/characters/<soundsname or prefab>/hurt. The sound catalog has Wilson's hurt
+ * event only, so every player sounds Wilson's.
+ */
+function DoHurtSound(entity: WilsonStateInst): void {
+  entity.SoundEmitter.PlaySound('dontstarve/characters/wilson/hurt');
+}
+
+/** SGwilson.lua DoTalkSound: the default voice events for the characters with imported speech. */
+const talkSounds = new Map<string, SoundEventPath>([
+  ['wortox', 'dontstarve/characters/wortox/talk_LP'],
+  ['wilson', 'dontstarve/characters/wilson/talk_LP'],
+]);
+
+function DoTalkSound(entity: WilsonStateInst): boolean {
+  // Not ported (Lua 176-178): talksoundoverride.
+  // Lua 179-182
+  const sound = talkSounds.get(entity.prefab);
+  if (sound && !entity.hasTag('mime')) {
+    entity.SoundEmitter.PlaySound(sound, 'talk');
+    return true;
+  }
+  return false;
+}
+
+function StopTalkSound(entity: WilsonStateInst): void {
+  // Not ported (Lua 186-188): endtalksound, which plays unless the sound stops at once.
+  entity.SoundEmitter.KillSound('talk');
+}
+
+function CancelTalk_Override(inst: WilsonStateInst): void {
+  // Lua 193-197
+  if (inst.sg.statemem.talktask) {
+    inst.sg.statemem.talktask();
+    inst.sg.statemem.talktask = undefined;
+    StopTalkSound(inst);
+  }
+}
+
+/** True: the state's own talk voice stands for the stategraph's `ontalk`. */
+function OnTalk_Override(inst: WilsonStateInst): boolean {
+  // Lua 201
+  CancelTalk_Override(inst);
+  // Lua 202-204
+  if (DoTalkSound(inst)) {
+    inst.sg.statemem.talktask = inst.sg.schedule(1.5 + Math.random() * 0.5, () => CancelTalk_Override(inst));
+  }
+  // Lua 205
+  return true;
+}
+
+function OnDoneTalking_Override(inst: WilsonStateInst): boolean {
+  // Lua 209-210
+  CancelTalk_Override(inst);
+  return true;
+}
+
+/**
+ * SGwilson.lua SetSleeperSleepState / SetSleeperAwakeState: the player controller and the inventory bar. The grue,
+ * talker IgnoreAll, firebug, map controls, OnSleepIn and popups are not ported.
+ */
+function SetSleeperSleepState(entity: WilsonStateInst): void {
+  entity.controllerEnabled = false;
+  entity.HUD?.controls?.HideCraftingAndInventory();
+}
+function SetSleeperAwakeState(entity: WilsonStateInst): void {
+  entity.controllerEnabled = true;
+  entity.HUD?.controls?.ShowCraftingAndInventory();
+}
+
+/** SGwilson.lua 2536-2546 */
+const statue_symbols = [
+  'ww_head',
+  'ww_limb',
+  'ww_meathand',
+  'ww_shadow',
+  'ww_torso',
+  'frame',
+  'rope_joints',
+  'swap_grown',
+] as const;
+
+/** SGwilson.lua amulet_rebirth: the equipped body amulet is removed from the inventory and destroyed. */
+function ConsumeEquippedAmulet(entity: WilsonStateInst): boolean {
+  const inventory = entity.components.inventory;
+  let item = inventory?.GetEquippedItem('body');
+  // conventions-allow prefab-id-branch: SGwilson.lua amulet_rebirth itself tests item.prefab == "amulet".
+  if (!inventory || item?.prefab !== 'amulet') {
+    return false;
+  }
+  item = inventory.RemoveItem(item);
+  if (!item) {
+    return false;
+  }
+  item.remove();
+  return true;
+}
+
+/** SGwilson.lua amulet_rebirth: every other entity with a sleeper within `radius` goes to sleep for `seconds`. */
+function SleepNearby(entity: WilsonStateInst, radius: number, seconds: number): void {
+  for (const v of entity.TheSim.FindEntities(entity.position, radius * WORLD_SCALE)) {
+    if (v !== entity) {
+      v.components.sleeper?.GoToSleep(seconds);
+    }
+  }
+}
+
+/** SpawnPrefab("staff_castinglight") at the player, then stafflight:SetUp(colour, duration, delay). */
+function SpawnCastingLight(
+  entity: WilsonStateInst,
+  colour: readonly [number, number, number],
+  duration: number,
+  delay: number,
+) {
+  const light = entity.SpawnPrefab?.('staff_castinglight', entity.position.clone());
+  light?.SetUp?.(colour, duration, delay);
+  return light;
+}
+
+/** SGwilson.lua 9464-9472: use_beef_bell's inst.SoundEmitter:PlaySound(inst.sg.statemem.sound). */
+const PlayBell = (inst: WilsonStateInst) => inst.SoundEmitter.PlaySound(inst.sg.statemem.sound!);
+
+/** The slip states' statemem.speed, which each enters with; Lua errors on a missing one as this does. */
+function slipSpeed(inst: WilsonStateInst): number {
+  const speed = inst.sg.statemem.speed;
+  if (speed === undefined) {
+    throw new Error(`${inst.sg.stateName} has no statemem.speed`);
+  }
+  return speed;
+}
+
+/** SGwilson.lua toolbroke onexit: equip another equippable of the broken tool's prefab from the inventory. */
+function EquipSameTool(entity: WilsonStateInst, toolname: string): void {
+  const inventory = entity.components.inventory;
+  const sameTool = inventory?.FindItem(item => item.prefab === toolname && item.components.equippable !== undefined);
+  if (sameTool) {
+    inventory!.EquipFromInventory(sameTool);
+  }
+}
+
+/** SGwilson.lua: dontstarve/wilson/hit, then DoHurtSound. */
+function playHitSounds(entity: WilsonStateInst): void {
+  entity.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+  DoHurtSound(entity);
+}
+
+const clip = (key: WilsonAnimationKey, name: string = key): WilsonAnimationClip => ({ key, name });
+
+/** SGwilson.lua jumpin: MAX_JUMPIN_DIST and MAX_JUMPIN_SPEED, in DST units. */
+const MAX_JUMPIN_DIST = 3;
+const MAX_JUMPIN_SPEED = 6;
+
+/** TUNING.WILSON_EMBARK_SPEED_MIN / _MAX / _BOOST, in DST units. */
+const WILSON_EMBARK_SPEED_MIN = 4;
+const WILSON_EMBARK_SPEED_MAX = 10;
+const WILSON_EMBARK_SPEED_BOOST = 1.5;
+/** SGwilson.lua's AddHopStates data.start_embarking_pre_frame. */
+const START_EMBARKING_PRE_FRAME = 4 * FRAMES;
+const BOAT_JUMP_SOUND = 'turnoftides/common/together/boat/jump';
+/** SGwilson.lua hop_land_sound: no teetering platform is ported. */
+const BOAT_JUMP_ON_SOUND = 'turnoftides/common/together/boat/jump_on';
+
+/** mathutil.lua ReduceAngle: within (-180, 180]. */
+function ReduceAngle(rot: number): number {
+  return rot - 360 * Math.ceil((rot - 180) / 360);
+}
+
+const ROW_SPLASH_SOUND = 'turnoftides/common/together/water/splash/small';
+
+/**
+ * commonstates.lua 1917-1959 GetRowHandAndFacing: the rower stands sideways to the rim, on the side the stroke is
+ * towards; nil off a boat.
+ */
+function GetRowHandAndFacing(inst: WilsonStateInst): { dir: number; lefthand: boolean } | undefined {
+  // Lua 1918-1919
+  const boat = inst.GetCurrentPlatform?.() as { GetAngleToPoint(point: ReadonlyVector3): number } | undefined;
+  if (!boat) {
+    return undefined;
+  }
+  // Lua 1920-1935
+  const buffaction = inst.sg.getBufferedAction();
+  const target = buffaction?.pos ?? buffaction?.target?.getPosition() ?? inst.position;
+  const { x, z } = inst.position;
+  // Lua 1936-1941
+  let dir = boat.GetAngleToPoint(inst.position);
+  let seg = Math.floor(dir / 45);
+  let lefthand = dir / 45 - seg < 0.5;
+  seg = (lefthand ? seg : seg + 1) * 45;
+  // Lua 1942-1957. Not ported: a client controller, which rows straight out.
+  if (x !== target.x || z !== target.z) {
+    const dir2 = MathUtils.radToDeg(Math.atan2(z - target.z, target.x - x));
+    const diff = ReduceAngle(dir2 - dir);
+    if (diff > 0) {
+      if (!lefthand) {
+        lefthand = true;
+        dir = seg + 1;
+      }
+    } else if (diff < 0 && lefthand) {
+      lefthand = false;
+      dir = seg - 1;
+    }
+  }
+  // Lua 1958-1960
+  if (dir === seg) {
+    dir = seg + (lefthand ? 1 : -1);
+  }
+  return { dir, lefthand };
+}
+
+/** inst.Transform:SetRotation(dir), which the player's sprite is drawn facing. */
+function SetRowFacing(inst: WilsonStateInst, dir: number): void {
+  const from = new Vector3().copy(inst.position);
+  const radians = MathUtils.degToRad(dir);
+  const to = new Vector3(from.x + Math.cos(radians), from.y, from.z - Math.sin(radians));
+  inst.ForceFacePoint(to);
+  inst.sprite?.facePoint(from, to);
+}
+
+/** The hop's collision mask: ground only, as hop_pre's timeout and hop_loop set it. */
+function SetHopCollisionMask(inst: WilsonStateInst): void {
+  inst.sg.statemem.collisionmask = true;
+  inst.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/**
+ * The saved mask back: Physics:SetCollisionMask(inst.sg.statemem.collisionmask). The player's mask before a hop is
+ * MakeCharacterPhysics's, which ToggleOnPhysics restores.
+ */
+function RestoreHopCollisionMask(inst: WilsonStateInst): void {
+  if (inst.sg.statemem.collisionmask) {
+    ToggleOnPhysics(inst);
+  }
+}
+
+/** SGwilson.lua ToggleOffPhysics: the state collides with the ground only. */
+function ToggleOffPhysics(inst: WilsonStateInst): void {
+  inst.sg.statemem.isphysicstoggle = true;
+  inst.physics.SetCollisionMask(COLLISION.GROUND);
+}
+
+/** SGwilson.lua ToggleOnPhysics. */
+function ToggleOnPhysics(inst: WilsonStateInst): void {
+  inst.sg.statemem.isphysicstoggle = undefined;
+  inst.physics.SetCollisionMask(
+    COLLISION.WORLD,
+    COLLISION.OBSTACLES,
+    COLLISION.SMALLOBSTACLES,
+    COLLISION.CHARACTERS,
+    COLLISION.GIANTS,
+  );
+}
+
+/** SGwilson.lua idle onenter (ClearBufferedAction), then the movement the browser requested during the action. */
+function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
+  const graph = inst.sg;
+  graph.releaseAction();
+  // Lua's idle state stays while a pushed post-animation is still playing.
+  if (!pushanim && graph.requestedMovement !== 'idle') {
+    inst.sg.goToState(graph.requestedMovement);
+    return;
+  }
+  // Lua 4126-4141. Not ported: mime.
+  if (inst.sg.mem.queuetalk_timeout !== undefined) {
+    const remaining_talk_time = inst.sg.mem.queuetalk_timeout - GetTime();
+    inst.sg.mem.queuetalk_timeout = undefined;
+    if (!(pushanim || inst.hasTag('ignoretalking')) && remaining_talk_time > 1 && !inst.hasTag('mime')) {
+      inst.sg.goToState('talk');
+      return;
+    }
+  }
+  // The heavy-lifting idle has no funny idles.
+  const idle = IsHeavyLifting(inst)
+    ? { ...heavyClip('heavy_idle'), loop: true }
+    : { ...clip('idle', 'idle_loop'), loop: true };
+  if (pushanim) {
+    graph.pushClips([idle]);
+  } else {
+    graph.playClips([idle]);
+  }
+}
+
+/** SGwilson.lua GetUnequipState: item_hat off a non-hand slot, item_in otherwise (the wereplayer, slip and tool_slip branches are not ported). */
+function GetUnequipState(data: EventData<'unequip'>): 'item_hat' | 'item_in' {
+  return data.eslot === 'HANDS' ? 'item_in' : 'item_hat';
+}
+const fishingClip = (name: string): WilsonAnimationClip => clip('fishing', name);
+const wardrobeClip = (name: string): WilsonAnimationClip => clip('wardrobe', name);
+const heavyClip = (name: string): WilsonAnimationClip => clip('heavylifting', name);
+
+/** inst.components.inventory:IsHeavyLifting() */
+function IsHeavyLifting(inst: WilsonStateInst): boolean {
+  return inst.components.inventory?.IsHeavyLifting() === true;
+}
+
+/** SGwilson.lua ForceStopHeavyLifting: the heavy body item is unequipped and dropped in a random direction. */
+function ForceStopHeavyLifting(inst: WilsonStateInst): void {
+  const inventory = inst.components.inventory;
+  if (inventory?.IsHeavyLifting()) {
+    const item = inventory.GetEquippedItem('body');
+    if (item) {
+      // DropItem(Unequip(EQUIPSLOTS.BODY), true, true)
+      inventory.DropItem(item, true, true);
+    }
+  }
+}
+
+/**
+ * Implemented SGwilson.lua states, kept as explicit State tables in source order.
+ * The player owns the components and AnimState. Its active graph owns the clip queue.
+ * Mounted, character-specific, prediction, held-action repetition and pocket-rummage
+ * branches require components not yet ported here; see docs/dst-stategraphs.md.
+ */
+const states: WilsonState[] = [
+  State({
+    // SGwilson.lua shave: the beard component (or shaveable) vets the target before the sound and clips start.
+    name: 'shave',
+    tags: ['doing', 'busy', 'shaving', 'nodangle'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      const action = inst.sg.getBufferedAction();
+      const doer = action?.doer,
+        implement = action?.invobject,
+        shavee = action?.target?.components;
+      const verdict =
+        implement?.components.shaver && doer
+          ? (shavee?.beard?.ShouldTryToShave(undefined) ?? shavee?.shaveable?.CanShave(doer, implement))
+          : undefined;
+      if (!verdict?.ok) {
+        inst.sg.failBufferedAction(verdict?.reason);
+        inst.sg.goToState('idle');
+        return;
+      }
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/shave_LP', 'shave');
+      inst.sg.playClips([clip('build_pre'), { ...clip('build_loop'), loop: true }]);
+      inst.sg.statemem.action = action;
+      inst.sg.setTimeout(1);
+    },
+    timeline: [TimeEvent(4 * FRAMES, inst => inst.sg.removeStateTag('busy'))],
+    ontimeout: inst => {
+      inst.sg.performBufferedAction();
+      inst.sg.playClips([clip('build_pst')]);
+      inst.sg.goToState('idle', true);
+    },
+    onexit: inst => {
+      inst.SoundEmitter.KillSound('shave');
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua tent: the bed vets the sleeper, then the player hides inside and is woken by movement.
+    name: 'tent',
+    tags: ['tent', 'busy', 'silentmorph'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      const target = inst.sg.getBufferedAction()?.target;
+      if (!target) {
+        inst.sg.clearBufferedAction();
+        inst.sg.goToState('idle');
+        return;
+      }
+      // Caves and IsNearDanger are not ported.
+      const siesta = target.hasTag('siestahut');
+      const failreason: WilsonSleepAnnounce | undefined =
+        siesta !== (clockstate.value.phase === 'day')
+          ? siesta
+            ? 'ANNOUNCE_NONIGHTSIESTA'
+            : 'ANNOUNCE_NODAYSLEEP'
+          : target.components?.burnable?.IsBurning()
+            ? 'ANNOUNCE_NOSLEEPONFIRE'
+            : // You can still sleep if your hunger will bottom out, but not absolutely.
+              (inst.components.hunger?.current ?? 0) < CALORIES_MED
+              ? 'ANNOUNCE_NOHUNGERSLEEP'
+              : undefined;
+      if (failreason) {
+        inst.sg.clearBufferedAction();
+        inst.sg.goToState('idle');
+        const script = GetString(inst, failreason);
+        if (script !== undefined) {
+          inst.components.talker?.Say(script);
+        }
+        return;
+      }
+      inst.sg.playClips([clip('pickup')]);
+      inst.sg.setTimeout(6 * FRAMES);
+      SetSleeperSleepState(inst);
+    },
+    ontimeout: inst => {
+      const tent = inst.sg.getBufferedAction()?.target;
+      if (
+        !tent ||
+        !tent.components.sleepingbag ||
+        !tent.hasTag('tent') ||
+        tent.hasTag('hassleeper') ||
+        tent.hasTag('siestahut') !== (clockstate.value.phase === 'day') ||
+        tent.components.burnable?.IsBurning()
+      ) {
+        // Edge cases, don't bother with fail dialogue.
+        inst.sg.clearBufferedAction();
+        inst.sg.playClips([clip('pickup_pst')]);
+        inst.sg.goToState('idle', true);
+        return;
+      }
+      inst.sg.performBufferedAction();
+      inst.sg.releaseAction();
+      inst.Hide();
+      inst.sg.addStateTag('sleeping');
+      inst.sg.removeStateTag('busy');
+      inst.controllerEnabled = true;
+    },
+    events: [
+      // Movement while asleep wakes the sleeper first (Lua: the locomote handler's bedroll/tent branch).
+      EventHandler('locomote', inst => {
+        if (inst.sg.hasStateTag('sleeping')) {
+          inst.components.sleepingbaguser?.bed?.DoWakeUp();
+        }
+      }),
+    ],
+    onexit: inst => {
+      const sleepingbag = inst.components.sleepingbaguser?.bed;
+      inst.Show();
+      if (sleepingbag) {
+        // Interrupted while "sleeping".
+        sleepingbag.DoWakeUp(true);
+        SetSleeperAwakeState(inst);
+      } else if (!inst.sg.statemem.iswaking) {
+        // Interrupted before "sleeping", or woken through the wakeup state.
+        SetSleeperAwakeState(inst);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua bedroll: the player lies down on the bedroll it uses and sleeps on it until movement, the day, fire
+    // or its bag wakes it. Caves, IsNearDanger and OnSleepIn's _sleepinghandsitem arm swap are not ported.
+    name: 'bedroll',
+    tags: ['bedroll', 'busy', 'nomorph'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      let failreason: string | undefined =
+        clockstate.value.phase === 'day'
+          ? 'ANNOUNCE_NODAYSLEEP'
+          : // You can still sleep if your hunger will bottom out, but not absolutely.
+            (inst.components.hunger?.current ?? 0) < CALORIES_MED
+            ? 'ANNOUNCE_NOHUNGERSLEEP'
+            : undefined;
+      if (failreason === undefined && inst.components.sleepingbaguser) {
+        failreason = inst.components.sleepingbaguser.ShouldSleep()[1];
+      }
+      if (failreason !== undefined) {
+        inst.sg.clearBufferedAction();
+        inst.sg.goToState('idle');
+        const script = GetString(inst, failreason);
+        if (script !== undefined) {
+          inst.components.talker?.Say(script);
+        }
+        return;
+      }
+      inst.sg.playClips([clip('action_uniqueitem_pre'), clip('bedroll')]);
+      SetSleeperSleepState(inst);
+    },
+    timeline: [TimeEvent(20 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/wilson/use_bedroll'))],
+    events: [
+      EventHandler('firedamage', inst => {
+        if (inst.sg.hasStateTag('sleeping')) {
+          inst.sg.statemem.iswaking = true;
+          inst.sg.goToState('wakeup');
+        }
+      }),
+      EventHandler('animqueueover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+
+        if (
+          clockstate.value.phase === 'day' ||
+          inst.components.health?.takingfiredamage ||
+          inst.components.burnable?.IsBurning()
+        ) {
+          inst.sg.clearBufferedAction();
+          inst.sg.statemem.iswaking = true;
+          inst.sg.goToState('wakeup');
+        } else if (inst.sg.getBufferedAction()) {
+          inst.sg.performBufferedAction();
+          inst.controllerEnabled = true;
+          inst.sg.addStateTag('sleeping');
+          inst.sg.addStateTag('silentmorph');
+          inst.sg.removeStateTag('nomorph');
+          inst.sg.removeStateTag('busy');
+          inst.sg.playClips([{ ...clip('bedroll_sleep_loop'), loop: true }]);
+        } else {
+          inst.sg.statemem.iswaking = true;
+          inst.sg.goToState('wakeup');
+        }
+      }),
+      // Movement while asleep wakes the sleeper first (Lua: the locomote handler's bedroll/tent branch).
+      EventHandler('locomote', inst => {
+        if (inst.sg.hasStateTag('sleeping')) {
+          inst.components.sleepingbaguser?.bed?.DoWakeUp();
+        }
+      }),
+    ],
+    onexit: inst => {
+      const sleepingbag = inst.components.sleepingbaguser?.bed;
+      if (sleepingbag) {
+        // Interrupted while "sleeping".
+        sleepingbag.DoWakeUp(true);
+        SetSleeperAwakeState(inst);
+      } else if (!inst.sg.statemem.iswaking) {
+        // Interrupted before "sleeping".
+        SetSleeperAwakeState(inst);
+      }
+    },
+  }),
+  State({
+    name: 'wakeup',
+    tags: ['busy', 'waking', 'nomorph', 'nodangle'],
+    onenter: inst => {
+      inst.controllerEnabled = false;
+      // A bedroll sleeper gets up from the roll; any other sleeper plays wakeup unless it already is.
+      const current = inst.sg.currentAnimation;
+      if (current === 'bedroll' || current === 'bedroll_sleep_loop') {
+        inst.sg.playClips([clip('bedroll_wakeup')]);
+      } else if (current !== 'bedroll_wakeup' && current !== 'wakeup') {
+        inst.sg.playClips([clip('wakeup')]);
+      }
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => SetSleeperAwakeState(inst),
+  }),
+  State({
+    // SGwilson.lua quicktele, unmounted (the rider's player_atk clips are not ported). inst:Hide() also hides the
+    // DynamicShadow.
+    name: 'quicktele',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_weapon');
+      // called by blinkstaff component
+      inst.sg.statemem.onstartblinking = () => {
+        inst.sg.addStateTag('noattack');
+        inst.components.health?.SetInvincible(true);
+        inst.Hide();
+      };
+      inst.sg.statemem.onstopblinking = () => {
+        inst.sg.removeStateTag('noattack');
+        if (inst.sg.statemem.endbusy) {
+          inst.sg.removeStateTag('busy');
+        }
+        inst.components.health?.SetInvincible(false);
+        inst.Show();
+      };
+    },
+    timeline: [
+      TimeEvent(8 * FRAMES, inst => {
+        inst.sg.performBufferedAction();
+      }),
+      TimeEvent(18 * FRAMES, inst => {
+        if (inst.sg.hasStateTag('noattack')) {
+          inst.sg.statemem.endbusy = true;
+        } else {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.hasStateTag('noattack')) {
+        // interrupted
+        inst.components.health?.SetInvincible(false);
+        inst.Show();
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua jumpin_pre. The heavy-lifting clip is not ported: nothing heavy can be carried.
+    name: 'jumpin_pre',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('jump_pre')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          if (inst.sg.getBufferedAction()) {
+            inst.sg.performBufferedAction();
+          } else {
+            inst.sg.goToState('idle');
+          }
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua jumpin, without the heavy-lifting branches and teleporterexit (a temporary exit).
+    name: 'jumpin',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict', 'nomorph'],
+    onenter: (inst, data) => {
+      ToggleOffPhysics(inst);
+      inst.locomotor?.stop();
+      inst.sg.statemem.target = data.teleporter;
+      let pos: ReadonlyVector3 | undefined;
+      if (data.teleporter?.components.teleporter) {
+        data.teleporter.components.teleporter.RegisterTeleportee(inst);
+        pos = data.teleporter.position;
+      }
+      inst.sg.playClips([clip('jump')]);
+      if (pos) {
+        inst.ForceFacePoint(pos);
+        // GetDistanceSqToPoint, in DST units.
+        const distsq = inst.position.distanceToSquared(pos) / (WORLD_SCALE * WORLD_SCALE);
+        if (distsq <= 0.25 * 0.25) {
+          inst.sg.statemem.speed = 0;
+        } else if (distsq >= MAX_JUMPIN_DIST * MAX_JUMPIN_DIST) {
+          inst.sg.statemem.speed = MAX_JUMPIN_SPEED;
+        } else {
+          inst.sg.statemem.speed = (MAX_JUMPIN_SPEED * Math.sqrt(distsq)) / MAX_JUMPIN_DIST;
+        }
+      } else {
+        inst.sg.statemem.speed = 0;
+      }
+      inst.motorSpeed = inst.sg.statemem.speed * 0.5;
+      // this can be overriden in the teleporter component
+      inst.sg.statemem.teleportarrivestate = 'jumpout';
+    },
+    timeline: [
+      TimeEvent(0.5 * FRAMES, inst => (inst.motorSpeed = (inst.sg.statemem.speed ?? 0) * 0.75)),
+      TimeEvent(1 * FRAMES, inst => {
+        inst.motorSpeed = inst.sg.statemem.speed ?? 0;
+        inst.SoundEmitter.PlaySound('wanda1/wanda/jump_whoosh');
+      }),
+      TimeEvent(15 * FRAMES, inst => {
+        // Physics:Stop
+        inst.motorSpeed = undefined;
+        // this is just hacked in here to make the sound play BEFORE the player hits the wormhole
+        const target = inst.sg.statemem.target;
+        if (target !== undefined) {
+          if (target.isValid()) {
+            target.PushEvent('starttravelsound', inst);
+          } else {
+            inst.sg.statemem.target = undefined;
+          }
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+
+        const teleporter = inst.sg.statemem.target?.isValid()
+          ? inst.sg.statemem.target.components.teleporter
+          : undefined;
+        // Unregister first before actually teleporting
+        teleporter?.UnregisterTeleportee(inst);
+        if (teleporter?.Activate(inst)) {
+          inst.sg.statemem.isteleporting = true;
+          inst.components.health?.SetInvincible(true);
+          inst.controllerEnabled = false;
+          // inst:Hide() also hides the DynamicShadow.
+          inst.Hide();
+          return;
+        }
+        inst.sg.goToState('jumpout');
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.isphysicstoggle) {
+        ToggleOnPhysics(inst);
+      }
+      inst.motorSpeed = undefined;
+      if (inst.sg.statemem.isteleporting) {
+        inst.components.health?.SetInvincible(false);
+        inst.controllerEnabled = true;
+        inst.Show();
+      } else if (inst.sg.statemem.target?.isValid()) {
+        inst.sg.statemem.target.components.teleporter?.UnregisterTeleportee(inst);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua jumpout, without the heavy-lifting branches.
+    name: 'jumpout',
+    tags: ['doing', 'busy', 'canrotate', 'nopredict', 'nomorph'],
+    onenter: inst => {
+      ToggleOffPhysics(inst);
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('jumpout')]);
+      inst.motorSpeed = 4;
+    },
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => (inst.motorSpeed = 3)),
+      TimeEvent(15 * FRAMES, inst => (inst.motorSpeed = 2)),
+      TimeEvent(15.2 * FRAMES, inst => {
+        if (inst.sg.statemem.isphysicstoggle) {
+          ToggleOnPhysics(inst);
+        }
+        inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt');
+      }),
+      TimeEvent(17 * FRAMES, inst => (inst.motorSpeed = 1)),
+      TimeEvent(18 * FRAMES, inst => (inst.motorSpeed = undefined)),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.isphysicstoggle) {
+        ToggleOnPhysics(inst);
+      }
+      // The idle state's locomotor:Stop() stops a motor the interrupted state left running.
+      inst.motorSpeed = undefined;
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pre with wait_for_pre. pre_onenter's floating branch belongs to the
+    // unported floating states, and the heavy-lifting clips to heavy items.
+    name: 'hop_pre',
+    tags: ['doing', 'nointerrupt', 'busy', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      const embark = inst.components.embarker!.GetEmbarkPosition();
+      inst.ForceFacePoint({ x: embark.x, y: 0, z: embark.z });
+      inst.sg.playClips([clip('boat_jump_pre')]);
+      inst.sg.setTimeout(START_EMBARKING_PRE_FRAME);
+    },
+    timeline: [
+      TimeEvent(0, inst => {
+        // locomotor:RunSpeed() * GetSpeedMultiplier() is GetRunSpeed().
+        inst.components.embarker!.embark_speed = Math.min(
+          Math.max(inst.runSpeed + WILSON_EMBARK_SPEED_BOOST, WILSON_EMBARK_SPEED_MIN),
+          WILSON_EMBARK_SPEED_MAX,
+        );
+      }),
+    ],
+    ontimeout: inst => {
+      SetHopCollisionMask(inst);
+      inst.components.embarker!.StartMoving();
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.statemem.not_interrupted = true;
+          inst.sg.goToState('hop_loop');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (!inst.sg.statemem.not_interrupted) {
+        RestoreHopCollisionMask(inst);
+        inst.components.embarker!.Cancel();
+      }
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_loop; SGwilson.lua's loop_onenter only swaps prediction tags.
+    name: 'hop_loop',
+    tags: ['doing', 'nointerrupt', 'busy', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      inst.sg.playClips([{ ...clip('boat_jump_loop'), loop: true }]);
+      // statemem.collisionmask: the mask hop_pre saved, or the current one; both are the character's.
+      SetHopCollisionMask(inst);
+      inst.components.embarker!.StartMoving();
+      inst.addTag('ignorewalkableplatforms');
+    },
+    timeline: [TimeEvent(0, inst => inst.SoundEmitter.PlaySound(BOAT_JUMP_SOUND))],
+    events: [
+      EventHandler('done_embark_movement', inst => {
+        // landed_in_water picks landed_in_falling_state only with a drownable, which is not ported.
+        inst.sg.statemem.not_interrupted = true;
+        inst.sg.goToState('hop_pst');
+      }),
+    ],
+    onexit: inst => {
+      RestoreHopCollisionMask(inst);
+      inst.removeTag('ignorewalkableplatforms');
+      if (!inst.sg.statemem.not_interrupted) {
+        inst.components.embarker!.Cancel();
+      }
+      // locomotor.isrunning pushes locomote: the requested movement resumes from idle.
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pst with wait_for_pre: the clip plays out, then hop_pst_complete.
+    name: 'hop_pst',
+    tags: ['doing', 'nointerrupt', 'boathopping', 'jumping', 'autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => {
+      inst.sg.playClips([clip('boat_jump_pst')]);
+      inst.components.embarker!.Embark();
+      inst.sg.statemem.nextstate = 'hop_pst_complete';
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState(inst.sg.statemem.nextstate ?? 'hop_pst_complete');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Delay since inst:GetCurrentPlatform() may not be updated yet
+
+      inst.DoTaskInTime(0, () => {
+        if (inst.GetCurrentPlatform?.() !== undefined) {
+          inst.SoundEmitter.PlaySound(BOAT_JUMP_ON_SOUND);
+        }
+      });
+    },
+  }),
+  State({
+    // commonstates.lua AddHopStates hop_pst_complete: idle, which resumes the requested movement.
+    name: 'hop_pst_complete',
+    tags: ['autopredict', 'nomorph', 'nosleep'],
+    onenter: inst => inst.sg.goToState('idle'),
+  }),
+  State({
+    // SGwilson.lua forcetele. ClearStatusAilments and the rider's ActualDismount are not ported: no status ailment or
+    // mount is. inst:Hide() also hides the DynamicShadow.
+    name: 'forcetele',
+    tags: ['busy', 'nopredict', 'nomorph'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.components.health?.SetInvincible(true);
+      inst.Hide();
+      inst.ScreenFade?.(false, 2);
+      inst.controllerEnabled = false;
+    },
+    onexit: inst => {
+      inst.components.health?.SetInvincible(false);
+      inst.Show();
+      if (inst.sg.statemem.teleport_task !== undefined) {
+        // Still have a running teleport_task. Interrupt!
+        inst.sg.statemem.teleport_task.Cancel();
+        inst.sg.statemem.teleport_task = undefined;
+        inst.ScreenFade?.(true, 0.5);
+      }
+      inst.controllerEnabled = true;
+    },
+  }),
+  State({
+    name: 'toolbroke',
+    tags: ['busy', 'pausepredict'],
+    onenter: (inst, tool) => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('hit')]);
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/use_break');
+      inst.AnimState.Hide('ARM_carry');
+      inst.AnimState.Show('ARM_normal');
+      if (!tool?.nobrokentoolfx) {
+        inst.SpawnPrefab?.('brokentool', inst.position.clone());
+      }
+      inst.sg.statemem.toolname = tool?.prefab;
+      inst.sg.setTimeout(10 * FRAMES);
+    },
+    ontimeout: inst => inst.sg.goToState('idle', true),
+    onexit: inst => {
+      const toolname = inst.sg.statemem.toolname;
+      if (toolname !== undefined) {
+        EquipSameTool(inst, toolname);
+      }
+    },
+  }),
+  State({
+    name: 'give',
+    tags: ['giving'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('give'), clip('give_pst')]);
+    },
+    timeline: [TimeEvent(13 * FRAMES, inst => inst.sg.performBufferedAction())],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // Lua 6648-6674
+    name: 'usewardrobe',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      // Lua 6653-6655
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('give'), clip('give_pst')]);
+    },
+    timeline: [
+      TimeEvent(13 * FRAMES, inst => {
+        // Lua 6661-6662
+        inst.sg.removeStateTag('busy');
+        inst.sg.performBufferedAction();
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        // Lua 6669-6671
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // Lua 6676-6746. Not ported: opening it from a gift (data.openinggift) and the groomer's popups.
+    name: 'openwardrobe',
+    tags: ['inwardrobe', 'busy', 'pausepredict'],
+    onenter: (inst, data) => {
+      // Lua 6683-6685
+      inst.locomotor?.stop();
+      inst.sg.releaseAction();
+      // Lua 6687-6688
+      inst.sg.playClips([wardrobeClip('idle_wardrobe1_pre'), { ...wardrobeClip('idle_wardrobe1_loop'), loop: true }]);
+      // Lua 6690-6694. Not ported: RemotePausePrediction and EnableMapControls.
+      inst.controllerEnabled = false;
+      // Lua 6695
+      inst.HUD?.controls?.HideCraftingAndInventory();
+      // Not ported (Lua 6696-6697): the other popups it closes are not ported, and a disabled controller offers no
+      // actions.
+      //   inst:PushEvent("ms_closepopups")
+      //   inst:ShowActions(false)
+      // Lua 6708
+      inst.ShowPopUp(POPUPS.WARDROBE, true, data.target);
+    },
+    events: [
+      EventHandler('firedamage', inst => {
+        // Lua 6719
+        inst.sg.goToState('idle');
+        // Lua 6721-6723
+        const script = GetString(inst, 'ANNOUNCE_NOWARDROBEONFIRE');
+        if (script !== undefined) {
+          inst.components.talker?.Say(script);
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 6731
+      inst.ShowPopUp(POPUPS.WARDROBE, false);
+      // Lua 6733-6744
+      if (!inst.sg.statemem.ischanging) {
+        inst.controllerEnabled = true;
+        inst.HUD?.controls?.ShowCraftingAndInventory();
+        if (!inst.sg.statemem.isclosingwardrobe) {
+          inst.sg.statemem.isclosingwardrobe = true;
+          POPUPS.WARDROBE.Close(inst);
+        }
+      }
+    },
+  }),
+  State({
+    // Lua 6748-6803
+    name: 'changeinwardrobe',
+    tags: ['inwardrobe', 'busy', 'nopredict', 'silentmorph'],
+    onenter: (inst, delay) => {
+      // This state is only valid as a substate of openwardrobe
+      // Lua 6754-6758. Hide also hides the DynamicShadow.
+      inst.Hide();
+      inst.sg.statemem.isplayerhidden = true;
+      inst.sg.setTimeout(delay);
+    },
+    ontimeout: inst => {
+      // Lua 6762-6765
+      inst.sg.playClips([wardrobeClip('jumpout_wardrobe')]);
+      inst.Show();
+      inst.sg.statemem.isplayerhidden = undefined;
+      // Lua 6766-6769
+      inst.sg.statemem.task = inst.sg.schedule(4.5 * FRAMES, () => {
+        inst.sg.statemem.task = undefined;
+        inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt');
+      });
+    },
+    events: [
+      EventHandler('animover', inst => {
+        // Lua 6775-6777
+        if (!inst.sg.statemem.isplayerhidden && inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 6782-6785
+      inst.sg.statemem.task?.();
+      inst.sg.statemem.task = undefined;
+      // Lua 6786-6790
+      if (inst.sg.statemem.isplayerhidden) {
+        inst.Show();
+        inst.sg.statemem.isplayerhidden = undefined;
+      }
+      // Lua 6791-6797: cleanup from openwardrobe state
+      inst.controllerEnabled = true;
+      inst.HUD?.controls?.ShowCraftingAndInventory();
+      // Lua 6798-6801
+      if (!inst.sg.statemem.isclosingwardrobe) {
+        inst.sg.statemem.isclosingwardrobe = true;
+        POPUPS.WARDROBE.Close(inst);
+      }
+    },
+  }),
+  State({
+    name: 'catchonfire',
+    tags: ['igniting'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('light_fire'), clip('light_fire_pst')]);
+    },
+    timeline: [TimeEvent(13 * FRAMES, inst => inst.sg.performBufferedAction())],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  // SGwilson.lua "Slipping states". Footsteps (PlayFootstep) and analog-stick polling are not ported;
+  // held movement keys push "locomote" each frame while slipping instead.
+  State({
+    name: 'slip',
+    tags: ['busy', 'nopredict', 'nomorph', 'jumping', 'overridelocomote'],
+    onenter: (inst, speed) => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      // Lua 24038-24039
+      if (inst.components.slipperyfeet) {
+        inst.components.slipperyfeet.SetCurrent(0);
+      }
+      inst.sg.playClips([clip('slip_pre'), clip('slip_loop')]);
+      inst.SoundEmitter.PlaySound('dontstarve/movement/iceslab_slipping');
+      inst.sg.statemem.speed = speed ?? inst.runSpeed;
+      inst.motorSpeed = inst.sg.statemem.speed * 0.6;
+    },
+    timeline: [
+      TimeEvent(6 * FRAMES, inst => (inst.motorSpeed = slipSpeed(inst) * 0.3)),
+      TimeEvent(10 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/movement/iceslab_slipping')),
+      TimeEvent(12 * FRAMES, inst => (inst.motorSpeed = slipSpeed(inst) * 0.25)),
+      TimeEvent(18 * FRAMES, inst => {
+        inst.motorSpeed = slipSpeed(inst) * 0.2;
+        inst.sg.statemem.checkfall = true;
+      }),
+      TimeEvent(20 * FRAMES, inst =>
+        inst.SoundEmitter.PlaySound('dontstarve/movement/iceslab_slipping', undefined, 0.5),
+      ),
+    ],
+    events: [
+      EventHandler('locomote', inst => {
+        if (inst.wantsToMoveForward && inst.sg.statemem.checkfall) {
+          inst.sg.statemem.slipping = true;
+          inst.sg.goToState('slip_fall', slipSpeed(inst) * 0.25);
+        }
+      }),
+      EventHandler('animqueueover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+        inst.sg.statemem.slipping = true;
+        inst.sg.goToState('slip_pst', inst.sg.statemem.speed);
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.slipping) {
+        return;
+      }
+      inst.motorSpeed = undefined;
+      inst.locomotor?.stop();
+    },
+  }),
+  State({
+    name: 'slip_pst',
+    tags: ['busy', 'nopredict', 'nomorph', 'jumping'],
+    onenter: (inst, speed) => {
+      inst.sg.playClips([clip('slip_pst')]);
+      inst.sg.statemem.speed = speed ?? inst.runSpeed;
+      inst.motorSpeed = inst.sg.statemem.speed * 0.15;
+    },
+    timeline: [TimeEvent(2 * FRAMES, inst => (inst.motorSpeed = slipSpeed(inst) * 0.1))],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      inst.motorSpeed = undefined;
+      inst.locomotor?.stop();
+    },
+  }),
+  State({
+    name: 'slip_fall',
+    tags: ['busy', 'nopredict', 'nomorph', 'jumping'],
+    onenter: (inst, speed) => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      // Lua 24159-24160
+      if (inst.components.slipperyfeet) {
+        inst.components.slipperyfeet.SetCurrent(0);
+      }
+      inst.sg.playClips([clip('slip_fall_pre')]);
+      inst.SoundEmitter.PlaySound('dontstarve/movement/slip_fall_whoop');
+      if (typeof speed === 'number') {
+        inst.sg.statemem.speed = speed;
+        inst.motorSpeed = speed * 0.8;
+      }
+    },
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/movement/slip_fall_thud')),
+      // The source holds frame 13's speed for two frames on purpose.
+      ...(
+        [
+          [11, 0.64],
+          [13, 0.32],
+          [14, 0.16],
+          [15, 0.08],
+          [16, 0.04],
+          [17, 0],
+        ] as const
+      ).map(([frame, factor]) =>
+        TimeEvent<WilsonStateInst, WilsonStateName, WilsonStateSpec>(frame * FRAMES, inst => {
+          if (frame === 11) {
+            DoHurtSound(inst);
+          }
+          if (typeof inst.sg.statemem.speed === 'number') {
+            inst.motorSpeed = inst.sg.statemem.speed * factor;
+          }
+        }),
+      ),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('slip_fall_loop');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (typeof inst.sg.statemem.speed !== 'number') {
+        return;
+      }
+      inst.motorSpeed = undefined;
+      inst.locomotor?.stop();
+    },
+  }),
+  State({
+    name: 'slip_fall_loop',
+    tags: ['busy', 'nomorph', 'overridelocomote'],
+    onenter: inst => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      // Lua 24236-24237
+      if (inst.components.slipperyfeet) {
+        inst.components.slipperyfeet.SetCurrent(0);
+      }
+      inst.sg.playClips([clip('slip_fall_idle')]);
+    },
+    events: [
+      EventHandler('locomote', inst => {
+        if (inst.wantsToMoveForward) {
+          inst.sg.goToState('slip_fall_pst');
+        }
+      }),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('slip_fall_pst');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'slip_fall_pst',
+    tags: ['busy', 'nomorph'],
+    onenter: inst => inst.sg.playClips([clip('slip_fall_pst')]),
+    timeline: [TimeEvent(12 * FRAMES, inst => inst.sg.goToState('idle', true))],
+  }),
+  State({
+    name: 'talk',
+    tags: ['idle', 'talking'],
+    onenter: (inst, noanim) => {
+      if (noanim !== true) {
+        // The channel-casting dial clips belong to unported channelcasters.
+        inst.sg.playClips([
+          IsHeavyLifting(inst) ? { ...heavyClip('heavy_dial_loop'), loop: true } : { ...clip('dial_loop'), loop: true },
+        ]);
+      }
+      DoTalkSound(inst);
+      inst.sg.setTimeout(1.5 + Math.random() * 0.5);
+    },
+    ontimeout: inst => inst.sg.goToState('idle'),
+    events: [EventHandler('donetalking', inst => inst.sg.goToState('idle'))],
+    onexit: inst => StopTalkSound(inst),
+  }),
+  State({
+    name: 'idle',
+    tags: ['idle', 'canrotate'],
+    onenter: (inst, pushanim) => onEnterIdle(inst, pushanim === true),
+  }),
+  State({
+    name: 'mine_start',
+    tags: ['premine', 'working'],
+    onenter: inst => inst.sg.playClips([clip('pickaxe_pre')]),
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('mine');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'mine',
+    tags: ['premine', 'mining', 'working'],
+    onenter: inst => inst.sg.playClips([clip('pickaxe_loop')]),
+    timeline: [
+      TimeEvent(7 * FRAMES, inst => {
+        // commonstates.lua PlayMiningFX: its ice and moon glass sounds are not in the sound catalog, and mining_fx is not ported.
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/use_pick_rock');
+        inst.sg.performBufferedAction();
+      }),
+      TimeEvent(9 * FRAMES, inst => inst.sg.removeStateTag('premine')),
+      // Source frame 14: held-action repetition needs playercontroller/workable.
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.playClips([clip('pickaxe_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'chop_start',
+    tags: ['prechop', 'working'],
+    onenter: inst => inst.sg.playClips([clip('chop_pre')]),
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('chop');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'chop',
+    tags: ['prechop', 'chopping', 'working'],
+    onenter: inst => inst.sg.playClips([clip('chop_loop')]),
+    timeline: [
+      TimeEvent(2 * FRAMES, inst => inst.sg.performBufferedAction()),
+      TimeEvent(9 * FRAMES, inst => inst.sg.removeStateTag('prechop')),
+      // Source frame 14: held-action repetition needs playercontroller/workable.
+      TimeEvent(16 * FRAMES, inst => inst.sg.removeStateTag('chopping')),
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      // There is no chop_pst animation.
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'hammer_start',
+    tags: ['prehammer', 'working'],
+    onenter: inst => inst.sg.playClips([clip('pickaxe_pre')]),
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('hammer');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'hammer',
+    tags: ['prehammer', 'hammering', 'working'],
+    onenter: inst => inst.sg.playClips([clip('pickaxe_loop')]),
+    timeline: [
+      TimeEvent(7 * FRAMES, inst => {
+        // The hammer's hit_skin_sound is not ported.
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+        inst.sg.performBufferedAction();
+      }),
+      TimeEvent(9 * FRAMES, inst => inst.sg.removeStateTag('prehammer')),
+      // Source frame 14: held-action repetition needs playercontroller/workable.
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.playClips([clip('pickaxe_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'terraform',
+    tags: ['busy'],
+    onenter: inst => inst.sg.playClips([clip('shovel_pre'), clip('shovel_loop')]),
+    timeline: [
+      TimeEvent(25 * FRAMES, inst => {
+        const revision = inst.sg.stateRevision;
+        inst.sg.performBufferedAction();
+        if (inst.sg.stateRevision !== revision) {
+          return;
+        }
+        inst.sg.removeStateTag('busy');
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/dig');
+      }),
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.playClips([clip('shovel_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+  }),
+  // commonstates.lua AddRowStates(states, false).
+  State({
+    name: 'row',
+    tags: ['rowing', 'doing'],
+    onenter: inst => {
+      const facing = GetRowHandAndFacing(inst);
+      inst.addTag('is_rowing');
+      inst.locomotor?.stop();
+      if (facing) {
+        SetRowFacing(inst, facing.dir);
+      }
+      inst.sg.playClips([clip('row_pre'), clip(facing?.lefthand ? 'row_medium_off' : 'row_medium')]);
+    },
+    onexit: inst => inst.removeTag('is_rowing'),
+    timeline: [
+      TimeEvent(5 * FRAMES, inst => inst.SoundEmitter.PlaySound(ROW_SPLASH_SOUND)),
+      TimeEvent(8 * FRAMES, inst => inst.sg.performBufferedAction()),
+      TimeEvent(13 * FRAMES, inst => inst.sg.removeStateTag('rowing')),
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('row_idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'row_fail',
+    tags: ['busy', 'row_fail'],
+    onenter: inst => {
+      const facing = GetRowHandAndFacing(inst);
+      const revision = inst.sg.stateRevision;
+      inst.sg.performBufferedAction();
+      // The failed stroke wore out the oar, whose unequip left the state.
+      if (inst.sg.stateRevision !== revision) {
+        return;
+      }
+      inst.addTag('is_row_failing');
+      inst.locomotor?.stop();
+      if (facing) {
+        SetRowFacing(inst, facing.dir);
+      }
+      inst.sg.playClips([clip('row_fail_pre'), clip(facing?.lefthand ? 'row_fail_off' : 'row_fail')]);
+    },
+    onexit: inst => inst.removeTag('is_row_failing'),
+    timeline: [
+      TimeEvent(5 * FRAMES, inst => inst.SoundEmitter.PlaySound(ROW_SPLASH_SOUND)),
+      TimeEvent(13 * FRAMES, inst => inst.SoundEmitter.PlaySound(ROW_SPLASH_SOUND)),
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('row_idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'row_idle',
+    onenter: inst => inst.sg.setTimeout(4 * FRAMES),
+    ontimeout: inst => {
+      inst.sg.playClips([clip('row_idle_pst')]);
+      inst.sg.goToState('idle', true);
+    },
+  }),
+  State({
+    name: 'dig_start',
+    tags: ['predig', 'working'],
+    onenter: inst => inst.sg.playClips([clip('shovel_pre')]),
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('dig');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'dig',
+    tags: ['predig', 'digging', 'working'],
+    onenter: inst => inst.sg.playClips([clip('shovel_loop')]),
+    timeline: [
+      TimeEvent(15 * FRAMES, inst => {
+        inst.sg.removeStateTag('predig');
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/dig');
+        inst.sg.performBufferedAction();
+      }),
+      // Source frame 35: held-action repetition needs playercontroller/workable.
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.playClips([clip('shovel_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'bugnet_start',
+    tags: ['prenet', 'working', 'autopredict'],
+    onenter: inst => inst.sg.playClips([clip('bugnet_pre')]),
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('bugnet');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'bugnet',
+    tags: ['prenet', 'netting', 'working', 'autopredict'],
+    onenter: inst => inst.sg.playClips([clip('bugnet')]),
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => {
+        const revision = inst.sg.stateRevision;
+        inst.sg.performBufferedAction();
+        if (inst.sg.stateRevision !== revision) {
+          return;
+        }
+        inst.sg.removeStateTag('prenet');
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/dig');
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua eat: the long eat for MEAT and "sloweat" food. Feeding by another player, souls, heavy lifting,
+    // queued post-eat states and hunger pausing belong to unported branches.
+    name: 'eat',
+    tags: ['busy', 'nodangle', 'keep_pocket_rummage'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      const food = inst.sg.getBufferedAction()?.invobject;
+      inst.sg.statemem.doeatingsfx = food?.components.edible?.foodtype !== 'GEARS';
+      inst.sg.playClips([clip('eat_pre'), clip('eat')]);
+    },
+    timeline: [
+      // DoEatSound(inst): the eating handle, unless one is already playing.
+      TimeEvent(6 * FRAMES, inst => {
+        if (inst.sg.statemem.doeatingsfx && !inst.SoundEmitter.PlayingSound('eating')) {
+          inst.SoundEmitter.PlaySound('dontstarve/wilson/eat', 'eating');
+        }
+      }),
+      TimeEvent(28 * FRAMES, inst => {
+        inst.sg.performBufferedAction();
+      }),
+      TimeEvent(30 * FRAMES, inst => {
+        inst.sg.removeStateTag('busy');
+      }),
+      TimeEvent(70 * FRAMES, inst => {
+        if (inst.sg.statemem.doeatingsfx) {
+          inst.sg.statemem.doeatingsfx = false;
+          inst.SoundEmitter.KillSound('eating');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.doeatingsfx) {
+        inst.SoundEmitter.KillSound('eating');
+      }
+    },
+  }),
+  State({
+    name: 'quickeat',
+    tags: ['busy', 'keep_pocket_rummage'],
+    // SGwilson.lua quickeat: the drink clips for fooddrink-tagged food.
+    onenter: inst => {
+      const food = inst.sg.getBufferedAction()?.invobject;
+      inst.sg.statemem.doeatingsfx = food?.components.edible?.foodtype !== 'GEARS';
+      inst.sg.playClips(
+        inst.sg.isDrinking
+          ? [clip('quick_drink_pre'), clip('quick_drink')]
+          : [clip('quick_eat_pre'), clip('quick_eat')],
+      );
+    },
+    timeline: [
+      // DoEatSound(inst): the eating handle, unless one is already playing.
+      TimeEvent(10 * FRAMES, inst => {
+        if (inst.sg.statemem.doeatingsfx && !inst.SoundEmitter.PlayingSound('eating')) {
+          inst.SoundEmitter.PlaySound(inst.sg.isDrinking ? 'dontstarve/wilson/sip' : 'dontstarve/wilson/eat', 'eating');
+        }
+      }),
+      TimeEvent(12 * FRAMES, inst => {
+        const revision = inst.sg.stateRevision;
+        inst.sg.performBufferedAction();
+        if (inst.sg.stateRevision === revision) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.doeatingsfx) {
+        inst.SoundEmitter.KillSound('eating');
+      }
+    },
+  }),
+  State({
+    name: 'doshortaction',
+    tags: ['doing', 'busy', 'keepchannelcasting', 'keep_pocket_rummage'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('pickup'), clip('pickup_pst')]);
+      inst.sg.statemem.action = inst.sg.getBufferedAction();
+      inst.sg.setTimeout(10 * FRAMES);
+    },
+    timeline: [
+      TimeEvent(6 * FRAMES, inst => {
+        inst.sg.removeStateTag('busy');
+        inst.sg.performBufferedAction();
+      }),
+    ],
+    ontimeout: inst => inst.sg.goToState('idle', true),
+    onexit: inst => {
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua heavylifting_start: the lift's follow-through, from the equip of a heavy body item.
+    name: 'heavylifting_start',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.sg.playClips([heavyClip('heavy_pickup_pst')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua heavylifting_stop: the heavy body item came off; the stun lasts six frames.
+    name: 'heavylifting_stop',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.sg.playClips([clip('pickup'), clip('pickup_pst')]);
+      inst.sg.setTimeout(6 * FRAMES);
+    },
+    ontimeout: inst => inst.sg.goToState('idle', true),
+  }),
+  State({
+    // SGwilson.lua heavylifting_item_hat: another slot's equip or unequip while carrying.
+    name: 'heavylifting_item_hat',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.sg.playClips([heavyClip('heavy_item_hat'), heavyClip('heavy_item_hat_pst')]);
+      inst.sg.setTimeout(12 * FRAMES);
+    },
+    ontimeout: inst => inst.sg.goToState('idle', true),
+  }),
+  State({
+    // SGwilson.lua heavylifting_drop: DROP while carrying puts the heavy item down at frame 10.
+    name: 'heavylifting_drop',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([heavyClip('heavy_item_hat'), heavyClip('heavy_item_hat_pst')]);
+      inst.sg.statemem.action = inst.sg.getBufferedAction();
+      inst.sg.setTimeout(12 * FRAMES);
+    },
+    timeline: [
+      TimeEvent(10 * FRAMES, inst => {
+        inst.sg.removeStateTag('busy');
+        inst.sg.performBufferedAction();
+      }),
+    ],
+    // pickup_pst should still be playing
+    ontimeout: inst => inst.sg.goToState('idle', true),
+    onexit: inst => {
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  State({
+    name: 'migrate',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      inst.sg.statemem.heavy = IsHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.playClips([inst.sg.statemem.heavy ? heavyClip('heavy_item_hat') : clip('pickup')]);
+      inst.sg.statemem.action = inst.sg.getBufferedAction();
+    },
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone && !inst.sg.performBufferedAction()) {
+          inst.sg.playClips([inst.sg.statemem.heavy ? heavyClip('heavy_item_hat_pst') : clip('pickup_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  State({
+    name: 'shell_enter',
+    tags: ['hiding', 'notalking', 'shell', 'nomorph', 'busy', 'nopredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('hideshell')]);
+      inst.sg.setTimeout(23 * FRAMES);
+    },
+    timeline: [TimeEvent(6 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/movement/foley/hideshell'))],
+    events: [
+      EventHandler('ontalk', OnTalk_Override),
+      EventHandler('donetalking', OnDoneTalking_Override),
+      // The default unequip handler is ignored while busy.
+      EventHandler('unequip', (inst, data) => inst.sg.goToState(GetUnequipState(data))),
+    ],
+    ontimeout: inst => {
+      // Transfer talk task to shell_idle state
+      const { talktask } = inst.sg.statemem;
+      inst.sg.statemem.talktask = undefined;
+      inst.sg.goToState('shell_idle', talktask);
+    },
+    onexit: CancelTalk_Override,
+  }),
+  State({
+    name: 'shell_idle',
+    tags: ['hiding', 'notalking', 'shell', 'nomorph', 'idle'],
+    onenter: (inst, talktask) => {
+      inst.locomotor?.stop();
+      inst.sg.pushClips([clip('hideshell_idle')]);
+      // Transferred over from shell_enter so it doesn't cut off abruptly
+      inst.sg.statemem.talktask = talktask;
+    },
+    events: [
+      EventHandler('ontalk', inst => {
+        inst.sg.pushClips([clip('hitshell'), clip('hideshell_idle')]);
+        return OnTalk_Override(inst);
+      }),
+      EventHandler('donetalking', OnDoneTalking_Override),
+    ],
+    onexit: CancelTalk_Override,
+  }),
+  State({
+    name: 'shell_hit',
+    tags: ['hiding', 'shell', 'nomorph', 'busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.sg.playClips([clip('hitshell')]);
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+      inst.sg.setTimeout(3 * FRAMES);
+    },
+    events: [
+      EventHandler('unequip', inst => {
+        inst.sg.statemem.unequipped = true;
+      }),
+    ],
+    ontimeout: inst => inst.sg.goToState(inst.sg.statemem.unequipped ? 'idle' : 'shell_idle'),
+  }),
+  State({
+    // SGwilson.lua hit: player_actions' 21-frame `hit` stuns for min(21, 6) frames.
+    name: 'hit',
+    tags: ['busy', 'pausepredict', 'keepchannelcasting'],
+    onenter: (inst, frozen) => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.sg.playClips([clip('hit')]);
+      // Lua 12563-12568
+      if (frozen !== 'noimpactsound') {
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/hit');
+      }
+      DoHurtSound(inst);
+      inst.sg.setTimeout(6 * FRAMES);
+    },
+    ontimeout: inst => {
+      inst.sg.removeStateTag('keepchannelcasting');
+      inst.sg.goToState('idle', true);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua portal_rez: the player appears black inside the portal, then tweens back to full colour.
+    name: 'portal_rez',
+    tags: ['busy', 'nopredict', 'silentmorph'],
+    onenter: inst => {
+      inst.controllerEnabled = false;
+      inst.sg.playClips([{ ...clip('idle', 'idle_loop'), loop: true }]);
+      inst.AnimState.SetMultColour(0, 0, 0, 1);
+      inst.Hide();
+      inst.sg.statemem.tweenElapsed = undefined;
+    },
+    onupdate: (inst, dt) => {
+      // components/colourtweener.lua StartTween({ 1, 1, 1, 1 }, 14 * FRAMES): a linear blend from black.
+      if (inst.sg.statemem.tweenElapsed === undefined) {
+        return;
+      }
+      const elapsed = Math.min(inst.sg.statemem.tweenElapsed + dt, PORTAL_REZ_TWEEN_TIME);
+      inst.sg.statemem.tweenElapsed = elapsed;
+      const level = elapsed / PORTAL_REZ_TWEEN_TIME;
+      inst.AnimState.SetMultColour(level, level, level, 1);
+      if (elapsed >= PORTAL_REZ_TWEEN_TIME) {
+        inst.sg.statemem.istweencomplete = true;
+        inst.sg.goToState('idle');
+      }
+    },
+    timeline: [
+      TimeEvent(12 * FRAMES, inst => {
+        inst.Show();
+      }),
+      TimeEvent(72 * FRAMES, inst => {
+        inst.sg.statemem.tweenElapsed = 0;
+      }),
+    ],
+    onexit: inst => {
+      // In case of interruptions
+      inst.Show();
+      inst.controllerEnabled = true;
+      inst.components.health?.SetInvincible(false);
+      if (!inst.sg.statemem.istweencomplete) {
+        inst.AnimState.SetMultColour(1, 1, 1, 1);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua amulet_rebirth: the resurrecting amulet is consumed while its light and sounds play.
+    name: 'amulet_rebirth',
+    tags: ['busy', 'nopredict', 'silentmorph'],
+    onenter: inst => {
+      inst.controllerEnabled = false;
+      inst.sg.playClips([clip('amulet_rebirth')]);
+      inst.AnimState.OverrideSymbol('FX', 'player_amulet_resurrect', 'FX');
+      inst.components.health?.SetInvincible(true);
+      inst.ShowHUD(false);
+      inst.sg.statemem.usedamulet = ConsumeEquippedAmulet(inst);
+    },
+    timeline: [
+      TimeEvent(0, inst => {
+        SpawnCastingLight(inst, [150 / 255, 46 / 255, 46 / 255], 1.7, 1);
+        inst.SoundEmitter.PlaySound('dontstarve/common/rebirth_amulet_raise');
+      }),
+      TimeEvent(60 * FRAMES, inst => {
+        inst.SoundEmitter.PlaySound('dontstarve/common/rebirth_amulet_poof');
+      }),
+      TimeEvent(80 * FRAMES, inst => {
+        SleepNearby(inst, 10, 20);
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.usedamulet && !!!inst.components.inventory?.GetEquippedItem('body')) {
+        inst.AnimState.ClearOverrideSymbol('swap_body');
+      }
+      inst.ShowHUD(true);
+      inst.controllerEnabled = true;
+      inst.components.health?.SetInvincible(false);
+      inst.AnimState.ClearOverrideSymbol('FX');
+    },
+  }),
+  State({
+    // Lua 3407-3470
+    name: 'rebirth',
+    tags: ['nopredict', 'silentmorph'],
+    onenter: (inst, source) => {
+      inst.controllerEnabled = false;
+      inst.sg.playClips([clip('rebirth')]);
+      const skin_build = source?.skinId;
+      for (const v of statue_symbols) {
+        if (skin_build !== undefined) {
+          inst.AnimState.OverrideItemSkinSymbol(v, skin_build, v, inst.prefab, 'wilsonstatue');
+        } else {
+          inst.AnimState.OverrideSymbol(v, 'wilsonstatue', v);
+        }
+      }
+      inst.components.health?.SetInvincible(true);
+      inst.ShowHUD(false);
+      // Not ported (Lua 3427): the camera has no per-player distance. inst:SetCameraDistance(12)
+    },
+    timeline: [
+      // Lua 3432-3437 play dontstarve/common/dropwood at frames 16 and 45, an event no FEV defines.
+      TimeEvent(92 * FRAMES, inst => {
+        inst.SoundEmitter.PlaySound('dontstarve/common/rebirth');
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      for (const v of statue_symbols) {
+        inst.AnimState.ClearOverrideSymbol(v);
+      }
+      inst.controllerEnabled = true;
+      inst.components.health?.SetInvincible(false);
+      inst.ShowHUD(true);
+      // Not ported (Lua 3466-3468): inst:SetCameraDistance(), and SerializeUserSession, as the game saves whole worlds.
+    },
+  }),
+  State({
+    // SGwilson.lua death, the unmounted Wilson branch (no vinesave, backup body, revivable corpse or hosted death).
+    // animover hands the player to player_common's OnMakePlayerGhost (ghostenabled); the revivable corpse and playerdied branches are not ported.
+    name: 'death',
+    tags: ['busy', 'dead', 'pausepredict', 'nomorph'],
+    onenter: inst => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.releaseAction();
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/death');
+      inst.SoundEmitter.PlaySound('dontstarve/characters/maxwell/death_voice');
+      inst.deathHost?.dropEverything();
+      inst.sg.playClips([clip('death')]);
+      // playercontroller:Enable(false)
+      inst.controllerEnabled = false;
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+        // if we are not on valid ground then don't drop a skeleton
+        inst.PushEvent('makeplayerghost', {
+          skeleton: inst.deathHost?.isPassableAtPoint() ?? false,
+        });
+      }),
+    ],
+  }),
+  State({
+    name: 'item_in',
+    tags: ['idle', 'nodangle', 'keepchannelcasting'],
+    onenter: inst => inst.sg.playClips([clip('item_in')]),
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'item_hat',
+    tags: ['idle', 'keepchannelcasting'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('item_hat')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'item_out',
+    tags: ['idle', 'nodangle', 'keepchannelcasting'],
+    onenter: inst => inst.sg.playClips([clip('item_out')]),
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'castspell',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.sg.playClips([clip('staff_pre'), clip('staff')]);
+      inst.controllerEnabled = false;
+      inst.locomotor?.stop();
+      inst.sg.statemem.castsound =
+        inst.sg.getBufferedAction()?.invobject?.castsound ?? 'dontstarve/wilson/use_gemstaff';
+      inst.sg.statemem.stafflight = SpawnCastingLight(
+        inst,
+        inst.sg.getBufferedAction()?.invobject?.fxcolour ?? [1, 1, 1],
+        1.9,
+        0.33,
+      );
+    },
+    timeline: [
+      TimeEvent(13 * FRAMES, inst => {
+        // onenter always sets castsound; the engine's PlaySound(nil) plays nothing.
+        if (inst.sg.statemem.castsound) {
+          inst.SoundEmitter.PlaySound(inst.sg.statemem.castsound);
+        }
+      }),
+      TimeEvent(53 * FRAMES, inst => {
+        inst.sg.statemem.stafflight = undefined; // Can't be cancelled anymore
+        inst.sg.performBufferedAction();
+      }),
+      TimeEvent(69 * FRAMES, inst => {
+        inst.sg.removeStateTag('busy');
+        inst.controllerEnabled = true;
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      inst.controllerEnabled = true;
+      inst.sg.statemem.stafflight?.remove();
+    },
+  }),
+  State({
+    // Lua 16073-16109
+    name: 'quickcastspell',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      // Lua 16078
+      inst.locomotor?.stop();
+      // Not ported (Lua 16079-16081): the rider's player_atk; no mount is ported.
+      //   if inst.components.rider:IsRiding() then
+      //     inst.AnimState:PlayAnimation("player_atk_pre")
+      //     inst.AnimState:PushAnimation("player_atk", false)
+      // Lua 16083-16084
+      inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+      // Lua 16087-16088
+      const staff = inst.components.inventory?.GetEquippedItem('hand');
+      inst.SoundEmitter.PlaySound(staff?.castsound ?? 'dontstarve/wilson/attack_weapon');
+    },
+    timeline: [
+      // Lua 16093-16095
+      TimeEvent(5 * FRAMES, inst => inst.sg.performBufferedAction()),
+      // Lua 16096-16098
+      TimeEvent(16 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+    ],
+    events: [
+      // Lua 16103-16107
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'veryquickcastspell',
+    tags: ['doing', 'busy', 'canrotate'],
+    onenter: inst => {
+      inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_weapon');
+    },
+    timeline: [
+      TimeEvent(9 * FRAMES, inst => {
+        const revision = inst.sg.stateRevision;
+        inst.sg.performBufferedAction();
+        if (inst.sg.stateRevision === revision) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // SGwilson.lua attack: the unmounted toolpunch / weapon / light-nopunch / punch branches.
+    name: 'attack',
+    tags: ['attack', 'notalking', 'abouttoattack', 'autopredict'],
+    onenter: inst => {
+      const combat = inst.components.combat;
+      if (!combat || combat.InCooldown()) {
+        inst.sg.removeStateTag('abouttoattack');
+        inst.sg.clearBufferedAction();
+        inst.sg.goToState('idle', true);
+        return;
+      }
+      const action = inst.sg.getBufferedAction();
+      const equip = action?.invobject;
+      combat.StartAttack();
+      inst.locomotor?.stop();
+      let cooldown = combat.min_attack_period;
+      if (equip?.hasTag('toolpunch')) {
+        inst.sg.playClips([clip('toolpunch')]);
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_whoosh');
+        cooldown = Math.max(cooldown, 13 * FRAMES);
+      } else if (equip?.hasTag('weapon') && !equip.hasTag('punch')) {
+        inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+        const projectiledelay = equip.projectiledelay ?? 0;
+        if (projectiledelay > 0) {
+          // Projectiles stay hidden for their first frames, so the swing starts early to keep the animation in sync.
+          inst.sg.statemem.projectiledelay = 8 * FRAMES - projectiledelay;
+          if (inst.sg.statemem.projectiledelay > FRAMES) {
+            inst.sg.statemem.projectilesound = equip.hasTag('icestaff')
+              ? GetIceStaffProjectileSound()
+              : equip.hasTag('firestaff')
+                ? 'dontstarve/wilson/attack_firestaff'
+                : 'dontstarve/wilson/attack_weapon';
+          } else if (inst.sg.statemem.projectiledelay <= 0) {
+            inst.sg.statemem.projectiledelay = undefined;
+          }
+        }
+        if (inst.sg.statemem.projectilesound === undefined) {
+          inst.SoundEmitter.PlaySound(
+            equip.hasTag('shadow')
+              ? 'dontstarve/wilson/attack_nightsword'
+              : equip.hasTag('icestaff')
+                ? GetIceStaffProjectileSound()
+                : equip.hasTag('firestaff')
+                  ? 'dontstarve/wilson/attack_firestaff'
+                  : 'dontstarve/wilson/attack_weapon',
+          );
+        }
+        cooldown = Math.max(cooldown, 13 * FRAMES);
+      } else if (equip?.hasTag('light') || equip?.hasTag('nopunch')) {
+        inst.sg.playClips([clip('atk_pre'), clip('atk')]);
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_weapon');
+        cooldown = Math.max(cooldown, 13 * FRAMES);
+      } else {
+        inst.sg.playClips([clip('punch')]);
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/attack_whoosh');
+        cooldown = Math.max(cooldown, 24 * FRAMES);
+      }
+      inst.sg.setTimeout(cooldown);
+      inst.sg.statemem.attacktarget = action?.target;
+    },
+    onupdate: (inst, dt) => {
+      const delay = inst.sg.statemem.projectiledelay;
+      if (delay === undefined || delay <= 0) {
+        return;
+      }
+      inst.sg.statemem.projectiledelay = delay - dt;
+      if (delay - dt <= FRAMES) {
+        if (inst.sg.statemem.projectilesound !== undefined) {
+          inst.SoundEmitter.PlaySound(inst.sg.statemem.projectilesound);
+          inst.sg.statemem.projectilesound = undefined;
+        }
+        if (delay - dt <= 0) {
+          inst.sg.performBufferedAction();
+          inst.sg.removeStateTag('abouttoattack');
+        }
+      }
+    },
+    timeline: [
+      TimeEvent(8 * FRAMES, inst => {
+        if (inst.sg.statemem.projectiledelay !== undefined) {
+          return;
+        }
+        inst.sg.performBufferedAction();
+        inst.sg.removeStateTag('abouttoattack');
+      }),
+    ],
+    ontimeout: inst => {
+      inst.sg.removeStateTag('attack');
+      inst.sg.addStateTag('idle');
+    },
+    events: [
+      EventHandler('equip', inst => inst.sg.goToState('idle')),
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.hasStateTag('abouttoattack')) {
+        inst.components.combat?.CancelAttack();
+      }
+    },
+  }),
+  // SGwilson.lua 9433-9489.
+  State({
+    name: 'use_beef_bell',
+    // Lua 9435
+    tags: ['doing', 'busy', 'playing'],
+    // Lua 9437-9459
+    onenter: inst => {
+      // Lua 9438
+      inst.locomotor?.stop();
+      // Lua 9439-9440
+      inst.sg.playClips([clip('action_uniqueitem_pre'), clip('cowbell')]);
+
+      // Lua 9442
+      const item = inst.sg.getBufferedAction()?.invobject;
+
+      // Lua 9444
+      inst.sg.statemem.sound = item?._sound ?? 'yotb_2021/common/cow_bell';
+
+      // Lua 9446
+      if (item === undefined) {
+        // Lua 9447
+        inst.AnimState.OverrideSymbol('cbell', 'cowbell', 'cbell');
+      } else {
+        // Lua 9449
+        inst.components.inventory?.ReturnActiveActionItem?.(item);
+
+        // Lua 9451-9452
+        const swap_build = item.AnimState.GetBuild() ?? 'cowbell';
+        const skin_build = item.GetSkinBuild?.();
+
+        // Lua 9454-9458
+        if (skin_build !== undefined) {
+          inst.AnimState.OverrideItemSkinSymbol('cbell', skin_build, 'cbell', item.id, swap_build, 'cbell');
+        } else {
+          inst.AnimState.OverrideSymbol('cbell', swap_build, 'cbell');
+        }
+      }
+    },
+    // Lua 9462-9473
+    timeline: [
+      TimeEvent(10 * FRAMES, PlayBell),
+      TimeEvent(15 * FRAMES, inst => void inst.sg.performBufferedAction()),
+      TimeEvent(15 * FRAMES, PlayBell),
+      TimeEvent(25 * FRAMES, PlayBell),
+      TimeEvent(30 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+      TimeEvent(35 * FRAMES, PlayBell),
+      TimeEvent(46 * FRAMES, PlayBell),
+      TimeEvent(56 * FRAMES, PlayBell),
+      TimeEvent(67 * FRAMES, PlayBell),
+    ],
+    events: [
+      // Lua 9477-9481: the first clip's animover finds the queue unfinished.
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    // Lua 9484-9486
+    onexit: inst => inst.AnimState.ClearOverrideSymbol('cbell'),
+  }),
+  // SGwilson.lua 10542-10610.
+  State({
+    name: 'throw',
+    tags: ['attack', 'notalking', 'abouttoattack', 'autopredict'],
+    // Lua 10546-10570
+    onenter: inst => {
+      const combat = inst.components.combat;
+      // Lua 10547
+      if (!combat || combat.InCooldown()) {
+        // Lua 10548
+        inst.sg.removeStateTag('abouttoattack');
+        // Lua 10549
+        inst.sg.clearBufferedAction();
+        // Lua 10550
+        inst.sg.goToState('idle', true);
+        // Lua 10551
+        return;
+      }
+      // Lua 10553-10554
+      const target = inst.sg.getBufferedAction()?.target;
+      // Lua 10555
+      combat.SetTarget(target);
+      // Lua 10556
+      combat.StartAttack();
+      // Lua 10557
+      inst.locomotor?.stop();
+      // Lua 10558
+      const cooldown = Math.max(combat.min_attack_period, 11 * FRAMES);
+      // Lua 10560-10561
+      inst.sg.playClips([clip('throw_pre'), clip('throw')]);
+      // Lua 10563
+      inst.sg.setTimeout(cooldown);
+      // Lua 10565
+      if (target !== undefined && !target.isRemoved) {
+        // Lua 10566: FacePoint is the locomotor's as it arrives at the target.
+        // Lua 10567
+        inst.sg.statemem.attacktarget = target;
+        // Lua 10568
+        inst.sg.statemem.retarget = target;
+      }
+    },
+    timeline: [
+      // Lua 10574-10579
+      TimeEvent(7 * FRAMES, inst => {
+        // Lua 10575
+        if (inst.sg.performBufferedAction()) {
+          // Lua 10576
+          inst.sg.statemem.thrown = true;
+        }
+        // Lua 10578
+        inst.sg.removeStateTag('abouttoattack');
+      }),
+    ],
+    // Lua 10582-10585
+    ontimeout: inst => {
+      // Lua 10583
+      inst.sg.removeStateTag('attack');
+      // Lua 10584
+      inst.sg.addStateTag('idle');
+    },
+    events: [
+      // Lua 10589
+      EventHandler('equip', inst => inst.sg.goToState('idle')),
+      // Lua 10590-10596
+      EventHandler('unequip', (inst, data) => {
+        // Lua 10591
+        if (inst.sg.statemem.thrown && data.eslot === 'HANDS') {
+          // Lua 10592
+          inst.sg.statemem.thrown = undefined;
+        } else {
+          // The action ends here, so that the graph's own unequip handler goes on to item_in.
+          inst.sg.releaseAction();
+          // Lua 10594
+          inst.sg.goToState('idle');
+        }
+      }),
+      // Lua 10597-10601
+      EventHandler('animqueueover', inst => {
+        // Lua 10598
+        if (inst.sg.animationDone) {
+          // Lua 10599
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    // Lua 10604-10609
+    onexit: inst => {
+      // Lua 10605
+      inst.components.combat?.SetTarget(undefined);
+      // Lua 10606
+      if (inst.sg.hasStateTag('abouttoattack')) {
+        // Lua 10607
+        inst.components.combat?.CancelAttack();
+      }
+    },
+  }),
+  State({
+    name: 'emote',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      // An accepted emote can interrupt working states that have no busy tag.
+      inst.sg.releaseAction();
+      inst.sg.playClips(inst.sg.emoteClips);
+    },
+    timeline: [
+      TimeEvent(0.5, inst => {
+        inst.sg.removeStateTag('busy');
+        inst.sg.removeStateTag('pausepredict');
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'till_start',
+    tags: ['doing', 'busy'],
+    onenter: inst => inst.sg.playClips([clip('till_pre')]),
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('till');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'till',
+    tags: ['doing', 'busy', 'tilling'],
+    onenter: inst => inst.sg.playClips([clip('till_loop')]),
+    timeline: [
+      TimeEvent(4 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/wilson/dig')),
+      TimeEvent(11 * FRAMES, inst => inst.sg.performBufferedAction()),
+      TimeEvent(12 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve_DLC001/creatures/mole/emerge')),
+      TimeEvent(22 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+    ],
+    events: [
+      EventHandler('unequip', inst => inst.sg.goToState('idle')),
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.playClips([clip('till_pst')]);
+          inst.sg.goToState('idle', true);
+        }
+      }),
+    ],
+  }),
+  // SGwilson.lua pour: the watering can's pour, facing the tile of a point. An empty can pours no water and makes no
+  // sound; playercontroller.lastheldaction, which keeps a held action buffered on exit, is not ported.
+  State({
+    name: 'pour',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('water_pre'), clip('water')]);
+      inst.AnimState.Show('water');
+      const action = inst.sg.getBufferedAction();
+      inst.sg.statemem.action = action;
+      if (action) {
+        if (action.pos) {
+          const tile = snapToTileCenter(action.pos);
+          inst.ForceFacePoint({ x: tile.x, y: 0, z: tile.z });
+        }
+        if ((action.invobject?.components.finiteuses.GetUses() ?? 1) <= 0) {
+          inst.AnimState.Hide('water');
+          inst.sg.statemem.nosound = true;
+        }
+      }
+      inst.sg.setTimeout(26 * FRAMES);
+    },
+    timeline: [
+      TimeEvent(4 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+      TimeEvent(5 * FRAMES, inst => {
+        if (!inst.sg.statemem.nosound) {
+          inst.SoundEmitter.PlaySound('farming/common/watering_can/use');
+        }
+      }),
+      TimeEvent(24 * FRAMES, inst => inst.sg.performBufferedAction()),
+    ],
+    ontimeout: inst => inst.sg.goToState('idle', true),
+    onexit: inst => {
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  // Lua 8666-8722
+  State({
+    name: 'dochannelaction',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 8671-8675
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('channel_pre'), { ...clip('channel_loop'), loop: true }]);
+      inst.sg.statemem.action = inst.sg.getBufferedAction();
+      inst.sg.setTimeout(3);
+    },
+    timeline: [
+      TimeEvent(7 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+      TimeEvent(0.7, inst => {
+        // Lua 8684-8689
+
+        if (inst.sg.getBufferedAction()?.target?.hasTag('moonportal')) {
+          const line = GetString(inst, 'ANNOUNCE_DESPAWN');
+          if (line) {
+            inst.components.talker?.Say(line);
+          }
+        }
+      }),
+    ],
+    events: [
+      EventHandler('ontalk', inst => {
+        if (inst.sg.currentAnimation !== 'channel_dial_loop' && !inst.hasTag('mime')) {
+          inst.sg.playClips([{ ...clip('channel_dial_loop'), loop: true }]);
+        }
+        return OnTalk_Override(inst);
+      }),
+      EventHandler('donetalking', inst => {
+        if (inst.sg.currentAnimation !== 'channel_loop') {
+          inst.sg.playClips([{ ...clip('channel_loop'), loop: true }]);
+        }
+        return OnDoneTalking_Override(inst);
+      }),
+    ],
+    ontimeout: inst => {
+      // Lua 8709-8714
+      if (!inst.sg.performBufferedAction()) {
+        inst.sg.playClips([clip('channel_pst')]);
+        inst.sg.goToState('idle', true);
+      }
+    },
+    onexit: inst => {
+      // Lua 8716-8721
+      // Not ported (Lua 8717-8718): held input. inst.components.playercontroller.lastheldaction ~= inst.bufferedaction
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+      CancelTalk_Override(inst);
+    },
+  }),
+  State({
+    name: 'dolongaction',
+    tags: ['doing', 'busy', 'nodangle', 'keep_pocket_rummage'],
+    onenter: (inst, timeout?: number) => {
+      if (timeout === undefined) {
+        timeout = 1;
+      } else if (timeout > 1) {
+        inst.sg.addStateTag('slowaction');
+      }
+      inst.sg.setTimeout(timeout);
+      inst.locomotor?.stop();
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      inst.sg.playClips([clip('build_pre'), { ...clip('build_loop'), loop: true }]);
+      inst.sg.statemem.action = inst.sg.getBufferedAction();
+      // SGwilson.lua dolongaction: the target learns that a long action started on it.
+      inst.sg.getBufferedAction()?.target?.PushEvent?.('startlongaction', inst);
+    },
+    timeline: [TimeEvent(4 * FRAMES, inst => inst.sg.removeStateTag('busy'))],
+    ontimeout: inst => {
+      inst.SoundEmitter.KillSound('make');
+      inst.sg.playClips([clip('build_pst')]);
+      inst.sg.removeStateTag('busy');
+      inst.sg.performBufferedAction();
+    },
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      inst.SoundEmitter.KillSound('make');
+      if (inst.sg.getBufferedAction() === inst.sg.statemem.action) {
+        inst.sg.clearBufferedAction();
+      }
+    },
+  }),
+  /** SGwilson.lua bundle: the wrap is used; frame 9 starts the bundler's bundling, which goes on to bundling. */
+  State({
+    name: 'bundle',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 19558
+      inst.locomotor?.stop();
+      // Lua 19559
+      inst.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      // Lua 19560-19561
+      inst.sg.playClips([clip('wrap_pre'), { ...clip('wrap_loop'), loop: true }]);
+      // Lua 19562
+      inst.sg.setTimeout(0.7);
+    },
+    timeline: [
+      // Lua 19566-19568
+      TimeEvent(7 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+      // Lua 19569-19571
+      TimeEvent(9 * FRAMES, inst => inst.sg.performBufferedAction()),
+    ],
+    ontimeout: inst => {
+      // Lua 19576
+      inst.SoundEmitter.KillSound('make');
+      // Lua 19577
+      inst.sg.playClips([clip('wrap_pst')]);
+    },
+    events: [
+      // Lua 19581-19585
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 19590
+      if (!inst.sg.statemem.bundling) {
+        // Lua 19591
+        inst.SoundEmitter.KillSound('make');
+      }
+    },
+  }),
+  /** SGwilson.lua bundling: the bundling container is open; leaving the state any other way stops the bundling. */
+  State({
+    name: 'bundling',
+    tags: ['doing', 'nodangle'],
+    onenter: inst => {
+      // Lua 19601
+      inst.locomotor?.stop();
+      // Lua 19602
+      if (!inst.SoundEmitter.PlayingSound('make')) {
+        // Lua 19603
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      }
+      // Lua 19605
+      if (inst.sg.currentAnimation !== 'wrap_loop') {
+        // Lua 19606
+        inst.sg.playClips([{ ...clip('wrap_loop'), loop: true }]);
+      }
+    },
+    // Not ported (Lua 19610-19629): onupdate stops the bundling when the player cannot see itself, CanEntitySeeTarget's
+    // light query, or when PEEKBUNDLE's peeked source is gone; neither the light query nor PEEKBUNDLE is ported.
+    //   local shouldstop = not CanEntitySeeTarget(inst, inst)
+    //   if not shouldstop and inst.sg.statemem.peeksourceinst then ... end
+    //   if shouldstop then
+    //       inst.AnimState:PlayAnimation("wrap_pst")
+    //       inst.sg:GoToState("idle", true)
+    //   end
+    onexit: inst => {
+      // Lua 19632
+      if (!inst.sg.statemem.bundling) {
+        // Lua 19633
+        inst.SoundEmitter.KillSound('make');
+        // Lua 19634
+        inst.components.bundler?.StopBundling();
+      }
+      // Not ported (Lua 19636-19639): PEEKBUNDLE's statemem.peekcontainer.
+      //   if inst.sg.statemem.peekcontainer and inst.sg.statemem.peekcontainer:IsValid() then
+      //       inst.sg.statemem.peekcontainer:Remove()
+      //       inst.sg.statemem.peekcontainer = nil
+      //   end
+    },
+  }),
+  /** SGwilson.lua bundle_pst: the container was closed with items; the timeout wraps them. */
+  State({
+    name: 'bundle_pst',
+    tags: ['doing', 'busy', 'nodangle'],
+    onenter: inst => {
+      // Lua 19648
+      inst.locomotor?.stop();
+      // Lua 19649
+      if (!inst.SoundEmitter.PlayingSound('make')) {
+        // Lua 19650
+        inst.SoundEmitter.PlaySound('dontstarve/wilson/make_trap', 'make');
+      }
+      // Lua 19652
+      if (inst.sg.currentAnimation !== 'wrap_loop') {
+        // Lua 19653
+        inst.sg.playClips([{ ...clip('wrap_loop'), loop: true }]);
+      }
+      // Lua 19655
+      inst.sg.setTimeout(0.7);
+    },
+    ontimeout: inst => {
+      // Lua 19659
+      inst.sg.removeStateTag('busy');
+      // Lua 19660
+      inst.sg.playClips([clip('wrap_pst')]);
+      // Lua 19661
+      inst.sg.statemem.finished = true;
+      // Lua 19662
+      inst.components.bundler?.OnFinishBundling();
+    },
+    events: [
+      // Lua 19666-19670
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      // Lua 19675
+      inst.SoundEmitter.KillSound('make');
+      // Lua 19676
+      if (!inst.sg.statemem.finished) {
+        // Lua 19677
+        inst.components.bundler?.StopBundling();
+      }
+    },
+  }),
+  State({
+    name: 'domediumaction',
+    onenter: inst => inst.sg.goToState('dolongaction', 0.5),
+  }),
+  State({
+    // Unmounted book branch: spellbook/aoetargeting, repeatcast and shadowmagic need unported components.
+    name: 'book',
+    tags: ['doing', 'busy'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('action_uniqueitem_pre')]);
+      inst.sg.statemem.book_fx = inst.bookFx?.spawn('book_fx');
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+        inst.sg.statemem.not_interrupted = true;
+        inst.sg.goToState('book2', { book_fx: inst.sg.statemem.book_fx });
+      }),
+    ],
+    onexit: inst => {
+      const fx = inst.sg.statemem.book_fx;
+      if (!inst.sg.statemem.not_interrupted && fx?.isValid()) {
+        fx.remove();
+      }
+    },
+  }),
+  State({
+    name: 'book2',
+    tags: ['doing', 'busy'],
+    onenter: (inst, data) => {
+      inst.sg.playClips([clip('book')]);
+      inst.sg.statemem.book_fx = data?.book_fx;
+      const book = inst.sg.getBufferedAction()?.invobject;
+      if (book) {
+        if (book.def?.fx_over_prefab) {
+          inst.sg.statemem.fx_over = inst.bookFx?.spawn(book.def.fx_over_prefab, 'swap_book_fx_over');
+        }
+        if (book.def?.fx_under_prefab) {
+          inst.sg.statemem.fx_under = inst.bookFx?.spawn(book.def.fx_under_prefab, 'swap_book_fx_under');
+        }
+        const layer = book.def?.layer_sound;
+        if (layer) {
+          // Track the one-shot by name so an interrupted read can lower it.
+          const frame = layer.frame ?? 0;
+          if (frame > 0) {
+            inst.sg.statemem.soundtask = inst.sg.schedule(frame * FRAMES, () => {
+              inst.sg.statemem.soundtask = undefined;
+              inst.SoundEmitter.PlaySound(layer.sound, 'book_layer_sound');
+            });
+          } else {
+            inst.SoundEmitter.PlaySound(layer.sound, 'book_layer_sound');
+          }
+        }
+        const prefix = book.swap_prefix ?? 'book';
+        const skinBuild = book.GetSkinBuild?.();
+        if (skinBuild) {
+          inst.AnimState.OverrideItemSkinSymbol(
+            'book_open',
+            skinBuild,
+            'book_open',
+            book.id ?? '',
+            book.swap_build ?? 'player_actions_uniqueitem',
+            `${prefix}_open`,
+          );
+          inst.AnimState.OverrideItemSkinSymbol(
+            'book_closed',
+            skinBuild,
+            'book_closed',
+            book.id ?? '',
+            book.swap_build ?? 'player_actions_uniqueitem',
+            `${prefix}_closed`,
+          );
+          inst.sg.statemem.symbolsoverridden = true;
+        } else if (book.swap_build) {
+          inst.AnimState.OverrideSymbol('book_open', book.swap_build, `${prefix}_open`);
+          inst.AnimState.OverrideSymbol('book_closed', book.swap_build, `${prefix}_closed`);
+          inst.sg.statemem.symbolsoverridden = true;
+        }
+      }
+      inst.sg.statemem.castsound = book?.castsound ?? 'dontstarve/common/book_spell';
+    },
+    timeline: [
+      // Without repeatcast, source frame 13 defers fn19 and frame 44 defers fn50.
+      TimeEvent(19 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/use_book_light')),
+      TimeEvent(50 * FRAMES, inst => {
+        const fx = inst.sg.statemem.book_fx;
+        const bookFx = fx?.isValid() ? fx : undefined;
+        bookFx?.detach();
+        inst.sg.statemem.book_fx = undefined; // Don't cancel anymore
+        if (inst.sg.statemem.castsound) {
+          inst.SoundEmitter.PlaySound(inst.sg.statemem.castsound);
+        }
+        inst.sg.removeStateTag('busy');
+        if (!inst.sg.performBufferedAction()) {
+          bookFx?.pushEvent('fail_fx');
+        }
+      }),
+      TimeEvent(51 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/use_book_close')),
+      TimeEvent(52 * FRAMES, inst => inst.sg.removeStateTag('busy')),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      if (inst.sg.statemem.symbolsoverridden) {
+        inst.AnimState.OverrideSymbol('book_open', 'player_actions_uniqueitem', 'book_open');
+        inst.AnimState.OverrideSymbol('book_closed', 'player_actions_uniqueitem', 'book_closed');
+      }
+      for (const key of ['book_fx', 'fx_over', 'fx_under'] as const) {
+        const fx = inst.sg.statemem[key];
+        if (fx?.isValid()) {
+          fx.remove();
+        }
+      }
+      const soundtask = inst.sg.statemem.soundtask;
+      if (soundtask) {
+        soundtask();
+      } else if (inst.SoundEmitter.PlayingSound('book_layer_sound')) {
+        inst.SoundEmitter.SetVolume('book_layer_sound', 0.5);
+      }
+    },
+  }),
+  State({
+    // SGwilson.lua play_strum: the trident's cast, with its swap symbol taken from the plain build.
+    name: 'play_strum',
+    tags: ['doing', 'busy', 'playing', 'canrotate'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('strum_pre'), clip('strum')]);
+      inst.AnimState.OverrideSymbol('swap_trident', 'swap_trident', 'swap_trident');
+    },
+    timeline: [
+      TimeEvent(23 * FRAMES, inst => inst.SoundEmitter.PlaySound('hookline_2/characters/trident_attack')),
+      TimeEvent(28 * FRAMES, inst => {
+        if (!inst.sg.performBufferedAction()) {
+          inst.sg.statemem.action_failed = true;
+        }
+      }),
+      TimeEvent(32 * FRAMES, inst => {
+        if (inst.sg.statemem.action_failed) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+      TimeEvent(41 * FRAMES, inst => {
+        if (!inst.sg.statemem.action_failed) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => inst.AnimState.ClearOverrideSymbol('swap_trident'),
+  }),
+  State({
+    // Unmounted branch with the stock pan flute build; instrument asset/sound overrides belong to unported instruments.
+    name: 'play_flute',
+    tags: ['doing', 'busy', 'playing'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('action_uniqueitem_pre'), clip('flute')]);
+      const flute = inst.sg.getBufferedAction()?.invobject,
+        skinBuild = flute?.GetSkinBuild?.();
+      if (flute && skinBuild) {
+        inst.AnimState.OverrideItemSkinSymbol(
+          'pan_flute01',
+          skinBuild,
+          'pan_flute01',
+          flute.id ?? '',
+          'pan_flute',
+          'pan_flute01',
+        );
+      } else {
+        inst.AnimState.OverrideSymbol('pan_flute01', 'pan_flute', 'pan_flute01');
+      }
+    },
+    timeline: [
+      TimeEvent(30 * FRAMES, inst => {
+        if (inst.sg.performBufferedAction()) {
+          inst.SoundEmitter.PlaySound('dontstarve/wilson/flute_LP', 'flute');
+        } else {
+          inst.sg.statemem.action_failed = true;
+        }
+      }),
+      TimeEvent(36 * FRAMES, inst => {
+        if (inst.sg.statemem.action_failed) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+      TimeEvent(52 * FRAMES, inst => {
+        if (!inst.sg.statemem.action_failed) {
+          inst.sg.removeStateTag('busy');
+        }
+      }),
+      TimeEvent(85 * FRAMES, inst => {
+        if (!inst.sg.statemem.action_failed) {
+          inst.SoundEmitter.KillSound('flute');
+        }
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      inst.SoundEmitter.KillSound('flute');
+      inst.AnimState.ClearOverrideSymbol('pan_flute01');
+    },
+  }),
+  // SGwilson.lua fishing_pre … loserod; fishing is a prefish/fishing state, not busy, until the fish is landed.
+  State({
+    name: 'fishing_pre',
+    tags: ['prefish', 'fishing'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([fishingClip('fishing_pre'), fishingClip('fishing_cast')]);
+    },
+    timeline: [
+      TimeEvent(13 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_cast')),
+      TimeEvent(15 * FRAMES, inst => {
+        inst.sg.performBufferedAction();
+      }),
+    ],
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (!inst.sg.animationDone) {
+          return;
+        }
+        inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_baitsplash');
+        inst.sg.goToState('fishing');
+      }),
+    ],
+  }),
+  State({
+    name: 'fishing',
+    tags: ['fishing'],
+    onenter: (inst, pushanim) => {
+      const idle = { ...fishingClip('fishing_idle'), loop: true };
+      inst.sg.playClips(typeof pushanim === 'string' ? [fishingClip(pushanim), idle] : [idle]);
+      inst.fishingHost?.waitForFish();
+    },
+    events: [EventHandler('fishingnibble', inst => inst.sg.goToState('fishing_nibble'))],
+  }),
+  State({
+    name: 'fishing_pst',
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.playClips([fishingClip('fishing_pst')]);
+    },
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    name: 'fishing_nibble',
+    tags: ['fishing', 'nibble'],
+    onenter: inst => {
+      inst.sg.playClips([fishingClip('bite_light_pre'), { ...fishingClip('bite_light_loop'), loop: true }]);
+      inst.sg.setTimeout(1 + Math.random());
+      inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_fishinwater', 'splash');
+    },
+    ontimeout: inst => inst.sg.goToState('fishing', 'bite_light_pst'),
+    events: [EventHandler('fishingstrain', inst => inst.sg.goToState('fishing_strain'))],
+    onexit: inst => inst.SoundEmitter.KillSound('splash'),
+  }),
+  State({
+    name: 'fishing_strain',
+    tags: ['fishing'],
+    onenter: inst => {
+      inst.sg.playClips([fishingClip('bite_heavy_pre'), { ...fishingClip('bite_heavy_loop'), loop: true }]);
+      inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_fishinwater', 'splash');
+    },
+    events: [
+      EventHandler('fishingcatch', (inst, data) => inst.sg.goToState('catchfish', data.build)),
+      EventHandler('fishingloserod', inst => inst.sg.goToState('loserod')),
+    ],
+    onexit: inst => inst.SoundEmitter.KillSound('splash'),
+  }),
+  State({
+    name: 'catchfish',
+    tags: ['fishing', 'catchfish', 'busy'],
+    onenter: (inst, build) => {
+      inst.sg.playClips([fishingClip('fish_catch')]);
+      inst.AnimState.OverrideSymbol('fish01', build, 'fish01');
+    },
+    timeline: [
+      TimeEvent(8 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_fishcaught')),
+      TimeEvent(10 * FRAMES, inst => inst.sg.removeStateTag('fishing')),
+      TimeEvent(23 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_fishland')),
+      TimeEvent(24 * FRAMES, inst => {
+        // The state owns the rest of the animation even if the last use removes the rod.
+        inst.sg.releaseAction();
+        inst.fishingHost?.collect();
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => inst.AnimState.ClearOverrideSymbol('fish01'),
+  }),
+  State({
+    name: 'loserod',
+    tags: ['busy', 'nopredict'],
+    onenter: inst => {
+      inst.sg.releaseAction();
+      inst.fishingHost?.loseRod();
+      inst.sg.playClips([fishingClip('fish_nocatch')]);
+    },
+    timeline: [TimeEvent(4 * FRAMES, inst => inst.SoundEmitter.PlaySound('dontstarve/common/fishingpole_lostrod'))],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+];
+
+/**
+ * SGwilson.lua ConfigureRunState's heavy branch and GetRunStateAnim: a carrier walks with heavy_walk and does not slip.
+ * Mightiness (heavy_walk_fast) is not ported.
+ */
+function ConfigureHeavyRunState(inst: WilsonStateInst): boolean {
+  if (!IsHeavyLifting(inst)) {
+    return false;
+  }
+  inst.sg.addStateTag('noslip');
+  inst.sg.playClips([{ ...heavyClip('heavy_walk'), loop: true }]);
+  return true;
+}
+
+/** Browser movement/visual adapters; Lua's locomotion states are not ported here. */
+const applicationStates: WilsonState[] = [
+  State({
+    name: 'walk',
+    tags: ['moving', 'running'],
+    onenter: inst => {
+      if (ConfigureHeavyRunState(inst)) {
+        return;
+      }
+      inst.sg.playClips([{ ...clip('walk', 'run_loop'), loop: true, playbackRate: 16 / 30 }]);
+    },
+  }),
+  State({
+    name: 'run',
+    tags: ['moving', 'running'],
+    onenter: inst => {
+      if (ConfigureHeavyRunState(inst)) {
+        return;
+      }
+      inst.sg.playClips([{ ...clip('run', 'run_loop'), loop: true }]);
+    },
+  }),
+  State({
+    name: 'jump',
+    tags: ['jumping', 'busy'],
+    onenter: inst => inst.sg.playClips([{ ...clip('jump'), loop: true }]),
+  }),
+  State({
+    name: 'pickup',
+    tags: ['busy'],
+    onenter: inst => inst.sg.playClips([{ ...clip('pickup'), playbackRate: 0.5 }]),
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.finish();
+        }
+      }),
+    ],
+  }),
+];
+
+/** SGwilson.lua action handlers for the supported, unmounted player/tool branches. */
+// SGwilson.lua:1138.
+function callback_L1138C9(_inst: WilsonStateInst, _action: PlayerAction): 'doshortaction' {
+  // Not ported (Lua 1139): riding is absent from the player runtime.
+  // return (inst.components.rider ~= nil and inst.components.rider:IsRiding() and "domediumaction")
+  // Lua 1140.
+  return 'doshortaction';
+}
+
+const actionHandlers: StateActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>[] = [
+  // A soul hop without an item is Wortox's; any other BLINK is a blinkstaff's quicktele.
+  ActionHandler('BLINK', (inst, action) =>
+    !action.invobject ? (inst.soulHopHost ? 'portal_jumpin_pre' : null) : 'quicktele',
+  ),
+  // Lua 1354-1365. Not ported: the special_action_toss item in hand and throw_keep_equip; no ported item has their tags.
+  ActionHandler('TOSS', 'throw'),
+  ActionHandler('BLINK_MAP', (inst, action) => (!action.invobject && inst.soulHopHost ? 'portal_jumpin_pre' : null)),
+  // Ranged, blowdart and mounted destinations need unported states.
+  ActionHandler('ATTACK', (inst, action) =>
+    inst.sg.hasStateTag('attack') && action.target === inst.sg.statemem.attacktarget ? null : 'attack',
+  ),
+  ActionHandler('MINE', inst => {
+    if (inst.sg.hasStateTag('premine')) {
+      return null;
+    }
+    return inst.sg.hasStateTag('mining') ? 'mine' : 'mine_start';
+  }),
+  ActionHandler('CHOP', inst => {
+    if (inst.sg.hasStateTag('prechop')) {
+      return null;
+    }
+    return inst.sg.hasStateTag('chopping') ? 'chop' : 'chop_start';
+  }),
+  ActionHandler('HAMMER', inst => {
+    if (inst.sg.hasStateTag('prehammer')) {
+      return null;
+    }
+    return inst.sg.hasStateTag('hammering') ? 'hammer' : 'hammer_start';
+  }),
+  ActionHandler('DIG', inst => {
+    if (inst.sg.hasStateTag('predig')) {
+      return null;
+    }
+    return inst.sg.hasStateTag('digging') ? 'dig' : 'dig_start';
+  }),
+  ActionHandler('NET', (inst, action) => {
+    // The source nabbag branch requires an unported state.
+    if (action.invobject?.hasTag('nabbag')) {
+      return null;
+    }
+    if (!action.invobject?.hasTag('NET_tool')) {
+      return 'doshortaction';
+    }
+    if (inst.sg.hasStateTag('prenet')) {
+      return null;
+    }
+    return inst.sg.hasStateTag('netting') ? 'bugnet' : 'bugnet_start';
+  }),
+  // rec.sg_state and the hungrybuilder / fastbuilder / slowbuilder destinations are unported states.
+  ActionHandler('BUILD', 'dolongaction'),
+  ActionHandler('PLANT', 'doshortaction'),
+  ActionHandler('PLANTSOIL', 'dolongaction'),
+  ActionHandler('FERTILIZE', 'doshortaction'),
+  ActionHandler('BATHBOMB', 'doshortaction'),
+  ActionHandler('DEPLOY', 'doshortaction'),
+  ActionHandler('DEPLOY_TILEARRIVE', 'doshortaction'),
+  ActionHandler('PICKUP', 'doshortaction'),
+  ActionHandler('MIGRATE', 'migrate'),
+  ActionHandler('JUMPIN', 'jumpin_pre'),
+  ActionHandler('ATTUNE', 'dolongaction'),
+  ActionHandler('CHECKTRAP', callback_L1138C9),
+  ActionHandler('BAIT', 'doshortaction'), // Lua 1156.
+  ActionHandler('HARVEST', 'dolongaction'),
+  ActionHandler('COOK', inst => (inst.hasTag('expertchef') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('HEAL', inst => (inst.hasTag('fasthealer') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('STORE', 'doshortaction'),
+  ActionHandler('ADDFUEL', 'doshortaction'),
+  ActionHandler('ADDWETFUEL', 'doshortaction'),
+  // SGwilson.lua DROP: the floater branch belongs to unported playerfloater; no rider is ported.
+  ActionHandler('DROP', inst => (IsHeavyLifting(inst) ? 'heavylifting_drop' : 'doshortaction')),
+  // SGwilson.lua TAKEITEM: the inventoryitemholder_take and target.takeitem branches belong to unported holders.
+  ActionHandler('TAKEITEM', 'dolongaction'),
+  ActionHandler('REPAIR', (_inst, action) =>
+    action.target?.hasTag('repairshortaction') ? 'doshortaction' : 'dolongaction',
+  ),
+  ActionHandler('FEED', (_inst, action) =>
+    action.invobject?.hasTag('quickfeed')
+      ? action.target?.hasTag('INLIMBO')
+        ? 'doshortaction'
+        : 'give'
+      : 'dolongaction',
+  ),
+  // SGwilson.lua ACTIVATE: the engineering and wx78_backupbody branches and dostandingaction are not ported.
+  ActionHandler('ACTIVATE', (_inst, action) => {
+    const activatable = action.target?.components.activatable;
+    if (!activatable || activatable.standingaction) {
+      return null;
+    }
+    return activatable.quickaction ? 'doshortaction' : 'dolongaction';
+  }),
+  ActionHandler('TURNOFF', 'give'),
+  ActionHandler('TURNON', 'give'),
+  ActionHandler('OCEAN_TRAWLER_LOWER', 'doshortaction'),
+  ActionHandler('OCEAN_TRAWLER_RAISE', 'doshortaction'),
+  ActionHandler('OCEAN_TRAWLER_FIX', 'dolongaction'),
+  // SGwilson.lua RUMMAGE: the pocket rummage branches (invobject, mount) are not ported.
+  ActionHandler('RUMMAGE', 'doshortaction'),
+  ActionHandler('INCINERATE', 'doshortaction'),
+  ActionHandler('CHANGEIN', 'usewardrobe'),
+  // Lua 1199-1208
+  ActionHandler('GIVE', (_inst, action) => {
+    if (action.target && action.invobject) {
+      if (action.target.hasTag('moonportal') && action.invobject.hasTag('moonportalkey')) {
+        return 'dochannelaction';
+      }
+      // Not ported (Lua 1204): no Quagmire altar. action.invobject.prefab == "quagmire_portal_key"
+      if (action.target.hasTag('give_dolongaction')) {
+        return 'dolongaction';
+      }
+    }
+    return 'give';
+  }),
+  ActionHandler('PICK', (_inst, action) => {
+    // SGwilson.lua:1043-1077 — jostle/skill/riding branches remain unported.
+    if (action.target?.hasTag('jostlepick')) {
+      return null;
+    }
+    if (action.target?.hasTag('noquickpick')) {
+      return 'dolongaction';
+    }
+    const pickable = action.target?.components.pickable;
+    return pickable?.quickpick ? 'doshortaction' : 'dolongaction';
+  }),
+  // Not ported (Lua 1539): action.target:HasTag("yotb_stage") and "doshortaction"; there is no such stage.
+  ActionHandler('INTERACT_WITH', inst => (inst.hasTag('plantkin') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('LIGHT', 'catchonfire'),
+  ActionHandler('SHAVE', 'shave'),
+  // A bedroll dresses the sleeper (invobject:onuse) and is slept on in place; a tent is entered.
+  ActionHandler('SLEEPIN', (inst, action) => {
+    const bedroll = action.invobject;
+    if (bedroll) {
+      bedroll.onuse?.(bedroll, inst);
+      return 'bedroll';
+    }
+    return 'tent';
+  }),
+  // Lua 970-973
+  ActionHandler('USEKLAUSSACKKEY', inst => (inst.hasTag('quagmire_fasthands') ? 'domediumaction' : 'dolongaction')),
+  ActionHandler('UNWRAP', inst => (inst.hasTag('quagmire_fasthands') ? 'domediumaction' : 'dolongaction')),
+  // SGwilson.lua 1554-1579: the socketable, slingshotmodkit and gears branches belong to unported items.
+  ActionHandler('USEITEMON', (_inst, action) => (action.invobject?.hasTag('bell') ? 'use_beef_bell' : 'dolongaction')),
+  ActionHandler('STOPUSINGITEM', 'dolongaction'),
+  ActionHandler('BUNDLE', 'bundle'),
+  ActionHandler('TERRAFORM', 'terraform'),
+  ActionHandler('ROW_FAIL', 'row_fail'),
+  ActionHandler('ROW', 'row'),
+  ActionHandler('FISH', 'fishing_pre'),
+  ActionHandler('EAT', (inst, action) => {
+    if (inst.sg.hasStateTag('busy')) {
+      return null;
+    }
+    const obj = action.target ?? action.invobject;
+    if (!obj?.components.edible) {
+      return null;
+    }
+    // eater:PrefersToEat, the soul branch and floating remain unported.
+    // MEAT goes to the long eat unless it is a drink (#EGGNOG_HACK in the source).
+    if (obj.hasTag('quickeat')) {
+      return 'quickeat';
+    }
+    return obj.hasTag('sloweat') || (obj.components.edible.foodtype === 'MEAT' && !obj.hasTag('fooddrink'))
+      ? 'eat'
+      : 'quickeat';
+  }),
+  ActionHandler('CASTSPELL', (_inst, action) => {
+    const tool = action.invobject;
+    // These source destinations need states/assets not yet implemented.
+    if (tool?.hasTag('gnarwail_horn') || tool?.hasTag('cointosscast') || tool?.hasTag('crushitemcast')) {
+      return null;
+    }
+    if (tool?.hasTag('guitar')) {
+      return 'play_strum';
+    }
+    if (tool?.hasTag('quickcast')) {
+      return 'quickcastspell';
+    }
+    if (tool?.hasTag('veryquickcast')) {
+      return 'veryquickcastspell';
+    }
+    if (tool?.hasTag('mermbuffcast')) {
+      return null;
+    }
+    return 'castspell';
+  }),
+  ActionHandler('TILL', 'till_start'),
+  ActionHandler('FILL', 'dolongaction'),
+  // Lua 1592
+  ActionHandler('MUTATE_SPIDER', 'give'),
+  ActionHandler('POUR_WATER', (_inst, action) => (action.invobject?.hasTag('wateringcan') ? 'pour' : 'dolongaction')),
+  ActionHandler('POUR_WATER_GROUNDTILE', (_inst, action) =>
+    action.invobject?.hasTag('wateringcan') ? 'pour' : 'dolongaction',
+  ),
+  // simplebook (cookbook_open) and aspiring_bookworm (book_peruse) readers are not ported.
+  ActionHandler('READ', 'book'),
+  // Only the flute branch of SGwilson's PLAY handler is ported.
+  ActionHandler('PLAY', (_inst, action) => (action.invobject?.hasTag('flute') ? 'play_flute' : null)),
+];
+
+export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, WilsonStateName, WilsonStateSpec> {
+  /** updatePlayer drives the action and FX clocks even while the player visual sleeps. */
+  protected override readonly hibernateWithEntity = false;
+  private readonly ghost: boolean;
+  private loadingGhostFlag = false;
+  private bufferedAction: PlayerAction<WilsonAction> | null = null;
+  private movementState: WilsonMovementState = 'idle';
+  private readonly playback: AnimationPlayback<WilsonAnimationClip>;
+  private clipStartedAt = 0;
+  private preparedEmote: readonly WilsonAnimationClip[] = [];
+  private foodDrink = false;
+  private activeAction?: PlayerAction<WilsonAction>;
+
+  constructor(
+    inst: WilsonStateInst,
+    initial: 'idle' | 'appear' | 'portal_rez' | 'amulet_rebirth' | 'rebirth' = 'idle',
+    loading = false,
+    source?: RebirthSource,
+  ) {
+    const ghost = initial === 'appear';
+    super(
+      inst,
+      ghost ? ghostStates : [...states, ...wortoxStates, ...applicationStates],
+      ghost ? ghostActionHandlers : actionHandlers,
+    );
+    this.ghost = ghost;
+    if (ghost) {
+      // SGwilsonghost.lua EventHandler("attacked"): a ghost always flinches.
+      this.listenForEvent('attacked', inst => inst.sg.goToState('hit'));
+    } else {
+      this.listenForEvents();
+    }
+    this.playback = new AnimationPlayback<WilsonAnimationClip>(
+      clip => {
+        this.clipStartedAt = GetTime();
+        if (
+          this.stateName === 'idle' &&
+          (clip.key === 'idle' || clip.name === 'heavy_idle') &&
+          this.movementState !== 'idle'
+        ) {
+          this.goToState(this.movementState);
+          return 0;
+        }
+        // AnimState:SetDeltaTimeMultiplier and PlayAnimation; the clip's length at that rate schedules animover.
+        const rate = clip.playbackRate ?? 1,
+          { AnimState } = this.inst;
+        AnimState.SetDeltaTimeMultiplier(rate);
+        AnimState.PlayAnimation(clip.name, clip.loop);
+        return AnimState.GetCurrentAnimationLength() / rate;
+      },
+      (seconds, complete) => this.schedule(seconds, complete),
+    );
+    this.playback.on('animover', () => this.pushEvent('animover'));
+    this.playback.on('animqueueover', () => this.pushEvent('animqueueover'));
+    this.loadingGhostFlag = loading;
+    if (initial === 'rebirth') {
+      this.goToState(initial, source);
+    } else {
+      this.goToState(initial);
+    }
+    this.loadingGhostFlag = false;
+  }
+
+  /**
+   * SGwilson.lua events. Each runs on the tick, after the current state's own handler for the event. The states of
+   * unported components (riding, parrying, pinned, electrocute, the were-forms, acting and others) are never entered.
+   */
+  private listenForEvents(): void {
+    // Lua 1747-1789
+    this.listenForEvent('locomote', inst => {
+      // Lua 1751-1753
+      if (inst.sg.hasAnyStateTag('busy', 'overridelocomote')) {
+        return;
+      }
+      // Not ported (Lua 1758-1763): the gym.
+      // Lua 1764-1768
+      if (inst.sg.hasAnyStateTag('bedroll', 'tent', 'waking')) {
+        const bag = inst.components.sleepingbaguser?.bed;
+        if (bag && inst.sg.hasStateTag('sleeping')) {
+          bag.DoWakeUp();
+        }
+        return;
+      }
+      // Lua 1769-1787: requestMovement enters and leaves the gaits; the states that hold it back yield to it here.
+      if (inst.sg.hasAnyStateTag('shell', 'talking')) {
+        inst.sg.finish();
+      }
+    });
+    // Lua 1790-1794
+    this.listenForEvent('blocked', inst => {
+      if (!inst.components.health?.IsDead() && inst.sg.hasStateTag('shell')) {
+        inst.sg.goToState('shell_hit');
+      }
+    });
+    // Lua 1806-1902
+    this.listenForEvent('attacked', (inst, data) => {
+      // Lua 1808: the player has health; drowning and falling are not ported.
+      if (inst.sg.hasStateTag('dead') || inst.components.health?.IsDead()) {
+        return;
+      }
+      // Lua 1809-1810
+      if (data.weapon?.hasTag('tranquilizer') && inst.sg.hasAnyStateTag('bedroll', 'knockout')) {
+        return;
+      }
+      // Not ported (Lua 1811-1814): transform and dismounting.
+      if (inst.sg.hasStateTag('sleeping')) {
+        // Lua 1816-1817
+        playHitSounds(inst);
+        // Lua 1818-1824
+        const bag = inst.components.sleepingbaguser?.bed;
+        if (bag) {
+          bag.DoWakeUp();
+        } else {
+          inst.sg.statemem.iswaking = true;
+          inst.sg.goToState('wakeup');
+        }
+        // Not ported (Lua 1825-1835): parrying, devoured and suspended.
+      } else if (inst.sg.hasStateTag('nointerrupt')) {
+        // Not ported (Lua 1837-1838): electrocute.
+        // Lua 1840-1841
+        playHitSounds(inst);
+        // Not ported (Lua 1843-1851): hit_spike and hit_push.
+      } else if (inst.sg.hasStateTag('shell')) {
+        // Lua 1853
+        inst.sg.goToState('shell_hit');
+        // Not ported (Lua 1854-1870): pinned_hit, hit_darkness, electrocute and wx_shield_hit.
+      } else if (inst.sg.hasStateTag('nostunlock')) {
+        // Lua 1872-1873
+        playHitSounds(inst);
+      } else {
+        // Not ported (Lua 1875-1896): combat.playerstunlock, so every hit stuns.
+        // Lua 1898
+        inst.sg.goToState('hit', data.noimpactsound ? 'noimpactsound' : undefined);
+      }
+    });
+    // CommonHandlers.OnHop: a moving or idle player hops; otherwise the hop is cancelled. hop_antic belongs to
+    // swimming, which is not ported.
+    this.listenForEvent('onhop', inst => {
+      if (!inst.sg.isDead && inst.sg.hasAnyStateTag('moving', 'idle')) {
+        if (!inst.sg.hasStateTag('jumping')) {
+          inst.sg.goToState('hop_pre');
+        }
+      } else {
+        inst.components.embarker?.Cancel();
+      }
+    });
+    // Lua 1995-1999
+    this.listenForEvent('feetslipped', inst => {
+      if (inst.sg.hasStateTag('running') && !inst.sg.hasStateTag('noslip')) {
+        inst.sg.goToState('slip');
+      }
+    });
+    // Lua 2008-2013: for crafting, attunement cost, etc... Just go directly to hit.
+    this.listenForEvent('consumehealthcost', inst => {
+      if (!(inst.sg.hasStateTag('nocraftinginterrupt') || inst.components.health?.IsDead())) {
+        inst.sg.goToState('hit');
+      }
+    });
+    // Lua 2016-2045
+    this.listenForEvent('equip', (inst, data) => {
+      // Lua 2017-2019
+      if (inst.sg.hasStateTag('acting')) {
+        return;
+      }
+      // Not ported (Lua 2020-2021): EQUIPSLOTS.BEARD, which the inventory does not have.
+      if (data.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        // Not ported (Lua 2023-2026): riding.
+        // Lua 2028
+        inst.sg.goToState('heavylifting_start');
+      } else if (IsHeavyLifting(inst)) {
+        // Lua 2032-2034
+        if (inst.sg.hasAnyStateTag('idle', 'moving')) {
+          inst.sg.goToState('heavylifting_item_hat');
+        }
+      } else if (inst.sg.hasAnyStateTag('idle', 'channeling') && !inst.hasTag('wereplayer')) {
+        // Lua 2036-2040. Not ported: catch_equip, for a thrown item caught back.
+        inst.sg.goToState(data.eslot === 'HANDS' ? 'item_out' : 'item_hat');
+      }
+      // Not ported (Lua 2041-2042): projectileowner.
+    });
+    // Lua 2047-2063
+    this.listenForEvent('unequip', (inst, data) => {
+      // Cancel states without a Lua-local unequip handler when they used the removed hand item.
+      if (data.eslot === 'HANDS' && data.item && inst.sg.usesHandItem(data.item)) {
+        inst.sg.cancelActionUsingHandItem(data.item);
+        return;
+      }
+      // Lua 2048-2050
+      if (inst.sg.hasStateTag('acting')) {
+        return;
+      }
+      if (data.eslot === 'BODY' && data.item?.hasTag('heavy')) {
+        // Lua 2052-2054
+        if (!inst.sg.hasStateTag('busy')) {
+          inst.sg.goToState('heavylifting_stop');
+        }
+      } else if (IsHeavyLifting(inst)) {
+        // Lua 2057-2059
+        if (inst.sg.hasAnyStateTag('idle', 'moving')) {
+          inst.sg.goToState('heavylifting_item_hat');
+        }
+      } else if (inst.sg.hasAnyStateTag('idle', 'channeling')) {
+        // Lua 2061
+        inst.sg.goToState(GetUnequipState(data));
+      }
+    });
+    // Lua 2065-2086
+    this.listenForEvent('death', inst => {
+      // Lua 2066-2069: wakeup on death to "consume" sleeping bag first
+      const bag = inst.components.sleepingbaguser?.bed;
+      if (bag && inst.sg.hasAnyStateTag('bedroll', 'tent')) {
+        bag.DoWakeUp();
+      }
+      // Not ported (Lua 2071-2072, 2075-2081): corpse and death_hosted.
+      // Lua 2073, 2083
+      if (!inst.sg.hasStateTag('dead')) {
+        inst.sg.goToState('death');
+      }
+    });
+    // Lua 2088-2114
+    this.listenForEvent('ontalk', (inst, data) => {
+      // Not ported (Lua 2089-2096): acting.
+      if (inst.sg.hasStateTag('idle') && !inst.sg.hasStateTag('notalking')) {
+        // Not ported (Lua 2098-2104, 2107-2109): closeinspect and mime.
+        // Lua 2105-2106
+        if (!inst.hasTag('mime')) {
+          inst.sg.goToState('talk', data.noanim);
+        }
+      } else if (data.duration !== undefined && !data.noanim) {
+        // Lua 2111-2112
+        inst.sg.mem.queuetalk_timeout = data.duration + GetTime();
+      }
+    });
+    // Lua 2220-2225
+    this.listenForEvent('toolbroke', (inst, data) => {
+      if (!inst.sg.hasStateTag('nointerrupt')) {
+        inst.sg.releaseAction();
+        inst.sg.goToState('toolbroke', data.tool);
+      }
+    });
+    // Lua 2234-2239. inst:HasTag("busy") is the state tag the stategraph gives the entity.
+    this.listenForEvent('fishingcancel', inst => {
+      if (inst.sg.hasStateTag('fishing') && !inst.sg.hasStateTag('busy')) {
+        inst.sg.goToState('fishing_pst');
+      }
+    });
+  }
+
+  get animationClip(): WilsonAnimationClip {
+    return this.playback.current!;
+  }
+  get animationTime(): number {
+    return Math.max(0, GetTime() - this.clipStartedAt);
+  }
+  get isOneShot(): boolean {
+    return !['idle', 'walk', 'run', 'jump', 'emote'].includes(this.stateName);
+  }
+  /** inst:HasTag("playerghost"): SGwilsonghost replaced SGwilson. */
+  get isGhost(): boolean {
+    return this.ghost;
+  }
+  /** inst.loading_ghost: true only while OnMakePlayerGhost enters the ghost's first state for a ghost loaded from a save. */
+  get loadingGhost(): boolean {
+    return this.loadingGhostFlag;
+  }
+  get isJumping(): boolean {
+    return this.movementState === 'jump';
+  }
+  /** The movement the browser requested, which idle resumes once an action ends. */
+  get requestedMovement(): WilsonMovementState {
+    return this.movementState;
+  }
+  /** The clips requestEmote prepared, which the emote state plays. */
+  get emoteClips(): readonly WilsonAnimationClip[] {
+    return this.preparedEmote;
+  }
+  /** The clip AnimState is playing, if any. */
+  get currentClip(): WilsonAnimationClip | undefined {
+    return this.playback.current;
+  }
+  get isDrinking(): boolean {
+    return this.foodDrink && this.stateName === 'quickeat';
+  }
+  /** AnimState:PlayAnimation of a clip that a component plays before it sends the player to another state. */
+  PlayAnimation(name: 'idle_wardrobe1_pst'): void {
+    this.playClips([wardrobeClip(name)]);
+  }
+  /** Browser input is held off while the slip states own the motor. */
+  get isDead(): boolean {
+    return this.hasStateTag('dead');
+  }
+  get isSlipping(): boolean {
+    return this.stateName.startsWith('slip');
+  }
+  /** Release the current graph's animation, voice and action when the entity removes or replaces it. */
+  override dispose(): void {
+    if (this.stateName === 'talk') {
+      StopTalkSound(this.inst);
+    }
+    this.playback.stop();
+    this.releaseAction();
+    super.dispose();
+  }
+
+  get animationDone(): boolean {
+    return this.playback.done;
+  }
+
+  /** The playing clip's key, as AnimState:IsCurrentAnimation compares it. */
+  get currentAnimation(): WilsonAnimationKey | undefined {
+    return this.playback.current?.key;
+  }
+
+  /** AnimState:GetCurrentAnimationFrame of the playing clip. */
+  GetCurrentAnimationFrame(): number {
+    const rate = this.playback.current?.playbackRate ?? 1;
+    // Frame times sum in floating point.
+    return Math.floor(((GetTime() - this.clipStartedAt) * rate) / FRAMES + 1e-6);
+  }
+
+  /** Browser action ownership is separate from Lua's state tags. */
+  isPerformingAction(action: WilsonAction, invobjectPrefab?: string): boolean {
+    return (
+      this.activeAction?.action === action &&
+      (invobjectPrefab === undefined || this.activeAction.invobject?.prefab === invobjectPrefab)
+    );
+  }
+
+  get activeBufferedAction(): PlayerAction<WilsonAction> | undefined {
+    return this.activeAction;
+  }
+
+  cancelActionUsingHandItem(item: ItemEntity): void {
+    // SGwilson.lua quickcastspell plays on when the cast at its frame 5 uses up the staff, and throw when it tosses the
+    // last of the stack.
+    if ((this.stateName === 'quickcastspell' || this.stateName === 'throw') && !this.bufferedAction) {
+      return;
+    }
+    if (this.activeAction && this.usesHandItem(item)) {
+      this.cancelAction(this.activeAction.action);
+    }
+  }
+  private usesHandItem(item: ItemEntity): boolean {
+    return this.activeAction?.invobject === item && !this.isSoulHopping;
+  }
+
+  get blocksActionRequests(): boolean {
+    return this.hasAnyStateTag('busy', 'prenet', 'netting') || this.stateName === 'castspell';
+  }
+
+  interruptActionForDirectMovement(): void {
+    if (!this.hasStateTag('busy')) {
+      this.cancelAction();
+    }
+  }
+
+  /** Browser direct movement and locomotor intent drive the source's locomote transitions. */
+  onMovementInput(interrupting: boolean, wantsToMoveForward: boolean): void {
+    if (interrupting) {
+      this.cancelEmote();
+      const action = this.activeAction?.action;
+      if (
+        action === 'MINE' ||
+        action === 'CHOP' ||
+        action === 'HAMMER' ||
+        action === 'TERRAFORM' ||
+        action === 'ROW' ||
+        this.stateName === 'veryquickcastspell'
+      ) {
+        this.cancelAction();
+      }
+    }
+    if (interrupting || wantsToMoveForward) {
+      this.cancelAction('FISH');
+    }
+    if (wantsToMoveForward && (this.isSleeping || this.isSlipping || this.hasAnyStateTag('shell', 'talking'))) {
+      this.pushLocomote();
+    }
+  }
+
+  get blocksMovement(): boolean {
+    const action = this.activeAction?.action;
+    return (
+      !this.inst.controllerEnabled ||
+      this.isDead ||
+      this.isSleeping ||
+      this.isSlipping ||
+      this.hasStateTag('shell') ||
+      this.hasStateTag('row_fail') ||
+      this.stateName === 'emote' ||
+      this.stateName === 'veryquickcastspell' ||
+      // The jumpin states drive the motor themselves.
+      this.stateName === 'jumpin_pre' ||
+      this.stateName === 'jumpin' ||
+      this.stateName === 'jumpout' ||
+      action === 'BLINK' ||
+      action === 'NET' ||
+      action === 'MINE' ||
+      action === 'CHOP' ||
+      action === 'HAMMER' ||
+      action === 'TERRAFORM' ||
+      (this.hasStateTag('busy') &&
+        (this.stateName === 'castspell' ||
+          this.stateName === 'quickcastspell' ||
+          action === 'READ' ||
+          action === 'PLAY'))
+    );
+  }
+
+  get isSoulHopping(): boolean {
+    return this.isPerformingAction('BLINK') || this.isPerformingAction('BLINK_MAP');
+  }
+
+  /** A state that outlives the action's equipment (loserod, catchfish) stops being cancelled by `unequip`. */
+  releaseAction(): void {
+    this.clearBufferedAction();
+    this.activeAction = undefined;
+  }
+
+  /** AnimState owns the clip queue and publishes completion events to this graph. */
+  pushClips(clips: readonly WilsonAnimationClip[]): void {
+    this.playback.push(clips);
+  }
+  playClips(clips: readonly WilsonAnimationClip[]): void {
+    this.playback.play(clips);
+  }
+
+  /** Record requested movement; resume it when the current action finishes. */
+  requestMovement(state: WilsonMovementState): void {
+    // The ghost floats: it has no jump.
+    if (this.ghost && state === 'jump') {
+      return;
+    }
+    if (state !== 'idle' && this.stateName === 'emote') {
+      this.cancelEmote();
+    }
+    if (state === this.movementState) {
+      return;
+    }
+    this.movementState = state;
+    if (!this.isOneShot && this.stateName !== 'emote') {
+      this.goToState(state);
+    }
+  }
+
+  /** Request a visual state, interrupting any buffered action. */
+  requestOneShot(state: WilsonOneShotState): void {
+    if (this.isDead || this.ghost || this.isSoulHopping) {
+      return;
+    }
+    this.releaseAction();
+    this.goToState(state);
+  }
+
+  /**
+   * EntityScript:PushBufferedAction. The same action, target and invobject already buffered outside idle
+   * keeps running and the new one is dropped (false: its callback never runs); otherwise the old one fails,
+   * TestForStart validates the new one and sg:StartAction enters its handler's destination state.
+   */
+  pushBufferedAction(action: PlayerAction<WilsonAction>): boolean {
+    if (this.blocksActionRequests || !action.isValid()) {
+      return false;
+    }
+    // Browser instant actions may run within the current state, for example REEL while fishing.
+    if (getActionDef(action.action)?.instant) {
+      return action.do();
+    }
+    const current = this.bufferedAction;
+    if (
+      current &&
+      current.action === action.action &&
+      current.target === action.target &&
+      current.invobject === action.invobject &&
+      !this.hasStateTag('idle')
+    ) {
+      return false;
+    }
+    const destination = this.getActionState(action);
+    if (destination === null) {
+      return false;
+    }
+    this.clearBufferedAction();
+    this.bufferedAction = action;
+    this.activeAction = action;
+    // SGwilson quickeat onenter: the food's own "fooddrink" tag picks the drink clips.
+    this.foodDrink = action.action === 'EAT' && !!(action.target ?? action.invobject)?.hasTag('fooddrink');
+    this.goToState(destination);
+    return true;
+  }
+
+  /** BLINK / BLINK_MAP commit after the pre-animation. Map jumps intentionally skip soul accounting. */
+  beginPortalJump(position: Vector3, fromMap = false): boolean {
+    if (
+      this.stateName !== 'portal_jumpin_pre' ||
+      !this.inst.soulHopHost ||
+      (!fromMap && !this.inst.soulHopHost.tryToPortalHop())
+    ) {
+      return false;
+    }
+    this.goToState('portal_jumpin', { dest: position, from_map: fromMap } satisfies PortalJumpData);
+    return true;
+  }
+
+  getBufferedAction(): PlayerAction<WilsonAction> | null {
+    return this.bufferedAction;
+  }
+
+  /** EntityScript:PerformBufferedAction; false when nothing ran or the action failed. */
+  performBufferedAction(): boolean {
+    const action = this.bufferedAction;
+    if (!action) {
+      return false;
+    }
+    this.inst.PushEvent('performaction', { action });
+    // A notification listener may cancel or replace the action before execution.
+    if (this.bufferedAction !== action) {
+      return false;
+    }
+    this.bufferedAction = null;
+    if (action.do()) {
+      return true;
+    }
+    this.inst.PushEvent('actionfailed', { action, reason: action.reason });
+    return false;
+  }
+
+  clearBufferedAction(): void {
+    const action = this.bufferedAction;
+    this.bufferedAction = null;
+    if (action) {
+      this.inst.PushEvent('actionfailed', { action });
+    }
+  }
+
+  /** inst:PushEvent("actionfailed", { action, reason }) then ClearBufferedAction, without the second event. */
+  failBufferedAction(reason?: string): void {
+    const action = this.bufferedAction;
+    this.bufferedAction = null;
+    if (action) {
+      this.inst.PushEvent('actionfailed', { action, reason });
+    }
+  }
+
+  cancelAction(action?: WilsonAction): void {
+    if (this.activeAction && (!action || this.activeAction.action === action)) {
+      this.finish();
+    }
+  }
+
+  finish(pushanim = false): void {
+    // The dead never resume movement.
+    if (this.isDead) {
+      return;
+    }
+    this.releaseAction();
+    // Lua's GoToState("idle", true) preserves the current animation queue.
+    // Ordinary completion resumes the browser's requested movement state.
+    this.goToState(pushanim ? 'idle' : this.movementState, pushanim);
+  }
+
+  canEmote(): boolean {
+    // SGwilson.lua's emote event, for the supported unmounted player branch.
+    return (
+      !this.ghost && !this.hasAnyStateTag('busy', 'nopredict', 'sleeping', 'floating') && !IsHeavyLifting(this.inst)
+    );
+  }
+  /** Validate the request, prepare its clips, then enter the emote state. */
+  requestEmote(names: readonly string[], loop: boolean): boolean {
+    if (!this.canEmote() || !names.length) {
+      return false;
+    }
+    this.preparedEmote = names.map((name, index) => ({
+      key: 'emote',
+      name,
+      loop: loop && index === names.length - 1,
+    }));
+    this.goToState('emote');
+    return true;
+  }
+  cancelEmote(): void {
+    if (this.stateName === 'emote') {
+      this.finish();
+    }
+  }
+
+  /** Sleepers are in tent/waking states; movement input wakes them through the locomote event. */
+  get isSleeping(): boolean {
+    return this.hasAnyStateTag('tent', 'waking');
+  }
+  /** inst.sg:GoToState("wakeup") from sleepingbaguser:DoWakeUp. */
+  wakeUp(): void {
+    this.releaseAction();
+    this.goToState('wakeup');
+  }
+  /** The locomote event for a sleeper. */
+  pushLocomote(): void {
+    this.pushEvent('locomote');
+  }
+
+  /** inst.sg:GoToState(name) for the states staff.lua's teleport and a teleporter's arrival send the player to. */
+  GoToState(state: 'forcetele' | 'wakeup' | 'appear' | 'jumpout'): void {
+    this.goToState(state);
+  }
+}

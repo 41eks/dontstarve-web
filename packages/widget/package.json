@@ -1,0 +1,20 @@
+{
+  "name": "@dontstarve-web/widget",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dontstarve-web/animation": "workspace:*",
+    "@dontstarve-web/display": "workspace:*",
+    "@dontstarve-web/signals": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

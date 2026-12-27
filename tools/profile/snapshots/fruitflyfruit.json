@@ -1,0 +1,7740 @@
+{
+  "version": 1,
+  "prefab": "fruitflyfruit",
+  "file": "prefabs/fruitfly.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "behaviours/avoidelectricfence.lua",
+      "sha256": "67eda0dd991210814eb38bf7be1956e4df9fdabdd024073827ca7a3bd7a3e962"
+    },
+    {
+      "path": "behaviours/chaseandattack.lua",
+      "sha256": "98ff238d4b07189e096c4cd7b7ae49db1d3ca7596a2bef930e3172d07d958c04"
+    },
+    {
+      "path": "behaviours/faceentity.lua",
+      "sha256": "891d45b224f7a417db915d3104839a3667e43d22e275ae82cfd6a1e2708da539"
+    },
+    {
+      "path": "behaviours/findfarmplant.lua",
+      "sha256": "29685d34bde5643ee827063f588f553c12e4fc7fececb634ce7d9f4327a50e46"
+    },
+    {
+      "path": "behaviours/follow.lua",
+      "sha256": "6daf797c3b2575ba0ec29752cae4154a79a83627f99a4f2892dafa331a3ded99"
+    },
+    {
+      "path": "behaviours/panic.lua",
+      "sha256": "0b643db1a260b712b5c209201cef0a36c4cc3108186cd055d38e56ea4d56d167"
+    },
+    {
+      "path": "behaviours/wander.lua",
+      "sha256": "323705e8b75a4167f2c27340a34895de812db971a94f10a0214c31d15f0c91cb"
+    },
+    {
+      "path": "brains/braincommon.lua",
+      "sha256": "8bc3f8f7b8432fa4bb3f6068364358d4257512812c1d9461fd7e12acecbf3e5f"
+    },
+    {
+      "path": "brains/friendlyfruitflybrain.lua",
+      "sha256": "0805bf4a5d530dbaa515e8b53de0ca6086e1b8fb2a6398215026eb6d73574ba8"
+    },
+    {
+      "path": "brains/fruitflybrain.lua",
+      "sha256": "c2a130d2cdc5b038569f85d45cbb38a083a6c023ee20fe44ce6f9af75765c9e2"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "5411394cbff2004d9522f55fb797d5e1878c1777eaa5fa649b58b8c09c8f8c6f"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "52b7057bad95915e3d93aaaf8dca05ef5f4a0d04baa5d6f10db5f9121f07b3b9"
+    },
+    {
+      "path": "components/floater.lua",
+      "sha256": "dde3b52d4a82a02c58412c8f311ed08141257113055749a057ba05ad870c9966"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "3cad6171ecbb91f9d48f0edc17eda14b8cfe00bda16fdb62aff50e5ef97b6fc9"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "eb93ed610474d24735b09c9f1ca06f16234f3ac88915bdcf7f9e2a1ee4be6a32"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "33bbe148ce474563cc675fa1870a21f6f12514faaac82adf832ff4ce54115c38"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "597529d571f2834afc814539ac8cc2c51f7ce501cfd9d91c0181a2553d90cdd9"
+    },
+    {
+      "path": "prefabs/farm_plant_defs.lua",
+      "sha256": "212756cc14e5e4b23afc15404000aa3740e4ee174ede04aaa82fa26eacb66363"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "6ea1dc039d1deb3042b42e215b2b9f1884e28696fa21968aac466cd01c6af6fd"
+    },
+    {
+      "path": "prefabs/float_fx.lua",
+      "sha256": "c4c700cca4331d72322f03889a1ed3b3fe021021b3874f12d5b6ec496547da3d"
+    },
+    {
+      "path": "prefabs/fruitfly.lua",
+      "sha256": "425974f3483286686436bdbd0cdf43d55ef55369a9c6b4997d344dcc11e885e9"
+    },
+    {
+      "path": "prefabs/veggies.lua",
+      "sha256": "675d8d5453ff20dc00e72047d8999c1ab1389cccbb23a5b841c183ad91c1c736"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "1e4c7d2920b0839a748012db083e12041346396f99c79b9e60487319d4395e96"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "616d45f39e3d244d86b277aa1cb35a15ed681274dfd02a693146195b87cee454"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "66b66c1bc8431f8d086814d96056ff0e5a9a8591f2a98d3cc7b3ff1cf363abcc"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "f3d7e7fc87cf85d254404b519e1b85c60c10769b64cbbb458af7f3ca9c5a38ea"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "b546720be4ed09553a38c39f20b658bdf6d0a07ec948e7ff21c26d0e024737ef"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "pickseed",
+      "parameters": [],
+      "startLine": 39,
+      "endLine": 49,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "common",
+      "parameters": [],
+      "startLine": 56,
+      "endLine": 76,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "common_server",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 78,
+      "endLine": 95,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 97,
+      "endLine": 101,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 103,
+      "endLine": 107,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "LordLootSetupFunction",
+      "parameters": [
+        "lootdropper"
+      ],
+      "startLine": 109,
+      "endLine": 119,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "KeepTargetFn",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 121,
+      "endLine": 126,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "RetargetFn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 130,
+      "endLine": 133,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnAttacked",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 135,
+      "endLine": 143,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnDead",
+      "parameters": [],
+      "startLine": 145,
+      "endLine": 147,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "RememberKnownLocation",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 149,
+      "endLine": 152,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 244
+        }
+      ]
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "ShouldSleep",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 154,
+      "endLine": 156,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "ShouldWake",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 158,
+      "endLine": 160,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "NumFruitFliesToSpawn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 162,
+      "endLine": 171,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "IsTargetedByOther",
+      "parameters": [
+        "inst",
+        "self",
+        "target"
+      ],
+      "startLine": 173,
+      "endLine": 183,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "fn",
+      "parameters": [],
+      "startLine": 197,
+      "endLine": 270,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 585
+        }
+      ]
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "CanTargetAndAttack",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 272,
+      "endLine": 274,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "ShouldKeepTarget",
+      "parameters": [
+        "inst",
+        "target"
+      ],
+      "startLine": 276,
+      "endLine": 278,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "MiniRetargetFn",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 280,
+      "endLine": 282,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "MiniOnAttacked",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 284,
+      "endLine": 288,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "LootSetupFunction",
+      "parameters": [
+        "lootdropper"
+      ],
+      "startLine": 290,
+      "endLine": 293,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "minifn",
+      "parameters": [],
+      "startLine": 301,
+      "endLine": 367,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 586
+        }
+      ]
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "FriendlyShouldWakeUp",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 372,
+      "endLine": 375,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "FriendlyShouldSleep",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 377,
+      "endLine": 380,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "FriendlyShouldKeepTarget",
+      "parameters": [],
+      "startLine": 382,
+      "endLine": 384,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnStopFollowing",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 386,
+      "endLine": 388,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnStartFollowing",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 390,
+      "endLine": 394,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "friendlyfn",
+      "parameters": [],
+      "startLine": 402,
+      "endLine": 458,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 587
+        }
+      ]
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnLoseChild",
+      "parameters": [
+        "inst",
+        "child"
+      ],
+      "startLine": 471,
+      "endLine": 504,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "getstatus",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 506,
+      "endLine": 508,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnPreLoad",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 510,
+      "endLine": 514,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnSave",
+      "parameters": [
+        "inst",
+        "data"
+      ],
+      "startLine": 516,
+      "endLine": 518,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "SpawnFriendlyFruitFly",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 520,
+      "endLine": 529,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "OnInit",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 531,
+      "endLine": 542,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false,
+      "staticUses": [
+        {
+          "kind": "DoTaskInTime",
+          "line": 580
+        }
+      ]
+    },
+    {
+      "file": "prefabs/fruitfly.lua",
+      "name": "fruitfn",
+      "parameters": [],
+      "startLine": 544,
+      "endLine": 583,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 588
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "pickseed",
+      "startLine": 39,
+      "endLine": 49,
+      "text": "local function pickseed()"
+    },
+    {
+      "kind": "function",
+      "name": "common",
+      "startLine": 56,
+      "endLine": 76,
+      "text": "local function common()"
+    },
+    {
+      "kind": "function",
+      "name": "common_server",
+      "startLine": 78,
+      "endLine": 95,
+      "text": "local function common_server(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnLoad",
+      "startLine": 97,
+      "endLine": 101,
+      "text": "local function OnLoad(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "OnSave",
+      "startLine": 103,
+      "endLine": 107,
+      "text": "local function OnSave(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "LordLootSetupFunction",
+      "startLine": 109,
+      "endLine": 119,
+      "text": "local function LordLootSetupFunction(lootdropper)"
+    },
+    {
+      "kind": "function",
+      "name": "KeepTargetFn",
+      "startLine": 121,
+      "endLine": 126,
+      "text": "local function KeepTargetFn(inst, target)"
+    },
+    {
+      "kind": "function",
+      "name": "RetargetFn",
+      "startLine": 130,
+      "endLine": 133,
+      "text": "local function RetargetFn(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnAttacked",
+      "startLine": 135,
+      "endLine": 143,
+      "text": "local function OnAttacked(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "OnDead",
+      "startLine": 145,
+      "endLine": 147,
+      "text": "local function OnDead()"
+    },
+    {
+      "kind": "function",
+      "name": "RememberKnownLocation",
+      "startLine": 149,
+      "endLine": 152,
+      "text": "local function RememberKnownLocation(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "ShouldSleep",
+      "startLine": 154,
+      "endLine": 156,
+      "text": "local function ShouldSleep(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "ShouldWake",
+      "startLine": 158,
+      "endLine": 160,
+      "text": "local function ShouldWake(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "NumFruitFliesToSpawn",
+      "startLine": 162,
+      "endLine": 171,
+      "text": "local function NumFruitFliesToSpawn(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "IsTargetedByOther",
+      "startLine": 173,
+      "endLine": 183,
+      "text": "local function IsTargetedByOther(inst, self, target)"
+    },
+    {
+      "kind": "function",
+      "name": "fn",
+      "startLine": 197,
+      "endLine": 270,
+      "text": "local function fn()"
+    },
+    {
+      "kind": "function",
+      "name": "CanTargetAndAttack",
+      "startLine": 272,
+      "endLine": 274,
+      "text": "local function CanTargetAndAttack(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "ShouldKeepTarget",
+      "startLine": 276,
+      "endLine": 278,
+      "text": "local function ShouldKeepTarget(inst, target)"
+    },
+    {
+      "kind": "function",
+      "name": "MiniRetargetFn",
+      "startLine": 280,
+      "endLine": 282,
+      "text": "local function MiniRetargetFn(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "MiniOnAttacked",
+      "startLine": 284,
+      "endLine": 288,
+      "text": "local function MiniOnAttacked(inst, data)"
+    },
+    {
+      "kind": "function",
+      "name": "LootSetupFunction",
+      "startLine": 290,
+      "endLine": 293,
+      "text": "local function LootSetupFunction(lootdropper)"
+    },
+    {
+      "kind": "function",
+      "name": "minifn",
+      "startLine": 301,
+      "endLine": 367,
+      "text": "local function minifn()"
+    },
+    {
+      "kind": "function",
+      "name": "FriendlyShouldWakeUp",
+      "startLine": 372,
+      "endLine": 375,
+      "text": "local function FriendlyShouldWakeUp(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "FriendlyShouldSleep",
+      "startLine": 377,
+      "endLine": 380,
+      "text": "local function FriendlyShouldSleep(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "FriendlyShouldKeepTarget",
+      "startLine": 382,
+      "endLine": 384,
+      "text": "local function FriendlyShouldKeepTarget()"
+    },
+    {
+      "kind": "function",
+      "name": "OnStopFollowing",
+      "startLine": 386,
+      "endLine": 388,
+      "text": "local function OnStopFollowing(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "OnStartFollowing",
+      "startLine": 390,
+      "endLine": 394,
+      "text": "local function OnStartFollowing(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "friendlyfn",
+      "startLine": 402,
+      "endLine": 458,
+      "text": "local function friendlyfn()"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "OnLoseChild",
+      "startLine": 489,
+      "endLine": 492,
+      "text": "if owner.components.container ~= nil then"
+    }
+  ],
+  "clipPlays": [
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fruitfly.lua",
+      "line": 205,
+      "within": "fn",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fruitfly.lua",
+      "line": 309,
+      "within": "minifn",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fruitfly.lua",
+      "line": 410,
+      "within": "friendlyfn",
+      "ran": false
+    },
+    {
+      "clip": "idle_dead",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fruitfly.lua",
+      "line": 480,
+      "within": "OnLoseChild",
+      "ran": true
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": "omitted",
+      "target": "inst",
+      "file": "prefabs/fruitfly.lua",
+      "line": 555,
+      "within": "fruitfn",
+      "ran": true
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "prefab": "fruitflyfruit",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "steps": [
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "save": {}
+          },
+          {
+            "field": [
+              "leader",
+              "onremovefollower",
+              "self",
+              "tagged:friendlyfruitfly"
+            ]
+          },
+          {
+            "field": [
+              "inspectable",
+              "getstatus",
+              "self"
+            ]
+          },
+          {
+            "save": {}
+          },
+          {
+            "field": [
+              "leader",
+              "onremovefollower",
+              "self",
+              "tagged:friendlyfruitfly"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 507
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 506
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 517
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 516
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 472
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 476
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2880
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 477
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 478
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 479
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 480
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 481
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 486
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 500
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            90
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 501
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 471
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 507
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "DEAD"
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 506
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 517
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "deadchild": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 516
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 472
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 471
+          },
+          "target": "components.leader"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-held",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 43,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "queries": {
+          "inventoryitem": {
+            "IsHeld": true
+          }
+        },
+        "steps": [
+          {
+            "set": [
+              "inventoryitem",
+              "owner",
+              "catcher"
+            ]
+          },
+          {
+            "field": [
+              "leader",
+              "onremovefollower",
+              "self",
+              "tagged:friendlyfruitfly"
+            ]
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 472
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 476
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2880
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 477
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 478
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 479
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 480
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 481
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 486
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveFromOwner",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 488
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "ignoresound",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 494
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "GiveItem",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 495
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "ignoresound",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 496
+          },
+          "target": "components.inventory"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 500
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            90
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 501
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            8.83678118413474
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.586837580855308
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.3043369497493127
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 471
+          },
+          "target": "components.leader"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-load",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "steps": [
+          {
+            "call": [
+              "OnPreLoad",
+              {}
+            ]
+          },
+          {
+            "call": [
+              "OnPreLoad"
+            ]
+          },
+          {
+            "save": {}
+          },
+          {
+            "call": [
+              "OnPreLoad",
+              {
+                "deadchild": true
+              }
+            ]
+          },
+          {
+            "save": {}
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 517
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {}
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 516
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 472
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 476
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2880
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 477
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 478
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 479
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 480
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 481
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 486
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 500
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            90
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 501
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 517
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "deadchild": true
+            }
+          ],
+          "entity": 1,
+          "kind": "return",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 516
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-init-spawn",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "taskHandles": true,
+        "spawnStubs": [
+          "friendlyfruitfly"
+        ],
+        "spawnStubPhysics": true,
+        "spawnStubMethods": [
+          "FacePoint"
+        ],
+        "spawnComponents": {
+          "friendlyfruitfly": [
+            "health",
+            "follower"
+          ]
+        },
+        "steps": [
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 532
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            5.848465400802044,
+            35,
+            12,
+            true
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "FindWalkableOffset",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 522
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "follower"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "recorder.lua",
+            "line": 995
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "friendlyfruitfly",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 523
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "Teleport",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 525
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "FacePoint",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 526
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLeader",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 539
+          },
+          "target": "components.follower"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-init-rebind",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "taskHandles": true,
+        "worldTags": [
+          "friendlyfruitfly"
+        ],
+        "worldTagComponents": {
+          "friendlyfruitfly": [
+            "health",
+            "follower"
+          ]
+        },
+        "steps": [
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 532
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "friendlyfruitfly"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "health"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "follower"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "sandbox.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetLeader",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 539
+          },
+          "target": "components.follower"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-init-dead",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 42,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "taskHandles": true,
+        "steps": [
+          {
+            "call": [
+              "OnPreLoad",
+              {
+                "deadchild": true
+              }
+            ]
+          },
+          {
+            "taskAt": 0
+          }
+        ]
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 472
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "perishable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 476
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2880
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPerishTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 477
+          },
+          "target": "components.perishable"
+        },
+        {
+          "args": [
+            "show_spoilage"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 478
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "fruitflyfruit_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ChangeImageName",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 479
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "idle_dead"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 480
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "RemoveTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 481
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "IsHeld",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 486
+          },
+          "target": "components.inventoryitem"
+        },
+        {
+          "args": [
+            "fuel"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 500
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            90
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "fuelvalue",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 501
+          },
+          "target": "components.fuel"
+        },
+        {
+          "args": [
+            "burnable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFXLevel",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 166
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            7.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBurnTime",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 167
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "fire",
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "kind": "nil"
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddBurnFX",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 168
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 16,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurnFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnIgniteFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 169
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 50,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultExtinguishFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 46
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnExtinguishFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 170
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 44,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultBurntFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 18
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnBurntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 171
+          },
+          "target": "components.burnable"
+        },
+        {
+          "args": [
+            "propagator"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 201
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "acceptsheat",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 202
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 10,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "name": "DefaultIgniteFn",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnFlashPoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 203
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            9.65406089019784
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "flashpoint",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 204
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "decayrate",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 205
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            3.9035677987184862
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "propagaterange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 206
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            4.09376622486843
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "heatoutput",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 207
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damagerange",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 209
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "damages",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 210
+          },
+          "target": "components.propagator"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "HasTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 532
+          },
+          "target": "inst"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    },
+    {
+      "scenario": {
+        "name": "master-ocean",
+        "prefab": "fruitflyfruit",
+        "master": true,
+        "seed": 44,
+        "tuning": [
+          "PERISH_FAST",
+          "MED_LARGE_FUEL",
+          "SMALL_BURNTIME",
+          "LAUNCH_SPEED_SMALL",
+          "HAUNT_CHANCE_ALWAYS",
+          "HAUNT_TINY"
+        ],
+        "floating": true
+      },
+      "assets": [
+        {
+          "path": "anim/fruitflyfruit.zip",
+          "type": "ANIM"
+        },
+        {
+          "path": "fruitflyfruit_dead",
+          "type": "INV_IMAGE"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [
+            "lordfruitfly",
+            [
+              [
+                "plantmeat",
+                1
+              ]
+            ]
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SetSharedLootTable",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 51
+          },
+          "target": "global"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 547
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 548
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 549
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 374
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 375
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 376
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 377
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetRestitution",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 378
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            256
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 379
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            224,
+            512,
+            8192
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 380
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.5
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSphere",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 385
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 553
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 554
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 555
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "fruitflyfruit"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 557
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "nonpotatable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 558
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "irreplaceable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 559
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "floater"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1773
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "med"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetSize",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1774
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [
+            0.7
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1781
+          },
+          "target": "components.floater"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 563
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "leader"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 569
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 504,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnLoseChild",
+              "parameters": [
+                "inst",
+                "child"
+              ],
+              "startColumn": 0,
+              "startLine": 471
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "onremovefollower",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 570
+          },
+          "target": "components.leader"
+        },
+        {
+          "args": [
+            "inspectable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 571
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 508,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "getstatus",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 506
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "getstatus",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 572
+          },
+          "target": "components.inspectable"
+        },
+        {
+          "args": [
+            "inventoryitem"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 573
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "hauntable"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1054
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            3
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "cooldown",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1055
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 7,
+              "endLine": 1068,
+              "file": "standardcomponents.lua",
+              "kind": "callback",
+              "parameters": [
+                "inst",
+                "haunter"
+              ],
+              "startColumn": 43,
+              "startLine": 1056
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHauntFn",
+          "source": {
+            "file": "standardcomponents.lua",
+            "line": 1056
+          },
+          "target": "components.hauntable"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 514,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnPreLoad",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 510
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnPreLoad",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 577
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 518,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnSave",
+              "parameters": [
+                "inst",
+                "data"
+              ],
+              "startColumn": 0,
+              "startLine": 516
+            }
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "OnSave",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 578
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            0,
+            {
+              "endColumn": 3,
+              "endLine": 542,
+              "file": "prefabs/fruitfly.lua",
+              "kind": "callback",
+              "name": "OnInit",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 531
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "DoTaskInTime",
+          "source": {
+            "file": "prefabs/fruitfly.lua",
+            "line": 580
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_landed",
+            {
+              "endColumn": 82,
+              "endLine": 6,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 46,
+              "startLine": 6
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 6
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "on_no_longer_landed",
+            {
+              "endColumn": 100,
+              "endLine": 7,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 56,
+              "startLine": 7
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 7
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "onremove",
+            {
+              "endColumn": 89,
+              "endLine": 8,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 45,
+              "startLine": 8
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 8
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "landeddirty",
+            {
+              "endColumn": 11,
+              "endLine": 18,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 48,
+              "startLine": 12
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 12
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "erodetimedirty",
+            {
+              "endColumn": 11,
+              "endLine": 27,
+              "file": "components/floater.lua",
+              "kind": "callback",
+              "parameters": [],
+              "startColumn": 51,
+              "startLine": 19
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "ListenForEvent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 19
+          },
+          "target": "inst"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 2,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_front"
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 27
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_front_small",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 28
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_front",
+            {
+              "entity": 2,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 181
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.7,
+            0.7,
+            0.7
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_front_med",
+            true
+          ],
+          "entity": 2,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 183
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 14
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 15
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 16
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 3,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 18
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "NOBLOCK"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 20
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "FX"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 21
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "ignorewalkableplatforms"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 22
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "float_fx"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 23
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            0.6
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetOceanBlendParams",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 24
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "float_back"
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 30
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            4
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetLayer",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 31
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "idle_back_small",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 32
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/float_fx.lua",
+            "line": 35
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "float_fx_back",
+            {
+              "entity": 3,
+              "kind": "reference",
+              "target": "inst"
+            }
+          ],
+          "entity": 0,
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 187
+          },
+          "target": "global"
+        },
+        {
+          "args": [
+            {
+              "entity": 1,
+              "kind": "reference",
+              "target": "entity"
+            }
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetParent",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 109
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetPosition",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 110
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            0.7,
+            0.7,
+            0.7
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "SetScale",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 116
+          },
+          "target": "Transform"
+        },
+        {
+          "args": [
+            "idle_back_med",
+            true
+          ],
+          "entity": 3,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 189
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            -0.05,
+            1,
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFloatParams",
+          "source": {
+            "file": "components/floater.lua",
+            "line": 192
+          },
+          "target": "AnimState"
+        }
+      ],
+      "prefabDependencies": [
+        "friendlyfruitfly"
+      ],
+      "tuning": {
+        "HAUNT_CHANCE_ALWAYS": 1,
+        "HAUNT_TINY": 1,
+        "LAUNCH_SPEED_SMALL": 3,
+        "MED_LARGE_FUEL": 90,
+        "PERISH_FAST": 2880,
+        "SMALL_BURNTIME": 7.5
+      }
+    }
+  ]
+}
