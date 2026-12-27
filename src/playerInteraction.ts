@@ -103,6 +103,20 @@ export function bindPlayerInteraction(
     }
   });
 
+  // player_common.lua 1022: Profile:IsBoatCameraEnabled() is true by default, and there is no option for it.
+  playerEntity.PushEvent('enableboatcamera', true);
+  // player_common.lua 992
+  retain(() => playerEntity.PushEvent('enableboatcamera', false));
+  // playercontroller.lua 284-290: OnZoom
+  retain(
+    playerEntity.ListenForEvent('zoomcamera', (_inst, data) => {
+      if (data.zoomout) {
+        view.TheCamera.ZoomOut?.(data.zoom ?? 6);
+      } else {
+        view.TheCamera.ZoomIn?.(data.zoom ?? 6);
+      }
+    }),
+  );
   const handEquipment = inventory.handEquipment;
   const controller = addComponent(
     playerEntity,

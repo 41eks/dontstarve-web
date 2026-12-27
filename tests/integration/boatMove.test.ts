@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises';
 import * as CANNON from 'cannon-es';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { scheduler } from '@dontstarve-web/signals';
+import { createSignal, scheduler } from '@dontstarve-web/signals';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
+import { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
 import { MAST_MALBATROSS } from '../../packages/componets/src/mast';
 import { Oar } from '../../packages/componets/src/oar';
 import { PhysicsWorld } from '../../packages/componets/src/physicsWorld';
@@ -11,6 +12,8 @@ import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { WalkablePlatformManager } from '../../packages/componets/src/walkableplatform';
 import { BOAT_ID, boatPrefabs, type BoatInstance } from '../../packages/prefab/src/boat';
 import { addComponent } from '../../packages/prefab/src/components';
+import { focalpoint } from '../../packages/prefab/src/focalpoint';
+import { DEFAULT_CAMERA_OFFSET_Y, type FocusCamera } from '../../packages/prefab/src/followcamera';
 import {
   MAST_MALBATROSS_ID,
   mastMalbatrossPrefabs,
@@ -18,6 +21,7 @@ import {
 } from '../../packages/prefab/src/mast_malbatross';
 import { createOceanLimits } from '../../packages/prefab/src/oceanLimits';
 import { PrefabEntityManager, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { SEASTACK_ID, seastackPrefabs } from '../../packages/prefab/src/seastack';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { TurfMap, WORLD_TILES, type TurfTileSave } from '../../packages/prefab/src/turfMap';
@@ -256,6 +260,136 @@ it('sails along its rudder with an open sail, turns to a new course, and closes 
     run(0.5);
     expect(boat.position.z).toBeGreaterThan(z);
   } finally {
+    s.dispose();
+  }
+}, 60_000);
+
+/** The part of the follow camera a focus source moves. */
+class TestCamera implements FocusCamera {
+  offset = new THREE.Vector3();
+  gains: readonly [number, number, number] = [0, 0, 0];
+  constructor() {
+    this.SetDefault();
+  }
+  SetDefault(): void {
+    this.offset.set(0, DEFAULT_CAMERA_OFFSET_Y, 0);
+    this.gains = [4, 20, 1];
+  }
+  Snap(): void {}
+  SetOffset(offset: THREE.Vector3): void {
+    this.offset.copy(offset);
+  }
+  SetGains(pan: number, heading: number, distance: number): void {
+    this.gains = [pan, heading, distance];
+  }
+  GetGains() {
+    return this.gains;
+  }
+}
+
+it('moves the camera to the boat, looks ahead and zooms out under sail, and gives it back ashore', async () => {
+  const s = await voyage();
+  const { boat, player, prefabs } = s;
+  const camera = new TestCamera();
+  const TheFocalPoint = focalpoint(player, camera);
+  try {
+    player.BindWorld({ ...player.worldServices, TheFocalPoint });
+    const zooms: boolean[] = [];
+    player.ListenForEvent('zoomcamera', (_inst, data) => {
+      expect(data.zoom).toBe(0.25);
+      zooms.push(data.zoomout === true);
+    });
+    const run = (seconds: number) => {
+      for (let i = 0; i < Math.round(seconds / DT); i++) {
+        s.frame();
+        TheFocalPoint.components.focalpoint.CameraUpdate(DT);
+      }
+    };
+    player.PushEvent('enableboatcamera', true);
+    s.board(2);
+    // The camera looks at the boat's centre, not at the player, and catches up slowly at first.
+    expect(camera.offset.x).toBeCloseTo(-2 * WORLD_SCALE);
+    expect(camera.offset.y).toBe(DEFAULT_CAMERA_OFFSET_Y);
+    expect(camera.gains).toEqual([1.5, 20, 1]);
+
+    const mast = prefabs.spawn(MAST_MALBATROSS_ID, new THREE.Vector3(CENTER, 0, 0)) as MastMalbatrossInstance;
+    s.platforms.PostUpdate();
+    run(DT);
+    mast.components.mast.SailFurled();
+    run(8);
+    const ahead = player.position.x + camera.offset.x - boat.position.x;
+    expect(ahead).toBeGreaterThan(WORLD_SCALE);
+    expect(ahead).toBeLessThan(5 * WORLD_SCALE);
+    expect(camera.gains[0]).toBeGreaterThan(3.9);
+    expect(boat.doplatformcamerazoom.value()).toBe(true);
+    // player_zooms runs from 0 to NUM_ZOOMS, both included.
+    expect(zooms).toEqual(Array(21).fill(true));
+
+    // Ashore the camera has its defaults again and zooms back in.
+    s.body.position.set(CENTER - 200, s.body.position.y, 0);
+    player.setPosition(CENTER - 200, 0, 0);
+    s.platforms.PostUpdate();
+    expect(player.GetCurrentPlatform()).toBeUndefined();
+    expect(camera.offset.toArray()).toEqual([0, DEFAULT_CAMERA_OFFSET_Y, 0]);
+    expect(camera.gains).toEqual([4, 20, 1]);
+    scheduler.advance(10);
+    expect(zooms.slice(21).length).toBeGreaterThan(20);
+    expect(zooms.slice(21)).not.toContain(true);
+
+    // With the boat camera off, boarding leaves the camera alone.
+    player.PushEvent('enableboatcamera', false);
+    s.board(2);
+    expect(player.GetCurrentPlatform()).toBe(boat);
+    expect(camera.offset.x).toBe(0);
+  } finally {
+    TheFocalPoint.remove();
+    s.dispose();
+  }
+}, 60_000);
+
+it('plays the sailing music by day as the boat picks up speed, and lets it fade out', async () => {
+  const s = await voyage();
+  const { boat, player } = s;
+  const emitter = new SoundEmitter();
+  const play = vi.spyOn(emitter, 'PlaySound');
+  const intensity = vi.spyOn(emitter, 'SetParameter');
+  const phase = createSignal('night');
+  const music = new DynamicMusic(emitter, phase);
+  music.StartPlayerListeners(player);
+  const sail = (seconds: number) => {
+    for (let i = 0; i < seconds * 2; i++) {
+      boat.setPosition(boat.position.x + WORLD_SCALE, 0, 0);
+      player.setPosition(boat.position.x, 0, 0);
+      scheduler.advance(0.5);
+    }
+  };
+  try {
+    s.board(0);
+    sail(2);
+    expect(play).not.toHaveBeenCalled();
+    scheduler.advance(1);
+    phase.set('day');
+    await Promise.resolve();
+    // OnPhase: nothing starts for 15 seconds after the day has.
+    scheduler.advance(16);
+    sail(2);
+    expect(play).toHaveBeenCalledExactlyOnceWith('turnoftides/music/sailing', 'busy');
+    expect(intensity).toHaveBeenLastCalledWith('busy', 'intensity', 1);
+    scheduler.advance(30);
+    expect(intensity).toHaveBeenLastCalledWith('busy', 'intensity', 0);
+    // The same theme goes on from where it faded.
+    sail(1);
+    expect(play).toHaveBeenCalledOnce();
+    expect(intensity).toHaveBeenLastCalledWith('busy', 'intensity', 1);
+    // The moonbase's danger music ends it, and none starts until that is over.
+    music.TriggerMoonbase(1);
+    expect(intensity).toHaveBeenLastCalledWith('busy', 'intensity', 0);
+    expect(music.busytimer.value.status).toBe('stopped');
+    scheduler.advance(1);
+    sail(1);
+    expect(music.busytimer.value.status).toBe('stopped');
+  } finally {
+    music.dispose();
     s.dispose();
   }
 }, 60_000);

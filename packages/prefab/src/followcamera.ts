@@ -13,10 +13,28 @@ export interface TheCamera {
    * headings of tools and tests have no view to shake.
    */
   Shake?(mode: CameraShakeMode, duration: number, speed: number, scale: number): void;
+  /** FollowCamera:ZoomIn(step) and ZoomOut(step), in DST units, for a camera that has a distance. */
+  ZoomIn?(step?: number): void;
+  ZoomOut?(step?: number): void;
   /** FollowCamera:GetDownVec: the ground direction toward the bottom of the screen. */
   GetDownVec(out?: THREE.Vector3): THREE.Vector3;
   /** FollowCamera:GetRightVec: the ground direction toward the right of the screen. */
   GetRightVec(out?: THREE.Vector3): THREE.Vector3;
+}
+
+/** FollowCamera:SetDefaultOffset: the camera looks this far above what it follows. */
+export const DEFAULT_CAMERA_OFFSET_Y = 1.5;
+
+/** TheCamera as focalpoint.lua and its focus sources move it. */
+export interface FocusCamera {
+  /** FollowCamera:SetDefault: the default offset, gains and distance, and no shake. */
+  SetDefault(): void;
+  /** FollowCamera:Snap: the camera jumps to its targets. */
+  Snap(): void;
+  /** FollowCamera:SetOffset, in world units from the followed point. */
+  SetOffset(offset: THREE.Vector3): void;
+  SetGains(pan: number, heading: number, distance: number): void;
+  GetGains(): readonly [pan: number, heading: number, distance: number];
 }
 
 /** GetDownVec for a heading in degrees: Vector3(cos(heading), 0, sin(heading)). */

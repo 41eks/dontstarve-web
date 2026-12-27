@@ -247,7 +247,7 @@ try {
       isPassableAtPoint: position =>
         IsPassableAtPoint(playerInstance.TheSim, (x, z) => turfMap.isPassableAtPoint({ x, z }), position.x, position.z),
       resetMinimapOffset: () => gameUi.minimap.setView({ x: player.position.x, z: player.position.z }),
-      snapCamera: () => followCamera.snap(),
+      snapCamera: () => followCamera.Snap(),
     });
   }
 } catch (error) {
@@ -363,7 +363,7 @@ playerInstance.mountFx = display => registry.mountPrefabDisplay(display);
 // player_classified's fade and the camera follow the player inst.
 const screenFade = createScreenFade();
 playerInstance.ScreenFade = (isfadein, time) => screenFade.fade(isfadein, time);
-playerInstance.SnapCamera = () => followCamera.snap();
+playerInstance.SnapCamera = () => followCamera.Snap();
 // The inventory and resurrection services must be bound before player_common.OnLoad.
 if (!isReroll) {
   playerInstance.SetPersistData(playerPersistData(initialSave.players.local, playerStats.health.maxhealth));

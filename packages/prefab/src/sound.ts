@@ -5050,6 +5050,22 @@ const sounds = {
     volume: 0.3981071710586548,
     fadeOut: 2,
   },
+  // dynamicmusic.lua StartOcean: turnoftides.fev sounddef 195. The `intensity` parameter runs from 0 to 2 and its envelope
+  // over that range as 0 to 1 (EPRP points 10, 94 and 95), here in the parameter's own units; it seeks at 0.1 a second.
+  'turnoftides/music/sailing': {
+    bank: 'turnoftides_music',
+    streams: [2],
+    loop: true,
+    volume: 0.15848931670188904,
+    intensity: [
+      [
+        [0, 0],
+        [0.204778, 0],
+        [0.998862, 1],
+      ],
+    ],
+    intensitySeek: 0.1,
+  },
   // dontstarve.fev sounddefs 264 / 265: zero-based file_index 59 / 60.
   'dontstarve/common/destroy_metal': { bank: 'common', streams: [60], loop: false, volume: 0.5623413324356079 },
   // structure_collapse_fx.lua pot → dontstarve.fev sounddef 927, common file_index 266–270.
@@ -8251,6 +8267,27 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
   const layerGains: GainNode[] = [];
   const envelopes = intensityEnvelopes(path);
   const sizePitch = sizePitchEnvelope(path);
+  /** The FEV parameter's seek speed: how much `intensity` moves toward a set value each second, 0 for at once. */
+  const intensitySeek = (sounds[path] as { readonly intensitySeek?: number }).intensitySeek ?? 0;
+  let seek = { from: 0, to: 0, start: 0 };
+  function seekIntensity(to: number, now: number): void {
+    const moved = Math.min(Math.abs(seek.to - seek.from), (now - seek.start) * intensitySeek);
+    const from = seek.from + Math.sign(seek.to - seek.from) * moved;
+    seek = { from, to, start: now };
+    envelopes?.forEach((points, index) => {
+      const layer = layerGains[index]?.gain;
+      if (!points || !layer) {
+        return;
+      }
+      layer.cancelScheduledValues(now);
+      layer.setValueAtTime(evaluateEnvelope(points, from), now);
+      // The envelope is linear between its points, so a ramp to each one passed follows it.
+      const passed = points.map(point => point[0]).filter(x => (x - from) * (x - to) < 0);
+      for (const x of [...(to < from ? passed.reverse() : passed), to]) {
+        layer.linearRampToValueAtTime(evaluateEnvelope(points, x), now + Math.abs(x - from) / intensitySeek);
+      }
+    });
+  }
   let remaining = filenames.length;
   let stopped = false;
   const gain = audio?.createGain();
@@ -8307,6 +8344,10 @@ export function PlaySound(path: SoundEventPath, position?: ReadonlyVector3, offs
         return;
       }
       if (name !== 'intensity' || !envelopes) {
+        return;
+      }
+      if (intensitySeek > 0 && audio) {
+        seekIntensity(x, audio.currentTime);
         return;
       }
       envelopes.forEach((points, index) => {

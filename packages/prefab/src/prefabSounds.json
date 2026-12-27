@@ -1342,7 +1342,8 @@
    "grotto/common/waterfall_LP",
    "dontstarve/cave/cave_rain_on_umbrella",
    "dontstarve/music/music_epicfight_moonbase",
-   "dontstarve/music/music_epicfight_moonbase_b"
+   "dontstarve/music/music_epicfight_moonbase_b",
+   "turnoftides/music/sailing"
   ],
   "cave_banana": [
    "dontstarve/wilson/harvest_berries",
@@ -3227,7 +3228,8 @@
    "dontstarve/rain/rain_on_umbrella",
    "dontstarve/AMB/rain",
    "dontstarve/music/music_epicfight_moonbase",
-   "dontstarve/music/music_epicfight_moonbase_b"
+   "dontstarve/music/music_epicfight_moonbase_b",
+   "turnoftides/music/sailing"
   ],
   "fossil_piece": [
    "dontstarve/creatures/together/fossil/repair"
