@@ -120,6 +120,11 @@ export function createApplicationBindings(options: ApplicationBindingsOptions) {
       bindPlayerInteraction(options, scene, retain);
       retain(setupEmoteWheel(gameUi.emoteWheel, playerEntity, actionEvents, updateCursor));
       retain(bindInventoryContextMenu(gameUi.inventoryBar.contextMenu, inventory, playerEntity, actionEvents));
+      if (statusHud.cave) {
+        // controls.lua: the cave clock's DoSimPeriodicTask(.5, UpdateCaveClock, 0).
+        const task = playerEntity.DoPeriodicTask(0.5, () => statusHud.UpdateCaveClock(playerEntity, scene.prefabs), 0);
+        retain(() => task.Cancel());
+      }
       stopHud = registerFrontTask(dt => statusHud.advanceAnimation(dt));
       stopFollowTextFrame = registerFrontTask(() => text.update());
     },

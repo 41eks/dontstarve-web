@@ -333,6 +333,8 @@ import { nightmareGrowthRegistration } from '@dontstarve-web/prefab/nightmaregro
 import { nightmareRockRegistration } from '@dontstarve-web/prefab/nightmarerock';
 import { caveEntranceRegistration } from '@dontstarve-web/prefab/cave_entrance';
 import { caveExitRegistration } from '@dontstarve-web/prefab/cave_exit';
+import { cavelightRegistration } from '@dontstarve-web/prefab/cavelight';
+import { cavelightmoonRegistration } from '@dontstarve-web/prefab/cavelightmoon';
 import { grottoPoolRegistration } from '@dontstarve-web/prefab/grotto_pool';
 import {
   caveFernRegistration,
@@ -3471,6 +3473,10 @@ const WORLD_PREFAB_DEFINITIONS = {
     ],
   ),
   caveExits: describePrefabs(caveExitRegistration.families.caveExits, worldMigrator, ['cave_exit.zip']),
+  cavelights: describePrefabs(cavelightRegistration.families.cavelights, empty, ['cave_exit_lightsource.zip']),
+  cavelightmoons: describePrefabs(cavelightmoonRegistration.families.cavelightmoons, empty, [
+    'cave_exit_lightsource.zip',
+  ]),
   grottoPools: describePrefabs(
     grottoPoolRegistration.families.grottoPools,
     componentParser({ keys: ['grottoPool', 'grottoGlass'], grottoChildren: 5 }),

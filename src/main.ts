@@ -82,7 +82,10 @@ const lightingReady = DstLightingRenderer.create(renderer, `${import.meta.env.BA
 });
 input.setBlocked(true);
 
-const gameUi = mountGameUi({ assetBaseUrl: `${import.meta.env.BASE_URL}dst/data/ui/` });
+const gameUi = mountGameUi({
+  assetBaseUrl: `${import.meta.env.BASE_URL}dst/data/ui/`,
+  cave: initialSave.world.prefab === 'cave',
+});
 registerFrontTask(dt => advanceAnimatedBackgrounds(dt));
 gameUi.inventoryBar.player = playerInstance.prefab;
 gameUi.mapControls.addEventListener('game:map-toggle', event => {

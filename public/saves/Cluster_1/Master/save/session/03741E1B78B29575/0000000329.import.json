@@ -527,6 +527,13 @@
     "pighead",
     "archive_moon_statue",
     "cave_exit",
+    "cavelight",
+    "cavelight_small",
+    "cavelight_tiny",
+    "cavelight_atrium",
+    "cavelightmoon",
+    "cavelightmoon_small",
+    "cavelightmoon_tiny",
     "cave_hole",
     "pillar_ruins",
     "pillar_cave",
@@ -1360,6 +1367,34 @@
       "imported": 0
     },
     "cave_exit": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_small": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_tiny": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelight_atrium": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon_small": {
+      "source": 0,
+      "imported": 0
+    },
+    "cavelightmoon_tiny": {
       "source": 0,
       "imported": 0
     },

@@ -56,6 +56,12 @@ const steps = [
   ),
   step('terrain', 'registerCaveEntrances'),
   step('terrain', 'registerCaveExits'),
+  family('cavelight', 'cavelightRegistration', '{ getWatchWorldContent: services.worldState.getWatchWorldContent }'),
+  family(
+    'cavelightmoon',
+    'cavelightmoonRegistration',
+    '{ getWatchWorldContent: services.worldState.getWatchWorldContent }',
+  ),
   step('terrain', 'registerGrottoPools'),
   step('plants', 'registerMushtrees'),
   step('plants', 'registerMushroomPlants'),

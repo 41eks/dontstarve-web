@@ -107,6 +107,8 @@ export interface MountGameUiOptions {
   chestTarget?: ParentNode;
   craftingTarget?: ParentNode;
   overlayTarget?: ParentNode;
+  /** TheWorld:HasTag("cave"), which picks UIClock's style. */
+  cave?: boolean;
 }
 
 export interface GameUiElements {
@@ -177,7 +179,9 @@ export function mountGameUi(options: MountGameUiOptions = {}): GameUiElements {
   const crafting = getOrCreate('dst-crafting-ui', craftingTarget);
   const debugConsole = getOrCreate('dst-debug-console', overlayTarget);
   const emoteWheel = getOrCreate('dst-emote-wheel', overlayTarget);
-  const statusHud = getOrCreate('dst-status-hud', overlayTarget);
+  const statusHud = getOrCreate('dst-status-hud', overlayTarget, hud => {
+    hud.cave = options.cave ?? false;
+  });
   const inventoryBar = getOrCreate('dst-inventory-bar', overlayTarget);
   const mapControls = getOrCreate('dst-map-controls', overlayTarget);
   const minimap = getOrCreate('dst-minimap', overlayTarget);
@@ -218,13 +222,20 @@ export function mountGameUi(options: MountGameUiOptions = {}): GameUiElements {
   };
 }
 
-function getOrCreate<K extends keyof HTMLElementTagNameMap>(tagName: K, target: ParentNode): HTMLElementTagNameMap[K] {
+/** `prepare` runs before a new element is attached, so its first render already has what it sets. */
+function getOrCreate<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  target: ParentNode,
+  prepare?: (element: HTMLElementTagNameMap[K]) => void,
+): HTMLElementTagNameMap[K] {
   const existing = target.querySelector<HTMLElementTagNameMap[K]>(tagName);
   if (existing) {
+    prepare?.(existing);
     return existing;
   }
 
   const element = document.createElement(tagName);
+  prepare?.(element);
   target.append(element);
   return element;
 }
