@@ -120,6 +120,11 @@ export interface EntityEventData {
     readonly equipslot: import('../../inventory/src/types').EquipmentKind;
     readonly announce?: string;
   };
+  /** umbrella.lua and hats.lua: a worn umbrella used up, so the player can equip another umbrella of its slot. */
+  umbrellaranout: {
+    readonly prefab: string;
+    readonly equipslot: import('../../inventory/src/types').EquipmentKind;
+  };
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */

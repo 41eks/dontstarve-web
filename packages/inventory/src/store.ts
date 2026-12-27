@@ -304,6 +304,28 @@ export class InventoryStore {
       return item?.components.armor !== undefined && item.hasTag(tag);
     });
   }
+  /** inventory.lua 2714-2734 GetWaterproofness: the equipped items' waterproofer effectiveness together. */
+  GetWaterproofness(): number {
+    // Not ported (Lua 2715-2717): moisture:GetWaterproofInventory(), a deprecated flag.
+    //   if self.inst.components.moisture ~= nil and self.inst.components.moisture:GetWaterproofInventory() then
+    //       return 1
+    //   end
+    // Lua 2719: local waterproofness = 0
+    let waterproofness = 0;
+    // Not ported (Lua 2721-2725): the `slot` argument, which no ported caller passes.
+    //   if slot then
+    //       local item = self:GetItemInSlot(slot)
+    //       if item and item.components.waterproofer then
+    //           waterproofness = waterproofness + item.components.waterproofer:GetEffectiveness()
+    //       end
+    // Lua 2727: pairs(self.equipslots)
+    for (const kind of EQUIPMENT_KINDS) {
+      // Lua 2728-2729
+      waterproofness += this.GetEquippedItem(kind)?.components.waterproofer?.GetEffectiveness() ?? 0;
+    }
+    // Lua 2733: return waterproofness
+    return waterproofness;
+  }
   /** inventory.lua EquipHasTag checks only equipped items. */
   EquipHasTag(tag: string): boolean {
     return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.hasTag(tag));

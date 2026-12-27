@@ -191,6 +191,30 @@ export function fns_OnItemRanOut(
   }
 }
 
+/** Lua 625-636: `fns.OnUmbrellaRanOut`. */
+export function fns_OnUmbrellaRanOut(
+  inst: Parameters<typeof fns_OnItemRanOut>[0],
+  data: EntityEventData['umbrellaranout'],
+): void {
+  const inventory = inst.components.inventory;
+  // Lua 626: inst.components.inventory:GetEquippedItem(data.equipslot) == nil
+  if (inventory && !inventory.GetEquippedItem(data.equipslot)) {
+    // Lua 627-631: local sameTool = inst.components.inventory:FindItem(function(item)
+    const sameTool = inventory.FindItem(
+      item =>
+        // Lua 628-630
+        item.hasTag('umbrella') &&
+        item.components.equippable !== undefined &&
+        item.components.equippable.equipslot === data.equipslot,
+    );
+    // Lua 632: sameTool ~= nil
+    if (sameTool) {
+      // Lua 633: inst.components.inventory:Equip(sameTool)
+      inventory.EquipFromInventory(sameTool);
+    }
+  }
+}
+
 /** player_common.lua AddComponent("builder"); the scene supplies spatial queries. */
 export function bindPlayerBuilder(model: THREE.Group, world: Omit<BuilderWorld, 'researchMachineDistance'>): Builder {
   const inst = playerInst(model);
@@ -1017,8 +1041,9 @@ function RegisterActivePlayerEventListeners(inst: PlayerInstance): void {
 function RegisterMasterEventListeners(inst: PlayerInstance): void {
   // Lua 666
   inst.ListenForEvent('itemranout', fns_OnItemRanOut);
-  // Not ported (Lua 667-670): other breakage, audio and registry callbacks.
-  //   inst:ListenForEvent("umbrellaranout", fns.OnUmbrellaRanOut)
+  // Lua 667
+  inst.ListenForEvent('umbrellaranout', fns_OnUmbrellaRanOut);
+  // Not ported (Lua 668-670): other breakage, audio and registry callbacks.
   //   inst:ListenForEvent("armorbroke", fns.ArmorBroke)
   //   inst:ListenForEvent("picksomething", OnPickSomething)
   //   inst:ListenForEvent("dropitem", OnDropItem)

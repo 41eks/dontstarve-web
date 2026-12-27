@@ -37,6 +37,7 @@ import { glasscutterPrefab, GLASSCUTTER_CONFIG } from './glasscutter';
 import { gunpowderPrefabs, GUNPOWDER_ID } from './gunpowder';
 import { hatPrefabs } from './hats';
 import { MOLEHAT_ID } from './molehat';
+import { EYEBRELLAHAT_ID } from './eyebrellahat';
 import { declareHeatRockSprite, HEATROCK_ID } from './heatrock';
 import { lanternPrefabs } from './lantern';
 import { lightbulbPrefabs } from './lightbulb';
@@ -239,6 +240,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'nightsword',
       GLASSCUTTER_CONFIG.prefab,
       MOLEHAT_ID,
+      EYEBRELLAHAT_ID,
       WATERINGCAN_ID,
       OAR_ID,
       MULTITOOL_AXE_PICKAXE_CONFIG.prefab,

@@ -36,6 +36,8 @@ import {
 import { RUINSHAT_ID, configureRuinsHatEntity, ruins_onequip, ruins_onunequip } from './ruinshat';
 import { MOLEHAT_ID, configureMoleHatEntity, moleSkinReplacesOnEquip, mole_onequip, mole_onunequip } from './molehat';
 import { MOLEHAT_CONFIG } from './generated/molehat.schema';
+import { EYEBRELLAHAT_ID, configureEyebrellaHatEntity } from './eyebrellahat';
+import { EYEBRELLAHAT_CONFIG } from './generated/eyebrellahat.schema';
 
 export type { HatEquipMode };
 
@@ -141,6 +143,8 @@ export const HAT_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> = Objec
       ...(id === DREADSTONEHAT_ID ? { maxArmor: ARMOR_DREADSTONEHAT } : {}),
       // fns.mole: InitializeFuelLevel(TUNING.MOLEHAT_PERISHTIME), the most a stored hat can hold.
       ...(id === MOLEHAT_ID ? { maxFuel: MOLEHAT_CONFIG.fueled.maxFuel } : {}),
+      // fns.eyebrella: InitializeFuelLevel(TUNING.EYEBRELLA_PERISHTIME).
+      ...(id === EYEBRELLAHAT_ID ? { maxFuel: EYEBRELLAHAT_CONFIG.fueled.maxFuel } : {}),
     },
   ]),
 );
@@ -372,6 +376,9 @@ export class HatActivationController {
 /** hats.lua's rabbit custom_init: the ground rabbit is rabbit_build, with the hat's own build as its override build. */
 const RABBITHAT_GROUND = { build: 'rabbit_build.zip', overrideBuild: 'hat_rabbit' } as const;
 
+/** fns.eyebrella Lua 1339-1340: floater:SetSize("med") and SetScale(0.95) over simple()'s; no bank swap. */
+const eyebrellaFloating = { floater: EYEBRELLAHAT_CONFIG.floater };
+
 /**
  * hats.lua's simple(): SetBank(name.."hat") / SetBuild("hat_"..name) / PlayAnimation("anim"), independently of
  * swap_hat. Each hat is an item entity drawn by its display from the hat's shared archive, in the shared batches.
@@ -387,7 +394,7 @@ export function hatPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
         fn: () => {
           const inst = world.newItem(id);
           inst.sprite.resetPresentation({ name: 'anim', held: !rabbit, billboard: true });
-          bindItemWorld(inst, world);
+          bindItemWorld(inst, world, id === EYEBRELLAHAT_ID ? eyebrellaFloating : undefined);
           return inst;
         },
         assets: { animationArchive: hat.archive, buildArchives, bank: id },
@@ -427,6 +434,9 @@ export function configureHatEntity(entity: ItemEntity): void {
   const equippable = addComponent(entity, 'equippable', Equippable<ItemEntity>, 'head');
   equippable.SetOnEquip((_inst, owner) => hat.onequip(owner));
   equippable.SetOnUnequip((_inst, owner) => hat.onunequip(owner));
+  if (entity.prefab === EYEBRELLAHAT_ID) {
+    configureEyebrellaHatEntity(entity);
+  }
 }
 
 /**
