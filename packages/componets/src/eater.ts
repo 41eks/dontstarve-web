@@ -157,17 +157,34 @@ export class Eater {
     if (!edible || !this.CanEat(food)) {
       return false;
     }
-    const health = edible.GetHealth(),
-      hunger = edible.GetHunger(),
-      sanity = edible.GetSanity();
-    if (health !== 0 && (health >= 0 || this.DoFoodEffects(food))) {
-      this.inst.components.health?.DoDelta(health, false, food.prefab);
+    const { health, hunger, sanity } = this.inst.components;
+    // Lua 239-241
+    let health_delta = 0;
+    let hunger_delta = 0;
+    let sanity_delta = 0;
+    // Not ported (Lua 236-237, 245, 256, 267): eatwholestack, foodmemory and the absorptions; every multiplier is 1.
+    // Lua 243-245: the food's plain healthvalue decides, not what its gethealthfn gives this eater.
+    if (health !== undefined && (edible.healthvalue >= 0 || this.DoFoodEffects(food))) {
+      health_delta = edible.GetHealth(this.inst);
     }
-    if (hunger !== 0) {
-      this.inst.components.hunger?.DoDelta(hunger);
+    // Lua 255-256
+    if (hunger !== undefined) {
+      hunger_delta = edible.GetHunger(this.inst);
     }
-    if (sanity !== 0 && (sanity >= 0 || this.DoFoodEffects(food))) {
-      this.inst.components.sanity?.DoDelta(sanity);
+    // Lua 265-267
+    if (sanity !== undefined && (edible.sanityvalue >= 0 || this.DoFoodEffects(food))) {
+      sanity_delta = edible.GetSanity(this.inst);
+    }
+    // Not ported (Lua 276-278): custom_stats_mod_fn; no ported eater sets one.
+    // Lua 280-288
+    if (health_delta !== 0) {
+      health!.DoDelta(health_delta, false, food.prefab);
+    }
+    if (hunger_delta !== 0) {
+      hunger!.DoDelta(hunger_delta);
+    }
+    if (sanity_delta !== 0) {
+      sanity!.DoDelta(sanity_delta);
     }
     this.inst.PushEvent('oneat', { food, feeder });
     this.oneat?.(this.inst, food, feeder);

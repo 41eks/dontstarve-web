@@ -24,6 +24,9 @@ export interface EdibleInstance {
 /** edible.lua oneaten(inst, eater): the food and whoever ate it; each food prefab narrows both. */
 export type EdibleOnEatenFn = LuaFn<[inst: EdibleInstance, eater: unknown]>;
 
+/** edible.lua gethealthfn and getsanityfn(inst, eater): the value for this eater; no eater when only asked about. */
+export type EdibleGetValueFn = LuaFn<[inst: EdibleInstance, eater: unknown], number>;
+
 // /** Lua 1-7. */
 // function oncheckbadfood(self: unknown): void {
 //   void [self];
@@ -79,6 +82,8 @@ export class Edible {
   private foodtypeValue?: string;
   private secondaryfoodtypeValue?: string;
   oneaten?: EdibleOnEatenFn;
+  private gethealthfn?: EdibleGetValueFn;
+  private getsanityfn?: EdibleGetValueFn;
   degrades_with_spoilage: boolean;
   stale_hunger: number;
   stale_health: number;
@@ -101,9 +106,8 @@ export class Edible {
     // Lua 26: self.oneaten = nil
     // Lua 27: self.degrades_with_spoilage = true
     this.degrades_with_spoilage = true;
-    // Not ported (Lua 28-29): gethealthfn and getsanityfn; see SetGetHealthFn and SetGetSanityFn below.
-    //   self.gethealthfn = nil
-    //   self.getsanityfn = nil
+    // Lua 28: self.gethealthfn = nil
+    // Lua 29: self.getsanityfn = nil
     // Not ported (Lua 32-37): the food's temperature and chill; no temperature component is ported.
     //   self.temperaturedelta = 0
     //   self.temperatureduration = 0
@@ -170,10 +174,8 @@ export class Edible {
 
   /** Lua 72-94. */
   GetSanity(eater?: unknown): number {
-    void eater;
     // Lua 73: local sanityvalue = self.getsanityfn ~= nil and self.getsanityfn(self.inst, eater) or self.sanityvalue
-    // Not ported (Lua 73): getsanityfn; see SetGetSanityFn below.
-    const sanityvalue = this.sanityvalue;
+    const sanityvalue = this.getsanityfn?.(this.inst, eater) ?? this.sanityvalue;
     // Lua 74: local ignore_spoilage = not self.degrades_with_spoilage or sanityvalue < 0 or (eater ~= nil and eater.components.eater ~= nil and eater.components.eater.ignoresspoilage)
     // Not ported (Lua 74): the eater's ignoresspoilage; the eater component does not port it.
     const ignore_spoilage = !this.degrades_with_spoilage || sanityvalue < 0;
@@ -259,12 +261,10 @@ export class Edible {
 
   /** Lua 121-143. */
   GetHealth(eater?: unknown): number {
-    void eater;
     // Lua 122: local multiplier = 1
     let multiplier = 1;
     // Lua 123: local healthvalue = self.gethealthfn ~= nil and self.gethealthfn(self.inst, eater) or self.healthvalue
-    // Not ported (Lua 123): gethealthfn; see SetGetHealthFn below.
-    const healthvalue = this.healthvalue;
+    const healthvalue = this.gethealthfn?.(this.inst, eater) ?? this.healthvalue;
     // Not ported (Lua 124): local spice_source = self.spice; spiced foods are not ported.
     // Lua 125: local ignore_spoilage = not self.degrades_with_spoilage or healthvalue < 0 or (eater ~= nil and eater.components.eater ~= nil and eater.components.eater.ignoresspoilage)
     // Not ported (Lua 125): the eater's ignoresspoilage; the eater component does not port it.
@@ -366,21 +366,17 @@ export class Edible {
   //   return TODO<unknown>(172);
   // }
 
-  // /** Lua 175-177. */
-  // SetGetHealthFn(fn: unknown): void {
-  //   void [fn];
-  //   // Lua 176: self.gethealthfn = fn
-  //   // JS draft: this.gethealthfn = fn;
-  //   TODO<void>(176);
-  // }
+  /** Lua 175-177. */
+  SetGetHealthFn(fn: EdibleGetValueFn | undefined): void {
+    // Lua 176: self.gethealthfn = fn
+    this.gethealthfn = fn;
+  }
 
-  // /** Lua 179-181. */
-  // SetGetSanityFn(fn: unknown): void {
-  //   void [fn];
-  //   // Lua 180: self.getsanityfn = fn
-  //   // JS draft: this.getsanityfn = fn;
-  //   TODO<void>(180);
-  // }
+  /** Lua 179-181. */
+  SetGetSanityFn(fn: EdibleGetValueFn | undefined): void {
+    // Lua 180: self.getsanityfn = fn
+    this.getsanityfn = fn;
+  }
 
   /** Lua 183-214. */
   OnEaten(eater: unknown): void {

@@ -6440,3 +6440,35 @@ sections call the prefab's callbacks.
 - The recorded `burnable` only notes `Ignite`; the scenarios call `fueled:StartConsuming` as burnable.lua 380-382 does.
 
 `--unexecuted` lists `quagmire_fn`, another game mode's prefab. `clipsNotInBank` and `dynamicClips` are empty.
+
+## Kitschy goose idol (`wereitem_goose`)
+
+```bash
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab wereitem_goose
+pnpm extract:lua --prefab wereitem_goose --unexecuted
+pnpm extract:lua --prefab wereitem_goose --check
+for fn in GetHealthFn GetSanityFn MakeWereItem fn; do
+  pnpm extract:lua --prefab wereitem_goose --state-drafts --scaffold "$fn"
+done
+# What the port needed of the components:
+pnpm extract:lua --state-drafts --scaffold 'components/edible.lua#Edible:SetGetHealthFn'
+pnpm extract:lua --state-drafts --scaffold 'components/edible.lua#Edible:SetGetSanityFn'
+pnpm extract:lua --state-drafts --scaffold 'components/eater.lua#Eater:Eat'
+```
+
+`prefabs/wereitems.lua` has no stategraph, brain, child entity, skin or saved field, so `--declarations` and `--replay` do
+not apply. `MakeWereItem` makes the beaver and the moose with the same `fn`; only their clip and floater differ.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank/build `wereitems`, `idle_goose` once; tags `monstermeat`, `wereitem`, `unsafefood`; floater `small`, .15, (1.3, 1.1, 1.3) |
+| `master` | `gethealthfn` and `getsanityfn` with no eater, an eater without `cursemaster` and one with it; one haunt | -20, -20, 0 and -15, -15, 0, one `HasTag("cursemaster")` for each eater; the haunt launches at 3, sets `hauntvalue` 1 and `cooldown` 3 and returns `true` |
+| `master-floating` | seed 43, on water | the second draw of `MakeSmallPropagator`, the two ripples |
+
+`healthvalue` and `sanityvalue` are never written, so they stay at the 10 and 0 of `edible.lua`. `Eater:Eat` (244, 266) asks
+about those, not about what the functions return: a strong stomach does not spare its eater the idol.
+
+- `stubs` gives the haunt a `Launch` that only pushes `launched`; `physics.lua`'s own is not recorded.
+- `--unexecuted` lists 40-41, the other two idols' floater: not applicable.
+- `clipsNotInBank` is empty. `dynamicClips` holds `"idle_"..were_mode` (31), which is `idle_goose` here.

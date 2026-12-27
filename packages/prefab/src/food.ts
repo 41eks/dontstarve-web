@@ -70,13 +70,6 @@ export const FOOD_EFFECTS: Readonly<
   smallmeat: { health: 0, hunger: 12.5, sanity: -10, foodtype: 'MEAT' },
   // prefabs/meats.lua monster: -HEALING_MED, CALORIES_MEDSMALL, -SANITY_MED, MEAT with the MONSTER secondary type.
   monstermeat: { health: -20, hunger: 18.75, sanity: -15, foodtype: 'MEAT', secondaryfoodtype: 'MONSTER' },
-  // prefabs/wereitems.lua: CALORIES_MED; its GetHealthFn and GetSanityFn give -HEALING_MED and -SANITY_MED.
-  ...Object.fromEntries(
-    ['beaver', 'moose', 'goose'].map(mode => [
-      `wereitem_${mode}`,
-      { health: -20, hunger: 25, sanity: -15, foodtype: 'MEAT' },
-    ]),
-  ),
   red_cap: { health: -20, hunger: 12.5, sanity: 0 },
   red_cap_cooked: { health: 1, hunger: 0, sanity: -10 },
   green_cap: { health: 0, hunger: 12.5, sanity: -50 },

@@ -177,6 +177,8 @@ export type ItemPrefabDefinition = PrefabEntityDefinition<ItemEntity>;
 export interface ItemPrefabParts {
   /** AnimState:SetSymbolLightOverride of the item's own symbols. */
   readonly symbolLightOverrides?: Readonly<Record<string, number>>;
+  /** The floater and ripples of the item's own schema, in place of the ground art catalog's. */
+  readonly floating?: Parameters<typeof bindItemWorld>[2];
   configure?(inst: ItemEntity): void;
 }
 
@@ -242,7 +244,7 @@ export function groundItemPrefab(
       } else if (art.scale !== undefined) {
         inst.setScale(art.scale);
       }
-      bindItemWorld(inst, world);
+      bindItemWorld(inst, world, parts.floating);
       return inst;
     },
     assets: parts.symbolLightOverrides ? { ...art, symbolLightOverrides: parts.symbolLightOverrides } : art,

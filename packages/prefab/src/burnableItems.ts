@@ -24,6 +24,7 @@ import { BUNDLEWRAP_CONFIG } from './generated/bundlewrap.schema';
 import { OCEAN_TRAWLER_KIT_CONFIG } from './generated/ocean_trawler_kit.schema';
 import { MUTATOR_WATER_CONFIG } from './generated/mutator_water.schema';
 import { FRUITFLYFRUIT_CONFIG } from './generated/fruitflyfruit.schema';
+import { WEREITEM_GOOSE_CONFIG } from './generated/wereitem_goose.schema';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
 
@@ -122,7 +123,7 @@ export const BURNABLE_ITEM_DEFINITIONS: Readonly<
   // wereitems.lua: MakeSmallBurnable(inst), whose burn time defaults to 10, and MakeSmallPropagator.
   wereitem_beaver: { burnTime: 10, tags: [] },
   wereitem_moose: { burnTime: 10, tags: [] },
-  wereitem_goose: { burnTime: 10, tags: [] },
+  wereitem_goose: { burnTime: WEREITEM_GOOSE_CONFIG.burnable.burnTime, tags: [] },
   // fruitfly.lua OnLoseChild: only a dead fruit is MakeSmallBurnable(SMALL_BURNTIME) and MakeSmallPropagator.
   fruitflyfruit: { burnTime: FRUITFLYFRUIT_CONFIG.dead.burnable.burnTime, tags: [] },
 };
