@@ -123,6 +123,22 @@ export class Temperature {
     this.inst.PushEvent('temperaturedelta', { last, new: current, hasrate: this.rate !== 0 });
   }
   GetInsulation(): readonly [number, number] {
+    // Not ported (Lua 258-272): no entity with an inventory has a temperature yet; its worn insulators add up here.
+    //   if self.inst.components.inventory ~= nil then
+    //       for k, v in pairs(self.inst.components.inventory.equipslots) do
+    //           if v.components.insulator ~= nil then
+    //               local insulationValue, insulationType = v.components.insulator:GetInsulation()
+    //
+    //               if insulationType == SEASONS.WINTER then
+    //                   winterInsulation = winterInsulation + insulationValue
+    //               elseif insulationType == SEASONS.SUMMER then
+    //                   summerInsulation = summerInsulation + insulationValue
+    //               else
+    //                   print(v, " has invalid insulation type: ", insulationType)
+    //               end
+    //           end
+    //       end
+    //   end
     const phase = this.clock?.value.phase;
     return [
       Math.max(0, this.inherentinsulation),

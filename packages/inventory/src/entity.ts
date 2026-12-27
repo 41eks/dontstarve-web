@@ -239,6 +239,7 @@ export interface ItemComponents {
   equippable?: Equippable<ItemEntity>;
   container?: Container<InventoryStack, ItemEntity, StorageSlot>;
   waterproofer?: import('../../componets/src/waterproofer').WaterProofer;
+  insulator?: import('../../componets/src/insulator').Insulator;
   tool?: import('../../componets/src/tool').Tool;
   shadowlevel?: import('../../componets/src/shadowlevel').ShadowLevel;
   fertilizer?: import('../../componets/src/fertilizer').Fertilizer;

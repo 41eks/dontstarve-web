@@ -15,7 +15,6 @@ pnpm extract:lua --prefab eyebrellahat --check
 # A `local function` of the table below, by name; a `fns.` function, by its line.
 pnpm extract:lua --prefab eyebrellahat --scaffold eyebrella_perish --state-drafts
 pnpm extract:lua --prefab eyebrellahat --scaffold 'prefabs/hats.lua#@1336' --state-drafts
-pnpm extract:lua --scaffold components/insulator.lua --state-drafts
 ```
 
 ## Functions
@@ -72,7 +71,8 @@ The bank has one clip, `anim`, 1 frame in all eight facings. The hat's only play
 
 ## Missing in TypeScript
 
-- `components/insulator.lua`: no component in `packages/componets/src`. Port it before `fns.eyebrella` 1357-1359.
+- `temperature.lua` `GetInsulation`'s sum over the wearer's equipment: `packages/componets/src/insulator.ts` is ported, but no
+  player `temperature` reads it.
 - `DynamicShadow`: no TS implementation; `eyebrella_onequip`, `eyebrella_onunequip` and `eyebrella_perish` resize it.
 - `umbrellaranout`: `player_common.ts` keeps `OnUmbrellaRanOut`'s registration (Lua 667) as not ported.
 - `weather.ts` keeps the `EquipHasTag("umbrella")` branch as not ported.
