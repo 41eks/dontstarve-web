@@ -183,6 +183,22 @@ it('loads a saved horns idle with its tags, art and five FX children, and is the
   }
 }, 40_000);
 
+it('slaps toward its target in eight facings, and walks in four', async () => {
+  const context = await setup();
+  try {
+    const horns = (await context.registry.spawn(ID), context.horns());
+    const at = horns.getPosition();
+    const target = { isValid: () => true, isRemoved: false, getPosition: () => at.clone().setX(at.x + 5) };
+    horns.setRotation(180);
+    horns.sg.goToState('slap', target as never);
+    expect(horns.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: '8-travel' });
+    horns.sg.goToState('idle');
+    expect(horns.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 4 });
+  } finally {
+    context.dispose();
+  }
+});
+
 it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was', async () => {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const context = await setup();

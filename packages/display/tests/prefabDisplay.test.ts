@@ -570,6 +570,10 @@ it('subscribes to declared direction and pose signals, preserving the clip throu
     instance.sprite.setFacingRotation(90, 6);
     await tick();
     expect(controller.setFacing).toHaveBeenLastCalledWith(64);
+    // Eight faces on an inst that travels: the side its four-faced self shows above.
+    instance.sprite.setFacingRotation(0, '8-travel');
+    await tick();
+    expect(controller.setFacing).toHaveBeenLastCalledWith(4);
     expect(controller.start).not.toHaveBeenCalled();
     instance.sprite.start('walk');
     await tick();

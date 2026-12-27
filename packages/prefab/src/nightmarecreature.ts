@@ -152,7 +152,7 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   ShouldKeepTarget?: (target: CombatInst) => boolean;
   /** SGruinsnightmare.lua SpawnDoubleHornAttack's SpawnPrefab. */
   SpawnHornAttack?: () => RuinsNightmareHornAttackInstance;
-  private facings: 4 | 8 = 4;
+  private facings: 4 | '8-travel' = 4;
 
   /** child.GUID as childspawner saves it: the entity id its save record carries. */
   get id(): string {
@@ -188,8 +188,8 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
 
   // conventions-allow instance-method: Transform:SetEightFaced.
   SetEightFaced(): void {
-    this.facings = 8;
-    this.sprite.setFacingRotation(this.transform.rotation, 8);
+    this.facings = '8-travel';
+    this.sprite.setFacingRotation(this.transform.rotation, this.facings);
   }
 
   /**

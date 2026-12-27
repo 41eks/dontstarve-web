@@ -43,7 +43,7 @@ export class RuinsNightmareHornAttackInstance extends PrefabInstance {
   // conventions-allow instance-method: Transform:SetRotation drives the source's eight facings.
   override setRotation(degrees: number): void {
     super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 8);
+    this.sprite.setFacingRotation(degrees, '8-travel');
   }
 }
 

@@ -115,6 +115,29 @@ const run = (seconds: number) => {
 const template = async () =>
   JSON.parse(await readFile(new URL('../../../public/saves/initial-world.json', import.meta.url), 'utf8'));
 
+it('walks and sends its horns in eight facings that follow the heading', async () => {
+  const context = await setup();
+  try {
+    await context.registry.spawn(ID);
+    const inst = context.prefabs.instances(ID).next().value as NightmareCreatureInstance;
+    const sg = inst.sg as unknown as { goToState(name: string): void };
+    inst.setRotation(45);
+    sg.goToState('walk');
+    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 45, facingMode: '8-travel' });
+    sg.goToState('idle');
+    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 45, facingMode: 4 });
+    const horn = context.prefabs.spawnAs(
+      RuinsNightmareHornAttackInstance,
+      RUINSNIGHTMARE_HORN_ATTACK_ID,
+      new Vector3(1, 0, 2),
+    );
+    horn.setRotation(90);
+    expect(horn.sprite.sprite.value).toMatchObject({ facingRotation: 90, facingMode: '8-travel' });
+  } finally {
+    context.dispose();
+  }
+});
+
 it('spawns with c_spawn, refuses c_give, and comes back from c_save, awake or out of a sleeping tile', async () => {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const context = await setup();
