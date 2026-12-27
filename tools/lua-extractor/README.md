@@ -6220,6 +6220,44 @@ The tables have no stategraph, brain or child entity, so `--declarations` and `-
 indeterminate (one-line guards on the item, `Physics` and `Follower`) and 138-141 (`facings == 8` and `else`, which no
 table uses). The stone tables also list the burn code (63-82, 86-87, 93-94, 100-102, 185-192): they are not burnable.
 
+## Ice boulders (`rock_ice`, `rock_ice_temperature`, `sharkboi_ice_hazard`)
+
+Three files with nearly the same code, recorded by one shared profile (`tools/profile/rock-ice-profile.mjs`) and a config
+each. Repeat the `--prefab` commands for each ID.
+
+```sh
+for p in rock_ice ice_puddle ice_splash; do python3 packages/prefab/scripts/import-rocks.py --prefab $p; done
+pnpm extract:lua --prefab rock_ice
+pnpm extract:lua --prefab rock_ice --unexecuted
+pnpm extract:lua --prefab rock_ice --scaffold rock_ice_fn --state-drafts   # fn in the other two files
+pnpm extract:lua --prefab rock_ice --scaffold SetStage --state-drafts
+pnpm extract:lua --scaffold prefabs/ice_puddle.lua --state-drafts
+pnpm extract:lua --scaffold components/savedscale.lua --state-drafts
+pnpm extract:lua --prefab rock_ice --check
+```
+
+None has a stategraph, a brain or a skin, so there is no `--declarations` or `--replay`.
+`tests/integration/rockIce.test.ts` replays the scenarios' steps on the TypeScript prefabs and compares the clips, work,
+loot, timers, sounds, tags and removal, in order.
+
+| Scenarios | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master-dedicated` | Client; a dedicated server | The construction; without a puddle on the server. |
+| `master`, `master-spring` / `-summer` / `-autumn`, `master-snow` | The first stage | `rock_ice`: `tall`, `tall`, `dryup`, `empty`. The hazard: `tall`, `tall`, then `medium` or `short` at random. `rock_ice_temperature` sets none itself, so its scenarios call `SetStage("tall")`. |
+| `master-work*` | A character, a shadow minion, another worker, 1000 works | One stage for the first two, all of them for the others; `ice` for each stage lost and the smash sound at `empty`. The hazard also takes one stage from a boat. |
+| `master-firemelt*` | `firemelt`, `stopfiremelt` | One stage melts after 4 seconds, with an `ice_splash`, unless the fire goes out. |
+| `master-spring-*`, `master-autumn-*`, `master-winter-grow`, `master-summer-melt` | `rock_ice_change` at a season progress | One stage towards the season's. |
+| `master-cold`, `master-warm*`, `master-set-stage` | `updatestage` at 0 and 1 degrees; `SetStage`'s other callers | `rock_ice_temperature` grows at 0 or below and melts above; it is removed 2 seconds after it dries up, at once while asleep. |
+| `master-grow`, `master-cleanup`, `master-cleaned-up*`, `master-collide` | The hazard's timer, arena events and a boat | Grows every 4800 seconds; melts every 30 once the arena is cleaned up; a hard hit is `ICE_MINE` work. |
+
+`clipsNotInBank` of the first two names `idle` (rock_ice.lua:83): it plays on the puddle, whose own `puddle.clips` holds
+it. `dynamicClips` lists the `STAGES` lookups, whose clips the `master-load` recording checks against each bank.
+The stage table's `icecount` is copied from the source, as the recordings only show a random count up to it.
+
+`--unexecuted` is empty for `rock_ice` and `rock_ice_temperature`. The hazard lists nine branches: 68-70, 114-118, 126-127,
+160-168, 170-171 and 184-190 need an ice at `empty` or `dryup`, which line 154 has already removed; 200-201 the same, still
+valid; 102-103 and 110-111 are the early returns of a `SetStage` no caller makes.
+
 ## Loot Stash (`klaus_sack`)
 
 ```bash

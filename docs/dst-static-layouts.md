@@ -133,6 +133,8 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `rock_petrified_tree` → `treeSize`（1～4）与 `lunarhailbuildup`（`workleft` 0～4、`buildupcurrent` 0～1）；其他字段报错。读档按尺寸重设外观与工作量。`Cluster_65` 最新地表快照 `0000000333` 有 487 条，全部导入；洞穴没有。
 - `daywalker_pillar` → `workable`（`maxwork` 必须为 -1，`workleft` 0～10）与 `entitytracker`（囚徒／释放的 GUID，校验后丢弃，因为末日行者未移植）；其他字段报错。读档后没有囚徒的石柱由 `OnLoadPostPass` 移除。`Cluster_65` 最新洞穴快照有 3 根，全部导入；地表没有。
 - `klaus_sack` → `despawnday`（非负整数，`klaus_sack.lua` OnSave）与 `entitytracker`（`klaus`、`key` 的 GUID，换成导入后的实体 ID，未导入的引用丢弃）；其他字段报错。`Cluster_65` 的地表与洞穴快照中都没有。世界组件 `klaussackloot` 由项目存档写在 `world.systems.klaussackloot.loot`，导入器不转换它，读档时重新掷一次。
+- `rock_ice` → `stage`（五个阶段名之一）、`remove_on_dryup`（布尔）、`timer.rock_ice_change`（不超过 1440 秒）与 `lunarhailbuildup`（工作量上限 4）；其他字段报错。`Cluster_65` 最新地表快照有 16 条，全部导入；洞穴没有。
+- `rock_ice_temperature`、`sharkboi_ice_hazard` → `stage`、`savedscale`（`x`、`y`、`z`）、`timer.updatestage`（分别不超过 2400、4800 秒）与 `lunarhailbuildup`；其他字段报错。`Cluster_65` 最新地表快照有 65 条 `sharkboi_ice_hazard`，全部导入，洞穴没有；两边都没有 `rock_ice_temperature`。
 - `resurrectionstatue` → `burnt`（写为 `building.burnt`）、`lunarhailbuildup`（工作量上限 3）与 `attunable.links`（非空的 `userid` 列表，原样保留；源玩家的 `KU_…` 与本项目玩家的 `local` 不同，所以导入的雕像不会附体到当前玩家）；其他字段报错。`Cluster_65` 各快照均为 0 条。
 - `resurrectionstone` → `touchstoneid`（1～63）与 `cooldown`（`charged` 为 true，或 `time_to_charge` ≥ 0）；其他字段报错。`Cluster_65` 最新快照 Master 与 Caves 各有 2 条，全部导入。
 - `monkeybarrel` → `childspawner`（`childreninside` ≤ 4、`spawning`／`regening`／`queued_spawn`、`timetonextspawn`／`timetonextregen`、`emergencychildreninside` 必须为 0；`childrenoutside` 由项目重新生成）和 `worldsettingstimer`（两个 `ChildSpawner_*` 计时器）；猴子子实体未移植，外部子代不再保留。`Cluster_65` 最新洞穴快照 `0000000154` 有 26 个，全部导入；地表没有。

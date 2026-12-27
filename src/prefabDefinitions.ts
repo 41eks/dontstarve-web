@@ -313,6 +313,13 @@ import { pondRegistration } from '@dontstarve-web/prefab/pond';
 import { monkeybarrelRegistration, MONKEYBARREL_ANIMATION_ARCHIVE } from '@dontstarve-web/prefab/monkeybarrel';
 import { resurrectionStoneRegistration } from '@dontstarve-web/prefab/resurrectionstone';
 import { klausSackRegistration } from '@dontstarve-web/prefab/klaus_sack';
+import { rockIceRegistration } from '@dontstarve-web/prefab/rock_ice';
+import { STAGES as ROCK_ICE_STAGES } from '../packages/prefab/src/rock_ice_stages';
+import { rockIceTemperatureRegistration } from '@dontstarve-web/prefab/rock_ice_temperature';
+import { sharkboiIceHazardRegistration } from '@dontstarve-web/prefab/sharkboi_ice_hazard';
+import { ROCK_ICE_CONFIG } from '../packages/prefab/src/generated/rock_ice.schema';
+import { ROCK_ICE_TEMPERATURE_CONFIG } from '../packages/prefab/src/generated/rock_ice_temperature.schema';
+import { SHARKBOI_ICE_HAZARD_CONFIG } from '../packages/prefab/src/generated/sharkboi_ice_hazard.schema';
 import { KLAUS_SACK_CONFIG } from '../packages/prefab/src/generated/klaus_sack.schema';
 import { daywalkerPillarRegistration } from '@dontstarve-web/prefab/daywalker_pillar';
 import { POND_CAVE_CONFIG } from '../packages/prefab/src/generated/pond_cave.schema';
@@ -1578,6 +1585,65 @@ const seastack: PrefabComponentParser = (value, path) => {
   }
   return components;
 };
+/**
+ * rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua OnSave: the stage, the one named timer and the
+ * hail buildup, with rock_ice's remove_on_dryup or the others' savedscale.
+ */
+const rockIce =
+  (timerName: string, duration: number, field: 'remove_on_dryup' | 'savedscale'): PrefabComponentParser =>
+  (value, path) => {
+    const data = object(value, path, ['stage', 'timer', 'lunarhailbuildup', field]);
+    const components: ReturnType<PrefabComponentParser> = {};
+    if (data.stage !== undefined) {
+      const stage = ROCK_ICE_STAGES.find(({ name }) => name === data.stage);
+      components.stage = stage?.name ?? fail(`${path}.stage`, 'unknown ice stage');
+    }
+    if (data.timer !== undefined) {
+      const p = `${path}.timer`;
+      const timers = object(object(data.timer, p, ['timers']).timers, `${p}.timers`, [timerName]);
+      components.timer = { timers: {} };
+      if (timers[timerName] !== undefined) {
+        const tp = `${p}.timers.${timerName}`;
+        const timer = object(timers[timerName], tp, ['timeleft', 'paused', 'initial_time']);
+        if (typeof timer.paused !== 'boolean') {
+          fail(`${tp}.paused`, 'expected boolean');
+        }
+        components.timer.timers[timerName] = {
+          timeleft: number(timer.timeleft, `${tp}.timeleft`, 0, duration),
+          paused: timer.paused,
+          initial_time: number(timer.initial_time, `${tp}.initial_time`, 0, duration),
+        };
+      }
+    }
+    if (data.lunarhailbuildup !== undefined) {
+      const p = `${path}.lunarhailbuildup`;
+      const hail = object(data.lunarhailbuildup, p, ['workleft', 'buildupcurrent']);
+      components.lunarhailbuildup = {
+        ...(hail.workleft === undefined
+          ? {}
+          : { workleft: number(hail.workleft, `${p}.workleft`, 0, LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE) }),
+        ...(hail.buildupcurrent === undefined
+          ? {}
+          : { buildupcurrent: number(hail.buildupcurrent, `${p}.buildupcurrent`, 0, 1) }),
+      };
+    }
+    if (data.remove_on_dryup !== undefined) {
+      if (typeof data.remove_on_dryup !== 'boolean') {
+        fail(`${path}.remove_on_dryup`, 'expected boolean');
+      }
+      components.remove_on_dryup = data.remove_on_dryup;
+    }
+    if (data.savedscale !== undefined) {
+      const p = `${path}.savedscale`;
+      const scale = object(data.savedscale, p, ['x', 'y', 'z']);
+      components.savedscale = Object.fromEntries(
+        Object.entries(scale)
+          .filter(([, size]) => size !== undefined)
+          .map(([axis, size]) => [axis, number(size, `${p}.${axis}`, 0)]),
+      );
+    }
+    return components;
+  };
 /** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
 /**
  * childspawner.lua OnSave for nightmarelight / nightmarefissure: the children inside, the ids of the crawlingnightmares
@@ -3706,6 +3772,21 @@ const WORLD_PREFAB_DEFINITIONS = {
       return components;
     },
     [KLAUS_SACK_CONFIG.archive],
+  ),
+  rockIces: describePrefabs(
+    rockIceRegistration.families.rockIces,
+    rockIce(ROCK_ICE_CONFIG.timer, ROCK_ICE_CONFIG.changeDelay.max, 'remove_on_dryup'),
+    [ROCK_ICE_CONFIG.archive, ROCK_ICE_CONFIG.puddle.archive, ROCK_ICE_CONFIG.splash.archive],
+  ),
+  rockIceTemperatures: describePrefabs(
+    rockIceTemperatureRegistration.families.rockIceTemperatures,
+    rockIce(ROCK_ICE_TEMPERATURE_CONFIG.timer, ROCK_ICE_TEMPERATURE_CONFIG.changeTime, 'savedscale'),
+    [ROCK_ICE_TEMPERATURE_CONFIG.archive, ROCK_ICE_TEMPERATURE_CONFIG.puddle.archive],
+  ),
+  sharkboiIceHazards: describePrefabs(
+    sharkboiIceHazardRegistration.families.sharkboiIceHazards,
+    rockIce(SHARKBOI_ICE_HAZARD_CONFIG.timer, SHARKBOI_ICE_HAZARD_CONFIG.growTime, 'savedscale'),
+    [SHARKBOI_ICE_HAZARD_CONFIG.archive],
   ),
   daywalkerPillars: describePrefabs(daywalkerPillarRegistration.families.daywalkerPillars, daywalkerPillar, [
     'daywalker_pillar.zip',

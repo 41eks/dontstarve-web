@@ -110,6 +110,7 @@ import {
   registerFossilStalkers,
   registerStatues,
   registerRocks,
+  registerRockIces,
   registerMoonglassRocks,
   registerCaveHoles,
   registerVaultPillars,
@@ -196,6 +197,7 @@ export function registerScenePrefabs(
   registerFossilStalkers(target, services);
   registerStatues(target, services);
   registerRocks(target, services);
+  registerRockIces(target, services);
   registerMoonglassRocks(target, services);
   registerCaveHoles(target, services);
   registerPrefabFamily(target, pillarRegistration);

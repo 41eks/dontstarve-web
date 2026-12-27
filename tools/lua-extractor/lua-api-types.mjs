@@ -474,7 +474,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['ChangeToCharacterPhysics', SAME],
       ['ChangeToGiantCharacterPhysics', MISSING],
       ['ChangeToObstaclePhysics', SAME],
-      ['ChangeToWaterObstaclePhysics', MISSING],
+      ['ChangeToWaterObstaclePhysics', SAME],
       ['ChangeToInventoryItemPhysics', MISSING],
       ['MakeCollidesWithElectricField', SAME],
       ['ClearCollidesWithElectricField', MISSING],

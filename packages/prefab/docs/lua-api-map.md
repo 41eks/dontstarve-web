@@ -208,6 +208,7 @@
 | `forgerepair:SetRepairMaterial(material)`、`SetOnRepaired(fn)`、`OnRepair(target, doer)` | `ForgeRepair` 的同名方法（`componets/src/forgerepair.ts`） | `lunarplant_kit.ts` | 材料派生 `forgerepair_<material>` 标签；目标按 armor、finiteuses、fueled 的顺序取第一个存在的组件修满。套件先消耗自己（有最大耐久时 `use(1)`，否则堆叠减一），再调用 onrepaired，最后一个套件被移除后回调仍会执行 |
 | 移除后重加 `equippable`（`RemoveComponent("equippable")`、`SetupComponents`） | `AddHandEquippable`（`handEquippable.ts`） | `pickaxe_lunarplant.ts` | 物品栏的 `configure` 只在首次添加规格里的 `equippable`，移除后不会被重新配置加回 |
 | `inst:AddComponent("savedrotation")`（`dodelayedpostpassapply`） | `addComponent(inst, 'savedrotation', SavedRotation)`；读档由通用的 post pass 调用组件的 `LoadPostPass(newents, saved)`，prefab 不需另外接 | `furniture_chairs.ts` | `OnSave` 读 `inst.transform.rotation`（度）；读档调用 `inst.LoadRotation(deg)`：经 `setRotation` 写朝向，对平台只转动跟随者的朝向，不移动它们。四向实体按 `lightninggoat.ts` 覆盖 `setRotation`，同时写 `sprite.setFacingRotation(deg, 4)` |
+| `inst:AddComponent("savedscale")` | `addComponent(inst, 'savedscale', SavedScale)`（`componets/src/savedscale.ts`） | `rock_ice_temperature.ts`、`sharkboi_ice_hazard.ts` | 缩放为 1 时不写存档；`y`、`z` 只在与 `x` 不同时写 |
 | `childspawner:SpawnChild(target)`、`childspawner:SetRareChild(child, chance)` | `ChildSpawner.SpawnChild(target)`、`ChildSpawner.SetRareChild(child, chance)` | `slurtlehole.ts`、`nightmarefissure.ts` | `child` 可以是函数（`FunctionOrValue`），参数为 `inst, isemergency, target`。子 prefab 由世界注册；世界没有提供或找不到落点时 `SpawnChild` 返回 `undefined`，`childreninside` 不变 |
 | `lootdropper:AddIfNotChanceLoot(prefab)`、事件 `ifnotchanceloot` | `LootDropper` 的同名方法与事件 | `snurtle.ts` | 与 Lua 相同，只要有一次概率掉落成功，之后就不再触发 |
 | `thief:StealItem(victim, item, attack)`、`ACTIONS.STEAL.fn` | `Thief.StealItem`（`componets/src/thief.ts`）、`performStealAction`（`stategraphs/src/steal.ts`） | `slurtlebrain.ts`、`slurtlesnailbrain.ts`、`monkeybrain.ts` | 物品必须由调用方指定，`item_is_stealable` 的自动挑选与 `dryer` 分支未移植。无论从物品栏还是容器，一次只偷一个 |
@@ -333,6 +334,7 @@
 | 普通掉落物的抛飞、着地和下沉 | `bindItemWorld` 装配 `InventoryPhysics` 和落地轮询 | `groundItems.ts` | 该路径由物品自身的飞行组件推进，普通物品无需注册 Cannon 碰撞体。 |
 | `Physics:SetCollisionCallback(fn)` | `inst.physics.SetCollisionCallback(other => fn(inst, other))` | `bullkelp_plant.ts` | Cannon 碰撞由物理绑定转给 prefab 回调；回调按 Lua 使用实体调度器延迟检查 |
 | `MakeWaterObstaclePhysics(inst, r, h, restitution)` | 同名函数，在 `fn` 的 Lua 调用处调用，定义写 `physics: { declared: true }` | `watertree_pillar.ts`、`seastack.ts` | 添加 `blocker` 标签和带 `restitution` 的 `waterphysics` 组件；碰撞掩码含 `OBSTACLES`；船的碰撞逻辑尚未移植 |
+| `ChangeToWaterObstaclePhysics(inst)` | 同名函数（`standardcomponents.ts`） | `sharkboi_ice_hazard.ts` | 恢复碰撞组和含 `OBSTACLES` 的掩码，碰撞体形状不变 |
 | `distancefade:Setup(range, fadedist)`、`colourtweener:StartTween(colour, time, fn)` | 组件通过 `SpriteState` 声明淡出或渐变，display 采样相机深度或渐变时间 | `oceanvine_deco.ts`、`atrium_gate.ts` | 渐变完成回调由游戏调度器执行 |
 | `AnimState:SetRayTestOnBB(true)`（运行中） | 写 `inst.rayTestOnBB`，鼠标查询取实例声明 | `livingtree.ts` | 固定值也可由 `PrefabEntityDefinition.rayTestOnBB` 声明 |
 | `ShakeAllCameras(CAMERASHAKE.FULL, duration, speed, scale, inst, radius)` | 由 prefab 调注入的镜头服务，应用层 `FollowCameraController.shakeFullAt` 计算本地玩家距离衰减和偏移 | `livingtree.ts` | 仅移植当前使用的 FULL 模式 |

@@ -1144,6 +1144,15 @@ export function ChangeToObstaclePhysics(inst: PhysicsEntity): void {
   phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS);
 }
 
+/** standardcomponents.lua ChangeToWaterObstaclePhysics(inst): the collider keeps its shape. */
+export function ChangeToWaterObstaclePhysics(inst: PhysicsEntity): PhysicsState {
+  const phys = inst.physics;
+  phys.SetCollisionGroup(COLLISION.OBSTACLES);
+  phys.SetMass(0);
+  phys.SetCollisionMask(COLLISION.ITEMS, COLLISION.CHARACTERS, COLLISION.GIANTS, COLLISION.OBSTACLES);
+  return phys;
+}
+
 /** standardcomponents.lua ChangeToCharacterPhysics(inst, mass, rad): an omitted mass or radius stays as it is. */
 export function ChangeToCharacterPhysics(inst: PhysicsEntity, mass?: number, rad?: number): PhysicsState {
   const phys = inst.physics;

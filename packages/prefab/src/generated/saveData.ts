@@ -2517,16 +2517,16 @@ export interface RockAvocadoBushSaveData {
 
 /** rock_ice. */
 export interface RockIceSaveData {
-  /** static. prefabs/rock_ice.lua:285. */
-  remove_on_dryup?: unknown;
-  /** save, static. prefabs/rock_ice.lua:284. */
+  /** runtime, static. prefabs/rock_ice.lua:285. */
+  remove_on_dryup?: boolean;
+  /** runtime, save, static. prefabs/rock_ice.lua:284. */
   stage: string;
 }
 
 /** rock_ice_temperature. */
 export interface RockIceTemperatureSaveData {
-  /** static. prefabs/rock_ice_temperature.lua:223. */
-  stage: unknown;
+  /** runtime, static. prefabs/rock_ice_temperature.lua:223. */
+  stage: string;
 }
 
 /** rock_petrified_tree. */
@@ -2899,7 +2899,7 @@ export interface SharkboiSaveData {
 
 /** sharkboi_ice_hazard. */
 export interface SharkboiIceHazardSaveData {
-  /** save, static. prefabs/sharkboi_ice_hazard.lua:228. */
+  /** runtime, save, static. prefabs/sharkboi_ice_hazard.lua:228. */
   stage: string;
 }
 

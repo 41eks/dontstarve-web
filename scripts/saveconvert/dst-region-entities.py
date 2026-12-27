@@ -585,6 +585,24 @@ def rock():
     return entity({'workable': workable})
 
 
+ROCK_ICE_STAGES = ('dryup', 'empty', 'short', 'medium', 'tall')
+
+
+def saved_scale(value, context):
+    """savedscale.lua OnSave: x unless 1, y and z unless equal to x."""
+    scale = table(value, context, 'savedscale', ('x', 'y', 'z'))
+    if any(not in_range(size, 0, math.inf) for size in scale.values()):
+        context.fail('savedscale', scale)
+    context.write('savedscale', dict(scale))
+
+
+def rock_ice(timer, duration, own):
+    """rock_ice.lua, rock_ice_temperature.lua and sharkboi_ice_hazard.lua: the stage, the timer that changes it, `own`
+    and the hail of MakeSnowCovered (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE)."""
+    return entity({'stage': choice(ROCK_ICE_STAGES, 'stage'), 'timer': timers({timer: ordered(duration)}, into='timer'),
+                   'workable': workable, 'lunarhailbuildup': lunar_hail_buildup(4, keep=True), **own})
+
+
 def chessjunk():
     """chessjunk.lua OnSave: repaired, with who repaired it; workable.savestate defaults false."""
     return entity({'repaired': flag(('chessJunk', 'repaired')), 'repairerid': text(('chessJunk', 'repairerid')),
@@ -1464,6 +1482,11 @@ ENTITIES = {
     }),
     # resurrectionstone.lua OnSave: the touch stone id; cooldown.lua saves its charge.
     'resurrectionstone': entity({'touchstoneid': integer(1, 63, 'touchstoneid'), 'cooldown': cooldown_state}),
+    # rock_ice.lua onsave (stage, remove_on_dryup) and its rock_ice_change timer of 1 to 3 days, or 30 seconds.
+    'rock_ice': rock_ice('rock_ice_change', 1440, {'remove_on_dryup': boolean('remove_on_dryup')}),
+    # deerclopseyeball_sentryward's ice, and sharkboi_ice_hazard.lua's (10 days to grow, 30 seconds to melt).
+    'rock_ice_temperature': rock_ice('updatestage', 2400, {'savedscale': saved_scale}),
+    'sharkboi_ice_hazard': rock_ice('updatestage', 4800, {'savedscale': saved_scale}),
     # klaus_sack.lua OnSave: despawnday; entitytracker links klaus and his key, neither of them imported as an entity.
     'klaus_sack': entity({
         'despawnday': integer(0, 1_000_000, 'despawnday'),

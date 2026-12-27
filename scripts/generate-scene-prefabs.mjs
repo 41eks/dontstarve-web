@@ -41,6 +41,7 @@ const steps = [
   step('terrain', 'registerFossilStalkers'),
   step('terrain', 'registerStatues'),
   step('terrain', 'registerRocks'),
+  step('terrain', 'registerRockIces'),
   step('terrain', 'registerMoonglassRocks'),
   step('terrain', 'registerCaveHoles'),
   family('pillar', 'pillarRegistration'),

@@ -8337,7 +8337,9 @@
       "type": "object",
       "properties": {
         "remove_on_dryup": {
+          "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/rock_ice.lua:285"
@@ -8345,11 +8347,14 @@
         "stage": {
           "type": "string",
           "examples": [
+            "dryup",
             "empty",
             "medium",
-            "short"
+            "short",
+            "tall"
           ],
           "x-dst-sources": [
+            "runtime",
             "save",
             "static"
           ],
@@ -8366,7 +8371,16 @@
       "type": "object",
       "properties": {
         "stage": {
+          "type": "string",
+          "examples": [
+            "dryup",
+            "empty",
+            "medium",
+            "short",
+            "tall"
+          ],
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/rock_ice_temperature.lua:223"
@@ -9420,9 +9434,13 @@
         "stage": {
           "type": "string",
           "examples": [
+            "empty",
+            "medium",
+            "short",
             "tall"
           ],
           "x-dst-sources": [
+            "runtime",
             "save",
             "static"
           ],
