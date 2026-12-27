@@ -228,8 +228,8 @@ export class Health {
   minhealth = 0;
 
   /**
-   * Lua 623: what takes a delta in this entity's place, before invincibility and absorption. Any result but nil, 0
-   * included, means it did.
+   * Lua 623: what takes a delta in this entity's place, before invincibility and absorption. Any result but nil
+   * and false, 0 included, means it did.
    */
   redirect?: LuaFn<
     [
@@ -241,7 +241,7 @@ export class Health {
       afflicter?: HealthAfflicter,
       ignore_absorb?: boolean,
     ],
-    number | undefined
+    number | boolean | undefined
   >;
 
   /** Lua 509-511. */
@@ -395,8 +395,9 @@ export class Health {
     ignoreAbsorb = false,
   ): number {
     finite(amount, 'amount');
-    // Lua 623-624
-    if (this.redirect?.(this.inst, amount, overtime, cause, ignoreInvincible, afflicter, ignoreAbsorb) !== undefined) {
+    // Lua 623-624: 0 is true in Lua.
+    const redirected = this.redirect?.(this.inst, amount, overtime, cause, ignoreInvincible, afflicter, ignoreAbsorb);
+    if (redirected !== undefined && redirected !== false) {
       return 0;
     }
     if (!ignoreInvincible && (this.IsInvincible() || this.inst.is_teleporting)) {

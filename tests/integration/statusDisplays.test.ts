@@ -1,10 +1,16 @@
 import { expect, it } from 'vitest';
 import { StatusDisplays, type StatusArt } from '../../packages/ui/src/badge/status-displays';
+import type { BadgeOwner } from '../../packages/ui/src/badge/owner';
+import type { HealthBadge } from '../../packages/ui/src/badge/health-badge';
+import { OldAgeBadge } from '../../packages/ui/src/badge/wanda-age-badge';
 import type { UiAnimAsset } from '../../packages/animation/src/uiAnim';
 import { UiDisplay, type UiNode } from '../../packages/display/src/uiDisplay';
 import { playerStatsFixture } from '../fixtures/playerStatsFixture';
 import { bindWorldContent, createSignal } from '../../packages/signals/src';
 import { createTestWorldSources } from '../fixtures/worldContentFixture';
+import { addComponent } from '../../packages/prefab/src/components';
+import { OldAger } from '../../packages/componets/src/oldager';
+import { Wereness } from '../../packages/componets/src/wereness';
 
 /**
  * Art with the source clips' frame counts and no images: these tests read the badges' state, not their pixels. Each
@@ -36,17 +42,20 @@ const EFFIGY_CLIPS = { effigy_activate: 10, effigy_idle: 1, effigy_deactivate: 1
 
 function statusArt(): StatusArt {
   const meter = art('status_meter', { bg: 1, anim: 100, frame: 23, open: 6, close: 6 });
-  const pulse = art('hunger_health_pulse', { pulse: 24 });
+  const pulse = art('hunger_health_pulse', { pulse: 24, on: 6, on_loop: 30, off: 6, idle: 2 });
   const arrow = art('sanity_arrow', {
     neutral: 4,
     arrow_loop_increase_most: 10,
     arrow_loop_decrease: 10,
+    arrow_loop_decrease_more: 10,
     arrow_loop_decrease_most: 10,
   });
   // sanity_arrow's "neutral" is four identical empty frames.
   arrow.animations.get('neutral')!.frames = Array.from({ length: 4 }, () => ({ elements: [] }));
   return {
     effigy: art('effigy_button', { break: 10 }),
+    oldage: art('status_oldage', { anim: 1, year: 1, day: 1 }),
+    were: art('status_were', { frame: 23, new: 12, destroy: 22 }),
     moisture: { meter, icon: art('status_wet', {}), arrow },
     hunger: { meter, pulse, icon: art('status_hunger', {}), arrow },
     health: {
@@ -97,7 +106,7 @@ it('follows the stat delta events: numbers, pulse-delayed warnings and arrows', 
   player.stats.hunger.DoDelta(-50, true);
   status.advance(1);
   expect(status.stomach.warningVisible).toBe(true);
-  expect(status.heart.arrow).toBe('arrow_loop_decrease_most');
+  expect((status.heart as HealthBadge).arrow).toBe('arrow_loop_decrease_most');
 
   // sanity.lua's rate scale drives the brain's arrow.
   player.stats.sanity.dapperness = 0.5;
@@ -266,6 +275,104 @@ it('shows the effigy to an attuned player, and gives an attuned ghost the resurr
     expect(status.resurrectbuttonShown.value).toBe(false);
     expect(status.resurrectbuttonfx.shown).toBe(true);
     expect(status.heart.effigy).toBe(false);
+  } finally {
+    status.dispose();
+    player.remove();
+  }
+});
+
+it("shows Wanda's age as a clock: the hands turn with her years, and aging pulses until it stops", () => {
+  const player = playerStatsFixture({ health: 60 });
+  player.addTag('health_as_oldage');
+  const { health } = player.components;
+  health.SetMaxHealth(60);
+  const oldager = addComponent(player, 'oldager', OldAger);
+  health.redirect = (_inst, ...args) => oldager.OnTakeDamage(...args);
+  const status = new StatusDisplays(statusArt(), player);
+  const heart = status.heart as OldAgeBadge;
+  try {
+    expect(heart).toBeInstanceOf(OldAgeBadge);
+    expect([heart.number, heart.hands.year]).toEqual(['20', 0]);
+
+    // Half a year at oldager's base rate.
+    oldager.OnUpdate(20);
+    status.advance(1);
+    expect(heart.hands.days).toBeCloseTo(180);
+    expect(heart.number).toBe('20');
+
+    // 75 damage is 30 years, dealt over time: nothing changes until they pass.
+    health.DoDelta(-75);
+    expect(heart.number).toBe('20');
+    oldager.OnUpdate(10);
+    expect(oldager.damage_remaining).toBe(0);
+    expect(heart.number).toBe('50');
+    expect(heart.hands.year).toBeCloseTo(180);
+    expect(heart.pulseClip).toBe('on');
+    status.advance(249);
+    expect(heart.pulseClip).toBe('on');
+    status.advance(1);
+    expect(heart.pulseClip).toBe('off');
+
+    // It warns in the last tenth of her years, not the last third.
+    oldager.OnTakeDamage(-55);
+    oldager.OnUpdate(10);
+    expect(health.GetPercent()).toBeLessThan(0.33);
+    expect(heart.warningVisible).toBe(false);
+    oldager.OnTakeDamage(-10);
+    oldager.OnUpdate(10);
+    expect(health.GetPercent()).toBeLessThanOrEqual(0.1);
+    expect(heart.warningVisible).toBe(true);
+  } finally {
+    status.dispose();
+    player.remove();
+  }
+});
+
+it("puts Woodie's were meter in the stomach's place while he is transformed, but not while he is a ghost", async () => {
+  const player = playerStatsFixture({ hunger: 50 });
+  const wereness = addComponent(player, 'wereness', Wereness);
+  const weremode = createSignal(0);
+  const owner: BadgeOwner = {
+    weremode,
+    ghostMode: player.ghostMode,
+    components: player.components,
+    hasTag: tag => player.hasTag(tag),
+    ListenForEvent: (event, fn) => player.ListenForEvent(event, fn as never),
+  };
+  const status = new StatusDisplays(statusArt(), owner);
+  const badge = status.wereness!;
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  const shown = () => [status.stomach.shown, badge.shown];
+  try {
+    await settle();
+    expect(shown()).toEqual([true, false]);
+    expect(badge.shatterfx.shown).toBe(false);
+
+    wereness.SetPercent(1);
+    wereness.SetDrainRate(-1);
+    player.addTag('beaver');
+    weremode.set(1);
+    await settle();
+    expect(shown()).toEqual([false, true]);
+    expect(badge.number).toBe('100');
+    // The badge drains ahead of the component's own updates.
+    status.advance(10_000);
+    expect(badge.number).toBe('90');
+    expect(badge.arrow).toBe('arrow_loop_decrease_more');
+    wereness.DoDelta(-60);
+    expect(badge.number).toBe('40');
+
+    player.ghostMode.set(true);
+    await settle();
+    expect(badge.shown).toBe(false);
+    player.ghostMode.set(false);
+    await settle();
+    expect(shown()).toEqual([false, true]);
+
+    weremode.set(0);
+    await settle();
+    expect(shown()).toEqual([true, false]);
+    expect(badge.shatterfx.shown).toBe(true);
   } finally {
     status.dispose();
     player.remove();

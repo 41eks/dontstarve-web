@@ -1,7 +1,7 @@
 import { AssetElement } from './assets';
 import { WorldClock } from './world-clock';
-import { StatusDisplays, loadStatusArt, type StatusArt } from './badge/status-displays';
-import type { Badge } from './badge/badge';
+import { StatusDisplays, loadOwnerStatusArt, loadStatusArt } from './badge/status-displays';
+import type { BadgeBase } from './badge/badge';
 import { MoistureMeter } from './badge/moisture-meter';
 import type { BadgeOwner } from './badge/owner';
 import styles from './styles/status-hud.css?inline';
@@ -17,16 +17,20 @@ export type { BadgeOwner, StatDeltaData } from './badge/owner';
 // statusdisplays.lua: stomach (column2 -40, 20), heart (column4 40, 20), brain (column3 0, -40). Lua +y is up.
 const SIDEPANEL = { x: -80, y: -60 };
 const STATUS = { x: SIDEPANEL.x, y: SIDEPANEL.y - 110 };
-type BadgeName = 'brain' | 'stomach' | 'heart' | 'moisturemeter';
+type BadgeName = 'brain' | 'stomach' | 'heart' | 'moisturemeter' | 'wereness';
 /** Each badge canvas is a square `size` UI units wide, centred on the badge. */
 const BADGES: Record<BadgeName, { x: number; y: number; size: number; label: string }> = {
   brain: { x: STATUS.x, y: STATUS.y - 40, size: 150, label: '精神值' },
   stomach: { x: STATUS.x - 40, y: STATUS.y + 20, size: 100, label: '饱食度' },
   heart: { x: STATUS.x + 40, y: STATUS.y + 20, size: 130, label: '生命值' },
   moisturemeter: { x: STATUS.x, y: STATUS.y - 115, size: 100, label: '湿度' },
+  // Lua 477: at the stomach's position.
+  wereness: { x: STATUS.x - 40, y: STATUS.y + 20, size: 130, label: '变身值' },
 };
-// StatusDisplays adds brain, stomach, heart in that order, and is added to the sidepanel before the clock.
-const BADGE_ORDER: BadgeName[] = ['brain', 'stomach', 'heart', 'moisturemeter'];
+// StatusDisplays adds brain, stomach, heart, moisturemeter and Woodie's wereness in that order, and is added to the sidepanel before the clock.
+const BADGE_ORDER: BadgeName[] = ['brain', 'stomach', 'heart', 'moisturemeter', 'wereness'];
+/** WereBadge:SpawnShatterFX's UIAnim, at the badge's position. */
+const WERE_FX_SIZE = 220;
 /** WorldClock draws in a 182×144 unit canvas whose centre sits 20 units left of the clock's. */
 const CLOCK = { x: SIDEPANEL.x - 20, y: SIDEPANEL.y, width: 182, height: 144 };
 const BADGE_RADIUS = 34;
@@ -40,7 +44,7 @@ export class DstStatusHudElement extends AssetElement {
   private clock?: WorldClock;
   private owner?: BadgeOwner;
   private status?: StatusDisplays;
-  private art?: Promise<StatusArt>;
+  private art?: ReturnType<typeof loadStatusArt>;
   private observer?: ResizeObserver;
   private readonly canvases = new Map<BadgeName, HTMLCanvasElement>();
   private readonly hits = new Map<BadgeName, HTMLElement>();
@@ -50,6 +54,7 @@ export class DstStatusHudElement extends AssetElement {
   );
   private readonly displays: UiDisplay[] = [];
   private stopBadges: (() => void)[] = [];
+  private readonly wereFxSize = createSignal<CanvasSize>({ width: 1, height: 1 });
   private readonly rezFxSize = createSignal<CanvasSize>({ width: 1, height: 1 });
 
   constructor() {
@@ -77,14 +82,26 @@ export class DstStatusHudElement extends AssetElement {
     if (!owner || !art) {
       return;
     }
-    void art.then(loaded => {
+    void Promise.all([art, loadOwnerStatusArt(this.dataAsset('anim'), owner)]).then(([loaded, ownerArt]) => {
       if (this.owner === owner && this.art === art && !this.status) {
-        this.status = new StatusDisplays(loaded, owner);
+        this.status = new StatusDisplays({ ...loaded, ...ownerArt }, owner);
         this.bindBadges(this.status);
+        this.bindWereFx(this.status);
         this.bindResurrectButton(this.status);
         this.shadowRoot!.querySelector('.survival-hud')!.setAttribute('data-state', 'ready');
       }
-    });
+    }, this.reportArtError(art));
+  }
+
+  /** Marks the HUD failed, unless `art` belongs to an earlier render. */
+  private reportArtError(art: ReturnType<typeof loadStatusArt>): (error: unknown) => void {
+    return error => {
+      if (this.art === art) {
+        const hud = this.shadowRoot!.querySelector('.survival-hud')!;
+        hud.setAttribute('data-state', 'error');
+        hud.setAttribute('data-error', error instanceof Error ? error.message : String(error));
+      }
+    };
   }
 
   /** Only active game frames advance the HUD's animation (dont_update_while_paused), never clock progress. */
@@ -100,7 +117,7 @@ export class DstStatusHudElement extends AssetElement {
     this.status?.advance(dt * 1000);
   }
 
-  private badge(name: BadgeName): Badge | MoistureMeter | undefined {
+  private badge(name: BadgeName): BadgeBase | MoistureMeter | undefined {
     return this.status?.[name];
   }
 
@@ -117,6 +134,10 @@ export class DstStatusHudElement extends AssetElement {
       const badge = status[name];
       const canvas = this.canvases.get(name)!;
       const hit = this.hits.get(name)!;
+      if (!badge) {
+        canvas.hidden = hit.hidden = true;
+        continue;
+      }
       const { size } = BADGES[name];
       this.displays.push(
         new UiDisplay({
@@ -128,7 +149,9 @@ export class DstStatusHudElement extends AssetElement {
       );
       this.stopBadges.push(
         createEffect(() => {
-          canvas.dataset.arrow = badge.arrowAnim.playback.get()!.clip.name;
+          if ('arrowAnim' in badge) {
+            canvas.dataset.arrow = badge.arrowAnim.playback.get()!.clip.name;
+          }
         }),
         createEffect(() => {
           if (!(badge instanceof MoistureMeter)) {
@@ -139,7 +162,23 @@ export class DstStatusHudElement extends AssetElement {
           hit.setAttribute('aria-label', `${BADGES[name].label} ${badge.numberSignal.get()}`);
           if (badge instanceof MoistureMeter) {
             hit.hidden = !badge.active.get();
+          } else {
+            canvas.hidden = hit.hidden = !badge.shownSignal.get();
           }
+        }),
+      );
+    }
+  }
+
+  /** WereBadge:SpawnShatterFX's UIAnim, a sibling of the badge that plays while the badge is hidden. */
+  private bindWereFx({ wereness }: StatusDisplays): void {
+    if (wereness) {
+      this.displays.push(
+        new UiDisplay({
+          canvas: this.shadowRoot!.querySelector<HTMLCanvasElement>('.were-shatter-fx')!,
+          nodes: [wereness.shatterfx],
+          size: this.wereFxSize,
+          view: { width: WERE_FX_SIZE, height: WERE_FX_SIZE },
         }),
       );
     }
@@ -190,6 +229,12 @@ export class DstStatusHudElement extends AssetElement {
     if (this.rezFxSize.value.width !== rezPixels) {
       this.rezFxSize.set({ width: rezPixels, height: rezPixels });
     }
+    const { x: wereX, y: wereY } = BADGES.wereness;
+    place(root.querySelector<HTMLElement>('.were-shatter-fx')!, wereX, wereY, WERE_FX_SIZE, WERE_FX_SIZE);
+    const werePixels = Math.max(1, Math.round(WERE_FX_SIZE * k * ratio));
+    if (this.wereFxSize.value.width !== werePixels) {
+      this.wereFxSize.set({ width: werePixels, height: werePixels });
+    }
     for (const name of BADGE_ORDER) {
       const { x, y, size } = BADGES[name];
       const canvas = this.canvases.get(name)!;
@@ -221,6 +266,7 @@ export class DstStatusHudElement extends AssetElement {
           <canvas class="world-clock__face" aria-hidden="true"></canvas>
         </div>
         ${hits}
+        <canvas class="were-shatter-fx" aria-hidden="true"></canvas>
         <canvas class="resurrect-button-fx" aria-hidden="true"></canvas>
         <button class="resurrect-button" type="button" title="${ACTIVATE_RESURRECTION}" aria-label="${ACTIVATE_RESURRECTION}" hidden></button>
       </section>
@@ -231,7 +277,7 @@ export class DstStatusHudElement extends AssetElement {
       this.canvases.set(name, root.querySelector<HTMLCanvasElement>(`.status-badge--${name}`)!);
       const hit = root.querySelector<HTMLElement>(`.status-badge__hit--${name}`)!;
       this.hits.set(name, hit);
-      if (name === 'moisturemeter') {
+      if (name === 'moisturemeter' || name === 'wereness') {
         hit.hidden = true;
       }
       // Badge:OnGainFocus / OnLoseFocus show and hide the number.
@@ -261,13 +307,7 @@ export class DstStatusHudElement extends AssetElement {
     );
     const art = loadStatusArt(this.dataAsset('anim'));
     this.art = art;
-    art.catch((error: unknown) => {
-      if (this.art === art) {
-        const hud = root.querySelector('.survival-hud')!;
-        hud.setAttribute('data-state', 'error');
-        hud.setAttribute('data-error', error instanceof Error ? error.message : String(error));
-      }
-    });
+    art.catch(this.reportArtError(art));
     this.observer = new ResizeObserver(() => this.layout());
     this.observer.observe(root.querySelector('.survival-hud')!);
     this.setOwner(this.owner);

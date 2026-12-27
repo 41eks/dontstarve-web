@@ -356,6 +356,10 @@ export class PlayerInstance extends PrefabInstance {
       /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
       sleepingbaguser?: SleepingBagUser;
       slipperyfeet?: SlipperyFeet;
+      /** wanda.lua master_postinit AddComponent("oldager"); no ported character has it yet. */
+      oldager?: import('../../componets/src/oldager').OldAger;
+      /** woodie.lua master_postinit AddComponent("wereness"); no ported character has it yet. */
+      wereness?: import('../../componets/src/wereness').Wereness;
       /** player_common.lua master_postinit AddComponent("embarker"): moves the player across a platform hop. */
       embarker?: Embarker;
       /** player_common.lua master_postinit AddComponent("skinner"): the base skin and clothing it wears. */

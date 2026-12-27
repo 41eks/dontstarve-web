@@ -109,6 +109,8 @@ export interface DrawOptions {
   readonly overrideBuilds?: readonly UiAnimAsset[];
   /** Widget:SetScale */
   readonly scale?: readonly [number, number];
+  /** Widget:SetRotation, in clockwise degrees. */
+  readonly rotation?: number;
 }
 
 /**
@@ -129,6 +131,9 @@ export function drawFrame(
   options: DrawOptions = {},
 ): void {
   context.save();
+  if (options.rotation) {
+    context.rotate((options.rotation * Math.PI) / 180);
+  }
   if (options.scale) {
     context.scale(options.scale[0], options.scale[1]);
   }
