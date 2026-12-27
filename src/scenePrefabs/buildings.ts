@@ -71,6 +71,7 @@ export function registerBuildings(
       getShadowContainer: () => getShadowContainer(prefabs),
       // SpawnPrefab of a world prefab a building makes (researchlab4's rabbit).
       spawnPrefab: (id, position) => prefabs.spawn(id, position),
+      spawnGroundItem: groundItems.spawnGroundItem,
       spawnItem: state => {
         const entity = inventory.entities.create(state);
         inventory.configureItem(entity);

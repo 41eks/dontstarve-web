@@ -976,6 +976,12 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       const fueled = object(c.fueled, `${path}.fueled`, ['fuel']);
       components.fueled = { fuel: number(fueled.fuel, `${path}.fueled.fuel`, 0, schema.maxFuel) };
     }
+    if (keys.includes('queued_charcoal') && c.queued_charcoal !== undefined) {
+      if (c.queued_charcoal !== true) {
+        fail(`${path}.queued_charcoal`, 'expected true');
+      }
+      components.queued_charcoal = true;
+    }
     if (keys.includes('firepit') && c.firepit !== undefined) {
       const p = `${path}.firepit`,
         firepit = object(c.firepit, p, ['fueled', 'queued_charcoal']);

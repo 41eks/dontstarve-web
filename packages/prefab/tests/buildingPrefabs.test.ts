@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { prefabDisplay, PrefabDisplayGroup, SpriteState } from '../../display/src';
 import { findActionEntity } from '../src/actionEntity';
 import { CAMPFIRE_ID } from '../src/campfire';
+import { FireFxHost } from '../src/treeFire';
 import { NIGHT_LIGHT_ID } from '../src/nightlight';
 import { PIG_HOUSE_ID } from '../src/pighouse';
 import { PrefabEntityManager, PrefabInstance, prefabInstance } from '../src/prefabInstance';
@@ -58,7 +59,8 @@ function setup() {
     physics = new CANNON.World(),
     displays = new PrefabDisplayGroup(scene);
   const collapse = vi.fn(),
-    dropLoot = vi.fn();
+    dropLoot = vi.fn(),
+    fire = FireFxHost.create();
   const world = {
     physics,
     scene,
@@ -70,6 +72,7 @@ function setup() {
     renderer: { domElement: canvas },
     createCursorLabel: () => ({ show() {}, hide() {}, update() {} }),
     fx: { collapse },
+    fire,
     dropLoot,
   } as unknown as WorldContext;
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', { physics });
@@ -78,6 +81,7 @@ function setup() {
     placement.dispose();
     prefabs.dispose();
     displays.dispose();
+    fire.dispose();
   });
   return { world, canvas, scene, physics, displays, prefabs, placement, collapse, dropLoot };
 }
@@ -96,10 +100,9 @@ it('builds through its placer in the selected skin, and onbuilt plays the placin
   const campfire = spawn.mock.results[0].value as PrefabInstance;
   expect(campfire.position.toArray()).toEqual([3, 0, 4]);
   expect(campfire.skinId).toBe('campfire_cabin');
-  // The player's own dolongaction plays clips too; the campfire's onbuilt plays "place" once.
-  expect(playOnce.mock.calls.filter((_, index) => playOnce.mock.contexts[index] === campfire.sprite)).toEqual([
-    ['place'],
-  ]);
+  // The player's own dolongaction plays clips too; the campfire's onbuilt plays "place" once, after it lit in fn.
+  const clips = playOnce.mock.calls.filter((_, index) => playOnce.mock.contexts[index] === campfire.sprite);
+  expect(clips.filter(([clip]) => clip === 'place')).toHaveLength(1);
   await expect(placement.begin(NIGHT_LIGHT_ID, 'not_a_skin')).rejects.toThrow('skin');
 });
 

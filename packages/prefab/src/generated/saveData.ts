@@ -483,7 +483,7 @@ export interface BurntgroundSaveData {
 
 /** campfire. */
 export interface CampfireSaveData {
-  /** static. prefabs/campfire.lua:119. */
+  /** runtime, static. prefabs/campfire.lua:119. */
   queued_charcoal?: boolean;
 }
 

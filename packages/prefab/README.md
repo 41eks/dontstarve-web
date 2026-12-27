@@ -246,6 +246,12 @@ W.A.R.B.I.S. 头戴装备、检查镜和兔子帽的主体跟随部件直接合�
 （`nightlight_flame.ts`）的等级；玩家在火光半径一半以内时受 −0.05 的理智光环。`c_spawn("nightlight")` 无额外参数，不能 `c_give`；
 可用 `c_give("nightmarefuel")` 取得燃料。存档只多 `fueled.fuel`，满燃料时省略。
 
+营火（`campfire.ts`）的配置、clip 和皮肤来自 `generated/campfire.schema.ts`。燃料分 4 段（上限 270、初始 135），每段决定
+`campfirefire` 的等级和 `propagator` 的范围与热量；下雨时消耗倍率为 `1 + 2.5 × 降水率`。燃尽、熄灭后播放 `dead`，在原地留下灰烬
+（烧到过最高段则为木炭），移除 `cooker`／`propagator`／`workable`，不再存档，1 秒后消散。作祟有 25% 几率加 7.5 燃料。
+`c_spawn("campfire")` 无额外参数，不能 `c_give`；可用 `c_give("bathbomb")` 等带 `fuel` 组件的物品添加燃料。存档多 `fueled.fuel`
+（满燃料时省略，读档后按 Lua 为初始值）与 `queued_charcoal`。`heater` 供热和 `quagmire_campfire` 未移植。
+
 火坑（`firepit.ts`）按 `firepit.lua` 挂载 `burnable` 与 `fueled`（`packages/componets/src/fueled.ts`，
 世界实体的 `fueled.lua`：4 段、`FIREPIT_FUEL_MAX` 360、初始 180、`bonusmult` 2，消耗为游戏时间
 调度器上每秒一次的周期任务）。燃料段变化时 `onfuelchange` 点燃或熄灭，并以

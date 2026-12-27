@@ -125,7 +125,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     operations[k] = nil
                 end
                 skins[#skins + 1] = {
-                    name = skin.name,
+                    name = skin.name, base = skin.type == "base" and { builds = skin.skins, rarity = skin.rarity, feetCuffSize = skin.feet_cuff_size, alternateForBody = skin.has_alternate_for_body, alternateForSkirt = skin.has_alternate_for_skirt, torsoTuckBuilds = skin.torso_tuck_builds } or nil, -- base: a character skin's build per skin mode, and what CreatePrefabSkin registers for its builds.
                     entity = recorder.entityId(inst),
                     spawned = spawned,
                     operations = skin_operations,

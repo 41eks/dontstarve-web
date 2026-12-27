@@ -2275,6 +2275,7 @@
         "queued_charcoal": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/campfire.lua:119"

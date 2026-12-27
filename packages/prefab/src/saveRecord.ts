@@ -235,6 +235,8 @@ export interface EntityPersistData {
   lightningrod?: import('./lightning_rod').LightningRodSaveState;
   lightninggoat?: import('./lightninggoat').LightningGoatSaveState;
   firepit?: import('./firepit').FirePitSaveState;
+  /** campfire.lua OnSave: the fire has burnt in its top section, so it leaves charcoal. */
+  queued_charcoal?: true;
   evergreen?: import('./evergreens').EvergreenSaveState;
   evergreenTimer?: import('../../componets/src/timer').NamedTimerSave;
   deciduoustree?: import('./deciduousTreeLeaves').DeciduousTreeSave;

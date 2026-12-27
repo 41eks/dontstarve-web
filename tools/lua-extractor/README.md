@@ -3,6 +3,7 @@
 Run these commands from the repository root. Set `DST_LUA_ROOT` to the directory containing the original `tuning.lua` and `prefabs/`, or pass it via `--source-root`.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua
 pnpm extract:lua --check
 node tools/lua-extractor/pighead.mjs --callback-source
@@ -30,6 +31,7 @@ The AST scan emits a TypeScript signature for every `local function`, including 
 Set `DST_LUA_ROOT` as above. These commands read the Lua AST without running a scenario or modifying a snapshot.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --state-analysis components/burnable.lua
 pnpm extract:lua --state-analysis components/propagator.lua | jq '.sites[] | select(.kind == "engine-retained")'
 pnpm extract:lua --scaffold components/burnable.lua --state-hints
@@ -1081,6 +1083,7 @@ runs the original `SGManager` and then `BrainManager`, in the order used by `upd
 Lua nodes and the seed of the scenario.
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --prefab stagehand
 pnpm extract:lua --prefab stagehand --replay
 pnpm extract:lua --prefab stagehand --check
@@ -2310,6 +2313,7 @@ The schema supplies the `chester_eyebone.zip` bank/build and its three builds, t
 ## Star-sky (`hutch_fishbowl`)
 
 ```sh
+export DST_LUA_ROOT=/path/to/DST/scripts   # the directory with tuning.lua and prefabs/
 pnpm extract:lua --prefab hutch_fishbowl
 pnpm extract:lua --prefab hutch_fishbowl --unexecuted
 pnpm extract:lua --prefab hutch_fishbowl --check
@@ -3374,6 +3378,23 @@ Use each recording's `coverage` and `--unexecuted` for the source locations.
 `OnMakePlayerGhost`) spawns the skeleton, announces the death and switches to `SGwilsonghost`. That transformation
 needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or other action states, nor
 `run_stop`: the replay's locomotor has no stop request.
+
+## Wanda (`SGwilson`)
+
+`wanda-config.mjs` records `prefabs/wanda.lua`, also a `MakePlayerCharacter`, into `generated/wanda.schema.ts`. It shares
+Wilson's set-up through `tools/profile/player-profile.mjs`. Her commands, scenarios, expected results and gaps are in
+[the port checklist](../profile/wanda-port.md). `wanda.test.mjs` covers the recorder options it adds:
+
+- `componentUpdates: true` lets the original components of `sourceComponents` update: `StartUpdatingComponent` is recorded
+  under the component's name, and `replay.looper` runs `OnUpdate`. It also gives the entity `replica`, records health's
+  replica setters, and answers `entity:IsVisible()` with true unless the scenario has `hidden: true`. With `talker` in
+  `sourceComponents`, a line runs in `scheduler.lua`'s thread (`replay.scheduler`), pushes `ontalk` and `donetalking`, and is
+  recorded as `TheNet:Talker`. `TheNet:Talker` is recorded nowhere else.
+- `{ fixture: 'local inst, targets, answer = ...' }` runs a Lua chunk with the replay entity, the replay entities by id and
+  `answer(object, { Method = fn })`, which replaces what a recorded object answers. It is for inputs the other steps cannot
+  give, such as an action whose `invobject` is a prefab the chunk spawns. Its own field writes are not recorded.
+- `skins: true` records a character's base skins, which have no `init_fn`, with `base`: the build of each skin mode, the
+  rarity, and the cuff, skirt and torso tuck data.
 
 ## Wormlight plant
 
@@ -6289,3 +6310,31 @@ Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `dee
 
 The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
 `clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
+
+## Campfire (`campfire`)
+
+```bash
+pnpm extract:lua --prefab campfire
+pnpm extract:lua --prefab campfire --unexecuted
+pnpm extract:lua --prefab campfire --state-drafts --scaffold onfuelchange
+```
+
+The other callbacks (`onhammered`, `onextinguish`, `ontakefuel`, `updatefuelrate`, `onupdatefueled`, `onbuilt`, `getstatus`,
+`OnHaunt`, `OnInit`, `OnSave`, `OnLoad`, `fn`) scaffold the same way. The campfire has no stategraph or brain; its fire,
+`campfirefire`, is the child `Burnable:SpawnFX` makes. `fueled.lua` runs as a `sourceComponents` entry, so its levels and
+sections call the prefab's callbacks.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | construction; `skins: true` on the master | tags, `idle`, section 3 lights the fire; skin `campfire_cabin` moves the fire by (0, .25, 0) |
+| `master-burn-out` | `OnInit`, a full fire, 270 s of fuel | sections 4, 3, 1, 0 with their range and heat; `dead`, `charcoal`, three components removed, `ErodeAway` after 1 s |
+| `master-extinguish` | `onextinguish` before a full section | `dead`, `ash` |
+| `master-rain` | `precipitationrate` .5, then a `rainimmunity` | one second burns 2.25, then 1 |
+| `master-fuel` | `onbuilt`, 45 of fuel, haunts at .75 and .25 | `place` then `idle`, the fuel sound twice; `false`, then 7.5 of fuel and `true` |
+| `master-hammered` | the finish callback | `ash`, `collapse_small`, `Remove` |
+| `master-load` | `OnLoad` with nothing, an empty table and `queued_charcoal`; `fueled:OnLoad` | the saved `queued_charcoal` leaves `charcoal` |
+
+- `burnFxChild: true` gives the recorded `burnable` one `fxchildren` entry, the fire `campfire_init_fn` moves.
+- The recorded `burnable` only notes `Ignite`; the scenarios call `fueled:StartConsuming` as burnable.lua 380-382 does.
+
+`--unexecuted` lists `quagmire_fn`, another game mode's prefab. `clipsNotInBank` and `dynamicClips` are empty.
