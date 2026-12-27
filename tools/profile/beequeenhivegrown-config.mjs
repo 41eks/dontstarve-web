@@ -18,6 +18,8 @@ import {
 } from './config-helpers.mjs';
 
 const instance = 'BeeQueenHiveInstance';
+/** What SetHoneyLevel shows the honey of: the hive, or the base while it grows. */
+const either = `${instance} | BeeQueenHiveBaseInstance`;
 const PREFAB = { prefab: 'beequeenhivegrown' };
 /** The hammering player: alive, so OnWorked rolls for the queen and the loot. */
 const PLAYER = 'entity:player:health';
@@ -95,6 +97,7 @@ const profile = {
   ],
   typeImports: [
     [instance, '../beequeenhivegrown'],
+    ['BeeQueenHiveBaseInstance', '../beequeenhivegrown'],
     ['WorkableOnWorkFn', '../../../componets/src/workable'],
     ['WorkableOnFinishFn', '../../../componets/src/workable'],
     ['EntityPersistData', '../saveRecord'],
@@ -227,8 +230,8 @@ function signatures(snapshot) {
     staticContracts: prefabContract(instance),
     registrations: [...workableRegistrations(instance), ...persistRegistrations(instance, ['OnLoad'])],
     localContracts: {
-      OnHoneyTask: { parameters: [instance, 'number'], returnType: 'void' },
-      SetHoneyLevel: { parameters: [instance, 'number', 'number | undefined'], returnType: 'void' },
+      OnHoneyTask: { parameters: [either, 'number'], returnType: 'void' },
+      SetHoneyLevel: { parameters: [either, 'number', 'number | undefined'], returnType: 'void' },
       DoSpawnQueen: {
         parameters: [instance, 'Parameters<OnWorked>[1]', 'number', 'number', 'number'],
         returnType: 'void',

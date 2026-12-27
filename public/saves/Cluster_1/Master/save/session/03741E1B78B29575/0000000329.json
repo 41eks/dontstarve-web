@@ -820607,6 +820607,29 @@
           }
         }
       ],
+      "beequeenhive": [
+        {
+          "id": "dst_03741E1B78B29575_beequeenhive_id_112117",
+          "transform": {
+            "position": [
+              -236.4,
+              0.0,
+              -331.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "entitytracker": {
+              "entities": [
+                {
+                  "name": "hive",
+                  "GUID": "dst_03741E1B78B29575_beequeenhivegrown_id_115661"
+                }
+              ]
+            }
+          }
+        }
+      ],
       "beequeenhivegrown": [
         {
           "id": "dst_03741E1B78B29575_beequeenhivegrown_id_115661",

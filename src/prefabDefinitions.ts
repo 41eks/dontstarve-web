@@ -2,6 +2,7 @@ import { bunnymanRegistration } from '@dontstarve-web/prefab/bunnyman';
 import { LUNARTHRALL_PLANT_CONFIG } from '../packages/prefab/src/generated/lunarthrall_plant.schema';
 import { ROCKY_CONFIG } from '../packages/prefab/src/generated/rocky.schema';
 import { BEEQUEENHIVEGROWN_CONFIG } from '../packages/prefab/src/generated/beequeenhivegrown.schema';
+import { BEEQUEENHIVE_CONFIG } from '../packages/prefab/src/generated/beequeenhive.schema';
 import { ROCKY_ART, rockyRegistration } from '@dontstarve-web/prefab/rocky';
 import { BUNNYMAN_CONFIG } from '../packages/prefab/src/generated/bunnyman.schema';
 import { pigmanRegistration } from '@dontstarve-web/prefab/pigman';
@@ -208,7 +209,7 @@ import {
 import { chessJunkRegistration } from '@dontstarve-web/prefab/chessjunk';
 import { chesspieceRegistration, CHESSPIECE_MARBLE_MATERIAL_ID } from '@dontstarve-web/prefab/chesspieces';
 import { archiveCentipedeHuskRegistration } from '@dontstarve-web/prefab/archive_centipede';
-import { parseBeeGuardComponents, parseBeeQueenComponents } from './save/beequeen';
+import { parseBeeGuardComponents, parseBeeQueenComponents, parseBeeQueenHiveBaseComponents } from './save/beequeen';
 import { parseDragonflyComponents } from './save/dragonfly';
 import {
   skeletonRegistration,
@@ -1997,7 +1998,8 @@ const BURNABLE_CATALOG_BUILDINGS = [
 /** beequeenhive.lua: the workable's savestate and timer.lua's hiveregen task, there only while work comes back. */
 const beeQueenHiveTimer = componentParser({
   keys: ['timer'],
-  timers: { [BEEQUEENHIVEGROWN_CONFIG.regen.timer]: BEEQUEENHIVEGROWN_CONFIG.regen.delay },
+  // A hive that grew back small waits longer for its first work (OnHiveGrowthTimer).
+  timers: { [BEEQUEENHIVEGROWN_CONFIG.regen.timer]: BEEQUEENHIVE_CONFIG.shortHive.regen },
 });
 const beeQueenHiveComponents: PrefabComponentParser = (value, path, context) => {
   const { workable, ...rest } = object(value, path, ['workable', 'timer']);
@@ -3403,6 +3405,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   beeQueenHives: describePrefabs(beeQueenHiveRegistration.families.beeQueenHives, beeQueenHiveComponents, [
     'bee_queen_hive.zip',
   ]),
+  beeQueenHiveBases: describePrefabs(
+    beeQueenHiveRegistration.families.beeQueenHiveBases,
+    parseBeeQueenHiveBaseComponents,
+    ['bee_queen_hive.zip'],
+  ),
   beeQueens: describePrefabs(beeQueenRegistration.families.beeQueens, parseBeeQueenComponents, [
     { animation: 'bee_queen_basic.zip', build: 'bee_queen_build.zip' },
     { animation: 'bee_queen_actions.zip', build: 'bee_queen_build.zip' },

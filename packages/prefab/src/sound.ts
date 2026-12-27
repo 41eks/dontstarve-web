@@ -2736,6 +2736,18 @@ const sounds = {
       { bank: 'monkey', streams: [100, 101, 102], playMode: 'randomNoRepeat' },
     ],
   },
+  // beequeenhive.lua OnHiveGrowthTimer.
+  'dontstarve/creatures/together/bee_queen/hive_grow': {
+    bank: 'together',
+    streams: [127, 129, 130, 131, 132, 133, 134, 135, 136, 128],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.17782793939113617,
+    layers: [
+      { bank: 'spider', streams: [2] },
+      { bank: 'together', streams: [1504] },
+    ],
+  },
   // SGstagehand.lua → dontstarve.fev sounddefs 1361, 1362 and 2415+2188+2416.
   'dontstarve/creatures/together/stagehand/hit': {
     bank: 'sfx',

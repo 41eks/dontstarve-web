@@ -113,6 +113,8 @@ EVENTS_BY_PREFAB = {
     # and SGbee.lua catchbreath's tired loop.
     'bee': (('dontstarve', tuple(f'bee/{kind}_{event}' for kind in ('bee', 'killerbee') for event in (
         'fly_LP', 'attack', 'hurt', 'death', 'takeoff')) + ('bee/bee_tired_LP',)),),
+    # beequeenhive.lua OnHiveGrowthTimer and OnHive*GrowAnimOver.
+    'beequeenhive': (('dontstarve', ('creatures/together/bee_queen/hive_grow',)),),
     # beequeen.lua, SGbeequeen.lua, beeguard.lua, SGbeeguard.lua, honey_trail.lua and fx.lua bee_poof_big's sound2:
     # dontstarve.fev creatures/together/bee_queen.
     'beequeen': (('dontstarve', tuple(f'creatures/together/bee_queen/{event}' for event in (
