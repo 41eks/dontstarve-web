@@ -630,6 +630,8 @@ FEV 和音频索引见 `docs/vgmstream-cli-guide.md`。
 
 ### 调试发条战车
 
+`c_spawn("deer")` 在鼠标位置生成一头无眼鹿（`deer.lua`），不接受额外参数；`c_give("deer")` 会被拒绝。美术用 `anim/deer_basic.zip`、`anim/deer_action.zip` 的 bank `deer` 和 build `deer_build`，六向朝向。生成的鹿不属于鹿群：平时闲逛和吃草，附近有玩家时抬头面向玩家，被玩家攻击后逃跑，并让附近的鹿锁定同一目标。鹿群由森林世界的 `deerherding`、`deerherdspawner` 管理，成员来自存档。带角的鹿高速撞上未砍倒的树会掉下 `deer_antler1`–`3`。项目的季节不推进，所以入冬长角和迁徙在游戏中暂不触发。
+
 `c_spawn("rook")` 在鼠标位置生成一座发条战车（`rook.lua` 的 `MakeRook`），不接受额外参数。它是世界 prefab，不支持 `c_give`。美术用 `anim/rook.zip`、`anim/rook_attacks.zip` 的 bank `rook` 和 build `rook_build`，四向朝向，缩放 0.66，按 SGrook 循环 `idle`。12 单位内有角色时先 `taunt`，再用 `atk_pre` → `paw_loop` 蓄力 1 秒，然后循环 `atk` 冲锋。冲锋以 16 单位／秒前进，命中身前目标（伤害 90，对玩家减半）后进入 `runningattack`；速度平方不低于 42 时撞上可工作的物体（捕虫网类除外），两帧后将其摧毁并播放 `collapse_small`。冲过头或急转弯时用 `atk_skid` 滑停。攻击冷却时远离目标，离家时走回 `home`，在家且 20 单位内无威胁时入睡。电击后进入眩晕（`shock_to_stun` → `stun_loop` → `stun_pst`）。脱战 6 秒后每 3 秒回复 15 点生命。死亡掉 2 个 `gears` 并淡出移除。
 
 `c_save()` 导出后重载可恢复 ID、位置、生命、`knownlocations.home` 和 `followermemory`（记住的领队），并回到循环 `idle`。默认 `Cluster_1` 最新 Master 快照含 1 座，Caves 为 0。未接入：用齿轮驯服（玩家没有 `leader` 组件，`TryBefriendChess` 因此总是返回 false）、`drownable` 与落水／坠入虚空／跳船状态、`DynamicShadow`、电击特效实体、`rook_nightmare` 与 `ruinsrespawn` 状态。

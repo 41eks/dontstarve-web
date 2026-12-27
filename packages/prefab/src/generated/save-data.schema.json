@@ -1863,6 +1863,7 @@
         "queenkilled": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/beequeenhive.lua:402"

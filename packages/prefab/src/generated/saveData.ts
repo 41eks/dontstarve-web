@@ -345,7 +345,7 @@ export interface BeequeenSaveData {
 
 /** beequeenhive. */
 export interface BeequeenhiveSaveData {
-  /** static. prefabs/beequeenhive.lua:402. */
+  /** runtime, static. prefabs/beequeenhive.lua:402. */
   queenkilled?: boolean;
 }
 
