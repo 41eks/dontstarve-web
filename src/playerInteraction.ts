@@ -7,11 +7,9 @@ import {
   type PlayerInstance,
   type PlayerWithInventory,
 } from '@dontstarve-web/prefab/player_common';
-import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
 import { isWorldFx } from '@dontstarve-web/prefab/world_fx';
 import { PlayerController, type PlayerLocomotor } from '@dontstarve-web/stategraphs';
-import { Combat } from '../packages/componets/src/combat';
 import { Reader } from '../packages/componets/src/reader';
 import { Talker } from '../packages/componets/src/talker';
 import { createDeployMap } from '../packages/prefab/src/deployMap';
@@ -157,13 +155,6 @@ export function bindPlayerInteraction(
       playerEntity.fishingHost = undefined;
     }
   });
-
-  // player_common.lua: combat with UNARMED_DAMAGE, WILSON_ATTACK_PERIOD and DEFAULT_ATTACK_RANGE.
-  const combat = addComponent(playerEntity, 'combat', Combat);
-  retain(() => removeComponent(playerEntity, 'combat'));
-  combat.SetDefaultDamage(10);
-  combat.SetAttackPeriod(0.4);
-  combat.SetRange(TILE_SIZE / 2);
 
   // TheWorld.Map for ACTIONS.DEPLOY and the deployable items' placer.
   const deployMap = createDeployMap({

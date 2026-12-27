@@ -309,6 +309,15 @@ export interface ItemComponents {
   floater?: import('../../componets/src/floater').Floater;
   furnituredecor?: import('../../componets/src/ruinsrelicSignatures').FurnitureDecor;
   oar?: import('../../componets/src/oar').Oar;
+  /** pocketwatch.lua: Wanda's watches. */
+  pocketwatch?: import('../../componets/src/pocketwatch').PocketWatch<
+    ItemEntity,
+    import('../../prefab/src/player_common').PlayerInstance
+  >;
+  rechargeable?: import('../../componets/src/rechargeable').Rechargeable<ItemEntity>;
+  recallmark?: import('../../componets/src/recallmark').RecallMark;
+  /** pocketwatch_parts.lua: takes a watch apart. */
+  pocketwatch_dismantler?: import('../../componets/src/pocketwatch_dismantler').PocketWatch_Dismantler<ItemEntity>;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
 }
 

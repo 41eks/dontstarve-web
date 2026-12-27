@@ -104,6 +104,8 @@ export class Health {
   absorb = 0;
   /** Healing action capability; Lua still allows repair and other direct DoDelta calls when false. */
   canheal = true;
+  /** health.disable_penalty: SetPenalty does nothing. */
+  disable_penalty = false;
   nofadeout = false;
   /** Lua 95: the seconds after death the default fade and a corpse state's erode wait; nil means 2. */
   destroytime?: number;
@@ -170,7 +172,11 @@ export class Health {
     return this.invincible || (this.inst.sg?.hasStateTag('temp_invincible') ?? false);
   }
   SetPenalty(penalty: number): void {
-    this.penaltyState.set(Math.max(0, Math.min(finite(penalty, 'penalty'), MAXIMUM_HEALTH_PENALTY)));
+    // Lua 461
+    if (!this.disable_penalty) {
+      // Lua 463: penalty should never be less than 0% or ever above 75%.
+      this.penaltyState.set(Math.max(0, Math.min(finite(penalty, 'penalty'), MAXIMUM_HEALTH_PENALTY)));
+    }
   }
   DeltaPenalty(delta: number): void {
     this.SetPenalty(this.penalty + finite(delta, 'penalty delta'));

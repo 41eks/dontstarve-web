@@ -40,8 +40,8 @@ export const ghostActionHandlers: StateActionHandler<WilsonStateInst, WilsonStat
 ];
 
 /**
- * SGwilsonghost.lua: the ghost's idle, run, appear, remoteresurrect, haunt_pre, haunt, hit and jumpin states. The
- * dissipate, talk, migrate, climb and rewindtime states and the other actions are not ported, so every other buffered
+ * SGwilsonghost.lua: the ghost's idle, run, appear, remoteresurrect, start_rewindtime_revive, haunt_pre, haunt, hit and jumpin states. The
+ * dissipate, talk, migrate and climb states and the other actions are not ported, so every other buffered
  * action is refused. `walk` is the browser's slower movement request and plays the same idle loop.
  */
 export const ghostStates: WilsonState[] = [
@@ -122,6 +122,26 @@ export const ghostStates: WilsonState[] = [
       }
       inst.Show();
       inst.EnableGhostLight?.(true);
+    },
+  }),
+  State({
+    // Lua 328-360
+    name: 'start_rewindtime_revive',
+    tags: ['busy', 'pausepredict'],
+    onenter: inst => {
+      inst.locomotor?.stop();
+      inst.sg.clearBufferedAction();
+      inst.EnableGhostLight?.(false);
+      inst.sg.playClips([ghostClip('dissipate')]);
+      inst.SoundEmitter.PlaySound(GHOST_HOWL);
+      inst.ScreenFade?.(false, 2);
+      inst.sg.statemem.faded = true;
+    },
+    onexit: inst => {
+      // This is cleared in DoMoveToRezPosition.
+      if (inst.sg.statemem.faded) {
+        inst.ScreenFade?.(true, 0.5);
+      }
     },
   }),
   State({

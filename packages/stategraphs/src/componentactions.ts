@@ -1128,7 +1128,10 @@ export function performToolWork(
     return false;
   }
   const workTool = action === 'NET' ? undefined : tool?.components.tool;
-  const worked = workable.WorkedBy(worker, workTool?.GetEffectiveness(action) ?? 1, workTool);
+  // actions.lua 1696-1711. Not ported (Lua 1716-1718): ResolveSpecialWorkAmount, wolfgang's.
+  const numworks =
+    (workTool?.GetEffectiveness(action) ?? 1) * (worker.components?.workmultiplier?.GetMultiplier(action) ?? 1);
+  const worked = workable.WorkedBy(worker, numworks, workTool);
   // BufferedAction:Do → inst:OnUsedAsItem → finiteuses:OnUsedAsItem, after successful work.
   if (worked) {
     const uses = tool?.components.finiteuses;

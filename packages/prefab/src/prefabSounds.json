@@ -335,6 +335,27 @@
   "dontstarve/impacts/impact_wood_armour_sharp",
   "dontstarve/impacts/impact_wood_wall_dull",
   "dontstarve/impacts/impact_wood_wall_sharp",
+  "wanda1/wanda/portal_entrance_pre",
+  "wanda1/wanda/portal_entrance_pst",
+  "wanda1/wanda/portal_exit_pre",
+  "wanda1/wanda/portal_exit_pst",
+  "wanda1/wanda/rewindtime_rebirth",
+  "wanda2/characters/wanda/older_transition",
+  "wanda2/characters/wanda/younger_transition",
+  "wanda2/characters/wanda/hurt",
+  "wanda2/characters/wanda/death_voice",
+  "wanda2/characters/wanda/watch/heal",
+  "wanda2/characters/wanda/watch/MarkPosition",
+  "wanda2/characters/wanda/watch/recall",
+  "wanda2/characters/wanda/watch/warp",
+  "wanda2/characters/wanda/watch/weapon/pre",
+  "wanda2/characters/wanda/watch/weapon/pre_shadow",
+  "wanda2/characters/wanda/watch/weapon/pst",
+  "wanda2/characters/wanda/watch/weapon/pst_shadow",
+  "dontstarve/common/telebase_gemplace",
+  "wanda2/characters/wanda/talk_LP",
+  "wanda2/characters/wanda/watch/portal_LP",
+  "dontstarve/wilson/hungry",
   "moonstorm/characters/wagstaff/thumper/steam",
   "dontstarve/common/spawn/spawnportal_spawnplayer",
   "turnoftides/common/together/water/splash/small",
@@ -5283,6 +5304,14 @@
   "pocketwatch_heal_fx_mount": [
    "dontstarve/common/lava_arena/portal_player"
   ],
+  "pocketwatch_parts": [
+   "wanda2/characters/wanda/watch/pocketwatch_parts/idle2",
+   "wanda2/characters/wanda/watch/pocketwatch_parts/idle1_LP"
+  ],
+  "pocketwatch_weapon": [
+   "wanda2/characters/wanda/watch/weapon/attack",
+   "wanda2/characters/wanda/watch/weapon/shadow_attack"
+  ],
   "polly_rogers": [
    "dontstarve/birds/chirp_crow",
    "dontstarve/birds/flyin"
@@ -7107,6 +7136,10 @@
    "dontstarve/common/destroy_wood",
    "dontstarve/common/destroy_stone",
    "dontstarve/common/destroy_straw"
+  ],
+  "wanda": [
+   "wanda2/characters/wanda/talk_old_LP",
+   "wanda2/characters/wanda/talk_young_LP"
   ],
   "wanda_attack_pocketwatch_normal_fx": [
    "wanda2/characters/wanda/watch/weapon/nightmare_FX"

@@ -251,11 +251,14 @@ export class InventoryItem<
   nobounce = false;
   // Lua 67: self.cangoincontainer = true
   cangoincontainer = true;
-  // Not ported (Lua 68-71): no ported container, slot or death rule reads them.
+  // Not ported (Lua 68-70): no ported container or slot rule reads them.
   //   self.canonlygoinpocket = false
   //   self.canonlygoinpocketorpocketcontainers = false
   //   self.islockedinslot = false
-  //   self.keepondeath = false
+  // Lua 71: self.keepondeath = false. inventory:DropEverything(ondeath) leaves the inst with its dead owner.
+  keepondeath = false;
+  /** drownable.lua's DropInventory leaves the inst with its drowned owner. Drowning is not ported. */
+  keepondrown?: boolean;
   // Lua 72-73: self.atlasname = nil, self.imagename = nil
   private readonly imagename = createSignal<InventoryImage | undefined>(undefined);
   // Lua 74: self.trappable = true

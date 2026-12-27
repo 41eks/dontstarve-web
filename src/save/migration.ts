@@ -86,5 +86,8 @@ export function arrivingPlayer(migrated: unknown, sessionPlayer: unknown): unkno
     return sessionPlayer;
   }
   const { shardId, transform } = sessionPlayer as Partial<SavedPlayer>;
-  return { ...migrated, shardId, transform };
+  const player: Partial<SavedPlayer> = { ...migrated, shardId, transform };
+  // positionalwarp.lua 174: a player with inst.migration drops its history, whose points are the other shard's.
+  delete player.positionalwarp;
+  return player;
 }

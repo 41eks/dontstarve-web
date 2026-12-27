@@ -17,7 +17,7 @@ import {
   type ToolAction,
 } from './componentactions.ts';
 import { preparePickReceiver } from './pick.ts';
-import { canPickUp, performPickupAction, type PickupDoer } from './pickup.ts';
+import { canPickUp, performPickupAction, refusesHeavyLifting, type PickupDoer } from './pickup.ts';
 import { performRummageAction } from './rummage.ts';
 import { performCookAction } from './cook.ts';
 import { performWrapBundleAction } from './bundle.ts';
@@ -525,7 +525,13 @@ export const ACTION_FNS = {
   PICKUP: {
     fn: act => {
       const inst = act.target;
-      return inst instanceof ItemEntity && performPickupAction(inst, playerDoer(act));
+      if (!(inst instanceof ItemEntity)) {
+        return false;
+      }
+      if (refusesHeavyLifting(inst, playerDoer(act))) {
+        return { success: false, reason: 'NO_HEAVY_LIFTING' };
+      }
+      return performPickupAction(inst, playerDoer(act));
     },
     validfn: act => {
       const inst = act.target;

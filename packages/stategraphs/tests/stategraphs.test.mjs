@@ -175,7 +175,7 @@ test('HARVEST commits at the one-second long-action timeout and cancellation pre
   assert.equal(played.at(-1), 'build_pst');
   assert.deepEqual(stopped, ['make']);
   scheduler.advance(2);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.equal(harvested, 1);
   graph.pushBufferedAction(
     new BufferedAction('HARVEST', () => {
@@ -238,7 +238,7 @@ for (const [label, action, commitFrame, invobject] of [
     scheduler.advance(10);
     assert.equal(executed, 1);
     assert.deepEqual(events, [action]);
-    assert.equal(graph.stateName, 'idle');
+    assert.ok(graph.hasStateTag('idle'));
     assert.equal(graph.isPerformingAction(action), false);
   });
 
@@ -272,7 +272,7 @@ for (const [label, action, commitFrame, invobject] of [
         scheduler.advance(10);
         assert.equal(executed, 0);
         assert.deepEqual(failures, [action]);
-        assert.equal(graph.stateName, 'idle');
+        assert.ok(graph.hasStateTag('idle'));
       });
     }
   }
@@ -311,7 +311,7 @@ test('a performaction listener can cancel before the action runs', () => {
   );
   scheduler.advance(25 * FRAMES);
   assert.equal(executed, 0);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   cancelling = false;
   graph.pushBufferedAction(
     new BufferedAction('TERRAFORM', () => {
@@ -429,7 +429,7 @@ test('mining keeps Lua pre-state tags and enters idle while the post-animation s
   assert.equal(graph.stateName, 'mine');
   assert.equal(graph.hasStateTag('mining'), true);
   scheduler.advance(20 * FRAMES);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.equal(graph.hasStateTag('mining'), false);
   assert.equal(graph.hasStateTag('canrotate'), true);
   assert.equal(graph.animationClip.name, 'pickaxe_pst');
@@ -453,7 +453,7 @@ test('turf DEPLOY commits at frame 6 and times out at frame 10 without restartin
   assert.equal(graph.stateName, 'doshortaction');
   assert.equal(graph.hasStateTag('busy'), false);
   scheduler.advance(4 * FRAMES);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.equal(graph.animationClip.name, 'pickup');
   assert.ok(Math.abs(graph.animationTime - 10 * FRAMES) < 1e-8);
   assert.deepEqual(played.slice(1), ['pickup']);
@@ -714,7 +714,7 @@ test('READ plays book then book2, commits at frame 50 and detaches book_fx befor
   assert.equal(graph.hasStateTag('busy'), false);
   assert.equal(fx[0].detached, true);
   scheduler.advance(31 * FRAMES);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.deepEqual(
     log.filter(entry => !entry.startsWith('anim:')),
     [
@@ -794,7 +794,7 @@ test('toolbroke interrupts work, plays the break feedback and re-equips the same
   assert.equal(graph.hasStateTag('busy'), true);
   scheduler.advance(30 * FRAMES);
   assert.equal(netted, 0);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.deepEqual(equipped, ['bugnet']);
 
   graph.pushEvent('toolbroke', { tool: { prefab: 'axe', nobrokentoolfx: true } });
@@ -929,7 +929,7 @@ test('a ghost idles, runs, howls on appear and hit, refuses actions and never ju
     'state:appear',
   ]);
   scheduler.advance(40 * FRAMES);
-  assert.equal(graph.stateName, 'idle');
+  assert.ok(graph.hasStateTag('idle'));
   assert.equal(log.at(-2), 'anim:idle');
 
   graph.requestMovement('jump');

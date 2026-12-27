@@ -252,15 +252,27 @@ export class LootDropper {
     return undefined;
   }
 
-  // Not ported (Lua 114-132): nothing ported calls it.
-  // /** Lua 114-132. */
-  // GetFullRecipeLoot(recipe: unknown): unknown {
-  //   // Lua 115: local loot = {}
-  //   // Lua 117-129: for k,v in ipairs(recipe.ingredients) do
-  //   //   ... v.amount of each ingredient, or of GetFullRecipeLoot(AllRecipes[v.type]) when v.deconstruct
-  //   // Lua 131: return loot
-  //   return TODO<unknown>(131);
-  // }
+  /** Lua 114-132. */
+  GetFullRecipeLoot(recipe: DeconstructionRecipe): string[] {
+    // Lua 115
+    const loots: string[] = [];
+    // Lua 117-118
+    for (const v of recipe.ingredients) {
+      for (let n = 1; n <= v.amount; n++) {
+        // Lua 119
+        const deconstructed = v.deconstruct ? getRecipe(v.type) : undefined;
+        if (deconstructed) {
+          // Lua 120-123
+          loots.push(...this.GetFullRecipeLoot(deconstructed));
+        } else {
+          // Lua 125
+          loots.push(v.type);
+        }
+      }
+    }
+    // Lua 131
+    return loots;
+  }
 
   /** Lua 134-161. */
   GetRecipeLoot(recipe: DeconstructionRecipe): string[] {

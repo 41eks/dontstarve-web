@@ -19,6 +19,7 @@ const ANIMATION_ARCHIVES = [
   'player_emotes_sit.zip',
   'player_actions_item.zip',
   'player_idles_wortox.zip',
+  'player_idles_wanda.zip',
   'player_emotesxl.zip',
 ];
 
@@ -32,6 +33,7 @@ const emotes_to_choose = ['emoteXL_waving1', 'emoteXL_waving2', 'emoteXL_waving3
 // Lua 9-29. Not ported: the idles of the characters that are not imported.
 const player_emotes_to_choose: Readonly<Record<string, string>> = {
   wortox: 'idle_wortox',
+  wanda: 'idle_wanda',
 };
 
 // Lua 31-32

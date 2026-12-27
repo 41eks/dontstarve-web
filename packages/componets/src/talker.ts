@@ -17,6 +17,9 @@ export class Talker {
   /** The widget's string while the line is said. */
   readonly line = readonlySignal(this.lineState);
   private readonly task: ComponentTimer;
+  /** Lua 293: the thread that says the line first runs on the next tick, where it pushes ontalk. */
+  private readonly thread: ComponentTimer;
+  private pending?: { readonly noanim?: boolean; readonly duration: number };
   /** talker.lua fontsize, font, colour and offset: how the line is drawn, as the prefab configures it. */
   fontsize?: number;
   font?: string;
@@ -26,6 +29,7 @@ export class Talker {
   constructor(inst: TalkerInst) {
     this.inst = inst;
     this.task = new ComponentTimer(() => this.finish());
+    this.thread = new ComponentTimer(() => this.inst.PushEvent('ontalk', this.pending));
   }
 
   IsTalking(): boolean {
@@ -44,7 +48,8 @@ export class Talker {
     this.ShutUp();
     const duration = Math.min(time ?? DEFAULT_TALKER_DURATION, MAX_TALKER_DURATION);
     this.lineState.set(script);
-    this.inst.PushEvent('ontalk', { noanim, duration });
+    this.pending = { noanim, duration };
+    this.thread.start(0);
     this.task.start(duration);
   }
 
@@ -53,6 +58,7 @@ export class Talker {
     if (!this.IsTalking()) {
       return;
     }
+    this.thread.stop();
     this.task.stop();
     this.finish();
   }

@@ -456,6 +456,15 @@ export class StateGraphInstance<Inst, Name extends string, Spec extends StateGra
     this.bufferedevents.push({ name: event, data, state: this.currentstate.name });
   }
 
+  /**
+   * inst.sg:PushEvent called on the graph itself, without entityscript.lua's SGManager:OnPushEvent: the event waits
+   * until another event brings the graph to HandleEvents.
+   */
+  bufferEvent(event: string, data?: unknown): void {
+    // Lua 393-398
+    this.bufferedevents.push({ name: event, data, state: this.currentstate.name });
+  }
+
   /** StateGraphInstance:IsListeningForEvent */
   isListeningForEvent(event: string): boolean {
     // Lua 402

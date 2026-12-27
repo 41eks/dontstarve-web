@@ -189,6 +189,11 @@ export interface EntityPersistData {
   livingtree?: { stump?: true; burnt?: true };
   /** oceantrawler.lua OnSave. */
   oceantrawler?: import('../../componets/src/oceantrawler').OceanTrawlerSave;
+  /** rechargeable.lua and recallmark.lua OnSave of a pocket watch. */
+  rechargeable?: import('../../componets/src/rechargeable').RechargeableSaveData;
+  recallmark?: import('../../componets/src/recallmark').RecallMarkSaveData;
+  /** positionalwarp.lua OnSave of the player. */
+  positionalwarp?: import('../../componets/src/positionalwarp').PositionalWarpSaveData;
   lunarhailbuildup?: import('../../componets/src/lunarhailbuildup').LunarHailBuildupSaveData;
   workable?: { workleft: number; maxwork?: number };
   /** rocks.lua rock_petrified_tree OnSave: the size 1..4. */

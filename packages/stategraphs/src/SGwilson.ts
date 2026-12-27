@@ -97,6 +97,15 @@ export type WilsonStateName =
   | 'shell_idle'
   | 'shell_hit'
   | 'death'
+  /** SGwilson.lua funnyidle: what idle's timeout plays. */
+  | 'funnyidle'
+  /** SGwilson.lua: Wanda reaching another age. */
+  | 'becomeyounger_wanda'
+  | 'becomeolder_wanda'
+  /** SGwilson.lua rewindtime_rebirth: rising from a second chance watch. */
+  | 'rewindtime_rebirth'
+  /** SGwilsonghost.lua: the haunted or used second chance watch takes the ghost back to where it died. */
+  | 'start_rewindtime_revive'
   /** SGwilson.lua forcetele: hidden while staff.lua's telestaff moves the player. */
   | 'forcetele'
   /** SGwilson.lua quicktele: the swing a blinkstaff (orangestaff) blinks from. */
@@ -212,8 +221,15 @@ export type WilsonAnimationKey =
   | 'hideshell'
   | 'hideshell_idle'
   | 'hitshell'
-  /** player_actions.zip: SGwilson death's `death` clip. */
+  /** player_actions.zip: SGwilson death's `death` clip, or the character's deathanimoverride. */
   | 'death'
+  /** funnyidle's clips, selected by name. */
+  | 'funnyidle'
+  /** wanda_basics.zip */
+  | 'wanda_young'
+  | 'wanda_old'
+  /** player_actions_reversedeath.zip */
+  | 'death_reverse'
   /** ghost.zip (bank `ghost`): SGwilsonghost's clips are selected by name. */
   | 'ghost'
   /** player_amulet_resurrect.zip: amulet_rebirth's clip. */
@@ -376,6 +392,12 @@ export interface WilsonStateInst {
     ): readonly { readonly components: { sleeper?: { GoToSleep(seconds: number): void } } }[];
   };
   readonly prefab: string;
+  /** The folder of the character's voice; nil means dontstarve/characters/. */
+  readonly talker_path_override?: string;
+  readonly talksoundoverride?: SoundEventPath;
+  readonly hurtsoundoverride?: SoundEventPath;
+  readonly deathanimoverride?: string;
+  readonly customidleanim?: string;
   hasTag(tag: string): boolean;
   addTag(tag: string): void;
   removeTag(tag: string): void;
@@ -385,7 +407,8 @@ export interface WilsonStateInst {
       SetInvincible(invincible: boolean): void;
       readonly takingfiredamage?: boolean;
     };
-    readonly hunger?: { readonly current: number };
+    readonly hunger?: { readonly current: number; GetPercent(): number };
+    readonly sanity?: { IsInsanityMode(): boolean; IsLunacyMode(): boolean; GetPercent(): number };
     /** The player's burnable, which bedroll reads; players do not have one yet. */
     readonly burnable?: { IsBurning(): boolean };
     readonly talker?: { Say(script: string): void };
@@ -501,6 +524,9 @@ export interface WilsonStateMem {
   talktask: () => void;
   /** sg.mem: game time until which a line said outside idle lasts, so that idle goes on with talk. */
   queuetalk_timeout: number;
+  /** sg.mem: funnyidle alternates the character's own idle and the common one. */
+  usecustomidle: boolean;
+  idlerepeats: number;
   tweenElapsed: number;
   istweencomplete: boolean;
   usedamulet: boolean;
@@ -603,11 +629,26 @@ export type WilsonState<N extends WilsonStateName = WilsonStateName> = StateDefi
 const State = <N extends WilsonStateName>(definition: WilsonState<N>) => DefineState(definition);
 const ActionHandler = DefineActionHandler<WilsonStateInst, WilsonStateName, WilsonStateSpec>;
 /**
- * SGwilson.lua DoHurtSound: dontstarve/characters/<soundsname or prefab>/hurt. The sound catalog has Wilson's hurt
- * event only, so every player sounds Wilson's.
+ * (inst.talker_path_override or "dontstarve/characters/")..(inst.soundsname or inst.prefab).."/"..event. The sound
+ * catalog has no event under the default folder for most characters, who sound `fallback` instead.
  */
-function DoHurtSound(entity: WilsonStateInst): void {
-  entity.SoundEmitter.PlaySound('dontstarve/characters/wilson/hurt');
+function CharacterSound(
+  inst: WilsonStateInst,
+  event: 'hurt' | 'talk_LP' | 'death_voice',
+  fallback: SoundEventPath,
+): SoundEventPath {
+  return inst.talker_path_override === undefined
+    ? fallback
+    : (`${inst.talker_path_override}${inst.prefab}/${event}` as SoundEventPath);
+}
+
+/** Lua 159-165: `local function DoHurtSound`. */
+function DoHurtSound(inst: WilsonStateInst): void {
+  if (inst.hurtsoundoverride !== undefined) {
+    inst.SoundEmitter.PlaySound(inst.hurtsoundoverride);
+  } else if (!inst.hasTag('mime')) {
+    inst.SoundEmitter.PlaySound(CharacterSound(inst, 'hurt', 'dontstarve/characters/wilson/hurt'));
+  }
 }
 
 /** SGwilson.lua DoTalkSound: the default voice events for the characters with imported speech. */
@@ -617,9 +658,14 @@ const talkSounds = new Map<string, SoundEventPath>([
 ]);
 
 function DoTalkSound(entity: WilsonStateInst): boolean {
-  // Not ported (Lua 176-178): talksoundoverride.
+  // Lua 176-178
+  if (entity.talksoundoverride !== undefined) {
+    entity.SoundEmitter.PlaySound(entity.talksoundoverride, 'talk');
+    return true;
+  }
   // Lua 179-182
-  const sound = talkSounds.get(entity.prefab);
+  const talkSound = talkSounds.get(entity.prefab);
+  const sound = entity.talker_path_override === undefined ? talkSound : CharacterSound(entity, 'talk_LP', talkSound!);
   if (sound && !entity.hasTag('mime')) {
     entity.SoundEmitter.PlaySound(sound, 'talk');
     return true;
@@ -749,6 +795,9 @@ function playHitSounds(entity: WilsonStateInst): void {
 }
 
 const clip = (key: WilsonAnimationKey, name: string = key): WilsonAnimationClip => ({ key, name });
+
+/** TUNING.HUNGRY_THRESH */
+const HUNGRY_THRESH = 0.333;
 
 /** SGwilson.lua jumpin: MAX_JUMPIN_DIST and MAX_JUMPIN_SPEED, in DST units. */
 const MAX_JUMPIN_DIST = 3;
@@ -880,6 +929,48 @@ function onEnterIdle(inst: WilsonStateInst, pushanim: boolean): void {
     graph.pushClips([idle]);
   } else {
     graph.playClips([idle]);
+  }
+  // Lua 4244-4246
+  if (!IsHeavyLifting(inst)) {
+    graph.setTimeout(Math.random() * 4 + 2);
+  }
+}
+
+/** Lua 4321-4371: funnyidle's onenter. */
+function onEnterFunnyIdle(inst: WilsonStateInst): void {
+  const { hunger, sanity } = inst.components;
+  const { mem } = inst.sg;
+  const funnyClip = (name: string) => inst.sg.playClips([clip('funnyidle', name)]);
+  // Not ported (Lua 4322-4331): the player has no temperature.
+  if (hunger && hunger.GetPercent() < HUNGRY_THRESH) {
+    // Lua 4333-4334
+    funnyClip('hungry');
+    inst.SoundEmitter.PlaySound('dontstarve/wilson/hungry');
+  } else if (sanity?.IsInsanityMode() && sanity.GetPercent() < 0.5) {
+    // Lua 4336
+    funnyClip('idle_inaction_sanity');
+  } else if (sanity?.IsLunacyMode() && sanity.GetPercent() > 0.5) {
+    // Lua 4338
+    funnyClip('idle_inaction_lunacy');
+  } else if (inst.customidleanim === undefined) {
+    // Not ported (Lua 4339-4342): groggy. Lua 4344
+    funnyClip('idle_inaction');
+  } else {
+    // Not ported (Lua 4346-4349): skinner:GetItemIdleAnimationData and customidlestate.
+    // Lua 4351-4354
+    if (mem.idlerepeats === undefined) {
+      mem.usecustomidle = Math.random() < 0.5;
+      mem.idlerepeats = 0;
+    }
+    // Lua 4355-4360
+    if (mem.idlerepeats > 1) {
+      mem.idlerepeats -= 1;
+    } else {
+      mem.usecustomidle = !mem.usecustomidle;
+      mem.idlerepeats = mem.usecustomidle ? 1 : Math.ceil((2 + Math.floor(Math.random() * 4)) * 0.5);
+    }
+    // Lua 4361-4369
+    funnyClip(mem.usecustomidle ? inst.customidleanim : 'idle_inaction');
   }
 }
 
@@ -1815,6 +1906,65 @@ const states: WilsonState[] = [
     name: 'idle',
     tags: ['idle', 'canrotate'],
     onenter: (inst, pushanim) => onEnterIdle(inst, pushanim === true),
+    // Lua 4308-4315. Not ported: GetRoyaltyTarget and bow.
+    ontimeout: inst => inst.sg.goToState('funnyidle'),
+  }),
+  State({
+    // Lua 4317-4382
+    name: 'funnyidle',
+    tags: ['idle', 'canrotate'],
+    onenter: onEnterFunnyIdle,
+    events: [
+      EventHandler('animqueueover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // Lua 2782-2805
+    name: 'becomeyounger_wanda',
+    tags: ['nomorph'],
+    onenter: inst => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('wanda_young')]);
+    },
+    timeline: [
+      TimeEvent(0, inst => {
+        inst.SoundEmitter.PlaySound('wanda2/characters/wanda/younger_transition');
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+  }),
+  State({
+    // Lua 2807-2830
+    name: 'becomeolder_wanda',
+    tags: ['nomorph', 'nodangle'],
+    onenter: inst => {
+      ForceStopHeavyLifting(inst);
+      inst.locomotor?.stop();
+      inst.sg.playClips([clip('wanda_old')]);
+    },
+    timeline: [
+      TimeEvent(0, inst => {
+        inst.SoundEmitter.PlaySound('wanda2/characters/wanda/older_transition');
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
   }),
   State({
     name: 'mine_start',
@@ -2492,6 +2642,35 @@ const states: WilsonState[] = [
     },
   }),
   State({
+    // Lua 15248-15276
+    name: 'rewindtime_rebirth',
+    tags: ['busy', 'nopredict', 'silentmorph'],
+    onenter: inst => {
+      inst.controllerEnabled = false;
+      inst.sg.playClips([clip('death_reverse')]);
+      inst.components.health?.SetInvincible(false);
+      inst.ShowHUD(false);
+      // Not ported: the camera has no per-player distance. inst:SetCameraDistance(12)
+    },
+    timeline: [
+      TimeEvent(FRAMES, inst => {
+        inst.SoundEmitter.PlaySound('wanda1/wanda/rewindtime_rebirth');
+      }),
+    ],
+    events: [
+      EventHandler('animover', inst => {
+        if (inst.sg.animationDone) {
+          inst.sg.goToState('idle');
+        }
+      }),
+    ],
+    onexit: inst => {
+      SetSleeperAwakeState(inst);
+      inst.ShowHUD(true);
+      // Not ported: inst:SetCameraDistance(), and SerializeUserSession, as the game saves whole worlds.
+    },
+  }),
+  State({
     // SGwilson.lua death, the unmounted Wilson branch (no vinesave, backup body, revivable corpse or hosted death).
     // animover hands the player to player_common's OnMakePlayerGhost (ghostenabled); the revivable corpse and playerdied branches are not ported.
     name: 'death',
@@ -2501,9 +2680,11 @@ const states: WilsonState[] = [
       inst.locomotor?.stop();
       inst.sg.releaseAction();
       inst.SoundEmitter.PlaySound('dontstarve/wilson/death');
-      inst.SoundEmitter.PlaySound('dontstarve/characters/maxwell/death_voice');
+      if (!inst.hasTag('mime')) {
+        inst.SoundEmitter.PlaySound(CharacterSound(inst, 'death_voice', 'dontstarve/characters/maxwell/death_voice'));
+      }
       inst.deathHost?.dropEverything();
-      inst.sg.playClips([clip('death')]);
+      inst.sg.playClips([clip('death', inst.deathanimoverride)]);
       // playercontroller:Enable(false)
       inst.controllerEnabled = false;
     },
@@ -3856,7 +4037,7 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
 
   constructor(
     inst: WilsonStateInst,
-    initial: 'idle' | 'appear' | 'portal_rez' | 'amulet_rebirth' | 'rebirth' = 'idle',
+    initial: 'idle' | 'appear' | 'portal_rez' | 'amulet_rebirth' | 'rebirth' | 'rewindtime_rebirth' = 'idle',
     loading = false,
     source?: RebirthSource,
   ) {
@@ -4081,6 +4262,18 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
         inst.sg.goToState('toolbroke', data.tool);
       }
     });
+    // Lua 2166-2171
+    this.listenForEvent('becomeyounger_wanda', inst => {
+      if (inst.sg.hasStateTag('idle')) {
+        inst.sg.goToState('becomeyounger_wanda');
+      }
+    });
+    // Lua 2173-2178
+    this.listenForEvent('becomeolder_wanda', inst => {
+      if (inst.sg.hasStateTag('idle')) {
+        inst.sg.goToState('becomeolder_wanda');
+      }
+    });
     // Lua 2234-2239. inst:HasTag("busy") is the state tag the stategraph gives the entity.
     this.listenForEvent('fishingcancel', inst => {
       if (inst.sg.hasStateTag('fishing') && !inst.sg.hasStateTag('busy')) {
@@ -4096,7 +4289,17 @@ export class WilsonStateGraph extends StateGraphInstance<WilsonStateInst, Wilson
     return Math.max(0, GetTime() - this.clipStartedAt);
   }
   get isOneShot(): boolean {
-    return !['idle', 'walk', 'run', 'jump', 'emote'].includes(this.stateName);
+    return ![
+      'idle',
+      'walk',
+      'run',
+      'jump',
+      'emote',
+      // Without a busy tag, locomote leaves them.
+      'funnyidle',
+      'becomeyounger_wanda',
+      'becomeolder_wanda',
+    ].includes(this.stateName);
   }
   /** inst:HasTag("playerghost"): SGwilsonghost replaced SGwilson. */
   get isGhost(): boolean {

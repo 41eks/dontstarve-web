@@ -1,4 +1,5 @@
 import { Age, type AgeSave } from '../../componets/src/age';
+import { WorkMultiplier } from '../../componets/src/workmultiplier';
 import { Attuner, type AttunableProxy } from '../../componets/src/attuner';
 import { ColourTweener } from '../../componets/src/colourtweener';
 import type { EntityEventData } from '../../componets/src/entityEvents';
@@ -55,6 +56,8 @@ import { Builder, type BuilderWorld } from '../../componets/src/builder';
 import type { WilsonSoulHopHost } from '../../stategraphs/src/SGwilson';
 import type { PlayerAction } from '../../stategraphs/src/actionfns';
 import { SlipperyFeet, WILSON_RUN_SPEED } from '../../componets/src/slipperyfeet';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { Combat } from '../../componets/src/combat';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { Embarker } from '../../componets/src/embarker';
 import type { Locomotor, PlatformHopMap } from './locomotor';
@@ -261,6 +264,8 @@ export type PlayerCarryItem =
  */
 const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   'player_idles.zip',
+  // SGwilson's funnyidle.
+  'player_idles_lunacy.zip',
   'player_basic.zip',
   'player_actions.zip',
   'player_actions_axe.zip',
@@ -295,8 +300,17 @@ const PLAYER_ANIMATION_ARCHIVES: readonly string[] = [
   // player_common.lua: SGwilson's bundle states' wrap_pre, wrap_loop and wrap_pst.
   'player_wrap_bundle.zip',
   'player_channel.zip',
+  // player_common.lua: SGwilson's pocket watch states, their portal and rewindtime_rebirth.
+  'player_actions_useitem.zip',
+  'player_actions_reversedeath.zip',
+  'player_pocketwatch_portal.zip',
   ...Object.values(EMOTES).map(definition => definition.archive),
 ];
+/** tuning.lua */
+const UNARMED_DAMAGE = 10;
+const WILSON_ATTACK_PERIOD = 0.4;
+const DEFAULT_ATTACK_RANGE = 2;
+
 export type PlayerBody = CANNON.Body & { canJump: boolean };
 
 export interface PlayerPrefab {
@@ -325,7 +339,27 @@ export class PlayerInstance extends PrefabInstance {
   readonly userid = 'local';
   isplayer!: boolean;
   ghostenabled!: boolean;
-  skeleton_prefab!: string;
+  /** Undefined for a character that leaves no skeleton. */
+  skeleton_prefab?: string;
+  /** SGwilson's voice: the character's own path, and the sounds that stand for its talk and hurt events. */
+  talker_path_override?: string;
+  talksoundoverride?: SoundEventPath;
+  hurtsoundoverride?: SoundEventPath;
+  /** SGwilson funnyidle's and death's clips of the character's own. */
+  customidleanim?: string;
+  deathanimoverride?: string;
+  /** player_common_extensions.lua DoActualRez: the skin mode it comes back to life in, and its health's scale. */
+  overrideskinmode?: string;
+  resurrect_multiplier?: number;
+  /** player_common_extensions.lua OnPlayerDeath: where a second chance watch takes the ghost. */
+  last_death_position?: THREE.Vector3;
+  last_death_shardid?: string;
+  /** wanda.lua: the age she is drawn and heard at, and her pending change of skin. */
+  age_state?: 'young' | 'normal' | 'old';
+  queued_skinmode?: string;
+  updateskinmodetask?: EntityTask;
+  _no_healing?: boolean;
+  _wasnomorph?: boolean;
   /** Lua 2944-2947. The character callbacks captured after master_postinit. */
   _OnSave?: typeof OnSave;
   _OnPreLoad?: typeof OnPreLoad;
@@ -356,7 +390,12 @@ export class PlayerInstance extends PrefabInstance {
       /** player_common.lua master_postinit AddComponent("sleepingbaguser"), on game time. */
       sleepingbaguser?: SleepingBagUser;
       slipperyfeet?: SlipperyFeet;
-      /** wanda.lua master_postinit AddComponent("oldager"); no ported character has it yet. */
+      /** player_common.lua AddComponent("workmultiplier"). */
+      workmultiplier?: WorkMultiplier<PlayerInstance>;
+      /** wanda.lua master_postinit AddComponent("positionalwarp") and AddComponent("staffsanity"). */
+      positionalwarp?: import('../../componets/src/positionalwarp').PositionalWarp;
+      staffsanity?: import('../../componets/src/staffsanity').StaffSanity;
+      /** wanda.lua master_postinit AddComponent("oldager"). */
       oldager?: import('../../componets/src/oldager').OldAger;
       /** woodie.lua master_postinit AddComponent("wereness"); no ported character has it yet. */
       wereness?: import('../../componets/src/wereness').Wereness;
@@ -364,7 +403,7 @@ export class PlayerInstance extends PrefabInstance {
       embarker?: Embarker;
       /** player_common.lua master_postinit AddComponent("skinner"): the base skin and clothing it wears. */
       skinner?: Skinner;
-      /** player_common.lua AddComponent("combat"), bound by the scene with its weapon lookup. */
+      /** player_common.lua AddComponent("combat"). */
       combat?: import('../../componets/src/combat').Combat;
       /** reader.lua, which ACTIONS.READ reaches on the doer; bound by the scene with the books' world services. */
       reader?: import('../../componets/src/reader').Reader<PlayerInstance, import('./books').BookWorld>;
@@ -1476,16 +1515,19 @@ function fn(
   // Lua 2693-2694
   addComponent(inst, 'locomotor', LocoMotor);
   ConfigurePlayerLocomotor(inst);
-  // Not ported (Lua 2696-2718): the scene binds combat with the weapon lookup. No seasonal modes or player swapping.
-  //   inst:AddComponent("seamlessplayerswapper")
-  //   inst:AddComponent("combat")
-  //   inst.components.combat:SetDefaultDamage(TUNING.UNARMED_DAMAGE)
+  // Not ported (Lua 2696): no player swapping. inst:AddComponent("seamlessplayerswapper")
+  // Lua 2698-2699
+  const combat = addComponent(inst, 'combat', Combat);
+  combat.SetDefaultDamage(UNARMED_DAMAGE);
+  // Not ported (Lua 2700-2703): the player's battle cries, hit effect symbol and PvP.
   //   inst.components.combat.GetGiveUpString = giveupstring
   //   inst.components.combat.GetBattleCryString = battlecrystring
   //   inst.components.combat.hiteffectsymbol = "torso"
   //   inst.components.combat.pvp_damagemod = TUNING.PVP_DAMAGE_MOD
-  //   inst.components.combat:SetAttackPeriod(TUNING.WILSON_ATTACK_PERIOD)
-  //   inst.components.combat:SetRange(TUNING.DEFAULT_ATTACK_RANGE)
+  // Lua 2704-2705
+  combat.SetAttackPeriod(WILSON_ATTACK_PERIOD);
+  combat.SetRange(dstUnitsToWorld(DEFAULT_ATTACK_RANGE));
+  // Not ported (Lua 2707-2718): damage types, planar damage and the event game modes.
   //   inst:AddComponent("damagetyperesist")
   //   inst:AddComponent("damagetypebonus")
   //   inst:AddComponent("planardamage")
@@ -1558,10 +1600,12 @@ function fn(
   //   inst:AddComponent("pinnable")
   // Lua 2828-2829
   addPlayerDebuffable(inst);
-  // Not ported (Lua 2830-2837): elixir symbols, work multipliers and grogginess.
+  // Not ported (Lua 2830-2831): elixir symbols.
   //   inst.components.debuffable.ondebuffadded = fns.OnDebuffAdded
   //   inst.components.debuffable.ondebuffremoved = fns.OnDebuffRemoved
-  //   inst:AddComponent("workmultiplier")
+  // Lua 2833
+  addComponent(inst, 'workmultiplier', WorkMultiplier<PlayerInstance>);
+  // Not ported (Lua 2835-2837): grogginess.
   //   inst:AddComponent("grogginess")
   //   inst.components.grogginess:SetResistance(3)
   //   inst.components.grogginess:SetKnockOutTest(ex_fns.ShouldKnockout)

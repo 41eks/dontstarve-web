@@ -18,7 +18,12 @@ export interface CharacterDetailsWidget extends Widget {
 }
 
 // constants.lua 2724-2743. Not ported: the characters that are not imported.
-const CHARACTER_BUTTON_OFFSET: Readonly<Record<string, number>> = { wilson: -51, wortox: -53, default: -47 };
+const CHARACTER_BUTTON_OFFSET: Readonly<Record<string, number>> = {
+  wilson: -51,
+  wortox: -53,
+  wanda: -51,
+  default: -47,
+};
 const CHARACTER_BUTTON_SCALE: Readonly<Record<string, number>> = { default: 0.23 };
 
 // characterbutton.lua's head plays idle_loop_ui of the wilson bank, from the archive that holds it.

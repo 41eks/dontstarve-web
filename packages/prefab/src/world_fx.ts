@@ -14,7 +14,8 @@ interface FxDefinition {
   /** The archive of fx.lua `bank` when the clip is not in the build's (ocean_splash_small1: splash_weregoose_fx). */
   readonly animArchive?: string;
   readonly bank: string;
-  readonly anim: string;
+  /** The clip, or fx.lua's function that picks one for each effect. */
+  readonly anim: string | (() => string);
   readonly sound?: SoundEventPath;
   /** fx.lua `sounddelay`: seconds before `sound` plays. */
   readonly soundDelay?: number;
@@ -48,6 +49,13 @@ interface FxDefinition {
 
 /** fx.lua: SetScale(math.random() < .5 and scale or -scale, scale). */
 const RandomFlip = (scale: number): readonly [number, number] => [Math.random() < 0.5 ? scale : -scale, scale];
+
+const WANDA_ATTACK_FX = {
+  archive: 'pocketwatch_weapon_fx.zip',
+  bank: 'pocketwatch_weapon_fx',
+  facings: 4,
+  finalOffset: 1,
+} as const;
 
 /**
  * prefabs/fx.lua entries that play one animation at a world position, optionally play a sound and remove
@@ -243,6 +251,35 @@ const FX_PREFABS = {
   },
   // brokentool.lua PlayBrokenAnim. Its MakeInventoryPhysics is not ported: the art stays where the tool broke.
   brokentool: { archive: 'broken_tool.zip', bank: 'broketool', anim: 'used' },
+  // fx.lua oldager_become_younger_back_fx (nofaced): FinalOffsetNegative1, behind Wanda.
+  oldager_become_younger_back_fx: {
+    archive: 'wanda_time_fx.zip',
+    bank: 'wanda_time_fx',
+    anim: 'younger_bottom',
+    finalOffset: -1,
+  },
+  // fx.lua wanda_attack_*: where a shadow weapon of a grown Wanda lands.
+  wanda_attack_pocketwatch_old_fx: {
+    ...WANDA_ATTACK_FX,
+    anim: () => `idle_big_${1 + Math.floor(Math.random() * 3)}`,
+    sound: 'wanda2/characters/wanda/watch/weapon/shadow_hit_old',
+  },
+  wanda_attack_pocketwatch_normal_fx: {
+    ...WANDA_ATTACK_FX,
+    anim: () => `idle_med_${1 + Math.floor(Math.random() * 3)}`,
+    sound: 'wanda2/characters/wanda/watch/weapon/nightmare_FX',
+  },
+  wanda_attack_shadowweapon_old_fx: {
+    ...WANDA_ATTACK_FX,
+    anim: () => `idle_big_${1 + Math.floor(Math.random() * 3)}`,
+    sound: 'wanda2/characters/wanda/watch/weapon/shadow_hit',
+    hideLayers: ['white'],
+  },
+  wanda_attack_shadowweapon_normal_fx: {
+    ...WANDA_ATTACK_FX,
+    anim: () => `idle_med_${1 + Math.floor(Math.random() * 3)}`,
+    sound: 'wanda2/characters/wanda/watch/weapon/nightmare_FX',
+  },
   // fx.lua crater_steam_fx1..4 / slow_steam_fx1..5 (hotspring.lua push_special_idle): bank = build, anim steam<N>, FinalOffset1.
   crater_steam_fx1: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam1', finalOffset: 1 },
   crater_steam_fx2: { archive: 'crater_steam.zip', bank: 'crater_steam', anim: 'steam2', finalOffset: 1 },
@@ -277,7 +314,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     archive,
     animArchive = archive,
     bank,
-    anim,
+    anim: animOf,
     sound,
     soundDelay = 0,
     sound2,
@@ -296,6 +333,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
   } = definition;
   return {
     fn: () => {
+      const anim = typeof animOf === 'string' ? animOf : animOf();
       // One with levels plays nothing until SetLevel, whose clip is then drawn even while the art loads.
       const inst = new PrefabInstance(
         prefab,

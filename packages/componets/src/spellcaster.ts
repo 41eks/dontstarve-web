@@ -9,7 +9,7 @@ export interface SpellCastDoer {
   hasTag(tag: string): boolean;
   readonly components: {
     sanity?: { DoDelta(delta: number): void };
-    staffsanity?: { doCastingDelta(delta: number): void };
+    staffsanity?: { DoCastingDelta(delta: number): void };
     combat?: Pick<Combat, 'CanTarget'>;
   };
 }

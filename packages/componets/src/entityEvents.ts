@@ -120,6 +120,8 @@ export interface EntityEventData {
     readonly equipslot: import('../../inventory/src/types').EquipmentKind;
     readonly announce?: string;
   };
+  /** rechargeable.lua SetCharge. */
+  rechargechange: { readonly percent: number; readonly overtime?: boolean };
   /** stategraph.lua GoToState. */
   newstate: { readonly statename: string };
   /** health.lua SetVal, at zero health; a creature without health pushes it without data. */

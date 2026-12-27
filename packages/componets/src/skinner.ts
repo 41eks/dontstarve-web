@@ -166,7 +166,7 @@ export function SetSkinsOnAnim(
     if (clothing === undefined) {
       continue;
     }
-    // Not ported (Lua 124-178): the skin modes of wolfgang, wormwood, wurt and wanda; the characters are not ported.
+    // Not ported (Lua 124-171): the skin modes of wolfgang, wormwood and wurt; the characters are not ported.
     //   --wolfgang
     //   if skintype == "wimpy_skin" and CLOTHING[name].symbol_overrides_skinny then
     //     src_symbols = CLOTHING[name].symbol_overrides_skinny
@@ -210,10 +210,9 @@ export function SetSkinsOnAnim(
     //   --wurt
     //   elseif skintype == "powerup" and CLOTHING[name].symbol_overrides_powerup then
     //     src_symbols = CLOTHING[name].symbol_overrides_powerup
-    //   --wanda
-    //   elseif skintype == "old_skin" and CLOTHING[name].symbol_overrides_old then
-    //     src_symbols = CLOTHING[name].symbol_overrides_old
     //   end
+    // Lua 173-176: wanda
+    const src_symbols = skintype === 'old_skin' ? clothing.symbol_overrides_old : undefined;
 
     // Lua 180-183: a secondary set of alternate src_symbols
     const src_symbols_alt =
@@ -241,7 +240,7 @@ export function SetSkinsOnAnim(
         continue;
       }
       // Lua 216-222
-      const src_sym = src_symbols_alt?.[sym] ?? sym;
+      const src_sym = src_symbols_alt?.[sym] ?? src_symbols?.[sym] ?? sym;
       // Lua 224-235
       const real_build = GetBuildForItem(name);
       if (sym === 'torso') {

@@ -33,7 +33,7 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   isequipped = false;
   onequipfn?: EquippableOnEquipFn<Inst>;
   onunequipfn?: EquippableOnUnequipFn<Inst>;
-  private readonly inst: Inst;
+  readonly inst: Inst;
   /** The owner's view for this equip; its AnimState slot is closed after onunequip. */
   private view?: EquipmentOwnerView;
 

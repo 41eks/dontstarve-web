@@ -259,7 +259,7 @@ disposalEvents.on('dispose', () => {
 // health.lua pushes "death" when health reaches 0; SGwilson.lua's death state drops everything and plays the clip.
 playerInstance.deathHost = {
   dropEverything: () => {
-    inventory.DropEverything();
+    inventory.DropEverything(true);
   },
   // TheWorld.Map:IsPassableAtPoint: neither open ocean nor the void.
   isPassableAtPoint: () =>

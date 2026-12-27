@@ -29,7 +29,7 @@ export interface PickupDoer extends InventoryActor {
     sanity?: { DoDelta(delta: number): void };
     combat?: import('../../componets/src/combat').Combat;
     sleepingbaguser?: import('../../componets/src/sleepingbag').SleepingBagSleeper;
-    staffsanity?: { doCastingDelta(delta: number): void };
+    staffsanity?: { DoCastingDelta(delta: number): void };
     /** health.lua, which ACTIONS.HEAL heals when the doer heals itself. */
     health?: import('../../componets/src/health').Health;
     /** eater.lua, which ACTIONS.EAT reaches on the doer. */
@@ -41,6 +41,12 @@ export interface PickupDoer extends InventoryActor {
 /** The inst a PICKUP targets: in the scene, unowned and not flying off as a projectile. */
 export function canPickUp(inst: ItemEntity): boolean {
   return !inst.isRemoved && !inst.inlimbo && !inst.components.inventoryitem.owner;
+}
+
+/** actions.lua 910: the doer's inventory lifts nothing heavy. */
+export function refusesHeavyLifting(inst: ItemEntity, doer: { readonly components: { inventory: object } }): boolean {
+  const { inventory } = doer.components;
+  return 'noheavylifting' in inventory && inventory.noheavylifting === true && inst.hasTag('heavy');
 }
 
 /** actions.lua PICKUP.fn: validate, notify the doer, then equip or give the original inst. */
@@ -63,6 +69,10 @@ export function performPickupAction(
     return false;
   }
   if (inst.components.container?.IsOpenedByOthers(doer)) {
+    return false;
+  }
+  // actions.lua 910-911: the reason NO_HEAVY_LIFTING is the action's.
+  if (refusesHeavyLifting(inst, doer)) {
     return false;
   }
   doer.PushEvent('onpickupitem', { item: inst });

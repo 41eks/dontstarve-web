@@ -3,6 +3,7 @@ import { batch, createMemo, createSignal, readonlySignal } from '@dontstarve-web
 import type { EquipmentKind } from '../../inventory/src/types';
 import type { Equippable, EquippableOwner } from './equippable';
 import type { SanityAura, SanityAuraObserver } from './sanityaura';
+import type { LuaFn } from './luaFn';
 import { SourceModifierList } from './sourcemodifierlist';
 
 /** tuning.lua SANITY_AURA_SEACH_RANGE, in DST units. */
@@ -24,6 +25,9 @@ export interface SanityAuraWorld {
 /** SourceModifierList.boolean */
 const booleanModifiers = () => new SourceModifierList(0, Math.max);
 
+/** The worn item's equippable; get_equippable_dappernessfn reads its inst's tags. */
+export type SanityEquippable = Pick<Equippable, 'GetDapperness' | 'inst'>;
+
 export interface SanityInst extends EquippableOwner {
   /** EntityScript:StartUpdatingComponent. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
@@ -31,7 +35,7 @@ export interface SanityInst extends EquippableOwner {
     inventory?: {
       GetEquippedItem(slot: EquipmentKind): {
         readonly isRemoved: boolean;
-        readonly components: { equippable?: Pick<Equippable, 'GetDapperness'> };
+        readonly components: { equippable?: SanityEquippable };
       } | null;
     };
     health?: { IsInvincible(): boolean };
@@ -117,6 +121,8 @@ export class Sanity {
   private readonly sanity_aura_immunities = new Map<string, SourceModifierList>();
   private readonly auraWorld?: SanityAuraWorld;
   custom_rate_fn?: (inst: SanityInst, dt: number) => number;
+  /** sanity.lua get_equippable_dappernessfn(owner, equippable): an equipped item's dapperness for this owner. */
+  get_equippable_dappernessfn?: LuaFn<[owner: SanityInst, equippable: SanityEquippable], number>;
   redirect?: (inst: SanityInst, delta: number, overtime?: boolean) => void;
   onSane?: (inst: SanityInst) => void;
   onInsane?: (inst: SanityInst) => void;
@@ -332,7 +338,13 @@ export class Sanity {
       for (const slot of ['hand', 'head', 'body'] as const) {
         const item = this.inst.components.inventory?.GetEquippedItem(slot);
         if (item && !item.isRemoved) {
-          dapperness += item.components.equippable?.GetDapperness(this.inst, this.no_moisture_penalty) ?? 0;
+          const { equippable } = item.components;
+          if (equippable) {
+            // Lua 517
+            dapperness +=
+              this.get_equippable_dappernessfn?.(this.inst, equippable) ??
+              equippable.GetDapperness(this.inst, this.no_moisture_penalty);
+          }
         }
       }
       dapperness *= this.dapperness_mult;

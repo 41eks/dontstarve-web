@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 # wilson speaks STRINGS.CHARACTERS.GENERIC; only playable characters with their own speech are kept.
-CHARACTERS = ('GENERIC', 'WORTOX')
+CHARACTERS = ('GENERIC', 'WORTOX', 'WANDA')
 CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_SMOLDERING',
                   # SGwilson.lua tent: GetString(inst, failreason).
                   'ANNOUNCE_DESPAWN', 'ANNOUNCE_NODAYSLEEP', 'ANNOUNCE_NONIGHTSIESTA', 'ANNOUNCE_NOSLEEPONFIRE', 'ANNOUNCE_NOHUNGERSLEEP',
@@ -13,12 +13,18 @@ CHARACTER_KEYS = ('DESCRIBE', 'DESCRIBE_GENERIC', 'DESCRIBE_TOODARK', 'DESCRIBE_
                   # actions.lua INTERACT_WITH and farmplantstress.lua GetStressDescription.
                   'ANNOUNCE_TALK_TO_PLANTS', 'DESCRIBE_PLANTHAPPY', 'DESCRIBE_PLANTSTRESSED', 'DESCRIBE_PLANTVERYSTRESSED',
                   # wardrobe.lua OnIgnite and SGwilson.lua openwardrobe.
-                  'ANNOUNCE_NOWARDROBEONFIRE')
+                  'ANNOUNCE_NOWARDROBEONFIRE',
+                  # wanda.lua, pocketwatch.lua and pocketwatch_portal.lua.
+                  'ANNOUNCE_WANDA_NORMALTOOLD', 'ANNOUNCE_WANDA_YOUNGTONORMAL', 'ANNOUNCE_WANDA_OLDTONORMAL',
+                  'ANNOUNCE_WANDA_NORMALTOYOUNG', 'ANNOUNCE_POCKETWATCH_MARK', 'ANNOUNCE_POCKETWATCH_RECALL',
+                  'ANNOUNCE_POCKETWATCH_PORTAL', 'ANNOUNCE_POCKETWATCH_OPEN_PORTAL',
+                  'ANNOUNCE_POCKETWATCH_OPEN_PORTAL_DIFFERENTSHARD')
 ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"')
 
 
 # GetActionFailString(inst, action, reason): the ported actions' failure lines and each character's fallback.
-ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'ROW_FAIL', 'USEKLAUSSACKKEY')
+ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'ROW_FAIL', 'USEKLAUSSACKKEY', 'PICKUP',
+                     'CAST_POCKETWATCH', 'DISMANTLE_POCKETWATCH')
 
 
 # worm.lua displaynamefn: STRINGS.NAMES of what the worm looks like; nightmarefissure.lua, shadowthrall_horns.lua and

@@ -100,7 +100,7 @@ it('slides a running player over a slipperyfeettarget, then falls on held input 
 it('does not accumulate while standing, slips more slowly when walking off the ice, and lets the slide finish by itself', () => {
   const standing = setup();
   standing.step(120);
-  expect(standing.graph.stateName).toBe('idle');
+  expect(standing.graph.hasStateTag('idle')).toBe(true);
   expect(standing.feet.slippiness).toBe(0);
 
   const { graph, feet, step, position } = setup();
