@@ -176,6 +176,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `dragonflychest`：`dragonfly_chest.lua` 没有自己的 `OnSave` 且不能燃烧，迁移 `container.items`（12 格，与箱子相同的物品转换）与未升级的 `upgradeable`（`numupgrades = 0`）；已升级的箱子支持超上限堆叠，转换时将该箱子记入 `skippedEntities`。导入保留未升级箱子的 `skinname`，遇到运行时派生的 `dragonflychest_upgraded_*` 皮肤则报错。
 - `dragonfly`：迁移 `playercombat`、`health`（含 `penalty`）、`moisture`、`rampingspawner`（`spawns` 换成已导入熔岩虫的实体 ID）、`knownlocations` 的 `home` 与 `spawnpoint`、`timer.groundpound_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性；物品栏必须为空，未知字段报错。
 - `beequeen`：迁移 `boost`、`health`、`knownlocations.spawnpoint`、`timer` 的 `spawnguards_cd`／`focustarget_cd` 及 `sleeper`／`freezable`／`explosiveresist` 的抗性。`beeguard`：迁移 `health`、`knownlocations.queenoffset`、`entitytracker.queen`（换成已导入蜂后的实体 ID）及两种抗性；带 `friendid` 的友方蜂卫未移植，遇到时报错。
+- `beequeenhive`：迁移 `queenkilled`、`timer` 的五个生长计时器，以及 `entitytracker` 的 `hive`／`queen`（换成已导入实体的 ID）；未知字段报错。`beequeenhivegrown` 的 `hiveregen` 上限为 240 秒（小蜂巢）。
 - `dragonflyfurnace`：`dragonfurnace.lua` 的普通炉子只迁移 `container.items`（4 格）；`incinerator`、`heater` 不存档，`salad` 属于未移植的 `saladfurnace`，与其他字段一样报错。`skinname` 保留在导入记录上。`Cluster_65` 最新洞穴快照 `0000000145` 导入 1 个。
 - `wardrobe`：`wardrobe.lua` 只保存 `burnt`，写入 `building.burnt`。`Cluster_65` 最新地表快照 `0000000315` 导入 1 个。
 - `mushroom_light`、`mushroom_light2`：`mushroom_light.lua` 只保存 `burnt`，写入 `building.burnt`；`container.items`（4 格）与 `lunarhailbuildup`（`workleft` 至多 3）由各自组件保存，烧毁的灯带 `container` 时报错，其他未知字段同样报错。`skinname` 保留在导入记录上。`Cluster_65` 的地表与洞穴快照中都没有。

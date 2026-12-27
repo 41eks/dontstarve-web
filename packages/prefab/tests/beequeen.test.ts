@@ -555,6 +555,8 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
     }
   });
   inst = context.prefabs.spawn(prefab, position) as typeof inst;
+  const hivebase = { queenkilled: false };
+  inst.hivebase = hivebase as BeeQueenInstance['hivebase'];
   context.spawnPrefab.mockImplementation(name => {
     line('SpawnPrefab', name);
     if (name === BEEGUARD_ID) {
@@ -695,7 +697,7 @@ async function replay(context: Context, prefab: string, { scenario, replay: reco
       sample();
     }
   }
-  return { inst, trace, tries, destinations, fields };
+  return { inst, trace, tries, destinations, fields, hivebase };
 }
 
 const collapse = <T>(values: readonly T[]) => values.filter((value, i) => value !== values[i - 1]);
@@ -709,6 +711,10 @@ it.each(RECORDINGS)('replays %s %s as the Lua recording does', async (prefab, _n
   vi.spyOn(console, 'log').mockImplementation(() => {});
   try {
     const run = await replay(context, prefab, recording);
+    if (prefab === BEEQUEEN_ID && recording.scenario.name === 'replay-death') {
+      // SGbeequeen.lua 400-402: the hole she was called from learns that she was killed.
+      expect(run.hivebase.queenkilled).toBe(true);
+    }
     const { operations } = recording.replay!;
     const self = operations.find(o => o.kind === 'transition')!.entity;
     // The velocity is set every tick.

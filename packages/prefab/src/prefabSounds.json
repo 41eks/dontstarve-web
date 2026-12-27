@@ -627,10 +627,12 @@
    "dontstarve/bee/beehive_hit"
   ],
   "beequeenhive": [
-   "dontstarve/creatures/together/bee_queen/hive_hit"
+   "dontstarve/creatures/together/bee_queen/hive_hit",
+   "dontstarve/creatures/together/bee_queen/hive_grow"
   ],
   "beequeenhivegrown": [
-   "dontstarve/creatures/together/bee_queen/hive_hit"
+   "dontstarve/creatures/together/bee_queen/hive_hit",
+   "dontstarve/creatures/together/bee_queen/hive_grow"
   ],
   "beeswax_spray_fx": [
    "qol1/wax_spray/effect"

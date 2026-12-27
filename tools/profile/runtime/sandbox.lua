@@ -244,7 +244,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
             -- recorded (`reader` adds a viewer); `event`, a listener and its data; `save`, OnSave's recorded data.
             -- scenario.spawnStubs: recorder.spawnPrefab answers them before the prefab resolver.
             for _, step in ipairs(scenario.steps or {}) do
-                time = step.time or time if step.worldReturns then recorder.setWorldReturns(step.worldReturns) end -- worldReturns: new answers of scenario.worldReturns methods.
+                local entity = step.on and recorder.spawnedEntity(step.on) or entity time = step.time or time if step.worldReturns then recorder.setWorldReturns(step.worldReturns) end -- worldReturns: new answers of scenario.worldReturns methods.
                 local step_random = math.random if step.random then math.random = function(...) if select("#", ...) > 0 then return step_random(...) end return step.random end end if step.call then
                     local callback = entity[step.call[1]]
                     local call_args = table.pack(table.unpack(step.call, 2))
@@ -313,7 +313,7 @@ return function(recorder, read_source, prefab_file, prefab_id, scenario, extra_r
                     local data = step.event[2]
                     if type(data) == "table" then
                         for key, value in pairs(data) do data[key] = recorder.argument(entity, value) end
-                    end
+                    end -- A step's `on`: the last SpawnPrefab child of that name is the entity the step runs on.
                     recorder.sendEvent(entity, step.event[1], step.world and env.TheWorld or entity, data)
                 elseif step.save then
                     local data = {}

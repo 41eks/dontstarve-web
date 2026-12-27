@@ -1370,9 +1370,17 @@ ENTITIES = {
         onload=(bulb_light('lightflierFlower', timer_required=False),)),
     # houndbone.lua OnSave: data.bonetype (1..3). The legacy `anim` field is no longer written, and workable saves nothing.
     'houndbone': entity({'bonetype': integer(1, 3, ('houndbone', 'bonetype'))}, required=('bonetype',)),
-    # beequeenhive.lua: workable.savestate = true; timer.lua saves an optional hiveregen task.
+    # beequeenhive.lua base_fn: OnBaseSave's queenkilled, the one growth being timed and the hive or queen it tracks.
+    'beequeenhive': entity({
+        'queenkilled': flag('queenkilled'),
+        'timer': timers({'firsthivegrowth': ordered(10), 'shorthivegrowth': ordered(10),
+                         **{name: ordered(3200) for name in ('hivegrowth1', 'hivegrowth2', 'hivegrowth')}}, into='timer'),
+        'entitytracker': entity_tracker(('hive', 'queen'), link=True),
+    }, empty=True),
+    # beequeenhive.lua fn: workable.savestate = true; timer.lua saves an optional hiveregen task, 8 segments after a
+    # short growth.
     'beequeenhivegrown': entity({'workable': work_left(16, maxwork=16, require_maxwork=True, keep='workable'),
-                                 'timer': timers({'hiveregen': ordered(120)}, exact=True, into='timer')}),
+                                 'timer': timers({'hiveregen': ordered(240)}, exact=True, into='timer')}),
     'cave_fern': cave_fern(),
     'cave_fern_withered': cave_fern(),
     'stalagmite': rock(),

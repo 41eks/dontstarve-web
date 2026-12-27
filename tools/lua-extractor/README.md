@@ -1599,15 +1599,47 @@ pnpm extract:lua --prefab beequeenhivegrown --check
 | `load-16`, `-14`, `-12`, `-9`, `-1` | `workable:OnLoad`, then `inst.OnLoad` | Honey level 3, 2, 1, 0, 0. |
 
 `clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists, beside the functions of the `beequeenhive` base
-(growth, `EnableBase`, `OnQueenRemoved`, `OnBase*`, `Base*`, `base_fn`; not applicable to this prefab):
+(growth, `EnableBase`, `OnQueenRemoved`, `OnBase*`, `Base*`, `base_fn`; the [next profile](#bee-queen-hive-base-beequeenhive) runs them):
 
 - `CreatePhysicsEntity`, `OnPhysRadDirty`, `OnCleanupPhysTask`, `PushPhysRad` (23-71): the growing hive's push, which only
   the base starts and which a client answers.
-- `DoSpawnQueen` 151-155: `hivebase`, which the base sets.
+- `DoSpawnQueen` 151-155: `hivebase`, which the base sets; recorded by the `beequeenhive` profile.
 - `OnWorked` 174-175: the early return of a hive that is not workable, which the original `workable:WorkedBy` never calls.
 
 A living call argument takes components too: `entity:<tag>,...:<component>,...` (`entity:player:health`) adds them and a
 `Transform`, with their queries in the scenario's `queries`.
+
+## Bee queen hive base (`beequeenhive`)
+
+The same Lua file and modules. The base spawns `beequeenhivegrown`, which runs its own constructor `fn`; `beequeen` is a
+stand-in with a combat, an sg and `Remove`. `workable`, `timer` and `entitytracker` run their own Lua. There is no
+stategraph, brain or skin, so `--declarations` and `--replay` do not apply.
+
+```sh
+pnpm extract:lua --prefab beequeenhive
+pnpm extract:lua --prefab beequeenhive --unexecuted
+pnpm extract:lua --state-drafts --prefab beequeenhive --scaffold OnHiveGrowthTimer
+pnpm extract:lua --state-drafts --prefab beequeenhive --scaffold base_fn
+pnpm extract:lua --prefab beequeenhive --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` / `master` | construction, status and name | `hole_idle` on `LAYER_BACKGROUND` 3, honey level 0, capsule .9 without giants; `firsthivegrowth` 10 s; "Honey Patch", no status. |
+| `grow-first`, `-asleep` | the timer, then three `animover` | Base hidden, inactive and off the map. Hive: hole→small→medium→large, capsules .9 / 1.5 / 1.9, honey 1, 2 after 4 frames, 3 after 7; workable at the end. Asleep: full size at once. |
+| `hive-removed`, `grow-short`, `-asleep` | the hive's `Remove`, then the timer | The base is back, `shorthivegrowth` 10 s; the next hive has 1 work, `hiveregen` 240 s and no honey. |
+| `queen`, `queen-fled` | 11 works and a roll of .5; her `Remove` | The queen is tracked and no growth runs; when she goes, `shorthivegrowth`. |
+| `queen-killed`, `-asleep` | `queenkilled` before her `Remove`, then each timer | `queenkilled` saved; `hivegrowth1`, `2` and `hivegrowth` of 3200 s; `small` and `medium` on `LAYER_WORLD`, status `GROWING`; the hive starts at `grow_medium_to_large`. |
+| `other-timer` | another timer's name | Nothing. |
+| `load`, `load-queenkilled`, `load-hivegrowth*`, `load-shorthivegrowth` | `OnLoad` with those timers | The stage's clip, layer, capsule and honey; `queenkilled` starts `hivegrowth1`. |
+| `post-pass`, `-hive`, `-queen` | `OnLoadPostPass` over what is tracked, then its `Remove` | The base is held back again and answers the removal. |
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists the hive's own functions (`CalcHoneyLevel`,
+`RefreshHoneyState`, `OnHiveRegenTimer`, parts of `OnWorked` and `fn`; recorded by `beequeenhivegrown`) and
+`OnCleanupPhysTask` (58-61), which clears the net value a client reads.
+
+Recorder additions other profiles can use: a step's `on` runs it on the last `SpawnPrefab` child of that name, and
+`removeEvents: true` makes an entity's `Remove` run the `onremove` listeners other entities registered on it.
 
 ## Forge repair kit (`lunarplant_kit`)
 

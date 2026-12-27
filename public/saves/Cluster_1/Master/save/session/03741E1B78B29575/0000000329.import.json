@@ -569,6 +569,7 @@
     "flower_cave_triple",
     "lightflier_flower",
     "houndbone",
+    "beequeenhive",
     "beequeenhivegrown",
     "cave_fern",
     "cave_fern_withered",
@@ -1531,6 +1532,10 @@
     "houndbone": {
       "source": 62,
       "imported": 62
+    },
+    "beequeenhive": {
+      "source": 1,
+      "imported": 1
     },
     "beequeenhivegrown": {
       "source": 1,
@@ -81229,6 +81234,18 @@
         -255.94
       ],
       "sourceNode": "Lightning Bluff:BG_104:BGLightningBluff"
+    },
+    {
+      "id": "dst_03741E1B78B29575_beequeenhive_id_112117",
+      "prefab": "beequeenhive",
+      "sourceIndex": 1,
+      "sourceId": 112117,
+      "sourcePosition": [
+        -92.8,
+        0,
+        128.37
+      ],
+      "sourceNode": "Beeeees!:2:FlowerPatch"
     },
     {
       "id": "dst_03741E1B78B29575_beequeenhivegrown_id_115661",

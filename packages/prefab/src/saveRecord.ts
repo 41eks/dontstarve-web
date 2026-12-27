@@ -269,6 +269,8 @@ export interface EntityPersistData {
   playercombat?: true;
   /** beequeen.lua OnSave: how far she keeps her soldiers, in DST units, while a boost wears off. */
   boost?: number;
+  /** beequeenhive.lua OnBaseSave: its queen was killed and has not been removed yet. */
+  queenkilled?: true;
   rampingspawner?: import('../../componets/src/rampingspawner').RampingSpawnerSave;
   explosiveresist?: import('../../componets/src/explosiveresist').ExplosiveResistSave;
   /** rocks.lua on_save_moonglass: data.rock_type. */
