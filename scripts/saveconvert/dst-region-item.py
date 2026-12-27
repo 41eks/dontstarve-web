@@ -98,10 +98,14 @@ def item_components(
             if type(value) is not int or not 1 <= value <= 4:
                 raise ValueError(f'{path}: invalid fossil_piece fossiltype {value}')
             components['fossiltype'] = value
-        elif component == 'named' and prefab == 'blueprint':
+        elif component == 'named' and prefab in ('blueprint', 'sketch'):
             if not isinstance(value, dict) or set(value) != {'name'} or not isinstance(value['name'], str):
-                raise ValueError(f'{path}: invalid blueprint name {value}')
+                raise ValueError(f'{path}: invalid {prefab} name {value}')
             components['named'] = value
+        elif component == 'sketchitem' and prefab == 'sketch':
+            if not isinstance(value, str):
+                raise ValueError(f'{path}: invalid sketch item {value}')
+            components['sketchitem'] = value
         elif component == 'recipetouse' and prefab == 'blueprint':
             if not isinstance(value, str):
                 raise ValueError(f'{path}: invalid blueprint recipe {value}')

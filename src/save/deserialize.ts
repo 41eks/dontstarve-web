@@ -10,6 +10,8 @@ import { WORLD_TILES, isOceanTile } from '@dontstarve-web/prefab/turfMap';
 import type { TopologySave } from '@dontstarve-web/prefab/topology';
 import { GROUND_TILE_DEFINITIONS } from '@dontstarve-web/prefab/groundTiles';
 import { BLUEPRINT_ID } from '@dontstarve-web/prefab/blueprint';
+import { SKETCH_ID } from '@dontstarve-web/prefab/sketch';
+import { SKETCH_CONFIG } from '../../packages/prefab/src/generated/sketch.schema';
 import { GROUND_ART_DEFINITIONS, GROUND_ART_VARIANTS } from '@dontstarve-web/prefab/groundItems';
 import { TILE_SIZE } from '@dontstarve-web/prefab/tile';
 import {
@@ -68,6 +70,7 @@ const ITEM_RECORDS = [
   'fossiltype',
   'named',
   'recipetouse',
+  'sketchitem',
   'is_rare',
 ] as const;
 /** inventory.lua's EQUIPSLOTS names, by the equip kind of the item each takes. */
@@ -745,7 +748,14 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       }
       data.fossiltype = fossiltype;
     }
-    if (has('named', prefab === BLUEPRINT_ID)) {
+    if (has('sketchitem', prefab === SKETCH_ID)) {
+      data.sketchitem = choice(
+        o.sketchitem,
+        `${path}.sketchitem`,
+        SKETCH_CONFIG.sketches.map(({ item }) => item),
+      );
+    }
+    if (has('named', prefab === BLUEPRINT_ID || prefab === SKETCH_ID)) {
       const named = object(o.named, `${path}.named`, ['name']);
       data.named = { name: string(named.name, `${path}.named.name`) };
     }

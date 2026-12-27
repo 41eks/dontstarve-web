@@ -3986,6 +3986,116 @@
         "size": "small"
       }
     },
+    "sketch": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/sketch.lua",
+      "name": "草图",
+      "icon": "sketch.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "blueprint_sketch.zip",
+      "buildArchives": [
+        "blueprint_sketch.zip"
+      ],
+      "bank": "blueprint_sketch",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {},
+      "pickupSound": "paper",
+      "inventoryImageVariants": {
+        "chesspiece_clayhound_sketch.tex": {
+          "icon": "chesspiece_clayhound_sketch.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "chesspiece_claywarg_sketch.tex": {
+          "icon": "chesspiece_claywarg_sketch.tex",
+          "atlas": "images/inventoryimages.xml"
+        },
+        "chesspiece_butterfly_sketch.tex": {
+          "icon": "chesspiece_butterfly_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_anchor_sketch.tex": {
+          "icon": "chesspiece_anchor_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_moon_sketch.tex": {
+          "icon": "chesspiece_moon_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_carrat_sketch.tex": {
+          "icon": "chesspiece_carrat_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_malbatross_sketch.tex": {
+          "icon": "chesspiece_malbatross_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_crabking_sketch.tex": {
+          "icon": "chesspiece_crabking_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_beefalo_sketch.tex": {
+          "icon": "chesspiece_beefalo_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_guardianphase3_sketch.tex": {
+          "icon": "chesspiece_guardianphase3_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_kitcoon_sketch.tex": {
+          "icon": "chesspiece_kitcoon_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_catcoon_sketch.tex": {
+          "icon": "chesspiece_catcoon_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_manrabbit_sketch.tex": {
+          "icon": "chesspiece_manrabbit_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_daywalker_sketch.tex": {
+          "icon": "chesspiece_daywalker_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_yotd_sketch.tex": {
+          "icon": "chesspiece_yotd_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_sharkboi_sketch.tex": {
+          "icon": "chesspiece_sharkboi_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_wormboss_sketch.tex": {
+          "icon": "chesspiece_wormboss_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_yots_sketch.tex": {
+          "icon": "chesspiece_yots_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_wagboss_robot_sketch.tex": {
+          "icon": "chesspiece_wagboss_robot_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_wagboss_lunar_sketch.tex": {
+          "icon": "chesspiece_wagboss_lunar_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_yoth_sketch.tex": {
+          "icon": "chesspiece_yoth_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_vault_pillar_guard_sketch.tex": {
+          "icon": "chesspiece_vault_pillar_guard_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        }
+      },
+      "floater": {
+        "size": "med",
+        "scale": 0.75
+      }
+    },
     "bathbomb": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/bathbomb.lua",
       "name": "沐浴球",
@@ -10902,30 +11012,6 @@
       "floater": {
         "size": "large",
         "scale": 0.6
-      }
-    },
-    "sketch": {
-      "source": "databundles/scripts_unpacked/scripts/prefabs/sketch.lua",
-      "name": "{item}草图",
-      "icon": "sketch.tex",
-      "atlas": "images/inventoryimages.xml",
-      "animationArchive": "blueprint_sketch.zip",
-      "buildArchives": [
-        "blueprint_sketch.zip"
-      ],
-      "bank": "blueprint_sketch",
-      "animation": "idle",
-      "loop": false,
-      "symbolOverrides": {},
-      "skinArchives": {},
-      "pickupSound": "paper",
-      "tags": [
-        "_named",
-        "sketch"
-      ],
-      "floater": {
-        "size": "med",
-        "scale": 0.75
       }
     },
     "tentaclespike": {

@@ -92,7 +92,7 @@ export const BEEQUEEN_ART = {
   bank: CONFIG.bank,
 };
 
-// Lua 23-42. The world spawns nothing for chesspiece_beequeen_sketch: not ported.
+// Lua 23-42.
 SetSharedLootTable(BEEQUEEN_ID, CONFIG.lootTable);
 
 // Lua 50-73

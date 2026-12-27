@@ -44,7 +44,9 @@ import { lightbulbPrefabs } from './lightbulb';
 import { wormlightLesserPrefabs } from './wormlight_lesser';
 import { MUTATOR_WATER_ID, spiderMutatorPrefabs } from './spider_mutators';
 import { BEEF_BELL_ID, beefBellPrefab } from './beef_bell';
-import { BLUEPRINT_ID, blueprintPrefabs, SPECIFIC_BLUEPRINT_IDS } from './blueprint';
+import { BLUEPRINT_ID, blueprintPrefabs } from './blueprint';
+import { RENAMED_ITEM_IDS } from './renamedItems';
+import { SKETCH_ID, sketchPrefabs } from './sketch';
 import { CHESTER_EYEBONE_ID, chesterEyebonePrefabs } from './chester_eyebone';
 import { FRUITFLYFRUIT_ID, fruitflyfruitPrefabs } from './fruitflyfruit';
 import { HUTCH_FISHBOWL_ID, hutchFishbowlPrefabs } from './hutch_fishbowl';
@@ -134,8 +136,10 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       MUTATOR_WATER_ID,
       FRUITFLYFRUIT_ID,
       BLUEPRINT_ID,
+      SKETCH_ID,
     ]),
     blueprintPrefabs(world),
+    sketchPrefabs(world),
     plantablePrefabs(world),
     boatItemPrefabs(world),
     {
@@ -277,7 +281,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'cookingrecipecard',
       'scrapbook_page',
       BLUEPRINT_ID,
-      ...SPECIFIC_BLUEPRINT_IDS,
+      SKETCH_ID,
+      ...RENAMED_ITEM_IDS,
       ...TRINKET_IDS,
       'pinecone',
       'acorn',
@@ -319,8 +324,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'ash',
     ]),
   ]);
-  // A specific blueprint is spawned under its own prefab and saved as the `blueprint` it is.
-  const ids = new Set([...itemIds, ...SPECIFIC_BLUEPRINT_IDS]);
+  // A specific blueprint or sketch is spawned under its own prefab and saved as the `blueprint` or `sketch` it is.
+  const ids = new Set([...itemIds, ...RENAMED_ITEM_IDS]);
   return {
     create(world: ItemPrefabWorld, noArtIds: Parameters<typeof itemPrefabs>[1]) {
       return Object.fromEntries(Object.entries(itemPrefabs(world, noArtIds)).filter(([id]) => ids.has(id)));

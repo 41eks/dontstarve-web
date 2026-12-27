@@ -511,6 +511,7 @@
     "atrium_statue",
     "atrium_overgrowth",
     "fossil_piece",
+    "sketch",
     "blueprint",
     "fossil_stalker",
     "atrium_rubble",
@@ -834,7 +835,6 @@
     "ruinshat",
     "shovel",
     "silk",
-    "sketch",
     "slurtle_shellpieces",
     "slurtleslime",
     "spidergland",
@@ -958,6 +958,10 @@
     "fossil_piece": {
       "source": 1,
       "imported": 1
+    },
+    "sketch": {
+      "source": 4,
+      "imported": 4
     },
     "blueprint": {
       "source": 1,
@@ -2250,10 +2254,6 @@
     "silk": {
       "source": 12,
       "imported": 12
-    },
-    "sketch": {
-      "source": 4,
-      "imported": 4
     },
     "slurtle_shellpieces": {
       "source": 1,
@@ -7761,6 +7761,54 @@
         -577.51
       ],
       "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_sketch_id_105404",
+      "prefab": "sketch",
+      "sourceIndex": 1,
+      "sourceId": 105404,
+      "sourcePosition": [
+        660.105,
+        0,
+        -380.894
+      ],
+      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_sketch_id_105406",
+      "prefab": "sketch",
+      "sourceIndex": 2,
+      "sourceId": 105406,
+      "sourcePosition": [
+        643.56,
+        0,
+        -377.809
+      ],
+      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_sketch_id_105408",
+      "prefab": "sketch",
+      "sourceIndex": 3,
+      "sourceId": 105408,
+      "sourcePosition": [
+        162.889,
+        0,
+        -570.315
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_sketch_id_105410",
+      "prefab": "sketch",
+      "sourceIndex": 4,
+      "sourceId": 105410,
+      "sourcePosition": [
+        -79.005,
+        0,
+        -84.008
+      ],
+      "sourceNode": "MudWorld:4:LightPlantField"
     },
     {
       "id": "dst_04E26ADB66396E8D_blueprint_id_114931",
@@ -105283,54 +105331,6 @@
       "sourceNode": "FungalNoiseMeadow:BG_39:FungusNoiseMeadow"
     },
     {
-      "id": "dst_04E26ADB66396E8D_sketch_id_105404",
-      "prefab": "sketch",
-      "sourceIndex": 1,
-      "sourceId": 105404,
-      "sourcePosition": [
-        660.105,
-        0,
-        -380.894
-      ],
-      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_sketch_id_105406",
-      "prefab": "sketch",
-      "sourceIndex": 2,
-      "sourceId": 105406,
-      "sourcePosition": [
-        643.56,
-        0,
-        -377.809
-      ],
-      "sourceNode": "TheLabyrinth:0:RuinedGuarden"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_sketch_id_105408",
-      "prefab": "sketch",
-      "sourceIndex": 3,
-      "sourceId": 105408,
-      "sourcePosition": [
-        162.889,
-        0,
-        -570.315
-      ],
-      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
-    },
-    {
-      "id": "dst_04E26ADB66396E8D_sketch_id_105410",
-      "prefab": "sketch",
-      "sourceIndex": 4,
-      "sourceId": 105410,
-      "sourcePosition": [
-        -79.005,
-        0,
-        -84.008
-      ],
-      "sourceNode": "MudWorld:4:LightPlantField"
-    },
-    {
       "id": "dst_04E26ADB66396E8D_slurtle_shellpieces_index_000001",
       "prefab": "slurtle_shellpieces",
       "sourceIndex": 1,
@@ -108272,14 +108272,6 @@
       "quantity": 16,
       "sourceComponents": [
         "stackable"
-      ]
-    },
-    "sketch": {
-      "entities": 4,
-      "quantity": 4,
-      "sourceComponents": [
-        "named",
-        "sketchitem"
       ]
     },
     "slurtle_shellpieces": {

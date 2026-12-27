@@ -1924,7 +1924,7 @@ const oceanTrawler: PrefabComponentParser = (value, path, context) => {
   }
   return components;
 };
-const sculptingTable = componentParser({ keys: ['building', 'sculptingtable'] });
+const sculptingTable = componentParser({ keys: ['building', 'sculptingtable', 'craftingstation'] });
 const birdcage = componentParser({
   keys: ['building', 'CAGE_STATE', 'bird_type', 'occupiable', 'inventory', 'lunarhailbuildup'],
   lunarHailWork: BIRDCAGE_CONFIG.lunarHail.totalWork,

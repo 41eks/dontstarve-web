@@ -228,6 +228,10 @@ export interface EntityPersistData {
   EyeboneState?: 'NORMAL' | 'SNOW' | 'SHADOW';
   /** beef_bell.lua OnSave: the bonded beefalo's GetSaveRecord, where it stands. Its clothing is not ported. */
   beef_record?: HeldEntityRecord & { x: number; z: number };
+  /** sketch.lua onsave: the statue it draws. */
+  sketchitem?: string;
+  /** craftingstation.lua OnSave. */
+  craftingstation?: import('../../componets/src/craftingstation').CraftingStationSave;
   /** blueprint.lua onsave: the recipe it teaches, and whether it is a rare blueprint. */
   recipetouse?: string;
   is_rare?: true;

@@ -1,5 +1,5 @@
 import type { InventoryStore } from './inventory';
-import { SPECIFIC_BLUEPRINT_IDS } from '@dontstarve-web/prefab/blueprint';
+import { RENAMED_ITEM_IDS } from '@dontstarve-web/prefab/renamedItems';
 import { isPlacedRecipeProduct } from '../packages/componets/src/recipes';
 import { DumpEntity, GetDebugEntity, SetDebugEntity, tostring } from '../packages/prefab/src/debughelpers';
 import type { AnyPrefabInstance } from '../packages/prefab/src/prefabInstance';
@@ -313,8 +313,8 @@ async function executeSingleCommand(
 }
 
 function executeGive(give: GiveCommand, inventory: InventoryStore): DebugCommandResult {
-  // SpawnPrefab of a prefab whose inst is a `blueprint`, then inventory:GiveItem.
-  if (SPECIFIC_BLUEPRINT_IDS.includes(give.itemId)) {
+  // SpawnPrefab of a prefab whose inst is another item, then inventory:GiveItem.
+  if (RENAMED_ITEM_IDS.includes(give.itemId)) {
     for (let i = 0; i < give.count; i++) {
       const inst = inventory.entities.create({ itemId: give.itemId, count: 1 });
       if (!inventory.GiveItem(inst)) {

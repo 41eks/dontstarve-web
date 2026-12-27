@@ -699477,6 +699477,484 @@
           }
         }
       ],
+      "sketch": [
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111812",
+          "transform": {
+            "position": [
+              -40.2,
+              0.0,
+              -559.329
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "麋鹿鹅雕塑草图"
+            },
+            "sketchitem": "chesspiece_moosegoose"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111814",
+          "transform": {
+            "position": [
+              1435.635,
+              0.0,
+              1038.339
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "恐怖之眼雕塑草图"
+            },
+            "sketchitem": "chesspiece_eyeofterror"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111816",
+          "transform": {
+            "position": [
+              1175.796,
+              0.0,
+              -475.059
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111818",
+          "transform": {
+            "position": [
+              1207.206,
+              0.0,
+              -475.017
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111820",
+          "transform": {
+            "position": [
+              -1696.95,
+              0.0,
+              -222.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111822",
+          "transform": {
+            "position": [
+              1185.402,
+              0.0,
+              -494.547
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111824",
+          "transform": {
+            "position": [
+              -1508.379,
+              0.0,
+              -446.541
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111826",
+          "transform": {
+            "position": [
+              1335.012,
+              0.0,
+              -474.24
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111828",
+          "transform": {
+            "position": [
+              -1177.77,
+              0.0,
+              -341.598
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "克劳斯雕塑草图"
+            },
+            "sketchitem": "chesspiece_klaus"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111830",
+          "transform": {
+            "position": [
+              1253.229,
+              0.0,
+              1082.13
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "女王雕塑草图"
+            },
+            "sketchitem": "chesspiece_muse"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111832",
+          "transform": {
+            "position": [
+              -687.648,
+              0.0,
+              -362.274
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111834",
+          "transform": {
+            "position": [
+              -1174.377,
+              0.0,
+              -391.422
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "女王雕塑草图"
+            },
+            "sketchitem": "chesspiece_muse"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111836",
+          "transform": {
+            "position": [
+              -1110.462,
+              0.0,
+              -867.171
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "拾荒疯猪雕塑草图"
+            },
+            "sketchitem": "chesspiece_daywalker2"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111838",
+          "transform": {
+            "position": [
+              62.874,
+              0.0,
+              -522.183
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111840",
+          "transform": {
+            "position": [
+              -1468.17,
+              0.0,
+              -706.665
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "帝王蟹雕塑草图"
+            },
+            "sketchitem": "chesspiece_crabking"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111842",
+          "transform": {
+            "position": [
+              421.482,
+              0.0,
+              530.49
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111844",
+          "transform": {
+            "position": [
+              -719.649,
+              0.0,
+              -324.336
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "麋鹿鹅雕塑草图"
+            },
+            "sketchitem": "chesspiece_moosegoose"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111846",
+          "transform": {
+            "position": [
+              -155.646,
+              0.0,
+              66.972
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "卒子雕塑草图"
+            },
+            "sketchitem": "chesspiece_pawn"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111848",
+          "transform": {
+            "position": [
+              715.089,
+              0.0,
+              581.355
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "蚁狮雕塑草图"
+            },
+            "sketchitem": "chesspiece_antlion"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111850",
+          "transform": {
+            "position": [
+              1784.82,
+              0.0,
+              1194.195
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "天体英雄雕塑草图"
+            },
+            "sketchitem": "chesspiece_guardianphase3"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111852",
+          "transform": {
+            "position": [
+              1211.523,
+              0.0,
+              -484.086
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "龙蝇雕塑草图"
+            },
+            "sketchitem": "chesspiece_dragonfly"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111854",
+          "transform": {
+            "position": [
+              -263.268,
+              0.0,
+              -297.987
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "蜂王雕塑草图"
+            },
+            "sketchitem": "chesspiece_beequeen"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111856",
+          "transform": {
+            "position": [
+              -1131.195,
+              0.0,
+              558.411
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "独眼巨鹿雕塑草图"
+            },
+            "sketchitem": "chesspiece_deerclops"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111858",
+          "transform": {
+            "position": [
+              -709.716,
+              0.0,
+              -584.898
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111860",
+          "transform": {
+            "position": [
+              1445.058,
+              0.0,
+              1037.757
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "邪天翁雕塑草图"
+            },
+            "sketchitem": "chesspiece_malbatross"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111862",
+          "transform": {
+            "position": [
+              -755.7,
+              0.0,
+              -390.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "装甲熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger_mutated"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111864",
+          "transform": {
+            "position": [
+              388.458,
+              0.0,
+              488.442
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "熊獾雕塑草图"
+            },
+            "sketchitem": "chesspiece_bearger"
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_sketch_id_111866",
+          "transform": {
+            "position": [
+              1057.857,
+              0.0,
+              -21.891
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "附身座狼雕塑草图"
+            },
+            "sketchitem": "chesspiece_warg_mutated"
+          }
+        }
+      ],
       "blueprint": [
         {
           "id": "dst_03741E1B78B29575_blueprint_id_117133",
@@ -899001,344 +899479,6 @@
           "components": {
             "groundVariant": "2"
           }
-        }
-      ],
-      "sketch": [
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111812",
-          "transform": {
-            "position": [
-              -40.2,
-              0.0,
-              -559.329
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111814",
-          "transform": {
-            "position": [
-              1435.635,
-              0.0,
-              1038.339
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111816",
-          "transform": {
-            "position": [
-              1175.796,
-              0.0,
-              -475.059
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111818",
-          "transform": {
-            "position": [
-              1207.206,
-              0.0,
-              -475.017
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111820",
-          "transform": {
-            "position": [
-              -1696.95,
-              0.0,
-              -222.39
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111822",
-          "transform": {
-            "position": [
-              1185.402,
-              0.0,
-              -494.547
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111824",
-          "transform": {
-            "position": [
-              -1508.379,
-              0.0,
-              -446.541
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111826",
-          "transform": {
-            "position": [
-              1335.012,
-              0.0,
-              -474.24
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111828",
-          "transform": {
-            "position": [
-              -1177.77,
-              0.0,
-              -341.598
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111830",
-          "transform": {
-            "position": [
-              1253.229,
-              0.0,
-              1082.13
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111832",
-          "transform": {
-            "position": [
-              -687.648,
-              0.0,
-              -362.274
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111834",
-          "transform": {
-            "position": [
-              -1174.377,
-              0.0,
-              -391.422
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111836",
-          "transform": {
-            "position": [
-              -1110.462,
-              0.0,
-              -867.171
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111838",
-          "transform": {
-            "position": [
-              62.874,
-              0.0,
-              -522.183
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111840",
-          "transform": {
-            "position": [
-              -1468.17,
-              0.0,
-              -706.665
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111842",
-          "transform": {
-            "position": [
-              421.482,
-              0.0,
-              530.49
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111844",
-          "transform": {
-            "position": [
-              -719.649,
-              0.0,
-              -324.336
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111846",
-          "transform": {
-            "position": [
-              -155.646,
-              0.0,
-              66.972
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111848",
-          "transform": {
-            "position": [
-              715.089,
-              0.0,
-              581.355
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111850",
-          "transform": {
-            "position": [
-              1784.82,
-              0.0,
-              1194.195
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111852",
-          "transform": {
-            "position": [
-              1211.523,
-              0.0,
-              -484.086
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111854",
-          "transform": {
-            "position": [
-              -263.268,
-              0.0,
-              -297.987
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111856",
-          "transform": {
-            "position": [
-              -1131.195,
-              0.0,
-              558.411
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111858",
-          "transform": {
-            "position": [
-              -709.716,
-              0.0,
-              -584.898
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111860",
-          "transform": {
-            "position": [
-              1445.058,
-              0.0,
-              1037.757
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111862",
-          "transform": {
-            "position": [
-              -755.7,
-              0.0,
-              -390.891
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111864",
-          "transform": {
-            "position": [
-              388.458,
-              0.0,
-              488.442
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_03741E1B78B29575_sketch_id_111866",
-          "transform": {
-            "position": [
-              1057.857,
-              0.0,
-              -21.891
-            ],
-            "rotationY": 0
-          },
-          "components": {}
         }
       ],
       "slurtle_shellpieces": [

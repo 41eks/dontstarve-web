@@ -993,6 +993,10 @@ ENTITIES = {
         'inventoryitemmoisture': inventory_item_moisture('source'),
         'fossiltype': integer(1, 4, 'fossiltype'),
     }, required=('fossiltype',), height='raised'),
+    # sketch.lua onsave; every chesspiece_*_sketch prefab is saved as a sketch.
+    'sketch': entity({
+        'inventoryitemmoisture': inventory_item_moisture('source'), 'named': pig_name, 'sketchitem': text('sketchitem'),
+    }, required=('sketchitem',), height='raised'),
     # blueprint.lua onsave; every <recipe>_blueprint prefab is saved as a blueprint.
     'blueprint': entity({
         'inventoryitemmoisture': inventory_item_moisture('source'),

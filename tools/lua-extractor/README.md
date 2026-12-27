@@ -1537,6 +1537,29 @@ pnpm extract:lua --prefab honey_trail --state-drafts --scaffold prefabs/honey_tr
 `TryToFindQueen`, `CheckBeeQueen`) and the stuck branch of `RetargetFn` are left to `--unexecuted`. `honey_trail` has no
 stategraph: `master-trail1` to `master-trail7` play each variation in, hold it and play it out.
 
+## Statue sketches (`sketch`)
+
+The `sketch` profile loads `prefabs/sketch.lua`: `sketch` itself and the 44 `chesspiece_*_sketch` prefabs of its
+`SKETCHES` table, whose insts are all `sketch`. There is no stategraph, brain or skin, so `--declarations` and
+`--replay` do not apply.
+
+```bash
+pnpm extract:lua --prefab sketch
+pnpm extract:lua --prefab sketch --unexecuted
+pnpm extract:lua --state-drafts --prefab sketch --scaffold onload
+pnpm extract:lua --state-drafts --scaffold components/craftingstation.lua
+pnpm extract:lua --prefab sketch --check
+```
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | Construction of `sketch` | bank/build `blueprint_sketch`, `idle` once; `sketchid` 1 and no name of its own. |
+| `specific-client`, `chesspiece_*` (44) | Construction of each row's prefab | Its `sketchid`, name, image when the row has one, recipe and `sketchitem`. |
+| `load-item`, `-item-image`, `-unknown-item`, `load-empty` | `OnLoad` with `sketchitem` | The row, or the first one. |
+| `load-id`, `load-name`, `load-unknown-name` | `OnLoad` with `sketchid`, or without data | The row by number or by the saved name; `onsave` no longer writes such a record. |
+
+`--unexecuted` lists nothing. `clipsNotInBank` and `dynamicClips` are empty.
+
 ## Bundling wrap blueprint (`bundlewrap_blueprint`)
 
 The `bundlewrap_blueprint` profile loads `prefabs/blueprint.lua` with the original recipes, strings, `teacher`,

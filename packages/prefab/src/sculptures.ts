@@ -210,8 +210,8 @@ const onshadowchessroar: OnShadowChessRoarSignature = inst => {
 };
 
 /**
- * makesculpture's Reanimate. ms_unlockchesspiece has no listener in the project, and the knight sketch has no ground
- * art, so neither appears. knight / shadow_knight are not registered: when the spawner returns nothing, its taunt
+ * makesculpture's Reanimate. ms_unlockchesspiece has no listener in the project (chessunlocks.lua is not ported), so
+ * it is not pushed. knight / shadow_knight are not registered: when the spawner returns nothing, its taunt
  * state and the nearest player's combat target are skipped.
  */
 const Reanimate: ReanimateSignature = (inst, forceshadow) => {

@@ -49,6 +49,8 @@
 | `locomotor:RunInDirection`、`WantsToMoveForward` | `locomotor.RunInDirection(direction)`、`locomotor.WantsToMoveForward()` | `locomotor.ts` | 方向用 `Vector3`。接管点寻路后持续更新转向，释放拖走用 `StopRunningInDirection()` 结束方向移动 |
 | `Builder:MakeRecipeAtPoint` / `ACTIONS.BUILD.fn` | `Builder.MakeRecipeAtPoint` 入队带配方、落点、旋转和皮肤的 `BUILD`；命中帧调用 `Builder.DoBuild` | `builder.ts`、`actionfns.ts` | 库存的预付配方在成功生成后结算 |
 | `Builder:CanLearn(recname)`、`KnowsRecipe(recname)`、`UnlockRecipe(recname)`、`AllRecipes`／`GetValidRecipe` | `Builder` 的同名方法，参数是配方名；配方数据来自 `recipes.ts` 的 `AllRecipes` | `builder.ts`、`src/main.ts`、`blueprint.ts` | `freebuildmode` 默认开启，所有配方都算已知；技能条件、科技加成和已学配方存档未移植 |
+| `craftingstation:LearnItem(item, recipe)`、`KnowsItem`、`GetItems` | `CraftingStation` 的同名方法，随实体存档 | `sculptingtable.ts` | `station_recipes`、制作次数上限和 `ForgetItem` 等未移植 |
+| `inst:SetPrefabName(name)`（一个 prefab 生成另一种实体） | `world.newItem(name, factory)`；生成用的 ID 列入 `RENAMED_ITEM_IDS` | `blueprint.ts`、`sketch.ts` | 实体的 `prefab` 与存档 ID 是 `name`，`c_spawn`、`c_give` 和掉落用生成的 ID |
 | `ACTIONS.TEACH`、`teacher:Teach(target)` | `TEACH` 动作，`Teacher` 返回 `[success, reason]` | `blueprint.ts` | 只有 `teacher` 分支，图鉴、地图等分支未移植 |
 | `DEPLOYMODE.DEFAULT`（`deployable` 不设 `mode`） | `addComponent(inst, 'deployable', Deployable, ondeploy, { mode: 'DEFAULT', spacing, placer })`；`CanDeploy` 走 `DeployMap.canDeployAtPoint`（可通行 + `IsDeployPointClear`） | `trap_starfish.ts` | 不计船平台半径；背包右键与 `PLANT` 一样把物品拿到光标上 |
 | `DEPLOYMODE.WALL` / `placer.snap_to_meters` | 预览由 placer 组件的 `snap_to_meters` 吸附；`DEPLOY` 用 `Deployable.GetPlacement` 和 `createDeployMap` 的同一墙格吸附；`CanDeployWallAtPoint` 在选取和命中时校验 | `walls.ts`、`fence.ts`、`deployPlacer.ts` | 栅栏把朝向带入 `DEPLOY`，生成时按当前邻墙修正；预览的 `fixedcameraoffset` 与 `onupdatetransform = placerupdate` 见 placer 行 |

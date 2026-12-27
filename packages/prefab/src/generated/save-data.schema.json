@@ -9770,13 +9770,14 @@
         "sketchitem": {
           "type": "string",
           "examples": [
-            "chesspiece_dragonfly",
-            "chesspiece_eyeofterror",
-            "chesspiece_klaus",
-            "chesspiece_moosegoose",
-            "chesspiece_muse"
+            "chesspiece_bishop",
+            "chesspiece_knight",
+            "chesspiece_muse",
+            "chesspiece_pawn",
+            "chesspiece_rook"
           ],
           "x-dst-sources": [
+            "runtime",
             "save",
             "static"
           ],

@@ -431,6 +431,7 @@
     "atrium_statue",
     "atrium_overgrowth",
     "fossil_piece",
+    "sketch",
     "blueprint",
     "fossil_stalker",
     "atrium_rubble",
@@ -820,7 +821,6 @@
     "singingshell_octave3",
     "singingshell_octave4",
     "singingshell_octave5",
-    "sketch",
     "slurtle_shellpieces",
     "slurtleslime",
     "spidergland",
@@ -975,6 +975,10 @@
     "fossil_piece": {
       "source": 1,
       "imported": 1
+    },
+    "sketch": {
+      "source": 28,
+      "imported": 28
     },
     "blueprint": {
       "source": 23,
@@ -2532,10 +2536,6 @@
       "source": 7,
       "imported": 7
     },
-    "sketch": {
-      "source": 28,
-      "imported": 28
-    },
     "slurtle_shellpieces": {
       "source": 1,
       "imported": 1
@@ -2943,6 +2943,342 @@
         -306.33
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111812",
+      "prefab": "sketch",
+      "sourceIndex": 1,
+      "sourceId": 111812,
+      "sourcePosition": [
+        -27.4,
+        0,
+        204.443
+      ],
+      "sourceNode": "Forest hunters:3:DeepForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111814",
+      "prefab": "sketch",
+      "sourceIndex": 2,
+      "sourceId": 111814,
+      "sourcePosition": [
+        464.545,
+        0,
+        -328.113
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111816",
+      "prefab": "sketch",
+      "sourceIndex": 3,
+      "sourceId": 111816,
+      "sourcePosition": [
+        377.932,
+        0,
+        176.353
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111818",
+      "prefab": "sketch",
+      "sourceIndex": 4,
+      "sourceId": 111818,
+      "sourcePosition": [
+        388.402,
+        0,
+        176.339
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111820",
+      "prefab": "sketch",
+      "sourceIndex": 5,
+      "sourceId": 111820,
+      "sourcePosition": [
+        -579.65,
+        0,
+        92.13
+      ],
+      "sourceNode": "Speak to the king:1:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111822",
+      "prefab": "sketch",
+      "sourceIndex": 6,
+      "sourceId": 111822,
+      "sourcePosition": [
+        381.134,
+        0,
+        182.849
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111824",
+      "prefab": "sketch",
+      "sourceIndex": 7,
+      "sourceId": 111824,
+      "sourcePosition": [
+        -516.793,
+        0,
+        166.847
+      ],
+      "sourceNode": "Speak to the king:3:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111826",
+      "prefab": "sketch",
+      "sourceIndex": 8,
+      "sourceId": 111826,
+      "sourcePosition": [
+        431.004,
+        0,
+        176.08
+      ],
+      "sourceNode": "Badlands:6:DragonflyArena"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111828",
+      "prefab": "sketch",
+      "sourceIndex": 9,
+      "sourceId": 111828,
+      "sourcePosition": [
+        -406.59,
+        0,
+        131.866
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111830",
+      "prefab": "sketch",
+      "sourceIndex": 10,
+      "sourceId": 111830,
+      "sourcePosition": [
+        403.743,
+        0,
+        -342.71
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111832",
+      "prefab": "sketch",
+      "sourceIndex": 11,
+      "sourceId": 111832,
+      "sourcePosition": [
+        -243.216,
+        0,
+        138.758
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111834",
+      "prefab": "sketch",
+      "sourceIndex": 12,
+      "sourceId": 111834,
+      "sourcePosition": [
+        -405.459,
+        0,
+        148.474
+      ],
+      "sourceNode": "Speak to the king:5:DeepDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111836",
+      "prefab": "sketch",
+      "sourceIndex": 13,
+      "sourceId": 111836,
+      "sourcePosition": [
+        -384.154,
+        0,
+        307.057
+      ],
+      "sourceNode": "For a nice walk:5:MandrakeHome"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111838",
+      "prefab": "sketch",
+      "sourceIndex": 14,
+      "sourceId": 111838,
+      "sourcePosition": [
+        6.958,
+        0,
+        192.061
+      ],
+      "sourceNode": "Forest hunters:1:ForestMole"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111840",
+      "prefab": "sketch",
+      "sourceIndex": 15,
+      "sourceId": 111840,
+      "sourcePosition": [
+        -503.39,
+        0,
+        253.555
+      ],
+      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111842",
+      "prefab": "sketch",
+      "sourceIndex": 16,
+      "sourceId": 111842,
+      "sourcePosition": [
+        126.494,
+        0,
+        -158.83
+      ],
+      "sourceNode": "Killer bees!:3:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111844",
+      "prefab": "sketch",
+      "sourceIndex": 17,
+      "sourceId": 111844,
+      "sourcePosition": [
+        -253.883,
+        0,
+        126.112
+      ],
+      "sourceNode": "For a nice walk:1:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111846",
+      "prefab": "sketch",
+      "sourceIndex": 18,
+      "sourceId": 111846,
+      "sourcePosition": [
+        -65.882,
+        0,
+        -4.324
+      ],
+      "sourceNode": "Magic meadow:3:Clearing"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111848",
+      "prefab": "sketch",
+      "sourceIndex": 19,
+      "sourceId": 111848,
+      "sourcePosition": [
+        224.363,
+        0,
+        -175.785
+      ],
+      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111850",
+      "prefab": "sketch",
+      "sourceIndex": 20,
+      "sourceId": 111850,
+      "sourcePosition": [
+        580.94,
+        0,
+        -380.065
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111852",
+      "prefab": "sketch",
+      "sourceIndex": 21,
+      "sourceId": 111852,
+      "sourcePosition": [
+        389.841,
+        0,
+        179.362
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111854",
+      "prefab": "sketch",
+      "sourceIndex": 22,
+      "sourceId": 111854,
+      "sourcePosition": [
+        -101.756,
+        0,
+        117.329
+      ],
+      "sourceNode": "Beeeees!:3:BeeQueenBee"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111856",
+      "prefab": "sketch",
+      "sourceIndex": 23,
+      "sourceId": 111856,
+      "sourcePosition": [
+        -391.065,
+        0,
+        -168.137
+      ],
+      "sourceNode": "Squeltch:BG_103:BGMarsh"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111858",
+      "prefab": "sketch",
+      "sourceIndex": 24,
+      "sourceId": 111858,
+      "sourcePosition": [
+        -250.572,
+        0,
+        212.966
+      ],
+      "sourceNode": "For a nice walk:BG_63:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111860",
+      "prefab": "sketch",
+      "sourceIndex": 25,
+      "sourceId": 111860,
+      "sourcePosition": [
+        467.686,
+        0,
+        -327.919
+      ],
+      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111862",
+      "prefab": "sketch",
+      "sourceIndex": 26,
+      "sourceId": 111862,
+      "sourcePosition": [
+        -265.9,
+        0,
+        148.297
+      ],
+      "sourceNode": "For a nice walk:BG_66:BGForest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111864",
+      "prefab": "sketch",
+      "sourceIndex": 27,
+      "sourceId": 111864,
+      "sourcePosition": [
+        115.486,
+        0,
+        -144.814
+      ],
+      "sourceNode": "Killer bees!:3:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_sketch_id_111866",
+      "prefab": "sketch",
+      "sourceIndex": 28,
+      "sourceId": 111866,
+      "sourcePosition": [
+        338.619,
+        0,
+        25.297
+      ],
+      "sourceNode": "Kill the spiders:BG_90:BGRocky"
     },
     {
       "id": "dst_03741E1B78B29575_blueprint_id_117133",
@@ -125938,342 +126274,6 @@
       "sourceNode": null
     },
     {
-      "id": "dst_03741E1B78B29575_sketch_id_111812",
-      "prefab": "sketch",
-      "sourceIndex": 1,
-      "sourceId": 111812,
-      "sourcePosition": [
-        -27.4,
-        0,
-        204.443
-      ],
-      "sourceNode": "Forest hunters:3:DeepForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111814",
-      "prefab": "sketch",
-      "sourceIndex": 2,
-      "sourceId": 111814,
-      "sourcePosition": [
-        464.545,
-        0,
-        -328.113
-      ],
-      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111816",
-      "prefab": "sketch",
-      "sourceIndex": 3,
-      "sourceId": 111816,
-      "sourcePosition": [
-        377.932,
-        0,
-        176.353
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111818",
-      "prefab": "sketch",
-      "sourceIndex": 4,
-      "sourceId": 111818,
-      "sourcePosition": [
-        388.402,
-        0,
-        176.339
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111820",
-      "prefab": "sketch",
-      "sourceIndex": 5,
-      "sourceId": 111820,
-      "sourcePosition": [
-        -579.65,
-        0,
-        92.13
-      ],
-      "sourceNode": "Speak to the king:1:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111822",
-      "prefab": "sketch",
-      "sourceIndex": 6,
-      "sourceId": 111822,
-      "sourcePosition": [
-        381.134,
-        0,
-        182.849
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111824",
-      "prefab": "sketch",
-      "sourceIndex": 7,
-      "sourceId": 111824,
-      "sourcePosition": [
-        -516.793,
-        0,
-        166.847
-      ],
-      "sourceNode": "Speak to the king:3:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111826",
-      "prefab": "sketch",
-      "sourceIndex": 8,
-      "sourceId": 111826,
-      "sourcePosition": [
-        431.004,
-        0,
-        176.08
-      ],
-      "sourceNode": "Badlands:6:DragonflyArena"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111828",
-      "prefab": "sketch",
-      "sourceIndex": 9,
-      "sourceId": 111828,
-      "sourcePosition": [
-        -406.59,
-        0,
-        131.866
-      ],
-      "sourceNode": "Speak to the king:5:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111830",
-      "prefab": "sketch",
-      "sourceIndex": 10,
-      "sourceId": 111830,
-      "sourcePosition": [
-        403.743,
-        0,
-        -342.71
-      ],
-      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111832",
-      "prefab": "sketch",
-      "sourceIndex": 11,
-      "sourceId": 111832,
-      "sourcePosition": [
-        -243.216,
-        0,
-        138.758
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111834",
-      "prefab": "sketch",
-      "sourceIndex": 12,
-      "sourceId": 111834,
-      "sourcePosition": [
-        -405.459,
-        0,
-        148.474
-      ],
-      "sourceNode": "Speak to the king:5:DeepDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111836",
-      "prefab": "sketch",
-      "sourceIndex": 13,
-      "sourceId": 111836,
-      "sourcePosition": [
-        -384.154,
-        0,
-        307.057
-      ],
-      "sourceNode": "For a nice walk:5:MandrakeHome"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111838",
-      "prefab": "sketch",
-      "sourceIndex": 14,
-      "sourceId": 111838,
-      "sourcePosition": [
-        6.958,
-        0,
-        192.061
-      ],
-      "sourceNode": "Forest hunters:1:ForestMole"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111840",
-      "prefab": "sketch",
-      "sourceIndex": 15,
-      "sourceId": 111840,
-      "sourcePosition": [
-        -503.39,
-        0,
-        253.555
-      ],
-      "sourceNode": "Speak to the king:BG_83:BGDeciduous"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111842",
-      "prefab": "sketch",
-      "sourceIndex": 16,
-      "sourceId": 111842,
-      "sourcePosition": [
-        126.494,
-        0,
-        -158.83
-      ],
-      "sourceNode": "Killer bees!:3:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111844",
-      "prefab": "sketch",
-      "sourceIndex": 17,
-      "sourceId": 111844,
-      "sourcePosition": [
-        -253.883,
-        0,
-        126.112
-      ],
-      "sourceNode": "For a nice walk:1:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111846",
-      "prefab": "sketch",
-      "sourceIndex": 18,
-      "sourceId": 111846,
-      "sourcePosition": [
-        -65.882,
-        0,
-        -4.324
-      ],
-      "sourceNode": "Magic meadow:3:Clearing"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111848",
-      "prefab": "sketch",
-      "sourceIndex": 19,
-      "sourceId": 111848,
-      "sourcePosition": [
-        224.363,
-        0,
-        -175.785
-      ],
-      "sourceNode": "Lightning Bluff:3:LightningBluffAntlion"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111850",
-      "prefab": "sketch",
-      "sourceIndex": 20,
-      "sourceId": 111850,
-      "sourcePosition": [
-        580.94,
-        0,
-        -380.065
-      ],
-      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111852",
-      "prefab": "sketch",
-      "sourceIndex": 21,
-      "sourceId": 111852,
-      "sourcePosition": [
-        389.841,
-        0,
-        179.362
-      ],
-      "sourceNode": "Badlands:BG_36:BGBadlands"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111854",
-      "prefab": "sketch",
-      "sourceIndex": 22,
-      "sourceId": 111854,
-      "sourcePosition": [
-        -101.756,
-        0,
-        117.329
-      ],
-      "sourceNode": "Beeeees!:3:BeeQueenBee"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111856",
-      "prefab": "sketch",
-      "sourceIndex": 23,
-      "sourceId": 111856,
-      "sourcePosition": [
-        -391.065,
-        0,
-        -168.137
-      ],
-      "sourceNode": "Squeltch:BG_103:BGMarsh"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111858",
-      "prefab": "sketch",
-      "sourceIndex": 24,
-      "sourceId": 111858,
-      "sourcePosition": [
-        -250.572,
-        0,
-        212.966
-      ],
-      "sourceNode": "For a nice walk:BG_63:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111860",
-      "prefab": "sketch",
-      "sourceIndex": 25,
-      "sourceId": 111860,
-      "sourcePosition": [
-        467.686,
-        0,
-        -327.919
-      ],
-      "sourceNode": "MoonIsland_Baths:2:MoonIsland_Meadows"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111862",
-      "prefab": "sketch",
-      "sourceIndex": 26,
-      "sourceId": 111862,
-      "sourcePosition": [
-        -265.9,
-        0,
-        148.297
-      ],
-      "sourceNode": "For a nice walk:BG_66:BGForest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111864",
-      "prefab": "sketch",
-      "sourceIndex": 27,
-      "sourceId": 111864,
-      "sourcePosition": [
-        115.486,
-        0,
-        -144.814
-      ],
-      "sourceNode": "Killer bees!:3:Forest"
-    },
-    {
-      "id": "dst_03741E1B78B29575_sketch_id_111866",
-      "prefab": "sketch",
-      "sourceIndex": 28,
-      "sourceId": 111866,
-      "sourcePosition": [
-        338.619,
-        0,
-        25.297
-      ],
-      "sourceNode": "Kill the spiders:BG_90:BGRocky"
-    },
-    {
       "id": "dst_03741E1B78B29575_slurtle_shellpieces_id_107432",
       "prefab": "slurtle_shellpieces",
       "sourceIndex": 1,
@@ -137577,14 +137577,6 @@
         "cyclable",
         "inventoryitemmoisture",
         "variation"
-      ]
-    },
-    "sketch": {
-      "entities": 28,
-      "quantity": 28,
-      "sourceComponents": [
-        "named",
-        "sketchitem"
       ]
     },
     "slurtle_shellpieces": {

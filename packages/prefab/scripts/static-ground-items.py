@@ -30,7 +30,6 @@ def read_static_items(add, items, read):
         ('sewing_kit', 'sewingkit', 'sewing_kit', 'sewing_kit'),
         ('shadowheart', 'shadowheart', 'shadowheart', 'shadowheart'),
         ('shroom_skin', 'shroom_skin', 'shroom_skin', 'shroom_skin'),
-        ('sketch', 'sketch', 'blueprint_sketch', 'blueprint_sketch'),
         ('tentaclespike', 'tentaclespike', 'spike', 'tentacle_spike'),
         ('twiggy_nut', 'pinecone', 'twiggy_nut', 'twiggy_nut'),
         ('waxpaper', 'waxpaper', 'wax_paper', 'wax_paper'),

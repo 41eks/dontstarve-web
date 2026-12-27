@@ -255996,6 +255996,76 @@
           }
         }
       ],
+      "sketch": [
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105331",
+          "transform": {
+            "position": [
+              2028.315,
+              0.0,
+              1082.682
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古守护者雕塑草图"
+            },
+            "sketchitem": "chesspiece_minotaur"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105333",
+          "transform": {
+            "position": [
+              1978.68,
+              0.0,
+              1073.427
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古守护者雕塑草图"
+            },
+            "sketchitem": "chesspiece_minotaur"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105335",
+          "transform": {
+            "position": [
+              536.667,
+              0.0,
+              1650.945
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "远古织影者雕塑草图"
+            },
+            "sketchitem": "chesspiece_stalker"
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_sketch_id_105337",
+          "transform": {
+            "position": [
+              -189.015,
+              0.0,
+              192.024
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "named": {
+              "name": "梦魇疯猪雕塑草图"
+            },
+            "sketchitem": "chesspiece_daywalker"
+          }
+        }
+      ],
       "blueprint": [
         {
           "id": "dst_04E26ADB66396E8D_blueprint_id_114875",
@@ -393502,56 +393572,6 @@
               826.41,
               0.0,
               -1247.241
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        }
-      ],
-      "sketch": [
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105331",
-          "transform": {
-            "position": [
-              2028.315,
-              0.0,
-              1082.682
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105333",
-          "transform": {
-            "position": [
-              1978.68,
-              0.0,
-              1073.427
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105335",
-          "transform": {
-            "position": [
-              536.667,
-              0.0,
-              1650.945
-            ],
-            "rotationY": 0
-          },
-          "components": {}
-        },
-        {
-          "id": "dst_04E26ADB66396E8D_sketch_id_105337",
-          "transform": {
-            "position": [
-              -189.015,
-              0.0,
-              192.024
             ],
             "rotationY": 0
           },

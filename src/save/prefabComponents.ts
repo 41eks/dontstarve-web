@@ -10,6 +10,8 @@ import {
   bulbPlantRegrowTime,
 } from '@dontstarve-web/prefab/bulb_plant';
 import { FARM_PLOW_DRILLING_DURATION, FARM_PLOW_USES, FARM_PLOW_ITEM_ID } from '@dontstarve-web/prefab/farm_plow';
+import { SPECIFIC_SKETCH_IDS } from '@dontstarve-web/prefab/sketch';
+import { SKETCH_CONFIG } from '../../packages/prefab/src/generated/sketch.schema';
 import { SCULPTABLE_MATERIALS } from '@dontstarve-web/prefab/sculptingtable';
 import { BIRDCAGE_STARVE_LOOT, CAGE_STATES } from '@dontstarve-web/prefab/birdcage';
 import { NIGHTMAREGROWTH_STORY_LINES } from '@dontstarve-web/prefab/nightmaregrowth';
@@ -884,6 +886,23 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       const table = object(c.sculptingtable, componentPath, ['itemname']);
       components.sculptingtable = {
         itemname: choice(table.itemname, `${componentPath}.itemname`, Object.keys(SCULPTABLE_MATERIALS)),
+      };
+    }
+    if (keys.includes('craftingstation') && c.craftingstation !== undefined) {
+      // craftingstation.lua OnSave, of the sculpting table: the sketches it was given.
+      const stationPath = `${path}.craftingstation`;
+      const station = object(c.craftingstation, stationPath, ['items', 'recipes', 'recipecraftinglimit']);
+      object(station.recipecraftinglimit, `${stationPath}.recipecraftinglimit`, []);
+      const names = (value: unknown, field: string, known: readonly string[]) =>
+        array(value, `${stationPath}.${field}`).map((name, i) => choice(name, `${stationPath}.${field}[${i}]`, known));
+      components.craftingstation = {
+        items: names(station.items, 'items', SPECIFIC_SKETCH_IDS),
+        recipes: names(
+          station.recipes,
+          'recipes',
+          SKETCH_CONFIG.sketches.map(({ recipe }) => recipe),
+        ),
+        recipecraftinglimit: {},
       };
     }
     if (keys.includes('CAGE_STATE') && c.CAGE_STATE !== undefined) {

@@ -25,7 +25,8 @@ ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'R
 # worm.lua displaynamefn: STRINGS.NAMES of what the worm looks like; nightmarefissure.lua, shadowthrall_horns.lua and
 # shadowthrall_hands.lua displaynamefn; beequeenhive.lua BaseDisplayNameFn.
 NAMES = ('WORM', 'WORM_DIRT', 'WORM_PLANT', 'DREADSTONE_STACK', 'SHADOWTHRALL_HORNS_ALLEGIANCE',
-         'SHADOWTHRALL_HANDS_ALLEGIANCE', 'BEEQUEENHIVE', 'BEEQUEENHIVEGROWING', 'BLUEPRINT', 'BLUEPRINT_RARE', 'UNKNOWN')
+         'SHADOWTHRALL_HANDS_ALLEGIANCE', 'BEEQUEENHIVE', 'BEEQUEENHIVEGROWING', 'BLUEPRINT', 'BLUEPRINT_RARE', 'UNKNOWN',
+         'SKETCH')
 # blueprint.lua names a blueprint after the recipe it teaches.
 RECIPE_NAMES = {recipe['name'].upper() for recipe in json.loads(
     (Path(__file__).resolve().parents[2] / 'animation/recipes.json').read_text(encoding='utf8'))['recipes']}

@@ -3011,7 +3011,7 @@ export interface SkeletonPlayerSaveData {
 export interface SketchSaveData {
   /** static. prefabs/sketch.lua:74. */
   sketchid?: number;
-  /** save, static. prefabs/sketch.lua:76. */
+  /** runtime, save, static. prefabs/sketch.lua:76. */
   sketchitem: string;
 }
 

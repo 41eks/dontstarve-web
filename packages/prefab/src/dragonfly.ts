@@ -97,7 +97,7 @@ export const DRAGONFLY_ART = {
   bank: CONFIG.bank,
 };
 
-// Lua 36-74. The world spawns nothing for dragonflyfurnace_blueprint and chesspiece_dragonfly_sketch: not ported.
+// Lua 36-74. The world spawns nothing for dragonflyfurnace_blueprint: not ported.
 SetSharedLootTable(DRAGONFLY_ID, CONFIG.lootTable);
 
 /** dragonfly.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. */

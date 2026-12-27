@@ -19,7 +19,7 @@ import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../../
 import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
 import type { WorldEventEmitter } from '../../packages/prefab/src/worldContext';
 import { ITEM_PREFAB_IDS } from '../../src/prefabDefinitions';
-import { SPECIFIC_BLUEPRINT_IDS } from '../../packages/prefab/src/blueprint';
+import { RENAMED_ITEM_IDS } from '../../packages/prefab/src/renamedItems';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 
 import type { EntityRegistration } from '../../src/entityRegistry';
@@ -107,7 +107,7 @@ export class ItemWorldFixture {
       spawnGroundItem: (definition, position, options) => this.spawnGroundItem(definition, position, options),
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));
-    const ids = new Set([...ITEM_PREFAB_IDS, ...SPECIFIC_BLUEPRINT_IDS]);
+    const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
     this.prefabs.register(
       Object.fromEntries(Object.entries(itemPrefabs(this.world, noArtIds)).filter(([id]) => ids.has(id))),
     );
@@ -212,7 +212,7 @@ export class ItemWorldFixture {
 
   /** Restore every item record among a saved world's entities. */
   restoreEntities(entities: Readonly<Record<string, readonly EntitySaveRecord[]>>): THREE.Group[] {
-    const ids = new Set([...ITEM_PREFAB_IDS, ...SPECIFIC_BLUEPRINT_IDS]);
+    const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
     return Object.entries(entities)
       .filter(([id]) => ids.has(id))
       .flatMap(([id, records]) => records.map(record => this.restore(id, record)));
@@ -290,7 +290,7 @@ export function itemAt(model: THREE.Object3D): ItemEntity {
 export function itemEntities<Record_>(
   entities: Readonly<Record<string, readonly Record_[]>>,
 ): Record<string, Record_[]> {
-  const ids = new Set([...ITEM_PREFAB_IDS, ...SPECIFIC_BLUEPRINT_IDS]);
+  const ids = new Set([...ITEM_PREFAB_IDS, ...RENAMED_ITEM_IDS]);
   return Object.fromEntries(
     Object.entries(entities)
       .filter(([id, records]) => ids.has(id) && records.length)
