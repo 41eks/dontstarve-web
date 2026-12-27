@@ -31,6 +31,11 @@ EVENTS_BY_PREFAB = {
     # mushroom_light.lua sounds_1 and sounds_2.
     'mushroom_light': (('dontstarve', tuple(f'common/together/mushroom_lamp/{event}' for event in (
         'lantern_1_on', 'craft_1', 'lantern_2_on', 'change_colour', 'craft_2'))),),
+    # SGdeer.lua and deer.lua's hurt sound; the chain and bell sounds belong to the gemmed deer. common/deathpoof and the
+    # freeze sounds are common ones.
+    'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
+        'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
+        'bodyfall_2'))),),
     # klaus_sack.lua onuseklauskey: the true key opens the lock, a wrong one rattles the chain.
     'klaus_sack': (('dontstarve', (
         'creatures/together/klaus/chain_foley', 'creatures/together/klaus/lock_break',

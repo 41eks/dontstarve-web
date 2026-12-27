@@ -871,9 +871,9 @@ export interface DecorPictureframeSaveData {
 
 /** deer. */
 export interface DeerSaveData {
-  /** static. prefabs/deer.lua:403. */
-  hasantler: number;
-  /** static. prefabs/deer.lua:404. */
+  /** runtime, static. prefabs/deer.lua:403. */
+  hasantler?: number;
+  /** runtime, static. prefabs/deer.lua:404. */
   migrating?: boolean;
 }
 

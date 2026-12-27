@@ -3471,6 +3471,7 @@
         "hasantler": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/deer.lua:403"
@@ -3478,14 +3479,12 @@
         "migrating": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/deer.lua:404"
         }
       },
-      "required": [
-        "hasantler"
-      ],
       "additionalProperties": false
     },
     "diviningrod": {

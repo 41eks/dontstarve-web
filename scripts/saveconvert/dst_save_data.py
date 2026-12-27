@@ -1402,7 +1402,7 @@ DecorPictureframeSaveData = with_config(STRICT)(TypedDict("DecorPictureframeSave
 }))
 
 DeerSaveData = with_config(STRICT)(TypedDict("DeerSaveData", {
-    "hasantler": Number,
+    "hasantler": NotRequired[Number],
     "migrating": NotRequired[StrictBool],
 }))
 

@@ -5960,3 +5960,53 @@ child entity or skin. `klaussacklock.lua` and `entitytracker.lua` run as `source
 
 `--unexecuted` lists lines 150-151, `OnDropKey` without klaus while a key is tracked: only `klaussackspawner.lua` calls it
 that way. `clipsNotInBank` and `dynamicClips` are empty.
+
+## No-Eyed Deer (`deer`)
+
+```bash
+python3 packages/prefab/scripts/import-rocks.py --prefab deer --check
+python3 packages/prefab/scripts/import-stagehand-sounds.py --prefab deer --check
+pnpm extract:lua --prefab deer
+pnpm extract:lua --prefab deer --unexecuted
+pnpm extract:lua --prefab deer --declarations
+pnpm extract:lua --prefab deer --replay
+pnpm extract:lua --prefab deer --state-drafts --scaffold setantlered
+pnpm extract:lua --prefab deer --state-drafts --scaffold 'stategraphs/SGdeer.lua#growantler.onenter'
+pnpm extract:lua --prefab deer --state-drafts --scaffold 'brains/deerbrain.lua#GetLocationInHerd'
+pnpm extract:lua --state-drafts --scaffold components/deerherding.lua
+pnpm extract:lua --state-drafts --scaffold components/deerherdspawner.lua
+```
+
+`--declarations` lists the `scaffold` selector of every other callback and function. The scope is `deer`, `common_fn()` without
+a gem, and the `deer_growantler_fx` its `growantler` state spawns (the `growantler-fx` scenarios). `deer_red`, `deer_blue`
+and `deer_unshackle_fx` are not applicable. The deer has no child entity or skin.
+
+The herd replays run the original `components/deerherding.lua`, installed by a `fixture` step with the recorded deer as the
+only member. The component does not update, so the herd stays where the scenario puts it.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master` | construction, empty save and load | tags, `idle_loop` looping, `swap_antler` and `CHAIN` hidden, the collar symbol |
+| `master-antler` | `OnLoad { hasantler = 2 }`, `SetAntlered()` | `swap_antler2` shown; saved as `hasantler` |
+| `master-grow` | `queuegrowantler` twice, `timerdone` | one timer of 1 to 2 days; an antler of 1 to 3, `growantler` pushed |
+| `master-migrate`, `-asleep` | `deerherdmigration`, sleep and wake, load | the task runs only while asleep, is cancelled on waking, and removes the deer |
+| `master-combat` | `attacked`; status with and without an antler | target, `ShareTarget(12, 3)`; `ANTLER` |
+| `replay-idle`, `-wander`, `-face` | no herd | `idle`, `idle_grazing` below .25, `Wander`, `alert` facing a player within 2 |
+| `replay-attacked-flee`, `-attackwall`, `-haunt-panic` | an attacker, a wall ahead, a haunt | `hit`, `run_*` away until 20; `attack` on the wall; `Panic` |
+| `replay-attack` | `doattack` twice; the target at 2 and 25 | `atk`, `DoAttack` at frame 12; the second is ignored; `KeepTargetFn` true, then false |
+| `replay-growantler`, `-busy` | the timer, or `growantler` during `hit` | `unshackle`, the fx, `unshackle_pst`, the antler on exit; when busy, from the next `idle` |
+| `replay-shed` | collisions with a tree, a stump, a rock | only the tree at speed: two frames later `deer_antler2`, `hit_2`, `collapse_small`, `WorkedBy(1)` |
+| `replay-death`, `-antler` | `death` | `death`; with an antler, frame 23 hides it and drops `math.random(2)` boneshards |
+| `replay-sleep`, `-freeze`, `-electrocute` | the common states | their clips and exits |
+| `replay-herd-leash`, `-roam` | 25 or 5 from its place | runs back, or walks back |
+| `replay-herd-alert`, `-graze`, `-graze-angle` | a player within 6; a grazing herd | `alert`; after 2 s `Wander` to its place plus twice the offset, then in `GetGrazingAngle`'s direction |
+
+Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `deercast`):
+
+- `ShareTargetFn` (59-61): the recorder keeps `ShareTarget`'s arguments and does not search for helpers.
+- `GetWanderDistFn` and `ShouldMoveAsHerd` of the brain: nothing in the source calls them.
+- `sink` and `washed_ashore` need `drownable` in water; `corpse*` needs `corpsepersistmanager` and `deercorpse`.
+- `AnchorToSaltlick`'s wander: no `saltlick` is within 20.
+
+The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
+`clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
