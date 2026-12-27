@@ -3379,6 +3379,23 @@ Use each recording's `coverage` and `--unexecuted` for the source locations.
 needs its own scenario and is not recorded. Neither are mounted, carrying, equipped-item or other action states, nor
 `run_stop`: the replay's locomotor has no stop request.
 
+## Wanda (`SGwilson`)
+
+`wanda-config.mjs` records `prefabs/wanda.lua`, also a `MakePlayerCharacter`, into `generated/wanda.schema.ts`. It shares
+Wilson's set-up through `tools/profile/player-profile.mjs`. Her commands, scenarios, expected results and gaps are in
+[the port checklist](../profile/wanda-port.md). `wanda.test.mjs` covers the recorder options it adds:
+
+- `componentUpdates: true` lets the original components of `sourceComponents` update: `StartUpdatingComponent` is recorded
+  under the component's name, and `replay.looper` runs `OnUpdate`. It also gives the entity `replica`, records health's
+  replica setters, and answers `entity:IsVisible()` with true unless the scenario has `hidden: true`. With `talker` in
+  `sourceComponents`, a line runs in `scheduler.lua`'s thread (`replay.scheduler`), pushes `ontalk` and `donetalking`, and is
+  recorded as `TheNet:Talker`. `TheNet:Talker` is recorded nowhere else.
+- `{ fixture: 'local inst, targets, answer = ...' }` runs a Lua chunk with the replay entity, the replay entities by id and
+  `answer(object, { Method = fn })`, which replaces what a recorded object answers. It is for inputs the other steps cannot
+  give, such as an action whose `invobject` is a prefab the chunk spawns. Its own field writes are not recorded.
+- `skins: true` records a character's base skins, which have no `init_fn`, with `base`: the build of each skin mode, the
+  rarity, and the cuff, skirt and torso tuck data.
+
 ## Wormlight plant
 
 ```sh
