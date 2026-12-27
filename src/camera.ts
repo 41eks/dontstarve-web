@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { backTasks } from './animate';
 import { playerInstance } from './player';
 import type { ReadonlyVector3 } from '../packages/animation/src/transformRoot';
+import { focalpoint } from '../packages/prefab/src/focalpoint';
 import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import { renderer } from './universal';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
@@ -10,11 +11,16 @@ import { initialSave } from './save/initialSave';
 import {
   DownVecForHeading,
   RightVecForHeading,
+  DEFAULT_CAMERA_OFFSET_Y,
   type CameraShakeMode,
+  type FocusCamera,
   type TheCamera,
 } from '../packages/prefab/src/followcamera';
 
 const DEFAULT_HEADING = 45;
+const DEFAULT_PAN_GAIN = 4;
+const DEFAULT_HEADING_GAIN = 20;
+const DEFAULT_DISTANCE_GAIN = 1;
 
 // camerashake.lua's normalized full-screen offsets, in source order.
 const FULL_SHAKE_DELTAS = [
@@ -63,6 +69,8 @@ const ORIGIN = new THREE.Vector3();
  */
 export interface FollowCameraTarget {
   readonly position: ReadonlyVector3;
+  /** The focalpoint component of TheFocalPoint, which moves the camera's offset. */
+  readonly focalpoint?: { CameraUpdate(dt: number): void };
 }
 
 function normalizeDegrees(angle: number): number {
@@ -89,11 +97,11 @@ export interface ScreenOffsetRef {
   IsValid(): boolean;
 }
 
-export class FollowCameraController implements TheCamera {
+export class FollowCameraController implements TheCamera, FocusCamera {
   readonly camera: THREE.PerspectiveCamera;
 
   private target: FollowCameraTarget | null;
-  private readonly targetOffset = new THREE.Vector3(0, 1.5, 0);
+  private readonly targetOffset = new THREE.Vector3(0, DEFAULT_CAMERA_OFFSET_Y, 0);
   private readonly targetPosition = new THREE.Vector3();
   private readonly currentPosition = new THREE.Vector3();
   private readonly cameraDirection = new THREE.Vector3();
@@ -128,20 +136,21 @@ export class FollowCameraController implements TheCamera {
   readonly maxDistance: number;
   readonly minDistancePitch: number;
   readonly maxDistancePitch: number;
-  readonly panGain = 4;
-  readonly headingGain = 20;
-  readonly distanceGain = 1;
+  private panGain = DEFAULT_PAN_GAIN;
+  private headingGain = DEFAULT_HEADING_GAIN;
+  private distanceGain = DEFAULT_DISTANCE_GAIN;
+  private readonly defaultDistance: number;
   readonly zoomStep = 4 * WORLD_SCALE;
 
   constructor(target: FollowCameraTarget, defaults: FollowCameraDefaults = FOREST_CAMERA) {
     this.target = target;
-    this.distance = this.distanceTarget = defaults.distanceTarget * WORLD_SCALE;
+    this.distance = this.distanceTarget = this.defaultDistance = defaults.distanceTarget * WORLD_SCALE;
     this.minDistance = defaults.minDist * WORLD_SCALE;
     this.maxDistance = defaults.maxDist * WORLD_SCALE;
     this.minDistancePitch = defaults.minDistPitch;
     this.maxDistancePitch = defaults.maxDistPitch;
     this.camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 5000);
-    this.snap();
+    this.Snap();
   }
 
   setTarget(target: FollowCameraTarget | null): void {
@@ -198,6 +207,37 @@ export class FollowCameraController implements TheCamera {
     this.setDistance(this.distanceTarget + step);
   }
 
+  /** followcamera.lua ZoomIn and ZoomOut, whose step is in DST units. */
+  ZoomIn(step?: number): void {
+    this.zoomIn(step === undefined ? undefined : step * WORLD_SCALE);
+  }
+
+  ZoomOut(step?: number): void {
+    this.zoomOut(step === undefined ? undefined : step * WORLD_SCALE);
+  }
+
+  /** followcamera.lua 62-108: what changes after the constructor. */
+  SetDefault(): void {
+    this.targetOffset.set(0, DEFAULT_CAMERA_OFFSET_Y, 0);
+    this.SetGains(DEFAULT_PAN_GAIN, DEFAULT_HEADING_GAIN, DEFAULT_DISTANCE_GAIN);
+    this.distanceTarget = this.defaultDistance;
+    this.shake = undefined;
+  }
+
+  SetGains(pan: number, heading: number, distance: number): void {
+    this.panGain = pan;
+    this.headingGain = heading;
+    this.distanceGain = distance;
+  }
+
+  GetGains(): readonly [pan: number, heading: number, distance: number] {
+    return [this.panGain, this.headingGain, this.distanceGain];
+  }
+
+  SetOffset(offset: THREE.Vector3): void {
+    this.targetOffset.copy(offset);
+  }
+
   maximizeDistance(): void {
     this.setDistance((this.maxDistance - this.minDistance) * 0.7 + this.minDistance);
   }
@@ -216,7 +256,7 @@ export class FollowCameraController implements TheCamera {
     }
   }
 
-  snap(): void {
+  Snap(): void {
     this.updateTargetPosition();
     this.currentPosition.copy(this.targetPosition);
     // followcamera.lua 386
@@ -279,8 +319,10 @@ export class FollowCameraController implements TheCamera {
       return;
     }
 
-    this.updateTargetPosition();
+    // followcamera.lua 416: the pan gain is read before the focal point changes it.
     const panAmount = dt * this.panGain;
+    this.target?.focalpoint?.CameraUpdate(dt);
+    this.updateTargetPosition();
     this.currentPosition.set(
       clampedLerp(this.currentPosition.x, this.targetPosition.x, panAmount),
       clampedLerp(this.currentPosition.y, this.targetPosition.y, panAmount),
@@ -391,6 +433,14 @@ export const followCamera = new FollowCameraController(
   initialSave.world.prefab === 'cave' ? CAVE_CAMERA : FOREST_CAMERA,
 );
 export const camera = followCamera.camera;
+/** TheFocalPoint, the camera's target: at the player, with the sources that pull the camera away. */
+export const TheFocalPoint = focalpoint(playerInstance, followCamera);
+followCamera.setTarget({
+  get position() {
+    return playerInstance.position;
+  },
+  focalpoint: TheFocalPoint.components.focalpoint,
+});
 
 // followcamera.lua keeps updating under SetAutopaused (e.g. the open map), so use the unpaused frame time.
 backTasks.push((dt, unpausedDt = dt) => followCamera.update(unpausedDt));

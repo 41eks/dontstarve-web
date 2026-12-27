@@ -1343,7 +1343,8 @@
    "dontstarve/cave/cave_rain_on_umbrella",
    "meta2/voidcloth_umbrella/barrier_amb",
    "dontstarve/music/music_epicfight_moonbase",
-   "dontstarve/music/music_epicfight_moonbase_b"
+   "dontstarve/music/music_epicfight_moonbase_b",
+   "turnoftides/music/sailing"
   ],
   "cave_banana": [
    "dontstarve/wilson/harvest_berries",
@@ -3229,7 +3230,8 @@
    "meta2/voidcloth_umbrella/barrier_amb",
    "dontstarve/AMB/rain",
    "dontstarve/music/music_epicfight_moonbase",
-   "dontstarve/music/music_epicfight_moonbase_b"
+   "dontstarve/music/music_epicfight_moonbase_b",
+   "turnoftides/music/sailing"
   ],
   "fossil_piece": [
    "dontstarve/creatures/together/fossil/repair"

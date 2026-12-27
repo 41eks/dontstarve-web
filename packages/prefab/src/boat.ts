@@ -9,6 +9,7 @@ import { BoatDrifter } from '../../componets/src/boatdrifter';
 import { BoatPhysics } from '../../componets/src/boatphysics';
 import { BoatRing, BoatRingData } from '../../componets/src/boatring';
 import { BoatTrail, Reticule } from '../../componets/src/boatSignatures';
+import { NetBool } from '../../componets/src/netbool';
 import { HealthSyncer } from '../../componets/src/healthsyncer';
 import { Deployable, type DeployMap } from '../../componets/src/deployable';
 import { Fuel } from '../../componets/src/fuel';
@@ -109,6 +110,8 @@ export class BoatInstance extends PrefabInstance implements BoatStateInst {
   /** The engine's AnimState as it plays on the game clock: SGboat's animover reads it. */
   declare animstate: AnimPlayback;
   walksound?: string;
+  /** Lua 433. */
+  readonly doplatformcamerazoom = new NetBool(this, 'doplatformcamerazoomdirty');
   item_collision_prefab?: string;
   /** create_master_pst: no fire is ported, so it stays 0 and sinkloot's fragments never ignite. */
   activefires = 0;

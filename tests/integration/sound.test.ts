@@ -16,6 +16,7 @@ import {
 } from '../../packages/prefab/src/sound';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { DynamicMusic } from '../../packages/componets/src/dynamicmusic';
+import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { createSignal } from '../../packages/signals/src/signal';
 import { SoundPresentationScheduler } from '../../packages/sound/src';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
@@ -69,7 +70,12 @@ async function setup() {
     decodeAudioData: vi.fn(async (_data: ArrayBuffer) => ({}) as AudioBuffer),
     createGain: vi.fn(() => {
       const gain = {
-        gain: { value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+        gain: {
+          value: 1,
+          cancelScheduledValues: vi.fn(),
+          setValueAtTime: vi.fn(),
+          linearRampToValueAtTime: vi.fn(),
+        },
         connect: vi.fn(),
         disconnect: vi.fn(),
       };
@@ -436,7 +442,7 @@ describe('dwarf star source sounds', () => {
     expect(s.gains[2].gain.value).toBe(1);
     beam.stop();
     expect(s.sources.every(source => source.stop.mock.calls.length === 1)).toBe(true);
-    const music = new DynamicMusic(path => PlaySound(path));
+    const music = new DynamicMusic(new SoundEmitter(), undefined);
     music.TriggerMoonbase(1);
     const deadline = music.timer.value;
     scheduler.advance(5);

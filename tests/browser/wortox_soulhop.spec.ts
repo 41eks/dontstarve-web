@@ -90,7 +90,7 @@ test('map right clicks teleport across ocean for free, release autopause once an
     await page.evaluate(() => {
       const p = (window as any).mapHop;
       p.followCamera.setHeadingTarget(-90);
-      p.followCamera.snap();
+      p.followCamera.Snap();
       p.snaps = [];
     });
     await page.waitForTimeout(0);

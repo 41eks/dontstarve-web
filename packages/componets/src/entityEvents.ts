@@ -153,6 +153,14 @@ export interface EntityEventData {
   /** walkableplatformplayer.lua GetOnPlatform and GetOffPlatform, at the player: the platform. */
   got_on_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
   got_off_platform: import('../../prefab/src/walkablePlatformMap').PlatformEntity;
+  /** walkableplatformplayer.lua TestBoatMusic: the player's boat picked up speed. */
+  playboatmusic: undefined;
+  /** player_common.lua EnableBoatCamera. */
+  enableboatcamera: boolean;
+  /** walkableplatformplayer.lua player_zoom: a step in DST units. */
+  zoomcamera: { readonly zoomout?: boolean; readonly zoom?: number };
+  /** boat.lua's doplatformcamerazoom changed, at the boat. */
+  doplatformcamerazoomdirty: undefined;
   /** hunger.lua SetCurrent. */
   hungerdelta: {
     readonly oldpercent: number;
