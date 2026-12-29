@@ -21,6 +21,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeWaterObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
+import { TheSim } from './TheSim';
 
 export const OCEANTREE_PILLAR_ID = 'oceantree_pillar' as const;
 export const OCEANTREE_PILLAR_RIPPLES_ID = 'oceantree_pillar_ripples' as const;
@@ -146,7 +147,8 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
     'propagator',
     Propagator,
     'medium',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
     world.getWatchWorldContent,
   );

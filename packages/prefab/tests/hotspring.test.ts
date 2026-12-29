@@ -24,6 +24,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { TheSim } from '../src/TheSim';
 
 /** The inst.Light an entity's model declares. */
 const declaredLight = (inst: PrefabInstance) => inst.light.peek();
@@ -192,7 +193,9 @@ it('lights and heats a spring only after a cursor-held bath bomb is tossed in, t
     expect(reloaded.sprite.sprite.value.clip).toMatchObject({ name: 'glow_loop', loop: true });
 
     spring.remove();
-    expect(reloaded.TheSim.FindEntities(model.position, 1, ['HASHEATER'])).toEqual([reloaded]);
+    expect(TheSim.FindEntities(model.position.x, model.position.y, model.position.z, 1, ['HASHEATER'])).toEqual([
+      reloaded,
+    ]);
   } finally {
     toss?.dispose();
     s.dispose();

@@ -175,7 +175,7 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   const inst = new ShadowLeechInstance(SHADOW_LEECH_ID, new SpriteState({ name: CONFIG.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.isPassableAtPoint = world.isPassableAtPoint;
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
 
   // Lua 62-63. Lua 60-61 (Transform, AnimState) are the instance's own, and Lua 64 (Network) has no single-player form.
   inst.AddSoundEmitter();

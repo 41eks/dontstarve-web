@@ -259,7 +259,7 @@ function common_fn(
     player: world.player,
     worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 95-104. MakeCharacterPhysics (Lua 101) is the definition's physics.
   inst.AddSoundEmitter();

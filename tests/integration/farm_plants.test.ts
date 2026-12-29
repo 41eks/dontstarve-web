@@ -282,7 +282,7 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   const doer = entity('wilson');
   scenario.doer?.tags?.forEach(tag => doer.addTag(tag));
   let queries = 0;
-  vi.spyOn(prefabs, 'FindEntities').mockImplementation((_position, radius, must = [], cant = [], oneOf = []) => {
+  vi.spyOn(prefabs, 'FindEntities').mockImplementation((_x, _y, _z, radius, must = [], cant = [], oneOf = []) => {
     // burnable.lua's own search for what a removed fire thaws.
     if (oneOf.includes('frozen')) {
       return [];

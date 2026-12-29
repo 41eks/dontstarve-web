@@ -158,7 +158,7 @@ function createItemWorld(
       isLandTileAtPoint: point => turfMap.IsLandTileAtPoint(point.x, point.y, point.z),
       isOceanAtPoint: point => turfMap.IsOceanAtPoint(point.x, point.y, point.z),
       isPassableAtPoint: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
-      isGroundTargetBlocked: point => IsGroundTargetBlocked(prefabs, point, 0.5 * WORLD_SCALE),
+      isGroundTargetBlocked: point => IsGroundTargetBlocked(point, 0.5 * WORLD_SCALE),
       canTerraform: point => turfMap.canTerraform(point),
       dig: point => turfMap.dig(point),
       canTill: farmMap.canTill,

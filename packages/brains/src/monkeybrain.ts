@@ -19,6 +19,7 @@ import type { MonkeyInstance } from '../../prefab/src/monkey';
 import { MONKEY_CONFIG } from '../../prefab/src/generated/monkey.schema';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { BrainEntity } from '../../behaviours/src/types';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const config = MONKEY_CONFIG.brain['brains/monkeybrain.lua'];
 const ShouldRunFn = luaFunction(
@@ -90,13 +91,12 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: MonkeyInstance) => {
   if (target) {
     return CreateBufferedAction(inst, target, 'EAT');
   }
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    config.SEE_ITEM_DISTANCE * WORLD_SCALE,
-    undefined,
-    NO_PICKUP_TAGS,
-    ['_inventoryitem', 'pickable', 'readyforharvest'],
-  );
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, config.SEE_ITEM_DISTANCE * WORLD_SCALE, undefined, NO_PICKUP_TAGS, [
+    '_inventoryitem',
+    'pickable',
+    'readyforharvest',
+  ]);
   const items = ents.filter(
     (item): item is ItemEntity =>
       item instanceof ItemEntity && item.components.inventoryitem.canbepickedup && validGround(inst, item),
@@ -155,11 +155,11 @@ const AnnoyLeader = luaFunction('AnnoyLeader', (inst: MonkeyInstance) => {
   const lootchests = inst.canlootchests !== false;
   const player = inst.harassplayer;
   const ents = lootchests
-    ? inst.TheSim.FindEntities(inst.getPosition(), 30 * WORLD_SCALE, undefined, NO_LOOTING_TAGS, [
+    ? TheSim.FindEntities(...inst.getPosition().toArray(), 30 * WORLD_SCALE, undefined, NO_LOOTING_TAGS, [
         '_inventoryitem',
         '_container',
       ])
-    : inst.TheSim.FindEntities(inst.getPosition(), 30 * WORLD_SCALE, ['_inventoryitem'], NO_PICKUP_TAGS);
+    : TheSim.FindEntities(...inst.getPosition().toArray(), 30 * WORLD_SCALE, ['_inventoryitem'], NO_PICKUP_TAGS);
   for (const v of ents) {
     if (
       v instanceof ItemEntity &&

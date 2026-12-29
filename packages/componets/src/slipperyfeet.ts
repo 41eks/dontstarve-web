@@ -2,6 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { SlipperyFeetTarget } from './slipperyfeettarget';
 import { SourceModifierList } from './sourcemodifierlist';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const SLIPPERY_MUST_TAGS = ['slipperyfeettarget'] as const;
 /** In DST units, converted to world units at the query. */
@@ -193,8 +194,10 @@ export class SlipperyFeet {
     // Lua 105
     const position = this.inst.getPosition();
     // Lua 106
-    const ents: readonly SlipperyEntity[] = this.inst.TheSim.FindEntities(
-      position,
+    const ents: readonly SlipperyEntity[] = TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
       dstUnitsToWorld(SLIPPERY_CHECK_RADIUS),
       SLIPPERY_MUST_TAGS,
     );

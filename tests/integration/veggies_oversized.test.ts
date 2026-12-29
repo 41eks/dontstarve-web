@@ -96,7 +96,6 @@ async function setup() {
       isPassableAtPoint: () => true,
       spawnLoot: () => undefined,
       spawnPrefab: (prefab, at) => world.prefabs.spawn(prefab, at),
-      TheSim: world.prefabs,
     }),
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);

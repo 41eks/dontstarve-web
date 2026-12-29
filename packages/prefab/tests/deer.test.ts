@@ -228,7 +228,6 @@ function herdWorld(prefabs: () => PrefabEntityManager<string, PrefabInstance>, p
   const deerherding = new DeerHerding({
     isAboveGroundAtPoint: () => true,
     StartUpdatingComponent: () => undefined,
-    FindEntities: (at, radius, must, cant, oneOf) => prefabs().FindEntities(at, radius, must, cant, oneOf),
     FindPlayersInRange: near,
   });
   const spawner = () =>

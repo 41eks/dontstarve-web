@@ -311,7 +311,7 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.AnimState.DeclareAnimationAssets(CONFIG.animations, world.sprites.archives);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    inst.world = CreateBrainWorld(inst, { isPassableAtPoint: p => world.rabbitWorld?.isWalkable(p) ?? true });
+    inst.world = CreateBrainWorld({ isPassableAtPoint: p => world.rabbitWorld?.isWalkable(p) ?? true });
     inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));
     inst.AnimState.BindPlayback(inst.animstate);
     inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name, CONFIG.initialLoop);

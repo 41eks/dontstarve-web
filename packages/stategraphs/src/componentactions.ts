@@ -10,7 +10,6 @@ import type { Vector3 } from 'three';
 import { getDeconstructionRecipe } from '../../componets/src/recipes.ts';
 import { getActionDef } from './actions.ts';
 import { GetPlatformAtPoint, type PlatformEntity } from '../../prefab/src/walkablePlatformMap';
-import type { EntityQuery } from '../../prefab/src/prefabInstance';
 import type { SpellCastDoer } from '../../componets/src/spellcaster';
 import { FOODGROUP, FOODTYPE } from '../../componets/src/eater';
 import { ItemEntity } from '../../inventory/src/entity';
@@ -235,9 +234,8 @@ export interface EquippedActionDoer {
     readonly currentAnimation?: string;
     GetCurrentAnimationFrame?(): number;
   };
-  /** EntityScript:GetCurrentPlatform and TheSim, for rowing. */
+  /** EntityScript:GetCurrentPlatform, for rowing. */
   GetCurrentPlatform?(): PlatformEntity | undefined;
-  readonly TheSim?: EntityQuery;
   readonly components?: {
     combat?: Pick<
       import('../../componets/src/combat').Combat,
@@ -363,11 +361,11 @@ type PointFn = (
 function Row(doer: EquippedActionDoer | undefined, pos: Vector3, actions: EquippedAction[]): void {
   // Lua 16-19
   const my_platform = doer?.GetCurrentPlatform?.();
-  if (!doer?.TheSim || !my_platform?.hasTag('boat')) {
+  if (!doer || !my_platform?.hasTag('boat')) {
     return;
   }
   // Lua 23-28
-  if (my_platform === GetPlatformAtPoint(doer.TheSim, pos.x, pos.z)) {
+  if (my_platform === GetPlatformAtPoint(pos.x, pos.z)) {
     return;
   }
   // Lua 34

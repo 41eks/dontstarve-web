@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
 import { prefabDisplay } from '../../display/src/prefabDisplay';
@@ -151,6 +152,7 @@ it.each(['wall_stone', 'wall_dreadstone'] as WallId[])(
         expect(lookupPrefabInstance(restored)?.skinId).toBe(skinId);
         expect(restoredWorld.placement.exportRecords()[0].record).toEqual(record);
         restoredWorld.placement.dispose();
+        TheSim.BindEnts(placement.prefabs);
       }
       expect(changed).toHaveBeenCalledTimes(2);
     } finally {
@@ -172,6 +174,8 @@ it('maps every inventory wall skin to the correct world build and consumes the s
   const { world, placement } = setup();
   const store = createInventoryStore();
   const items = new ItemWorldFixture(world.scene, world.camera, world.renderer, store, '/dst/data/anim', world.player);
+  // The walls' manager holds the entities the placement checks.
+  TheSim.BindEnts(placement.prefabs);
   let spawnAllowed = false;
   const actor = deployActor(
     world,

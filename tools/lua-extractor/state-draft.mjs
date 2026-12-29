@@ -748,20 +748,10 @@ export function createStateDrafter(
       : { call: `${base}.${field.write.replace('$value', () => value)}` };
   }
 
-  /** An entity of this function that leads to its world: its first parameter, or a component's `self.inst`. */
-  function worldEntity(self) {
-    const [first] = fn.parameters ?? [];
-    if (first?.type === 'Identifier' && (fact(first)?.receiver === 'EntityScript' || nodeKind(first) === 'entity')) {
-      return syntax.draftReference(first, self);
-    }
-    return self ? `${self}.inst` : undefined;
-  }
-
   /**
-   * `TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags)` as the EntityQuery of an entity's world:
-   * `inst.TheSim.FindEntities(new Vector3(x, y, z), dstUnitsToWorld(radius), ...)`, the coordinates in world units and
-   * nil tag lists undefined. Null when no entity here leads to the world or an argument has no draft; undefined for
-   * another call.
+   * `TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags)` as
+   * `TheSim.FindEntities(x, y, z, dstUnitsToWorld(radius), ...)`, the coordinates in world units and nil tag lists
+   * undefined. Null when an argument has no draft; undefined for another call.
    */
   function findEntities(node, self) {
     const { base } = node;
@@ -774,14 +764,16 @@ export function createStateDrafter(
       return undefined;
     }
     const [x, y, z, radius, ...tags] = node.arguments;
-    const entity = worldEntity(self);
-    if (!entity || !radius || tags.length > 3) {
+    if (!radius || tags.length > 3) {
       return null;
     }
-    const position = vectorOf([x, y, z], self) ?? coordinatesDraft([x, y, z], self);
+    const at = coordinates([x, y, z], self);
+    if (!at) {
+      return null;
+    }
     const range = syntax.draftExpression(radius, self);
     const lists = tags.map(arg => tagList(arg, self));
-    if ([position, range, ...lists].includes(undefined)) {
+    if ([...at, range, ...lists].includes(undefined)) {
       return null;
     }
     // A Lua length is in DST units, unless it is a world one the port already reads.
@@ -789,12 +781,14 @@ export function createStateDrafter(
     while (lists.at(-1) === 'undefined') {
       lists.pop();
     }
-    const args = [position, worldRange, ...lists];
-    return `${entity}.TheSim.FindEntities(${args.join(', ')})`;
+    return `TheSim.FindEntities(${[...at, worldRange, ...lists].join(', ')})`;
   }
 
-  /** `pt` for `pt.x, 0, pt.z` or `pt.x, pt.y, pt.z`: a position on the ground is its vector (y is 0 there). */
-  function vectorOf([x, y, z], self) {
+  /**
+   * The drafts of a position's coordinates: `pt.x, 0, pt.z` or `pt.x, pt.y, pt.z` of one vector, which a port holds in
+   * world units, or three coordinates that are known to be; undefined for others.
+   */
+  function coordinates([x, y, z], self) {
     const member = (node, axis) =>
       node?.type === 'MemberExpression' && node.indexer === '.' && node.identifier.name === axis;
     const base = member(x, 'x') && member(z, 'z') ? x.base : undefined;
@@ -804,19 +798,12 @@ export function createStateDrafter(
         ? a.name === b.name
         : a.type === 'MemberExpression' && a.identifier.name === b.identifier.name && same(a.base, b.base));
     const sameBase = node => !!base && same(node, base);
-    if (!sameBase(z.base) || !(member(y, 'y') ? sameBase(y.base) : y?.value === 0)) {
-      return undefined;
+    if (sameBase(z?.base) && (member(y, 'y') ? sameBase(y.base) : y?.value === 0)) {
+      const vector = namedReference(base, self);
+      return vector ? [`${vector}.x`, y.value === 0 ? '0' : `${vector}.y`, `${vector}.z`] : undefined;
     }
-    return namedReference(base, self) ?? undefined;
-  }
-
-  /** `new Vector3(x, y, z)` of three coordinates in world units, each with a draft. */
-  function coordinatesDraft(coordinates, self) {
-    if (!inWorldUnits(coordinates)) {
-      return undefined;
-    }
-    const drafts = coordinates.map(arg => syntax.draftExpression(arg, self));
-    return drafts.includes(undefined) ? undefined : `new Vector3(${drafts.join(', ')})`;
+    const drafts = inWorldUnits([x, y, z]) ? [x, y, z].map(arg => syntax.draftExpression(arg, self)) : [undefined];
+    return drafts.includes(undefined) ? undefined : drafts;
   }
 
   /** A tag list: nil, a name, or a table of string literals `{ "INLIMBO", "FX" }` as `['INLIMBO', 'FX']`. */

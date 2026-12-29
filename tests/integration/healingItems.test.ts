@@ -161,7 +161,7 @@ it('spawns, gives, heals with and saves the spider gland salve, flapping bandage
 
 /** A player inst with its stats (health, hunger, sanity, debuffable). */
 function statsPlayer(saved?: PlayerStatsSave) {
-  // Tracked in a world of its own: sanity searches TheSim for auras.
+  // In the Ents TheSim searches: sanity looks there for auras.
   const inst = testEnts().track(new PrefabInstance('wilson', new SpriteState({ name: '' })));
   inst.BindWorld({});
   const doer = testPlayer({ entity: inst, inventory: createInventoryStore([]) });

@@ -1,5 +1,6 @@
 import bounds from './visualBounds.json' with { type: 'json' };
 import type { PrefabInstance } from './prefabInstance';
+import { TheSim } from './TheSim';
 
 /** The bounding box height of each frame of a clip, in anim.bin pixels, by animation archive. */
 const BOUNDS: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>> = bounds;
@@ -12,7 +13,7 @@ const PIXELS_PER_UNIT = 150;
  * it last played. The engine's box is taken to be scaled as the art is.
  */
 export function GetVisualHeight(inst: PrefabInstance): number {
-  const archive = inst.TheSim.animationArchive?.(inst.prefab);
+  const archive = TheSim.animationArchive(inst.prefab);
   const { name } = inst.sprite.sprite.value.clip;
   const heights = archive === undefined ? undefined : BOUNDS[archive]?.[name];
   if (heights === undefined) {

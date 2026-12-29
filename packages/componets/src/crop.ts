@@ -12,6 +12,7 @@ import {
 import type { DerivedTags } from './derivedTags';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer, type TimerSnapshot } from './timer';
+import { TheSim } from '../../prefab/src/TheSim';
 
 // tuning.lua (total_day_time = 480).
 const MIN_CROP_GROW_TEMP = 5;
@@ -87,9 +88,6 @@ export interface CropInst {
   getPosition(): import('three').Vector3;
   remove(): unknown;
   readonly AnimState: { PlayAnimation(name: string, loop?: boolean): void; SetPercent(name: string, p: number): void };
-  readonly TheSim: {
-    FindEntities(position: ReadonlyVector3, radius: number, mustTags?: readonly string[]): readonly unknown[];
-  };
   readonly components: {
     readonly burnable?: { IsBurning(): boolean; StopSmoldering(): void };
     readonly witherable?: { ForceWither(): void };
@@ -257,7 +255,13 @@ export class Crop<
       let shouldgrow = nowither || worldState(WorldContentKey.Cycle) !== 'night';
       if (!shouldgrow) {
         const position = this.inst.position;
-        for (const v of this.inst.TheSim.FindEntities(position, dstUnitsToWorld(DAYLIGHT_SEARCH_RANGE), CANGROW_TAGS)) {
+        for (const v of TheSim.FindEntities(
+          position.x,
+          position.y,
+          position.z,
+          dstUnitsToWorld(DAYLIGHT_SEARCH_RANGE),
+          CANGROW_TAGS,
+        )) {
           // Light:GetCalculatedRadius is the engine's; the declared radius stands in for it.
           const lightrad = isLightSource(v) ? (v.light.peek()?.radius ?? 0) * 0.7 : 0;
           if (isLightSource(v) && v.GetDistanceSqToPoint(position) < lightrad * lightrad) {

@@ -5,6 +5,7 @@ import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { luaFunction } from './luaTrace';
 import { TheWorld } from '../../prefab/src/TheWorld';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const TWOPI = Math.PI * 2;
 /** math.random(n) */
@@ -87,7 +88,7 @@ const SPAWN_WALLS_ONEOF_TAGS = ['wall', 'playerskeleton'];
 // Lua 64-174
 const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpawner): void => {
   const pos = inst.getPosition();
-  const ents = inst.TheSim.FindEntities(pos, self.range, undefined, SPAWN_CANT_TAGS, SPAWN_ONEOF_TAGS);
+  const ents = TheSim.FindEntities(pos.x, pos.y, pos.z, self.range, undefined, SPAWN_CANT_TAGS, SPAWN_ONEOF_TAGS);
   let offscreenworkers: PrefabInstance[] | undefined;
   const newcc: CrowdControl = new Map();
   const tofree: PrefabInstance[] = [];
@@ -140,7 +141,15 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
     }
     self.cc = newcc;
   } else if (offscreenworkers.length > 0) {
-    const walls = inst.TheSim.FindEntities(pos, dstUnitsToWorld(10), undefined, undefined, SPAWN_WALLS_ONEOF_TAGS);
+    const walls = TheSim.FindEntities(
+      pos.x,
+      pos.y,
+      pos.z,
+      dstUnitsToWorld(10),
+      undefined,
+      undefined,
+      SPAWN_WALLS_ONEOF_TAGS,
+    );
     for (const v of walls) {
       if (random(self.maxspawns * 2 + 1) <= offscreenworkers.length) {
         const { health, workable } = v.components;
@@ -175,7 +184,14 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
           continue;
         }
         const point = pos.clone().set(pos.x + offset.x, 0, pos.z + offset.z);
-        const collisions = inst.TheSim.FindEntities(point, dstUnitsToWorld(4), undefined, SPAWN_CANT_TAGS);
+        const collisions = TheSim.FindEntities(
+          point.x,
+          point.y,
+          point.z,
+          dstUnitsToWorld(4),
+          undefined,
+          SPAWN_CANT_TAGS,
+        );
         for (const collision of collisions) {
           const r = collision.getPhysicsRadius(0) + dstUnitsToWorld(1);
           if (collision.GetDistanceSqToPoint(point) < r * r) {
@@ -239,12 +255,8 @@ export class MoonBeastSpawner {
 
   // Lua 178-189
   ForcePetrify(): void {
-    const ents = this.inst.TheSim.FindEntities(
-      this.inst.getPosition(),
-      this.range,
-      PETRIFY_MUST_TAGS,
-      PETRIFY_CANT_TAGS,
-    );
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities(x, y, z, this.range, PETRIFY_MUST_TAGS, PETRIFY_CANT_TAGS);
     for (const v of ents) {
       if (v.brain !== undefined) {
         (v.brain as MoonBeastBrainLike).ForcePetrify!();

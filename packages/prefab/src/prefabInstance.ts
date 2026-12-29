@@ -1,3 +1,4 @@
+import { TheSim } from './TheSim';
 import wholeSkins from './wholeSkins.json' with { type: 'json' };
 import { MiniMapState } from '../../map/src/minimapState';
 import { watchMiniMapEntity } from '../../map/src/minimapEntities';
@@ -1447,34 +1448,22 @@ export class PrefabInstance<
     this.boundWorld = world;
   }
 
-  private sim?: EntityQuery;
-  get boundSim(): EntityQuery | undefined {
-    return this.sim;
-  }
-  /**
-   * TheSim's entity queries for the world this entity is in, bound by the PrefabEntityManager that spawns or tracks it.
-   * An entity outside any world has no TheSim to ask.
-   */
-  get TheSim(): EntityQuery {
-    if (!this.sim) {
-      throw new Error(`${this.prefab} is not in a world: it has no TheSim to query`);
-    }
-    return this.sim;
-  }
+  private inEnts = false;
   /**
    * EntityScript:SetPrefabName (Lua 814-818). Spawning calls it with the prefab ID after the fn, as SpawnPrefabFromSim
    * does; once the entity is in a world, its prefab indexes it and cannot change.
    */
   SetPrefabName(name: string): void {
-    if (this.sim && name !== this.prefab) {
+    if (this.inEnts && name !== this.prefab) {
       throw new Error(`${this.prefab} is in a world: its prefab name cannot change to ${name}`);
     }
     (this as { prefab: string }).prefab = name;
     // Not ported (Lua 816-817): self.entity:SetPrefabName(name), the engine's debug name, and self.name from
     // STRINGS.NAMES; there is no display-name field.
   }
-  BindSim(sim: EntityQuery): void {
-    this.sim = sim;
+  /** The PrefabEntityManager that spawns or tracks the entity has put it in Ents, where TheSim finds it. */
+  EnterEnts(): void {
+    this.inEnts = true;
   }
 
   /**
@@ -2015,21 +2004,6 @@ export function createEmptyEntity<Instance extends PrefabInstance<SpriteState, o
   return { instance, display };
 }
 
-/** TheSim:FindEntities, as the world's PrefabEntityManager answers it. */
-export interface EntityQuery {
-  FindEntities(
-    position: ReadonlyVector3,
-    radius: number,
-    mustTags?: readonly string[],
-    cantTags?: readonly string[],
-    oneOfTags?: readonly string[],
-  ): PrefabInstance[];
-  /** TheSim:FindFirstEntityWithTag: an entity anywhere in the world, awake or asleep. */
-  FindFirstEntityWithTag(tag: string): PrefabInstance | undefined;
-  /** The animation archive a registered prefab's definition draws from, which GetVisualHeight reads its frames by. */
-  animationArchive?(prefab: string): string | undefined;
-}
-
 /**
  * The global POPULATING: true while a saved entity's SetPersistData runs, so the callbacks its components' OnLoad
  * call settle into their pose instead of playing a transition.
@@ -2185,7 +2159,10 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
   private readonly physicsWorld?: CANNON.World;
   private readonly prefabs: Record<Id, PrefabEntityDefinition<Instance>>;
 
-  /** `displays` is the display-layer owner of the entities' scene membership, injected and disposed by the application. */
+  /**
+   * `displays` is the display-layer owner of the entities' scene membership, injected and disposed by the application.
+   * The manager holds the world's Ents: TheSim searches it from now on.
+   */
   constructor(
     displays: PrefabDisplayGroup,
     animationBaseUrl: string | undefined,
@@ -2206,6 +2183,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     this.tickingarea = world.tickingarea;
     this.physicsWorld = world.physics;
     this.prefabs = { ...prefabs };
+    TheSim.BindEnts(this);
   }
 
   /** Register source prefab declarations in this world's one collection and resource cache. */
@@ -2316,7 +2294,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     instance.SetPrefabName(instance.prefab || prefabId);
     // Its display starts after OnLoad; what OnLoad plays waits for it, which draws or settles it as its art has loaded.
     instance.sprite.bindPendingDisplay();
-    instance.BindSim(this);
+    instance.EnterEnts();
     if (skins || materialOptions) {
       instance.sprite.setSkinSource({
         art: this.resources.archives,
@@ -2555,7 +2533,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     }
     const stopIndex = this.index(instance);
     this.tracked.set(instance, stopIndex);
-    instance.BindSim(this);
+    instance.EnterEnts();
     instance.onRemove(() => {
       this.tracked.get(instance)?.();
       this.tracked.delete(instance);
@@ -2568,7 +2546,9 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
    * entities are returned unless the caller excludes them, as the source does with `v ~= inst` and its cant tags.
    */
   FindEntities(
-    position: ReadonlyVector3,
+    x: number,
+    y: number,
+    z: number,
     radius: number,
     mustTags: readonly string[] = [],
     cantTags: readonly string[] = [],
@@ -2578,9 +2558,10 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
       throw new RangeError('Invalid entity query radius');
     }
     // A world being disposed has nothing left to find: removal handlers (a sinking platform's) then touch no entity.
-    if (this.disposed || !Number.isFinite(position.x) || !Number.isFinite(position.y) || !Number.isFinite(position.z)) {
+    if (this.disposed || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       return [];
     }
+    const position = { x, y, z };
     const radiusSquared = radius * radius;
     const found: { entity: Instance; distanceSquared: number }[] = [];
     this.grid.visit(position, radius, entity => {

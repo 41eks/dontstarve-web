@@ -665,7 +665,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.displaynamefn = DisplayNameFn;
 
   // Lua 572-573
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.SetBrain(entity => new RockyBrain(entity));
   inst.SetStateGraph(entity => RockyStateGraph(entity));
 

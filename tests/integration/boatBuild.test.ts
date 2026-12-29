@@ -55,7 +55,6 @@ function deck() {
   const platforms = new WalkablePlatformManager(turf, () => []);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }));
   const center = 90;
-  turf.BindSim(prefabs);
   return {
     buildings,
     prefabs,
@@ -81,10 +80,10 @@ function deck() {
 
 it('builds on a boat deck inside its no-build border, and the sinking boat destroys what was built on it', async () => {
   const context = deck();
-  const { prefabs, turf, center, boat } = context;
+  const { turf, center, boat } = context;
   try {
     const at = (x: number, z = 0) => new THREE.Vector3(x, 0, z);
-    const canBuild = (x: number, z = 0) => CanDeployRecipeAtPoint(prefabs, turf, at(x, z));
+    const canBuild = (x: number, z = 0) => CanDeployRecipeAtPoint(turf, at(x, z));
 
     // On the deck; the boat itself (walkableplatform) does not block the spot.
     expect(canBuild(center)).toBe(true);
@@ -130,7 +129,7 @@ it('carries a building on the deck when the boat moves and turns, and saves it w
     expect(wall.physics.moved.value).toBe(teleports + 1);
     expect(ashore.position.x).toBe(center + 8 * WORLD_SCALE);
     // TheSim finds it at its new position.
-    expect(prefabs.FindEntities(wall.position, 0.1, ['wall'])).toEqual([wall]);
+    expect(prefabs.FindEntities(wall.position.x, wall.position.y, wall.position.z, 0.1, ['wall'])).toEqual([wall]);
 
     // A quarter turn carries it around the boat's centre and turns it as much.
     boat.setRotation(90);

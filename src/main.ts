@@ -495,7 +495,7 @@ gameUi.debugConsole.addEventListener('game:debug-command', event => {
     saveGame,
     setPlayerSanityPercent,
     async () => {
-      await SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, player.position);
+      await SendLightningStrike({ root: scene, fx: worldFx }, player.position);
     },
     teleportPlayerTo,
     findNextEntity,

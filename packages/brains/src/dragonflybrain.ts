@@ -9,6 +9,7 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import type { DragonflyInstance as Inst } from '../../prefab/src/dragonfly';
 import { DRAGONFLY_CONFIG as CONFIG } from '../../prefab/src/generated/dragonfly.schema';
 import { Brain } from './brain';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const RESET_DIST = dstUnitsToWorld(CONFIG.tuning.DRAGONFLY_RESET_DIST);
 
@@ -56,7 +57,7 @@ const ShouldSpawnFn = luaFunction('ShouldSpawnFn', (self: DragonflyBrain): boole
     self._spawnpos = undefined;
   } else if (self._spawnpos === undefined) {
     const pos = HomePoint(inst)!;
-    const lavae_ponds = inst.TheSim.FindEntities(pos, RESET_DIST, LAVA_TAGS);
+    const lavae_ponds = TheSim.FindEntities(pos.x, pos.y, pos.z, RESET_DIST, LAVA_TAGS);
     const target = lavae_ponds.length > 0 ? lavae_ponds[Math.floor(inst.random() * lavae_ponds.length)] : inst;
     self._spawnpos = target.getPosition().clone();
   }

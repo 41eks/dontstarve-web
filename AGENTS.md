@@ -68,13 +68,15 @@
 
 - 游戏时间只有一个时钟：`packages/signals` 的全局 `scheduler` 和 `GetTime()`，对应 Lua 的 `scheduler = Scheduler()`（`scheduler.lua`）与 `GetTime()`（`mainfunctions.lua`）；`SGManager` 也是全局单例。实体任务、组件计时、stategraph 和世界系统都直接使用它们，不另建 `GameTimeScheduler`，也不通过构造参数、世界上下文或 `BindScheduler` 传递或迁移时钟。读档或新建世界会话时由 `createWorldState` 调用 `scheduler.Reset(elapsedSeconds)`；测试由全局 setup 在每个用例前重置，用例需要非零起始时间时调用 `scheduler.Reset(t)`。
 
-- `TheWorld.Map` 是全局单例，对应 Lua 的同名全局：`import { TheWorld } from`（`packages/prefab/src/TheWorld.ts`），`Map` 是当前世界的 `TurfMap`。prefab、组件、brain 和 stategraph 在 Lua 读 `TheWorld.Map` 的位置直接读它，不通过构造参数、世界上下文（`worldServices`）或注入的回调传递地皮查询，也不为「没有地图」写后备分支：未绑定时读取会报错。仍经 `map`、`isWalkable` 等注入的旧接口在改到时迁移，不再新增。应用层建立世界时调用 `TheWorld.BindMap(turfMap)`，并用 `turfMap.BindSim(prefabs)` 提供平台查询；测试由全局 setup 在每个用例前绑定一张全是陆地的地图，需要其他地形时调用 `TheWorld.BindMap(map)` 或 `tests/fixtures/worldMap.ts` 的 `worldMap(rules)`。`TheWorld` 的其他成员（`state`、`components` 等）尚未迁移，仍按现有方式注入。
+- `TheWorld.Map` 是全局单例，对应 Lua 的同名全局：`import { TheWorld } from`（`packages/prefab/src/TheWorld.ts`），`Map` 是当前世界的 `TurfMap`。prefab、组件、brain 和 stategraph 在 Lua 读 `TheWorld.Map` 的位置直接读它，不通过构造参数、世界上下文（`worldServices`）或注入的回调传递地皮查询，也不为「没有地图」写后备分支：未绑定时读取会报错。仍经 `map`、`isWalkable` 等注入的旧接口在改到时迁移，不再新增。应用层建立世界时调用 `TheWorld.BindMap(turfMap)`；测试由全局 setup 在每个用例前绑定一张全是陆地的地图，需要其他地形时调用 `TheWorld.BindMap(map)` 或 `tests/fixtures/worldMap.ts` 的 `worldMap(rules)`。`TheWorld` 的其他成员（`state`、`components` 等）尚未迁移，仍按现有方式注入。
+
+- `TheSim` 是全局单例，对应 Lua 的同名全局：`import { TheSim } from`（`packages/prefab/src/TheSim.ts`）。目前有 `FindEntities(x, y, z, radius, musttags?, canttags?, mustoneoftags?)` 和 `FindFirstEntityWithTag(tag)`，在 Lua 调用它们的位置直接调用，不经实体（`inst.TheSim`）、构造参数或世界上下文传递，也不为「没有世界」写后备分支。`TheSim:GetTick()`／`GetTickTime()` 用 `packages/signals` 的 `GetTick()`／`GetTickTime()`。它查询当前世界的 `Ents`：`PrefabEntityManager` 构造时自行绑定，后构造的取代先前的；仍经 `nearby`、`findEntities` 等注入的旧查询在改到时迁移，不再新增。测试由全局 setup 在每个用例前绑定一个空世界；同时建有原世界和读档世界的用例，用 `TheSim.BindEnts(manager)` 指明当前运行的是哪一个。
 
 - 不得用 `Object.assign` 或对象展开合并的方式写入实体、组件或其他对象的状态（`components`、实例字段、`userData` 等）；必须通过属主提供的接口写入，比如 `addComponent`、setter 或组件方法。只有构造新对象时（`Object.assign({}, ...)`、`{ ...a, ...b }`）可以使用。
 
 ## Spatial queries and distance calculations
 
-- Methods of `TheWorld.Map` keep the Lua name and the Lua parameters: `TheWorld.Map.GetTileAtPoint(x, y, z)` takes three numbers, and a method whose Lua takes `pt` takes a `Vector3`. Coordinates are world units. Do not add a `Vector3` overload or build a vector only to call one.
+- Methods of `TheWorld.Map` and `TheSim` keep the Lua name and the Lua parameters: `TheWorld.Map.GetTileAtPoint(x, y, z)` and `TheSim.FindEntities(x, y, z, radius)` take three numbers, and a method whose Lua takes `pt` takes a `Vector3`. Coordinates and radii are world units. Do not add a `Vector3` overload or build a vector only to call one.
 - Elsewhere, pass positions as `Vector3` values and calculate distances directly with `distanceTo()` or `distanceToSquared()`; use squared distances for radius comparisons. Ground-contact positions already have `y = 0`, so do not separate the Y axis, project onto XZ, or create temporary vectors to zero Y. Reuse existing position vectors without mutating them.
 
 

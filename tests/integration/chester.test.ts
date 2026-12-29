@@ -408,7 +408,6 @@ it('uses the Lua Follow target, drops it on removal and stops movement after the
     const inst = context.chester();
     const fixture = replay.entities![0];
     const leader = new PrefabInstance('chester_eyebone', new SpriteState({ name: '' }));
-    leader.BindSim(context.prefabs);
     const requestedAt = new Vector3(...fixture.position).multiplyScalar(WORLD_SCALE).add(POS);
     leader.copyPosition(requestedAt);
     const observed: { target?: string; result: string }[] = [];

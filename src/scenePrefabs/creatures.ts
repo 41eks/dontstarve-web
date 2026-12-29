@@ -880,7 +880,6 @@ export function createDeerHerd(
       theWorld.updatecomponents!.set(cmp, 'deerherding');
       UpdatingEnts.add(theWorld);
     },
-    FindEntities: (position, radius, must, cant, oneOf) => prefabs.FindEntities(position, radius, must, cant, oneOf),
     FindPlayersInRange: (position, range) => FindPlayersInRange(position, range, undefined, { player }),
   });
   const deerherdspawner = new DeerHerdSpawner({
@@ -1130,7 +1129,6 @@ export function registerFruitFlies(
       isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
     spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
-    TheSim: prefabs,
   } satisfies LordFruitFlyWorld;
   registerPrefabFamily(target, friendlyFruitFlyRegistration, fruitFlyWorld);
   registerPrefabFamily(target, lordFruitFlyRegistration, fruitFlyWorld);
@@ -1407,7 +1405,7 @@ export function registerHounds(
     getPlayers: () => [playerInstance],
     isAboveGroundAtPoint: (point, allow_water) =>
       isWalkable(point) || (allow_water && turfMap.IsOceanTileAtPoint(point.x, point.y, point.z)),
-    isPointNearHole: point => IsPointNearHole(prefabs, point),
+    isPointNearHole: point => IsPointNearHole(point),
     spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
   });
   if (isCave) {

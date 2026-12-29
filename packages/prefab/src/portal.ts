@@ -25,6 +25,7 @@ import type { SoundEventPath } from './sound';
 import type { SoundEmitter } from './soundEmitter';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { MULTIPLAYER_PORTAL_MOONROCK_CONFIG as CONFIG } from './generated/multiplayer_portal_moonrock.schema';
+import { TheSim } from './TheSim';
 
 export const PORTAL_ID = 'multiplayer_portal_moonrock' as const;
 export const PORTAL_FX_ID = 'multiplayer_portal_moonrock_fx' as const;
@@ -200,7 +201,13 @@ function moonrock_onsleep(inst: PortalInstance): void {
 }
 const MOONPORTALKEY_TAGS = ['moonportalkey'];
 function moonrock_onupdate(inst: PortalInstance, instant?: boolean): void {
-  for (const v of inst.TheSim.FindEntities(inst.position, dstUnitsToWorld(8), MOONPORTALKEY_TAGS)) {
+  for (const v of TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
+    dstUnitsToWorld(8),
+    MOONPORTALKEY_TAGS,
+  )) {
     v.PushEvent('ms_moonportalproximity', { instant });
   }
 }

@@ -7,7 +7,7 @@ import type { PlayerFacing } from '../../packages/animation/src/facing';
 import { PLAYER_FACING_VALUES } from '../../packages/animation/src/facing';
 import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { PrefabDisplay } from '../../packages/display/src';
-import { testEnts } from './entsFixture';
+import { worldEnts } from './entsFixture';
 export * from '../../packages/prefab/src/player_common';
 
 /** Rendering tests explicitly wait for display art; the prefab itself is created synchronously. */
@@ -25,16 +25,16 @@ export async function createPlayerPrefab(...args: Parameters<typeof wortox>) {
   return prefab;
 }
 
-const playerWorlds = new WeakMap<object, ReturnType<typeof testEnts>>();
+const playerWorlds = new WeakMap<object, ReturnType<typeof worldEnts>>();
 /** The Ents a test player is tracked in, for the entities it should find around it. */
-export function playerEnts(instance: object): ReturnType<typeof testEnts> {
+export function playerEnts(instance: object): ReturnType<typeof worldEnts> {
   return playerWorlds.get(instance)!;
 }
 const displays = new WeakMap<PlayerInstance, PrefabDisplay>();
 export function registerPlayer(model: NonNullable<Parameters<typeof prefabInstance>[0]>): void {
   const instance = playerInst(model);
-  // The application tracks its player in the world's Ents; a test puts the entities around it in `playerEnts`.
-  const ents = testEnts();
+  // The application tracks its player in the world's Ents; a test may put the entities around it in `playerEnts`.
+  const ents = worldEnts();
   ents.track(instance);
   playerWorlds.set(instance, ents);
   displays.set(instance, prefabDisplay(model)!);

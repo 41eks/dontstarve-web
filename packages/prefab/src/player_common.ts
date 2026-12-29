@@ -79,6 +79,7 @@ import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 /** tuning.lua WILSON_HEALTH / WILSON_HUNGER / WILSON_SANITY, the player_common.lua defaults. Older saves may omit all stats. */
 export const WILSON_HEALTH = 150;
@@ -132,7 +133,14 @@ function addPlayerStats(inst: PrefabInstance) {
   const sanity = addComponent(inst, 'sanity', Sanity, WILSON_SANITY, {
     observer: inst,
     findSanityAuras: radius =>
-      inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['sanityaura'], SANITYRECALC_CANT_TAGS),
+      TheSim.FindEntities(
+        inst.position.x,
+        inst.position.y,
+        inst.position.z,
+        radius * WORLD_SCALE,
+        ['sanityaura'],
+        SANITYRECALC_CANT_TAGS,
+      ),
   });
   // Not ported (Lua 2787-2787): the world supplies builder queries in bindPlayerBuilder.
   //   inst:AddComponent("builder")
@@ -888,7 +896,7 @@ export function PlayerLimitsAllow(
   }
   const platform = inst.GetCurrentPlatform();
   return (
-    ((mask & COLLISION.BOAT_LIMITS) === 0 || PlayerCollisionAllows(inst.TheSim, platform, x, z)) &&
+    ((mask & COLLISION.BOAT_LIMITS) === 0 || PlayerCollisionAllows(platform, x, z)) &&
     ((platform !== undefined && !crossesShore) || turf.IsPassableAtPoint(x, 0, z, false, true))
   );
 }

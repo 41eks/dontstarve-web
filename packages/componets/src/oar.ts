@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '../../animation/src/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { DoDeltaMoistureToEntity } from './componentutil';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** What Row reaches on the doer's platform. */
 type RowedPlatform = PrefabInstance & {
@@ -50,7 +51,8 @@ export class Oar {
     // Lua 36
     this.fail_idx = (this.fail_idx + 1) % this.fail_string_count;
     // Lua 38-43
-    for (const v of doer.TheSim.FindEntities(doer.getPosition(), dstUnitsToWorld(2))) {
+    const { x, y, z } = doer.getPosition();
+    for (const v of TheSim.FindEntities(x, y, z, dstUnitsToWorld(2))) {
       DoDeltaMoistureToEntity(v, this.fail_wetness);
     }
     // Lua 44-48

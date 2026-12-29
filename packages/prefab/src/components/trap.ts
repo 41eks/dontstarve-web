@@ -5,6 +5,7 @@ import { FOODTYPE } from '../../../componets/src/eater';
 import { Timer } from '../../../componets/src/timer';
 import { addComponent } from '../components';
 import type { EntityTask, NewEnts, PrefabInstance } from '../prefabInstance';
+import { TheSim } from '../TheSim';
 
 const TRAP_NO_TAGS = ['INLIMBO', 'untrappable'];
 const INLIMBO_TAGS = ['INLIMBO'];
@@ -227,8 +228,10 @@ export class Trap {
   OnUpdate(_dt: number): void {
     if (this.isset) {
       const inst = this.inst;
-      const target = inst.TheSim.FindEntities(
-        inst.position,
+      const target = TheSim.FindEntities(
+        inst.position.x,
+        inst.position.y,
+        inst.position.z,
         dstUnitsToWorld(this.options.range),
         [this.targettag],
         TRAP_NO_TAGS,
@@ -330,8 +333,10 @@ export class Trap {
       }
     } else if (target) {
       const ismole = target.hasTag('mole');
-      const nearby = this.inst.TheSim.FindEntities(
-        this.inst.position,
+      const nearby = TheSim.FindEntities(
+        this.inst.position.x,
+        this.inst.position.y,
+        this.inst.position.z,
         dstUnitsToWorld(2),
         undefined,
         INLIMBO_TAGS,

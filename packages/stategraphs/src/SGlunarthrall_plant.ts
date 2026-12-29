@@ -15,6 +15,7 @@ import {
   type DefaultStateGraphSpec,
   type StateDefinition,
 } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** stategraphs/SGlunarthrall_plant.lua, the graph of prefabs/lunarthrall_plant.lua. */
 export type LunarThrallPlantStateName =
@@ -85,8 +86,10 @@ const DoAOEAttack = luaFunction(
     // Lua 14
     const position = inst.getPosition();
     // Lua 24
-    for (const v of inst.TheSim.FindEntities(
-      position,
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
       dstUnitsToWorld(radius + AOE_RANGE_PADDING),
       AOE_TARGET_MUSTHAVE_TAGS,
       AOE_TARGET_CANT_TAGS,

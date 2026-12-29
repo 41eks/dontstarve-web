@@ -28,6 +28,7 @@ import { MakeObstaclePhysics, MakeSnowCovered, WORLD_SCALE } from './standardcom
 import type { WorldEventEmitter } from './worldContext';
 import type { SoundEmitter } from './soundEmitter';
 import { MoonAltarPiece } from './moon_altar_pieces';
+import { TheSim } from './TheSim';
 
 export { MOON_ALTAR_CONFIG } from './generated/moon_altar.schema';
 
@@ -414,8 +415,11 @@ const moon_altar_on_load: AltarCallback<Schema.moon_altar_on_load> = (inst, data
 
 const OnLoadPostPass: AltarCallback<Schema.OnLoadPostPass> = inst => {
   if (inst._force_on) {
-    const nearby = inst.TheSim.FindEntities(
-      inst.getPosition(),
+    const { x, y, z } = inst.getPosition();
+    const nearby = TheSim.FindEntities(
+      x,
+      y,
+      z,
       CONFIG.link.postPassRadius * WORLD_SCALE,
       undefined,
       undefined,

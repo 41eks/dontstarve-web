@@ -34,6 +34,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { AddHauntableCustomReaction, MakeCharacterPhysics } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/worm.lua default_fn: the depths worm. Not ported: yots_worm (Lua 402-508) with the YOTS loot of Lua 377-379
@@ -260,20 +261,20 @@ const getstatus: Lua.getstatus = luaFunction('getstatus', (inst: WormInstance) =
 const LUSH_MUST_TAGS = ['pickable'];
 const LUSH_CANT_TAGS = ['INLIMBO'];
 
-// Lua 180-182. TheSim is the entity's here, so the worm comes first.
+// Lua 180-182
 const areaislush = luaFunction(
   'areaislush',
-  (inst: WormInstance, x: number, y: number, z: number): boolean =>
-    inst.TheSim.FindEntities(new Vector3(x, y, z), dstUnitsToWorld(7), LUSH_MUST_TAGS, LUSH_CANT_TAGS).length >= 3,
+  (x: number, y: number, z: number): boolean =>
+    TheSim.FindEntities(x, y, z, dstUnitsToWorld(7), LUSH_MUST_TAGS, LUSH_CANT_TAGS).length >= 3,
 );
 
 // Lua 184-188
 const WORM_TAGS = ['worm'];
 const notclaimed = luaFunction(
   'notclaimed',
-  (inst: WormInstance, x: number, y: number, z: number): boolean =>
+  (x: number, y: number, z: number): boolean =>
     //(1 because this will always find yourself)
-    inst.TheSim.FindEntities(new Vector3(x, y, z), dstUnitsToWorld(30), WORM_TAGS).length <= 1,
+    TheSim.FindEntities(x, y, z, dstUnitsToWorld(30), WORM_TAGS).length <= 1,
 );
 
 // Lua 190-213
@@ -293,7 +294,7 @@ const LookForHome: Lua.LookForHome = luaFunction('LookForHome', (inst: WormInsta
     const x1 = x + Math.sin(a) * b;
     const z1 = z + Math.cos(a) * b;
 
-    if (inst.world.isAboveGroundAtPoint(x1, 0, z1) && areaislush(inst, x1, 0, z1) && notclaimed(inst, x1, 0, z1)) {
+    if (inst.world.isAboveGroundAtPoint(x1, 0, z1) && areaislush(x1, 0, z1) && notclaimed(x1, 0, z1)) {
       //Yay! Set this as my home
       inst.components.knownlocations.RememberLocation('home', new Vector3(x1, 0, z1));
       return;
@@ -462,7 +463,9 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   playerprox.SetDist(dstUnitsToWorld(near), dstUnitsToWorld(far));
   playerprox.SetOnPlayerNear((_inst, player) => playernear(inst, player!));
   playerprox.SetOnPlayerFar(() => playerfar(inst));
-  playerprox.SetPlayerSearch(radius => inst.TheSim.FindEntities(inst.getPosition(), radius, ['player'], ['INLIMBO']));
+  playerprox.SetPlayerSearch(radius =>
+    TheSim.FindEntities(...inst.getPosition().toArray(), radius, ['player'], ['INLIMBO']),
+  );
 
   // Lua 352-354
   addComponent(inst, 'knownlocations', KnownLocations);
@@ -489,7 +492,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   AddHauntableCustomReaction(inst, () => CustomOnHaunt(inst));
 
   // Lua 376-377
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.SetStateGraph(entity => WormStateGraph(entity));
   inst.SetBrain(entity => new WormBrain(entity));
 

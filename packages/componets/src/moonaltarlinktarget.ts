@@ -1,5 +1,6 @@
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { LuaFn } from './luaFn';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const TARGET_TAG = 'moonaltarlinktarget';
 const ALTARS = ['moon_altar', 'moon_altar_cosmic', 'moon_altar_astral'];
@@ -62,7 +63,7 @@ export class MoonAltarLinkTarget<Inst extends PrefabInstance = PrefabInstance> {
     const altars: PrefabInstance[] = [this.inst];
     const radius = this.link_radius * this.worldScale;
     const minDistanceSquared = MIN_DISTANCE_SQUARED * this.worldScale ** 2;
-    for (const candidate of this.inst.TheSim.FindEntities(here, radius, [TARGET_TAG])) {
+    for (const candidate of TheSim.FindEntities(here.x, here.y, here.z, radius, [TARGET_TAG])) {
       if (
         !remaining.has(candidate.prefab) ||
         !candidate.components.moonaltarlinktarget?.CanBeLinked() ||

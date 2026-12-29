@@ -101,7 +101,7 @@ export class WortoxPlayer {
     if (![position.x, position.y, position.z].every(Number.isFinite) || !this.options.isPassableAtPoint(position)) {
       return false;
     }
-    return !IsGroundTargetBlocked(playerInst(this.options.world.player).TheSim, position, 0.5 * WORLD_SCALE);
+    return !IsGroundTargetBlocked(position, 0.5 * WORLD_SCALE);
   }
 
   /** actions.lua map remap requires land; it does not use the normal ground-target blocker check. */

@@ -11,7 +11,7 @@ import type * as Lua from './generated/ruins_bat.schema';
 import { bindItemWorld, GROUND_ITEM_DEFINITIONS, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { IsPointNearHole } from './mapEntities';
-import { PrefabInstance, type EntityQuery } from './prefabInstance';
+import { PrefabInstance } from './prefabInstance';
 import { ShadowtentacleInstance } from './shadowtentacle';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { TheWorld } from './TheWorld';
@@ -59,11 +59,8 @@ export const ruinsBatVisual: EquipmentVisualFactory = inst => {
   };
 };
 
-/** Lua 33-35. `sim` answers for TheWorld.Map, a global in the Lua. */
-const NoHoles =
-  (sim: EntityQuery): Lua.NoHoles =>
-  pt =>
-    !IsPointNearHole(sim, new Vector3(pt.x, pt.y, pt.z));
+/** Lua 33-35. */
+const NoHoles: Lua.NoHoles = pt => !IsPointNearHole(new Vector3(pt.x, pt.y, pt.z));
 
 // Lua 37-58
 const onattack: Lua.onattack = (inst, owner, target) => {
@@ -81,8 +78,6 @@ const onattack: Lua.onattack = (inst, owner, target) => {
     if (!(owner instanceof PrefabInstance)) {
       throw new Error(`${CONFIG.prefab} needs an owner in the world`);
     }
-    // The bat is in its owner's inventory, which no world query holds, so the owner's TheSim answers.
-    const sim = owner.TheSim;
     // Lua 46: allow_water is false and allow_boats true, so a point is walkable on the ground or a platform. check_los is
     // false, and ignore_walls and ignore_teleportchecks are true: neither walls nor teleport permission count.
     const ground = {
@@ -94,7 +89,7 @@ const onattack: Lua.onattack = (inst, owner, target) => {
       Math.random() * PI2,
       dstUnitsToWorld(radius),
       attempts,
-      NoHoles(sim),
+      NoHoles,
     )?.offset;
     // Lua 47
     if (offset !== undefined) {

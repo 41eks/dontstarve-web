@@ -14,6 +14,7 @@ import { groundLootSpawner } from './groundPrefab';
 import { MakeObstaclePhysics } from './standardcomponents';
 import type { EntityPersistData } from './saveRecord';
 import type { WorldEventEmitter } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const RESURRECTIONSTONE_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -115,9 +116,14 @@ function OnCharged(inst: ResurrectionStoneInstance): void {
   if (inst.sprite.currentAnimation !== clips.idle_off.name) {
     return;
   }
-  const occupied = inst.TheSim.FindEntities(inst.position, inst.getPhysicsRadius(0), undefined, CHANGED_CANT_TAGS).some(
-    entity => entity !== inst && HasPhysics(entity),
-  );
+  const occupied = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
+    inst.getPhysicsRadius(0),
+    undefined,
+    CHANGED_CANT_TAGS,
+  ).some(entity => entity !== inst && HasPhysics(entity));
   if (occupied) {
     inst.components.cooldown.StartCharging(5 + Math.floor(Math.random() * 4));
     return;

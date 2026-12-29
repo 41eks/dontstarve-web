@@ -506,7 +506,7 @@ function fn(
     worldEvents: world.worldEvents,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
   inst.shakeCamera = world.shakeCamera;
 
   // Lua 356-370. MakeFlyingGiantCharacterPhysics (Lua 370) is the definition's physics.

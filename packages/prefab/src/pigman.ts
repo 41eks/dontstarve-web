@@ -14,7 +14,7 @@ import {
   type WorldPhase,
   type ClockState,
 } from '@dontstarve-web/signals';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, SpringCombatMod } from '../../componets/src/combat';
@@ -68,6 +68,7 @@ import { Trader } from '../../componets/src/trader';
 import { Follower } from '../../componets/src/follower';
 import { WereBeast } from './components/werebeast';
 import type { EaterFood } from '../../componets/src/eater';
+import { TheSim } from './TheSim';
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
 export class PigmanInstance extends PrefabInstance {
   /** The creature as an equipped inst's onequip sees it: a slot of its AnimState for the item's art. */
@@ -128,22 +129,20 @@ export class PigmanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(inst: PigmanInstance, world: PigmanWorld, cycle?: ReadonlySignal<WorldPhase>) {
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(world: PigmanWorld, cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
@@ -314,8 +313,11 @@ function NormalRetargetFn(inst: PigmanInstance, world: PigmanWorld) {
   if (!inst.hasTag('merm')) {
     oneof_tags.push('merm');
   }
-  return inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  return TheSim.FindEntities(
+    x,
+    y,
+    z,
     CONFIG.tuning.PIG_TARGET_DIST * WORLD_SCALE,
     ['_combat'],
     exclude_tags,
@@ -333,14 +335,17 @@ function NormalShouldSleep(inst: PigmanInstance, cycle: WorldPhase, world: Pigma
   return (
     DefaultSleepTest(inst, cycle) &&
     (!inst.components.follower.GetLeader() ||
-      (inst.TheSim.FindEntities(inst.getPosition(), 6 * WORLD_SCALE, ['campfire', 'fire']).length > 0 &&
+      (TheSim.FindEntities(...inst.getPosition().toArray(), 6 * WORLD_SCALE, ['campfire', 'fire']).length > 0 &&
         world.isInLight?.(inst.getPosition()) === true))
   );
 }
 // Lua 452-470
 function WerepigRetargetFn(inst: PigmanInstance) {
-  return inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  return TheSim.FindEntities(
+    x,
+    y,
+    z,
     SpringCombatMod(CONFIG.tuning.PIG_TARGET_DIST) * WORLD_SCALE,
     ['_combat'],
     CONFIG.noAggro,
@@ -481,7 +486,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.ListenForEvent('itemget', OnItemGet);
   inst.ListenForEvent('itemlose', () => OnItemLose(inst));
   inst.cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(inst, world, inst.cycle);
+  inst.world = CreateBrainWorld(world, inst.cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
     pathfinder: world.pathfinder,

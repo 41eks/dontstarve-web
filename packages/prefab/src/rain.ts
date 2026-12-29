@@ -53,8 +53,8 @@ export interface RainEffectOptions {
   camera: THREE.Camera;
   /** weather.lua's `CalculatePrecipitationRate()`; 0 is dry, 1 is the heaviest rain. */
   rate: ReadonlySignal<number>;
-  /** _activatedplayer: its rain dome watcher, and its world to search for domes. */
-  player: Pick<PrefabInstance, 'TheSim'> & {
+  /** _activatedplayer: its rain dome watcher. */
+  player: {
     readonly components: { readonly raindomewatcher?: { IsUnderRainDome(): boolean } };
   };
   /** _activatedplayer.replica.inventory. */
@@ -204,8 +204,8 @@ export class RainEffect {
    * the player and the camera across the width of the domes over it.
    */
   private getEmits(): (landing: THREE.Vector3) => boolean {
-    const { player, camera, getFocus } = this.options;
-    const under_domes = GetRainDomesAtXZ(player, getFocus());
+    const { camera, getFocus } = this.options;
+    const under_domes = GetRainDomesAtXZ(getFocus());
     // Screen positions in normalized device coordinates, y up as TheSim:GetScreenPos.
     let left_sx = Infinity,
       right_sx = -Infinity,
@@ -221,7 +221,7 @@ export class RainEffect {
       }
     }
     return landing => {
-      if (IsUnderRainDomeAtXZ(player, landing)) {
+      if (IsUnderRainDomeAtXZ(landing)) {
         return false;
       }
       if (bottom_sy !== undefined) {
@@ -291,7 +291,7 @@ export class RainEffect {
           theta += Math.PI * (0.5 + Math.random());
         }
         point.set(centre.x + Math.cos(theta) * r, 0, centre.z - Math.sin(theta) * r);
-        if (!IsUnderRainDomeAtXZ(this.options.player, point)) {
+        if (!IsUnderRainDomeAtXZ(point)) {
           this.spawnRaindrop(point.x, point.z);
         }
       }
@@ -310,7 +310,7 @@ export class RainEffect {
     while (this.numSplashesToEmit > 0) {
       const point = this.splashPoint.set(x + SPLASH_HALF_EXTENT * unitRand(), 0, z + SPLASH_HALF_EXTENT * unitRand());
       // rain.lua 203-209
-      const domes = GetRainDomesAtXZ(this.options.player, point);
+      const domes = GetRainDomesAtXZ(point);
       if (domes.length > 0) {
         this.last_domes = domes;
         this.last_domes_ticks = 30;

@@ -15,6 +15,7 @@ import type { ItemPrefabDefinition } from './groundItems';
 import type { PrefabLocalLight } from './localLight';
 import { definePrefabIds } from './prefabRegistration';
 import type { EntityTask, PrefabEntityDefinition } from './prefabInstance';
+import { TheSim } from './TheSim';
 
 export const MOONSTORM_SPARK_ID = CONFIG.prefab;
 export const MOONSTORM_SPARK_ARCHIVE = CONFIG.archive;
@@ -83,7 +84,14 @@ const GetWetMultiplier = (_target: unknown): number => 1;
  */
 function dospark1(inst: MoonstormSparkInstance, spark: (inst: MoonstormSparkInstance) => void): void {
   inst.light.set(lightAt(2));
-  for (const target of inst.TheSim.FindEntities(inst.position, dstUnitsToWorld(4), SPARK_MUST_TAGS, SPARK_CANT_TAGS)) {
+  for (const target of TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
+    dstUnitsToWorld(4),
+    SPARK_MUST_TAGS,
+    SPARK_CANT_TAGS,
+  )) {
     const combat = target.components.combat;
     if (
       !target.hasTag('INLIMBO') &&
@@ -103,7 +111,13 @@ function dospark1(inst: MoonstormSparkInstance, spark: (inst: MoonstormSparkInst
       }
     }
   }
-  for (const target of inst.TheSim.FindEntities(inst.position, dstUnitsToWorld(4), CHARGE_MUST_TAGS)) {
+  for (const target of TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
+    dstUnitsToWorld(4),
+    CHARGE_MUST_TAGS,
+  )) {
     const chargeable = (target.components as { moonsparkchargeable?: { DoSpark(inst: unknown): void } })
       .moonsparkchargeable;
     chargeable?.DoSpark(inst);

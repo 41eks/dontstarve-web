@@ -13,6 +13,7 @@ import { createArchiveEntity, PrefabInstance, type PrefabEntityDefinition } from
 import { definePrefabIds } from './prefabRegistration';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
+import { TheSim } from './TheSim';
 
 export const DAYWALKER_PILLAR_ID = CONFIG.prefab;
 const { clips } = CONFIG;
@@ -387,7 +388,9 @@ function OnCollided(inst: DaywalkerPillarInstance, other: unknown): void {
 const BLOCKERS_RADIUS_CLEAR = dstUnitsToWorld(3);
 /** ClearNearbyColliders: move off a blocker by three units on land. */
 function ClearNearbyColliders(inst: DaywalkerPillarInstance): void {
-  const ents = inst.TheSim.FindEntities(inst.position, BLOCKERS_RADIUS_CLEAR, ['blocker']);
+  const ents = TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, BLOCKERS_RADIUS_CLEAR, [
+    'blocker',
+  ]);
   const ent = ents.find(entity => entity !== inst);
   if (ent === undefined) {
     return;

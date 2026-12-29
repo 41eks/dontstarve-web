@@ -42,9 +42,6 @@ it('plays the rain on a worn umbrella and quietens the ambience until it is off 
   const inventory = createPickupInventory();
   let underdome = false;
   const player = {
-    get TheSim(): never {
-      throw new Error('No dome is active');
-    },
     components: { raindomewatcher: { IsUnderRainDome: () => underdome } },
   };
   const rain = new RainEffect({

@@ -1,6 +1,5 @@
 import { SpriteState } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import type { BookResult } from '../../componets/src/book';
 import type { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
@@ -12,6 +11,7 @@ import { BOOK_HORTICULTURE_CONFIG as CONFIG } from './generated/book_horticultur
 import type { LeifInstance } from './leif';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
+import { TheSim } from './TheSim';
 
 export const BOOK_HORTICULTURE_SPELL_ID = CONFIG.spell.prefab;
 
@@ -187,9 +187,8 @@ function book_horticulture_spell_fn(position: ReadonlyVector3): BookHorticulture
 
 const { radius, cantTags: HORTICULTURE_CANT_TAGS, oneofTags: HORTICULTURE_ONEOF_TAGS } = CONFIG.spell;
 
-/** Lua 179-203, from the read book's inst, whose TheSim and the reader's world stand for the globals. */
+/** Lua 179-203, whose `world` stands for the global SpawnPrefab. */
 export function do_book_horticulture_spell(
-  inst: ItemEntity,
   reader: BookReader,
   world: Pick<BookWorld, 'spawnPrefab'>,
   max_targets: number,
@@ -197,8 +196,10 @@ export function do_book_horticulture_spell(
   const { x, z } = reader.getPosition();
   const position = reader.getPosition().clone().set(x, 0, z);
   // Lua 180
-  const ents = inst.TheSim.FindEntities(
-    position,
+  const ents = TheSim.FindEntities(
+    position.x,
+    position.y,
+    position.z,
     dstUnitsToWorld(radius),
     undefined,
     HORTICULTURE_CANT_TAGS,

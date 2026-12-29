@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { fixedCamera } from '../src/followcamera';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
@@ -130,6 +131,7 @@ function setup(random = () => 0.5) {
 it('buffers planting at frame six, preserves cancelled butterflies and saves the flower and cursor stack', async () => {
   const s = setup(),
     restored = setup();
+  TheSim.BindEnts(s.prefabs);
   let actor: ReturnType<typeof deployActor> | undefined;
   try {
     expect((await executeDebugCommand('c_give("butterfly",2)', s.inventory)).ok).toBe(true);
@@ -183,6 +185,7 @@ it('buffers planting at frame six, preserves cancelled butterflies and saves the
       ).ok,
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG);
+    TheSim.BindEnts(restored.prefabs);
     await restored.registry.restoreAll({ flower: saved.world.entities.flower });
     loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
     expect(restored.flowers.exportRecords()).toEqual(s.flowers.exportRecords());
@@ -248,7 +251,7 @@ it('quick-picks petals at frame six, preserves a cancelled flower and reloads th
     // The shared display group releases a removed entity's display on its next frame.
     s.displays.update(0);
     expect(flower.parent).toBeNull();
-    expect(s.prefabs.FindEntities(new THREE.Vector3(2, 0, 0), 1, ['flower'])).toEqual([]);
+    expect(s.prefabs.FindEntities(2, 0, 0, 1, ['flower'])).toEqual([]);
     expect(s.displays.renderEntities).toEqual([]);
     let json = '';
     expect(
@@ -571,7 +574,9 @@ it('spawns natural flowers and explicit roses, saves their live fields and resto
     );
     rose.remove();
     expect(s.flowers.exportRecords()).toHaveLength(1);
-    expect(s.prefabs.FindEntities(rose.position, 1, ['flower'])).not.toContain(rose);
+    expect(s.prefabs.FindEntities(rose.position.x, rose.position.y, rose.position.z, 1, ['flower'])).not.toContain(
+      rose,
+    );
   } finally {
     s.dispose();
     restored.dispose();

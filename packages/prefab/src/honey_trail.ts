@@ -8,6 +8,7 @@ import { HONEY_TRAIL_CONFIG as CONFIG } from './generated/honey_trail.schema';
 import type * as Lua from './generated/honey_trail.schema';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/honey_trail.lua. Not ported: the client's half, OnUpdateClient, OnIsFadingDirty and the _isfading net_bool
@@ -41,12 +42,8 @@ const OnUpdateServer: Lua.OnUpdateServer = luaFunction(
   (inst: HoneyTrailInstance, _x, _y, _z, rad, server_exclude_tags): void => {
     // Not ported (Lua 7-8, 12): inst.registered_tags and inst.filterfn, which only OverrideSearchParams sets; the
     // shrouden calls it.
-    for (const v of inst.TheSim.FindEntities(
-      inst.getPosition(),
-      rad,
-      HONEYTRAILSLOWDOWN_MUST_TAGS,
-      server_exclude_tags,
-    )) {
+    const { x, y, z } = inst.getPosition();
+    for (const v of TheSim.FindEntities(x, y, z, rad, HONEYTRAILSLOWDOWN_MUST_TAGS, server_exclude_tags)) {
       (v.components as { locomotor?: LocoMotor }).locomotor?.PushTempGroundSpeedMultiplier(CONFIG.speedPenalty);
     }
   },

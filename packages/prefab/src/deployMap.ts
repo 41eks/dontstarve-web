@@ -10,11 +10,11 @@ import {
   IsNearOther,
   type MapEntities,
 } from './mapEntities';
-import type { EntityQuery } from './prefabInstance';
 import type { ReadonlyVector3 } from './transform';
 import { isLandTile, isOceanTile, type TurfMap } from './turfMap';
 import type { WorldContext } from './worldContext';
 import { snapWallPoint, WALL_SLOT_SIZE, WORLD_SCALE } from './tile';
+import { TheSim } from './TheSim';
 
 /** TUNING.MAX_WALKABLE_PLATFORM_RADIUS, in DST units. */
 const MAX_WALKABLE_PLATFORM_RADIUS = 4;
@@ -64,14 +64,14 @@ export function IsSurroundedByWater(
 }
 
 /** map.lua's boat check of the water placements: a walkable platform within `spacing` of its rim, in DST units. */
-function isPlatformNear(ents: EntityQuery, point: ReadonlyVector3, spacing: number): boolean {
-  return ents
-    .FindEntities(point, (MAX_WALKABLE_PLATFORM_RADIUS + spacing) * WORLD_SCALE, ['walkableplatform'])
-    .some(v => {
-      const platform = (v.components as { walkableplatform?: { platform_radius: number } }).walkableplatform;
-      const reach = platform && (platform.platform_radius + spacing) * WORLD_SCALE;
-      return reach !== undefined && v.getPosition().distanceToSquared(point) <= reach * reach;
-    });
+function isPlatformNear(point: ReadonlyVector3, spacing: number): boolean {
+  return TheSim.FindEntities(point.x, point.y, point.z, (MAX_WALKABLE_PLATFORM_RADIUS + spacing) * WORLD_SCALE, [
+    'walkableplatform',
+  ]).some(v => {
+    const platform = (v.components as { walkableplatform?: { platform_radius: number } }).walkableplatform;
+    const reach = platform && (platform.platform_radius + spacing) * WORLD_SCALE;
+    return reach !== undefined && v.getPosition().distanceToSquared(point) <= reach * reach;
+  });
 }
 
 export interface DeployPlacerMap extends DeployMap {
@@ -124,7 +124,7 @@ export function createDeployMap({
         false,
         BOAT_NO_BUILD_BORDER_RADIUS,
         true,
-      ) && IsDeployPointClear(ents, point, inst, spacing),
+      ) && IsDeployPointClear(point, inst, spacing),
     // map.lua CanDeployBoatAtPointInWater, without a mouseover.
     canDeployBoatAtPointInWater: (point, _inst, { boat_radius, boat_extra_spacing, min_distance_from_land }) => {
       const tile = turf.GetTileAtPoint(point.x, point.y, point.z);
@@ -132,14 +132,8 @@ export function createDeployMap({
         return false;
       }
       return (
-        !isPlatformNear(ents, point, boat_radius + boat_extra_spacing) &&
-        IsDeployPointClear2(
-          ents,
-          point,
-          undefined,
-          (boat_radius + boat_extra_spacing) * WORLD_SCALE,
-          BOAT_IGNORE_TAGS,
-        ) &&
+        !isPlatformNear(point, boat_radius + boat_extra_spacing) &&
+        IsDeployPointClear2(point, undefined, (boat_radius + boat_extra_spacing) * WORLD_SCALE, BOAT_IGNORE_TAGS) &&
         IsSurroundedByWater(turf, point.x, point.z, boat_radius + min_distance_from_land)
       );
     },
@@ -148,14 +142,14 @@ export function createDeployMap({
       const tile = turf.GetTileAtPoint(point.x, point.y, point.z);
       return (
         (isLandTile(tile) || isOceanTile(tile)) &&
-        !isPlatformNear(ents, point, radius + boat) &&
-        IsDeployPointClear(ents, point, undefined, (boat + radius) * WORLD_SCALE) &&
+        !isPlatformNear(point, radius + boat) &&
+        IsDeployPointClear(point, undefined, (boat + radius) * WORLD_SCALE) &&
         IsSurroundedByWater(turf, point.x, point.z, land + radius)
       );
     },
     // map.lua CanDeployPlantAtPoint.
     canDeployPlant: (point, inst, spacing) =>
-      turf.canDeployPlantAtPoint(point) && IsDeployPointClear(ents, point, inst, spacing),
+      turf.canDeployPlantAtPoint(point) && IsDeployPointClear(point, inst, spacing),
     canDeployWall: (point, inst) => {
       const slot = snapWallPoint(point);
       return (
@@ -168,7 +162,7 @@ export function createDeployMap({
           BOAT_NO_BUILD_BORDER_RADIUS,
           false,
         ) &&
-        IsDeployPointClear(ents, slot, inst, WALL_SLOT_SIZE, (other, pt, spacing) => {
+        IsDeployPointClear(slot, inst, WALL_SLOT_SIZE, (other, pt, spacing) => {
           if (other.hasTag('wall') || other.hasTag('player')) {
             return snapWallPoint(other.position).equals(slot);
           }

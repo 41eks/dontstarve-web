@@ -34,6 +34,7 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheSim } from './TheSim';
 
 export const SLURTLEHOLE_ID = 'slurtlehole' as const;
 export const SLURTLEHOLE_ARCHIVES = [CONFIG.archive];
@@ -216,7 +217,14 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health.IsDead(),
     nearbyPlayers: radius =>
-      inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['player'], ['playerghost']).length,
+      TheSim.FindEntities(
+        inst.position.x,
+        inst.position.y,
+        inst.position.z,
+        radius * WORLD_SCALE,
+        ['player'],
+        ['playerghost'],
+      ).length,
     spawn: (prefab, target) => SpawnChild(inst, world, prefab, target),
     resolve: child => (child instanceof SlurtleInstance ? child : undefined),
   });
@@ -251,7 +259,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
     inst,
     'explosive',
     Explosive,
-    (center, radius) => inst.TheSim.FindEntities(center, radius, [], ['INLIMBO', 'notarget']),
+    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], ['INLIMBO', 'notarget']),
     WORLD_SCALE,
   );
   explosive.SetOnExplodeFn(() => OnExplodeFn(inst));

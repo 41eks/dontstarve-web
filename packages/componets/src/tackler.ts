@@ -5,6 +5,7 @@ import { DEGREES } from '../../behaviours/src/simutil';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { Combat } from './combat';
 import type { WorkAction } from './workable';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** TheWorld.Map as CheckEdge reads it. */
 export interface TacklerMap {
@@ -130,8 +131,10 @@ export class Tackler<Inst extends TacklerInst = TacklerInst> {
     let targetworkable = false;
     const trample: { readonly inst: PrefabInstance; readonly dist: number }[] = [];
     // Lua 66
-    for (const v of this.inst.TheSim.FindEntities(
-      pos1,
+    for (const v of TheSim.FindEntities(
+      pos1.x,
+      pos1.y,
+      pos1.z,
       this.radius + dstUnitsToWorld(3),
       undefined,
       this.no_collide_tags,

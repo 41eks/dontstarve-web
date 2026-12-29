@@ -65,6 +65,7 @@ import {
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
+import { TheSim } from './TheSim';
 
 export const CHESTER_ID = CONFIG.prefab;
 export const SHADOW_CONTAINER_ID = 'shadow_container';
@@ -844,12 +845,14 @@ export function CreateBrainWorld(
     get isDay() {
       return cycle.value === 'day';
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) =>
-      inst.TheSim.FindEntities(at(from), radius, tags).find(entity => entity !== from),
+      TheSim.FindEntities(...at(from).toArray(), radius, tags).find(entity => entity !== from),
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(point.set(x, y, z)),
   };
 }

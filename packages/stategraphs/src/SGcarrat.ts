@@ -14,6 +14,7 @@ import {
   type StateDefinition,
   type DefaultStateGraphSpec,
 } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 type Name =
   | 'alert'
@@ -73,7 +74,8 @@ const sixFaced = (inst: CarratGraph['inst']) => {
 // Lua 13-21
 const beefalotest = luaFunction('beefalotest', (inst: Inst) => {
   if (inst.beefalo_carrat) {
-    if (inst.TheSim.FindEntities(inst.getPosition(), dstUnitsToWorld(20), ['beefalo'], ['baby']).length) {
+    const { x, y, z } = inst.getPosition();
+    if (TheSim.FindEntities(x, y, z, dstUnitsToWorld(20), ['beefalo'], ['baby']).length) {
       return true;
     }
   }

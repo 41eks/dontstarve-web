@@ -14,7 +14,7 @@ import {
   type WorldPhase,
   GetTime,
 } from '@dontstarve-web/signals';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
@@ -57,6 +57,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
+import { TheSim } from './TheSim';
 type MonkeyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld &
   AreaAwareWorld & {
@@ -157,12 +158,8 @@ function FindTargetOfInterest(inst: MonkeyInstance) {
     return;
   }
   if (!inst.harassplayer && !inst.components.combat.target) {
-    const targets = inst.TheSim.FindEntities(
-      inst.getPosition(),
-      25 * WORLD_SCALE,
-      ['player'],
-      ['playerghost', 'INLIMBO'],
-    );
+    const { x, y, z } = inst.getPosition();
+    const targets = TheSim.FindEntities(x, y, z, 25 * WORLD_SCALE, ['player'], ['playerghost', 'INLIMBO']);
     while (targets.length) {
       const [target] = targets.splice(Math.floor(Math.random() * targets.length), 1);
       const inventory = target.components.inventory;
@@ -235,7 +232,8 @@ function OnAttacked(inst: MonkeyInstance, data: import('../../componets/src/enti
   SetHarassPlayer(inst);
   inst.task?.Cancel();
   inst.task = inst.DoTaskInTime(55 + Math.floor(Math.random() * 11), _ForgetTarget);
-  for (const monkey of inst.TheSim.FindEntities(inst.getPosition(), 30 * WORLD_SCALE, ['monkey'])) {
+  const { x, y, z } = inst.getPosition();
+  for (const monkey of TheSim.FindEntities(x, y, z, 30 * WORLD_SCALE, ['monkey'])) {
     if (monkey !== inst && monkey instanceof MonkeyInstance) {
       monkey.components.combat.SuggestTarget(data.attacker);
       SetHarassPlayer(monkey);
@@ -246,8 +244,8 @@ function OnAttacked(inst: MonkeyInstance, data: import('../../componets/src/enti
 }
 function retargetfn(inst: MonkeyInstance) {
   return inst.hasTag('nightmare')
-    ? inst.TheSim.FindEntities(
-        inst.getPosition(),
+    ? TheSim.FindEntities(
+        ...inst.getPosition().toArray(),
         20 * WORLD_SCALE,
         ['_combat'],
         ['playerghost'],
@@ -370,22 +368,20 @@ const OnLoad: Lua.OnLoad = (inst, data) => {
     SetNightmareMonkeyLoot(inst, false);
   }
 };
-function CreateBrainWorld(inst: MonkeyInstance, world: MonkeyWorld, cycle?: ReadonlySignal<WorldPhase>) {
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(world: MonkeyWorld, cycle?: ReadonlySignal<WorldPhase>) {
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
@@ -420,7 +416,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   }
   inst.acidRain = world.getWatchWorldContent?.(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
   inst.world = CreateBrainWorld(
-    inst,
     world,
     world.getWatchWorldContent?.(WorldContentKey.Cycle, stop => inst.onRemove(stop)),
   );

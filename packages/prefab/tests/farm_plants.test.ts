@@ -60,7 +60,6 @@ function setup(playerPosition = new THREE.Vector3()) {
     GetTemperatureAtXZ: () => 20,
     spawnOverlay: position => NUTRIENTS_OVERLAY_PREFABS[NUTRIENTS_OVERLAY_ID].fn(position, undefined as never),
     worldsettingstimer: new WorldSettingsTimer({}),
-    TheSim: prefabs,
     IsNearPlayer: () => false,
     spawnLordFruitFly: () => {
       throw new Error('No crop ripens near a player here');

@@ -361,7 +361,6 @@ it('follows the Lua brain target, leaves slime and stops following when the lead
     ctx.registry.spawn(ID);
     const inst = ctx.hutch();
     const leader = new PrefabInstance('hutch_fishbowl', new SpriteState({ name: '' }));
-    leader.BindSim(ctx.prefabs);
     leader.copyPosition(new Vector3(15 * WORLD_SCALE, 0, 0).add(POS));
     inst.components.follower.SetLeader(leader);
     const visit = Follow.prototype.Visit;

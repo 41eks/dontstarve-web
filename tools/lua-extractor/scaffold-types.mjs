@@ -226,12 +226,13 @@ export function declareLists(binding, node, body) {
 
 /**
  * Whether a name is imported as a value: a public function, an angle factor of simutil.ts, the clock of
- * gameTimeScheduler.ts, TheWorld, components.ts's addComponent or a component class that `code` gives to it.
+ * gameTimeScheduler.ts, TheSim, TheWorld, components.ts's addComponent or a component class that `code` gives to it.
  */
 const isValueImport = (name, module, code) =>
   PUBLIC_FUNCTIONS.has(name) ||
   module.endsWith('/simutil') ||
   module.endsWith('/gameTimeScheduler') ||
+  module.endsWith('/TheSim') ||
   module.endsWith('/TheWorld') ||
   ['WORLD_SCALE', 'dstUnitsToWorld', 'instLootSpawner', 'FRAMES'].includes(name) ||
   ['addComponent', 'removeComponent'].includes(name) ||

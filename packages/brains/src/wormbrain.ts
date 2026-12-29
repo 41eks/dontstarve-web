@@ -16,6 +16,7 @@ import { BufferedAction } from '../../stategraphs/src/bufferedaction';
 import { performPickupAction } from '../../stategraphs/src/pickup';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** brains/wormbrain.lua. Not ported (Lua 11-16): LayInWait, which nothing calls. */
 const { tuning } = WORM_CONFIG;
@@ -68,8 +69,8 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
     return undefined;
   }
 
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const ents = TheSim.FindEntities(
+    ...inst.getPosition().toArray(),
     dstUnitsToWorld(tuning.WORM_FOOD_DIST),
     undefined,
     EAT_CANT_TAGS,

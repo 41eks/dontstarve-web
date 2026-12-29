@@ -6,6 +6,7 @@ import { Launch2 } from '../../prefab/src/physics';
 import { addComponent } from '../../prefab/src/components';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { RoseInspectable } from './pandoraschestSignatures';
+import { TheSim } from '../../prefab/src/TheSim';
 
 interface HealthEntity {
   readonly components: { readonly health?: { IsDead(): boolean } };
@@ -75,9 +76,6 @@ export interface BoatPlaceEntity {
 export interface BoatPlaceInst {
   readonly components: { readonly walkableplatform?: { readonly platform_radius: number } };
   getPosition(): THREE.Vector3;
-  readonly TheSim: {
-    FindEntities(position: THREE.Vector3, radius: number, mustTags?: [], cantTags?: readonly string[]): object[];
-  };
 }
 
 /**
@@ -103,7 +101,14 @@ export function PushAwayItemsOnBoatPlace(inst: BoatPlaceInst): void {
   };
 
   const platform_radius_sq = platform_radius * WORLD_SCALE * (platform_radius * WORLD_SCALE);
-  for (const found of inst.TheSim.FindEntities(pos, platform_radius * WORLD_SCALE, [], IGNORE_WALKABLE_PLATFORM_TAGS)) {
+  for (const found of TheSim.FindEntities(
+    pos.x,
+    pos.y,
+    pos.z,
+    platform_radius * WORLD_SCALE,
+    [],
+    IGNORE_WALKABLE_PLATFORM_TAGS,
+  )) {
     const v = found as BoatPlaceEntity;
     if (
       found !== inst &&

@@ -645,8 +645,8 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
             call.name,
             [
               (call.name === 'areaislush' || call.name === 'notclaimed'
-                ? // TheSim is the entity's here, and lengths are the world's.
-                  new Vector3(...(call.args.slice(1) as [number, number, number]))
+                ? // Lengths are the world's here.
+                  new Vector3(...(call.args as [number, number, number]))
                     .sub(position)
                     .divideScalar(WORLD_SCALE)
                     .toArray()

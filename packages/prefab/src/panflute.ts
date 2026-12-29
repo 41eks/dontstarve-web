@@ -3,9 +3,9 @@ import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { FarmPlantTendable } from '../../componets/src/farmplanttendable';
 import { Instrument } from '../../componets/src/instrument';
 import { Tool } from '../../componets/src/tool';
-import type { EntityQuery } from './prefabInstance';
 import { itemSkinBuild } from './itemSkinBuild';
 import { TILE_SIZE } from './tile';
+import { TheSim } from './TheSim';
 
 export const PANFLUTE_ID = 'panflute';
 export const PANFLUTE_SLEEPTIME = 20;
@@ -26,13 +26,16 @@ export interface PanfluteListener {
 /** The player playing the flute: instrument:Play finds the listeners around it. */
 export interface PanfluteMusician {
   getPosition(): import('three').Vector3;
-  readonly TheSim: EntityQuery;
 }
 export type PanfluteInstrument = Instrument<PanfluteMusician, PanfluteListener>;
 
 /** instrument.lua Play: TheSim:FindEntities(x, y, z, self.range, nil, {"FX", "DECOR", "INLIMBO"}) at the musician. */
 const findListeners = (musician: PanfluteMusician, range: number) =>
-  musician.TheSim.FindEntities(musician.getPosition(), (range * TILE_SIZE) / 4, undefined, ['FX', 'DECOR', 'INLIMBO']);
+  TheSim.FindEntities(...musician.getPosition().toArray(), (range * TILE_SIZE) / 4, undefined, [
+    'FX',
+    'DECOR',
+    'INLIMBO',
+  ]);
 
 /**
  * panflute.lua HearPanFlute for the ported branches: farm plants are tended, and sleepers that are not players fall

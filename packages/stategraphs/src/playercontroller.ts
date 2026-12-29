@@ -13,13 +13,13 @@ import type { WilsonAction, WilsonStateGraph } from './SGwilson.ts';
 import { watchHandEquipment, type HandEquipmentSignal } from './handEquipment.ts';
 import { PlayerActionPicker, type MouseControlPointer } from './playeractionpicker.ts';
 import { PointerRaycaster } from './pointerRaycaster.ts';
-import type { EntityQuery } from '../../prefab/src/prefabInstance';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { Combat } from '../../componets/src/combat';
 import { Vector3 } from 'three';
 import { findActionEntity } from '../../prefab/src/actionEntity';
 import { FRAMES } from './stategraph';
 import { ItemEntity } from '../../inventory/src/entity';
+import { TheSim } from '../../prefab/src/TheSim';
 
 export type { PlayerLocomotor } from './actionContext.ts';
 
@@ -57,8 +57,6 @@ type PlayerDoer = PlayerActionDoer &
       attuner?: Pick<import('../../componets/src/attuner').Attuner, 'HasAttunement'>;
     };
     readonly controllerEnabled?: boolean;
-    /** TheSim of the world the player is in. */
-    readonly TheSim: EntityQuery;
     /** player_common.lua MakeCharacterPhysics(inst, 75, .5). */
     getPhysicsRadius?(): number;
     /** PlayerController:GetMapActions' workaround flags, read by pointspecialactionsfn. */
@@ -249,7 +247,14 @@ export class PlayerController {
     let nearest: PlayerActionTarget | undefined,
       nearestDistance = Infinity;
     // TheSim:FindEntities around the doer for "_combat" insts, excluding INLIMBO.
-    for (const target of this.doer.TheSim.FindEntities(position, reach + 5 * WORLD_SCALE, ['_combat'], ['INLIMBO'])) {
+    for (const target of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
+      reach + 5 * WORLD_SCALE,
+      ['_combat'],
+      ['INLIMBO'],
+    )) {
       if (!target.components.combat || !this.isValidAttackTarget(target, forceAttack)) {
         continue;
       }

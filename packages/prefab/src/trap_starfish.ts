@@ -34,6 +34,7 @@ import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { WORLD_SCALE } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 export const TRAP_STARFISH_ID = CONFIG.prefab;
 export const DUG_TRAP_STARFISH_ID = CONFIG.item;
@@ -110,8 +111,10 @@ const do_snap: DoSnap = inst => {
   // We're going off whether we hit somebody or not, so play the trap sound.
   inst.SoundEmitter.PlaySound(CONFIG.sounds.snap);
   // Do an AOE attack, based on how the combat component does it.
-  const target_ents = inst.TheSim.FindEntities(
-    inst.position,
+  const target_ents = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     CONFIG.mine.radius * WORLD_SCALE,
     CONFIG.snap.must,
     CONFIG.snap.cant,

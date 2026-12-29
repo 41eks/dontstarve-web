@@ -2,11 +2,12 @@ import type * as THREE from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import type { PlayerInstance } from './player_common';
-import { PrefabInstance, type EntityQuery, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { GetSoundListenerPosition } from './sound';
 import { SoundEmitter } from './soundEmitter';
 import { TILE_SIZE } from './tile';
 import type { WorldFx } from './world_fx';
+import { TheSim } from './TheSim';
 
 /** prefabs/lightning.lua: the bolt `lightning`, which plays its thunder at the listener and removes itself. */
 export const LIGHTNING_ID = 'lightning';
@@ -150,8 +151,6 @@ const LIGHTNINGSTRIKE_SEARCH_RANGE = 40 * (TILE_SIZE / 4);
 
 export interface LightningStrikeWorld {
   root: THREE.Object3D;
-  /** TheSim for the rods around the strike. */
-  sim: EntityQuery;
   fx: Pick<WorldFx, 'spawn'>;
 }
 
@@ -161,8 +160,10 @@ export interface LightningStrikeWorld {
  * playerlightningtarget, moonstorm lightning and StrikeLightningAtPoint's shock and fire are not ported.
  */
 export function SendLightningStrike(world: LightningStrikeWorld, position: THREE.Vector3): THREE.Vector3 {
-  const [rod] = world.sim.FindEntities(
-    position,
+  const [rod] = TheSim.FindEntities(
+    position.x,
+    position.y,
+    position.z,
     LIGHTNINGSTRIKE_SEARCH_RANGE,
     [],
     LIGHTNINGSTRIKE_CANT_TAGS,

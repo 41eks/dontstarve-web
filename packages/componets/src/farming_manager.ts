@@ -2,7 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { Vector3 } from 'three';
 import type { EventEmitter, ReadonlySignal } from '../../signals/src';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
-import type { EntityQuery, PrefabInstance } from '../../prefab/src/prefabInstance';
+import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { TurfMap } from '../../prefab/src/turfMap';
 import type { WorldEvents } from '../../prefab/src/worldContext';
 import { DataGrid, type DataGridEntry } from './datagrid';
@@ -10,6 +10,7 @@ import type { FarmSoilDrinker } from './farmsoildrinker';
 import { LORDFRUITFLY_CONFIG } from '../../prefab/src/generated/lordfruitfly.schema';
 import { ComponentTimer, type TimerSnapshot } from './timer';
 import type { WorldSettingsTimer } from './worldsettingstimer';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** tuning.lua STARTING_NUTRIENTS_MIN / _MAX. */
 const STARTING_NUTRIENTS_MIN = 20;
@@ -69,7 +70,6 @@ export interface FarmingWorld {
   spawnOverlay(position: Vector3): NutrientsOverlay;
   /** TheWorld.components.worldsettingstimer, which times and saves the lord of the fruit flies. */
   readonly worldsettingstimer: WorldSettingsTimer<typeof LORDFRUITFLY_TIMERNAME>;
-  readonly TheSim: Pick<EntityQuery, 'FindEntities' | 'FindFirstEntityWithTag'>;
   /** EntityScript:IsNearPlayer. */
   IsNearPlayer(inst: PrefabInstance, range: number, isalive: boolean): boolean;
   /** SpawnPrefab("lordfruitfly") at a point. */
@@ -298,7 +298,7 @@ export class FarmingManager {
 
   /** Lua 217-236 */
   private OnFruitFlySpawnerActive(data: WorldEvents['ms_fruitflyspawneractive']): void {
-    const { TheSim, worldsettingstimer } = this.inst;
+    const { worldsettingstimer } = this.inst;
     // Lua 219
     const { plant } = data;
     // Lua 220-222: TUNING.SPAWN_LORDFRUITFLY is on.
@@ -311,12 +311,8 @@ export class FarmingManager {
       return;
     }
     // Lua 223-224
-    const { x, z } = plant.getPosition();
-    const ents = TheSim.FindEntities(
-      plant.getPosition(),
-      dstUnitsToWorld(LORDFRUITFLY.radius),
-      FRUITFLYSPAWNER_MUST_TAGS,
-    );
+    const { x, y, z } = plant.getPosition();
+    const ents = TheSim.FindEntities(x, y, z, dstUnitsToWorld(LORDFRUITFLY.radius), FRUITFLYSPAWNER_MUST_TAGS);
     // Lua 225-230
     if (ents.length >= LORDFRUITFLY.count) {
       const lordfruitfly = this.inst.spawnLordFruitFly(new Vector3(x, 0, z));

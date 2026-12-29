@@ -271,7 +271,7 @@ function fn(
   );
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({ getWatchWorldContent: world.getWatchWorldContent, player: world.player });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 194-203. MakeCharacterPhysics (Lua 201) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();

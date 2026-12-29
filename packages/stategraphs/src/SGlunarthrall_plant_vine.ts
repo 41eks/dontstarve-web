@@ -20,6 +20,7 @@ import {
   type StateDefinition,
   type StateEvent,
 } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** stategraphs/SGlunarthrall_plant_vine.lua, the graph of lunarthrall_plant.lua's vine end and of the nubs behind it. */
 export type LunarThrallVineStateName =
@@ -179,8 +180,11 @@ const TOSS_RADIUS_PADDING = 0.5;
 
 /** Lua 106-115. */
 function DoToss(inst: Inst): void {
-  for (const v of inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  for (const v of TheSim.FindEntities(
+    x,
+    y,
+    z,
     dstUnitsToWorld(TOSS_RADIUS + TOSS_RADIUS_PADDING),
     CONFIG.toss.must,
     CONFIG.toss.cant,
@@ -386,7 +390,8 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
       }),
       FrameEvent(17, inst => {
         const { radius, must, cant } = CONFIG.combat.attack;
-        for (const target of inst.TheSim.FindEntities(inst.getPosition(), dstUnitsToWorld(radius), must, cant)) {
+        const { x, y, z } = inst.getPosition();
+        for (const target of TheSim.FindEntities(x, y, z, dstUnitsToWorld(radius), must, cant)) {
           inst.components.combat!.DoAttack(target);
         }
       }),
@@ -442,13 +447,8 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
     tags: ['busy', 'nub', 'noelectrocute'],
     onenter: (nub, pos) => {
       const inst = vineEnd(nub);
-      const ents = inst.TheSim.FindEntities(
-        inst.getPosition(),
-        dstUnitsToWorld(weak.radius),
-        undefined,
-        undefined,
-        weak.oneOf,
-      );
+      const { x, y, z } = inst.getPosition();
+      const ents = TheSim.FindEntities(x, y, z, dstUnitsToWorld(weak.radius), undefined, undefined, weak.oneOf);
 
       if (ents.length <= 0) {
         inst.setweakstate(true);

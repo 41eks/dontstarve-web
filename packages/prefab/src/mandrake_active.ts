@@ -12,7 +12,7 @@ import {
   type WorldPhase,
   GetTime,
 } from '@dontstarve-web/signals';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { MandrakeBrain } from '../../brains/src/mandrakebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
@@ -45,6 +45,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, MakeSmallBurnableCharacter, MakeTinyFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const MANDRAKE_ACTIVE_ID = CONFIG.prefab;
 
@@ -274,21 +275,19 @@ function WatchStartDay(inst: MandrakeActiveInstance, fn: (inst: MandrakeActiveIn
 
 /** The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the walkable ground. */
 function CreateBrainWorld(inst: MandrakeActiveInstance, world: MandrakeActiveWorld): BrainWorld {
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
   return {
     get isDay() {
       return inst.cycle ? inst.cycle.value === 'day' : true;
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),

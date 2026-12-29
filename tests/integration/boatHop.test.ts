@@ -47,9 +47,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
   // The land's overhang reaches about a DST unit into col 0; the rim is about another DST unit off it, within a hop,
   // which passes over its first landing point.
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});
-  const ents = playerEnts(instance);
-  const { prefabs } = ents;
-  turf.BindSim(prefabs);
+  const prefabs = playerEnts(instance);
   const walkableplatformmanager = new WalkablePlatformManager(turf, () => [instance]);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager }));
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(19.5, 0, 0));
@@ -156,6 +154,6 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     expect([...states].filter(state => state.startsWith('hop'))).toEqual([]);
     expect(instance.physics.json.value!.mask).toBe(ghostMask);
   } finally {
-    ents.dispose();
+    prefabs.dispose();
   }
 });

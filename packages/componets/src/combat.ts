@@ -20,6 +20,7 @@ import {
   GetObjectImpactSound,
   GetWallImpactSound,
 } from './componentutil';
+import { TheSim } from '../../prefab/src/TheSim';
 
 // Not ported (Lua 113): AREA_EXCLUDE_TAGS; area damage (SetAreaDamage, DoAreaAttack) is not ported.
 //   local AREA_EXCLUDE_TAGS = { "INLIMBO", "notarget", "noattack", "flight", "invisible", "playerghost" }
@@ -74,10 +75,6 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
   isValid?(): boolean;
   /** inst.entity:IsVisible(): false while inst:Hide() holds; an inst without it is visible. */
   IsVisible?(): boolean;
-  /** TheSim:FindEntities around the inst, as ShareTarget asks it for the allies to share a target with. */
-  readonly TheSim?: {
-    FindEntities(position: Vector3, radius: number, mustTags?: readonly string[]): readonly object[];
-  };
   /** inst:IsAsleep() gates the retarget task. */
   IsAsleep?(): boolean;
   /** EntityScript:GetWetMultiplier, from 0 (dry) to 1; an inst without it is dry. */
@@ -538,12 +535,8 @@ export class Combat {
       return;
     }
     // Lua 201-202
-    const ents =
-      this.inst.TheSim?.FindEntities(
-        this.inst.getPosition(),
-        SpringCombatMod(range),
-        musttags ?? DEFAULT_SHARE_TARGET_MUST_TAGS,
-      ) ?? [];
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities(x, y, z, SpringCombatMod(range), musttags ?? DEFAULT_SHARE_TARGET_MUST_TAGS) ?? [];
     // Lua 204
     let num_helpers = 0;
     // Lua 205-219

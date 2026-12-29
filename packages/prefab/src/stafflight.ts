@@ -17,6 +17,7 @@ import { Heater } from '../../componets/src/heater';
 import { Hauntable, HAUNT_SMALL } from '../../componets/src/hauntable';
 import { SanityAura, SANITYAURA_SMALL } from '../../componets/src/sanityaura';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
+import { TheSim } from './TheSim';
 
 export const DWARF_STAR_ID = 'stafflight';
 // Gameplay duration requested for this project: 24 minutes.
@@ -149,7 +150,15 @@ export class StaffLightInstance extends PrefabInstance {
         'propagator',
         Propagator,
         'default',
-        radius => this.TheSim.FindEntities(this.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+        radius =>
+          TheSim.FindEntities(
+            this.position.x,
+            this.position.y,
+            this.position.z,
+            radius,
+            undefined,
+            PROPAGATOR_CANT_TAGS,
+          ),
         WORLD_SCALE,
         world.getWatchWorldContent,
       );

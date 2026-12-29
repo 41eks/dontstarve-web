@@ -10,6 +10,7 @@ import { LandFlyingCreature, RaiseFlyingCreature } from '../../prefab/src/ocean_
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { CommonHandlers, CommonStates, oncorpsedeathanimover, type HitReactSkipCooldownFn } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * stategraphs/SGbeequeen.lua. Not ported: CommonHandlers.OnCorpseChomped (Lua 127) and the corpse prefab's states of
@@ -306,12 +307,8 @@ const focusTarget = luaFunction('focustarget.timeline', (inst: Inst): void => {
       }
     }
     if (targets.length < maxtargets) {
-      for (const v of inst.TheSim.FindEntities(
-        inst.getPosition(),
-        FOCUSTARGET_RANGE,
-        FOCUSTARGET_MUST_TAGS,
-        FOCUSTARGET_CANT_TAGS,
-      )) {
+      const { x, y, z } = inst.getPosition();
+      for (const v of TheSim.FindEntities(x, y, z, FOCUSTARGET_RANGE, FOCUSTARGET_MUST_TAGS, FOCUSTARGET_CANT_TAGS)) {
         const { combat: theirs, health } = (v as unknown as CombatInst).components;
         if ((theirs!.target as unknown) === inst && !health!.IsDead()) {
           targets.push(v as PrefabInstance);

@@ -18,12 +18,13 @@ import { SaltLicker } from '../../componets/src/saltlicker';
 import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LightningGoatBrain } from '../../brains/src/lightninggoatbrain';
 import type { FaceEntityInst } from '../../behaviours/src/faceentity';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { LightningGoatStateGraph } from '../../stategraphs/src/SGlightninggoat';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
 import { MakeCharacterPhysics, MakeMediumBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 export const LIGHTNINGGOAT_ID = 'lightninggoat' as const;
 
@@ -223,22 +224,20 @@ function getstatus(inst: LightningGoatInstance): string | undefined {
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and the map's IsAboveGroundAtPoint. */
-function CreateBrainWorld(inst: LightningGoatInstance, world: LightningGoatWorld): BrainWorld {
-  const origin = new THREE.Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(world: LightningGoatWorld): BrainWorld {
   return {
     get isDay() {
       return world.clock.value.phase === 'day';
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => {
@@ -300,7 +299,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
 
   inst.randomSource = random;
   inst.SetStateGraph(inst => new LightningGoatStateGraph(inst));
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
   inst.SetBrain(goat => new LightningGoatBrain(goat, WORLD_SCALE));
 
   inst.onRemove(() => {

@@ -14,7 +14,7 @@ export const WORLD_SCALE = TILE_SIZE / DST_TILE_SCALE;
 
 /**
  * A length written in DST Lua units (a TUNING value, a FindEntities radius) as project world units, the units of
- * entity positions and of EntityQuery.FindEntities.
+ * entity positions and of TheSim.FindEntities.
  */
 export function dstUnitsToWorld(dstUnits: number): number {
   return dstUnits * WORLD_SCALE;

@@ -17,6 +17,7 @@ import initialWorld from '../../../public/saves/initial-world.json' with { type:
 import type { SaveDocument } from '../../../src/save/types';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { TheSim } from '../src/TheSim';
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -104,6 +105,7 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
     restoredRandom = vi.fn(() => 0.5);
   const s = setup(random),
     restored = setup(restoredRandom);
+  TheSim.BindEnts(s.ponds);
   try {
     s.player.position.set(12, 0, -8);
     expect((await executeDebugCommand('c_spawn("lava_pond")', s.inventory, id => s.registry.spawn(id))).ok).toBe(true);
@@ -119,11 +121,20 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
     scheduler.advance(0);
     expect(pond.task).toBeUndefined();
     expect(pond.rocks.value!.map(rock => rock.rocktype)).toEqual(['', '7']);
-    const rocks = pond.TheSim.FindEntities(pond.position, 30).filter(inst => inst.prefab.startsWith('lava_pond_rock'));
+    const rocks = TheSim.FindEntities(pond.position.x, pond.position.y, pond.position.z, 30).filter(inst =>
+      inst.prefab.startsWith('lava_pond_rock'),
+    );
     expect(rocks.map(rock => rock.prefab).sort()).toEqual(['lava_pond_rock', 'lava_pond_rock7']);
-    const first = pond.TheSim.FindEntities(new THREE.Vector3(12, 0, -1.7), 0.01);
+    const first = TheSim.FindEntities(12, 0, -1.7, 0.01);
     expect(first.map(inst => inst.prefab)).toEqual(['lava_pond_rock']);
-    const source = pond.TheSim.FindEntities(pond.position, 30, ['HASHEATER'], ['INLIMBO']);
+    const source = TheSim.FindEntities(
+      pond.position.x,
+      pond.position.y,
+      pond.position.z,
+      30,
+      ['HASHEATER'],
+      ['INLIMBO'],
+    );
     expect(source).toHaveLength(1);
     expect(source[0].components.heater!.GetHeat()).toBe(500);
 
@@ -156,11 +167,12 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
     const { entities } = deserializeSave(json, SAVE_CATALOG).world;
     expect(entities.lava_pond).toHaveLength(1);
     expect(entities.lava_pond_rock).toEqual([]);
+    TheSim.BindEnts(restored.ponds);
     await restored.registry.restoreAll({ lava_pond: entities.lava_pond });
     expect(restoredRandom).not.toHaveBeenCalled();
     const reloaded = restored.ponds.get(id) as LavaPondInstance;
     expect(
-      reloaded.TheSim.FindEntities(reloaded.position, 30).filter(
+      TheSim.FindEntities(reloaded.position.x, reloaded.position.y, reloaded.position.z, 30).filter(
         inst => inst.prefab.startsWith('lava_pond_rock') && inst !== rocks[0] && inst !== rocks[1],
       ),
     ).toHaveLength(2);
@@ -169,11 +181,18 @@ it('creates source rock offsets as nonpersistent children, blocks bodies and kee
 
     pond.remove();
     // Its heater leaves its world; the reloaded pond in the other world keeps its own.
-    expect(pond.TheSim.FindEntities(pond.position, 30, ['HASHEATER'])).toEqual([]);
-    expect(reloaded.TheSim.FindEntities(reloaded.position, 30, ['HASHEATER'])).toEqual([reloaded]);
+    TheSim.BindEnts(s.ponds);
+    expect(TheSim.FindEntities(pond.position.x, pond.position.y, pond.position.z, 30, ['HASHEATER'])).toEqual([]);
+    TheSim.BindEnts(restored.ponds);
+    expect(
+      TheSim.FindEntities(reloaded.position.x, reloaded.position.y, reloaded.position.z, 30, ['HASHEATER']),
+    ).toEqual([reloaded]);
     expect(s.physics.bodies).toEqual([]);
     expect(s.ponds.exportRecords()).toEqual([]);
-    expect(pond.TheSim.FindEntities(pond.position, 30).filter(inst => rocks.includes(inst))).toEqual([]);
+    TheSim.BindEnts(s.ponds);
+    expect(
+      TheSim.FindEntities(pond.position.x, pond.position.y, pond.position.z, 30).filter(inst => rocks.includes(inst)),
+    ).toEqual([]);
   } finally {
     s.dispose();
     restored.dispose();

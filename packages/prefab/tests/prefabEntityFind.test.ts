@@ -45,19 +45,19 @@ it('finds every valid entity in range nearest first, asleep or in limbo, leaving
 
   // Spawned far first, but returned by distance; the querier, the asleep and the INLIMBO entities are included.
   expect(far.status.value).toBe('asleep');
-  expect(prefabs.FindEntities(origin, 4)).toEqual([self, near, far, edge]);
-  expect(prefabs.FindEntities(origin, 4, [], ['INLIMBO'])).toEqual([self, far, edge]);
-  expect(prefabs.FindEntities(origin, 4, ['a', 'b'])).toEqual([near]);
-  expect(prefabs.FindEntities(origin, 10, [], [], ['b', 'missing'])).toEqual([near]);
-  expect(prefabs.FindEntities(origin, 10)).toContain(outside);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 4)).toEqual([self, near, far, edge]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 4, [], ['INLIMBO'])).toEqual([self, far, edge]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 4, ['a', 'b'])).toEqual([near]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 10, [], [], ['b', 'missing'])).toEqual([near]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 10)).toContain(outside);
   for (const radius of [-1, NaN, Infinity]) {
-    expect(() => prefabs.FindEntities(origin, radius)).toThrow(RangeError);
+    expect(() => prefabs.FindEntities(origin.x, origin.y, origin.z, radius)).toThrow(RangeError);
   }
-  expect(prefabs.FindEntities(new THREE.Vector3(NaN, 0, 0), 4)).toEqual([]);
+  expect(prefabs.FindEntities(NaN, 0, 0, 4)).toEqual([]);
 
   // A removed entity leaves the query.
   near.remove();
-  expect(prefabs.FindEntities(origin, 4)).toEqual([self, far, edge]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 4)).toEqual([self, far, edge]);
   dispose();
 });
 
@@ -69,16 +69,16 @@ it('follows position writes across the spatial index, including negative and map
 
   // Moved within its cell and then across many cells: found only where it now stands.
   walker.setPosition(1, 0, 1);
-  expect(prefabs.FindEntities(origin, 2)).toEqual([walker]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 2)).toEqual([walker]);
   walker.setPosition(there.x + 1, 0, there.z);
-  expect(prefabs.FindEntities(origin, 2)).toEqual([]);
-  expect(prefabs.FindEntities(there, 2)).toEqual([walker]);
-  expect(prefabs.FindEntities(new THREE.Vector3(-39, 0, 0), 2)).toEqual([stay]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 2)).toEqual([]);
+  expect(prefabs.FindEntities(there.x, there.y, there.z, 2)).toEqual([walker]);
+  expect(prefabs.FindEntities(-39, 0, 0, 2)).toEqual([stay]);
   // A radius wider than the occupied cells still reads every entity, nearest first.
-  expect(prefabs.FindEntities(origin, 1e6)).toEqual([stay, walker]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 1e6)).toEqual([stay, walker]);
 
   walker.remove();
-  expect(prefabs.FindEntities(there, 2)).toEqual([]);
+  expect(prefabs.FindEntities(there.x, there.y, there.z, 2)).toEqual([]);
   dispose();
 });
 
@@ -91,12 +91,12 @@ it('searches a tracked entity it did not spawn without saving it, until the enti
   prefabs.track(player);
   prefabs.track(player);
 
-  expect(prefabs.FindEntities(origin, 3)).toEqual([player, thing]);
-  expect(prefabs.FindEntities(origin, 3, ['player'])).toEqual([player]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 3)).toEqual([player, thing]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 3, ['player'])).toEqual([player]);
   expect(prefabs.exportRecords().map(({ prefabId }) => prefabId)).toEqual(['thing']);
 
   player.remove();
-  expect(prefabs.FindEntities(origin, 3)).toEqual([thing]);
+  expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 3)).toEqual([thing]);
   dispose();
 });
 
@@ -108,7 +108,7 @@ it('keeps tag observers across the first and last component-derived tags', () =>
   const stop = createRenderEffect(() => tags.push([...entity.tags.get()]));
   try {
     const detach = entity.addTagSource({ derivedTags });
-    expect(prefabs.FindEntities(origin, 1, ['component'])).toEqual([entity]);
+    expect(prefabs.FindEntities(origin.x, origin.y, origin.z, 1, ['component'])).toEqual([entity]);
     batch(() => {
       derivedTags.set(['updated']);
       entity.addTag('second');

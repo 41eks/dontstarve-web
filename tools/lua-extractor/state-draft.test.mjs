@@ -668,7 +668,7 @@ end } }, {}, "idle")`;
   assert.match(drafts(scaffold), /v\.sg!\.hasStateTag\("idle"\);/);
 });
 
-test("TheSim:FindEntities drafts as the EntityQuery of the function's entity, in world units", () => {
+test('TheSim:FindEntities drafts as the global TheSim, in world units', () => {
   const text = emitPrefabScaffold(
     `local RANGE = 6
 local function onhit(inst, worker)
@@ -692,12 +692,12 @@ return Prefab("zzfind", fn)`,
   );
   assert.match(
     drafts(text),
-    /for \(let v of inst\.TheSim\.FindEntities\(new Vector3\(x, y, z\), dstUnitsToWorld\(4\), \["_combat"\], \["INLIMBO", "FX"\]\)\) \{/,
+    /for \(let v of TheSim\.FindEntities\(x, y, z, dstUnitsToWorld\(4\), \["_combat"\], \["INLIMBO", "FX"\]\)\) \{/,
   );
-  // A position on the ground is its vector; a nil tag list is undefined.
+  // A nil tag list is undefined.
   assert.match(
     drafts(text),
-    /const near = inst\.TheSim\.FindEntities\(pt, dstUnitsToWorld\(RANGE\), undefined, \["INLIMBO"\]\);/,
+    /const near = TheSim\.FindEntities\(pt\.x, 0, pt\.z, dstUnitsToWorld\(RANGE\), undefined, \["INLIMBO"\]\);/,
   );
   // The type table reads FindEntities' result from its TS declaration: a loop over it has PrefabInstance elements.
   assert.match(text, /for \(let v of TODO<Iterable<PrefabInstance>>\(\d+\)\) \{/);
