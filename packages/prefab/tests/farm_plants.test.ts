@@ -28,6 +28,7 @@ import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { weighted_seed_table } from '../src/weed_defs';
 import { weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
 import type { WorldEvents } from '../src/worldContext';
+import { TheWorld } from '../src/TheWorld';
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 const clip = (inst: PrefabInstance) => inst.sprite.sprite.value.clip;
@@ -47,6 +48,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   // A plowed tile under the plants, with the farming_manager's nutrients and moisture.
   const turf = new TurfMap(20 * TILE_SIZE);
+  TheWorld.BindMap(turf);
   const worldEvents = new EventEmitter<WorldEvents>();
   turf.onTerraform(data => worldEvents.emit('onterraform', data));
   const farming_manager = new FarmingManager({
@@ -73,7 +75,6 @@ function setup(playerPosition = new THREE.Vector3()) {
       getWatchWorldContent: content.getWatchWorldContent,
       farming_manager,
       worldEvents,
-      groundMap: turf,
       spawnLoot: () => undefined,
       spawnPrefab,
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),
@@ -85,7 +86,6 @@ function setup(playerPosition = new THREE.Vector3()) {
       getWatchWorldContent: content.getWatchWorldContent,
       farming_manager,
       worldEvents,
-      groundMap: turf,
       spawnPrefab,
     } as unknown as WeedWorld),
   );

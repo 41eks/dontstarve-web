@@ -11,18 +11,18 @@ import { GetWaveBearing, WaveManager, type WaveMap, type WaveWorld } from '../sr
 
 /** Land for x < 0 and `ocean` for x >= 0, INVALID beyond 10 tiles. */
 function mapOf(ocean: number): WaveMap {
-  const tileIdAtCell = (col: number, row: number) =>
+  const GetTile = (col: number, row: number) =>
     col < -10 || col >= 10 || row < -10 || row >= 10 ? WORLD_TILES.INVALID : col < 0 ? WORLD_TILES.GRASS : ocean;
-  const tileCoordsAtPoint = ({ x, z }: { x: number; z: number }): [number, number] => [
+  const GetTileCoordsAtPoint = (x: number, _y: number, z: number): [number, number] => [
     Math.floor(x / TILE_SIZE),
     Math.floor(z / TILE_SIZE),
   ];
-  const getTileAtWorld = (point: { x: number; z: number }) => tileIdAtCell(...tileCoordsAtPoint(point));
+  const GetTileAtPoint = (x: number, y: number, z: number) => GetTile(...GetTileCoordsAtPoint(x, y, z));
   return {
-    tileIdAtCell,
-    tileCoordsAtPoint,
-    getTileAtWorld,
-    isOceanAtWorld: point => isOceanTile(getTileAtWorld(point)),
+    GetTile,
+    GetTileCoordsAtPoint,
+    GetTileAtPoint,
+    IsOceanTileAtPoint: (x, y, z) => isOceanTile(GetTileAtPoint(x, y, z)),
   };
 }
 

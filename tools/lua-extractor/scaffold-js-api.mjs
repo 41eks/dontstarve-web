@@ -65,11 +65,48 @@ export function clockCall(node) {
   return name && `${name}()`;
 }
 
+/** The queries of `TheWorld.Map` that TurfMap has under the Lua name: their arguments, least and most, and result. */
+const MAP_QUERIES = new Map([
+  ['GetTile', { arity: [2, 2], type: 'number' }],
+  ['GetTileAtPoint', { arity: [3, 3], type: 'number' }],
+  ['IsAboveGroundAtPoint', { arity: [3, 4], type: 'boolean' }],
+  ['IsLandTileAtPoint', { arity: [3, 3], type: 'boolean' }],
+  ['IsOceanAtPoint', { arity: [3, 4], type: 'boolean' }],
+  ['IsOceanTileAtPoint', { arity: [3, 3], type: 'boolean' }],
+  ['IsPassableAtPoint', { arity: [3, 5], type: 'boolean' }],
+  ['IsVisualGroundAtPoint', { arity: [3, 3], type: 'boolean' }],
+]);
+/**
+ * `TheWorld.Map:GetTileAtPoint(x, y, z)` and the other MAP_QUERIES as `{ code, type }`, undefined for another node or
+ * an argument `argument(arg, method)` gives no code for. `vector` gives the code of the `v` in a lone `v:Get()`.
+ */
+export function mapQuery(node, argument, vector) {
+  const method = node.type === 'CallExpression' ? methodName(node) : undefined;
+  const query = MAP_QUERIES.get(method);
+  const map = query && node.base.base;
+  if (map?.type !== 'MemberExpression' || map.identifier.name !== 'Map' || !isGlobal(map.base, 'TheWorld')) {
+    return undefined;
+  }
+  const [first] = node.arguments;
+  const position = method !== 'GetTile' && node.arguments.length === 1 ? coordinatesOf(first) : undefined;
+  let args;
+  if (position) {
+    const code = vector(position);
+    args = code === undefined ? undefined : ['x', 'y', 'z'].map(axis => `${code}.${axis}`);
+  } else if (node.arguments.length >= query.arity[0] && node.arguments.length <= query.arity[1]) {
+    args = node.arguments.map(arg => argument(arg, method));
+  }
+  return args && !args.includes(undefined)
+    ? { code: `TheWorld.Map.${method}(${args.join(', ')})`, type: query.type }
+    : undefined;
+}
+
 const GLOBAL_EXPORTS = new Map([
   ...ANGLE_EXPORTS.map(name => [name, ANGLE_MODULE]),
   ...CLOCK_FUNCTIONS.map(name => [name, CLOCK_MODULE]),
+  ['TheWorld', 'packages/prefab/src/TheWorld.ts'],
 ]);
-/** `[name, module]` of the angle constants and clock functions that TS code reads, outside its comments. */
+/** `[name, module]` of the angle constants, clock functions and TheWorld that TS code reads, outside its comments. */
 export const globalExportsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
   return [...GLOBAL_EXPORTS].filter(([name]) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));

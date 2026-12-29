@@ -90,12 +90,12 @@ describe('pitchfork source art and TERRAFORM timing', () => {
     const map = new TurfMap(1000);
     const point = { x: -1, z: 13 };
     map.setOriginalTile(point, WORLD_TILES.WOODFLOOR);
-    expect(map.getTileAtWorld(point)).toBe(WORLD_TILES.WOODFLOOR);
+    expect(map.GetTileAtPoint(point.x, 0, point.z)).toBe(WORLD_TILES.WOODFLOOR);
     const display = await drawGround(map);
     expect(layerMeshes(display, 'DIRT')).toHaveLength(0);
     expect(map.dig(point)).toBe(true);
-    expect(map.getTileAtWorld({ x: -12, z: 23.9 })).toBe(WORLD_TILES.DIRT);
-    expect(map.getTileAtWorld({ x: 0, z: 13 })).toBe(WORLD_TILES.DECIDUOUS);
+    expect(map.GetTileAtPoint(-12, 0, 23.9)).toBe(WORLD_TILES.DIRT);
+    expect(map.GetTileAtPoint(0, 0, 13)).toBe(WORLD_TILES.DECIDUOUS);
     expect(map.dig(point)).toBe(false);
     expect(map.dig({ x: 500, z: 0 })).toBe(false);
     expect(map.dig({ x: NaN, z: 0 })).toBe(false);

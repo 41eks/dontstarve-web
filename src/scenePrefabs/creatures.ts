@@ -80,7 +80,9 @@ import { catalogLootSpawner, prefabLootSpawner } from './services';
  */
 function groundCreatureWalkable(halfSize: number, turfMap: ScenePrefabInputs<'turfMap'>['turfMap']) {
   return (point: THREE.Vector3) =>
-    Math.abs(point.x) <= halfSize && Math.abs(point.z) <= halfSize && turfMap.isLandTileAtPoint(point);
+    Math.abs(point.x) <= halfSize &&
+    Math.abs(point.z) <= halfSize &&
+    turfMap.IsLandTileAtPoint(point.x, point.y, point.z);
 }
 
 export function registerMolehills(
@@ -256,8 +258,8 @@ export function registerBeeQueens(
     player,
     worldEvents,
     isPassableAtPoint: (position, allowWater) =>
-      turfMap.isPassableAtPoint(position) || (allowWater === true && turfMap.isOceanAtPoint(position)),
-    isOceanAtPoint: position => turfMap.isOceanAtPoint(position),
+      turfMap.IsPassableAtPoint(position.x, position.y, position.z, allowWater),
+    isOceanAtPoint: position => turfMap.IsOceanAtPoint(position.x, position.y, position.z),
     spawnLoot: prefabLootSpawner(groundItems, target.prefabs),
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
     shakeCamera: (position, duration, speed, scale, radius) =>
@@ -326,7 +328,7 @@ export function registerDragonflySpawners(
   registerPrefabFamily(target, dragonflySpawnerRegistration, {
     spawnDragonfly: position => prefabs.spawn(DRAGONFLY_ID, position) as unknown as DragonflyInstance,
     // childspawner SpawnChild's FindWalkableOffset: Map:IsAboveGroundAtPoint, a land tile.
-    isPassable: position => turfMap.isLandTileAtPoint(position),
+    isPassable: position => turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -354,7 +356,6 @@ export function registerBeefalos(
     fx: worldFx,
     getWatchWorldContent: worldState.getWatchWorldContent,
     // PlayFootstep's TheWorld.Map and TheWorld.GroundCreep.
-    groundMap: turfMap,
     groundCreep,
     pathfinder,
     isWalkable: groundCreatureWalkable(edge, turfMap),
@@ -474,7 +475,6 @@ export function registerPigmen(
   registerPrefabFamily(target, pigmanRegistration, {
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     worldClock: worldState.clock,
-    groundMap: turfMap,
     groundCreep,
     getWatchWorldContent: worldState.getWatchWorldContent,
 
@@ -523,7 +523,6 @@ export function registerRockies(
 ) {
   registerPrefabFamily(target, rockyRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
-    groundMap: turfMap,
     physics: world,
     pathfinder,
     player,
@@ -573,7 +572,6 @@ export function registerSlurtles(
 ) {
   registerPrefabFamily(target, slurtleRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
-    groundMap: turfMap,
     physics: world,
     pathfinder,
     player,
@@ -620,7 +618,6 @@ export function registerWorms(
 ) {
   registerPrefabFamily(target, wormRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
-    groundMap: turfMap,
     physics: world,
     pathfinder,
     player,
@@ -654,9 +651,9 @@ export function registerSpiderDens(
     fire: services.prefabFire,
     player: services.player,
     spawnGroundItem: services.groundItems.spawnGroundItem,
-    isOcean: position => services.turfMap.isOceanAtWorld(position),
+    isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     spawnChild: (prefab, position) => target.prefabs.spawnAs(SpiderInstance, prefab, position),
-    isWalkable: position => services.turfMap.isLandTileAtPoint(position),
+    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -696,7 +693,6 @@ export function registerBunnymen(
   >,
 ) {
   registerPrefabFamily(target, bunnymanRegistration, {
-    groundMap: turfMap,
     groundCreep,
     getWatchWorldContent: worldState.getWatchWorldContent,
 
@@ -745,7 +741,6 @@ export function registerMonkeys(
 ) {
   const nodes = new WorldTopology(topology);
   registerPrefabFamily(target, monkeyRegistration, {
-    groundMap: turfMap,
     groundCreep,
     getWatchWorldContent: worldState.getWatchWorldContent,
 
@@ -802,7 +797,6 @@ export function registerGrassGekkos(
   >,
 ) {
   registerPrefabFamily(target, grassGekkoRegistration, {
-    groundMap: turfMap,
     groundCreep,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
@@ -858,7 +852,6 @@ export function registerFruitDragons(
   >,
 ) {
   registerPrefabFamily(target, fruitDragonRegistration, {
-    groundMap: turfMap,
     groundCreep,
     getWatchWorldContent: worldState.getWatchWorldContent,
     fx: worldFx,
@@ -955,7 +948,6 @@ export function registerDeer(
     physics: world,
     pathfinder,
     player,
-    groundMap: turfMap,
     groundCreep,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
     spawnLoot: catalogLootSpawner(groundItems),
@@ -1135,7 +1127,7 @@ export function registerFruitFlies(
     worldEvents,
     isCave,
     isPassableAtPoint: (position, allowWater) =>
-      isWalkable(position) || (allowWater === true && turfMap.isOceanAtPoint(position)),
+      isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
     spawnLoot: catalogLootSpawner(groundItems),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     TheSim: prefabs,
@@ -1169,7 +1161,7 @@ export function registerGlommers(
     isCave,
     spawnGroundItem: groundItems.spawnGroundItem,
     isPassableAtPoint: (position, allowWater) =>
-      isWalkable(position) || (allowWater === true && turfMap.isOceanAtPoint(position)),
+      isWalkable(position) || (allowWater === true && turfMap.IsOceanAtPoint(position.x, position.y, position.z)),
   } satisfies GlommerWorld);
 }
 
@@ -1182,12 +1174,9 @@ export function registerLunarThrallPlants(
     worldFx,
     worldEvents,
     groundItems,
-    turfMap,
     prefabFire,
     isCave,
-  }: ScenePrefabInputs<
-    'worldState' | 'world' | 'worldFx' | 'worldEvents' | 'groundItems' | 'turfMap' | 'prefabFire' | 'isCave'
-  >,
+  }: ScenePrefabInputs<'worldState' | 'world' | 'worldFx' | 'worldEvents' | 'groundItems' | 'prefabFire' | 'isCave'>,
 ) {
   const { prefabs } = target;
   const context = {
@@ -1196,7 +1185,6 @@ export function registerLunarThrallPlants(
     fire: prefabFire,
     physics: world,
     worldEvents,
-    groundMap: turfMap,
     isCave,
     spawnGroundItem: groundItems.spawnGroundItem,
     // Its vine and the vine's nubs; planarentity.lua also spawns planar_resist_fx, which is not ported, through it.
@@ -1417,7 +1405,8 @@ export function registerHounds(
     has_ocean: !isCave,
     getSeason: () => worldState.season.value.season,
     getPlayers: () => [playerInstance],
-    isAboveGroundAtPoint: (point, allow_water) => isWalkable(point) || (allow_water && turfMap.isOceanAtWorld(point)),
+    isAboveGroundAtPoint: (point, allow_water) =>
+      isWalkable(point) || (allow_water && turfMap.IsOceanTileAtPoint(point.x, point.y, point.z)),
     isPointNearHole: point => IsPointNearHole(prefabs, point),
     spawnPrefab: (prefab, position) => (prefabs.has(prefab) ? prefabs.spawn(prefab, position) : undefined),
   });
@@ -1434,7 +1423,6 @@ export function registerHounds(
     player,
     worldEvents,
     isWalkable,
-    groundMap: turfMap,
     hounded,
     spawnLoot: prefabLootSpawner(groundItems, prefabs),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
@@ -1464,7 +1452,7 @@ export function registerShadowCreatures(
     getPlayers: () => [playerInstance],
     isPassableAtPoint: groundCreatureWalkable(mapHalfSize, turfMap),
     has_ocean: !isCave,
-    isVisualGroundAtPoint: position => turfMap.isVisualGroundAtPoint(position),
+    isVisualGroundAtPoint: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
     fx: worldFx,
     // No spawnOceanHorror: prefabs/oceanshadowcreature.lua is not ported, so a terrorbeak stays on land.
     spawnLoot: catalogLootSpawner(groundItems),
@@ -1553,11 +1541,10 @@ export function registerChestCompanions(
 ) {
   const world = {
     getWatchWorldContent: worldState.getWatchWorldContent,
-    groundMap: turfMap,
     groundCreep,
     pathfinder,
     isWalkable: groundCreatureWalkable(mapHalfSize, turfMap),
-    isPassable: point => turfMap.isPassableAtPoint(point),
+    isPassable: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
     isCave,
     isInLight: point => dstLighting.sampleLightLevel(point) > 0.1,
     inventory,

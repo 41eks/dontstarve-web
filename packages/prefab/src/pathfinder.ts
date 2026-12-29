@@ -16,7 +16,7 @@ export interface FoundPath {
   readonly steps: readonly THREE.Vector3[];
 }
 
-export type PathfinderMap = Pick<TurfMap, 'isLandTileAtPoint' | 'isOceanAtWorld'>;
+export type PathfinderMap = Pick<TurfMap, 'IsLandTileAtPoint' | 'IsOceanTileAtPoint'>;
 
 /**
  * walls.lua and fence.lua stand at x.5, and atrium_gate.lua walls off 2×2 from its centre at ±0.5,
@@ -350,7 +350,10 @@ export class Pathfinder implements LocoMotorPathfinder {
       ocean = caps?.allowocean === true,
       walls = !caps?.ignorewalls;
     return point => {
-      if (!(land && this.map.isLandTileAtPoint(point)) && !(ocean && this.map.isOceanAtWorld(point))) {
+      if (
+        !(land && this.map.IsLandTileAtPoint(point.x, point.y, point.z)) &&
+        !(ocean && this.map.IsOceanTileAtPoint(point.x, point.y, point.z))
+      ) {
         return false;
       }
       return !walls || !this.walls.has(wallKey(point));

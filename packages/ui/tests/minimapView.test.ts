@@ -18,7 +18,7 @@ it('queries bounded terrain with the same neighbour masks and reports the change
     const expected = [];
     for (let row = bounds.minRow; row < bounds.maxRow; row++) {
       for (let col = bounds.minCol; col < bounds.maxCol; col++) {
-        const is = (dx: number, dz: number) => map.tileIdAtCell(col + dx, row + dz) === id;
+        const is = (dx: number, dz: number) => map.GetTile(col + dx, row + dz) === id;
         const cardinal =
           Number(is(-1, 0)) | (Number(is(0, -1)) << 1) | (Number(is(1, 0)) << 2) | (Number(is(0, 1)) << 3);
         const diagonal =
@@ -36,7 +36,7 @@ it('queries bounded terrain with the same neighbour masks and reports the change
   map.dig({ x: 6, z: 6 });
   expect(listener).toHaveBeenCalledExactlyOnceWith({ minCol: 0, minRow: 0, maxCol: 1, maxRow: 1 });
   stop();
-  map.setTile(1, 0, WORLD_TILES.GRASS);
+  map.SetTile(1, 0, WORLD_TILES.GRASS);
   expect(listener).toHaveBeenCalledTimes(1);
   map.dispose();
 });
@@ -174,8 +174,8 @@ it('loads all source minimap masks and noise per terrain layer, and reports chan
   const map = new TurfMap(1000);
   const { min, max } = map.cellRange();
   expect(max - min).toBe(84);
-  expect(map.tileIdAtCell(0, 0)).toBe(WORLD_TILES.DECIDUOUS);
-  expect(map.tileIdAtCell(max, 0)).toBe(WORLD_TILES.INVALID);
+  expect(map.GetTile(0, 0)).toBe(WORLD_TILES.DECIDUOUS);
+  expect(map.GetTile(max, 0)).toBe(WORLD_TILES.INVALID);
   const layers = await loadMinimapTileLayers('/dst/data', map.tileLayerArt());
   const alphas = (
     atlas: { data: Uint8ClampedArray; width: number; height: number },
@@ -204,7 +204,7 @@ it('loads all source minimap masks and noise per terrain layer, and reports chan
   map.onTerrainChanged(() => changes++);
   map.dig({ x: 6, z: 6 });
   expect(changes).toBe(1);
-  expect(map.tileIdAtCell(0, 0)).toBe(WORLD_TILES.DIRT);
+  expect(map.GetTile(0, 0)).toBe(WORLD_TILES.DIRT);
   map.dispose();
 });
 

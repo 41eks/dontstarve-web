@@ -102,7 +102,7 @@ async function setup() {
       getWatchWorldContent(key, register, sources)) as WorldContentContext['getWatchWorldContent'],
     secondsUntilNextDay: () => 480,
     spawnPrize: vi.fn(),
-    pathfinder: new Pathfinder({ isLandTileAtPoint: () => true, isOceanAtWorld: () => false }),
+    pathfinder: new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false }),
     isWalkable: () => true,
     constrainPosition: vi.fn(),
     getPoopPositions: () => [],

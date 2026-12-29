@@ -2,7 +2,7 @@
 
 陆地格的地面贴图会画进相邻的非陆地格（海洋格或洞穴虚空格），画面上的海岸线因此比 tile 边界向外多出一圈。DST 把这一圈称为 land overhang，并用引擎函数 `Map:IsVisualGroundAtPoint(x, y, z)` 判断某点是否落在陆地或裙边上。这个函数在 C++ 引擎里，Lua 源码只调用它，所以实现取自对 `dontstarve_steam_x64.exe` 的反汇编。
 
-移植位置：`packages/prefab/src/turfMap.ts` 的 `TurfMap.isVisualGroundAtPoint`；测试在 `packages/prefab/tests/visualGround.test.ts`。
+移植位置：`packages/prefab/src/turfMap.ts` 的 `TurfMap.IsVisualGroundAtPoint`；测试在 `packages/prefab/tests/visualGround.test.ts`。
 
 ## Lua 里依赖它的函数
 
@@ -10,13 +10,13 @@
 
 | Lua | 定义 | TS |
 | --- | --- | --- |
-| `Map:IsOceanTileAtPoint` | 该点 tile 属于海洋组，裙边也算 | `TurfMap.isOceanAtWorld` |
-| `Map:IsOceanAtPoint(x, y, z, allow_boats)` | 海洋 tile，且不是视觉陆地，且（`allow_boats` 或）该点没有船 | `TurfMap.isOceanAtPoint`（船未移植，省略平台判断） |
-| `Map:IsLandTileAtPoint`、`Map:IsAboveGroundAtPoint`（不带 `allow_water`） | 该点 tile 属于 `TileGroups.LandTiles`，裙边不算 | `TurfMap.isLandTileAtPoint` |
-| `Map:IsPassableAtPoint(x, y, z)` | `IsAboveGroundAtPoint`，否则在不设 `ignore_land_overhang` 时取 `IsVisualGroundAtPoint`，再否则看可行走平台 | `TurfMap.isPassableAtPoint`（陆地或裙边；平台未移植） |
+| `Map:IsOceanTileAtPoint` | 该点 tile 属于海洋组，裙边也算 | `TurfMap.IsOceanTileAtPoint` |
+| `Map:IsOceanAtPoint(x, y, z, allow_boats)` | 海洋 tile，且不是视觉陆地，且（`allow_boats` 或）该点没有船 | `TurfMap.IsOceanAtPoint` |
+| `Map:IsLandTileAtPoint`、`Map:IsAboveGroundAtPoint`（不带 `allow_water`） | 该点 tile 属于 `TileGroups.LandTiles`，裙边不算 | `TurfMap.IsLandTileAtPoint` |
+| `Map:IsPassableAtPoint(x, y, z)` | `IsAboveGroundAtPoint`，否则在不设 `ignore_land_overhang` 时取 `IsVisualGroundAtPoint`，再否则看可行走平台 | `TurfMap.IsPassableAtPoint`（陆地、裙边或平台） |
 | `EntityScript:IsOnValidGround()` | 直接返回 `IsVisualGroundAtPoint` | 风滚草注入 `isVisualGroundAtPoint` |
 
-`floater.lua` 的 `ShouldShowEffect` 是 `IsOceanAtPoint(...) and not IsVisualGroundAtPoint(...)`。由于 `IsOceanAtPoint` 已排除裙边，漂浮判定只需调用 `isOceanAtPoint`：贴着海岸、落在裙边上的物品站在岸上，不漂浮。`deployable.lua` 的部署检查用 `IsPassableAtPointWithPlatformRadiusBias(..., ignore_land_overhang = true)`，所以部署仍只看 tile。
+`floater.lua` 的 `ShouldShowEffect` 是 `IsOceanAtPoint(...) and not IsVisualGroundAtPoint(...)`。由于 `IsOceanAtPoint` 已排除裙边，漂浮判定只需调用 `IsOceanAtPoint`：贴着海岸、落在裙边上的物品站在岸上，不漂浮。`deployable.lua` 的部署检查用 `IsPassableAtPointWithPlatformRadiusBias(..., ignore_land_overhang = true)`，所以部署仍只看 tile。
 
 ## 引擎实现
 
@@ -72,14 +72,14 @@ return false
 
 | 用途 | Lua | TS 调用 |
 | --- | --- | --- |
-| 玩家移动（`Locomotor.isPassable`） | 原版由引擎碰撞限制，玩家能走到画面上的岸边 | `isPassableAtPoint` |
-| 传送法杖落点、Wortox 灵魂跳跃、闪烁法杖落点、死亡是否留骷髅、部署的 `ExtraDeployDist` | `IsPassableAtPoint` | `isPassableAtPoint` |
-| 物品下沉（`ShouldEntitySink`） | `IsPassableAtPoint(..., allow_water = not sinks)` | `isPassableAtPoint` 或（允许水面时）`isOceanAtWorld` |
-| 物品漂浮、三叉戟和法杖的水面判断 | `IsOceanAtPoint` | `isOceanAtPoint` |
-| 闪烁法杖的 `IsAboveGroundAtPoint`；鼹鼠、牛、闪电羊的游荡点；龙蝇的生成点（`FindWalkableOffset`） | `IsAboveGroundAtPoint` | `isLandTileAtPoint` |
-| 风滚草落地检查 | `IsOnValidGround` | `isVisualGroundAtPoint` |
+| 玩家移动（`Locomotor.isPassable`） | 原版由引擎碰撞限制，玩家能走到画面上的岸边 | `IsPassableAtPoint` |
+| 传送法杖落点、Wortox 灵魂跳跃、闪烁法杖落点、死亡是否留骷髅、部署的 `ExtraDeployDist` | `IsPassableAtPoint` | `IsPassableAtPoint` |
+| 物品下沉（`ShouldEntitySink`） | `IsPassableAtPoint(..., allow_water = not sinks)` | `IsPassableAtPoint(..., allow_water)` |
+| 物品漂浮、三叉戟和法杖的水面判断 | `IsOceanAtPoint` | `IsOceanAtPoint` |
+| 闪烁法杖的 `IsAboveGroundAtPoint`；鼹鼠、牛、闪电羊的游荡点；龙蝇的生成点（`FindWalkableOffset`） | `IsAboveGroundAtPoint` | `IsLandTileAtPoint` |
+| 风滚草落地检查 | `IsOnValidGround` | `IsVisualGroundAtPoint` |
 | 部署检查 | `ignore_land_overhang = true` | `deployMap` 的规则只看 tile |
-| 寻路网格 | 引擎 C++，未核实 | `isLandTileAtPoint`，裙边不在网格内 |
+| 寻路网格 | 引擎 C++，未核实 | `IsLandTileAtPoint`，裙边不在网格内 |
 
 ## 已知差异
 

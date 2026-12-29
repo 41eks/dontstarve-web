@@ -7,7 +7,7 @@ import type { PlatformEntity } from './walkablePlatformMap';
 import type { PrefabWorldContext } from './worldContext';
 
 /** TheWorld as PlayFootstep reads it: the map under the inst and the GroundCreep, which a world may lack. */
-export type FootstepWorld = Partial<Pick<PrefabWorldContext, 'groundMap' | 'groundCreep'>>;
+export type FootstepWorld = Partial<Pick<PrefabWorldContext, 'groundCreep'>>;
 
 /** The inst whose footstep PlayFootstep plays: what it reads of the entity, its stategraph and its world. */
 export interface FootstepInst {

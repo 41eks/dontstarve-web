@@ -252,7 +252,6 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

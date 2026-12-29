@@ -608,7 +608,6 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

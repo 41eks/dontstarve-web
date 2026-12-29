@@ -68,14 +68,6 @@ export interface PrefabWorldMap extends SpellCastMap, TerraformerMap, FarmTiller
 export interface WorldContext extends ActionWorldContext, Partial<WorldContentContext> {
   worldEvents?: WorldEventEmitter;
   map?: PrefabWorldMap;
-  /**
-   * TheWorld.Map's tiles: IsAboveGroundAtPoint and IsVisualGroundAtPoint of a placed building, and the GetTile,
-   * GetTileCoordsAtPoint and GetTileCenterPoint of EntityScript:GetCurrentTileType.
-   */
-  groundMap?: Pick<
-    import('./turfMap').TurfMap,
-    'isLandTileAtPoint' | 'isVisualGroundAtPoint' | 'tileCoordsAtPoint' | 'tileIdAtCell' | 'tileCenter'
-  >;
   /** TheWorld.components.farming_manager. */
   farming_manager?: import('../../componets/src/farming_manager').FarmingManager;
   /** TheWorld.components.riftspawner, which is not ported: no world has one yet. */

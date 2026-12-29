@@ -24,6 +24,7 @@ import { GetShardId } from './shard';
 import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 const FRAMES = 1 / 30;
 /** TUNING.SANITY_MEDLARGE */
@@ -48,7 +49,7 @@ export const PORTAL_ENTRANCE_TIMERS = {
 } as const;
 
 /** What the portal reaches of TheWorld. */
-export type PocketWatchPortalWorld = Pick<PrefabWorldContext, 'shard' | 'groundMap' | 'spawnPrefab'>;
+export type PocketWatchPortalWorld = Pick<PrefabWorldContext, 'shard' | 'spawnPrefab'>;
 
 /** Lua 27: NOTENTCHECK_CANT_TAGS. */
 const NOTENTCHECK_CANT_TAGS = ['FX', 'INLIMBO'];
@@ -72,24 +73,21 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
     // Lua 44
     const pt = doer.getPosition().clone();
     // Lua 45-50
-    const map = doer.worldServices?.groundMap;
-    if (map !== undefined) {
-      const world = {
-        isAboveGroundAtPoint: (x: number, y: number, z: number) => map.isLandTileAtPoint(new Vector3(x, y, z)),
-      };
-      for (const radius of [3, 5, 7]) {
-        const found = FindWalkableOffset(
-          world,
-          pt,
-          Math.random() * Math.PI * 2,
-          dstUnitsToWorld(radius + Math.random()),
-          16,
-          point => noentcheckfn(doer, new Vector3(point.x, point.y, point.z)),
-        );
-        if (found !== undefined) {
-          pt.add(new Vector3(found.offset.x, found.offset.y, found.offset.z));
-          break;
-        }
+    const world = {
+      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
+    };
+    for (const radius of [3, 5, 7]) {
+      const found = FindWalkableOffset(
+        world,
+        pt,
+        Math.random() * Math.PI * 2,
+        dstUnitsToWorld(radius + Math.random()),
+        16,
+        point => noentcheckfn(doer, new Vector3(point.x, point.y, point.z)),
+      );
+      if (found !== undefined) {
+        pt.add(new Vector3(found.offset.x, found.offset.y, found.offset.z));
+        break;
       }
     }
     // Lua 52-54

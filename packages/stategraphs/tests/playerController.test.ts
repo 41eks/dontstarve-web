@@ -455,9 +455,9 @@ describe('PlayerController point actions', () => {
       s.player.position.set(12.1 - 1.9, 0, 0.1);
       s.locomotor.update(16, 1 / 30);
       expect(s.animation.sg.pushBufferedAction).toHaveBeenCalledOnce();
-      expect(map.getTileAtWorld(point)).toBe(WORLD_TILES.DECIDUOUS);
+      expect(map.GetTileAtPoint(point.x, point.y, point.z)).toBe(WORLD_TILES.DECIDUOUS);
       expect(s.animation.hit()).toBe(true);
-      expect(map.getTileAtWorld(point)).toBe(WORLD_TILES.DIRT);
+      expect(map.GetTileAtPoint(point.x, point.y, point.z)).toBe(WORLD_TILES.DIRT);
       expect(s.world.mouseActions!.getMouseActions().right).toBeUndefined();
       // A buffered dig whose pitchfork left the hand does nothing.
       const other = new THREE.Vector3(30, 0, 30);
@@ -467,7 +467,7 @@ describe('PlayerController point actions', () => {
       s.locomotor.update(16, 1 / 30);
       s.hand.set(null);
       expect(s.animation.hit()).toBe(false);
-      expect(map.getTileAtWorld(other)).toBe(WORLD_TILES.DECIDUOUS);
+      expect(map.GetTileAtPoint(other.x, other.y, other.z)).toBe(WORLD_TILES.DECIDUOUS);
     } finally {
       s.dispose();
     }

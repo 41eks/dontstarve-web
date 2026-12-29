@@ -89,7 +89,7 @@ it('commits generated tiles once, preserves saved overrides and retains geometry
     map.onTerrainChanged(changed);
     map.setOriginalTiles(tiles);
     expect(changed).toHaveBeenCalledOnce();
-    expect(map.getTileAtWorld(tiles[0].position)).toBe(WORLD_TILES.DIRT);
+    expect(map.GetTileAtPoint(tiles[0].position.x, 0, tiles[0].position.z)).toBe(WORLD_TILES.DIRT);
     expect(map.exportTiles()).toEqual(saved);
     for (const { position, tileId } of tiles) {
       reference.setOriginalTile(position, tileId);
@@ -300,13 +300,13 @@ it('rebuilds cliffs and ocean only for edits that change them, matching a whole-
   const before = meshes(display).map(mesh => mesh.geometry);
   expect(before[0].getIndex()!.count).toBeGreaterThan(0);
   // Retiling land away from the void and the ocean leaves every cliff and ocean cell as it was.
-  map.setTile(2, 2, WORLD_TILES.ROCKY);
+  map.SetTile(2, 2, WORLD_TILES.ROCKY);
   for (const [index, mesh] of meshes(display).entries()) {
     expect(mesh.geometry).toBe(before[index]);
   }
   // Land over the void moves the cliffs; land turned ocean grows the surface and its floor.
-  map.setTile(0, -4, WORLD_TILES.DIRT);
-  map.setTile(-1, 1, WORLD_TILES.OCEAN_COASTAL);
+  map.SetTile(0, -4, WORLD_TILES.DIRT);
+  map.SetTile(-1, 1, WORLD_TILES.OCEAN_COASTAL);
   const after = meshes(display);
   for (const [index, mesh] of after.entries()) {
     expect(mesh.geometry).not.toBe(before[index]);
@@ -327,8 +327,8 @@ it('restores ocean terrain, rejects land actions and keeps ground overlays on la
   const tiles = [{ col: -1, row: 0, tileId: WORLD_TILES.OCEAN_COASTAL }];
   const map = new TurfMap(48, tiles);
   const oceanPoint = new THREE.Vector3(-6, 0, 6);
-  expect(map.isOceanAtWorld(oceanPoint)).toBe(true);
-  expect(map.isOceanAtWorld(new THREE.Vector3(6, 0, 6))).toBe(false);
+  expect(map.IsOceanTileAtPoint(oceanPoint.x, oceanPoint.y, oceanPoint.z)).toBe(true);
+  expect(map.IsOceanTileAtPoint(6, 0, 6)).toBe(false);
   expect(map.dig(oceanPoint)).toBe(false);
   expect(map.plow(oceanPoint)).toBe(false);
   expect(map.canPlant(oceanPoint)).toBe(false);

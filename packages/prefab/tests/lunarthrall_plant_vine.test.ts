@@ -32,6 +32,7 @@ import {
 import { Launch2 } from '../src/physics';
 import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { Update } from '../src/update';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 
 vi.mock('../src/physics', { spy: true });
 vi.mock('../../componets/src/componentutil', { spy: true });
@@ -53,6 +54,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const isVisualGroundAtPoint = vi.fn(() => true);
+  worldMap({ IsVisualGroundAtPoint: isVisualGroundAtPoint });
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: area.query,
     physics: new PhysicsWorld(),
@@ -64,7 +66,6 @@ async function setup() {
     getWatchWorldContent: world.getWatchWorldContent,
     fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
     fire: { spawn: vi.fn() } as never,
-    groundMap: { isVisualGroundAtPoint } as never,
     worldEvents: { emit: vi.fn() } as never,
     spawnGroundItem: vi.fn(),
     spawnPrefab: spawnPrefab as never,

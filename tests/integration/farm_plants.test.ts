@@ -31,6 +31,7 @@ import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { WORLD_TILES } from '../../packages/prefab/src/turfMap';
 import type { WorldFx } from '../../packages/prefab/src/world_fx';
 import { bindTestWorld } from '../fixtures/worldContentFixture';
+import { worldMap } from '../fixtures/worldMap';
 
 interface Operation {
   readonly kind: 'call' | 'return' | 'write';
@@ -293,6 +294,9 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
   const spawned = (prefab: string) => {
     trace.push(['SpawnPrefab', prefab]);
   };
+  worldMap({
+    GetTileAtPoint: () => (scenario.tile === 'FARMING_SOIL' ? WORLD_TILES.FARMING_SOIL : WORLD_TILES.GRASS),
+  });
   prefabs.register(
     farmPlantPrefabs({
       getWatchWorldContent: content.getWatchWorldContent,
@@ -311,10 +315,6 @@ function replay({ scenario, operations }: (typeof lua.recordings)[number], rando
         },
       } as unknown as FarmingManager,
       worldEvents: new EventEmitter<WorldEvents>(),
-      groundMap: {
-        tileCoordsAtPoint: () => [0, 0],
-        tileIdAtCell: () => (scenario.tile === 'FARMING_SOIL' ? WORLD_TILES.FARMING_SOIL : WORLD_TILES.GRASS),
-      } as never,
       fx: { spawn: spawned } as unknown as WorldFx,
       spawnGroundItem: (({ itemId }: { itemId: string }) => spawned(itemId)) as never,
       spawnLoot: () => undefined,

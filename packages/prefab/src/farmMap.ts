@@ -46,7 +46,9 @@ export function createFarmMap({ turf, entities }: { turf: TurfMap; entities: Far
   const map: FarmMap = {
     CanTillSoilAtPoint(point, ignoreTileType = false) {
       return (
-        (ignoreTileType ? turf.canPlant(point) : turf.getTileAtWorld(point) === WORLD_TILES.FARMING_SOIL) &&
+        (ignoreTileType
+          ? turf.canPlant(point)
+          : turf.GetTileAtPoint(point.x, point.y, point.z) === WORLD_TILES.FARMING_SOIL) &&
         IsDeployPointClear(entities, point, undefined, FARM_TILL_SPACING, IsNearOther, TILL_IGNORE_TAGS)
       );
     },
@@ -78,7 +80,7 @@ export function createFarmMap({ turf, entities }: { turf: TurfMap; entities: Far
       return true;
     },
     canDeploy(point, inst) {
-      if (!turf.canPlow(point) || turf.getTileAtWorld(tileCenter(point)) === WORLD_TILES.INVALID) {
+      if (!turf.canPlow(point) || turf.GetTileAtPoint(point.x, point.y, point.z) === WORLD_TILES.INVALID) {
         return false;
       }
       return !entities

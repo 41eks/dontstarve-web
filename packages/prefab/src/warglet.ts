@@ -348,7 +348,7 @@ function fncommon(
   locomotor.SetAllowPlatformHopping(true);
 
   // Lua 286-304
-  const amphibiouscreature = AddAmphibiousCreature(inst, world);
+  const amphibiouscreature = AddAmphibiousCreature(inst);
   amphibiouscreature.SetEnterWaterFn(
     luaFunction('function@291', (_inst: unknown) => {
       inst.landspeed = locomotor.runspeed;

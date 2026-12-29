@@ -28,6 +28,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeMediumBurnableCharacter, MakeMediumFreezableCharacter } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /**
  * prefabs/lunarthrall_plant.lua's vines: the end a deadly brightshade fights with (vineendfn) and the nubs it leaves on
@@ -38,7 +39,7 @@ export const LUNARTHRALL_PLANT_VINE_ID = CONFIG.nub.prefab;
 
 /** TheWorld as the vines and SGlunarthrall_plant_vine.lua reach it. */
 export type LunarThrallVineWorld = Partial<PrefabWorldContext> &
-  Required<Pick<PrefabWorldContext, 'spawnPrefab' | 'groundMap' | 'fire' | 'fx'>>;
+  Required<Pick<PrefabWorldContext, 'spawnPrefab' | 'fire' | 'fx'>>;
 
 /** Lua 10-14, and frozen.zip for the swap_frozen symbol the stategraph overrides. */
 export const LUNARTHRALL_PLANT_VINE_ART = {
@@ -362,7 +363,7 @@ export const ChooseAction: Lua.ChooseAction = luaFunction('ChooseAction', inst =
       let onwater = false;
       for (let i = 1; i <= ITERATIONS; i++) {
         const testpos = at.clone().addScaledVector(offset, i / ITERATIONS);
-        if (!inst.worldServices!.groundMap!.isVisualGroundAtPoint(testpos)) {
+        if (!TheWorld.Map.IsVisualGroundAtPoint(testpos.x, testpos.y, testpos.z)) {
           onwater = true;
           break;
         }

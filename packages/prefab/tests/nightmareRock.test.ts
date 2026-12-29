@@ -50,7 +50,7 @@ async function setup() {
     hasTag: (tag: string) => tags.has(tag),
     components: { sanity },
   };
-  const pathfinder = new Pathfinder({ isLandTileAtPoint: () => true, isOceanAtWorld: () => false });
+  const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
   const manager = nightmareRockWorld(new THREE.Scene(), { getPlayers: () => [player], pathfinder }, { physics });
   const fx = manager.spawnPrefab;
   const run = (seconds: number) => {

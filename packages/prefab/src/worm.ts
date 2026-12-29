@@ -44,7 +44,7 @@ const { tuning } = CONFIG;
 
 export type WormWorld = Pick<
   PrefabWorldContext,
-  'physics' | 'pathfinder' | 'getWatchWorldContent' | 'groundMap' | 'player' | 'restoreItem'
+  'physics' | 'pathfinder' | 'getWatchWorldContent' | 'player' | 'restoreItem'
 > & {
   isWalkable(position: Vector3): boolean;
   spawnLoot: LootSpawn;
@@ -387,7 +387,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
     spawnItem: world.spawnItem,
-    groundMap: world.groundMap,
     player: world.player,
   });
 

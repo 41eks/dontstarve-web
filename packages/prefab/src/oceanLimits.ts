@@ -10,9 +10,9 @@ const LAND_OVERHANG = TILE_SIZE / 4;
  * The world's LAND_OCEAN_LIMITS as a boat meets them: the edge of every tile that is not ocean, with its overhang. The
  * engine's own collider is not in the scripts; this is the shore Map:IsVisualGroundAtPoint draws, its corners rounded.
  */
-export function createOceanLimits(turf: Pick<TurfMap, 'getTileAtWorld'>): WorldLimits {
+export function createOceanLimits(turf: Pick<TurfMap, 'GetTileAtPoint'>): WorldLimits {
   const isOcean = (col: number, row: number) =>
-    isOceanTile(turf.getTileAtWorld({ x: (col + 0.5) * TILE_SIZE, z: (row + 0.5) * TILE_SIZE }));
+    isOceanTile(turf.GetTileAtPoint((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE));
   return new WorldLimits((x, z, radius) => {
     const reach = radius + LAND_OVERHANG;
     let closest = reach;

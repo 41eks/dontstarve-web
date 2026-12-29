@@ -26,7 +26,7 @@ import type { TurfMap } from './turfMap';
 import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 
 interface BullkelpWorld extends PlantPrefabWorld {
-  map: Pick<TurfMap, 'isOceanAtPoint' | 'isVisualGroundAtPoint'>;
+  map: Pick<TurfMap, 'IsOceanAtPoint' | 'IsVisualGroundAtPoint'>;
 }
 
 export class BullkelpPlantInstance extends PrefabInstance {
@@ -85,7 +85,7 @@ const TheWorld: PickActor = { hasTag: () => false, components: {} };
 const CheckBeached: CheckBeachedSignature = inst => {
   inst._checkgroundtask = undefined;
   const position = inst.getPosition();
-  if (!inst.world.map.isVisualGroundAtPoint(position)) {
+  if (!inst.world.map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
     return;
   }
   const { spawnGroundItem } = inst.world;
@@ -191,7 +191,7 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
       onBurnt: () =>
         DefaultBurntFn(inst, {
           spawnGroundItem: world.spawnGroundItem,
-          isOcean: position => world.map.isOceanAtPoint(position),
+          isOcean: position => world.map.IsOceanAtPoint(position.x, position.y, position.z),
         }),
     },
     world,

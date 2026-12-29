@@ -32,6 +32,7 @@ import { WORLD_TILES } from './turfMap';
 import { GetRandomMinMax, LuaMath } from './util';
 import { WEED_DEFS, type WeedDef } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -50,7 +51,7 @@ export const WEED_FORGETMELOTS_ART = {
 /** TheWorld as weed_plants.lua, weed_defs.lua and forgetmelots.lua's respawner reach it. */
 export interface WeedWorld
   extends Pick<FarmWorld, 'map' | 'spawnPrefab'>,
-    Required<Pick<PrefabWorldContext, 'fire' | 'fx' | 'spawnGroundItem' | 'groundMap' | 'farming_manager'>>,
+    Required<Pick<PrefabWorldContext, 'fire' | 'fx' | 'spawnGroundItem' | 'farming_manager'>>,
     Pick<PrefabWorldContext, 'worldEvents' | 'getWatchWorldContent' | 'tickingarea' | 'physics' | 'isOcean'> {}
 
 /** The fields weed_plants.lua puts on a stage besides growable.lua's. */
@@ -186,8 +187,7 @@ const dig_up: Lua.dig_up = (inst, worker) => {
     }
   }
   // Lua 68: TheWorld.Map:GetTileAtPoint(x, y, z)
-  const { groundMap } = inst.weedWorld;
-  if (groundMap.tileIdAtCell(...groundMap.tileCoordsAtPoint(pos)) === WORLD_TILES.FARMING_SOIL) {
+  if (TheWorld.Map.GetTileAtPoint(pos.x, pos.y, pos.z) === WORLD_TILES.FARMING_SOIL) {
     // Lua 69-71
     const soil = inst.weedWorld.spawnPrefab('farm_soil', pos);
     soil.PushEvent('breaksoil');
@@ -671,7 +671,6 @@ const MakeWeed =
       fx: world.fx,
       worldEvents: world.worldEvents,
       farming_manager: world.farming_manager,
-      groundMap: world.groundMap,
       getWatchWorldContent: world.getWatchWorldContent,
       tickingarea: world.tickingarea,
       physics: world.physics,

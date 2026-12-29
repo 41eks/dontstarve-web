@@ -56,12 +56,10 @@ it('loads rope bridge tiles as walkable land that draws no ground and keeps thei
   const map = new TurfMap(save.world.map.generator.options.size, save.world.map.tiles, save.world.map.defaultTileId);
   try {
     // A bridge joins two banks across the void: both ends are cave land, the sides stay void.
-    expect([map.tileIdAtCell(63, 36), map.tileIdAtCell(63, 32)].every(tile => tile !== WORLD_TILES.IMPASSABLE)).toBe(
-      true,
-    );
+    expect([map.GetTile(63, 36), map.GetTile(63, 32)].every(tile => tile !== WORLD_TILES.IMPASSABLE)).toBe(true);
     expect(map.isVoidAtCell(62, 34)).toBe(true);
     const middle = new THREE.Vector3(63.5 * TILE_SIZE, 0, 34.5 * TILE_SIZE);
-    expect(map.isPassableAtPoint(middle)).toBe(true);
+    expect(map.IsPassableAtPoint(middle.x, middle.y, middle.z)).toBe(true);
     // isinvisibletile: no ground layer of its own; the banks' default falloff faces the bridge, the bridge has none.
     expect(map.groundLayers().map(layer => layer.tileId)).not.toContain(WORLD_TILES.ROPE_BRIDGE);
     const edges = map.falloffEdges();

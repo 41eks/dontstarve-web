@@ -19,6 +19,8 @@ import {
   type GroundTileName,
 } from './groundTiles';
 import { groundTileLayerQuads, isLandTile, isOceanTile } from './groundTileQuads';
+import type { EntityQuery } from './prefabInstance';
+import { FirstPlatformCovers, GetPlatformAtPoint } from './walkablePlatformMap';
 
 // tiledefs.lua preserves these vanilla GROUND IDs in WORLD_TILES.
 export const WORLD_TILES = {
@@ -107,6 +109,7 @@ export class TurfMap implements GroundTerrain {
   private readonly listeners = new Set<(world: Vector2, originalTileId: number) => void>();
   private readonly terraformListeners = new Set<(data: TerraformEvent) => void>();
   private readonly terrainListeners = new Set<(bounds?: TerrainCellBounds) => void>();
+  private sim?: EntityQuery;
   private terrainNamesCache?: GroundTileName[];
   /** Effective tile id (dug override, else generated, else default) per cell; the maps stay authoritative. */
   private readonly cells: Uint16Array;
@@ -168,22 +171,13 @@ export class TurfMap implements GroundTerrain {
     }
   }
 
-  private key(world: Vector2): string {
-    return `${Math.floor(world.x / TILE_SIZE)},${Math.floor(world.z / TILE_SIZE)}`;
-  }
-
-  getTileAtWorld(world: Vector2): number {
-    if (
-      !Number.isFinite(world.x) ||
-      !Number.isFinite(world.z) ||
-      world.x < -this.size / 2 ||
-      world.x >= this.size / 2 ||
-      world.z < -this.size / 2 ||
-      world.z >= this.size / 2
-    ) {
+  /** Map:GetTileAtPoint(x, y, z): the WORLD_TILES id under the point, INVALID outside the world. */
+  GetTileAtPoint(x: number, _y: number, z: number): number {
+    const half = this.size / 2;
+    if (!Number.isFinite(x) || !Number.isFinite(z) || x < -half || x >= half || z < -half || z >= half) {
       return WORLD_TILES.INVALID;
     }
-    const key = this.key(world);
+    const key = `${Math.floor(x / TILE_SIZE)},${Math.floor(z / TILE_SIZE)}`;
     return this.dugTiles.get(key)?.tileId ?? this.originalTiles.get(key) ?? this.defaultTileId;
   }
 
@@ -225,13 +219,13 @@ export class TurfMap implements GroundTerrain {
     return { min: Math.floor(-this.size / 2 / TILE_SIZE), max: Math.ceil(this.size / 2 / TILE_SIZE) };
   }
 
-  /** Map:GetTileCoordsAtPoint: the signed grid cell holding a ground position. */
-  tileCoordsAtPoint(world: Vector2): [col: number, row: number] {
-    return [Math.floor(world.x / TILE_SIZE), Math.floor(world.z / TILE_SIZE)];
+  /** Map:GetTileCoordsAtPoint(x, y, z): the signed grid cell holding a ground position. */
+  GetTileCoordsAtPoint(x: number, _y: number, z: number): [col: number, row: number] {
+    return [Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE)];
   }
 
-  /** Tile id of a signed grid cell; INVALID outside the world. */
-  tileIdAtCell(col: number, row: number): number {
+  /** Map:GetTile(x, y): the tile id of a signed grid cell; INVALID outside the world. */
+  GetTile(col: number, row: number): number {
     return this.tileAt(col, row);
   }
 
@@ -250,8 +244,8 @@ export class TurfMap implements GroundTerrain {
     return [...this.dugTiles.values()].filter(tile => tile.tileId === tileId).map(tile => [tile.col, tile.row]);
   }
 
-  /** Map:SetTile plus the undertile component's record (dock tiles keep the ocean tile they cover). */
-  setTile(col: number, row: number, tileId: TurfTileSave['tileId'], underTileId?: TurfTileSave['underTileId']): void {
+  /** Map:SetTile(x, y, tile) plus the undertile component's record (dock tiles keep the ocean tile they cover). */
+  SetTile(col: number, row: number, tileId: TurfTileSave['tileId'], underTileId?: TurfTileSave['underTileId']): void {
     if (this.tileAt(col, row) === WORLD_TILES.INVALID) {
       throw new RangeError('Tile is outside the world');
     }
@@ -299,21 +293,36 @@ export class TurfMap implements GroundTerrain {
     return MINIMAP_OCEAN_TILE_IDS;
   }
 
-  tileCenter(world: Vector2): Vector2 {
-    return snapToTileCenter(world);
+  /** Map:GetTileCenterPoint(x, y, z): the centre of the tile holding a ground position. */
+  GetTileCenterPoint(x: number, _y: number, z: number): [x: number, y: number, z: number] {
+    const center = snapToTileCenter({ x, z });
+    return [center.x, 0, center.z];
   }
 
-  /** Map:IsOceanTileAtPoint: the tile is in the ocean range, overhang included. */
-  isOceanAtWorld(world: Vector2): boolean {
-    return isOceanTile(this.getTileAtWorld(world));
+  /** TheSim, whose walkable platforms IsPassableAtPoint and IsOceanAtPoint take in. */
+  BindSim(sim: EntityQuery): void {
+    this.sim = sim;
   }
 
-  /**
-   * map.lua Map:IsOceanAtPoint: an ocean tile that the land's overhang does not cover. The tile map has no entities,
-   * so a walkable platform at the point is not excluded.
-   */
-  isOceanAtPoint(world: Vector2): boolean {
-    return this.isOceanAtWorld(world) && !this.isVisualGroundAtPoint(world);
+  private get TheSim(): EntityQuery {
+    if (!this.sim) {
+      throw new Error("The map looks for a platform before BindSim gave it the world's entities");
+    }
+    return this.sim;
+  }
+
+  /** map.lua Map:IsOceanTileAtPoint: the tile is in the ocean range, overhang included. */
+  IsOceanTileAtPoint(x: number, y: number, z: number): boolean {
+    return isOceanTile(this.GetTileAtPoint(x, y, z));
+  }
+
+  /** map.lua Map:IsOceanAtPoint: an ocean tile under neither the land's overhang nor, unless allowed, a platform. */
+  IsOceanAtPoint(x: number, y: number, z: number, allow_boats?: boolean): boolean {
+    return (
+      this.IsOceanTileAtPoint(x, y, z) &&
+      !this.IsVisualGroundAtPoint(x, y, z) &&
+      (allow_boats === true || GetPlatformAtPoint(this.TheSim, x, z) === undefined)
+    );
   }
 
   /**
@@ -321,16 +330,15 @@ export class TurfMap implements GroundTerrain {
    * part of a non-land tile the land beside it overhangs. A land side neighbour covers the quarter of the tile next to
    * it; a land corner, or a corner whose two sides are land, covers a diagonal band across that corner.
    */
-  isVisualGroundAtPoint(world: Vector2): boolean {
-    const tile = this.getTileAtWorld(world);
+  IsVisualGroundAtPoint(px: number, py: number, pz: number): boolean {
+    const tile = this.GetTileAtPoint(px, py, pz);
     if (tile === WORLD_TILES.INVALID) {
       return false;
     }
     if (isLandTile(tile)) {
       return true;
     }
-    const col = Math.floor(world.x / TILE_SIZE),
-      row = Math.floor(world.z / TILE_SIZE);
+    const [col, row] = this.GetTileCoordsAtPoint(px, py, pz);
     const land = (dc: number, dr: number) => isLandTile(this.tileAt(col + dc, row + dr));
     // The engine's neighbour mask, in DST's tile axes: rows run against DST's y (the imported map negates z), so its
     // y - 1 neighbour is row + 1.
@@ -347,8 +355,8 @@ export class TurfMap implements GroundTerrain {
       return false;
     }
     // The point within the tile, 0..1 along DST's x and y.
-    const x = world.x / TILE_SIZE - col,
-      y = 1 - (world.z / TILE_SIZE - row);
+    const x = px / TILE_SIZE - col,
+      y = 1 - (pz / TILE_SIZE - row);
     if (
       (mask & 0x1 && y <= 0.25) ||
       (mask & 0x4 && y >= 0.75) ||
@@ -378,18 +386,45 @@ export class TurfMap implements GroundTerrain {
     );
   }
 
-  /** Map:IsLandTileAtPoint, and Map:IsAboveGroundAtPoint without allow_water: the tile is land, overhang excluded. */
-  isLandTileAtPoint(world: Vector2): boolean {
-    return isLandTile(this.getTileAtWorld(world));
+  /** map.lua Map:IsLandTileAtPoint: the tile is land, overhang excluded. */
+  IsLandTileAtPoint(x: number, y: number, z: number): boolean {
+    return isLandTile(this.GetTileAtPoint(x, y, z));
+  }
+
+  /** map.lua Map:IsAboveGroundAtPoint: a land tile, or an ocean tile when water is allowed; overhang excluded. */
+  IsAboveGroundAtPoint(x: number, y: number, z: number, allow_water?: boolean): boolean {
+    const tile = this.GetTileAtPoint(x, y, z);
+    return (allow_water === true && isOceanTile(tile)) || isLandTile(tile);
+  }
+
+  /** map.lua Map:IsPassableAtPoint. */
+  IsPassableAtPoint(x: number, y: number, z: number, allow_water?: boolean, exclude_boats?: boolean): boolean {
+    return this.IsPassableAtPointWithPlatformRadiusBias(x, y, z, allow_water, exclude_boats, 0);
   }
 
   /**
-   * map.lua Map:IsPassableAtPoint without allow_water: land, or the land's overhang into a neighbouring tile
-   * (Map:IsVisualGroundAtPoint). The tile map has no entities: walkablePlatformMap's IsPassableAtPoint adds the
-   * walkable platforms.
+   * map.lua Map:IsPassableAtPointWithPlatformRadiusBias: the ground, with the land's overhang unless it is ignored, or a
+   * walkable platform. `platform_radius_bias`, in DST units, only widens or narrows the platform search, as in the
+   * source. Its second result, is_overhang, has no ported reader.
    */
-  isPassableAtPoint(world: Vector2): boolean {
-    return this.isVisualGroundAtPoint(world);
+  IsPassableAtPointWithPlatformRadiusBias(
+    x: number,
+    y: number,
+    z: number,
+    allow_water: boolean | undefined,
+    exclude_boats: boolean | undefined,
+    platform_radius_bias: number,
+    ignore_land_overhang?: boolean,
+  ): boolean {
+    if (
+      this.IsAboveGroundAtPoint(x, y, z, allow_water) ||
+      (ignore_land_overhang !== true && this.IsVisualGroundAtPoint(x, y, z))
+    ) {
+      return true;
+    }
+    return (
+      allow_water !== true && exclude_boats !== true && FirstPlatformCovers(this.TheSim, x, z, platform_radius_bias)
+    );
   }
 
   /**
@@ -532,7 +567,7 @@ export class TurfMap implements GroundTerrain {
   }
 
   canTerraform(world: Vector2): boolean {
-    const tile = this.getTileAtWorld(world);
+    const tile = this.GetTileAtPoint(world.x, 0, world.z);
     return (
       tile !== WORLD_TILES.DIRT &&
       !isOceanTile(tile) &&
@@ -542,24 +577,24 @@ export class TurfMap implements GroundTerrain {
 
   /** map.lua CanPlaceTurfAtPoint: only bare dirt accepts turf. */
   canPlaceTurf(point: THREE.Vector3): boolean {
-    return this.getTileAtWorld(point) === WORLD_TILES.DIRT;
+    return this.GetTileAtPoint(point.x, point.y, point.z) === WORLD_TILES.DIRT;
   }
 
   /** map.lua CanPlantAtPoint: a land tile outside GROUND_HARD. */
   canDeployPlantAtPoint(world: THREE.Vector3): boolean {
-    const tile = this.getTileAtWorld(world);
+    const tile = this.GetTileAtPoint(world.x, 0, world.z);
     return Object.values(GROUND_TILE_DEFINITIONS).some(
       definition => definition.tileId === tile && definition.plantable,
     );
   }
 
   canPlant(world: Vector2): boolean {
-    const tile = this.getTileAtWorld(world);
+    const tile = this.GetTileAtPoint(world.x, 0, world.z);
     return tile === WORLD_TILES.DECIDUOUS || tile === WORLD_TILES.DIRT || tile === WORLD_TILES.FARMING_SOIL;
   }
 
   canPlow(world: Vector2): boolean {
-    return this.canPlant(world) && this.getTileAtWorld(world) !== WORLD_TILES.FARMING_SOIL;
+    return this.canPlant(world) && this.GetTileAtPoint(world.x, 0, world.z) !== WORLD_TILES.FARMING_SOIL;
   }
 
   plow(world: Vector2): boolean {
@@ -568,7 +603,12 @@ export class TurfMap implements GroundTerrain {
     }
     const col = Math.floor(world.x / TILE_SIZE),
       row = Math.floor(world.z / TILE_SIZE);
-    this.terraform({ col, row, tileId: WORLD_TILES.FARMING_SOIL, underTileId: this.getTileAtWorld(world) });
+    this.terraform({
+      col,
+      row,
+      tileId: WORLD_TILES.FARMING_SOIL,
+      underTileId: this.GetTileAtPoint(world.x, 0, world.z),
+    });
     return true;
   }
 
@@ -582,7 +622,7 @@ export class TurfMap implements GroundTerrain {
     if (!this.canTerraform(world)) {
       return false;
     }
-    const originalTileId = this.getTileAtWorld(world);
+    const originalTileId = this.GetTileAtPoint(world.x, 0, world.z);
     const center = snapToTileCenter(world);
     const col = Math.floor(center.x / TILE_SIZE),
       row = Math.floor(center.z / TILE_SIZE);

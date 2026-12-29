@@ -93,38 +93,17 @@ export function GetNearestPlatformInDirection(
 }
 
 /**
- * map.lua Map:IsPassableAtPointWithPlatformRadiusBias without allow_water: the ground (`isGround`: Map:IsAboveGroundAtPoint,
- * with its visual overhang unless the caller ignores the land overhang), else whether the first registered platform
- * found within MAX_WALKABLE_PLATFORM_RADIUS + `platform_radius_bias` (DST units) covers the point with its own
- * platform_radius: the bias only widens or narrows the search, as in the source. Positions are world units.
+ * The platform half of map.lua Map:IsPassableAtPointWithPlatformRadiusBias: whether the first registered platform found
+ * within MAX_WALKABLE_PLATFORM_RADIUS + `platform_radius_bias` (DST units) covers the point with its own
+ * platform_radius. Only the first one found is tested, as in the source. Positions are world units.
  */
-export function IsPassableAtPointWithPlatformRadiusBias(
-  sim: EntityQuery,
-  isGround: (x: number, z: number) => boolean,
-  x: number,
-  z: number,
-  platform_radius_bias: number,
-): boolean {
-  if (isGround(x, z)) {
-    return true;
-  }
-  // Only the first platform found is tested, as in the source.
+export function FirstPlatformCovers(sim: EntityQuery, x: number, z: number, platform_radius_bias: number): boolean {
   const v = platformsNear(sim, x, z, MAX_WALKABLE_PLATFORM_RADIUS + platform_radius_bias)[0];
   if (v === undefined) {
     return false;
   }
   const r = v.components.walkableplatform.platform_radius * WORLD_SCALE;
   return (x - v.position.x) ** 2 + (z - v.position.z) ** 2 <= r * r;
-}
-
-/** map.lua Map:IsPassableAtPoint without allow_water: `isGround` is the ground with its visual overhang. */
-export function IsPassableAtPoint(
-  sim: EntityQuery,
-  isGround: (x: number, z: number) => boolean,
-  x: number,
-  z: number,
-): boolean {
-  return IsPassableAtPointWithPlatformRadiusBias(sim, isGround, x, z, 0);
 }
 
 /**

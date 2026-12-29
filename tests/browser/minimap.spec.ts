@@ -63,11 +63,11 @@ test('the land cursor and map actions follow tiles through holes, map transforms
     const { terrain, map, WORLD_TILES } = (window as any).minimapEdges;
     for (let row = -2; row <= 2; row++) {
       for (let col = -2; col <= 2; col++) {
-        terrain.setTile(col, row, WORLD_TILES.GRASS);
+        terrain.SetTile(col, row, WORLD_TILES.GRASS);
       }
     }
-    terrain.setTile(0, 0, WORLD_TILES.OCEAN_COASTAL);
-    terrain.setTile(3, 0, WORLD_TILES.GRASS);
+    terrain.SetTile(0, 0, WORLD_TILES.OCEAN_COASTAL);
+    terrain.SetTile(3, 0, WORLD_TILES.GRASS);
     (window as any).mapRequests = [];
     map.addEventListener('game:map-action-request', (event: CustomEvent) =>
       (window as any).mapRequests.push(event.detail.position.toArray()),
@@ -129,7 +129,7 @@ test('the land cursor and map actions follow tiles through holes, map transforms
   expect((await sample())[3]).toBe(0);
   await page.evaluate(() => {
     const { terrain, WORLD_TILES } = (window as any).minimapEdges;
-    terrain.setTile(0, 0, WORLD_TILES.GRASS);
+    terrain.SetTile(0, 0, WORLD_TILES.GRASS);
   });
   expect((await sample())[3]).toBe(255);
   expect(await moveTo(6, 6)).toEqual({ land: true, cursor: 'crosshair' });
@@ -170,12 +170,12 @@ test('draws a large sparse world from chunk geometry and rebuilds only the chunk
     const before = sampleMapTerrain(element, points, { ocean: false });
     const renderer = element.renderer.terrain,
       chunks = [...renderer.chunks.values()];
-    big.setTile(-364, 0, 4);
+    big.SetTile(-364, 0, 4);
     const dirty = chunks.filter((chunk: any) => chunk.dirty).length;
     const after = sampleMapTerrain(element, points, { ocean: false });
     const ready = (await element.inspect()).ready;
     element.dispose();
-    big.setTile(-363, 0, 4);
+    big.SetTile(-363, 0, 4);
     const released = renderer.renderer === undefined && !renderer.canvas.isConnected && renderer.chunks.size === 0;
     const preserved = display.root.children.some((mesh: any) => mesh.geometry?.getAttribute('position')?.count > 0);
     display.dispose();
@@ -371,7 +371,8 @@ test('the fullscreen map opens, pauses the game, zooms, pans, follows terrain ch
       const { turfMap } = (window as any).mapGame;
       const element = document.querySelector('dst-minimap') as any;
       const { player } = await import(playerPath);
-      const centre = turfMap.tileCenter({ x: player.position.x, z: player.position.z });
+      const [x, , z] = turfMap.GetTileCenterPoint(player.position.x, 0, player.position.z);
+      const centre = { x, z };
       const { sampleMapTerrain } = await import('./minimap-terrain-samples.ts');
       const pixels = sampleMapTerrain(
         element,

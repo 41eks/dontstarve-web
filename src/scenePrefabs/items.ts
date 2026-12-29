@@ -148,17 +148,16 @@ function createItemWorld(
     getWatchWorldContent: worldState.getWatchWorldContent,
     getLightLevel: point => dstLighting.sampleLightLevel(point),
     map: {
-      // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, and the ocean when allowed.
-      isPassableAtPoint: (point, allowWater) =>
-        turfMap.isPassableAtPoint(point) || (allowWater && turfMap.isOceanAtWorld(point)),
-      isOceanAtPoint: point => turfMap.isOceanAtPoint(point),
-      isVisualGroundAtPoint: point => turfMap.isVisualGroundAtPoint(point),
+      // map.lua IsPassableAtPointWithPlatformRadiusBias: land, the land's overhang, a platform, and the ocean when allowed.
+      isPassableAtPoint: (point, allowWater) => turfMap.IsPassableAtPoint(point.x, point.y, point.z, allowWater),
+      isOceanAtPoint: point => turfMap.IsOceanAtPoint(point.x, point.y, point.z),
+      isVisualGroundAtPoint: point => turfMap.IsVisualGroundAtPoint(point.x, point.y, point.z),
     },
     actionMap: {
-      isAboveGroundAtPoint: point => turfMap.getTileAtWorld(point) !== WORLD_TILES.INVALID,
-      isLandTileAtPoint: point => turfMap.isLandTileAtPoint(point),
-      isOceanAtPoint: point => turfMap.isOceanAtPoint(point),
-      isPassableAtPoint: point => turfMap.isPassableAtPoint(point),
+      isAboveGroundAtPoint: point => turfMap.GetTileAtPoint(point.x, point.y, point.z) !== WORLD_TILES.INVALID,
+      isLandTileAtPoint: point => turfMap.IsLandTileAtPoint(point.x, point.y, point.z),
+      isOceanAtPoint: point => turfMap.IsOceanAtPoint(point.x, point.y, point.z),
+      isPassableAtPoint: point => turfMap.IsPassableAtPoint(point.x, point.y, point.z),
       isGroundTargetBlocked: point => IsGroundTargetBlocked(prefabs, point, 0.5 * WORLD_SCALE),
       canTerraform: point => turfMap.canTerraform(point),
       dig: point => turfMap.dig(point),

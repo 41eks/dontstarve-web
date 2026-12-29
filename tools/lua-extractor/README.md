@@ -726,6 +726,11 @@ mainfunctions.lua's `GetTime()`, `GetTick()` and `GetTickTime()` are code as wel
 `packages/signals/src/gameTimeScheduler.ts`: `let time = GetTime();`. `TheSim:GetTick()` and `TheSim:GetTickTime()` are the
 same functions. Drafts call them too, without an import.
 
+`TheWorld.Map:GetTileAtPoint(x, y, z)` is `TheWorld.Map.GetTileAtPoint(x, y, z)`, with the import of the `TheWorld` of
+`packages/prefab/src/TheWorld.ts`. So are the other queries that its `TurfMap` has under the Lua name (`MAP_QUERIES` of
+[scaffold-js-api.mjs](scaffold-js-api.mjs)). A lone `pt:Get()` is `pt.x, pt.y, pt.z`. The arguments have to be literals,
+the coordinates of a position or numbers in scope; `x + 4`, whose length is in DST units, leaves the call a hole.
+
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
 ([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'herdmember', HerdMember, TODO<HerdSpawn>(12));`,
 with the imports of both.

@@ -62,10 +62,10 @@ it('gives manual movement priority and does not resume the cancelled target afte
 });
 
 const land = {
-  isLandTileAtPoint: ({ x, z }: { x: number; z: number }) => Math.abs(x) <= 45 && Math.abs(z) <= 45,
-  isOceanAtWorld: () => false,
+  IsLandTileAtPoint: (x: number, _y: number, z: number) => Math.abs(x) <= 45 && Math.abs(z) <= 45,
+  IsOceanTileAtPoint: () => false,
 };
-const passable = (x: number, z: number) => land.isLandTileAtPoint({ x, z });
+const passable = (x: number, z: number) => land.IsLandTileAtPoint(x, 0, z);
 /** A wall line across x = 12, from z = -15 to 15. */
 function wallLine(pathfinder: Pathfinder) {
   for (let z = -15; z <= 15; z += 3) {
@@ -137,8 +137,8 @@ it('refuses a point off the ground, walks straight when no path exists, and stop
   expect(player.velocity).toEqual(new CANNON.Vec3(0, 3, 0));
   // Land cut off by water on every side has no path; locomotor.lua keeps heading straight for it.
   const isle = new Pathfinder({
-    isLandTileAtPoint: ({ x, z }) => land.isLandTileAtPoint({ x, z }) && !(x >= 12 && x <= 18),
-    isOceanAtWorld: () => false,
+    IsLandTileAtPoint: (x, y, z) => land.IsLandTileAtPoint(x, y, z) && !(x >= 12 && x <= 18),
+    IsOceanTileAtPoint: () => false,
   });
   const cutOff = new Locomotor(player, {
     pathfinder: isle,

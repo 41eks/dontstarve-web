@@ -13,6 +13,7 @@ import { FRAMES } from '../../packages/stategraphs/src/stategraph';
 import { registerPlayer } from '../fixtures/playerVisual';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { testPlayer } from '../fixtures/testPlayer';
+import { worldMap } from '../fixtures/worldMap';
 
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget());
@@ -172,8 +173,7 @@ it('eats two monster foods, and holds a full moon turn back while he may not mor
 it('runs over water as a goose, and is put ashore when he turns back', async () => {
   const { inst, dispose } = await newWoodie();
   try {
-    const ground = (point: { x: number }) => point.x < 0;
-    vi.spyOn(inst, 'worldServices', 'get').mockReturnValue({ groundMap: { isVisualGroundAtPoint: ground } } as never);
+    worldMap({ IsVisualGroundAtPoint: x => x < 0 });
     inst.setPosition(-1, 0, 0);
     turn(inst, 'goose');
     ticks(150);

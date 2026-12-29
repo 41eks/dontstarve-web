@@ -12,6 +12,7 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
 import { importedSave } from '../fixtures/importedSave';
 import { drawGround, layerGeometry } from '../fixtures/groundDisplayFixture';
+import { testEnts } from '../fixtures/entsFixture';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -29,6 +30,7 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
     ],
     WORLD_TILES.IMPASSABLE,
   );
+  map.BindSim(testEnts().prefabs);
   try {
     const display = await drawGround(map);
     for (const name of ['FUNGUS', 'ARCHIVE']) {
@@ -46,7 +48,7 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
     const pathfinder = new Pathfinder(map);
     const locomotor = new Locomotor(body, {
       footprintRadius: 1,
-      isPassable: (x, z) => map.isPassableAtPoint({ x, z }),
+      isPassable: (x, z) => map.IsPassableAtPoint(x, 0, z),
       pathfinder,
     });
     locomotor.update(16, 0.1, new Vector3(1, 0, 0));
@@ -67,6 +69,7 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
 it('loads the imported forest with distinct ocean types, ice, underlying dock tiles and retained entity state', async () => {
   const save = importedSave('Master');
   const map = new TurfMap(save.world.map.generator.options.size, save.world.map.tiles, save.world.map.defaultTileId);
+  map.BindSim(testEnts().prefabs);
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),
@@ -74,14 +77,14 @@ it('loads the imported forest with distinct ocean types, ice, underlying dock ti
   try {
     expect(save.world.prefab).toBe('forest');
     expect(save.players.local.shardId).toBe('master');
-    expect(map.isPassableAtPoint(new Vector3(...save.players.local.transform.position))).toBe(true);
+    expect(map.IsPassableAtPoint(...save.players.local.transform.position)).toBe(true);
     expect(map.cellsOfTile(WORLD_TILES.OCEAN_SWELL)).toHaveLength(34173);
     expect(map.cellsOfTile(WORLD_TILES.OCEAN_ICE)).toHaveLength(21);
     const [col, row] = map.cellsOfTile(WORLD_TILES.OCEAN_ROUGH)[0];
-    expect(map.isOceanAtWorld(new Vector3((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE))).toBe(true);
-    expect(map.isPassableAtPoint(new Vector3((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE))).toBe(false);
+    expect(map.IsOceanTileAtPoint((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE)).toBe(true);
+    expect(map.IsPassableAtPoint((col + 0.5) * TILE_SIZE, 0, (row + 0.5) * TILE_SIZE)).toBe(false);
     const [iceCol, iceRow] = map.cellsOfTile(WORLD_TILES.OCEAN_ICE)[0];
-    expect(map.isPassableAtPoint(new Vector3((iceCol + 0.5) * TILE_SIZE, 0, (iceRow + 0.5) * TILE_SIZE))).toBe(true);
+    expect(map.IsPassableAtPoint((iceCol + 0.5) * TILE_SIZE, 0, (iceRow + 0.5) * TILE_SIZE)).toBe(true);
     expect(
       save.world.map
         .tiles!.filter(tile => tile.tileId === WORLD_TILES.MONKEY_DOCK)

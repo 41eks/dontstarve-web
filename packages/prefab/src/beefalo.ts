@@ -396,7 +396,6 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.BindWorld({
     fx: world.fx,
     getWatchWorldContent: world.getWatchWorldContent,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   for (const tag of CONFIG.tags) {

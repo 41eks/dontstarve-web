@@ -6,7 +6,7 @@ import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { IsPointNearHole } from '../../prefab/src/mapEntities';
 import type { EntityQuery } from '../../prefab/src/prefabInstance';
-import type { TurfMap } from '../../prefab/src/turfMap';
+import { TheWorld } from '../../prefab/src/TheWorld';
 import type { WorldMigratorShard } from './worldmigrator';
 import { Vector3 } from 'three';
 
@@ -48,9 +48,8 @@ export interface TeleporterInst {
   ListenForEvent(event: 'onremove', fn: () => void, source: TeleporterTraveller): () => void;
   /** TheSim of the world the entity is in. */
   readonly boundSim?: EntityQuery;
-  /** TheWorld.Map, for the offset search, and TheShard with ms_playerdespawnandmigrate, for migration_data. */
+  /** TheShard with ms_playerdespawnandmigrate, for migration_data. */
   readonly worldServices?: {
-    readonly groundMap?: Pick<TurfMap, 'isLandTileAtPoint'>;
     readonly shard?: WorldMigratorShard & { readonly worldid: string };
   };
 }
@@ -196,17 +195,16 @@ export class Teleporter implements DerivedTags {
   /** The offset search of Teleporter:Teleport around the target. */
   private FindArrivalPoint(targetTeleporter: TeleporterInst): ReadonlyVector3 {
     const pt = targetTeleporter.position;
-    const map = this.inst.worldServices?.groundMap;
     const sim = this.inst.boundSim;
     const { offset = 0, trynooffset } = targetTeleporter.components.teleporter ?? {};
-    if (offset === 0 || map === undefined || sim === undefined) {
+    if (offset === 0 || sim === undefined) {
       return pt;
     }
     const NoHoles = (point: Vector3) => !IsPointNearHole(sim, point);
     const NoPlayersOrHoles = (point: Vector3) =>
       sim.FindEntities(point, dstUnitsToWorld(2), ['player']).length === 0 && NoHoles(point);
     const world = {
-      isAboveGroundAtPoint: (x: number, y: number, z: number) => map.isLandTileAtPoint(new Vector3(x, y, z)),
+      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
     };
     const find = (angle: number, radius: number, attempts: number, check: (point: Vector3) => boolean) =>
       FindWalkableOffset(world, pt, angle, radius, attempts, ({ x, y, z }) => check(new Vector3(x, y, z)));

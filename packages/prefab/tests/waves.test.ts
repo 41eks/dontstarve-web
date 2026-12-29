@@ -9,18 +9,17 @@ import { TILE_SIZE } from '../src/tile';
 import { WORLD_TILES } from '../src/turfMap';
 import { LuaMath } from '../src/util';
 import { waveShimmerPrefabs } from '../src/wave_shimmer';
-import { WaveShoreInstance, waveShorePrefabs, type WaveShoreWorld } from '../src/wave_shore';
+import { WaveShoreInstance, waveShorePrefabs } from '../src/wave_shore';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 
 /** Every cell is ocean but those `land` names. */
 function setup(land: readonly string[] = [], tickingarea?: TileStateQuery) {
-  const groundMap = {
-    tileCoordsAtPoint: ({ x, z }: { x: number; z: number }): [number, number] => [
-      Math.floor(x / TILE_SIZE),
-      Math.floor(z / TILE_SIZE),
-    ],
-    tileIdAtCell: (col: number, row: number) =>
-      land.includes(`${col},${row}`) ? WORLD_TILES.GRASS : WORLD_TILES.OCEAN_COASTAL,
-  } as WaveShoreWorld['groundMap'];
+  worldMap({
+    GetTileAtPoint: (x, _y, z) =>
+      land.includes(`${Math.floor(x / TILE_SIZE)},${Math.floor(z / TILE_SIZE)}`)
+        ? WORLD_TILES.GRASS
+        : WORLD_TILES.OCEAN_COASTAL,
+  });
   const scene = new THREE.Scene(),
     displays = new PrefabDisplayGroup(scene);
   const manager = prefabManager(
@@ -29,7 +28,7 @@ function setup(land: readonly string[] = [], tickingarea?: TileStateQuery) {
     { tickingarea },
     (): Record<string, PrefabEntityDefinition<PrefabInstance>> => ({
       ...waveShimmerPrefabs(),
-      ...waveShorePrefabs({ groundMap }),
+      ...waveShorePrefabs(),
     }),
   );
   return {

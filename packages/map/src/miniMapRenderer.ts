@@ -215,7 +215,7 @@ export class MiniMapRenderer {
     if (col < min || col >= max || row < min || row >= max) {
       return false;
     }
-    const id = terrain.tileIdAtCell(col, row);
+    const id = terrain.GetTile(col, row);
     return id !== 0 && !terrain.isVoidAtCell?.(col, row) && this.oceanIds !== undefined && !this.oceanIds.has(id);
   }
 
@@ -334,7 +334,7 @@ export class MiniMapRenderer {
     const missing: MinimapTileQuad[] = [];
     for (let row = chunk.minRow; row < chunk.maxRow; row++) {
       for (let col = chunk.minCol; col < chunk.maxCol; col++) {
-        const id = terrain.tileIdAtCell(col, row);
+        const id = terrain.GetTile(col, row);
         if (id !== 0 && !oceanIds.has(id) && !layers.has(id) && !terrain.isVoidAtCell?.(col, row)) {
           missing.push({ col, row, variant: 1 });
         }

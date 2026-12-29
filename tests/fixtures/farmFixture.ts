@@ -24,6 +24,7 @@ import {
 import type { EntityPersistData } from '../../packages/prefab/src/saveRecord';
 import { newEntityId } from '../../packages/prefab/src/saveRecord';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
 
 /** The farm prefabs on a shared manager with TheWorld.Map's soil functions, as the scene registers them. */
 export function farmFixture(
@@ -39,6 +40,7 @@ export function farmFixture(
 ) {
   const displays = new PrefabDisplayGroup(scene);
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {});
+  TheWorld.BindMap(turf);
   const map = createFarmMap({ turf, entities: prefabs });
   prefabs.register(
     farmPrefabs({
@@ -60,7 +62,6 @@ export function farmFixture(
     farmPlantPrefabs({
       getWatchWorldContent,
       worldEvents: new EventEmitter<WorldEvents>(),
-      groundMap: turf,
       fx: options.fx as FarmPlantWorld['fx'],
       spawnLoot: () => undefined,
       spawnPrefab,

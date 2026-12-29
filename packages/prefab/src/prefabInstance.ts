@@ -73,6 +73,7 @@ import {
   type UpdatingComponent,
   type WallUpdatingComponent,
 } from './update';
+import { TheWorld } from './TheWorld';
 
 /** How far a body resting on the ground may leave it, in world units, and its entity still stand at y 0. */
 const GROUND_CONTACT_HEIGHT = 0.1;
@@ -1525,28 +1526,24 @@ export class PrefabInstance<
   }
 
   /**
-   * EntityScript:IsOnValidGround (Lua 1814-1816): TheWorld.Map:IsVisualGroundAtPoint under the entity. Without a world
-   * map, the ground everywhere.
+   * EntityScript:IsOnValidGround (Lua 1814-1816): TheWorld.Map:IsVisualGroundAtPoint under the entity.
    */
   IsOnValidGround(): boolean {
-    return this.worldServices?.groundMap?.isVisualGroundAtPoint(this.position) ?? true;
+    return TheWorld.Map.IsVisualGroundAtPoint(this.position.x, this.position.y, this.position.z);
   }
 
   /**
    * EntityScript:GetCurrentTileType: the tile under the entity and its GetTileInfo. Off land, the highest tile id among
-   * the neighbours the entity is within a sixth of a tile of. Undefined without a world map.
+   * the neighbours the entity is within a sixth of a tile of.
    */
-  GetCurrentTileType(): readonly [tile: number, tileinfo: TileInfo | undefined] | undefined {
+  GetCurrentTileType(): readonly [tile: number, tileinfo: TileInfo | undefined] {
     // Lua 1844
-    const map = this.worldServices?.groundMap;
-    if (map === undefined) {
-      return undefined;
-    }
+    const map = TheWorld.Map;
     // Lua 1845-1848
     const { x: ptx, z: ptz } = this.position;
-    const { x: tilecenter_x, z: tilecenter_z } = map.tileCenter({ x: ptx, z: ptz });
-    const [tx, ty] = map.tileCoordsAtPoint({ x: ptx, z: ptz });
-    let actual_tile = map.tileIdAtCell(tx, ty);
+    const [tilecenter_x, , tilecenter_z] = map.GetTileCenterPoint(ptx, 0, ptz);
+    const [tx, ty] = map.GetTileCoordsAtPoint(ptx, 0, ptz);
+    let actual_tile = map.GetTile(tx, ty);
 
     // Lua 1851
     if (!isLandTile(actual_tile)) {
@@ -1563,7 +1560,7 @@ export class PrefabInstance<
       // Lua 1863-1872
       for (let x = x_min; x <= x_max; x++) {
         for (let y = y_min; y <= y_max; y++) {
-          const tile = map.tileIdAtCell(tx + x, ty + y);
+          const tile = map.GetTile(tx + x, ty + y);
           if (tile > actual_tile) {
             actual_tile = tile;
           }

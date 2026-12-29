@@ -228,7 +228,7 @@ it('turfs share the DEPLOY path: the raw click is walked to, and a tile lost on 
   const setTile = vi.fn();
   const map = createDeployMap({
     ents: { FindEntities: () => [], FindFirstEntityWithTag: () => undefined, GetEntitiesOnTileAtPoint: () => [] },
-    turf: landTurf({ canPlaceTurf: () => dirt, setTile, tileCenter: () => ({ x: 6, z: 6 }) }),
+    turf: landTurf({ canPlaceTurf: () => dirt, SetTile: setTile, GetTileCenterPoint: () => [6, 0, 6] }),
   });
   const actor = deployActor(s.world, s.inventory, map);
   try {

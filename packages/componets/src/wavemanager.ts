@@ -10,7 +10,7 @@ import type { WaveShoreInstance } from '../../prefab/src/wave_shore';
 import { Vector3 } from 'three';
 
 /** TheWorld.Map as the waves read it. */
-export type WaveMap = Pick<TurfMap, 'getTileAtWorld' | 'tileCoordsAtPoint' | 'tileIdAtCell' | 'isOceanAtWorld'>;
+export type WaveMap = Pick<TurfMap, 'GetTileAtPoint' | 'GetTileCoordsAtPoint' | 'GetTile' | 'IsOceanTileAtPoint'>;
 
 /** The globals wavemanager.lua reads. */
 export interface WaveWorld {
@@ -71,7 +71,7 @@ export function GetWaveBearing(map: WaveMap, ex: number, _ey: number, ez: number
   ];
 
   // Lua 17-19: the grid's cells are signed here, so halfw and halfh are already taken off.
-  const [x, y] = map.tileCoordsAtPoint({ x: ex, z: ez });
+  const [x, y] = map.GetTileCoordsAtPoint(ex, 0, ez);
   // Lua 20-22
   let xtotal = 0,
     ztotal = 0,
@@ -80,7 +80,7 @@ export function GetWaveBearing(map: WaveMap, ex: number, _ey: number, ez: number
 
   // Lua 24-39
   for (const [offx, offy, blocked] of offs_1) {
-    const ground = map.tileIdAtCell(x + offx, y + offy);
+    const ground = map.GetTile(x + offx, y + offy);
     if (isLandTile(ground)) {
       if (blocked) {
         return false;
@@ -108,7 +108,7 @@ export function GetWaveBearing(map: WaveMap, ex: number, _ey: number, ez: number
 
   // Lua 50-71
   for (const [offx, offy] of offs_2) {
-    const ground = map.tileIdAtCell(x + offx, y + offy);
+    const ground = map.GetTile(x + offx, y + offy);
     if (isLandTile(ground)) {
       if (!is_nearby_land_tile) {
         is_nearby_land_tile = offx >= minoffx && offx <= maxoffx && offy >= minoffy && offy <= maxoffy;
@@ -185,7 +185,7 @@ function calcPerSecMult(world: WaveWorld): number {
 
 /** Lua 142-154 */
 function canSpawn(self: WaveManager, map: WaveMap, x: number, y: number, z: number, g: number): boolean {
-  if (map.getTileAtWorld({ x, z }) !== g) {
+  if (map.GetTileAtPoint(x, 0, z) !== g) {
     return false;
   }
 

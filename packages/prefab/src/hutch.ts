@@ -136,7 +136,6 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
     this.sprites = sprites;
     this.BindWorld({
       getWatchWorldContent: hutchWorld.getWatchWorldContent,
-      groundMap: hutchWorld.groundMap,
       groundCreep: hutchWorld.groundCreep,
     });
     this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));

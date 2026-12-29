@@ -1,0 +1,32 @@
+import { beforeEach } from 'vitest';
+import { TILE_SIZE } from '../../packages/animation/src/units';
+import { TheWorld } from '../../packages/prefab/src/TheWorld';
+import type { TurfMap } from '../../packages/prefab/src/turfMap';
+
+/** A tile without a TileInfo: footsteps on it are silent. */
+const NO_TILE_INFO = 0;
+
+// Land everywhere. It is not a TurfMap: a setup file that loads turfMap.ts loads the display and animation modules
+// before a test can mock them. A method missing here is missing on purpose: a test that needs it binds its own map.
+const LAND = {
+  GetTile: () => NO_TILE_INFO,
+  GetTileAtPoint: () => NO_TILE_INFO,
+  GetTileCoordsAtPoint: (x, _y, z) => [Math.floor(x / TILE_SIZE), Math.floor(z / TILE_SIZE)],
+  GetTileCenterPoint: (x, _y, z) => [
+    (Math.floor(x / TILE_SIZE) + 0.5) * TILE_SIZE,
+    0,
+    (Math.floor(z / TILE_SIZE) + 0.5) * TILE_SIZE,
+  ],
+  IsAboveGroundAtPoint: () => true,
+  IsLandTileAtPoint: () => true,
+  IsOceanAtPoint: () => false,
+  IsOceanTileAtPoint: () => false,
+  IsPassableAtPoint: () => true,
+  IsVisualGroundAtPoint: () => true,
+} satisfies Partial<TurfMap> as unknown as TurfMap;
+
+// TheWorld is global, as in the Lua: each test starts in a world of its own. A test of other ground binds its map with
+// TheWorld.BindMap or `worldMap`.
+beforeEach(() => {
+  TheWorld.BindMap(LAND);
+});

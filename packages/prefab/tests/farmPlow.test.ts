@@ -114,11 +114,11 @@ it('snaps deployment, drills for 15 seconds, terraforms and returns a folded thr
     expect(farm.plows()[0].components.farmPlow!.phase).toBe('drill_pre');
     await advance(2);
     expect(farm.plows()[0].components.farmPlow!.phase).toBe('drill_loop');
-    expect(turf.getTileAtWorld({ x: 6, z: 6 })).toBe(WORLD_TILES.DECIDUOUS);
+    expect(turf.GetTileAtPoint(6, 0, 6)).toBe(WORLD_TILES.DECIDUOUS);
     await advance(13);
     expect(returnItem).not.toHaveBeenCalled();
     await advance(5);
-    expect(turf.getTileAtWorld({ x: 6, z: 6 })).toBe(WORLD_TILES.FARMING_SOIL);
+    expect(turf.GetTileAtPoint(6, 0, 6)).toBe(WORLD_TILES.FARMING_SOIL);
     expect(farm.plows()).toEqual([]);
     expect(returnItem).toHaveBeenCalledExactlyOnceWith(new THREE.Vector3(6, 0, 6), savedItem);
     expect(farm.decor().some(({ prefabId }) => prefabId === 'farm_soil_debris')).toBe(true);
@@ -128,7 +128,7 @@ it('snaps deployment, drills for 15 seconds, terraforms and returns a folded thr
     const loopCall = vi.mocked(PlaySound).mock.calls.findIndex(([event]) => event === 'farming/common/farm/plow/LP');
     expect(soundStops[loopCall]).toHaveBeenCalledOnce();
     turf.dig({ x: 6, z: 6 });
-    expect(turf.getTileAtWorld({ x: 6, z: 6 })).toBe(WORLD_TILES.DECIDUOUS);
+    expect(turf.GetTileAtPoint(6, 0, 6)).toBe(WORLD_TILES.DECIDUOUS);
     expect(farm.decor().some(({ prefabId }) => prefabId === 'farm_soil')).toBe(false);
   } finally {
     farm.dispose();
@@ -143,7 +143,7 @@ it('does not return an exhausted item on its fourth use and one hammer hit recov
     expect(lastUse.isRemoved).toBe(true);
     expect(farm.plows()[0].components.farmPlow!.deployItem).toBeNull();
     await advance(20);
-    expect(turf.getTileAtWorld({ x: 6, z: 6 })).toBe(WORLD_TILES.FARMING_SOIL);
+    expect(turf.GetTileAtPoint(6, 0, 6)).toBe(WORLD_TILES.FARMING_SOIL);
     expect(returnItem).not.toHaveBeenCalled();
     const original = item(3);
     farm.map.deploy(new THREE.Vector3(-13, 0, -1), original);
@@ -158,7 +158,7 @@ it('does not return an exhausted item on its fourth use and one hammer hit recov
       prefab: 'farm_plow_item',
       components: { finiteuses: { uses: original.components.finiteuses.remaining } },
     });
-    expect(turf.getTileAtWorld({ x: -18, z: -6 })).toBe(WORLD_TILES.DECIDUOUS);
+    expect(turf.GetTileAtPoint(-18, 0, -6)).toBe(WORLD_TILES.DECIDUOUS);
     expect(farm.decor().every(({ record }) => record.components.farmSoil?.plowId !== target.id)).toBe(true);
   } finally {
     farm.dispose();
@@ -300,7 +300,7 @@ it('restores drilling progress, attached soil and remaining item uses without re
     }
     expect(farm.plows()[0].id).toBe('saved_plow');
     await advance(5);
-    expect(turf.getTileAtWorld({ x: 6, z: 6 })).toBe(WORLD_TILES.FARMING_SOIL);
+    expect(turf.GetTileAtPoint(6, 0, 6)).toBe(WORLD_TILES.FARMING_SOIL);
     expect(returnItem).toHaveBeenCalledExactlyOnceWith(new THREE.Vector3(6, 0, 6), deployItem);
     expect(farm.plows()).toEqual([]);
   } finally {

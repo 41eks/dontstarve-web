@@ -38,10 +38,7 @@ function setup(position: Vector3) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: key => createMemo(() => key.get() === tile && awake.get()),
   });
-  const walkableplatformmanager = new WalkablePlatformManager(
-    { isVisualGroundAtPoint: point => point.x < 0 },
-    () => [],
-  );
+  const walkableplatformmanager = new WalkablePlatformManager({ IsVisualGroundAtPoint: x => x < 0 }, () => []);
   const definitions = boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager });
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => position);
@@ -109,7 +106,7 @@ it('loads an imported boat with its idle clip, tags, layering, lip and plank as 
         transform: {
           position: [x, , z],
         },
-      }) => map.isVisualGroundAtPoint({ x, z }),
+      }) => map.IsVisualGroundAtPoint(x, 0, z),
     ),
   ).toEqual([]);
   expect(Object.keys(record.components).sort()).toEqual(['boatphysics', 'boatring', 'health', 'walkableplatform']);

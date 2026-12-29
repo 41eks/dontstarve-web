@@ -54,6 +54,7 @@ import { SoundEmitter } from '../src/soundEmitter';
 import { WORLD_TILES } from '../src/turfMap';
 import { Update } from '../src/update';
 import { WARGLET_ID, WargletInstance, wargletPrefabs } from '../src/warglet';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 
 const position = new Vector3(3, 0, -6);
 const CONFIGS = {
@@ -92,6 +93,12 @@ async function setup() {
   /** Whether the whole map is ocean, as the replays switch it, or where it is. */
   let ocean: (point: { x: number }) => boolean = () => false;
   const SummonSpawn = vi.fn<(pt: Vector3) => PrefabInstance | undefined>();
+  worldMap({
+    IsVisualGroundAtPoint: x => !ocean({ x }),
+    IsPassableAtPoint: x => !ocean({ x }),
+    IsOceanAtPoint: x => ocean({ x }),
+    GetTile: () => WORLD_TILES.IMPASSABLE,
+  });
   const houndWorld: Parameters<typeof houndPrefabs>[0] = {
     getWatchWorldContent: world.getWatchWorldContent,
     fx: fx as never,
@@ -99,14 +106,6 @@ async function setup() {
     player: playerDisplay.model,
     worldEvents: { on: () => () => {} } as never,
     isWalkable: point => !ocean(point),
-    groundMap: {
-      isVisualGroundAtPoint: (point: { x: number }) => !ocean(point),
-      isPassableAtPoint: (point: { x: number }) => !ocean(point),
-      isOceanAtPoint: (point: { x: number }) => ocean(point),
-      tileCenter: (point: object) => point,
-      tileCoordsAtPoint: () => [0, 0],
-      tileIdAtCell: () => WORLD_TILES.IMPASSABLE,
-    } as never,
     hounded: { SummonSpawn } as never,
     spawnLoot,
     spawnPrefab: (prefab, at) => prefabs.spawn(prefab, at),

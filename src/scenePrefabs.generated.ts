@@ -201,7 +201,6 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, pocketWatchMarkerRegistration);
   registerPrefabFamily(target, pocketWatchPortalRegistration, {
     shard: services.shardLink,
-    groundMap: services.turfMap,
     spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position),
   });
   registerBulbPlants(target, services);
@@ -356,9 +355,9 @@ export function registerScenePrefabs(
     fx: services.worldFx,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
-    isOcean: position => services.turfMap.isOceanAtWorld(position),
+    isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position),
-    isWalkable: position => services.turfMap.isLandTileAtPoint(position),
+    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerSlurtleholes(target, services);
   registerPrefabFamily(target, shadowForgeRegistration);
@@ -369,9 +368,9 @@ export function registerScenePrefabs(
     getWatchWorldContent: services.worldState.getWatchWorldContent,
     fire: services.prefabFire,
     spawnGroundItem: services.groundItems.spawnGroundItem,
-    isOcean: position => services.turfMap.isOceanAtWorld(position),
+    isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position),
-    isWalkable: position => services.turfMap.isLandTileAtPoint(position),
+    isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z),
   });
   registerPrefabFamily(target, oceanVineDecoRegistration);
   registerAtriumFence(target, services);

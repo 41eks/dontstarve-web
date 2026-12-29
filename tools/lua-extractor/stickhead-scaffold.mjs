@@ -1,6 +1,6 @@
 import { stringValue } from './lua-eval.mjs';
 import { luaComponents } from './construction-check.mjs';
-import { angleConstant, clockCall, globalExportsIn } from './scaffold-js-api.mjs';
+import { angleConstant, clockCall, globalExportsIn, mapQuery } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
 import { entityCall, knownArgument, persistsAssignment, pushCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
@@ -704,8 +704,26 @@ export function scaffoldFunctionBody(
   };
   // A guard narrows a record only through the same parent binding, even if a local shadows the name.
   const records = new WeakMap();
+  let readsGlobalExport = false;
+  /** An argument of a map query that is code: a literal, a coordinate or a number in scope. */
+  const mapArgument = node => {
+    if (['NumericLiteral', 'BooleanLiteral'].includes(node.type)) {
+      return node.raw;
+    }
+    const binding = node.type === 'Identifier' ? bindingOf(node) : undefined;
+    return (binding?.coordinate || binding?.kind === 'number') && !binding.optional ? read(binding) : undefined;
+  };
+  const mapVector = node => {
+    const binding = node.type === 'Identifier' ? bindingOf(node) : undefined;
+    return binding?.kind === 'vector' && !binding.optional ? read(binding) : undefined;
+  };
   const conditionBinding = node => {
     if (node.type === 'CallExpression') {
+      const query = mapQuery(node, mapArgument, mapVector);
+      if (query) {
+        readsGlobalExport = true;
+        return { name: query.code, kind: query.type, type: query.type };
+      }
       return entityRead(node, conditionBinding, read);
     }
     if (node.type === 'LogicalExpression') {
@@ -808,7 +826,6 @@ export function scaffoldFunctionBody(
     }
     return undefined;
   };
-  let readsGlobalExport = false;
   /** The binding of an operand: a name in scope, a read of a known entity, a list's length, `DEGREES` or `GetTime()`. */
   const valueBinding = node => {
     const global = angleConstant(node) ?? clockCall(node);

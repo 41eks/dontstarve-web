@@ -48,7 +48,7 @@ export interface MinimapCellBounds {
 /** Terrain read model, independent of the live icon collection and map view. */
 export interface MinimapTerrain {
   cellRange(): { min: number; max: number };
-  tileIdAtCell(col: number, row: number): number;
+  GetTile(col: number, row: number): number;
   isVoidAtCell?(col: number, row: number): boolean;
   /** Declared minimap layers per tile id. A newly deployed turf adds a layer, and a terrain change follows. */
   tileLayerArt(): ReadonlyMap<number, MinimapTileLayerArt>;

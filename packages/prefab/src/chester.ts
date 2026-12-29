@@ -224,7 +224,6 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
     this.sprites = sprites;
     this.BindWorld({
       getWatchWorldContent: world.getWatchWorldContent,
-      groundMap: world.groundMap,
       groundCreep: world.groundCreep,
     });
     this.animstate = new AnimPlayback(LENGTHS, name => this.PushEvent(name));

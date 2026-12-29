@@ -24,6 +24,7 @@ import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { LuaMath } from '../src/util';
 import { WEED_FORGETMELOTS_ID, weedPlantPrefabs, type WeedPlantInstance, type WeedWorld } from '../src/weed_plants';
 import { placeEntity } from './mapEntitiesFixture';
+import { TheWorld } from '../src/TheWorld';
 
 const WORLD_SCALE = 3;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -48,6 +49,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   const fire = FireFxHost.create('/dst/data/anim');
   const turf = new TurfMap(20 * TILE_SIZE, undefined, WORLD_TILES.DIRT as never);
+  TheWorld.BindMap(turf);
   const map = createFarmMap({ turf, entities: prefabs });
   const spawnGroundItem = vi.fn();
   const fx = { spawn: vi.fn() };
@@ -55,7 +57,6 @@ function setup(playerPosition = new THREE.Vector3()) {
   const spawnPrefab = vi.fn((prefab: string, position: THREE.Vector3) => prefabs.spawn(prefab, position));
   const world = {
     map,
-    groundMap: turf,
     farming_manager,
     fx,
     fire,

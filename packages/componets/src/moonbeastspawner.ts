@@ -4,6 +4,7 @@ import type { BrainWorld, Vec3 } from '../../behaviours/src/types';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import { luaFunction } from './luaTrace';
+import { TheWorld } from '../../prefab/src/TheWorld';
 
 const TWOPI = Math.PI * 2;
 /** math.random(n) */
@@ -72,10 +73,9 @@ const CheckCCToFree = luaFunction(
 );
 
 /** FindWalkableOffset(pos, angle, radius, 16, false, true), over TheWorld.Map's land tiles. */
-function WalkableOffset(inst: PrefabInstance, pos: Vector3, radius: number): Vec3 | undefined {
-  const groundMap = inst.worldServices?.groundMap;
+function WalkableOffset(pos: Vector3, radius: number): Vec3 | undefined {
   const map: Pick<BrainWorld, 'isAboveGroundAtPoint'> = {
-    isAboveGroundAtPoint: (x, y, z) => groundMap === undefined || groundMap.isLandTileAtPoint({ x, y, z } as Vector3),
+    isAboveGroundAtPoint: (x, y, z) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
   };
   return FindWalkableOffset(map, pos, Math.random() * TWOPI, radius, 16)?.offset;
 }
@@ -169,7 +169,7 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
       const minrange = dstUnitsToWorld(3);
       for (let attempt = 1; attempt <= numattempts; attempt++) {
         const maxrange = Math.max(minrange, minrange + (0.9 * (self.range - minrange) * attempt) / numattempts);
-        offset = WalkableOffset(inst, pos, minrange + Math.random() * (maxrange - minrange));
+        offset = WalkableOffset(pos, minrange + Math.random() * (maxrange - minrange));
         if (offset === undefined) {
           // Lua 144 indexes the offset unchecked; without a walkable one the attempt has no point to test.
           continue;
@@ -188,7 +188,7 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
         }
       }
     } else {
-      offset = WalkableOffset(inst, pos, self.range);
+      offset = WalkableOffset(pos, self.range);
     }
     if (offset !== undefined) {
       const creature = SpawnPrefab(

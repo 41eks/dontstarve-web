@@ -57,7 +57,7 @@ function setup() {
   const registry = new EntityRegistry([], prefabs, () => spawnPosition);
   const world = {
     fire,
-    map: { isVisualGroundAtPoint: () => ground.value, isOceanAtPoint: () => !ground.value },
+    map: { IsVisualGroundAtPoint: () => ground.value, IsOceanAtPoint: () => !ground.value },
     spawnGroundItem: vi.fn(() => undefined),
   };
   registerPrefabFamily({ prefabs, registry }, bullkelpPlantRegistration, world);

@@ -11,14 +11,14 @@ const GROUND_CREEP_RENDER_ORDER = -0.58;
  * invisible (TileGroupManager IsLandTile and not IsInvisibleTile), read live so dug or placed turf applies.
  */
 export function createGroundCreep(
-  turfMap: Pick<TurfMap, 'cellRange' | 'tileIdAtCell'>,
+  turfMap: Pick<TurfMap, 'cellRange' | 'GetTile'>,
   getPlayers: () => readonly GroundCreepPlayer[],
 ): GroundCreep {
   return new GroundCreep(
     {
       cellRange: () => turfMap.cellRange(),
       canHoldCreep: (col, row) => {
-        const tile = turfMap.tileIdAtCell(col, row);
+        const tile = turfMap.GetTile(col, row);
         return isLandTile(tile) && !isInvisibleTile(tile);
       },
     },

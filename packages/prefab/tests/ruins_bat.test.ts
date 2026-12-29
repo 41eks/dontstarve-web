@@ -26,7 +26,7 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { RUINS_BAT_CONFIG as CONFIG, ruinsBatVisual } from '../src/ruins_bat';
 import { SHADOWTENTACLE_ID, type ShadowtentacleInstance, shadowtentaclePrefabs } from '../src/shadowtentacle';
 import { SoundEmitter } from '../src/soundEmitter';
-import type { PrefabWorldMap } from '../src/worldContext';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 
 const ID = CONFIG.prefab;
 const SKIN = 'ruins_bat_heavy';
@@ -216,8 +216,8 @@ function wield(uses: number, { ground = true, at = [0, 0, 0] as Triple } = {}) {
     physics: new PhysicsWorld(),
   });
   prefabs.register(shadowtentaclePrefabs({}));
+  worldMap({ IsPassableAtPoint: () => ground });
   bat.BindWorld({
-    map: { isPassableAtPoint: () => ground } as unknown as PrefabWorldMap,
     spawnPrefab: (prefab, point) => prefabs.spawn(prefab, point),
   });
   const track = (name: string, [x, y, z]: Triple) => {

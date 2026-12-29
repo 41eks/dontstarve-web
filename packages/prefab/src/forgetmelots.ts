@@ -9,6 +9,7 @@ import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { WeedWorld } from './weed_plants';
+import { TheWorld } from './TheWorld';
 
 /**
  * prefabs/forgetmelots.lua. Ported: weed_forgetmelots_respawner (Lua 73-127, 196). The forgetmelots item (Lua 13-71) is
@@ -21,7 +22,7 @@ const FORGETMELOTS_RESPAWNER_VAR = 1440;
 /** The longest the regenover timer runs. */
 export const FORGETMELOTS_RESPAWNER_MAX = FORGETMELOTS_RESPAWNER_MIN + FORGETMELOTS_RESPAWNER_VAR;
 
-export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map' | 'spawnPrefab' | 'groundMap'>;
+export type WeedForgetmelotsRespawnerWorld = Pick<WeedWorld, 'map' | 'spawnPrefab'>;
 
 export class WeedForgetmelotsRespawnerInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { timer: Timer };
@@ -46,7 +47,7 @@ const respawner_test_point =
 function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: EventData<'timerdone'>): void {
   // Lua 78
   if (data.name === 'regenover') {
-    const { map, groundMap, spawnPrefab } = inst.weedWorld;
+    const { map, spawnPrefab } = inst.weedWorld;
     // Lua 79
     let pos: Vector3 | undefined = inst.getPosition().clone();
     // Lua 81
@@ -56,7 +57,7 @@ function respawner_OnTimerDone(inst: WeedForgetmelotsRespawnerInstance, data: Ev
       const angle = Math.random() * PI2;
       // Lua 85-86: check_los and ignore_walls (true, true) are not modelled by FindWalkableOffset.
       const land = {
-        isAboveGroundAtPoint: (x: number, y: number, z: number) => groundMap.isLandTileAtPoint(new Vector3(x, y, z)),
+        isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
       };
       const test = respawner_test_point(inst);
       const found =

@@ -90,7 +90,7 @@ async function setup() {
     spawnPrefab: (id, point) => prefabs.spawnAs(EvergreenInstance, id, point),
     spawnGroundItem: groundItems.spawnGroundItem,
     dropLoot,
-    isOcean: point => turf.isOceanAtWorld(point),
+    isOcean: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
   });
   const assets = register.mock.calls[0][0][CONFIG.prefab].assets;
   register.mockRestore();

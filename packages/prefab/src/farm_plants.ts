@@ -56,8 +56,9 @@ declare module '../../componets/src/entityEvents' {
 }
 
 import type { WeedPlantInstance } from './weed_plants';
-import type { PrefabWorldContext, WorldEventEmitter } from './worldContext';
+import type { WorldEventEmitter } from './worldContext';
 import type { WorldFx } from './world_fx';
+import { TheWorld } from './TheWorld';
 
 const { tuning } = CONFIG;
 
@@ -119,7 +120,6 @@ export interface FarmPlantWorld {
   getWatchWorldContent: GetWatchWorldContent;
   farming_manager?: FarmingManager;
   worldEvents: WorldEventEmitter;
-  groundMap?: PrefabWorldContext['groundMap'];
   fx?: WorldFx;
   fire?: FireFxHost;
   spawnGroundItem?: SpawnGroundItem;
@@ -518,8 +518,7 @@ const PlayStageAnim: Lua.PlayStageAnim = (inst, anim, pre_override) => {
 const OnPicked: Lua.OnPicked = (inst, doer) => {
   // Lua 288-293
   const position = inst.getPosition();
-  const { groundMap } = inst.world;
-  if (groundMap?.tileIdAtCell(...groundMap.tileCoordsAtPoint(position)) === WORLD_TILES.FARMING_SOIL) {
+  if (TheWorld.Map.GetTileAtPoint(position.x, position.y, position.z) === WORLD_TILES.FARMING_SOIL) {
     const soil = inst.world.spawnPrefab('farm_soil', position);
     soil?.PushEvent('breaksoil');
   }
@@ -1013,7 +1012,6 @@ const MakePlant =
       getWatchWorldContent: world.getWatchWorldContent,
       farming_manager: world.farming_manager,
       worldEvents: world.worldEvents,
-      groundMap: world.groundMap,
       fx: world.fx,
       fire: world.fire,
       spawnGroundItem: world.spawnGroundItem,

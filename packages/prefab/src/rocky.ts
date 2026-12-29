@@ -63,7 +63,7 @@ const GROWTH_PERIOD = 60;
 const { mass: MASS, radius: RADIUS } = CONFIG.physics;
 const BOULDER_RADIUS = 1.2;
 
-export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'groundMap'> &
+export type RockyWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   Required<Pick<PrefabWorldContext, 'player'>> & {
     spawnPrefab(prefab: string, position: ReadonlyVector3): PrefabInstance | undefined;
     getWatchWorldContent: GetWatchWorldContent;
@@ -531,7 +531,6 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
-    groundMap: world.groundMap,
     player: world.player,
     spawnPrefab: world.spawnPrefab,
   });
