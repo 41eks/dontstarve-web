@@ -116,6 +116,10 @@ done
 
 `fx.lua` 的 `fx_book_rain` 在成功阅读 `book_rain` 时播放 `wickerbottom_rework/book_spells/rain`。`wickerbottom_rework.fev` 有两个同时播放的 sound definition：9（`book_rain_DST.wav`，file_index 9，`-s 10`）和 20（`book_rain_sparkle.wav`，file_index 10，`-s 11`），均为单声道 44100 Hz。两份样本用 `-m -s` 核对流名后以 `-i` 导出为 `wickerbottom_rework.fsb-10.wav`、`wickerbottom_rework.fsb-11.wav`，与源目录已有的解码 WAV 字节一致；`sound.ts` 映射为两层一次性播放。
 
+### 盐盒开合与放置声
+
+`prefabs/saltbox.lua` 使用 `saltydog/common/saltbox/open`、`close` 和 `place`。`saltydog.fev` 解析：sounddef 25、26、27 各有一个波形 `open_saltbox_DST.wav`、`close_saltbox_DST.wav`、`place_saltbox_DST.wav`（`saltydog.fsb` 的 file_index 151、150、152，`-s 152`、`151`、`153`；933、700、1166 ms，与音频包中各流的采样数一致），均为一次性播放，由 `fsb-streams.py` 封装为 Ogg。
+
 ### 帐篷睡眠与拆除声
 
 `prefabs/tent.lua` 使用四个事件：`dontstarve/common/tent_craft`（建成时）、`dontstarve/common/tent_sleep`（睡觉时每个 `sleep_loop` 周期的第 33、47 帧各播一次）、`tent_dis_pre` 和 `tent_dis_twirl`（耐久用尽时的 `destroy`，后者延迟 16 帧）。`dontstarve.fev` 解析：`tent_craft` 的 sounddef 1323 是 `common.fsb` 的 `tent_craft_2.wav`（file_index 183，`-s 184`，由 `mirror-sounds.py` 镜像为 Ogg）；`tent_sleep` 的 sounddef 1334 在 `sfx.fsb` 的 11 个 `tent_sleep_loop1..11.wav` 中等权选一个（file_index 394–404，`-s 395..405`，其中 `loop10`/`loop11` 排在 `loop2` 之前）；`tent_dis_pre` 的 sounddef 171 是 `common.fsb` 的 `Tent_dissappear_pre.wav`（file_index 102，`-s 103`）；`tent_dis_twirl` 的 sounddef 172 是 `Tent_dissappear_twirl.wav`（file_index 103，`-s 104`）。后三个事件的 13 份样本均用 `-m -s` 核对流名，再以 `-i` 导出，与源目录已有的 `<bank>.fsb#<index>.wav` 字节一致；四个事件在 `sound.ts` 中均为一次性播放。

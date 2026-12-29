@@ -703,7 +703,7 @@ end
             ],
             'icebox': [{'id': 4, 'x': 4, 'z': 4, 'skinname': 'icebox_kitchen',
                         'data': {'container': {'items': {1: {'prefab': 'log'}}}}}],
-            'saltbox': [{'id': 5, 'x': 5, 'z': 5, 'data': {}}],
+            'saltbox': [{'id': 5, 'x': 5, 'z': 5, 'data': {'lunarhailbuildup': {'workleft': 2, 'buildupcurrent': 0.83125}}}],
             'dragonflychest': [
                 {'id': 7, 'x': 7, 'z': 7, 'skinname': 'dragonflychest_fantasy', 'data': {
                     'container': {'items': {12: {'prefab': 'log'}}},
@@ -751,7 +751,10 @@ end
             'container': {'items': {'1': {'id': 'dst_CONT_icebox_id_4_0', 'prefab': 'log', 'components': {}}}},
             'building': {}})
         self.assertEqual(entities['icebox'][0]['skinname'], 'icebox_kitchen')
-        self.assertEqual(entities['saltbox'][0]['components'], {'container': {'items': {}}, 'building': {}})
+        # MakeSnowCovered's hail on the salt box saves its own record.
+        self.assertEqual(entities['saltbox'][0]['components'], {
+            'container': {'items': {}}, 'building': {},
+            'lunarhailbuildup': {'workleft': 2, 'buildupcurrent': 0.83125}})
         # dragonfly_chest.lua saves container.lua's items and upgradeable.lua's unupgraded state; it cannot burn.
         self.assertEqual(entities['dragonflychest'][0]['components'], {
             'container': {'items': {'12': {'id': 'dst_CONT_dragonflychest_id_7_11', 'prefab': 'log', 'components': {}}}},
@@ -784,6 +787,7 @@ end
                 ('icebox', {'preserver': {}}, None),
                 ('icebox', {}, 'icebox_unknown'),
                 ('saltbox', {'burnt': True}, None),
+                ('saltbox', {'lunarhailbuildup': {'workleft': 3}}, None),
                 ('dragonflychest', {'upgradeable': {'numupgrades': 1, 'stage': 2}}, None),
                 ('dragonflychest', {'burnt': True}, None),
                 ('dragonflychest', {}, 'dragonflychest_upgraded_fantasy'),

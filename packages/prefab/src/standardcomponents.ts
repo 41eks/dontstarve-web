@@ -373,6 +373,16 @@ export function MakeHauntableLaunchAndDropFirstItem(inst: LaunchHauntEntity): vo
   ensureHauntable(inst).SetOnHauntFn((_inst, haunter) => OnHauntLaunch(inst, haunter));
 }
 
+/** Lua 1368-1372: _hauntempty, so a haunt neither drops an item nor works the inst. */
+export function AddHauntableDropItemOrWork(inst: PrefabInstance): void {
+  // Lua 1369
+  const hauntable = ensureHauntable(inst);
+  // Lua 1370
+  hauntable.SetCooldown(HAUNT_COOLDOWN_SMALL);
+  // Lua 1371
+  hauntable.SetOnHauntFn(() => false);
+}
+
 /** An entity with a declared inst.Physics; `PrefabInstance` is one. */
 export interface PhysicsEntity {
   readonly physics: PhysicsState;

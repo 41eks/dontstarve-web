@@ -515,7 +515,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['MakeHauntableDropFirstItem', SAME],
       ['MakeHauntableLaunchAndDropFirstItem', SAME],
       ['AddHauntableCustomReaction', SAME],
-      ['AddHauntableDropItemOrWork', MISSING],
+      ['AddHauntableDropItemOrWork', SAME],
       ['ToggleOffCharacterCollisions', SAME],
       ['ToggleOnCharacterCollisions', SAME],
       ['ToggleOffAllObjectCollisions', SAME],

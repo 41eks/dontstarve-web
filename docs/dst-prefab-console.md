@@ -671,7 +671,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `campfire` | 可生成 | 不能入栏 | `prefabs/campfire.lua`：`fueled` 4 段、`campfirefire`、雨天加速消耗、作祟加燃料，燃尽留下灰烬或木炭后消散；项目存档 `fueled.fuel`（满燃料时省略）、`queued_charcoal` |
 | `coldfire` | 可生成 | 不能入栏 | `prefabs/coldfire.lua` |
 | `icebox` | 可生成 | 不能入栏 | `prefabs/icebox.lua` |
-| `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua` |
+| `saltbox` | 可生成 | 不能入栏 | `prefabs/saltbox.lua`：`c_save()` 保留皮肤、9 格内容与月雹堆积 |
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
@@ -1023,3 +1023,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-29 按 schema 重写 `tent`（帐篷）。`prefabs/tent.lua` 以 `Prefab("tent", tent, tent_assets)` 注册，`common_fn` 没有 `inventoryitem`，原版可 `c_spawn("tent")`，不能放入物品栏；`c_give("tent")` 拒绝。命令语法不变。存档字段新增 `building.burnt` 与 `lunarhailbuildup`，`finiteuses.uses` 不变；`skinname` 限八个 `tent_*` 皮肤。`Cluster_65` 最新快照 Master 2 条、Caves 0 条，全部导入。验证见 `packages/prefab/tests/tent.test.ts`。
 
 2026-12-29 新增 `siestahut`（遮阳篷）。`prefabs/tent.lua` 以 `Prefab("siestahut", siestahut, siestahut_assets)` 注册，没有 `inventoryitem`，原版可 `c_spawn("siestahut")`，不能放入物品栏；`c_give("siestahut")` 拒绝。存档字段与 `tent` 相同：`building.burnt`、`finiteuses.uses`、`lunarhailbuildup`；`skinname` 限三个 `siestahut_*` 皮肤。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。`siestahut_cawnival` 的特效 `carnival_sparkle_bush` 随皮肤生成，不单独注册，不能 `c_spawn`。验证见 `packages/prefab/tests/tent.test.ts`。
+
+2026-12-29 按 schema 重写 `saltbox`（盐盒）。`prefabs/saltbox.lua` 以 `Prefab("saltbox", fn, assets, prefabs)` 注册，`fn` 没有 `inventoryitem`，原版可 `c_spawn("saltbox")`，不能放入物品栏；`c_give("saltbox")` 拒绝。命令语法不变。存档字段新增 `lunarhailbuildup`，`container.items` 不变；`skinname` 限四个 `saltbox_*` 皮肤。槽位按 `containers.lua` 的 `params.saltbox.itemtestfn` 只收可烹饪的易腐生食和腐烂食物，本项目旧存档的盐盒里若有其他物品会读档报错。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。验证见 `packages/prefab/tests/saltbox.test.ts`。
