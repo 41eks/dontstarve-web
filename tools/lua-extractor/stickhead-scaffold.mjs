@@ -1013,10 +1013,12 @@ export function scaffoldFunctionBody(
       ? node.types
       : (localFunctions.get(variableOf(node)) ?? functionNames.get(variableOf(node) ?? memberOf(node)))?.types;
     const isOptional = type => / \| undefined$/.test(type);
-    // Even a LuaFn takes no function that expects nil where the component has a value.
+    // Even a LuaFn takes no function that expects nil where the component has a value, but one of the very type passed that
+    // other calls leave out (lua-types declaredParameter) takes that value too.
     const fits = (type, index) =>
       type === 'unknown' ||
       type === passed[index] ||
+      type === `${passed[index]} | undefined` ||
       (!strict && (!isOptional(type) || isOptional(passed[index]) || passed[index] === 'unknown'));
     if (!own?.every(fits)) {
       return undefined;

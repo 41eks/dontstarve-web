@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { createFacts } from './facts.mjs';
 import { mergeSlot, typeText as slotText } from './slots.mjs';
 import {
+  declaredType,
   fromSlot,
   limitDepth,
   sameType,
@@ -137,4 +138,12 @@ test('facts: adding and removing a narrower constraint both notify readers of an
   assert.equal(facts.replace('compare', [constraint('number')]).size, 0);
   assert.deepEqual([...facts.replace('compare', [])], [key]);
   assert.equal(typeText(facts.slot('depth', 'constraint')), 'number | string');
+});
+
+test('a nil beside a declared generic or list is one undefined', () => {
+  const data = declaredType("EventData<'attacked'> | undefined");
+  assert.deepEqual(data.atoms, ["EventData<'attacked'>", 'nil']);
+  assert.equal(typeText(union(data, typeOf('nil'))), "EventData<'attacked'> | undefined");
+  // The undefined of a function's result is the function's.
+  assert.deepEqual(declaredType('() => number | undefined').atoms, ['() => number | undefined']);
 });

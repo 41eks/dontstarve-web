@@ -1,7 +1,7 @@
 import { childNodes, parseLua } from '../lua-extractor/lua-eval.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from '../lua-extractor/lua-source.mjs';
 
-import { applyContracts } from './contracts.mjs';
+import { applyContracts, markOmitted } from './contracts.mjs';
 import { collectFlow } from './flow.mjs';
 import { markEntityUses } from './uses.mjs';
 
@@ -203,6 +203,7 @@ export function indexDeclarations(file, source, { sourceRoot } = {}) {
   markEntityUses(chunk, bindings, sourceRoot);
   applyContracts(chunk, functions, bindings);
   const describe = collectFlow(chunk, functions, bindings, source, sourceRoot);
+  markOmitted([...functions.values()]);
   edits.sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1]);
   // Replay loads one assignment from actions.lua, using offsets in the original file.
   const instrument = (start = 0, end = source.length) => {

@@ -209,6 +209,31 @@ end`,
   assert.equal(handler.params[1].type, "EventData<'attacked'>");
 });
 
+test('a declared parameter may be nil where another call leaves it out', () => {
+  const index = indexDeclarations(
+    'tasks.lua',
+    `
+local function stop(inst, istimeout) return inst end
+local function kept(inst) return inst end
+local function forwarded(inst) return inst end
+local function setup(inst, ...)
+  inst:DoTaskInTime(1, stop, true)
+  inst:DoTaskInTime(1, kept)
+  inst:DoTaskInTime(1, forwarded)
+  stop()
+  kept(inst)
+  forwarded(...)
+end`,
+  );
+  const [stop, kept, forwarded] = mergeTables(index.functions, []);
+  const inst = type => ({ name: 'inst', type, source: 'declaration' });
+  assert.deepEqual(stop.params[0], inst('PrefabInstance | undefined'));
+  assert.deepEqual(stop.returns, ['PrefabInstance | undefined']);
+  assert.deepEqual(kept.params[0], inst('PrefabInstance'));
+  // `...` can give the argument.
+  assert.deepEqual(forwarded.params[0], inst('PrefabInstance'));
+});
+
 test('TS reads preserve Lua return positions and leave mutable locals alone', () => {
   const index = indexDeclarations(
     'reads.lua',

@@ -2,6 +2,7 @@
 // otherwise the runtime samples and the static flow, and only without either a scenario's or stand-in's sample.
 import { luaSignatures } from '../lua-extractor/lua-signatures.mjs';
 import { solveFlow } from './solver.mjs';
+import { declaredParameter } from './contracts.mjs';
 import { COMPONENT_DEPTH, componentResult } from './component-results.mjs';
 import { globalResult } from './globals.mjs';
 import { fromSlot, typeText as textOf } from './types.mjs';
@@ -154,7 +155,7 @@ export function mergeTables(declarations, tables, { sourceRoot, solver, componen
     ...solver,
   });
   return [...merged.values()].map(entry => {
-    const { params, locals, selfType, declaredReturns = [], flow: _flow, ...fn } = entry.declaration;
+    const { params, locals, selfType: _selfType, declaredReturns = [], flow: _flow, ...fn } = entry.declaration;
     const code = flow.get(fn.id) ?? { params: [], locals: new Map(), returns: [] };
     const length = Math.max(entry.returns.length, declaredReturns.length, code.returns.length);
     const returns = Array.from({ length }, (_, i) =>
@@ -169,11 +170,11 @@ export function mergeTables(declarations, tables, { sourceRoot, solver, componen
     return {
       ...fn,
       calls: entry.calls,
-      params: params.map(({ name, declaredType }, i) => ({
+      params: params.map(({ name }, i) => ({
         name,
         ...summary(
           withStatic(entry.params[i], code.params[i]),
-          (i === 0 && selfType) || declaredType,
+          declaredParameter(entry.declaration, i),
           0,
           code.usage?.params[i],
         ),

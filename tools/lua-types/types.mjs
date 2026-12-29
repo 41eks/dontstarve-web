@@ -21,7 +21,9 @@ const never = () => NEVER;
 
 /** A declared TS type as atoms: a plain union splits into its members, and its `undefined` is Lua nil. */
 export function declaredType(text) {
-  const members = /[<>(){}[\]]/.test(text) ? [text] : text.split(' | ');
+  // Of a union with brackets only a last `undefined` splits off, unless it can be a function's result.
+  const optional = text.includes('=>') ? undefined : /^(.+) \| undefined$/s.exec(text);
+  const members = !/[<>(){}[\]]/.test(text) ? text.split(' | ') : optional ? [optional[1], 'undefined'] : [text];
   // The hook names an EntityScript instance EntityScript, as entityscript.lua's declared self is.
   const atomOf = member => (member === 'undefined' ? 'nil' : member === 'class:EntityScript' ? 'EntityScript' : member);
   return typeOf(...members.map(atomOf));
