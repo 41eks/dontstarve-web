@@ -6257,11 +6257,15 @@
    "dontstarve/wilson/equip_item_gold"
   ],
   "siestahut": [
+   "dontstarve/common/tent_craft",
+   "dontstarve/common/lean_to_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"
   ],
   "siestahut_placer": [
+   "dontstarve/common/tent_craft",
+   "dontstarve/common/lean_to_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"
@@ -6758,12 +6762,14 @@
   ],
   "tent": [
    "dontstarve/common/tent_craft",
+   "dontstarve/common/lean_to_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"
   ],
   "tent_placer": [
    "dontstarve/common/tent_craft",
+   "dontstarve/common/lean_to_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"

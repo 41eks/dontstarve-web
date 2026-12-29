@@ -124,6 +124,8 @@ done
 
 `prefabs/tent.lua` 使用四个事件：`dontstarve/common/tent_craft`（建成时）、`dontstarve/common/tent_sleep`（睡觉时每个 `sleep_loop` 周期的第 33、47 帧各播一次）、`tent_dis_pre` 和 `tent_dis_twirl`（耐久用尽时的 `destroy`，后者延迟 16 帧）。`dontstarve.fev` 解析：`tent_craft` 的 sounddef 1323 是 `common.fsb` 的 `tent_craft_2.wav`（file_index 183，`-s 184`，由 `mirror-sounds.py` 镜像为 Ogg）；`tent_sleep` 的 sounddef 1334 在 `sfx.fsb` 的 11 个 `tent_sleep_loop1..11.wav` 中等权选一个（file_index 394–404，`-s 395..405`，其中 `loop10`/`loop11` 排在 `loop2` 之前）；`tent_dis_pre` 的 sounddef 171 是 `common.fsb` 的 `Tent_dissappear_pre.wav`（file_index 102，`-s 103`）；`tent_dis_twirl` 的 sounddef 172 是 `Tent_dissappear_twirl.wav`（file_index 103，`-s 104`）。后三个事件的 13 份样本均用 `-m -s` 核对流名，再以 `-i` 导出，与源目录已有的 `<bank>.fsb#<index>.wav` 字节一致；四个事件在 `sound.ts` 中均为一次性播放。
 
+同文件的 `siestahut` 建成时播放 `dontstarve/common/lean_to_craft`：sounddef 1320 是 `common.fsb` 的 `siesta_canopy_craft.wav`（file_index 182，`-s 183`，由 `mirror-sounds.py` 镜像为 Ogg），一次性播放。它睡觉时不播放 `tent_sleep`，拆除声与帐篷相同。
+
 ### 建筑燃烧声
 
 `prefabs/gunpowder.lua` 的引信声 `dontstarve/common/blackpowder_fuse_LP` 与 `explode_small.lua` 的爆炸声 `dontstarve/common/blackpowder_explo` 以 `fev-events.py` 解析 `sound/dontstarve.fev`：前者 sounddef 614 → `sfx/objects/blackpowder_fuse_LP.wav`，bank `common`、零基 file_index 146（`-s 147`），循环；后者 sounddef 615 在 `blackpowder_explo_1..3.wav` 中等权选一（file_index 143–145，`-s 144..146`），一次性。四份样本用 `-m -s` 核对流名后以 `-i` 导出为 `common.fsb-144..147.wav`，与源目录已有的 `common.fsb#<index>.wav` 字节一致。引信声由火药各自创建音源，熄灭、爆炸或移除时停止；爆炸声由 `WorldFx` 的 `explode_small` 在生成时播放。

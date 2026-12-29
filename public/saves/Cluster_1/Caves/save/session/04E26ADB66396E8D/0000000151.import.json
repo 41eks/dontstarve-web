@@ -549,6 +549,7 @@
     "nightlight",
     "magician_chest",
     "tent",
+    "siestahut",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -1120,6 +1121,10 @@
       "imported": 0
     },
     "tent": {
+      "source": 0,
+      "imported": 0
+    },
+    "siestahut": {
       "source": 0,
       "imported": 0
     },

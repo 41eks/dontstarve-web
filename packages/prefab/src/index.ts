@@ -150,7 +150,7 @@ export {
   treasureChestPrefabs,
   type TreasureChestId,
 } from './treasurechest';
-export { TENT_ID, TENT_PLACER, tentPrefabs, TentInstance } from './tent';
+export { SIESTAHUT_ID, SIESTAHUT_PLACER, TENT_ID, TENT_PLACER, tentPrefabs, TentInstance } from './tent';
 export { MOONBASE_ID, MOONBASE_PLACER, moonbasePrefabs, MoonbaseInstance } from './moonbase';
 export { MOONDIAL_ID, MOONDIAL_PLACER, moondialPrefabs, MoondialInstance } from './moondial';
 export {

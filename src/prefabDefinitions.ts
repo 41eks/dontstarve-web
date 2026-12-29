@@ -359,7 +359,7 @@ import {
 } from '@dontstarve-web/prefab/cave_banana_tree';
 import { mushroomPlantRegistration } from '@dontstarve-web/prefab/mushroom_plant';
 import { mushtreeRegistration, MUSHTREE_GROWTH_STAGES, MUSHTREE_GROWTH_TIME } from '@dontstarve-web/prefab/mushtree';
-import { TENT_ID, TENT_USES } from '@dontstarve-web/prefab/tent';
+import { SIESTA_CANOPY_USES, SIESTAHUT_ID, TENT_ID, TENT_USES } from '@dontstarve-web/prefab/tent';
 import { BUILDING_PREFAB_IDS } from './placeableBuilding';
 import { INVENTORY_ITEM_SPECS } from './inventoryItems';
 import type { AnimationArchiveSpec } from '@dontstarve-web/animation/preloadArchives';
@@ -2057,12 +2057,14 @@ function equipmentModel(
 const sewingMannequin = equipmentModel(['building', 'savedrotation'], 'mannequin');
 /** punchingbag.lua on_save; health.lua saves its own record. */
 const punchingBag = equipmentModel(['building', 'health'], 'punching bag', true);
-const tent = componentParser({
-  keys: ['building', 'finiteuses', 'lunarhailbuildup'],
-  finiteUses: TENT_USES,
-  burntStructure: true,
-  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
-});
+/** tent.lua's two prefabs, by their uses. */
+const tent = (finiteUses: number) =>
+  componentParser({
+    keys: ['building', 'finiteuses', 'lunarhailbuildup'],
+    finiteUses,
+    burntStructure: true,
+    lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
+  });
 const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
 const wall = componentParser({ keys: ['health'] });
 const fence = componentParser({ keys: ['fence'] });
@@ -2832,7 +2834,8 @@ const WORLD_PREFAB_DEFINITIONS = {
       [OCEAN_TRAWLER_ID]: oceanTrawler,
       [SCULPTING_TABLE_ID]: sculptingTable,
       [BIRDCAGE_ID]: birdcage,
-      [TENT_ID]: tent,
+      [TENT_ID]: tent(TENT_USES),
+      [SIESTAHUT_ID]: tent(SIESTA_CANOPY_USES),
       [MOONBASE_ID]: moonbase,
       [WOOD_CHAIR_ID]: woodChair,
       ...mapPrefabs(FURNITURE_TABLE_IDS, id => furnitureTable(BURNABLE_TABLE_IDS.includes(id))),

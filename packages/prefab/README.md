@@ -126,7 +126,12 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `c_give("tent")` 被拒绝。`c_save()` 保存位置、皮肤（`tent_an`、`_ancient`、`_beach`、`_chess`、`_circus`、`_kid`、`_leaf`、`_spider`）、
 `finiteuses.uses`（1～15）、`building.burnt` 和 `lunarhailbuildup`，睡眠者不入档。夜间睡觉每秒回复 2 点生命、扣 1 点饥饿，并按 1／秒干燥；
 醒来扣 1 次耐久并把循环 `idle` 排到 `sleep_loop` 之后；最后一次用完时播 `destroy`，播完移除。被点燃时叫醒睡眠者，烧毁后循环 `burnt` 并移除
-`sleepingbag`。锤 4 次拆除。玩家还没有 `temperature` 组件，所以 `temperaturetick`（升到 40 度）对玩家暂不生效。同文件的 `siestahut` 未移植。
+`sleepingbag`。锤 4 次拆除。玩家还没有 `temperature` 组件，所以 `temperaturetick`（升到 40 度）对玩家暂不生效。
+
+遮阳篷 `siestahut`（同在 `tent.ts`，数据来自 `generated/siestahut.schema.ts`）：`c_spawn("siestahut")` 在鼠标位置生成满耐久（15）的遮阳篷，
+无额外参数；`c_give("siestahut")` 被拒绝。存档字段与 `tent` 相同，皮肤为 `siestahut_cawnival`、`_mystical`、`_swamp`。它只能白天睡，
+每秒扣 1/3 点饥饿，睡觉和醒来不换动画、不播睡眠声；`temperaturetick` 降到 40 度，同样对玩家暂不生效。`siestahut_cawnival` 生成 1～2.2 秒后
+长出跟随 `siesta_canopy_shadow` 符号的 `carnival_sparkle_bush` 特效，换肤或移除时消失。
 
 肉块雕像 `resurrectionstatue`（`resurrectionstatue.ts`）按 `resurrectionstatue.lua` 组装，数据来自
 `generated/resurrectionstatue.schema.ts`。`c_spawn("resurrectionstatue")` 生成未附体的雕像，无 `c_give`；`c_save()` 保存位置、皮肤
@@ -406,7 +411,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 `@dontstarve-web/prefab/stafflight` 的 `StaffLightInstance` 按 `stafflight.lua` 的 `fn()` 组装矮星（`stafflight`）和极光（`staffcoldlight`）：
 标签、`heater`、`sanityaura`、`hauntable`、`timer`，矮星另有 `propagator`。`staffLightPrefabs` 提供两颗星的构造与资源声明，由应用注册到全局唯一的 `PrefabEntityManager`（`prefabInstance.ts`）；所有已迁移的 prefab 共用其实体集合、显示生命周期与共享 archive 缓存；存档按组件写入（`components.timer` 即 `timer.lua` 的 `OnSave`）。`PrefabEntityDefinition` 还可以声明 `physics`（`Make*Physics` 与半径）和 `minimapIcon`，`pond` 用它们声明障碍物碰撞和地图图标。
 
-`BuildingPlacer` 显示已预付配方的预览。左键将放置点、旋转及皮肤交给 `Builder.MakeRecipeAtPoint`。`BUILD` 在状态图命中帧重验落点、生成建筑并结算预付配方。右键取消预览后，预付配方仍保存在库存中。`src/placeableBuilding.ts` 的 `MANAGED_BUILDING_PLACERS` 用它；所有建筑（`cookpot`、`bookstation`、`wardrobe`、`campfire`、`nightlight`、`pighouse`、`rabbithouse`，`firepit`，`tent`、`moonbase`、`moondial`、`sculptingtable`、`winterometer`、`lightning_rod`、`pighead`、`mermhead`、`birdcage`、四种科技建筑，以及容器建筑 `treasurechest`、`pandoraschest`、`icebox`、`dragonflychest`、`dragonflyfurnace`、`saltbox`、`mushroom_light`、`mushroom_light2`）都登记在 `PrefabEntityManager`，由 `building.ts` 的 `buildingPrefab`／`buildingPlacer` 从 `definitions.json` 声明，存档仍写 `components.building`。这些建筑及其预览（`buildingPlacer(declaration, bank)`，bank 与 `buildingPrefab` 相同）都用共享 archive sprite 绘制，AnimState 的符号／build 覆盖和 `SetPercent` 姿态（`winterometer`、`sculptingtable`、`moondial`、`moonbase`、`birdcage`）也由 archive 路径执行，prefab 不选择绘制路径。随建筑生成的子实体（`pighead`／`mermhead` 的 `flies`、`moonbase` 的 `positronbeam_*`、`positronpulse`、`staffcoldlightfx`，`rabbithouse` 的 `rabbithouse_yule` 皮肤的 `rabbithouse_yule_glow_fx`）从 `fn` 收到的共享 `SpriteResources` 声明美术，以 `attachFx` 挂在建筑上。容器建筑在 `fn` 中调用 `MakeBuildingContainer`：`SetPersistData` 先由 `Container.OnLoad` 读入 `components.container`，再在 `inst.OnLoad` 之前登记 `world:<prefab>:<entityId>` 地址，新建的建筑则在 `onSpawned` 登记。
+`BuildingPlacer` 显示已预付配方的预览。左键将放置点、旋转及皮肤交给 `Builder.MakeRecipeAtPoint`。`BUILD` 在状态图命中帧重验落点、生成建筑并结算预付配方。右键取消预览后，预付配方仍保存在库存中。`src/placeableBuilding.ts` 的 `MANAGED_BUILDING_PLACERS` 用它；所有建筑（`cookpot`、`bookstation`、`wardrobe`、`campfire`、`nightlight`、`pighouse`、`rabbithouse`，`firepit`，`tent`、`siestahut`、`moonbase`、`moondial`、`sculptingtable`、`winterometer`、`lightning_rod`、`pighead`、`mermhead`、`birdcage`、四种科技建筑，以及容器建筑 `treasurechest`、`pandoraschest`、`icebox`、`dragonflychest`、`dragonflyfurnace`、`saltbox`、`mushroom_light`、`mushroom_light2`）都登记在 `PrefabEntityManager`，由 `building.ts` 的 `buildingPrefab`／`buildingPlacer` 从 `definitions.json` 声明，存档仍写 `components.building`。这些建筑及其预览（`buildingPlacer(declaration, bank)`，bank 与 `buildingPrefab` 相同）都用共享 archive sprite 绘制，AnimState 的符号／build 覆盖和 `SetPercent` 姿态（`winterometer`、`sculptingtable`、`moondial`、`moonbase`、`birdcage`）也由 archive 路径执行，prefab 不选择绘制路径。随建筑生成的子实体（`pighead`／`mermhead` 的 `flies`、`moonbase` 的 `positronbeam_*`、`positronpulse`、`staffcoldlightfx`，`rabbithouse` 的 `rabbithouse_yule` 皮肤的 `rabbithouse_yule_glow_fx`）从 `fn` 收到的共享 `SpriteResources` 声明美术，以 `attachFx` 挂在建筑上。容器建筑在 `fn` 中调用 `MakeBuildingContainer`：`SetPersistData` 先由 `Container.OnLoad` 读入 `components.container`，再在 `inst.OnLoad` 之前登记 `world:<prefab>:<entityId>` 地址，新建的建筑则在 `onSpawned` 登记。
 `star_hot.zip` 播放 `appear → idle_loop`，`star_cold.zip` 在 `appear` 后随 `animover` 随机切换三个待机；到期或作祟时走 `kill_light`：
 播放 `disappear`、`persists = false`，1 秒后移除。局部光源由 0.1 秒周期任务脉动，半径 33～36 世界单位。
 寿命（矮星 1440 秒）在全局 `scheduler` 上的 `extinguish` timer 中计时，休眠不暂停；存档保存落点和剩余寿命。

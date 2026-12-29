@@ -133,7 +133,7 @@
 | `GroundPounder`、`RampingSpawner`、`Stunnable` | `packages/componets/src` 的同名类 | `dragonfly.ts` | `GroundPounder` 只移植环形模式，长度字段用 DST 单位；`RampingSpawner` 的第二个构造参数是 `SpawnPrefab` |
 | `Physics:SetMotorVel(x, y, z)` 带竖直分量、`Physics:Stop`、落地 `Teleport(x, 0, z)` | 实例的 `motor`（源单位，前／上／右）由逐帧更新积分到位置，`GetHeight()` 返回源单位高度 | `birds.ts` | 不绑定刚体；只有飞离和下落的鸟会离开地面 |
 | `SetSkin`、皮肤 | `sprite.setSkinSource`，换肤写 `inst.skinId` | `wormhole.ts` | 没有源皮肤就不做 |
-| 皮肤 init_fn 生成 `SKIN_FX_PREFAB` 子实体（`SpawnPrefab(skin_fx[1])` + `entity:SetParent` + `OverrideItemSkinSymbol`），`clear_fn` 移除它 | 在 `fn` 里用 `createRenderEffect` 跟随 `inst.sprite.skinId`：换肤先执行 `clear_fn` 再执行 `init_fn`；子实体按上面 `entity:SetParent` 的写法构造并 `attachFx`，皮肤符号用子实体的 `setSkinSource({ symbols })` 与 `skinId` | `rabbithouse.ts` | 皮肤在读档的 `OnLoad` 之前生效，烧毁的读档再由 `burntup` 移除子实体 |
+| 皮肤 init_fn 生成 `SKIN_FX_PREFAB` 子实体（`SpawnPrefab(skin_fx[1])` + `entity:SetParent` + `OverrideItemSkinSymbol`），`clear_fn` 移除它 | 在 `fn` 里用 `createRenderEffect` 跟随 `inst.sprite.skinId`：换肤先执行 `clear_fn` 再执行 `init_fn`；子实体按上面 `entity:SetParent` 的写法构造并 `attachFx`，皮肤符号用子实体的 `setSkinSource({ symbols })` 与 `skinId` | `rabbithouse.ts`、`tent.ts`（`siestahut_cawnival` 的符号跟随者） | 皮肤在读档的 `OnLoad` 之前生效，烧毁的读档再由 `burntup` 移除子实体 |
 | 皮肤 init_fn 只调 `OverrideItemSkinSymbol(sym, build, sym, ...)` | `PrefabEntityDefinition`／`BuildingDeclaration` 的 `skinSymbols` | `definitions.json` 的 `moondial`、`researchlab4` | 不写 init_fn 或 AnimState override |
 | 皮肤下仍取基础 build 的 symbol、皮肤 archive 自带的动画层 | `baseSymbols`、`skinAnimationBanks`（按皮肤名） | `definitions.json` 的 `researchlab`、`researchlab2` | display 负责合成 |
 

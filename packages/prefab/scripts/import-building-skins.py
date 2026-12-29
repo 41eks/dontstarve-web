@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "saltbox", "tent"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent", "siestahut", "saltbox"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -35,6 +35,13 @@ BASE_ARCHIVES = {
     "tent": ["anim/tent.zip"],
     # saltbox.lua Asset("ANIM", "anim/saltbox.zip"): bank and build in one archive.
     "saltbox": ["anim/saltbox.zip"],
+    # tent.lua siestahut_assets Asset("ANIM", "anim/siesta_canopy.zip"): bank and build in one archive.
+    "siestahut": ["anim/siesta_canopy.zip"],
+}
+# What a skin's fx_prefab draws with, by the skinned prefab.
+SKIN_FX_ARCHIVES = {
+    # carnival_sparkle_bush.lua, which siestahut_init_fn spawns for siestahut_cawnival.
+    "siestahut": ["anim/carnival_sparkle_bush.zip"],
 }
 
 # chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.
@@ -89,7 +96,7 @@ def main():
         for path in paths:
             files[path] = (args.source / path).read_bytes()
 
-    for prefab, paths in EXTRA_ARCHIVES.items():
+    for prefab, paths in [*EXTRA_ARCHIVES.items(), *SKIN_FX_ARCHIVES.items()]:
         if args.prefab is None or args.prefab == prefab:
             for path in paths:
                 files[path] = (args.source / path).read_bytes()
