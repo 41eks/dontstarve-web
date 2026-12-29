@@ -387,29 +387,41 @@ export function apiHints(node) {
  */
 const ROTATION_FACING =
   "has no call of its own: the prefab's instance subclass overrides setRotation to call super.setRotation(degrees) and then this.sprite.setFacingRotation(degrees, ";
+/** The facings changed after the constructor, as a component or a stategraph does: a later setRotation has to keep them. */
+const switchedFacing = (call, port) =>
+  ` Where it changes at run time, the subclass keeps the number of facings, its setRotation uses it, and the code calls inst.${call} of that subclass (${port}); PrefabInstance has none.`;
 const HANDLE_NOTES = new Map([
   ['entity:AddTransform', "has no TS call: the PrefabInstance's Transform, made by its constructor, is the root."],
   [
     'entity:AddAnimState',
     "has no TS call: inst.AnimState is made on first use; an fn with archive art declares it with inst.sprite.setAnimState(inst.AnimState.json, sprites.archives), sprites being the fn's SpriteResources.",
   ],
-  ['Transform:SetFourFaced', ROTATION_FACING + '4) (lightninggoat.ts).'],
-  ['Transform:SetSixFaced', ROTATION_FACING + '6) (beefalo.ts).'],
+  [
+    'Transform:SetFourFaced',
+    ROTATION_FACING + '4) (lightninggoat.ts).' + switchedFacing('SetFourFaced()', 'knight.ts'),
+  ],
+  ['Transform:SetSixFaced', ROTATION_FACING + '6) (beefalo.ts).' + switchedFacing('SetSixFaced()', 'knight.ts')],
   [
     'Transform:SetEightFaced',
     ROTATION_FACING +
-      '8); OnGround art that follows the camera calls SetEightFaced(inst, world.cameraFacing) (eightFaced.ts) instead.',
+      '8); OnGround art that follows the camera calls SetEightFaced(inst, world.cameraFacing) (eightFaced.ts) instead.' +
+      switchedFacing('SetEightFaced()', 'nightmarecreature.ts'),
   ],
   [
     'Transform:SetTwoFaced',
-    'is written as sprite.setFacing(twoFacingFromRotation(rotation, heading)), following the camera heading (birds.ts).',
+    'is written as sprite.setFacing(twoFacingFromRotation(rotation, heading)), following the camera heading (birds.ts).' +
+      switchedFacing('SetFacings(2)', 'dragonfly.ts'),
   ],
   [
     'Physics:SetMotorVelOverride',
     'is written as inst.physics.SetMotorVelOverride(dstUnitsToWorld(x), y, z) (PhysicsState); it drives the body over the motor until ClearMotorVelOverride (SGrook.ts run_stop).',
   ],
   ['Physics:ClearMotorVelOverride', 'is written as inst.physics.ClearMotorVelOverride() (PhysicsState).'],
-  ['Transform:SetNoFaced', 'is written as this.sprite.setFacing(0) (mandrake_active.ts).'],
+  [
+    'Transform:SetNoFaced',
+    'is written as this.sprite.setFacing(0) (mandrake_active.ts).' +
+      switchedFacing('SetNoFaced()', 'mandrake_active.ts'),
+  ],
 ]);
 
 const SAME = Object.freeze({ port: 'same' });

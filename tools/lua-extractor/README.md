@@ -97,6 +97,10 @@ A call site also describes its arguments and its callee. `args` holds one type p
   component is not ported: `no TS method rider:IsRiding() [Lua (): boolean] (component rider is not ported)`. If the Lua gives
   only a boolean there, a condition or value drafts the call under its Lua name,
   `reader.components.rider!.IsRiding()`, which compiles once the component is ported and declared on the entity.
+- A read or write of a field of another component that is not ported has the same `note`. A write drafts under its Lua
+  names, `this.inst.components.sheltered!.mounted = false`, when the value has a known type; a function, a DST length and
+  a field with a property setter keep the hole alone. The assignment is one `TODO<void>`, since only a target that TS
+  declares can be code with a hole for its value.
 - `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
@@ -505,6 +509,7 @@ Drafts also cover these forms:
 | `SpawnPrefab("explode_small").Transform:SetPosition(inst.Transform:GetWorldPosition())` | `inst.worldServices?.fx?.spawn("explode_small", inst.getPosition())` for a prefab in `world_fx.ts` `FX_PREFABS`, otherwise `inst.worldServices?.spawnPrefab?.(id, inst.getPosition())` |
 | `Vector3(x, y, z)`, `Vector3(inst.Transform:GetWorldPosition())`, `inst:GetPosition()` | `new Vector3(x, y, z)`, `inst.getPosition()`, `inst.getPosition()` |
 | `pos - pos0`, `pos0 + d`, `diff * s`, `v / s`, `-v`, `a == b` between Vector3 values | `pos.clone().sub(pos0)`, `pos0.clone().add(d)`, `diff.clone().multiplyScalar(s)`, `v.clone().divideScalar(s)`, `v.clone().negate()`, `a.equals(b)` (a local is a vector when every value assigned to it is; a new vector is not copied again) |
+| `x.AnimState:OverrideSymbol(s, build, src)`, `x.AnimState:OverrideItemSkinSymbol(s, skin, src, inst.GUID, build)` (`--state-drafts`) | `x.AnimState.OverrideSymbol(s, build, src)`, `x.AnimState.OverrideItemSkinSymbol(s, skin, src, String(inst.entityId), build)`: arguments go by their Lua names, also one of unknown type, which the port declares; a nil or another number of arguments keeps the hole |
 | `v:LengthSq()`, `v:Length()`, `v:Dot(w)`, `v:DistSq(w)`, `v:Dist(w)`, `v:Cross(w)`, `v:GetNormalized()` | `v.lengthSq()`, `v.length()`, `v.dot(w)`, `v.distanceToSquared(w)`, `v.distanceTo(w)`, `v.clone().cross(w)`, `v.clone().normalize()` (`Normalize`, `Get` and `GetNormalizedAndLength` get no draft) |
 | `inst.Transform:SetPosition(v:Get())`, `SetPosition(other.Transform:GetWorldPosition())`, `SetPosition(x, y, z)` | `inst.copyPosition(v)`, `inst.copyPosition(other.getPosition())`, `inst.setPosition(x, y, z)` |
 | `math.sqrt(x)`, `math.atan(y, x)`, `math.pi`, `math.huge` | `Math.sqrt(x)` (also `abs`, `floor`, `ceil`, `sin`, `cos`, `tan`, `asin`, `acos`, `exp`, one-argument `log`, `pow`), `Math.atan2(y, x)`, `Math.PI`, `Infinity` |

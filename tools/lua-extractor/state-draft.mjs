@@ -593,6 +593,9 @@ export function createStateDrafter(
     const isNew = !declared && isOwn && receiver === 'component';
     // A task drafts as Lua writes it, whatever type the port keeps it as: the port adapts it.
     const isTask = fact(target)?.receiver === 'Task';
+    if (receiver === 'component' && !isOwn && !isPortedComponent(owner)) {
+      return unportedWrite(target, rhs, value, base);
+    }
     if (
       isNew
         ? ported?.unreadable.has(name) || ported?.methods.has(name)
@@ -632,6 +635,25 @@ export function createStateDrafter(
           : value;
     const path = `${base}${receiver === 'component' && target.base.type === 'MemberExpression' ? '!.' : '.'}${name}`;
     return write === 'set' ? { call: `${path}.set(${code})` } : { place: path, value: code };
+  }
+
+  /**
+   * A write of a field of another component that is not ported, under its Lua name: `x.components.sheltered!.mounted =
+   * false`. A value of no known type, a function, a length and a field with a property setter keep the hole.
+   */
+  function unportedWrite(target, rhs, value, base) {
+    const name = target.identifier.name;
+    const isNil = rhs.type === 'NilLiteral';
+    const given = isNil ? ['undefined'] : allTypes(rhs);
+    const { unit, valueType, arity } = fact(rhs) ?? {};
+    const isLength =
+      ['dst', 'dst²', 'world', 'world²'].includes(unit) ||
+      (namesLength(name) && given?.includes('number') && rhs.value !== 0);
+    if (!given || isLength || valueType === 'function' || arity || site(target).setter) {
+      return undefined;
+    }
+    const member = target.base.type === 'MemberExpression' ? '!.' : '.';
+    return { place: `${base}${member}${name}`, value: isNil ? 'undefined' : value };
   }
 
   /** An assignment of any number of targets, each written as it is alone. */
@@ -884,6 +906,35 @@ export function createStateDrafter(
     return isFrame ? (draftSpriteCall(node, self, { draftExpression }, namedReference) ?? undefined) : undefined;
   }
 
+  /**
+   * `x.AnimState:OverrideSymbol(symbol, build, source)` and `OverrideItemSkinSymbol(symbol, skin, source, guid, build)` by
+   * the names in them: only an AnimState has these methods, which take builds by their Lua names. TS keeps an entity's
+   * GUID as the string `entityId`.
+   */
+  function symbolOverride(node, self) {
+    const method = node.base?.indexer === ':' ? node.base.identifier.name : undefined;
+    const args = node.arguments;
+    if (
+      node.type !== 'CallExpression' ||
+      !(method === 'OverrideSymbol' ? args.length === 3 : method === 'OverrideItemSkinSymbol' && args.length === 5)
+    ) {
+      return undefined;
+    }
+    const receiver = namedReference(node.base.base, self);
+    const wanted = ownerMember(`InstanceAnimState.${method}`)?.types;
+    const parts = args.map((arg, index) => {
+      if (method === 'OverrideItemSkinSymbol' && index === 3) {
+        const isGuid = arg.type === 'MemberExpression' && arg.identifier.name === 'GUID';
+        const entity = isGuid ? namedReference(arg.base, self) : undefined;
+        const guid = isGuid ? entity && `${entity}.entityId` : namedValue(arg, self);
+        return guid && `String(${guid})`;
+      }
+      const accepts = arg.type !== 'NilLiteral' && mayAccept(wanted?.[index] && knownTypes(wanted[index]), types(arg));
+      return accepts ? namedValue(arg, self) : undefined;
+    });
+    return receiver && parts.every(Boolean) ? `${receiver}.${method}(${parts.join(', ')})` : undefined;
+  }
+
   function renderDraftStatement(node, hole, returnType, self) {
     let draft;
     switch (node.type) {
@@ -905,6 +956,7 @@ export function createStateDrafter(
           mappedCall(node.expression, self, true) ??
           vectorPlacement(node.expression, self) ??
           namedFrame(node.expression, self) ??
+          symbolOverride(node.expression, self) ??
           draftTableInsert(node.expression, self, syntax) ??
           draftTableRemove(node.expression, self, syntax, false) ??
           (inWorldUnits(node.expression.arguments)

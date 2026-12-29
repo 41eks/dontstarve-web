@@ -312,6 +312,7 @@ end`;
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
   assert.match(output, /API map: entity:AddTransform has no TS call/);
   assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
+  assert.match(output, /API map: Transform:SetFourFaced .*at run time, .* calls inst\.SetFourFaced\(\)/);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
@@ -832,6 +833,58 @@ end`;
     // The component is ported, without the method; a receiver of no known class stays unknown.
     assert.match(output, /State: no TS method health:NoSuchMethod\(\)(?!.*is not ported)/);
     assert.match(output, /State: unknown call other:Remove\(\)/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('symbol overrides draft by the names in them, with the GUID as the entity id', () => {
+  const source = `local function f(inst, owner, saddler, skin_build)
+  owner.AnimState:OverrideSymbol("swap_object", "swap_axe", "swap_axe")
+  owner.AnimState:OverrideSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol)
+  owner.AnimState:OverrideItemSkinSymbol("swap_object", skin_build, "swap_axe", inst.GUID, "swap_axe")
+  owner.AnimState:OverrideItemSkinSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol, saddler.skin_guid, "saddle_basic")
+  owner.AnimState:OverrideSymbol("swap_object", nil, "swap_axe")
+  owner.AnimState:OverrideSymbol("swap_object", 1, "swap_axe")
+end`;
+  const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
+  assert.deepEqual(
+    [...output.matchAll(/\/\/ JS draft: (.*)/g)].map(([, draft]) => draft),
+    [
+      'owner.AnimState.OverrideSymbol("swap_object", "swap_axe", "swap_axe");',
+      'owner.AnimState.OverrideSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol);',
+      'owner.AnimState.OverrideItemSkinSymbol("swap_object", skin_build, "swap_axe", String(inst.entityId), "swap_axe");',
+      'owner.AnimState.OverrideItemSkinSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol, String(saddler.skin_guid), "saddle_basic");',
+    ],
+  );
+});
+
+test('a field write of an unported component says so and drafts, unless a setter, length or unknown value is in it', () => {
+  const root = mkdtempSync(join(tmpdir(), 'unported-'));
+  try {
+    mkdirSync(join(root, 'components'));
+    writeFileSync(
+      join(root, 'components/exampleshelter.lua'),
+      `local function onlevel(self, level) self.inst:PushEvent("level") end
+local ExampleShelter = Class(function(self, inst) self.inst = inst; self.mounted = false; self.level = 1 end, nil, { level = onlevel })
+return ExampleShelter`,
+    );
+    const source = `local function f(inst, other)
+  inst.components.exampleshelter.mounted = false
+  inst.components.exampleshelter.mounted = nil
+  inst.components.exampleshelter.level = 2
+  inst.components.exampleshelter.range = 4
+  inst.components.exampleshelter.mounted = other.foo
+  inst.components.exampleshelter.fn = function() end
+  inst.components.health.nofadeout = true
+end`;
+    const output = emitPrefabScaffold(source, 'prefabs/example.lua', { ...options, luaRoot: root });
+    assert.match(output, /write exampleshelter\.mounted: boolean \(component exampleshelter is not ported\)/);
+    assert.doesNotMatch(output, /component [Hh]ealth is not ported/);
+    assert.deepEqual(
+      [...output.matchAll(/\/\/ JS draft: (.*exampleshelter.*)/g)].map(([, draft]) => draft),
+      ['inst.components.exampleshelter!.mounted = false;', 'inst.components.exampleshelter!.mounted = undefined;'],
+    );
   } finally {
     rmSync(root, { recursive: true });
   }

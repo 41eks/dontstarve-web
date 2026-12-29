@@ -507,7 +507,11 @@ export function analyzeState(
     const optional =
       base.receiver === 'component' ? componentClass(base.owner)?.optional.has(name) : declared?.optional;
     const own = base.receiver !== 'component' || !className || base.owner.toLowerCase() === className.toLowerCase();
-    const foreign = !own && readOthers && lua && !collecting ? foreignFields(lua, base.owner)(name) : undefined;
+    // Of a component that is not ported, the Lua alone tells the type and the setter, also to a file of no component.
+    const isUnported =
+      base.receiver === 'component' && (!className || !own) && !collecting && !isPortedComponent(base.owner);
+    const foreign =
+      (!own || isUnported) && readOthers && lua && !collecting ? foreignFields(lua, base.owner)(name) : undefined;
     const isInst = name === 'inst' && base.receiver === 'component';
     const engineType = base.receiver === 'EntityScript' ? ENTITY_FIELDS.get(name) : undefined;
     const luaType = engineType ?? foreign?.type ?? fieldTypes.get(owner);
@@ -528,6 +532,7 @@ export function analyzeState(
         ? { setter: { ...setter, ...(foreign ? { file: `components/${base.owner.toLowerCase()}.lua` } : {}) } }
         : {}),
       ...(value ? inputs([value]) : {}),
+      ...(isUnported ? { note: `component ${base.owner} is not ported` } : {}),
     });
     if (name === 'inst' && base.receiver === 'component') {
       return entity;
