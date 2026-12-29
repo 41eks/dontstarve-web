@@ -12,7 +12,8 @@ export class Transform {
   readonly #model: Group;
   readonly #onDirty: TransformDirtyHandler;
   #tracker?: TileTracker;
-  readonly #areas = new Map<TileStateQuery, { area: Memo<boolean> | undefined; owners: number }>();
+  /** No map until the first getTileActivity with a query. */
+  #areas?: Map<TileStateQuery, { area: Memo<boolean> | undefined; owners: number }>;
   readonly #syncTile = () => {
     this.#tracker?.sync();
   };
@@ -111,10 +112,11 @@ export class Transform {
     if (!query) {
       return undefined;
     }
-    let entry = this.#areas.get(query);
+    const areas = (this.#areas ??= new Map());
+    let entry = areas.get(query);
     if (!entry) {
       entry = { area: query(this.tileTracker.tile), owners: 0 };
-      this.#areas.set(query, entry);
+      areas.set(query, entry);
     }
     entry.owners++;
     const owned = entry;
@@ -124,9 +126,9 @@ export class Transform {
         return;
       }
       released = true;
-      if (--owned.owners === 0 && this.#areas.get(query) === owned) {
+      if (--owned.owners === 0 && areas.get(query) === owned) {
         owned.area?.dispose();
-        this.#areas.delete(query);
+        areas.delete(query);
       }
     });
     return entry.area;
@@ -134,9 +136,9 @@ export class Transform {
 
   dispose(): void {
     this.#model.removeEventListener('added', this.#syncTile);
-    for (const { area } of this.#areas.values()) {
+    for (const { area } of this.#areas?.values() ?? []) {
       area?.dispose();
     }
-    this.#areas.clear();
+    this.#areas?.clear();
   }
 }

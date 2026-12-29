@@ -256,26 +256,29 @@ function deleted<K, V>(map: ReadonlyMap<K, V>, key: K): Map<K, V> {
   return next;
 }
 
+/** What every AnimState starts from. Shared by all of them: the setters copy a collection before changing it. */
+const EMPTY_ANIM_STATE: AnimStateJson = {
+  overrides: new Map(),
+  overrideBuilds: [],
+  hiddenLayers: new Set(),
+  hiddenSymbols: new Set(),
+  shownLayers: new Set(),
+  shownSymbols: new Set(),
+  symbolLightOverrides: new Map(),
+  symbolMultColours: new Map(),
+  blooms: new Set(),
+  exchanges: [],
+  attachments: [],
+};
+
 /**
  * AnimState symbol overrides and visibility, independent of prefab IDs and equipment slots. Art is named, not loaded.
  * The Lua-style setters each write a new `json` snapshot that copies only the collection they change.
  */
 export class AnimState {
   /** RegisterBuild's names; they only resolve archive names and are not part of the snapshot. */
-  private readonly builds = new Map<string, string>();
-  private readonly state = createSignal<AnimStateJson>({
-    overrides: new Map(),
-    overrideBuilds: [],
-    hiddenLayers: new Set(),
-    hiddenSymbols: new Set(),
-    shownLayers: new Set(),
-    shownSymbols: new Set(),
-    symbolLightOverrides: new Map(),
-    symbolMultColours: new Map(),
-    blooms: new Set(),
-    exchanges: [],
-    attachments: [],
-  });
+  private builds?: Map<string, string>;
+  private readonly state = createSignal(EMPTY_ANIM_STATE);
   readonly json = readonlySignal(this.state);
 
   private update(patch: (state: AnimStateJson) => Partial<AnimStateJson>): void {
@@ -284,10 +287,10 @@ export class AnimState {
   }
   /** Names a build whose archive is not `<name>.zip`, such as a skin under `dynamic/`. */
   RegisterBuild(name: string, archive: string): void {
-    this.builds.set(name, archive);
+    (this.builds ??= new Map()).set(name, archive);
   }
   private archive(build: string): string {
-    return this.builds.get(build) ?? (build.endsWith('.zip') ? build : `${build}.zip`);
+    return this.builds?.get(build) ?? (build.endsWith('.zip') ? build : `${build}.zip`);
   }
   private archives(source: SymbolSource): readonly string[] {
     return (typeof source === 'string' ? [source] : source).map(build => this.archive(build));
@@ -329,7 +332,7 @@ export class AnimState {
     const skinHash = smallHash(sourceSymbol),
       fallbackHash = smallHash(fallbackSymbol);
     const skins =
-      typeof skin === 'string' && !skin.endsWith('.zip') && !this.builds.has(skin)
+      typeof skin === 'string' && !skin.endsWith('.zip') && !this.builds?.has(skin)
         ? [`dynamic/${skin}.zip`]
         : this.archives(skin);
     this.setOverride(symbol, [
