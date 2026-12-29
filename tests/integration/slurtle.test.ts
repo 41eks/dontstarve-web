@@ -530,10 +530,10 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
       targets.set(e.id, entity);
       if (e.pickable) {
         const pickable = {
-          canInteractWith: true,
-          canBePicked: true,
+          caninteractwith: true,
+          canbepicked: true,
           Pick({ giveItem }: { giveItem(itemId: string, count: number): void }) {
-            pickable.canBePicked = false;
+            pickable.canbepicked = false;
             giveItem('rock_avocado_fruit', 3);
             return true;
           },

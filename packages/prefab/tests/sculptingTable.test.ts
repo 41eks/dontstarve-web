@@ -131,16 +131,16 @@ it('accepts one marble or cutstone, hands it back on PICK and restores it from a
     expect(heldBlock(model)).toEqual([{ archive: 'marble.zip', symbol: smallHash('marble01') }]);
 
     // pickable.lua Pick: the product goes to the picker, then the block disappears and the slot reopens.
-    expect(pickable!.pick({ giveItem: () => false })).toBe(false);
+    expect(pickable!.Pick({ giveItem: () => false })).toBe(false);
     expect(play).toHaveBeenCalledTimes(2);
     const doer = { giveItem: vi.fn(() => true) };
-    expect(pickable!.pick(doer)).toBe(true);
+    expect(pickable!.Pick(doer)).toBe(true);
     expect(play).toHaveBeenCalledTimes(3);
     expect(play).toHaveBeenLastCalledWith(itemSound, model.position);
     expect(doer.giveItem).toHaveBeenCalledWith('marble', 1, expect.anything());
     expect(heldBlock(model)).toBeUndefined();
     expect(prefabInstance(model)!.listTags()).not.toContain('pickable');
-    expect(pickable!.pick(doer)).toBe(false);
+    expect(pickable!.Pick(doer)).toBe(false);
     expect(play).toHaveBeenCalledTimes(3);
     expect(placement.exportRecords()[0].record.components).not.toHaveProperty('sculptingtable');
     const cutstone = offer('cutstone');

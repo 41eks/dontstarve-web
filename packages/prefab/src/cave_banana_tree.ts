@@ -166,13 +166,13 @@ function tree_chopped(inst: CaveBananaTreeInstance, worker?: Worker): void {
   if (
     // Lua 67
     inst.components.pickable !== undefined &&
-    inst.components.pickable.canBePicked
+    inst.components.pickable.canbepicked
   ) {
     // Lua 68
     inst.components.lootdropper.SpawnLootPrefab('cave_banana');
   }
   // Lua 70
-  inst.components.pickable.canInteractWith = false;
+  inst.components.pickable.caninteractwith = false;
   // Lua 71
   inst.components.workable.SetWorkable(false);
   // Lua 72-73: PlayAnimation("fall") and ListenForEvent("animover", setupstump). playOnce completes at once when the
@@ -206,7 +206,7 @@ function tree_startburn(inst: CaveBananaTreeInstance): void {
     inst.components.pickable !== undefined
   ) {
     // Lua 86
-    inst.components.pickable.canInteractWith = false;
+    inst.components.pickable.caninteractwith = false;
   }
 }
 
@@ -216,7 +216,7 @@ function tree_burnt(inst: CaveBananaTreeInstance): void {
   const burnt_tree = inst.world.spawnPrefab(CAVE_BANANA_BURNT_ID, inst.position);
   if (burnt_tree instanceof CaveBananaBurntInstance) {
     // Lua 93
-    burnt_tree.no_banana = inst.components.pickable === undefined || !inst.components.pickable.canBePicked;
+    burnt_tree.no_banana = inst.components.pickable === undefined || !inst.components.pickable.canbepicked;
     if (
       // Lua 94
       burnt_tree.no_banana
@@ -239,7 +239,7 @@ function tree_onsave(inst: CaveBananaTreeInstance, data: EntityPersistData): voi
     // Lua 102
     data.burnt = true;
     // Lua 103: the record keeps no_banana only when true; a false one loads the same.
-    if (inst.components.pickable === undefined || !inst.components.pickable.canBePicked) {
+    if (inst.components.pickable === undefined || !inst.components.pickable.canbepicked) {
       data.no_banana = true;
     }
   }
@@ -261,7 +261,7 @@ function tree_onload(inst: CaveBananaTreeInstance, data: EntityPersistData | und
         inst.components.pickable !== undefined
       ) {
         // Lua 111
-        inst.components.pickable.canBePicked = false;
+        inst.components.pickable.canbepicked = false;
       }
       // Lua 113
       tree_burnt(inst);
@@ -287,20 +287,12 @@ function tree_fn(world: CaveBananaTreeWorld): CaveBananaTreeInstance {
   inst.sprite.setFrameAt(Math.random());
 
   // Lua 146-152: pickable with its picksound, SetUp and the four callbacks.
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    undefined,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    { onEmpty: () => makeemptyfn(inst) },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
   pickable.SetUp('cave_banana', CAVE_BANANA_GROW_TIME);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
   pickable.makefullfn = () => makefullfn(inst);
 
   // Lua 154

@@ -10,7 +10,10 @@ export interface PickActor {
     sanity?: { DoDelta(delta: number): void };
     skilltreeupdater?: { IsActivated(skill: string): boolean };
     combat?: Pick<Combat, 'GetAttacked'>;
-    inventory?: { EquipHasTag(tag: string): boolean; GiveItem?(item: ItemEntity, source?: THREE.Vector3): boolean };
+    inventory?: {
+      EquipHasTag(tag: string): boolean | undefined;
+      GiveItem?(item: ItemEntity, source?: THREE.Vector3): boolean;
+    };
   };
 }
 
@@ -28,12 +31,12 @@ export interface PreparedPickDoer extends PickDoer {
 export type PreparePickDoer = (itemId: string, count: number, entity?: ItemEntity) => PreparedPickDoer;
 
 export interface PickableComponent {
-  readonly canBePicked: boolean;
+  readonly canbepicked: boolean;
   readonly product?: string;
-  readonly numToHarvest?: number;
+  readonly numtoharvest?: number;
   readonly quickpick?: boolean;
   readonly productEntity?: ItemEntity;
-  pick(doer: PickDoer): boolean;
+  Pick(doer: PickDoer): boolean;
 }
 
 /** The inventory a picker's product goes to: it spawns the product, takes it, or drops it at the doer when full. */

@@ -155,7 +155,7 @@ function ForceOff(inst: LightFlierFlowerInstance): void {
 }
 
 function ForceOn(inst: LightFlierFlowerInstance): void {
-  if (!inst.components.pickable.canBePicked) {
+  if (!inst.components.pickable.canbepicked) {
     return;
   }
   SetLightState(inst, 'ON');
@@ -172,7 +172,7 @@ function TurnOff(inst: LightFlierFlowerInstance): void {
 }
 
 function TurnOn(inst: LightFlierFlowerInstance): void {
-  if (!inst.components.pickable.canBePicked || inst.light_state !== 'CHARGED') {
+  if (!inst.components.pickable.canbepicked || inst.light_state !== 'CHARGED') {
     return;
   }
   SetLightState(inst, 'ON');
@@ -200,7 +200,7 @@ function CancelCallForLightflierTask(inst: LightFlierFlowerInstance): void {
 
 function CallForLightflier(inst: LightFlierFlowerInstance): void {
   const { pickable, childspawner } = inst.components;
-  if (pickable.canBePicked || childspawner.numchildrenoutside < TARGET_NUM_CHILDREN_OUTSIDE) {
+  if (pickable.canbepicked || childspawner.numchildrenoutside < TARGET_NUM_CHILDREN_OUTSIDE) {
     CancelCallForLightflierTask(inst);
     return;
   }
@@ -227,7 +227,7 @@ function ontimerdone(inst: LightFlierFlowerInstance, { name }: EntityEventData['
     Recharge(inst);
   } else if (name === 'turnoff') {
     TurnOff(inst);
-    if (inst.components.pickable.canBePicked) {
+    if (inst.components.pickable.canbepicked) {
       inst.components.pickable.Pick();
     }
   }
@@ -250,7 +250,7 @@ function onpickedfn(inst: LightFlierFlowerInstance, picker: unknown): void {
   inst.sprite.playOnce('picking');
   inst.sprite.pushAnimation(inst.components.pickable.IsBarren() ? 'idle_dead' : 'picked', false);
   // Do not regrow until the population is lower than max.
-  inst.components.pickable.pause();
+  inst.components.pickable.Pause();
   StartCallForLightflierTask(inst);
 }
 
@@ -263,7 +263,7 @@ function makeemptyfn(inst: LightFlierFlowerInstance): void {
 
 function OnIgnite(inst: LightFlierFlowerInstance): void {
   TurnOff(inst);
-  if (inst.components.pickable.canBePicked) {
+  if (inst.components.pickable.canbepicked) {
     inst.components.pickable.Pick();
   } else if (inst.sprite.currentAnimation === 'picking') {
     inst.sprite.pushAnimation('picked', false);
@@ -324,7 +324,7 @@ function OnSave(flower: LightFlierFlowerInstance, data: EntityPersistData): void
   data.lightflierFlower = {
     variant: flower.plantname,
     lightState: flower.light_state,
-    ...pickable.exportState(),
+    ...pickable.OnSave(),
     childspawner: children,
     ...(recharge === undefined ? {} : { rechargeSeconds: recharge }),
     ...(turnoff === undefined ? {} : { turnoffSeconds: turnoff }),
@@ -353,8 +353,8 @@ function OnLoad(flower: LightFlierFlowerInstance, data: EntityPersistData): void
   if (saved.turnoffSeconds !== undefined) {
     timer.StartTimer('turnoff', saved.turnoffSeconds);
   }
-  flower._islighton = saved.lightState === 'ON' && pickable.canBePicked;
-  if (!pickable.canBePicked) {
+  flower._islighton = saved.lightState === 'ON' && pickable.canbepicked;
+  if (!pickable.canbepicked) {
     flower.sprite.holdLastFrame('picked');
   } else if (flower._islighton) {
     flower.sprite.start('idle');
@@ -379,7 +379,7 @@ function OnLoadPostPass(flower: LightFlierFlowerInstance, newents: NewEnts, data
     const entity = newents(id);
     return [...flies].find(fly => fly === entity);
   }, saved.childspawner.childrenoutside);
-  if (!pickable.canBePicked && childspawner.numchildrenoutside >= TARGET_NUM_CHILDREN_OUTSIDE) {
+  if (!pickable.canbepicked && childspawner.numchildrenoutside >= TARGET_NUM_CHILDREN_OUTSIDE) {
     StartCallForLightflierTask(flower);
   }
 }
@@ -393,19 +393,12 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
   const colour = 0.75 + random(world) * 0.25;
   inst.sprite.setColour([colour, colour, colour]);
   addComponent(inst, 'timer', Timer);
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    LIGHTFLIER_FLOWER_REGROW_TIME,
-    1,
-    (picker: unknown) => onpickedfn(inst, picker),
-    () => onregenfn(inst),
-    undefined,
-    { onEmpty: () => makeemptyfn(inst) },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = (_inst, picker) => onpickedfn(inst, picker);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.SetUp(undefined, LIGHTFLIER_FLOWER_REGROW_TIME);
   addComponent(inst, 'inspectable', Inspectable);
   const childspawner = addComponent(
     inst,
@@ -414,10 +407,10 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     undefined,
     world.random,
   );
-  childspawner.onchildkilled = () => pickable.resume();
+  childspawner.onchildkilled = () => pickable.Resume();
   childspawner.ongohome = () => {
-    if (!pickable.canBePicked) {
-      pickable.regen();
+    if (!pickable.canbepicked) {
+      pickable.Regen();
     }
     ForceOn(inst);
   };

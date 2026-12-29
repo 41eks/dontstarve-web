@@ -56,8 +56,9 @@ test('a property setter has to run with the write, but for one that only copies 
 });
 
 test('a ported field is written as its class declares it', () => {
-  // `paused` is a private signal of Pickable.
-  assert.deepEqual(writes('Pickable', ['self.paused = true']), ['this.paused.set(true)']);
+  // `withered` is a private signal of Witherable, and `paused` a public field of Pickable.
+  assert.deepEqual(writes('Witherable', ['self.withered = true']), ['this.withered.set(true)']);
+  assert.deepEqual(writes('Pickable', ['self.paused = true']), ['this.paused = true']);
   assert.deepEqual(writes('InventoryItem', ['self.canbepickedup = "x"', 'self.canbepickedup = false']), [
     undefined,
     'this.canbepickedup = false',

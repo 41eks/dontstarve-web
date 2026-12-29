@@ -54,10 +54,10 @@ it('registers grass callbacks without a manager or display, including winter pau
     expect(grass.sprite.currentAnimation).toBe('picking');
     s.season.set({ season: 'winter', progress: 0 });
     scheduler.advance(GRASS_REGROW_TIME);
-    expect(pickable.canBePicked).toBe(false);
+    expect(pickable.canbepicked).toBe(false);
     s.season.set({ season: 'autumn', progress: 0 });
     scheduler.advance(GRASS_REGROW_TIME);
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
     expect(grass.sprite.currentAnimation).toBe('grow');
     expect(grass.position.toArray()).toEqual([3, 0, 6]);
 
@@ -71,7 +71,7 @@ it('registers grass callbacks without a manager or display, including winter pau
     expect(grass.isRemoved).toBe(true);
     expect(s.spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['dug_grass']);
     scheduler.advance(GRASS_REGROW_TIME * 2);
-    expect(pickable.state.phase.value).toBe('removed');
+    expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
     expect(s.fetch).not.toHaveBeenCalled();
   } finally {
     grass.remove();

@@ -10,7 +10,6 @@ import { LootDropper } from '../../componets/src/lootdropper';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn, MakeNoGrowInWinter } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -32,7 +31,7 @@ export class MonkeytailInstance extends PrefabInstance {
 function dig_up(inst: MonkeytailInstance): void {
   const { pickable, witherable } = inst.components,
     lootdropper = inst.components.lootdropper!;
-  if (pickable.canBePicked) {
+  if (pickable.canbepicked) {
     lootdropper.SpawnLootPrefab(pickable.product!);
   }
   lootdropper.SpawnLootPrefab(witherable?.IsWithered() ? 'cutreeds' : 'dug_monkeytail');
@@ -93,25 +92,16 @@ function fn(world: PlantPrefabWorld): MonkeytailInstance {
   inst.sprite.setFrameAt(Math.random());
 
   // TUNING.MONKEYTAIL_CYCLES + math.random(TUNING.MONKEYTAIL_CYCLES_VAR).
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'cutreeds',
-    MONKEYTAIL_REGROW_TIME,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      maxCycles: 5 + Math.floor(Math.random() * 3),
-      onEmpty: () => makeemptyfn(inst),
-      onBarren: wasempty => makebarrenfn(inst, wasempty),
-      onTransplant: () => ontransplantfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
+  pickable.SetUp('cutreeds', MONKEYTAIL_REGROW_TIME);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.makebarrenfn = (_inst, wasempty) => makebarrenfn(inst, wasempty);
+  pickable.max_cycles = 5 + Math.floor(Math.random() * 3);
+  pickable.cycles_left = pickable.max_cycles;
+  pickable.ontransplantfn = () => ontransplantfn(inst);
 
   addComponent(
     inst,

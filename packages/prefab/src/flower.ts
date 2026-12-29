@@ -110,19 +110,10 @@ export class FlowerInstance extends PrefabInstance {
     this.addTag('flower');
     this.addTag('cattoy');
     addComponent(this, 'inspectable', Inspectable).getstatus = () => GetStatus(this);
-    const pickable = addComponent(
-      this,
-      'pickable',
-      Pickable,
-      'petals',
-      10,
-      1,
-      doer => onpickedfn(this, doer?.picker),
-      undefined,
-      undefined,
-      { onRemove: () => this.remove() },
-    );
+    const pickable = addComponent(this, 'pickable', Pickable);
     pickable.picksound = 'dontstarve/wilson/pickup_plants';
+    pickable.SetUp('petals', 10);
+    pickable.onpickedfn = (_inst, picker) => onpickedfn(this, picker);
     pickable.remove_when_picked = true;
     pickable.quickpick = true;
     pickable.wildfirestarter = true;

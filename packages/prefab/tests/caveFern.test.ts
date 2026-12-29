@@ -94,7 +94,7 @@ it('preserves cave fern poses and components across residency, then picks foliag
   const given: string[] = [];
   expect(plantInstance(fern).components.pickable.quickpick).toBe(true);
   expect(
-    plantInstance(fern).components.pickable.pick({
+    plantInstance(fern).components.pickable.Pick({
       giveItem: (id: string) => {
         given.push(id);
         return true;
@@ -102,7 +102,7 @@ it('preserves cave fern poses and components across residency, then picks foliag
     }),
   ).toBe(true);
   expect(
-    plantInstance(withered).components.pickable.pick({
+    plantInstance(withered).components.pickable.Pick({
       giveItem: (id: string) => {
         given.push(id);
         return true;

@@ -83,7 +83,7 @@ it('loads the imported save records with the clip, tags, bank and component valu
       rayTestOnBB: true,
     });
     const { pickable, burnable } = inst.components;
-    expect([pickable.product, pickable.regenTime, pickable.picksound, pickable.quickpick]).toEqual([
+    expect([pickable.product, pickable.regentime, pickable.picksound, pickable.quickpick]).toEqual([
       'carrot',
       CARROT_PLANTED_REGROW_TIME,
       'dontstarve/wilson/pickup_plants',
@@ -134,7 +134,7 @@ it('removes the plant after it is picked', () => {
   const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'pick-carrot', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
-    expect(inst.components.pickable.pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
     expect(inst.isRemoved).toBe(true);
   } finally {
     dispose();
@@ -181,7 +181,7 @@ it('keeps a c_spawn planted carrot through c_save and a reload, and rejects c_gi
     }
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(clip(loaded)).toMatchObject({ name: 'planted', loop: false });
-    expect(loaded.components.pickable.canBePicked).toBe(true);
+    expect(loaded.components.pickable.canbepicked).toBe(true);
     expect(second.records()).toEqual(saved);
   } finally {
     first.dispose();

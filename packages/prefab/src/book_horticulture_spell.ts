@@ -78,10 +78,10 @@ export const trygrowth = ((inst: GrowthTarget): boolean => {
   // Lua 84
   const { pickable } = inst.components;
   if (pickable !== undefined) {
-    if (pickable.canBePicked && pickable.canInteractWith) {
+    if (pickable.canbepicked && pickable.caninteractwith) {
       return false;
     }
-    if (pickable.finishGrowing()) {
+    if (pickable.FinishGrowing()) {
       pickable.ConsumeCycles(1); // magic grow is hard on plants
       return true;
     }

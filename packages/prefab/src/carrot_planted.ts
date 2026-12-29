@@ -48,19 +48,9 @@ function fn(world: PlantPrefabWorld): CarrotPlantedInstance {
 
   // pickable:SetUp(product, 10); remove_when_picked removes the plant after the pick, which runs the
   // onremove listener AddToRegrowthManager would have registered.
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    CONFIG.pickable.product,
-    CONFIG.pickable.regrowTime,
-    1,
-    undefined,
-    undefined,
-    undefined,
-    { onRemove: () => inst.remove() },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = CONFIG.pickable.picksound;
+  pickable.SetUp(CONFIG.pickable.product, CONFIG.pickable.regrowTime);
   pickable.remove_when_picked = CONFIG.pickable.removeWhenPicked;
   pickable.quickpick = CONFIG.pickable.quickpick;
 

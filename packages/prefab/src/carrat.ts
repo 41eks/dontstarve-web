@@ -198,7 +198,8 @@ const go_to_submerged: Lua.go_to_submerged = luaFunction('go_to_submerged', (ins
   hauntable.SetOnHauntFn(() => on_submerged_haunt_fn(inst));
   hauntable.SetHauntValue(CONFIG.hauntValue);
   // Lua 249-257
-  const pick = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1);
+  const pick = addComponent(inst, 'pickable', Pickable);
+  pick.canbepicked = true;
   pick.picksound = CONFIG.pickSound;
   pick.onpickedfn = () => on_submerged_picked(inst);
   const work = addComponent(inst, 'workable', Workable<CarratInstance>);

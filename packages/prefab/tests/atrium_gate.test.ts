@@ -146,7 +146,7 @@ it('restores the source save states with their clips, build, children and compon
     // Its display is already up when SetFX plays: the unloaded pre settles per ResidentSprite's contract into the queued loop.
     expect(fx.sprite.sprite.value.clip).toMatchObject({ name: 'overload_loop', loop: true });
 
-    // OnKeyGiven with a queued destabilize: interaction is off again, so the save drops caninteractwith.
+    // OnKeyGiven with a queued destabilize: interaction is off again, so the save has no caninteractwith, only its Pause().
     const delayed = await s.gate(
       {
         pickable: { picked: true, caninteractwith: true },
@@ -157,10 +157,10 @@ it('restores the source save states with their clips, build, children and compon
     expect(delayed.sprite.sprite.value.clip).toMatchObject({ name: 'idle_fight', loop: true });
     expect(delayed.hasTag('intense')).toBe(false);
     expect(delayed.minimap.json.value).toMatchObject({ icon: 'atrium_gate_active.png' });
-    expect(delayed.GetPersistData().pickable).toBeUndefined();
+    expect(delayed.GetPersistData().pickable).toEqual({ paused: true });
     const powered = await s.gate({ pickable: { picked: true, caninteractwith: true } }, 17);
     expect(powered.sprite.sprite.value.clip).toMatchObject({ name: 'idle_active' });
-    expect(powered.GetPersistData().pickable).toEqual({ caninteractwith: true });
+    expect(powered.GetPersistData().pickable).toEqual({ paused: true, caninteractwith: true });
 
     destabilizing.remove();
     expect(fx.isRemoved).toBe(true);

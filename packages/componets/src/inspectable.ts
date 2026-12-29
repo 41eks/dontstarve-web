@@ -5,7 +5,7 @@ interface StatusComponents {
   readonly health?: { IsDead(): boolean };
   readonly sleeper?: { IsAsleep(): boolean };
   readonly burnable?: { IsBurning(): boolean; IsSmoldering?(): boolean };
-  readonly pickable?: { IsBarren(): boolean; readonly canBePicked: boolean };
+  readonly pickable?: { IsBarren(): boolean; readonly canbepicked: boolean };
   readonly inventoryitem?: { readonly owner?: unknown };
   readonly occupiable?: { IsOccupied?(): boolean };
 }
@@ -58,7 +58,7 @@ export class Inspectable {
       (health?.IsDead() ? 'DEAD' : undefined) ||
       (sleeper?.IsAsleep() ? 'SLEEPING' : undefined) ||
       (burnable?.IsBurning() ? 'BURNING' : undefined) ||
-      (pickable ? (pickable.IsBarren() ? 'BARREN' : !pickable.canBePicked ? 'PICKED' : undefined) : undefined) ||
+      (pickable ? (pickable.IsBarren() ? 'BARREN' : !pickable.canbepicked ? 'PICKED' : undefined) : undefined) ||
       (inventoryitem?.owner ? 'HELD' : undefined) ||
       (occupiable?.IsOccupied?.() ? 'OCCUPIED' : undefined) ||
       (this.inst.hasTag?.('burnt') ? 'BURNT' : undefined)

@@ -32,7 +32,7 @@ test('a constructor argument that the Lua does not have is a hole of its type', 
   assert.match(output, /\/\/ API map: TS constructs Health\(inst, maxhealth\?\)\./);
   assert.match(output, /addComponent\(inst, "health", Health\);/);
   assert.match(scaffold('inst:AddComponent("herdmember")'), /"herdmember", HerdMember, TODO<HerdSpawn>\(\d+\)\);/);
-  assert.match(output, /addComponent\(inst, "pickable", Pickable, undefined, undefined\);/);
+  assert.match(output, /addComponent\(inst, "pickable", Pickable\);/);
 });
 
 test('the functions that make an entity take the world, whose services the components get', () => {

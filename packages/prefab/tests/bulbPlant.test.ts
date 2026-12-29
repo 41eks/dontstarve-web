@@ -186,12 +186,12 @@ describe('flower_cave harvesting and regrowth', () => {
       scheduler.advance(5);
       expect([plant.hasTag('plant'), plant.hasTag('pickable')]).toEqual([true, true]);
       const full = vi.fn(() => false);
-      expect(pickable.pick({ giveItem: full })).toBe(false);
+      expect(pickable.Pick({ giveItem: full })).toBe(false);
       expect(full).toHaveBeenCalledWith('lightbulb', 2, plant.position);
       expect(plant.light.peek()).toBeDefined();
 
       const give = vi.fn(() => true);
-      expect(pickable.pick({ giveItem: give })).toBe(true);
+      expect(pickable.Pick({ giveItem: give })).toBe(true);
       expect(plant.hasTag('pickable')).toBe(false);
       expect(plant.light.peek()).toBeUndefined();
       expect(s.clip(plant)).toMatchObject({ name: 'picked' });
@@ -200,9 +200,9 @@ describe('flower_cave harvesting and regrowth', () => {
       });
 
       scheduler.advance(2160 - 0.25);
-      expect(pickable.canBePicked).toBe(false);
+      expect(pickable.canbepicked).toBe(false);
       scheduler.advance(0.25);
-      expect(pickable.canBePicked).toBe(true);
+      expect(pickable.canbepicked).toBe(true);
       expect(s.clip(plant)).toMatchObject({ name: 'idle', loop: true });
       expect(plant.GetPersistData()).toEqual({
         bulbPlant: { variant: 'double', lightState: 'RECHARGING', remainingSeconds: 114 },
@@ -240,7 +240,7 @@ describe('flower_cave spawning, art and saving', () => {
       scheduler.advance(10);
       expect([single, double, triple].map(plant => plant.light.peek()?.radius)).toEqual([9, 13.5, 13.5]);
 
-      expect(lit.components.pickable.pick({ giveItem: () => true })).toBe(true);
+      expect(lit.components.pickable.Pick({ giveItem: () => true })).toBe(true);
       let json = '';
       expect(
         (
@@ -259,14 +259,14 @@ describe('flower_cave spawning, art and saving', () => {
         [...records].sort((a, b) => a.record.id.localeCompare(b.record.id));
       expect(byId(restored.prefabs.exportRecords())).toEqual(byId(s.prefabs.exportRecords()));
       const picked = restored.plants().find(plant => plant.entityId === 'e_springy')!;
-      expect([picked.variant, picked.components.pickable.canBePicked, picked.light.peek()]).toEqual([
+      expect([picked.variant, picked.components.pickable.canbepicked, picked.light.peek()]).toEqual([
         'springy',
         false,
         undefined,
       ]);
       expect(s.clip(picked)).toMatchObject({ name: 'picked', finished: true });
       scheduler.advance(bulbPlantRegrowTime('springy'));
-      expect(picked.components.pickable.canBePicked).toBe(true);
+      expect(picked.components.pickable.canbepicked).toBe(true);
       picked.remove();
       expect(picked.light.peek()).toBeUndefined();
     } finally {

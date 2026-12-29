@@ -185,15 +185,15 @@ export class BulbPlantInstance extends PrefabInstance {
     this.tweenStartedAt = GetTime() - this.tweenDuration;
     this.rechargeTimer = new ComponentTimer(() => this.Recharge());
     this.turnoffTimer = new ComponentTimer(() => this.TurnOff());
-    addComponent(
-      this,
-      'pickable',
-      Pickable,
+    const pickable = addComponent(this, 'pickable', Pickable);
+    pickable.onregenfn = () => this.onregenfn();
+    pickable.onpickedfn = () => this.onpickedfn();
+    pickable.max_cycles = 20;
+    pickable.cycles_left = 20;
+    pickable.SetUp(
       'lightbulb',
       bulbPlantRegrowTime(this.variant),
       this.variant === 'double' ? 2 : this.variant === 'triple' ? 3 : 1,
-      () => this.onpickedfn(),
-      () => this.onregenfn(),
     );
     // The engine's LightWatcher samples while the entity is awake.
     this.ListenForEvent('entitysleep', StopLightWatcher);
@@ -202,7 +202,6 @@ export class BulbPlantInstance extends PrefabInstance {
     this.onRemove(() => {
       this.rechargeTimer.stop();
       this.turnoffTimer.stop();
-      this.components.pickable.dispose();
       this.pickSound?.stop();
       this.pickSound = undefined;
       this.light.set(null);
@@ -215,7 +214,7 @@ export class BulbPlantInstance extends PrefabInstance {
         variant: this.variant,
         lightState: this.light_state,
         ...(remainingSeconds === undefined ? {} : { remainingSeconds }),
-        ...this.components.pickable.exportState(),
+        ...this.components.pickable.OnSave(),
       };
       delete data.pickable;
     };
@@ -228,7 +227,7 @@ export class BulbPlantInstance extends PrefabInstance {
       SetPlantArt(this);
       this.light_state = saved.lightState;
       this.components.pickable.OnLoad(saved);
-      this.lightOn = this.light_state === 'ON' && this.components.pickable.canBePicked;
+      this.lightOn = this.light_state === 'ON' && this.components.pickable.canbepicked;
       if (saved.remainingSeconds !== undefined) {
         if (this.light_state === 'ON') {
           this.turnoffTimer.start(saved.remainingSeconds);
@@ -237,7 +236,7 @@ export class BulbPlantInstance extends PrefabInstance {
         }
       }
       // ForceOn / ForceOff(on_load): the state's settled clip, without replaying its transition.
-      if (!this.components.pickable.canBePicked) {
+      if (!this.components.pickable.canbepicked) {
         this.sprite.holdLastFrame('picked');
       } else if (this.lightOn) {
         this.sprite.start('idle');
@@ -250,7 +249,7 @@ export class BulbPlantInstance extends PrefabInstance {
 
   /** TurnOn: only a pickable, CHARGED plant. */
   TurnOn(): void {
-    if (this.isRemoved || !this.components.pickable.canBePicked || this.light_state !== 'CHARGED') {
+    if (this.isRemoved || !this.components.pickable.canbepicked || this.light_state !== 'CHARGED') {
       return;
     }
     this.SetLightState('ON');

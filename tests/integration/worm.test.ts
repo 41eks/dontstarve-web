@@ -169,11 +169,11 @@ it('lures as a glowing plant that can be picked, and bites whoever picks it', ()
     const name = () => [inst.displaynamefn(inst), inst.components.inspectable.getstatus!()];
     expect(name()).toEqual([STRINGS.NAMES.WORM_DIRT, 'DIRT']);
     expect(combat.CanBeAttacked()).toBe(false);
-    expect([pickable.canBePicked, sanityaura.aura]).toEqual([false, -CONFIG.tuning.SANITYAURA_SMALL]);
+    expect([pickable.canbepicked, sanityaura.aura]).toEqual([false, -CONFIG.tuning.SANITYAURA_SMALL]);
     inst.PushEvent('dolure');
     scheduler.advance(1 / 30);
     expect(name()).toEqual([STRINGS.NAMES.WORM_PLANT, 'PLANT']);
-    expect([pickable.canBePicked, sanityaura.aura]).toEqual([true, 0]);
+    expect([pickable.canbepicked, sanityaura.aura]).toEqual([true, 0]);
     expect(inst.light.json.value?.radius ?? 0).toBeLessThan(dstUnitsToWorld(0.2));
     scheduler.advance(1);
     expect(inst.light.json.value!.radius).toBeCloseTo(dstUnitsToWorld(1.5));
@@ -183,7 +183,7 @@ it('lures as a glowing plant that can be picked, and bites whoever picks it', ()
     expect(combat.target).toBe(player);
     scheduler.advance(1 / 30);
     expect(inst.sg.stateName).toBe('attack_pre');
-    expect([pickable.canBePicked, sanityaura.aura]).toEqual([false, -CONFIG.tuning.SANITYAURA_SMALL]);
+    expect([pickable.canbepicked, sanityaura.aura]).toEqual([false, -CONFIG.tuning.SANITYAURA_SMALL]);
     expect(inst.physics.json.value!.mask & COLLISION.CHARACTERS).not.toBe(0);
     scheduler.advance(1);
     expect(inst.light.json.value).toBeUndefined();
@@ -384,10 +384,10 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
       targets.set(e.id, entity);
       if (e.pickable) {
         const pickable = {
-          canInteractWith: true,
-          canBePicked: true,
+          caninteractwith: true,
+          canbepicked: true,
           Pick({ giveItem }: { giveItem(itemId: string, count: number): void }) {
-            pickable.canBePicked = false;
+            pickable.canbepicked = false;
             giveItem('cave_banana', 1);
             return true;
           },

@@ -276,7 +276,7 @@ const MakePickable: Lua.MakePickable = (inst, enable) => {
     removeComponent(inst, 'pickable');
   } else {
     // Lua 137-139
-    const pickable = inst.components.pickable ?? addComponent(inst, 'pickable', Pickable, undefined, undefined);
+    const pickable = inst.components.pickable ?? addComponent(inst, 'pickable', Pickable);
     // Lua 140
     pickable.onpickedfn = (_inst, picker) => OnPickablePicked(inst, picker);
     // Lua 141
