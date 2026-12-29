@@ -837,3 +837,24 @@ end`;
     rmSync(root, { recursive: true });
   }
 });
+
+test('symbol overrides draft by the names in them, with the GUID as the entity id', () => {
+  const source = `local function f(inst, owner, saddler, skin_build)
+  owner.AnimState:OverrideSymbol("swap_object", "swap_axe", "swap_axe")
+  owner.AnimState:OverrideSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol)
+  owner.AnimState:OverrideItemSkinSymbol("swap_object", skin_build, "swap_axe", inst.GUID, "swap_axe")
+  owner.AnimState:OverrideItemSkinSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol, saddler.skin_guid, "saddle_basic")
+  owner.AnimState:OverrideSymbol("swap_object", nil, "swap_axe")
+  owner.AnimState:OverrideSymbol("swap_object", 1, "swap_axe")
+end`;
+  const output = emitPrefabScaffold(source, 'prefabs/example.lua', options);
+  assert.deepEqual(
+    [...output.matchAll(/\/\/ JS draft: (.*)/g)].map(([, draft]) => draft),
+    [
+      'owner.AnimState.OverrideSymbol("swap_object", "swap_axe", "swap_axe");',
+      'owner.AnimState.OverrideSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol);',
+      'owner.AnimState.OverrideItemSkinSymbol("swap_object", skin_build, "swap_axe", String(inst.entityId), "swap_axe");',
+      'owner.AnimState.OverrideItemSkinSymbol("swap_saddle", saddler.swapbuild, saddler.swapsymbol, String(saddler.skin_guid), "saddle_basic");',
+    ],
+  );
+});

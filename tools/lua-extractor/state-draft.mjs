@@ -884,6 +884,35 @@ export function createStateDrafter(
     return isFrame ? (draftSpriteCall(node, self, { draftExpression }, namedReference) ?? undefined) : undefined;
   }
 
+  /**
+   * `x.AnimState:OverrideSymbol(symbol, build, source)` and `OverrideItemSkinSymbol(symbol, skin, source, guid, build)` by
+   * the names in them: only an AnimState has these methods, which take builds by their Lua names. TS keeps an entity's
+   * GUID as the string `entityId`.
+   */
+  function symbolOverride(node, self) {
+    const method = node.base?.indexer === ':' ? node.base.identifier.name : undefined;
+    const args = node.arguments;
+    if (
+      node.type !== 'CallExpression' ||
+      !(method === 'OverrideSymbol' ? args.length === 3 : method === 'OverrideItemSkinSymbol' && args.length === 5)
+    ) {
+      return undefined;
+    }
+    const receiver = namedReference(node.base.base, self);
+    const wanted = ownerMember(`InstanceAnimState.${method}`)?.types;
+    const parts = args.map((arg, index) => {
+      if (method === 'OverrideItemSkinSymbol' && index === 3) {
+        const isGuid = arg.type === 'MemberExpression' && arg.identifier.name === 'GUID';
+        const entity = isGuid ? namedReference(arg.base, self) : undefined;
+        const guid = isGuid ? entity && `${entity}.entityId` : namedValue(arg, self);
+        return guid && `String(${guid})`;
+      }
+      const accepts = arg.type !== 'NilLiteral' && mayAccept(wanted?.[index] && knownTypes(wanted[index]), types(arg));
+      return accepts ? namedValue(arg, self) : undefined;
+    });
+    return receiver && parts.every(Boolean) ? `${receiver}.${method}(${parts.join(', ')})` : undefined;
+  }
+
   function renderDraftStatement(node, hole, returnType, self) {
     let draft;
     switch (node.type) {
@@ -905,6 +934,7 @@ export function createStateDrafter(
           mappedCall(node.expression, self, true) ??
           vectorPlacement(node.expression, self) ??
           namedFrame(node.expression, self) ??
+          symbolOverride(node.expression, self) ??
           draftTableInsert(node.expression, self, syntax) ??
           draftTableRemove(node.expression, self, syntax, false) ??
           (inWorldUnits(node.expression.arguments)
