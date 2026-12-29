@@ -190,11 +190,10 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    TS type `EntityTask` or by the `DoTaskInTime` / `DoPeriodicTask` the file assigns to it, keeps that through the read:
    `inst.task:Cancel()` drafts as `inst.task!.Cancel();`. Without a known prefab, as in a brain, such a field goes by the
    entity classes that have one of that name, when all declare it alike and public; on an unported prefab it keeps its
-   Lua name. A component's port that holds the task as a type without
-   `Cancel(): void`, such as `ComponentTimer`, keeps the TODO.
+   Lua name. A component's port may hold the task as another type, such as `ComponentTimer`: the draft still follows the Lua
+   syntax (`this.task.Cancel();`, `this.task = undefined;`), and the port adapts it (`stop()`, `start(seconds)`).
    What `DoTaskInTime`, `DoPeriodicTask` and `PushEventInTime` return is an `EntityTask`, which types the field or local it
-   is assigned to and drafts as its value: `inst.task = inst.DoTaskInTime(120, inst => fn(inst, undefined));`. A field that
-   TS declares as a type without that `Cancel` keeps the TODO here too.
+   is assigned to and drafts as its value: `inst.task = inst.DoTaskInTime(120, inst => fn(inst, undefined));`.
    The entities that `TheSim:FindEntities` finds are those of the prefabs that add its tags
    ([query-prefabs.mjs](query-prefabs.mjs)): the files that add the rarest required tag run abstractly
    ([prefab-construction.mjs](prefab-construction.mjs)), without a profile. The hint `State: query read TheSim.FindEntities ← monkey, powder_monkey, ...`

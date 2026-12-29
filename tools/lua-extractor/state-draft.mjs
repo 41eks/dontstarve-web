@@ -56,15 +56,6 @@ function retainedRead(node, base, site, fact) {
   return `${base}${member}${field}${declared?.signal ? '.value' : ''}`;
 }
 
-/** The TS types of a task that have Lua's Cancel: the entity's, or what a component keeps of one. */
-const CANCELS = /^EntityTask\b|\bCancel\(\): void/;
-
-/**
- * Whether a field that TS declares with the types `wanted` can hold a task. Another type, such as ComponentTimer, cannot,
- * and an alias that hides its types (undefined) does not say.
- */
-const takesTask = wanted => !!wanted?.some(type => CANCELS.test(type));
-
 /**
  * `omitted` collects the locals whose initializer has no draft; a function inside another shares its set. `isOptional(node)`
  * says whether a name may be undefined here, so that a draft that uses it writes `!`.
@@ -383,9 +374,6 @@ export function createStateDrafter(
       return undefined;
     }
     const isTask = value.receiver === 'Task';
-    if (isTask && value.tsType && !CANCELS.test(value.tsType)) {
-      return undefined;
-    }
     const finish = call => (api.draft.after ? call + '; ' + base + '.' + api.draft.after : call);
     if (args.length && fact(args.at(-1))?.arity) {
       if (args.length === 1 && fact(args[0]).arity === 3 && fact(args[0]).unit === 'world') {
@@ -513,10 +501,12 @@ export function createStateDrafter(
       receiver === 'component' ? ported?.fields.get(name) : (entityField(name) ?? fact(target)?.declared);
     // The port declares a field of `self` that it does not have yet; a method or an unreadable field is no such field.
     const isNew = !declared && isOwn && receiver === 'component';
+    // A task drafts as Lua writes it, whatever type the port keeps it as: the port adapts it.
+    const isTask = fact(target)?.receiver === 'Task';
     if (
       isNew
         ? ported?.unreadable.has(name) || ported?.methods.has(name)
-        : !declared?.write || (declared.private && !isOwn)
+        : !(declared?.write || (declared && isTask)) || (declared.private && !isOwn)
     ) {
       return undefined;
     }
@@ -532,12 +522,9 @@ export function createStateDrafter(
       return undefined;
     }
     const { types: wanted, typeSource } = fact(target) ?? {};
-    const isDeclared = typeSource === 'ts';
+    const isDeclared = typeSource === 'ts' && !isTask;
     // A Lua function gets DST's arguments, which a declared callback may not.
     if (isDeclared && (!mayAccept(wanted, given) || fact(rhs)?.valueType === 'function')) {
-      return undefined;
-    }
-    if (isDeclared && fact(rhs)?.receiver === 'Task' && !takesTask(wanted)) {
       return undefined;
     }
     const hasNull = isDeclared && !!wanted?.includes('null');
