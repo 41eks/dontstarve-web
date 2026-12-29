@@ -486,7 +486,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   locomotor.walkspeed = BEEFALO_BEHAVIOR.walkSpeed;
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random);
+  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random, WORLD_SCALE);
   sleeper.SetResistance(CONFIG.sleepResistance);
   sleeper.sleeptestfn = (_inst, cycle) => MountSleepTest(inst, cycle);
   sleeper.waketestfn = (_inst, cycle) => ShouldWakeUp(inst, cycle);

@@ -671,7 +671,14 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   // Not ported (Lua 444): no drownable component.
   // inst:AddComponent("drownable")
 
-  const sleeper = addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, () => inst.random());
+  const sleeper = addComponent(
+    inst,
+    'sleeper',
+    Sleeper,
+    world.getWatchWorldContent,
+    () => inst.random(),
+    dstUnitsToWorld(1),
+  );
   sleeper.testperiod = CONFIG.sleeperTestPeriod;
   sleeper.SetWakeTest(() => Sleeper_WakeTest(inst));
   sleeper.SetSleepTest(() => Sleeper_SleepTest(inst));

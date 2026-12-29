@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Builder } from '../../packages/componets/src/builder';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
+import { dstUnitsToWorld } from '../../packages/animation/src/units';
 import type { ReadonlySignal } from '../../packages/signals/src';
 import { prefabDisplay } from '../../packages/display/src';
 import { chesterPrefabs, getShadowContainer, SHADOW_CONTAINER_ID } from '../../packages/prefab/src/chester';
@@ -98,6 +99,7 @@ function setup() {
     prefabs,
     registry,
     shadow,
+    world,
     dispose() {
       registry.dispose();
       buildings.dispose();
@@ -216,6 +218,28 @@ it('restores burnt art and clears hail, then round-trips a debug spawn and the s
     } finally {
       restored.dispose();
     }
+  } finally {
+    context.dispose();
+  }
+});
+
+it('stays open until the opener is over CONTAINER_AUTOCLOSE_DISTANCE away', async () => {
+  const context = setup();
+  vi.spyOn(sound, 'PlaySound').mockReturnValue({ stop: vi.fn(), isPlaying: () => true, setVolume: vi.fn() });
+  try {
+    const chest = context.prefabs.spawnAs(MagicianChestInstance, ID, POS);
+    const worker = testPlayer({ position: POS, inventory: context.inventory, tags: ['shadowmagic'] });
+    const master = context.shadow().components.container;
+    const walkTo = async (distance: number) => {
+      worker.setPosition(POS.x + dstUnitsToWorld(distance), 0, POS.z);
+      context.world.playerpositions.set([worker.getPosition().clone()]);
+      await Promise.resolve();
+    };
+    expect(performRummageAction(chest, worker)).toBe(true);
+    await walkTo(2.9);
+    expect(master.IsOpenedBy(worker)).toBe(true);
+    await walkTo(3.1);
+    expect(master.IsOpenedBy(worker)).toBe(false);
   } finally {
     context.dispose();
   }

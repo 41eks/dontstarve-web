@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { peekWorldContent, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import type { InventoryStack, ItemEntity } from '@dontstarve-web/inventory';
@@ -214,7 +215,7 @@ function OnRansacked(inst: CatcoonDenInstance, doer: unknown): true | { readonly
   inst.components.activatable.inactive = true;
   if (doer !== undefined) {
     for (const child of inst.components.childspawner.childrenoutside) {
-      if (child.IsNear(inst, CONFIG.childspawn.leash)) {
+      if (child.IsNear(inst, dstUnitsToWorld(CONFIG.childspawn.leash))) {
         const follower = child.components.follower;
         if (follower?.GetLeader() === doer) {
           follower.StopFollowing();

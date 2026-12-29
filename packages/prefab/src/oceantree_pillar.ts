@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
@@ -127,7 +128,7 @@ function fn(world: OceanTreePillarWorld, position: ReadonlyVector3, sprites: Spr
   ]);
   inst.players = new Set();
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<OceanTreePillarInstance>, world.getWatchWorldContent);
-  playerprox.SetDist(MIN, MAX);
+  playerprox.SetDist(dstUnitsToWorld(MIN), dstUnitsToWorld(MAX));
 
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('CHOP');

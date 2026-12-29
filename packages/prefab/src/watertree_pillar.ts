@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { WORLD_SCALE } from './tile';
 import { definePrefabIds } from './prefabRegistration';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
@@ -126,7 +127,7 @@ function fn(world: WatertreePillarWorld, sprites: SpriteResources): WatertreePil
   addComponent(inst, 'canopylightrays', CanopyLightRays);
   inst.players = new Set();
   const playerprox = addComponent(inst, 'playerprox', PlayerProx<WatertreePillarInstance>, world.getWatchWorldContent);
-  playerprox.SetDist(MIN, MAX);
+  playerprox.SetDist(dstUnitsToWorld(MIN), dstUnitsToWorld(MAX));
   addComponent(inst, 'inspectable', Inspectable);
   const childspawner = addComponent(
     inst,

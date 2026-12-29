@@ -270,7 +270,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   const health = addComponent(inst, 'health', Health);
   health.SetMaxHealth(LIGHTNING_GOAT_HEALTH);
 
-  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random).SetResistance(4);
+  addComponent(inst, 'sleeper', Sleeper, world.getWatchWorldContent, random, WORLD_SCALE).SetResistance(4);
 
   addComponent(inst, 'lootdropper', LootDropper, world.spawnLoot).SetChanceLootTable('lightninggoat');
 
