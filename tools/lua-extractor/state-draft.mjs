@@ -815,9 +815,12 @@ export function createStateDrafter(
     if (node.type === 'Identifier') {
       return node.isLocal && (node.name !== 'self' || isLocalSelf(node)) ? jsName(node.name) : undefined;
     }
-    // A component's field may be a signal.
+    // A component's field may be a signal, unless the component is not ported.
+    const { receiver, owner } = fact(node.base) ?? {};
     const isPlain =
-      node.type === 'MemberExpression' && node.indexer === '.' && fact(node.base)?.receiver !== 'component';
+      node.type === 'MemberExpression' &&
+      node.indexer === '.' &&
+      (receiver !== 'component' || (node.base.name !== 'self' && !isPortedComponent(owner)));
     const base = isPlain ? namedReference(node.base, self) : undefined;
     return base && base + '.' + node.identifier.name;
   }

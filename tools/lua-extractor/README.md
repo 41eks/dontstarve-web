@@ -569,7 +569,9 @@ known of the value is a hole of the type that the value or the uses of the name 
 - A literal is code: `let found: boolean = false;`, `let name: string = "pig";`. One without a value is `let late: T | undefined;`.
 - A value that can only be true or false (`not`, a comparison, a boolean call, or `and`/`or` of these) is written as an `if`
   condition is: `let isplant = inst.hasTag("plant") && !(TODO<boolean>(5));`. Then `if isplant` is `if (isplant)`.
-- A component is `TODO<Combat | undefined>(5)`, also in `x ~= nil and x.components.combat or nil`.
+- A component is `TODO<Combat | undefined>(5)`, also in `x ~= nil and x.components.combat or nil`. A local that starts as nil
+  and is only assigned that component later is `let combat: Combat | undefined;`. The state notes and drafts after the
+  branch know it as the component too, or as an entity, unless another assignment gives it something else.
 - Any other value has the type that the type table gives it, with its import ([local-types.mjs](local-types.mjs)):
   `TODO<EntityTask | undefined>(5)`, `TODO<{ weight: number }>(5)`. Without one its form may tell: the class of
   `inst:AddComponent("hull")`, the default of `data.bank or "hammer"`, the coordinate `v.x`, the function of the packages
