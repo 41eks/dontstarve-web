@@ -28,3 +28,20 @@ it('answers AnimDone from the bound clock and refuses to guess without one', () 
   expect(anim.AnimDone()).toBe(true);
   playback.dispose();
 });
+
+it('keeps the symbols and registered builds of one entity out of another', () => {
+  const dressed = new InstanceAnimState(new SpriteState({ name: 'idle' })),
+    plain = new InstanceAnimState(new SpriteState({ name: 'idle' }));
+  const untouched = plain.json.value;
+  dressed.RegisterBuild('hat', 'dynamic/hat.zip');
+  dressed.OverrideSymbol('swap_hat', 'hat', 'swap_hat');
+  dressed.HideSymbol('hair');
+  dressed.Hide('ARM_carry');
+  dressed.SetSymbolBloom('gem');
+  expect(plain.json.value).toBe(untouched);
+  expect(new InstanceAnimState(new SpriteState({ name: 'idle' })).json.value).toEqual(untouched);
+  expect([untouched.overrides.size, untouched.hiddenSymbols.size, untouched.hiddenLayers.size]).toEqual([0, 0, 0]);
+  plain.OverrideSymbol('swap_hat', 'hat', 'swap_hat');
+  expect([...dressed.json.value.overrides.values()][0].sources[0].archive).toBe('dynamic/hat.zip');
+  expect([...plain.json.value.overrides.values()][0].sources[0].archive).toBe('hat.zip');
+});
