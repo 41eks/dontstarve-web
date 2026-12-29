@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
@@ -110,7 +111,7 @@ export class MarbleShrubInstance extends PrefabInstance {
     const { spawnGroundItem } = world;
     this.statedata = STAGES[growthstage - 1];
 
-    this.deploySmartRadius = 1;
+    this.deploySmartRadius = dstUnitsToWorld(1);
     this.minimap.SetIcon('marbleshrub1.png');
     this.minimap.SetPriority(-1);
     MakeSnowCoveredPristine(this);

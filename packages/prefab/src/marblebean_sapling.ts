@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
@@ -69,7 +70,7 @@ export class MarbleBeanSaplingInstance extends PrefabInstance {
     super(MARBLEBEAN_SAPLING_ID, new SpriteState({ name: 'idle_planted', billboard: true }));
     this.setPosition(position.x, 0, position.z);
     this.world = world;
-    this.deploySmartRadius = 1;
+    this.deploySmartRadius = dstUnitsToWorld(1);
     this.sprite.playOnce('idle_planted');
     this.addTag('marbleshrub');
 

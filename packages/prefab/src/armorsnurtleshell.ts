@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { EntityTask } from './prefabInstance';
 import { addComponent } from './components';
 import type { ItemEntity, ItemRuntimeComponent } from '@dontstarve-web/inventory';
@@ -17,7 +18,7 @@ export const FULL_ABSORPTION = 1;
 /** onuse: inst:DoTaskInTime(5, droptargets). */
 const DROPTARGETS_DELAY = 5;
 /** droptargets: TheSim:FindEntities(x, y, z, 20, TARGET_MUST_TAGS, TARGET_CANT_TAGS). */
-const DROPTARGETS_RANGE = 20;
+const DROPTARGETS_RANGE = dstUnitsToWorld(20);
 const TARGET_MUST_TAGS = ['_combat'];
 const TARGET_CANT_TAGS = ['INLIMBO'];
 

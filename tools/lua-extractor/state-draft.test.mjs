@@ -310,7 +310,7 @@ end`;
   assert.doesNotMatch(output, /dstUnitsToWorld/);
   // A callback argument keeps the hole: the TS signature decides its parameters.
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
-  assert.match(output, /API map: entity:AddTransform has no TS call/);
+  assert.match(output, /\ninst\.AddTransform\(\);/);
   assert.match(notes, /inst\.SetFourFaced\(\);/);
 });
 

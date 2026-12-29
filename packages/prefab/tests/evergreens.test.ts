@@ -23,6 +23,8 @@ import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixtur
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PlayerController } from '../../stategraphs/src/playercontroller';
 import { Locomotor } from '../src/locomotor';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { IsDeployPointClear } from '../src/mapEntities';
 import { WORLD_SCALE } from '../src/tile';
 import { prefabDisplay } from '@dontstarve-web/display';
 import type { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
@@ -98,6 +100,24 @@ it('replaces the build snow symbol and hides it until the world snow level cover
     // The SnowCovered tag, as the display reads it; the world's cover is the display's to follow.
     expect(prefabInstance(tree.transform.model)!.hasTag('SnowCovered')).toBe(true);
     expect(sprite.sprite.value.snowCovered).toBe(true);
+  } finally {
+    s.dispose();
+  }
+});
+
+it('keeps a DEPLOYSPACING.DEFAULT planting two DST units away (SetDeploySmartRadius)', async () => {
+  const s = await setup();
+  try {
+    s.prefabs.spawn('evergreen_tall', new THREE.Vector3());
+    const clear = (distance: number) =>
+      IsDeployPointClear(
+        s.prefabs,
+        new THREE.Vector3(dstUnitsToWorld(distance), 0, 0),
+        undefined,
+        dstUnitsToWorld(2), // DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT]
+      );
+    expect(clear(1.9)).toBe(false);
+    expect(clear(2.1)).toBe(true);
   } finally {
     s.dispose();
   }

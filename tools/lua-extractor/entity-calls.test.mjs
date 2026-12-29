@@ -20,7 +20,8 @@ const code = (body, id = 'newthing') =>
   ).replace(/^\s*\/\/.*\n/gm, '');
 
 test('calls of an entity and its engine parts are code, with their TS names and types', () => {
-  const output = code(`inst:AddTag("a") inst:RemoveTag("b") inst.entity:AddSoundEmitter()
+  const output = code(`inst:AddTag("a") inst:RemoveTag("b") inst.entity:AddTransform()
+    inst.entity:AddAnimState() inst.entity:AddSoundEmitter()
     inst.AnimState:SetBank("bank") inst.AnimState:PlayAnimation("idle", true)
     inst.AnimState:SetMultColour(0, .5, -1, 1) inst.Transform:SetScale(2, 2, 2)
     inst.MiniMapEntity:SetIcon("icon.png") inst.SoundEmitter:KillSound("loop") inst.Physics:SetMass(0)
@@ -28,6 +29,8 @@ test('calls of an entity and its engine parts are code, with their TS names and 
   for (const line of [
     'inst.addTag("a");',
     'inst.removeTag("b");',
+    'inst.AddTransform();',
+    'inst.AddAnimState();',
     'inst.AddSoundEmitter();',
     'inst.AnimState.SetBank("bank");',
     'inst.AnimState.PlayAnimation("idle", true);',

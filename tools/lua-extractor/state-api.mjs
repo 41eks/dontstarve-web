@@ -639,17 +639,19 @@ const ENGINE_FIELDS = new Set([
 export function isEngineField(name) {
   return ENGINE_FIELDS.has(name);
 }
+/** The engine parts whose `Add<Part>` PrefabInstance has as a method. */
+const ADDED_PARTS = new Set(['Transform', 'AnimState', 'SoundEmitter']);
 for (const name of ENGINE_FIELDS) {
-  if (name === 'SoundEmitter') {
+  if (ADDED_PARTS.has(name)) {
     register(
       'entity',
-      'AddSoundEmitter',
+      'Add' + name,
       'lifecycle',
       name,
       'call',
-      'PrefabInstance.AddSoundEmitter',
+      'PrefabInstance.Add' + name,
       { receiver: name },
-      { target: 'entity', template: 'AddSoundEmitter()', arity: 0 },
+      { target: 'entity', template: `Add${name}()`, arity: 0 },
     );
   } else if (name !== 'entity') {
     register('entity', 'Add' + name, 'lifecycle', name, 'call', undefined, { receiver: name });

@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent, removeComponent } from './components';
 import { SpriteState } from '@dontstarve-web/display';
@@ -154,7 +155,7 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
     workable.SetWorkAction('HAMMER');
     workable.SetWorkLeft(1);
     workable.SetOnFinishCallback(onhammered);
-    this.deploySmartRadius = this.name === 'chair' ? 1 : 1.6;
+    this.deploySmartRadius = dstUnitsToWorld(this.name === 'chair' ? 1 : 1.6);
     if (this.name === 'chair') {
       MakeChair(this);
     }
@@ -171,7 +172,9 @@ export class RuinsRelicInstance extends PrefabInstance<SpriteState> {
       this.addTag(tag);
     }
     this.minimap.SetIcon('relic.png');
-    this.deploySmartRadius = this.name === 'table' ? 1.6 : ['chair', 'vase', 'bowl'].includes(this.name) ? 1 : 0.25;
+    this.deploySmartRadius = dstUnitsToWorld(
+      this.name === 'table' ? 1.6 : ['chair', 'vase', 'bowl'].includes(this.name) ? 1 : 0.25,
+    );
     const health = addComponent(this, 'health', Health, 90 + (Math.random() * 2 - 1) * 20);
     health.nofadeout = true;
     health.canheal = false;

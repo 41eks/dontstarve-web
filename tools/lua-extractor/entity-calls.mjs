@@ -24,6 +24,8 @@ const PARTS = new Map([
 /** Lengths keep the hole of the whole statement: the port converts them. Those of a collider stay in DST units. */
 const UNITS = new Set([undefined, 'degrees', 'ratio']);
 const hasKnownUnit = (part, { unit }) => UNITS.has(unit) || (part === 'Physics' && unit === 'dst');
+/** The `inst.entity:Add<Part>()` calls that PrefabInstance has under the same name, called without arguments. */
+const ENTITY_PARTS = new Set(['AddTransform', 'AddAnimState', 'AddSoundEmitter']);
 /** Entity methods without a callback or event data, whose TS types depend on the event. */
 const OWN_METHODS = new Set([
   'AddTag',
@@ -32,7 +34,7 @@ const OWN_METHODS = new Set([
   'Remove',
   'CancelAllPendingTasks',
   'SetPrefabName',
-  'AddSoundEmitter',
+  ...ENTITY_PARTS,
   'PerformBufferedAction',
   'ClearBufferedAction',
   'Show',
@@ -147,10 +149,9 @@ function mapped(node) {
   }
   const entity = part === 'entity' ? receiver.base : receiver;
   const method = ENTITY_METHODS.get(name)?.name ?? name;
-  const parameters =
-    name === 'AddSoundEmitter'
-      ? part === 'entity' && []
-      : parametersOf(ownerMember(`PrefabInstance.${method}`)?.signature);
+  const parameters = ENTITY_PARTS.has(name)
+    ? part === 'entity' && []
+    : parametersOf(ownerMember(`PrefabInstance.${method}`)?.signature);
   return parameters ? { entity, path: '', method, parameters } : undefined;
 }
 
