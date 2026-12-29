@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup } from '@dontstarve-web/display';
 import { Burnable } from '../../componets/src/burnable';
-import { Combat, type CombatOwner } from '../../componets/src/combat';
+import { addComponent } from '../src/components';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
+import { Combat } from '../../componets/src/combat';
 import { Update } from '../../prefab/src/update';
 import { FREEZE_COLOUR } from '../../componets/src/freezable';
 import { ICE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
@@ -51,20 +53,17 @@ function setup() {
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
-  // The player holds the staff in its hand, where combat:GetWeapon finds it.
-  const attacker: CombatOwner = {
-    getPosition: () => new THREE.Vector3(0, 0, 0),
-    getPhysicsRadius: () => 0.5,
-    hasTag: tag => tag === 'player',
-    components: { sanity: { DoDelta: sanity }, inventory: { GetEquippedItem: () => staff } },
-  };
-  const combat = new Combat(attacker);
+  // The player holds the staff in its hand, where combat:GetWeapon and projectile:Hit's inventoryitem.owner find it.
+  const attacker = testPlayer({ inventory });
+  attacker.components.sanity = { DoDelta: sanity } as never;
+  const combat = addComponent(attacker, 'combat', Combat);
   combat.SetRange(2);
-  attacker.components.combat = combat;
+  expect(inventory.EquipFromInventory(staff)).toBe(true);
   staff.BindWorld({ spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position) });
   const hive = prefabs.spawnAs(BeehiveInstance, BEEHIVE_ID, new THREE.Vector3(12, 0, 0));
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {
+      scheduler.advance(1 / 60);
       Update(1 / 60);
     }
   };
@@ -103,8 +102,8 @@ it('is a ranged extinguisher weapon whose ice projectile freezes a beehive on it
     ).toBe(true);
     expect([s.staff.components.weapon!.GetDamage(undefined, undefined), s.staff.icestaff_coldness]).toEqual([0, 1]);
     // EQUIPPED weapon: the left button attacks a combat target; the right button does nothing to it.
-    expect(collectEquippedItemActions(s.staff, s.attacker as never, s.hive as never, false)).toEqual(['ATTACK']);
-    expect(collectEquippedItemActions(s.staff, s.attacker as never, s.hive as never, true)).toEqual([]);
+    expect(collectEquippedItemActions(s.staff, s.attacker, s.hive as never, false)).toEqual(['ATTACK']);
+    expect(collectEquippedItemActions(s.staff, s.attacker, s.hive as never, true)).toEqual([]);
     const freezable = s.hive.components.freezable;
     expect([freezable.resistance, freezable.fxlevel]).toEqual([2, 3]);
 
@@ -148,18 +147,18 @@ it('breaks the ice on any attack, wears coldness off point by point, and extingu
     freezable.AddColdness(2);
     expect(freezable.IsFrozen()).toBe(true);
     // damagetobreak is 0: an attacked event with no damage still breaks it.
-    s.hive.PushEvent('attacked', { attacker: s.attacker as never, damage: 0 });
+    s.hive.PushEvent('attacked', { attacker: s.attacker, damage: 0 });
     expect([freezable.state.value, s.hive.sprite.sprite.value.clip?.name]).toEqual(['NORMAL', 'cocoon_small']);
 
     // A burning hive is an extinguish target (RANGEDSMOTHER) on either button; the hit puts it out.
     const burnable = s.hive.components.burnable as Burnable;
     burnable.Ignite();
     for (const right of [false, true]) {
-      expect(collectEquippedItemActions(s.staff, s.attacker as never, s.hive as never, right)).toEqual(['ATTACK']);
+      expect(collectEquippedItemActions(s.staff, s.attacker, s.hive as never, right)).toEqual(['ATTACK']);
     }
-    expect(
-      getActionString({ action: 'ATTACK', doer: s.attacker as never, target: s.hive as never, invobject: s.staff }),
-    ).toBe('扑灭');
+    expect(getActionString({ action: 'ATTACK', doer: s.attacker, target: s.hive as never, invobject: s.staff })).toBe(
+      '扑灭',
+    );
     s.shoot();
     expect(burnable.IsBurning()).toBe(false);
   } finally {
