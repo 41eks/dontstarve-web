@@ -29,6 +29,10 @@ import { serializeSave } from '../../../src/save/serialize';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
+import { Temperature } from '../../componets/src/temperature';
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
+import { playerStatsFixture } from '../../../tests/fixtures/playerStatsFixture';
 
 const ID = CONFIG.prefab;
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -163,6 +167,33 @@ it('loads with its Lua clip, tags, components, fire and art, and burns out into 
     expect(inst.isRemoved).toBe(true);
   } finally {
     s.dispose();
+  }
+});
+
+it('warms a freezing player beside it, who dries faster, and leaves one beyond its radius to the cold', async () => {
+  const world = bindTestWorld();
+  world.temperature.set(-10);
+  const s = setup();
+  try {
+    await s.registry.restoreAll({ [ID]: [record(200, true)] });
+    const player = playerStatsFixture({});
+    const temperature = addComponent(player, 'temperature', Temperature);
+    temperature.SetTemperature(-1);
+    player.setPosition(3, 0, 6);
+    temperature.OnUpdate(1);
+    // campfirefire.lua: level 3 heats to 100, with no falloff at its place; a freezing player thaws at 5 degrees a second.
+    expect([temperature.GetCurrent(), temperature.externalheaterpower]).toEqual([4, 1]);
+    const drying = player.components.moisture!.GetDryingRate();
+    player.setPosition(3 + dstUnitsToWorld(10.1), 0, 6);
+    temperature.OnUpdate(1);
+    expect([temperature.GetCurrent(), temperature.externalheaterpower]).toEqual([3, 0]);
+    // moisture.lua: optimalPlayerTempDrying 2, less the cold's own share; without the fire nothing dries here.
+    expect(drying).toBeCloseTo(1.98);
+    expect(player.components.moisture!.GetDryingRate()).toBe(0);
+    player.remove();
+  } finally {
+    s.dispose();
+    world.unbind();
   }
 });
 

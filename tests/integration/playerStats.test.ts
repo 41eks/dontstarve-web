@@ -16,6 +16,9 @@ import { deserializeSave } from '../../src/save/deserialize';
 import { savedInventoryOf } from '../../src/save/inventoryState';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
+import { Temperature } from '../../packages/componets/src/temperature';
+import { addComponent } from '../../packages/prefab/src/components';
+import { bindTestWorld } from '../fixtures/worldContentFixture';
 import { createPickupInventory } from '../fixtures/pickupFixture';
 import { playerStatsFixture } from '../fixtures/playerStatsFixture';
 
@@ -66,6 +69,36 @@ it('keeps the sanity hysteresis state through c_setsanity, c_save and reload', a
   } finally {
     inventory.dispose();
   }
+});
+
+it('saves the body temperature, which a colder or warmer world limits on loading as in temperature.lua', () => {
+  const world = bindTestWorld();
+  world.temperature.set(5);
+  const player = playerStatsFixture({});
+  const temperature = addComponent(player, 'temperature', Temperature);
+  temperature.SetTemperature(20);
+  const stats = getPlayerStats(player.GetPersistData());
+  expect(stats.temperature).toBe(20);
+  const document = deserializeSave(
+    JSON.stringify({
+      ...initialWorld,
+      players: { ...initialWorld.players, local: { ...initialWorld.players.local, stats } },
+    }),
+    SAVE_CATALOG,
+  );
+  const load = (worldTemperature: number) => {
+    world.temperature.set(worldTemperature);
+    const loaded = playerStatsFixture({});
+    loaded.addTag('player');
+    addComponent(loaded, 'temperature', Temperature);
+    loaded.SetPersistData(playerPersistData(document.players.local, 150));
+    const current = loaded.components.temperature!.GetCurrent();
+    loaded.remove();
+    return current;
+  };
+  expect([load(5), load(25), load(50)]).toEqual([20, 25, 35]);
+  player.remove();
+  world.unbind();
 });
 
 it('restores all stats into signals and exports detached numerical snapshots', () => {

@@ -379,7 +379,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `farm_plow_item` | 可生成 | 可入栏 | `prefabs/farm_plow.lua:309` |
 | `dock_kit` | 可生成 | 可入栏（`stackable`，上限 `STACK_SIZE_MEDITEM = 20`） | `prefabs/dock_kit.lua`；`deployable` 为 `DEPLOYMODE.CUSTOM`，只能铺在与永久陆地或码头相邻的 `OCEAN_COASTAL` 格上，部署后该格变为 `MONKEY_DOCK` |
 | `lantern` | 可生成 | 可入栏 | `prefabs/mininglantern.lua:259` |
-| `heatrock` | 可生成 | 可入栏 | `prefabs/heatrock.lua:232` 的 `inventoryitem`；无 `stackable` 或 `equippable`。本项目暂固定初始第 3 档，温度分支未实现 |
+| `heatrock` | 可生成 | 可入栏 | `prefabs/heatrock.lua:232` 的 `inventoryitem`；无 `stackable` 或 `equippable`。温度、五档外观和携带时的热量已实现 |
 | `phonograph` | 可生成 | 可入栏 | `prefabs/phonograph.lua:190` |
 | `record` | 可生成 | 可入栏 | `prefabs/records.lua:98` |
 | `lightbulb` | 可生成 | 可入栏 | `prefabs/lightbulb.lua:64` |

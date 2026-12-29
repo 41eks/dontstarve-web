@@ -3633,6 +3633,26 @@
       "frames": 31
     }
   ],
+  "player_idles_shiver.zip": [
+    {
+      "name": "idle_shiver_pre",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 7
+    },
+    {
+      "name": "idle_shiver_loop",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 39
+    },
+    {
+      "name": "idle_shiver_pst",
+      "bank": 75779832,
+      "frameRate": 30.0,
+      "frames": 9
+    }
+  ],
   "player_actions_useitem.zip": [
     {
       "name": "useitem_pre",

@@ -30,7 +30,6 @@ import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
-import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
@@ -199,13 +198,6 @@ export async function startScene(
     const itemSprites = new SpriteResources(undefined, undefined, new GroundItemAssets());
     sharedPrefabDisposers.push(() => itemSprites.dispose());
     inventory.entities.bindPerishWorld({ perishClock: worldState.perishClock });
-    inventory.entities.bindTemperatureWorld({
-      temperature: worldState.temperature,
-      clock: worldState.clock,
-      unitScale: WORLD_SCALE,
-      findHeaters: (position, radius, ignoredTags) =>
-        TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags),
-    });
     const isCave = initialSave.world.prefab === 'cave';
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
     dynamicMusic.StartPlayerListeners(playerInstance);

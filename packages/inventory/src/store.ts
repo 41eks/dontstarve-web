@@ -334,6 +334,10 @@ export class InventoryStore {
     // Lua 2733: return waterproofness
     return waterproofness;
   }
+  /** inventory.lua GetOverflowContainer: the container of the item worn on the body. */
+  GetOverflowContainer(): ItemEntity['components']['container'] {
+    return this.GetEquippedItem('body')?.components.container;
+  }
   /** inventory.lua EquipHasTag checks only equipped items. */
   EquipHasTag(tag: string): boolean {
     return EQUIPMENT_KINDS.some(kind => this.GetEquippedItem(kind)?.hasTag(tag));

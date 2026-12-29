@@ -17,6 +17,8 @@ def main():
                         help='mirror the animation archives wanda.lua declares and the pocket watch portal one')
     parser.add_argument('--woodie', action='store_true',
                         help='mirror the animation archives woodie.lua declares for Woodie and his three were forms')
+    parser.add_argument('--idles', action='store_true',
+                        help='mirror the freezing idle clips SGwilson plays for every player')
     args = parser.parse_args()
     destination = Path(__file__).resolve().parents[3] / 'public/dst/data'
     if args.chairs:
@@ -26,6 +28,10 @@ def main():
             relative = Path('anim') / archive
             mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
         description = '3 player seating archives'
+    elif args.idles:
+        relative = Path('anim/player_idles_shiver.zip')
+        mirror(destination, relative, (args.source / relative).read_bytes(), args.check)
+        description = 'the player_idles_shiver archive'
     elif args.wanda:
         # wanda.lua's assets, the pocket watches' own bank, whose cooldown clips a cast plays, and player_common.lua's
         # archives of the clips SGwilson plays for her: the portal, using a watch on foot and mounted, and the rebirth.

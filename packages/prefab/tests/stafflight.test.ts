@@ -1,4 +1,4 @@
-import { publishTestCamera } from '../../../tests/fixtures/worldContentFixture';
+import { bindTestWorld, publishTestCamera } from '../../../tests/fixtures/worldContentFixture';
 import { prefabManager } from '../../../tests/fixtures/prefabManagerFixture';
 import { PrefabDisplayGroup } from '../../display/src';
 import { prefabDisplay } from '@dontstarve-web/display';
@@ -331,14 +331,10 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
   expect(source.components.heater!.IsEndothermic()).toBe(false);
   expect(source.components.heater!.ShouldFalloff()).toBe(true);
   expect(source.components.heater!.GetHeatRadiusCutoff()).toBeUndefined();
+  const world = bindTestWorld();
+  world.temperature.set(0);
   const stone = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 30 } });
   configureHeatRockEntity(stone);
-  stone.BindTemperatureWorld({
-    temperature: createSignal(0),
-    unitScale: TILE_SIZE / 4,
-    findHeaters: (position, radius, ignoredTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
-  });
   const temperature = stone.components.temperature!;
   const rock = stone.getComponent<HeatRock>('heatrock')!;
   try {
@@ -367,6 +363,7 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
     Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(38.1);
   } finally {
+    world.unbind();
     stone.destroy();
   }
 });
@@ -382,14 +379,10 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
   expect(heater.IsEndothermic()).toBe(true);
   expect(heater.ShouldFalloff()).toBe(true);
   expect(source.components.propagator).toBeUndefined();
+  const world = bindTestWorld();
+  world.temperature.set(35);
   const stone = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 6 } });
   configureHeatRockEntity(stone);
-  stone.BindTemperatureWorld({
-    temperature: createSignal(35),
-    unitScale: TILE_SIZE / 4,
-    findHeaters: (position, radius, ignoredTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
-  });
   const temperature = stone.components.temperature!,
     rock = stone.getComponent<HeatRock>('heatrock')!;
   try {
@@ -427,6 +420,7 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(4.2);
   } finally {
+    world.unbind();
     stone.destroy();
   }
 });

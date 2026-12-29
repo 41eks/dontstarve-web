@@ -27,7 +27,7 @@ import { POPULATING, PrefabInstance, RunPopulating } from '../../prefab/src/pref
 import { Vector3 } from 'three';
 import type { Fuel } from '../../componets/src/fuel';
 import { Fueled } from '../../componets/src/fueled';
-import { Temperature, type TemperatureWorld, type TemperatureSaveData } from '../../componets/src/temperature';
+import { Temperature, type TemperatureSaveData } from '../../componets/src/temperature';
 import type { Heater } from '../../componets/src/heater';
 import { NO_TAGS, type DerivedTags } from '../../componets/src/derivedTags';
 import { SpriteState } from '@dontstarve-web/display/spriteState';
@@ -396,10 +396,15 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
   variant?: string;
   highTemp?: number;
   lowTemp?: number;
-  private temperatureWorld?: TemperatureWorld;
   private savedTemperature?: TemperatureSaveData;
-  AddTemperature(): Temperature {
-    return addComponent(this, 'temperature', Temperature, this.temperatureWorld, this.savedTemperature);
+  /** inst:AddComponent("temperature") at the prefab's own first temperature, then the stack's saved one. */
+  AddTemperature(current: number): Temperature {
+    const temperature = addComponent(this, 'temperature', Temperature);
+    temperature.current.set(current);
+    if (this.savedTemperature) {
+      temperature.OnLoad(this.savedTemperature);
+    }
+    return temperature;
   }
   /** inst:AddComponent("fueled"), consuming on the game time. */
   AddFueled(): Fueled<ItemEntity> {
@@ -417,10 +422,6 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
     for (const component of this.runtime.values()) {
       component.OnWorldBound?.();
     }
-  }
-  BindTemperatureWorld(world: TemperatureWorld): void {
-    this.temperatureWorld = world;
-    this.components.temperature?.BindWorld(world);
   }
   pickupsound?: string;
   stackable_CanStackWithFn?: (inst: ItemEntity, item: ItemEntity) => boolean;
@@ -1016,13 +1017,6 @@ export class ItemEntityRegistry {
     }
   }
   private perishWorld?: PerishWorld;
-  private temperatureWorld?: TemperatureWorld;
-  bindTemperatureWorld(world: TemperatureWorld): void {
-    this.temperatureWorld = world;
-    for (const entity of this.values()) {
-      entity.BindTemperatureWorld(world);
-    }
-  }
   /** Existing, newly created, adopted and nested entities share the current world's integral. */
   bindPerishWorld(world: PerishWorld): void {
     // The perished inst's onperishreplacement is SpawnPrefab'd through this registry, as any other item.
@@ -1053,11 +1047,7 @@ export class ItemEntityRegistry {
   construct(state: InventoryStack): ItemEntity;
   construct<Entity extends ItemEntity>(state: InventoryStack, factory: ItemEntityFactory<Entity>): Entity;
   construct(state: InventoryStack, factory: ItemEntityFactory = newItemEntity): ItemEntity {
-    const entity = factory(state, this.perishWorld, (prefab, saved) => this.spawn(prefab, saved));
-    if (this.temperatureWorld) {
-      entity.BindTemperatureWorld(this.temperatureWorld);
-    }
-    return entity;
+    return factory(state, this.perishWorld, (prefab, saved) => this.spawn(prefab, saved));
   }
   /** SpawnPrefab of an item from the inventory's runtime stack. */
   create(state: InventoryStack): ItemEntity {
@@ -1109,9 +1099,6 @@ export class ItemEntityRegistry {
     if (this.perishWorld) {
       entity.BindPerishWorld(this.perishWorld);
     }
-    if (this.temperatureWorld) {
-      entity.BindTemperatureWorld(this.temperatureWorld);
-    }
     this.register(entity);
     for (const slot of entity.components.container?.slots ?? []) {
       const child = slot.getEntity();
@@ -1141,6 +1128,5 @@ export class ItemEntityRegistry {
     this.entityCleanups.clear();
     this.miniMapIcons.clear();
     this.perishWorld = undefined;
-    this.temperatureWorld = undefined;
   }
 }

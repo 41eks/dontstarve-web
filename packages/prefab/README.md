@@ -121,11 +121,17 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 `c_give("tent")` 被拒绝。`c_save()` 保存位置、皮肤（`tent_an`、`_ancient`、`_beach`、`_chess`、`_circus`、`_kid`、`_leaf`、`_spider`）、
 `finiteuses.uses`（1～15）、`building.burnt` 和 `lunarhailbuildup`，睡眠者不入档。夜间睡觉每秒回复 2 点生命、扣 1 点饥饿，并按 1／秒干燥；
 醒来扣 1 次耐久并把循环 `idle` 排到 `sleep_loop` 之后；最后一次用完时播 `destroy`，播完移除。被点燃时叫醒睡眠者，烧毁后循环 `burnt` 并移除
-`sleepingbag`。锤 4 次拆除。玩家还没有 `temperature` 组件，所以 `temperaturetick`（升到 40 度）对玩家暂不生效。
+`sleepingbag`。锤 4 次拆除。`temperaturetick` 每秒把体温低于 40 度的玩家升高 1 度。
+
+玩家的体温由 `temperature` 组件（`packages/componets/src/temperature.ts`）按 `temperature.lua` 每帧更新，初始 35 度，随 `stats.temperature`
+保存。低于 0 度每秒扣 1.25 点生命（死因 `cold`），高于 70 度同样（`hot`）；低于 5 度或高于 60 度时待机动作换成发抖或擦汗。热源是 10 单位内带
+`HASHEATER` 的实体：营火和火坑的 `campfirefire`（70～115）、燃烧物的 `fire`（30～240）、龙鳞火炉、岩浆池、温泉、矮星和暖石；暖石放在物品栏、
+背包或拿在手上时按 2.1 倍生效。冬帽、牛角帽等帽子、虚空布伞、伍迪的胡子和变身形态提供隔热，冰帽和西瓜帽降温。鬼魂的体温固定在 35 度。
+没有 HUD 冰霜／过热边框和角色台词；食物的温度、树荫（`sheltered`）未移植。
 
 遮阳篷 `siestahut`（同在 `tent.ts`，数据来自 `generated/siestahut.schema.ts`）：`c_spawn("siestahut")` 在鼠标位置生成满耐久（15）的遮阳篷，
 无额外参数；`c_give("siestahut")` 被拒绝。存档字段与 `tent` 相同，皮肤为 `siestahut_cawnival`、`_mystical`、`_swamp`。它只能白天睡，
-每秒扣 1/3 点饥饿，睡觉和醒来不换动画、不播睡眠声；`temperaturetick` 降到 40 度，同样对玩家暂不生效。`siestahut_cawnival` 生成 1～2.2 秒后
+每秒扣 1/3 点饥饿，睡觉和醒来不换动画、不播睡眠声；`temperaturetick` 每秒把体温高于 40 度的玩家降低 1 度。`siestahut_cawnival` 生成 1～2.2 秒后
 长出跟随 `siesta_canopy_shadow` 符号的 `carnival_sparkle_bush` 特效，换肤或移除时消失。
 
 肉块雕像 `resurrectionstatue`（`resurrectionstatue.ts`）按 `resurrectionstatue.lua` 组装，数据来自
@@ -231,7 +237,7 @@ inventory atlas 路径。`HAT_SKIN_SPECS` 及 `skinArchives` 对应 144 个皮�
 眼球伞 `eyebrellahat`（`eyebrellahat.ts`）按 `hats.lua` 的 `fns.eyebrella` 填写，数值取自生成的 `eyebrellahat.schema.ts`：
 `umbrella`（下雨时播放伞下的雨声）、`open_top_hat`、`waterproofer` 标签，`USAGE` 燃料 4320 秒（只在佩戴时消耗），防水 1（佩戴者不被雨淋湿）、
 `equippable.insulated`（防电击）、夏季隔热 240。耗尽时先移除再给佩戴者发 `umbrellaranout`，玩家随即换上物品栏里下一件同槽位的伞。
-佩戴者的阴影变为 2.2×1.4，脱下或耗尽时恢复 1.3×0.6；隔热值要等玩家的 `temperature` 移植后才起作用。
+佩戴者的阴影变为 2.2×1.4，脱下或耗尽时恢复 1.3×0.6；夏季隔热减慢玩家升温。
 `c_spawn("eyebrellahat")` 在鼠标位置生成，`c_give("eyebrellahat")` 放入物品栏；`c_save()` 保存剩余燃料（满燃料不写）与皮肤。
 原游戏的内部实体 `shadow_thrall_parasitehat` 已从导入目录、物品定义和制作入口中排除，
 不再镜像其动画包，也不提供图标或地面图像回退。
@@ -437,7 +443,7 @@ RGB `(237,237,209)/255`。范围不随掉落堆叠数量增加，也没有火把
 
 `c_spawn("bandage")` 在鼠标位置生成蜂蜜药膏。`c_give("bandage", count)` 给予指定数量，默认一个，每堆最多 40 个。在物品栏中使用（`INVENTORY.healer`）给自己 `HEAL`，拖到其他有 `health` 的生物上（`USEITEM.healer`）给对方 `HEAL`：长动作 1 秒（带 `fasthealer` 标签时 0.5 秒）后回复 30 点生命（`HEALING_MEDLARGE`）并消耗一个。不能被治疗的对象（`health.canheal` 为假，如鬼魂）不提供该动作；目标已死亡或是鬼魂时动作失败，不消耗药膏。未移植：`efficientuser` 的倍率、`maxhealer`、骑乘分支、`ExtraHealRange`、控制器下的“治疗自己”字样。`c_save()` 保留 ID、地面位置、堆叠数和湿度。
 
-`c_spawn("healingsalve")`、`c_spawn("bandage_butterflywings")`、`c_spawn("tillweedsalve")` 在鼠标位置生成治疗药膏、扑腾绷带和犁地草膏，`c_give(<ID>, count)` 给予指定数量，默认一个，每堆最多 40 个。用法与蜂蜜药膏相同（`HEAL`）：治疗药膏回复 20（`HEALING_MED`）；扑腾绷带回复 `HEALING_MEDSMALL` 乘配方中蝴蝶翅膀的数量（3），即 24，沃尔特的 `walter_camp_firstaid` 技能另加 10 点理智，技能树未移植，所以不加；犁地草膏立即回复 10，并给目标挂上 `tillweedsalve_buff`：之后每 3 秒回复 1 点，持续 60 秒（多一帧），共 20 点，持续期间再用一次会重新计时，目标死亡时结束。玩家变成鬼魂时 `debuffable` 停用并清除所有增益，复活后恢复。`c_save()` 保留物品的 ID、地面位置、堆叠数和湿度；玩家身上的 `tillweedsalve_buff` 随玩家的 `stats.debuffable` 保存，读档后按剩余时间继续。其他生物身上的增益不入档。`c_spawn("healingsalve_acid")`、`c_spawn("healingsalve_fumarole")` 生成黏糊糊的药膏和避火膏，`c_give` 同上。两者都回复 20，并带 `healerbuffs` 标签：不能治疗的目标也会出现 `HEAL`，只加增益、不加生命。黏糊糊的药膏给目标挂 `healingsalve_acidbuff`（`acidrainimmune` 标签），避火膏挂 `healingsalve_fumarolebuff`（`health.externalfiredamagemultipliers` 为 0）。两者都持续 240 秒：Lua 的 `buff_OnExtended` 都读 `HEALINGSALVE_ACIDBUFF_DURATION`，`HEALINGSALVE_FUMAROLEBUFF_DURATION` 只存不用。再次使用会重新计时；结束时目标说出 `ANNOUNCE_HEALINGSALVE_ACIDBUFF_DONE`／`ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE`，死亡时结束且不说话。玩家身上的增益存剩余秒数（`remaining`），读档后继续。`Health:GetFireDamageScale` 读取这个倍率，所以避火膏期间火焰不造成伤害；避火膏的夏季隔热（`temperature:SetInsulationModifier`）也未移植，因为被治疗的目标没有 `temperature` 组件。未移植：`RemoveOnDespawn` 的调用方（玩家迁移离开）、`TransferComponent`。
+`c_spawn("healingsalve")`、`c_spawn("bandage_butterflywings")`、`c_spawn("tillweedsalve")` 在鼠标位置生成治疗药膏、扑腾绷带和犁地草膏，`c_give(<ID>, count)` 给予指定数量，默认一个，每堆最多 40 个。用法与蜂蜜药膏相同（`HEAL`）：治疗药膏回复 20（`HEALING_MED`）；扑腾绷带回复 `HEALING_MEDSMALL` 乘配方中蝴蝶翅膀的数量（3），即 24，沃尔特的 `walter_camp_firstaid` 技能另加 10 点理智，技能树未移植，所以不加；犁地草膏立即回复 10，并给目标挂上 `tillweedsalve_buff`：之后每 3 秒回复 1 点，持续 60 秒（多一帧），共 20 点，持续期间再用一次会重新计时，目标死亡时结束。玩家变成鬼魂时 `debuffable` 停用并清除所有增益，复活后恢复。`c_save()` 保留物品的 ID、地面位置、堆叠数和湿度；玩家身上的 `tillweedsalve_buff` 随玩家的 `stats.debuffable` 保存，读档后按剩余时间继续。其他生物身上的增益不入档。`c_spawn("healingsalve_acid")`、`c_spawn("healingsalve_fumarole")` 生成黏糊糊的药膏和避火膏，`c_give` 同上。两者都回复 20，并带 `healerbuffs` 标签：不能治疗的目标也会出现 `HEAL`，只加增益、不加生命。黏糊糊的药膏给目标挂 `healingsalve_acidbuff`（`acidrainimmune` 标签），避火膏挂 `healingsalve_fumarolebuff`（`health.externalfiredamagemultipliers` 为 0）。两者都持续 240 秒：Lua 的 `buff_OnExtended` 都读 `HEALINGSALVE_ACIDBUFF_DURATION`，`HEALINGSALVE_FUMAROLEBUFF_DURATION` 只存不用。再次使用会重新计时；结束时目标说出 `ANNOUNCE_HEALINGSALVE_ACIDBUFF_DONE`／`ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE`，死亡时结束且不说话。玩家身上的增益存剩余秒数（`remaining`），读档后继续。`Health:GetFireDamageScale` 读取这个倍率，所以避火膏期间火焰不造成伤害；避火膏还给有 `temperature` 组件的目标（玩家）加 60 夏季隔热（`temperature:SetInsulationModifier`）。未移植：`RemoveOnDespawn` 的调用方（玩家迁移离开）、`TransferComponent`。
 
 `c_spawn("glasscutter")` 在鼠标位置生成玻璃刀。`c_give("glasscutter", count)` 给予指定数量的独立玻璃刀，默认一把。装备在手部，满耐久 75，基础伤害 68。带有 `shadowsubmissive` 的目标受到 1.25 倍伤害，攻击纯暗影目标消耗 0.5 点耐久，其他命中消耗 1 点。入水切换到浮动姿势并显示两层波纹。支持 `glasscutter_mystical` 与 `glasscutter_terraprisma`。`c_save()` 保存 ID、位置、皮肤、耐久和湿度。
 

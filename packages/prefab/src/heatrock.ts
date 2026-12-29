@@ -4,11 +4,14 @@ import catalog from './groundItems.json' with { type: 'json' };
 import { createEffect, createMemo, createSignal, readonlySignal, watchSignal } from '@dontstarve-web/signals';
 import type { ArchiveSpriteCommands } from '@dontstarve-web/display';
 import { Heater } from '../../componets/src/heater';
+import { GetLocalTemperature, GetWorldTemperature } from '../../componets/src/temperatureoverrider';
 
 export const HEATROCK_ID = 'heatrock';
 export const HEATROCK_FUEL = 100;
 /** tuning.lua HEATROCK_NUMUSES. */
 const HEATROCK_NUMUSES = 8;
+/** tuning.lua HEAT_ROCK_CARRIED_BONUS_HEAT_FACTOR. */
+const HEAT_ROCK_CARRIED_BONUS_HEAT_FACTOR = 2.1;
 export const HEATROCK_IMAGES = catalog.items.heatrock.inventoryImageVariants;
 /** The variant images by texture name, as SetImageFromSprite builds it. */
 const HEATROCK_IMAGES_BY_NAME: Readonly<
@@ -37,21 +40,25 @@ export class HeatRock {
   private readonly entity: ItemEntity;
   constructor(entity: ItemEntity) {
     this.entity = entity;
-    this.temperature = entity.AddTemperature();
+    this.temperature = entity.AddTemperature(GetWorldTemperature());
     this.temperature.inherentinsulation = 120;
     this.temperature.inherentsummerinsulation = 120;
     this.temperature.IgnoreTags('heatrock');
     this.currentTemperature = watchSignal(this.temperature.current, stop => this.cleanups.push(stop));
-    this.ambientTemperature = createSignal(this.temperature.GetAmbientTemperature());
+    this.ambientTemperature = createSignal(GetLocalTemperature(entity));
     this.rangeMemo = createMemo(() => GetHeatRockRange(this.currentTemperature.get(), this.ambientTemperature.get()));
     this.range = readonlySignal(this.rangeMemo);
     this.heater = addComponent(entity, 'heater', Heater);
     this.heater.SetThermics(false, false);
-    this.heater.SetHeatFn(() => {
-      const range = GetHeatRockRange(this.temperature.GetCurrent(), this.temperature.GetAmbientTemperature());
+    // Lua 54-64: HeatFn
+    const HeatFn = () => {
+      const range = GetHeatRockRange(this.temperature.GetCurrent(), GetLocalTemperature(entity));
       this.heater.SetThermics(range >= 4, range <= 2);
       return EMITTED_TEMPERATURES[range - 1];
-    });
+    };
+    this.heater.SetHeatFn(HeatFn);
+    this.heater.SetCarriedHeatFn(HeatFn);
+    this.heater.SetCarriedHeatMultiplier(HEAT_ROCK_CARRIED_BONUS_HEAT_FACTOR);
     this.stopTemperature = entity.ListenForEvent('temperaturedelta', (_inst, data) =>
       this.TemperatureChange(data.hasrate),
     );
@@ -74,7 +81,7 @@ export class HeatRock {
   }
   private TemperatureChange(hasrate: boolean): void {
     const current = this.temperature.GetCurrent(),
-      ambient = this.temperature.GetAmbientTemperature();
+      ambient = GetLocalTemperature(this.entity);
     // Sample GetLocalTemperature on every event, including when current stays clamped or unchanged.
     this.ambientTemperature.set(ambient);
     const range = GetHeatRockRange(current, ambient),

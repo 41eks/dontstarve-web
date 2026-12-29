@@ -13,17 +13,22 @@ import { prefabDisplay } from '../../display/src';
 import { createGroundItemVisual } from '../../../tests/fixtures/groundItemVisual';
 import { prefabInstance } from '../src/prefabInstance';
 import { createRecipe } from '../../ui/src/categories/shared';
-import { batch, createSignal } from '../../signals/src';
+import { batch } from '../../signals/src';
 import { Update } from '../../prefab/src/update';
+import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
+let world: ReturnType<typeof bindTestWorld>;
 beforeEach(() => {
+  world = bindTestWorld();
+  world.temperature.set(35);
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
   );
 });
 afterEach(() => {
+  world.unbind();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -55,8 +60,6 @@ it('creates individual unequippable stones with source tags and preserves their 
 
 it('updates each temperature once per frame and stops one removed from inside its own update', () => {
   const inventory = createPickupInventory();
-  const temperature = createSignal(35);
-  inventory.entities.bindTemperatureWorld({ temperature });
   try {
     inventory.add('log', 1);
     inventory.add('heatrock', 2);
@@ -91,10 +94,9 @@ it('updates each temperature once per frame and stops one removed from inside it
 });
 
 it('derives range from temperature signals, updates icons in effects and preserves synchronous usage accounting', async () => {
-  const ambient = createSignal(35);
+  const ambient = world.temperature;
   const entity = testItem({ itemId: 'heatrock', count: 1, temperature: { current: 66 }, remainingFuel: 75 });
   entity.configure(heatrockSpec);
-  entity.BindTemperatureWorld({ temperature: ambient });
   const temperature = entity.components.temperature!,
     rock = entity.getComponent<HeatRock>('heatrock')!;
   const image = () => entity.components.inventoryitem.image.value!.icon;

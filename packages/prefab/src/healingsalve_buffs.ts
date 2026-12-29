@@ -136,22 +136,21 @@ function acidbuff_OnDetached(_inst: HealingSalveBuffInstance, target: SalveBuffT
   }
 }
 
+/** tuning.lua INSULATION_SMALL. */
+const INSULATION_SMALL = 60;
+
 function fumarolebuff_OnAttached(inst: HealingSalveBuffInstance, target: SalveBuffTarget): void {
   target.components.health?.externalfiredamagemultipliers?.SetModifier(inst, 0);
-  // Not ported (Lua 237-239): no target a salve heals has a temperature component here.
-  // if target.components.temperature ~= nil then
-  //     target.components.temperature:SetInsulationModifier(SEASONS.SUMMER, inst, TUNING.INSULATION_SMALL)
-  // end
+  // Lua 237-239
+  target.components.temperature?.SetInsulationModifier('summer', inst, INSULATION_SMALL);
 }
 
 function fumarolebuff_OnDetached(inst: HealingSalveBuffInstance, target: SalveBuffTarget | undefined): void {
   if (target !== undefined && target.isValid()) {
     // The entity is deleted anyway, but just in case.
     target.components.health?.externalfiredamagemultipliers?.RemoveModifier(inst);
-    // Not ported (Lua 249-251): no temperature component, as in fumarolebuff_OnAttached.
-    // if target.components.temperature ~= nil then
-    //     target.components.temperature:RemoveInsulationModifier(SEASONS.SUMMER, inst)
-    // end
+    // Lua 249-251
+    target.components.temperature?.RemoveInsulationModifier('summer', inst);
     AnnounceDone(target, 'ANNOUNCE_HEALINGSALVE_FUMAROLEBUFF_DONE');
   }
 }

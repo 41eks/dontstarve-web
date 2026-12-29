@@ -12,6 +12,8 @@ export interface EntityQuery {
     mustoneoftags?: readonly string[],
   ): PrefabInstance[];
   FindFirstEntityWithTag(tag: string): PrefabInstance | undefined;
+  /** Puts an entity made without SpawnPrefab in the Ents until it is removed. */
+  track?(inst: PrefabInstance): void;
   /** The animation archive a registered prefab's definition draws from, which GetVisualHeight reads its frames by. */
   animationArchive?(prefab: string): string | undefined;
 }
@@ -56,6 +58,11 @@ class Sim {
   /** TheSim:FindFirstEntityWithTag: an entity anywhere in the world, awake or asleep. */
   FindFirstEntityWithTag(tag: string): PrefabInstance | undefined {
     return this.Ents.FindFirstEntityWithTag(tag);
+  }
+
+  /** CreateEntity: an entity its prefab makes outside the manager's SpawnPrefab enters the Ents too. */
+  track(inst: PrefabInstance): void {
+    this.Ents.track?.(inst);
   }
 
   animationArchive(prefab: string): string | undefined {

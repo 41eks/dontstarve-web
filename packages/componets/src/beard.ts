@@ -3,6 +3,9 @@ import { GetTime } from './gameTimeScheduler';
 import { ComponentTimer } from './timer';
 
 export type BeardVerdict = { ok: true } | { ok: false; reason?: string };
+/** tuning.lua INSULATION_PER_BEARD_BIT. */
+const INSULATION_PER_BEARD_BIT = 15;
+
 /** `canshavetest(inst, doer)`: Lua's `pass, reason`. */
 export type BeardTest = (inst: BeardInst, shaver: unknown) => BeardVerdict;
 /** An `AddCallback` callback. Lua also passes `self.skinname`; beard skins are not ported. */
@@ -181,32 +184,20 @@ export class Beard {
     this.dayTimer.start(this.host.secondsUntilNextDay(GetTime()));
   }
 
-  // /** Lua 81-93. */
-  // GetInsulation(): unknown {
-  //   // Lua 82: local skill_mod = 1
-  //   TODO<void>(82);
-  //   if (
-  //     // Lua 84: self.inst.components.skilltreeupdater:IsActivated("wilson_beard_3")
-  //     TODO<boolean>(84)
-  //   ) {
-  //     // Lua 85: skill_mod = TUNING.SKILLS.WILSON_BEARD_3
-  //     TODO<void>(85);
-  //   } else if (
-  //     // Lua 86: self.inst.components.skilltreeupdater:IsActivated("wilson_beard_2")
-  //     TODO<boolean>(86)
-  //   ) {
-  //     // Lua 87: skill_mod = TUNING.SKILLS.WILSON_BEARD_2
-  //     TODO<void>(87);
-  //   } else if (
-  //     // Lua 88: self.inst.components.skilltreeupdater:IsActivated("wilson_beard_1")
-  //     TODO<boolean>(88)
-  //   ) {
-  //     // Lua 89: skill_mod = TUNING.SKILLS.WILSON_BEARD_1
-  //     TODO<void>(89);
-  //   }
-  //   // Lua 92: return self.bits * TUNING.INSULATION_PER_BEARD_BIT * self.insulation_factor * skill_mod
-  //   return TODO<unknown>(92);
-  // }
+  /** Lua 81-93. */
+  GetInsulation(): number {
+    // Not ported (Lua 82-90): skilltreeupdater, whose wilson_beard skills would scale this.
+    //   local skill_mod = 1
+    //   if self.inst.components.skilltreeupdater:IsActivated("wilson_beard_3") then
+    //       skill_mod = TUNING.SKILLS.WILSON_BEARD_3
+    //   elseif self.inst.components.skilltreeupdater:IsActivated("wilson_beard_2") then
+    //       skill_mod = TUNING.SKILLS.WILSON_BEARD_2
+    //   elseif self.inst.components.skilltreeupdater:IsActivated("wilson_beard_1") then
+    //       skill_mod = TUNING.SKILLS.WILSON_BEARD_1
+    //   end
+    // Lua 92
+    return this.bits.value * INSULATION_PER_BEARD_BIT * this.insulation_factor;
+  }
 
   /** Lua 95-105. `item` is the razor; beard.lua does not read it. */
   ShouldTryToShave(doer: unknown, item?: unknown): BeardVerdict {

@@ -1,11 +1,14 @@
 import type { UpdatingComponent } from './update';
 import { addComponent } from './components';
 import { createEffect, createSignal, watchSignal } from '@dontstarve-web/signals';
-import { SpriteState, type ArchiveSpriteSource } from '@dontstarve-web/display';
+import type { ArchiveSpriteSource } from '@dontstarve-web/display';
 import type { BurnFX } from '../../componets/src/burnable';
+import { Heater } from '../../componets/src/heater';
 import { FireFX, type FireFXInst, type FireFXLevel, type FireFXLight } from '../../componets/src/firefx';
 import { spawnLightEntity } from './localLight';
-import { PrefabInstance, type PrefabComponents } from './prefabInstance';
+import { FireInstance } from './fireInstance';
+import { TheSim } from './TheSim';
+import type { PrefabInstance, PrefabComponents } from './prefabInstance';
 import { PlaySound, type SoundEventPath, type SoundHandle } from './sound';
 import { TILE_SIZE } from './tile';
 
@@ -19,7 +22,14 @@ export const FIRE_ART = { animationArchive: FIRE_ARCHIVE, buildArchives: [FIRE_A
  */
 export const FIRE_ART_OPTIONS = { instancedAnimations: 'all', dynamicParent: true } as const;
 
-/** fire.lua firelevels. Its controlled-burn clips, heater (heats 30–240) and extinguishsoundtest are not ported. */
+/** fire.lua 12: heats, by level. */
+const HEATS: readonly number[] = [30, 70, 120, 180, 220, 240];
+/** fire.lua 14-16: GetHeatFn. */
+export function GetFireHeat(level: number | undefined): number {
+  return HEATS[(level ?? 0) - 1] ?? 20;
+}
+
+/** fire.lua firelevels. Its controlled-burn clips and extinguishsoundtest are not ported. */
 const FIRE_LEVELS: readonly FireFXLevel[] = [
   {
     anim: 'level1',
@@ -86,7 +96,7 @@ let nextId = 0;
  * owner's child (AddChild) at the owner's origin and drawn after it; SetBloomEffectHandle has no renderer here.
  */
 export class Fire implements BurnFX, FireFXInst {
-  readonly instance: PrefabInstance;
+  readonly instance: FireInstance;
   /** The fx is the inst its firefx sees; the component is stored on, and torn down with, the fx's prefab instance. */
   get components(): PrefabComponents {
     return this.instance.components;
@@ -111,21 +121,17 @@ export class Fire implements BurnFX, FireFXInst {
   constructor(source: ArchiveSpriteSource, owner: PrefabInstance) {
     this.owner = owner;
     // It only plays and queues clips: its owner draws it from the fire's shared frames, with no display of its own.
-    const instance = new PrefabInstance(
-      FIRE_ID,
-      new SpriteState({ name: FIRE_LEVELS[0].anim, billboard: true, plainClips: source }),
-      undefined,
-      owner.status,
-    );
+    const instance = new FireInstance(FIRE_ID, { name: FIRE_LEVELS[0].anim, billboard: true }, source, owner);
     instance.addTag('FX');
     instance.addTag('HASHEATER');
-    instance.persists = false;
     this.instance = instance;
-    owner.AddChild(instance);
     instance.onRemove(() => this.OnRemoveEntity());
     owner.sprite.attachFx(this.key, { sprite: instance.sprite, active: SHOWN, sortLayer: 2 });
     const firefx = addComponent(this, 'firefx', FireFX);
     firefx.levels = FIRE_LEVELS;
+    // Lua 88-89
+    addComponent(instance, 'heater', Heater).SetHeatFn(() => GetFireHeat(firefx.level));
+    TheSim.track(instance);
     // OnEntitySleep / OnEntityWake follow the owner's tile with the child.
     const status = watchSignal(owner.status, stop => this.cleanups.push(stop));
     createEffect(() => {

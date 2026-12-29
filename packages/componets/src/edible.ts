@@ -108,7 +108,7 @@ export class Edible {
     this.degrades_with_spoilage = true;
     // Lua 28: self.gethealthfn = nil
     // Lua 29: self.getsanityfn = nil
-    // Not ported (Lua 32-37): the food's temperature and chill; no temperature component is ported.
+    // Not ported (Lua 32-37): the food's temperature and chill, and with them Temperature:SetTemperatureInBelly.
     //   self.temperaturedelta = 0
     //   self.temperatureduration = 0
     //   self.chill = 0
@@ -387,8 +387,7 @@ export class Edible {
       // Lua 185: self.oneaten(self.inst, eater)
       this.oneaten(this.inst, eater);
     }
-    // Not ported (Lua 188-208): the spiced temperature the food puts in the eater's belly; no temperature component
-    // is ported.
+    // Not ported (Lua 188-208): the spiced temperature the food puts in the eater's belly.
     //   local delta_multiplier = 1
     //   local duration_multiplier = 1
     //   ...
