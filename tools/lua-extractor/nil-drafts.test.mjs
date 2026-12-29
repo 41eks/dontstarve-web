@@ -59,6 +59,18 @@ test('the own field of a ported component follows its TS declaration with state 
   assert.match(output, /JS draft: return \(this\.owner !== null\);\nreturn TODO<unknown>\(2\) !== null;/);
 });
 
+test('an entity compared with null has null in the type of its hole', () => {
+  const output = emitComponentScaffold(
+    `local InventoryItem = Class(function(self, inst) self.owner = nil end)
+    function InventoryItem:SetOwner(owner) owner:AddTag("holder") self.owner = owner end
+    function InventoryItem:Has() return self.owner ~= nil end
+    return InventoryItem`,
+    'components/inventoryitem.lua',
+    { stateDrafts: true },
+  );
+  assert.match(output, /return TODO<PrefabInstance \| null>\(3\) !== null;/);
+});
+
 test('a condition inside a value tests a number, and keeps the value', () => {
   const output = emitPrefabScaffold(
     `local function f(inst, n, data)

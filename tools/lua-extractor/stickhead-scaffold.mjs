@@ -64,7 +64,7 @@ import {
 } from './scaffold-types.mjs';
 import { OWNER } from './owner-entity.mjs';
 import { bindLua, componentOf, groupOf, isLocalSelf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
-import { ENTITY_TYPE, isBoolean, mayBeNil, nodeKind, nodeType, typeChunk } from './node-types.mjs';
+import { ENTITY_TYPE, isBoolean, isEntity, mayBeNil, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { listInsert, listRemove } from './list-calls.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
@@ -864,6 +864,8 @@ export function scaffoldFunctionBody(
     const args = found.typeArguments.length && !isOwn ? `<${found.typeArguments.join(', ')}>` : '';
     return `${found.className}${args} | undefined`;
   };
+  /** The type of the hole for a value that the type table knows to be an entity, without its nil. */
+  hole.entity = node => (isEntity(node) ? OWNER.type : undefined);
   hole.query = node => queryCall(node, conditionBinding, read) ?? componentQuery(node, entityContext);
   hole.test = node => {
     const binding = conditionBinding(node);
