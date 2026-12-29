@@ -78,6 +78,12 @@ export function isBoolean(node) {
   return atoms.length > 0 && atoms.every(atom => ['boolean', 'true', 'false'].includes(atom));
 }
 
+/** Whether the type table has only entities of no narrower type, or nil, among what a node of a typed chunk gives. */
+export function isEntity(node) {
+  const atoms = nodeType(node)?.atoms.filter(atom => atom !== 'nil' && atom !== 'null') ?? [];
+  return atoms.length > 0 && atoms.every(atom => atom === 'EntityScript' || atom === 'PrefabInstance');
+}
+
 /** The kind of the value a node of a typed chunk gives, undefined where the type table has none of these. */
 export function nodeKind(node) {
   const kind = kindOfType(typesOf.get(node)?.typeOf(node));
