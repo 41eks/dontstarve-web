@@ -6747,11 +6747,13 @@
    "dontstarve/wilson/fireball_explo"
   ],
   "tent": [
+   "dontstarve/common/tent_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"
   ],
   "tent_placer": [
+   "dontstarve/common/tent_craft",
    "dontstarve/common/tent_sleep",
    "dontstarve/common/tent_dis_pre",
    "dontstarve/common/tent_dis_twirl"

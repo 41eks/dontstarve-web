@@ -26,6 +26,15 @@
             }
           }
         },
+        "2": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_1",
+          "prefab": "voidcloth_umbrella",
+          "components": {
+            "fueled": {
+              "fuel": 5090.5
+            }
+          }
+        },
         "3": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_2",
           "prefab": "waxpaper",

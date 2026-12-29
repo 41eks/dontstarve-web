@@ -117,6 +117,12 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 面板并回到 `idle_empty`；槽位内容随存档保存和恢复。面板的烹饪按钮经
 `PlaceableBuildingPlacement.performContainerAction()` 对打开的实体执行 `ACTIONS.COOK`。
 
+帐篷 `tent`（`tent.ts`）按 `tent.lua` 组装，数据来自 `generated/tent.schema.ts`。`c_spawn("tent")` 在鼠标位置生成满耐久的帐篷，无额外参数；
+`c_give("tent")` 被拒绝。`c_save()` 保存位置、皮肤（`tent_an`、`_ancient`、`_beach`、`_chess`、`_circus`、`_kid`、`_leaf`、`_spider`）、
+`finiteuses.uses`（1～15）、`building.burnt` 和 `lunarhailbuildup`，睡眠者不入档。夜间睡觉每秒回复 2 点生命、扣 1 点饥饿，并按 1／秒干燥；
+醒来扣 1 次耐久并把循环 `idle` 排到 `sleep_loop` 之后；最后一次用完时播 `destroy`，播完移除。被点燃时叫醒睡眠者，烧毁后循环 `burnt` 并移除
+`sleepingbag`。锤 4 次拆除。玩家还没有 `temperature` 组件，所以 `temperaturetick`（升到 40 度）对玩家暂不生效。同文件的 `siestahut` 未移植。
+
 肉块雕像 `resurrectionstatue`（`resurrectionstatue.ts`）按 `resurrectionstatue.lua` 组装，数据来自
 `generated/resurrectionstatue.schema.ts`。`c_spawn("resurrectionstatue")` 生成未附体的雕像，无 `c_give`；`c_save()` 保存位置、皮肤
 （`resurrectionstatue_barber`／`_monster`）、`building.burnt` 和 `attunable.links`（附体玩家的 `userid`）。制作要付 40 点生命，建成即附体；

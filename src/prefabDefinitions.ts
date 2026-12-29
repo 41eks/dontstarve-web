@@ -2050,7 +2050,12 @@ function equipmentModel(
 const sewingMannequin = equipmentModel(['building', 'savedrotation'], 'mannequin');
 /** punchingbag.lua on_save; health.lua saves its own record. */
 const punchingBag = equipmentModel(['building', 'health'], 'punching bag', true);
-const tent = componentParser({ keys: ['building', 'finiteuses'], finiteUses: TENT_USES });
+const tent = componentParser({
+  keys: ['building', 'finiteuses', 'lunarhailbuildup'],
+  finiteUses: TENT_USES,
+  burntStructure: true,
+  lunarHailWork: LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE,
+});
 const cookPot = componentParser({ keys: ['building', 'container', 'stewer'], burntStructure: true });
 const wall = componentParser({ keys: ['health'] });
 const fence = componentParser({ keys: ['fence'] });

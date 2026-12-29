@@ -3435,7 +3435,9 @@ const sounds = {
     loop: false,
     volume: 0.2818382978439331,
   },
-  // tent.lua → dontstarve.fev sounddefs 1334 (eleven tent_sleep_loop variants, sfx file_index 394–404), 171 and 172.
+  // tent.lua → dontstarve.fev sounddefs 1323 (tent_craft_2, common file_index 183), 1334 (eleven tent_sleep_loop
+  // variants, sfx file_index 394–404), 171 and 172.
+  'dontstarve/common/tent_craft': { bank: 'common', streams: [184], loop: false, volume: 0.5623413324356079 },
   'dontstarve/common/tent_sleep': {
     bank: 'sfx',
     streams: [395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405],

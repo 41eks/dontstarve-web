@@ -699339,6 +699339,46 @@
           }
         }
       ],
+      "voidcloth_umbrella": [
+        {
+          "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_114121",
+          "transform": {
+            "position": [
+              1915.092,
+              0.0,
+              1048.635
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 6142.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_114123",
+          "transform": {
+            "position": [
+              -226.005,
+              0.0,
+              391.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 5510
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        }
+      ],
       "wateringcan": [
         {
           "id": "dst_03741E1B78B29575_wateringcan_id_101696",
@@ -704184,6 +704224,44 @@
               "fuel": 0
             }
           }
+        }
+      ],
+      "tent": [
+        {
+          "id": "dst_03741E1B78B29575_tent_id_102698",
+          "transform": {
+            "position": [
+              1129.5,
+              0.0,
+              -514.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "finiteuses": {
+              "uses": 7
+            }
+          },
+          "skinname": "tent_leaf"
+        },
+        {
+          "id": "dst_03741E1B78B29575_tent_id_102699",
+          "transform": {
+            "position": [
+              1212.0,
+              0.0,
+              993.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "finiteuses": {
+              "uses": 5
+            }
+          },
+          "skinname": "tent_leaf"
         }
       ],
       "oasislake": [

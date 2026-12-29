@@ -491,6 +491,7 @@
     "staff_tornado",
     "multitool_axe_pickaxe",
     "pickaxe_lunarplant",
+    "voidcloth_umbrella",
     "bomb_lunarplant",
     "hutch_fishbowl",
     "fruitflyfruit",
@@ -530,6 +531,7 @@
     "bedroll_straw",
     "bundle",
     "bundlewrap",
+    "wereitem_goose",
     "trap",
     "molehat",
     "oar",
@@ -546,6 +548,7 @@
     "campfire",
     "nightlight",
     "magician_chest",
+    "tent",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -891,6 +894,10 @@
       "source": 0,
       "imported": 0
     },
+    "voidcloth_umbrella": {
+      "source": 3,
+      "imported": 3
+    },
     "bomb_lunarplant": {
       "source": 1,
       "imported": 1
@@ -1047,6 +1054,10 @@
       "source": 0,
       "imported": 0
     },
+    "wereitem_goose": {
+      "source": 0,
+      "imported": 0
+    },
     "trap": {
       "source": 3,
       "imported": 3
@@ -1108,6 +1119,10 @@
       "imported": 1
     },
     "magician_chest": {
+      "source": 0,
+      "imported": 0
+    },
+    "tent": {
       "source": 0,
       "imported": 0
     },
@@ -2488,6 +2503,42 @@
         136.765
       ],
       "sourceNode": "CaveExitTask10:0:CaveExitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100253",
+      "prefab": "voidcloth_umbrella",
+      "sourceIndex": 1,
+      "sourceId": 100253,
+      "sourcePosition": [
+        172.671,
+        0,
+        60.435
+      ],
+      "sourceNode": "CaveExitTask8:0:GrasslandSinkhole"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100255",
+      "prefab": "voidcloth_umbrella",
+      "sourceIndex": 2,
+      "sourceId": 100255,
+      "sourcePosition": [
+        474.964,
+        0,
+        -394.32
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100257",
+      "prefab": "voidcloth_umbrella",
+      "sourceIndex": 3,
+      "sourceId": 100257,
+      "sourcePosition": [
+        386.394,
+        0,
+        479.869
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
     },
     {
       "id": "dst_04E26ADB66396E8D_bomb_lunarplant_id_112152",

@@ -795,6 +795,8 @@ export function DefaultBurntStructureFn(inst: PrefabInstance, clip = 'burnt', wo
     stewer.StopCooking('fire');
     removeComponent(inst, 'stewer');
   }
+  // Lua 97-99: its OnRemoveFromEntity wakes the sleeper.
+  removeComponent(inst, 'sleepingbag');
   const grower = inst.components.grower;
   if (grower) {
     grower.Reset('fire');

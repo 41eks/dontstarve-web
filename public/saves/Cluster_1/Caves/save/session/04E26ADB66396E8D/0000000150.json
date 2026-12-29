@@ -247965,6 +247965,65 @@
           }
         }
       ],
+      "voidcloth_umbrella": [
+        {
+          "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100253",
+          "transform": {
+            "position": [
+              566.013,
+              0.0,
+              -241.305
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 4660.5460586548
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100255",
+          "transform": {
+            "position": [
+              1472.892,
+              0.0,
+              1122.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 4807.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_voidcloth_umbrella_id_100257",
+          "transform": {
+            "position": [
+              1207.182,
+              0.0,
+              -1499.607
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 5302.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        }
+      ],
       "bomb_lunarplant": [
         {
           "id": "dst_04E26ADB66396E8D_bomb_lunarplant_id_112152",

@@ -360,20 +360,13 @@ export class Moisture {
     return Math.max(0, Math.min(rate, this.maxDryingRate + this.maxPlayerTempDrying));
   }
 
-  // Not ported: sleeping bag drying rate.
-  // /** Lua 304-307. */
-  // GetSleepingBagDryingRate(): number | undefined {
-  //   // Lua 305: local rate = self.inst.sleepingbag ~= nil and self.inst.sleepingbag.components.sleepingbag ~= nil and self.inst.sleepingbag.components.sleepingbag.dryingrate or nil
-  //   // State: temporary bind rate ← sleepingbag, sleepingbag.dryingrate
-  //   // State: lua-retained read EntityScript.sleepingbag: EntityScript
-  //   // State: lua-retained read Moisture.inst: EntityScript
-  //   // State: lua-retained read sleepingbag.dryingrate: number | undefined
-  //   let rate = TODO<number | undefined>(305);
-  //   void [rate];
-  //   // Lua 306: return rate ~= nil and math.max(0, rate) or nil
-  //   // JS draft: return ((rate !== undefined) ? Math.max(0, rate) : undefined);
-  //   return TODO<number | undefined>(306);
-  // }
+  /** Lua 304-307. */
+  GetSleepingBagDryingRate(): number | undefined {
+    // Lua 305: self.inst.sleepingbag is the sleepingbaguser's bed.
+    const rate = this.inst.components.sleepingbaguser?.bed?.dryingrate;
+    // Lua 306: return rate ~= nil and math.max(0, rate) or nil
+    return rate !== undefined ? Math.max(0, rate) : undefined;
+  }
 
   /** Lua 311-329. */
   GetRate(): number {
@@ -428,11 +421,17 @@ export class Moisture {
     if (this.IsForceDry()) {
       return;
     }
-    // Not ported (Lua 345-361): sleeping bag drying, equipment moisture and desiccant absorption.
-    const moisturerate = this.GetMoistureRate();
-    const dryingrate = this.GetDryingRate(moisturerate);
-    const externalbonuses = this.GetRateBonus();
-    this.rate = moisturerate - dryingrate + externalbonuses;
+    // Lua 345-347
+    const sleepingbagdryingrate = this.GetSleepingBagDryingRate();
+    if (sleepingbagdryingrate !== undefined) {
+      this.rate = -sleepingbagdryingrate;
+    } else {
+      // Not ported (Lua 351-361): equipment moisture and desiccant absorption.
+      const moisturerate = this.GetMoistureRate();
+      const dryingrate = this.GetDryingRate(moisturerate);
+      const externalbonuses = this.GetRateBonus();
+      this.rate = moisturerate - dryingrate + externalbonuses;
+    }
     // Lua 363-370
     this.ratescale =
       (this.rate > 0.3 && RATE_SCALE.INCREASE_HIGH) ||

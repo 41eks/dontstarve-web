@@ -43,7 +43,7 @@ export type FiniteUsesOnFinishedFn = LuaFn<[inst: FiniteUsesInst]>;
 
 /** components/finiteuses.lua for world entities: the remaining uses are a private signal with a read-only view. */
 export class FiniteUses implements DerivedTags {
-  private readonly currentState = createSignal(0);
+  private readonly currentState = createSignal(100);
   private readonly totalState = createSignal(100);
   readonly current: ReadonlySignal<number> = readonlySignal(this.currentState);
   readonly total: ReadonlySignal<number> = readonlySignal(this.totalState);
@@ -104,17 +104,18 @@ export class FiniteUses implements DerivedTags {
     return this.currentState.value / this.totalState.value;
   }
 
-  /** finiteuses.lua SetUses: percentusedchange first, then onfinished when nothing is left. */
+  /** finiteuses.lua SetUses: percentusedchange first, then onfinished as the last use is spent. */
   SetUses(value: number): void {
     if (!Number.isFinite(value)) {
       throw new RangeError('Invalid finiteuses value');
     }
+    const was_positive = this.currentState.value > 0;
     const current = Math.max(0, value);
     batch(() => {
       this.currentState.set(current);
       this.inst.PushEvent?.('percentusedchange', { percent: current / this.totalState.value });
     });
-    if (current <= 0) {
+    if (current <= 0 && was_positive) {
       this.onfinished?.(this.inst);
     }
   }

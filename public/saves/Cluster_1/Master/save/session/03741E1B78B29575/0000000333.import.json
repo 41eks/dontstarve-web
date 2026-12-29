@@ -411,6 +411,7 @@
     "staff_tornado",
     "multitool_axe_pickaxe",
     "pickaxe_lunarplant",
+    "voidcloth_umbrella",
     "bomb_lunarplant",
     "hutch_fishbowl",
     "fruitflyfruit",
@@ -450,6 +451,7 @@
     "bedroll_straw",
     "bundle",
     "bundlewrap",
+    "wereitem_goose",
     "trap",
     "molehat",
     "oar",
@@ -466,6 +468,7 @@
     "campfire",
     "nightlight",
     "magician_chest",
+    "tent",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -903,6 +906,10 @@
       "source": 0,
       "imported": 0
     },
+    "voidcloth_umbrella": {
+      "source": 2,
+      "imported": 2
+    },
     "bomb_lunarplant": {
       "source": 0,
       "imported": 0
@@ -1059,6 +1066,10 @@
       "source": 0,
       "imported": 0
     },
+    "wereitem_goose": {
+      "source": 0,
+      "imported": 0
+    },
     "trap": {
       "source": 7,
       "imported": 7
@@ -1122,6 +1133,10 @@
     "magician_chest": {
       "source": 0,
       "imported": 0
+    },
+    "tent": {
+      "source": 2,
+      "imported": 2
     },
     "rabbithouse": {
       "source": 0,
@@ -2895,6 +2910,30 @@
         -193.731
       ],
       "sourceNode": "Killer bees!:2:Forest"
+    },
+    {
+      "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_113970",
+      "prefab": "voidcloth_umbrella",
+      "sourceIndex": 1,
+      "sourceId": 113970,
+      "sourcePosition": [
+        624.364,
+        0,
+        -331.545
+      ],
+      "sourceNode": "MoonIsland_Mine:0:MoonIsland_Mine"
+    },
+    {
+      "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_113972",
+      "prefab": "voidcloth_umbrella",
+      "sourceIndex": 2,
+      "sourceId": 113972,
+      "sourcePosition": [
+        -89.335,
+        0,
+        -112.49
+      ],
+      "sourceNode": "START"
     },
     {
       "id": "dst_03741E1B78B29575_wateringcan_id_101685",
@@ -5821,6 +5860,30 @@
         402,
         0,
         -301.5
+      ],
+      "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tent_id_102103",
+      "prefab": "tent",
+      "sourceIndex": 1,
+      "sourceId": 102103,
+      "sourcePosition": [
+        362.5,
+        0,
+        189.5
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
+    },
+    {
+      "id": "dst_03741E1B78B29575_tent_id_102104",
+      "prefab": "tent",
+      "sourceIndex": 2,
+      "sourceId": 102104,
+      "sourcePosition": [
+        390,
+        0,
+        -313
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
     },
@@ -138224,11 +138287,6 @@
         "path": "inventory.equip.body.container.8",
         "prefab": "lunarplant_husk",
         "reason": "no ground art"
-      },
-      {
-        "path": "inventory.equip.body.container.10",
-        "prefab": "voidcloth_umbrella",
-        "reason": "no ground art"
       }
     ],
     "droppedComponents": [
@@ -138246,6 +138304,13 @@
         "prefab": "ruinshat",
         "components": [
           "armor"
+        ]
+      },
+      {
+        "path": "inventory.equip.body.container.10",
+        "prefab": "voidcloth_umbrella",
+        "components": [
+          "machine"
         ]
       }
     ]

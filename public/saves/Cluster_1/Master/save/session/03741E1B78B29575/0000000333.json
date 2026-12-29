@@ -699345,6 +699345,46 @@
           "skinname": "glasscutter_terraprisma"
         }
       ],
+      "voidcloth_umbrella": [
+        {
+          "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_113970",
+          "transform": {
+            "position": [
+              1915.092,
+              0.0,
+              1048.635
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 6142.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_voidcloth_umbrella_id_113972",
+          "transform": {
+            "position": [
+              -226.005,
+              0.0,
+              391.47
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "fueled": {
+              "fuel": 5510
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        }
+      ],
       "wateringcan": [
         {
           "id": "dst_03741E1B78B29575_wateringcan_id_101685",
@@ -704195,6 +704235,52 @@
               "fuel": 0
             }
           }
+        }
+      ],
+      "tent": [
+        {
+          "id": "dst_03741E1B78B29575_tent_id_102103",
+          "transform": {
+            "position": [
+              1129.5,
+              0.0,
+              -514.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "finiteuses": {
+              "uses": 7
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.821875,
+              "workleft": 4
+            }
+          },
+          "skinname": "tent_leaf"
+        },
+        {
+          "id": "dst_03741E1B78B29575_tent_id_102104",
+          "transform": {
+            "position": [
+              1212.0,
+              0.0,
+              993.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "finiteuses": {
+              "uses": 4
+            },
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 4
+            }
+          },
+          "skinname": "tent_leaf"
         }
       ],
       "oasislake": [

@@ -92,6 +92,8 @@ export interface PrefabComponents extends ActionComponents {
   debuff?: import('../../componets/src/debuff').DebuffComponent;
   sanity?: import('../../componets/src/sanity').Sanity;
   moisture?: import('../../componets/src/moisture').Moisture;
+  /** sleepingbaguser.lua, on whoever can sleep in a sleepingbag. */
+  sleepingbaguser?: import('../../componets/src/sleepingbaguser').SleepingBagUser;
   raindome?: import('../../componets/src/raindome').RainDome;
   /** raindomewatcher.lua, which the active player has. */
   raindomewatcher?: import('../../componets/src/raindomewatcher').RainDomeWatcher;
