@@ -4,7 +4,7 @@ import { declareFunctionFields, declareListFields, declareValueFields } from './
 import { prefabCallbacks } from './prefab-callbacks.mjs';
 import { prefabTypes as instanceTypes, nameUnions, typeComponents } from './prefab-types.mjs';
 import { constantDeclarations, moduleConstants } from './module-constants.mjs';
-import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
+import { PREFAB_MODULES, portedComponents, typeImports } from './scaffold-types.mjs';
 import {
   aliasReturns,
   calledFunctions,
@@ -237,6 +237,7 @@ export function emitPrefabScaffold(source, file, { stateHints, stateDrafts, luaR
       const parameters = method ? [{ type: 'Identifier', name: 'self' }, ...fn.parameters] : fn.parameters;
       return parameterList(parameters, names[index].parameterNames, fn.body, {
         entityType: ENTITY_TYPE,
+        ported: portedComponents(file, componentTypes, taken),
         prefabCallback: callbackOf(fn),
       });
     });

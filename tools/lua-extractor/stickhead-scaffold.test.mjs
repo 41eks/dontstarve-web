@@ -178,15 +178,15 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'OnExplodeFn');
 
-  // What is done with an entity is code; its components that PrefabComponents does not declare are drafts.
+  // What is done with an entity is code, and its type declares the ported components that PrefabInstance does not.
   assert.match(output, /\ninst\.SoundEmitter!\.KillSound\("hiss"\);/);
   // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
   assert.match(output, /\ninst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
   assert.match(output, /\ninst\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
-  assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.OnBurnt\(\);/);
+  assert.match(output, /\ninst\.components\.explosive!\.OnBurnt\(\);/);
   assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
   // Compared with nil, the field keeps its plain form.
-  assert.match(output, /\/\/ JS draft: \(inst\.components\.explosive !== undefined\)/);
+  assert.match(output, /\ninst\.components\.explosive !== undefined\n/);
 });
 
 test('drafts Vector3 locals as three.js vectors, math functions as Math and Transform:SetPosition', () => {

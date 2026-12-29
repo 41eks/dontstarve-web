@@ -15,8 +15,8 @@ import {
 } from './return-types.mjs';
 import { fileTypes } from '../lua-types/file-types.mjs';
 import { ownListFields } from './list-fields.mjs';
-import { OWNER, ownsEntity } from './owner-entity.mjs';
-import { PREFAB_MODULES, typeImports } from './scaffold-types.mjs';
+import { isOwnInst, OWNER, ownsEntity } from './owner-entity.mjs';
+import { declareComponents, PREFAB_MODULES, portedComponents, typeImports } from './scaffold-types.mjs';
 import { scaffoldState } from './state-analysis.mjs';
 import { bindLua, variableOf } from './lua-bindings.mjs';
 import { typeChunk } from './node-types.mjs';
@@ -279,7 +279,7 @@ export function emitClassFileScaffold(
     )[0].parameterNames;
     return {
       names,
-      ...parameterList(parameters, names, body, { entityType: OWNER.type, ...options }),
+      ...parameterList(parameters, names, body, { entityType: OWNER.type, ported, ...options }),
       forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
     };
   };
@@ -294,6 +294,9 @@ export function emitClassFileScaffold(
   const taken = new Set([...functionNames.map(({ exportName }) => exportName), ...others]);
   const constants = moduleConstants(chunk, new Set([...taken, ...classes.keys(), todo]));
   const componentTypes = new Map();
+  // The class of the component itself is the one that the scaffold declares.
+  const ownComponent = file.startsWith('components/') ? basename(file, '.lua') : undefined;
+  const ported = portedComponents(file, componentTypes, taken, ownComponent);
   const usedTypes = new Set([...parameterTypeNames(chunk), ...classes.keys()]);
   const returnNames = new Map([
     ...localFunctions.map((fn, index) => [fn, unknownTypeName(functionNames[index].exportName, usedTypes)]),
@@ -346,6 +349,7 @@ export function emitClassFileScaffold(
       prepared,
       jsDraft: true,
       entityType: OWNER.type,
+      ownComponent,
       self,
       scope,
       methods,
@@ -395,7 +399,11 @@ export function emitClassFileScaffold(
       ['constructor', '__proto__', ...memberNames],
     );
     if (!memberNames.includes('inst') && ownsEntity(chunk, owner.ctor, file, luaRoot)) {
-      ownFields.set('inst', OWNER);
+      const inCtor = new Set();
+      owner.ctor.body.forEach(statement => walkLua(statement, node => inCtor.add(node)));
+      const isOwner = node =>
+        isOwnInst(node) || (node.type === 'Identifier' && node.name === 'inst' && inCtor.has(node));
+      ownFields.set('inst', declareComponents(OWNER, [chunk], isOwner, ported));
     }
     // Lua runs the property setter after an assignment, which code that only assigns the field would leave out.
     for (const { type, key } of owner.props?.type === 'TableConstructorExpression' ? owner.props.fields : []) {
@@ -446,8 +454,8 @@ export function emitClassFileScaffold(
       const ctorParameters = signature(ctor.parameters.slice(1), ctor.body, { generic: false });
       if (ownFields.has('inst')) {
         const index = ctorParameters.names.indexOf('inst');
-        ctorParameters.list[index] = `inst: ${OWNER.type}`;
-        ctorParameters.scope.set('inst', { ...OWNER, name: 'inst' });
+        ctorParameters.list[index] = `inst: ${ownFields.get('inst').type}`;
+        ctorParameters.scope.set('inst', { ...ownFields.get('inst'), name: 'inst' });
       } else if (ported && ctorParameters.names.includes('inst')) {
         ctorParameters.list[ctorParameters.names.indexOf('inst')] = `inst: ${ported.instType(owner)}`;
       }

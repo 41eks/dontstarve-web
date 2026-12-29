@@ -50,6 +50,7 @@ import {
   provenBy,
   queryCall,
   componentAccess,
+  declareComponents,
   declaresComponent,
   declareLists,
   entityChoice,
@@ -59,6 +60,7 @@ import {
   valueCode,
   valueKind,
   PREFAB_MODULES,
+  portedComponents,
 } from './scaffold-types.mjs';
 import { OWNER } from './owner-entity.mjs';
 import { bindLua, componentOf, groupOf, isLocalSelf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
@@ -297,12 +299,17 @@ export function parameterList(
   parameters,
   names,
   body,
-  { generic = true, entityType, prefabCallback, selfType = 'unknown' } = {},
+  { generic = true, entityType, ported, prefabCallback, selfType = 'unknown' } = {},
 ) {
-  const scope = parameterScope(parameters, names, generic ? body : undefined, { entityType });
+  const scope = parameterScope(parameters, names, generic ? body : undefined, { entityType, ported });
   if (prefabCallback) {
     bindPrefabCallback(scope, parameters, prefabCallback);
-    declareLists(scope.get(parameters[0]?.name), parameters[0], body);
+    const lua = parameters[0]?.name;
+    const inst = declareLists(scope.get(lua), parameters[0], body);
+    if (inst) {
+      const isHolder = node => node.type === 'Identifier' && node.name === lua;
+      scope.set(lua, declareComponents(inst, body, isHolder, ported));
+    }
   }
   const used = new Set(names);
   const types = [];
@@ -351,7 +358,11 @@ function parameterScope(parameters, names, body, options) {
  * The TS signature of an SG, brain, behaviour or component function: its Lua parameters as `unknown` or type parameters
  * (`generic`), with `self` first for a method, returning `returns` when it returns a value and `void` otherwise.
  */
-export function sourceFunctionSignature(node, name = 'LuaSignature', { generic = false, returns = 'unknown' } = {}) {
+export function sourceFunctionSignature(
+  node,
+  name = 'LuaSignature',
+  { file, generic = false, returns = 'unknown' } = {},
+) {
   const hasReceiver = node.identifier?.indexer === ':';
   const parameters = hasReceiver ? [{ type: 'Identifier', name: 'self' }, ...node.parameters] : node.parameters;
   const { loc } = node;
@@ -359,12 +370,15 @@ export function sourceFunctionSignature(node, name = 'LuaSignature', { generic =
     [{ name, parameters: luaParameterNames({ parameters }), startLine: loc.start.line, startColumn: loc.start.column }],
     [['LuaSignature']],
   );
+  const componentTypes = new Map();
   const { typeParameters, list, scope } = parameterList(parameters, parameterNames, node.body, {
     generic,
     entityType: OWNER.type,
+    ported: file && portedComponents(file, componentTypes, new Set([exportName])),
   });
   return {
     scope,
+    componentTypes,
     parameters,
     exportName,
     parameterNames,
@@ -411,16 +425,22 @@ export function emitSourceScaffold(source, file, selector, unexecuted = [], opti
     node.parameters.map(parameter => unknownTypeName(parameter.name ?? 'args', new Set())),
   );
   const ownReturn = unknownTypeName(name, parameterTypes);
-  const { parameters, exportName, parameterNames, signature, scope } = sourceFunctionSignature(node, name, {
-    generic: true,
-    returns: ownReturn,
-  });
+  const { parameters, exportName, parameterNames, signature, scope, componentTypes } = sourceFunctionSignature(
+    node,
+    name,
+    {
+      file,
+      generic: true,
+      returns: ownReturn,
+    },
+  );
   return emitFunctionScaffold(source, file, { ...node, parameters }, exportName, parameterNames, signature, {
     unexecuted: unexecuted.filter(region => region.file === file),
     jsDraft: true,
     stateHints: scaffoldState(source, file, chunk, { stateHints, stateDrafts, luaRoot }),
     extension,
     scope,
+    signatureTypes: componentTypes,
     luaRoot,
     ownReturn,
   });
@@ -433,7 +453,7 @@ function emitFunctionScaffold(
   exportName,
   parameterNames,
   declaredSignature,
-  { unexecuted, jsDraft, extension, stateHints, scope, luaRoot, ownReturn },
+  { unexecuted, jsDraft, extension, stateHints, scope, signatureTypes = [], luaRoot, ownReturn },
 ) {
   const { parameters, loc } = node;
   const occupiedNames = new Set([exportName, ...parameterNames]);
@@ -470,7 +490,7 @@ function emitFunctionScaffold(
   const imports = typeImports(
     `${preamble}\n${signature}\n${statements}`,
     file.startsWith('components/') ? './entityEvents' : '../../componets/src/entityEvents',
-    [...PREFAB_MODULES, ...componentTypes],
+    [...PREFAB_MODULES, ...signatureTypes, ...componentTypes],
   );
   return `// Scaffold from ${file}:${loc.start.line}.${header.length ? '\n' + header.join('\n') : ''}
 ${imports ? `${imports}\n` : ''}${preamble}
@@ -541,6 +561,7 @@ export function scaffoldFunctionBody(
     takesReturns = false,
     callsFunctions = false,
     enclosing,
+    ownComponent,
   },
 ) {
   const { body, loc, parameters } = node;
@@ -550,6 +571,7 @@ export function scaffoldFunctionBody(
   const isOwn = selfName !== null && selfName === ownSelf;
   const receiver = isOwn ? 'this' : self;
   const componentTypes = new Map();
+  const ported = entityType && portedComponents(file, componentTypes, declaredNames, ownComponent);
   for (const { name } of parameters.slice(1)) {
     const binding = scope.get(name);
     if (binding && !binding.isOwner) {
@@ -1171,6 +1193,7 @@ export function scaffoldFunctionBody(
       const isItemEntity = atoms?.length === 1 && atoms[0] === 'ItemEntity';
       const found = inferBinding(variable, variable.name, rest, {
         entityType: isItemEntity ? 'ItemEntity' : 'PrefabInstance',
+        ported,
       });
       const kind = LITERAL_KINDS[value?.type];
       const binding =
@@ -1489,7 +1512,7 @@ export function scaffoldFunctionBody(
       if (truth) {
         return truth;
       }
-      const binding = inferBinding(target, name, rest, { entityType });
+      const binding = inferBinding(target, name, rest, { entityType, ported });
       const { kind } = binding;
       const removed = listRemove(value, entityContext, true);
       if (removed) {
@@ -1572,6 +1595,7 @@ export function scaffoldFunctionBody(
       scope: inner,
     } = parameterList(fn.parameters, parameterNames, fn.body, {
       entityType,
+      ported,
       prefabCallback: callbackOf(fn),
     });
     const ownReturn = unknownTypeName(
@@ -1607,6 +1631,7 @@ export function scaffoldFunctionBody(
       functionNames: new Map([...functionNames, ...localFunctions]),
       entityFunctions,
       enclosing: { omitted: drafts.omitted, ownWorld },
+      ownComponent,
     });
     if (entityFunctions?.takesWorld(fn)) {
       list.unshift('world: PrefabWorld');
@@ -1693,7 +1718,10 @@ export function scaffoldFunctionBody(
     };
     const elements = luaNames.map((variable, index) =>
       isLoop && !(counts && index === 0)
-        ? inferBinding(variable, variable.name, statement.body, { entityType: declaredEntity(variable) ?? entityType })
+        ? inferBinding(variable, variable.name, statement.body, {
+            entityType: declaredEntity(variable) ?? entityType,
+            ported,
+          })
         : { kind: 'number', type: 'number' },
     );
     const loop = jsDraft

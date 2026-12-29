@@ -121,6 +121,10 @@ function declaredComponent(entity, component, member) {
   if (!found || !isInstance(entity)) {
     return undefined;
   }
+  const own = entity.ported?.get(component);
+  if (own) {
+    return { optional: true, type: own.type, className: own.className, entity };
+  }
   const base = isItem(entity) ? 'ItemEntity' : 'PrefabInstance';
   const declared = (entity.members ?? [undefined]).map(member => {
     const inherited = entityComponents(
@@ -143,8 +147,8 @@ function declaredComponent(entity, component, member) {
   if (!declared.every(isDeclared)) {
     return undefined;
   }
-  // Its own list fields (list-fields.mjs) say nothing of its components.
-  const type = entity.type.replace(/ & \{[^}]*\}/, '').replace(/ \| undefined$/, '');
+  // Its own list fields (list-fields.mjs) and ported components say nothing of this one.
+  const type = entity.type.replace(/ & \{.*\}/, '').replace(/ \| undefined$/, '');
   if (!/^\w+(?: \| \w+)*$/.test(type)) {
     return undefined;
   }

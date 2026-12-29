@@ -32,7 +32,7 @@ function worldComponents(root) {
   return worlds.get(root);
 }
 
-const isOwnInst = node =>
+export const isOwnInst = node =>
   node?.type === 'MemberExpression' &&
   node.base.type === 'Identifier' &&
   node.base.name === 'self' &&

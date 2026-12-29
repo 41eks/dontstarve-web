@@ -806,8 +806,10 @@ the statements does not matter: after `local n = p:Cross(p)`, a later `p:LengthS
 - A name passed as a tag or used with `..` and a string default is a `string`.
 - A name that a method only EntityScript has is called on, such as `HasTag`, or whose `components` are read, is an
   entity: a `PrefabInstance` in every scaffold but that of a stategraph, whose own entity is `Inst`. What the body does
-  with it (`reader.components.sanity !== undefined`, `reader.components.sanity!.DoDelta(...)`) is code. A port that needs
-  less of it narrows the type. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
+  with it (`reader.components.sanity !== undefined`, `reader.components.sanity!.DoDelta(...)`) is code. A component that
+  `PrefabComponents` does not declare but whose class is ported is added to the type where the code reads it, optional:
+  `PrefabInstance & { readonly components: { herdmember?: HerdMember } }`, which any `PrefabInstance` fits. The component
+  that the file itself defines is not. A port that needs less of it narrows the type. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
   other classes too and prove nothing.
 - A name that may be a number or a vector is `PosTypeUnknown extends number | Vector3`, and `self.pos - pos` is
   `TODO<PosTypeUnknown>(n)`.

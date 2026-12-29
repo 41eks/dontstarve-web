@@ -17,7 +17,8 @@ import {
   randomNumber,
 } from './scaffold-js-api.mjs';
 import { stateAPI } from './state-api.mjs';
-import { componentMethod, entityComponents, ownerMember } from './ts-components.mjs';
+import { componentMethod, componentModule, componentType, entityComponents, ownerMember } from './ts-components.mjs';
+import { walkLua } from './lua-source.mjs';
 import { groupOf, payloadOf } from './lua-bindings.mjs';
 
 /** A signature a scaffold can repeat without an import: primitives and tag lists only. */
@@ -116,9 +117,10 @@ const KIND_TYPES = new Map([
  * in the file settle its `kind` (see node-types.mjs nodeKind), and `type` is its TS type, if one is known. `methods` are
  * those called on an entity, whose type lists them unless `entityType` names one, and `optional` says that the block
  * also tests it for nil, or that the type table has nil among its values. `group` is shared by names that hold the
- * same kind of value.
+ * same kind of value. With `ported` (portedComponents), the type also declares the ported components that the block
+ * reads and PrefabInstance does not declare.
  */
-export function inferBinding(node, name, body, { entityType } = {}) {
+export function inferBinding(node, name, body, { entityType, ported } = {}) {
   const payload = payloadOf(node);
   if (payload) {
     return { name, ...payload };
@@ -153,8 +155,59 @@ export function inferBinding(node, name, body, { entityType } = {}) {
     : undefined;
   const type = kind === 'entity' ? (entityType ?? listed) : KIND_TYPES.get(kind);
   return type
-    ? declareLists({ name, group, kind, type: nilable(type), optional, methods }, node, body)
+    ? declareComponents(
+        declareLists({ name, group, kind, type: nilable(type), optional, methods }, node, body),
+        body,
+        holder => isNamed(holder, lua),
+        ported,
+      )
     : { name, group };
+}
+
+/**
+ * What declareComponents asks for the class of a component that PrefabInstance does not declare: `{ className, path, type }`
+ * of its port, whose import goes to `imports`. Undefined for one without a port, for one whose class has a name in
+ * `taken`, which the scaffold declares, and for the component `own`, whose class is the scaffold.
+ */
+export const portedComponents = (file, imports, taken, own) => component => {
+  const found = component === own ? undefined : componentType(component);
+  if (!found || taken.has(found.className) || entityComponents('PrefabInstance').has(component)) {
+    return undefined;
+  }
+  imports.set(found.className, componentModule(found.path, file));
+  const args = found.typeArguments.length ? `<${found.typeArguments.join(', ')}>` : '';
+  return { className: found.className, path: found.path, type: `${found.className}${args}` };
+};
+
+/**
+ * Adds to the type of a PrefabInstance the ported components that the code in `nodes` reads of it, all optional, as
+ * `PrefabInstance & { readonly components: { hull?: Hull } }`. `isHolder(node)` says whether a node is the entity.
+ */
+export function declareComponents(binding, nodes, isHolder, ported) {
+  if (!ported || binding.members || !/^PrefabInstance\b/.test(binding.type)) {
+    return binding;
+  }
+  const components = new Map();
+  nodes.forEach(statement =>
+    walkLua(statement, node => {
+      const access = componentAccess(node);
+      if (access && !components.has(access.component) && isHolder(access.holder)) {
+        const found = ported(access.component);
+        if (found) {
+          components.set(access.component, found);
+        }
+      }
+    }),
+  );
+  if (!components.size) {
+    return binding;
+  }
+  const declared = [...components].map(([component, { type }]) => `${component}?: ${type}`).join('; ');
+  const type = binding.type.replace(
+    'PrefabInstance',
+    () => `PrefabInstance & { readonly components: { ${declared} } }`,
+  );
+  return { ...binding, type, ported: components };
 }
 
 /** Adds the list fields that `body` uses of a PrefabInstance to the type of its binding, unless its interface has them. */
@@ -332,6 +385,9 @@ export function componentAccess(node) {
 export function declaresComponent(binding, component) {
   if (!isInstance(binding) || isParent(binding)) {
     return false;
+  }
+  if (binding.ported?.has(component)) {
+    return true;
   }
   const [className] = /^\w+/.exec(binding.type);
   // A prefab without a class gets an interface that extends PrefabInstance.

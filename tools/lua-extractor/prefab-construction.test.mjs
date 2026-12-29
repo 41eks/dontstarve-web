@@ -146,7 +146,7 @@ test('queries on the components, sg and sleep of a typed entity are code', () =>
   }
 });
 
-test('a component tested for nil is code where the entity type declares it, and else a hole of its class', () => {
+test('a component tested for nil is code where it is ported, and else a hole', () => {
   const source = condition => `local function fn(inst, owner)
     owner:AddTag("x")
     if ${condition} then return end
@@ -156,17 +156,18 @@ test('a component tested for nil is code where the entity type declares it, and 
   // PrefabComponents declares sanity, and health through ActionComponents.
   assert.match(code(prefab('owner.components.sanity ~= nil')), /\n\s*owner\.components\.sanity !== undefined\n/);
   assert.match(code(prefab('owner.components.health')), /\n\s*owner\.components\.health !== undefined\n/);
-  // It does not declare projectile, whose class is ported; notported has no class.
+  // It does not declare projectile, whose class is ported, so the type of owner does; notported has no class.
   const typed = prefab('owner.components.projectile ~= nil');
-  assert.match(
-    typed,
-    /JS draft: \(owner\.components\.projectile !== undefined\)\n\s*TODO<Projectile \| undefined>\(3\) !== undefined/,
-  );
+  assert.match(typed, /owner: PrefabInstance & \{ readonly components: \{ projectile\?: Projectile \} \}/);
+  assert.match(code(typed), /\n\s*owner\.components\.projectile !== undefined\n/);
   assert.match(typed, /import type \{ Projectile \} from '\.\.\/\.\.\/componets\/src\/projectile';/);
-  assert.match(prefab('owner.components.projectile'), /TODO<Projectile \| undefined>\(3\) !== undefined/);
+  assert.match(code(prefab('owner.components.projectile')), /\n\s*owner\.components\.projectile !== undefined\n/);
   assert.match(prefab('owner.components.notported == nil'), /TODO<unknown>\(3\) === undefined/);
-  // Two values that may have no type in common stay unknown.
-  assert.match(prefab('owner.components.projectile == owner.foo'), /TODO<unknown>\(3\) === TODO<unknown>\(3\)/);
+  // What it is compared with stays unknown.
+  assert.match(
+    prefab('owner.components.projectile == owner.foo'),
+    /owner\.components\.projectile === TODO<unknown>\(3\)/,
+  );
 
   const component = emitComponentScaffold(
     `local Combat = Class(function(self, inst) self.inst = inst end)
@@ -178,10 +179,10 @@ return Combat`,
     'components/combat.lua',
   );
   // An entity that a component is given is a PrefabInstance too, so what follows from it is code.
-  assert.match(component, /Test\(target: PrefabInstance\)/);
+  assert.match(component, /Test\(target: PrefabInstance & \{ readonly components: \{ projectile\?: Projectile \} \}\)/);
   assert.match(component, /\n\s*target\.components\.health !== undefined &&/);
   assert.match(component, /\n\s*target\.components\.health!\.DoDelta\(TODO<number>\(4\)\);/);
-  assert.match(component, /TODO<Projectile \| undefined>\(3\) !== undefined/);
+  assert.match(component, /\n\s*target\.components\.projectile !== undefined\n/);
   assert.match(component, /import type \{ Projectile \} from '\.\/projectile';/);
 });
 
@@ -274,9 +275,47 @@ test('a component file names its own class without arguments and no class that i
   return Container`;
   const own = emitComponentScaffold(source, 'components/container.lua');
   assert.match(own, /TODO<Container \| undefined>\(3\)/);
-  assert.match(own, /TODO<WereBeast<PrefabInstance> \| undefined>\(4\)/);
+  assert.match(own, /item: PrefabInstance & \{ readonly components: \{ werebeast\?: WereBeast<PrefabInstance> \} \}/);
+  assert.match(own, /\n\s*item\.components\.werebeast !== undefined\n/);
   assert.match(own, /import type \{ PrefabInstance \} from '\.\.\/\.\.\/prefab\/src\/prefabInstance';/);
   assert.match(emitComponentScaffold(source, 'components/container_replica.lua'), /TODO<unknown>\(3\) !== undefined/);
+});
+
+test('the entity a component is on has the ported components that its file reads, and its own stays a hole', () => {
+  const output = emitComponentScaffold(
+    `local Hull = Class(function(self, inst)
+      self.inst = inst
+      inst.components.rechargeable:SetChargeTime(3)
+    end)
+    function Hull:Mend()
+      if self.inst.components.herdmember ~= nil then self.inst.components.herdmember:Enable(false) end
+      if self.inst.components.hull ~= nil then return end
+    end
+    return Hull`,
+    'components/hull.lua',
+  );
+  const declared = '{ rechargeable?: Rechargeable; herdmember?: HerdMember }';
+  assert.ok(output.includes(`constructor(inst: PrefabInstance & { readonly components: ${declared} })`), output);
+  assert.match(output, /\n\s*this\.inst\.components\.herdmember!\.Enable\(false\);/);
+  assert.match(output, /import type \{ HerdMember \} from '\.\/herdmember';/);
+  assert.match(output, /TODO<Hull \| undefined>\(7\) !== undefined/);
+});
+
+test('a callback that a prefab registers declares the ported components of its inst', () => {
+  const output = emitPrefabScaffold(
+    `local function OnLoad(inst, data)
+      inst.components.herdmember:Enable(false)
+    end
+    local function fn()
+      local inst = CreateEntity()
+      inst.OnLoad = OnLoad
+      return inst
+    end
+    return fn`,
+    'prefabs/example.lua',
+  );
+  assert.match(output, /inst: PrefabInstance & \{ readonly components: \{ herdmember\?: HerdMember \} \}/);
+  assert.match(output, /\n\s*inst\.components\.herdmember!\.Enable\(false\);/);
 });
 
 test('a local or returned read the API map knows is code, and its type reaches the conditions after it', () => {

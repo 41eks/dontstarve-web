@@ -352,6 +352,8 @@ export function bindPrefabCallback(scope, parameters, callback) {
     owner.kind = 'entity';
     owner.type = callback.instance?.type ?? 'PrefabInstance';
     owner.members = callback.instance?.members;
+    // Those of the type it had: parameterList declares the ones this type lacks.
+    owner.ported = undefined;
     owner.fields = callback.instance?.fields ?? portedValueFields(callback.instance?.members);
     owner.optional = false;
     if (callback.graph) {
