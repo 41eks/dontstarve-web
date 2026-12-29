@@ -228,7 +228,8 @@ side is. `--check` fails when a folder has fewer typed or fewer declared names t
 counts, also after an improvement, so that it is kept. It takes about two minutes and 10 GB on four worker threads.
 
 The `Lua tools` workflow (`.github/workflows/lua-tools.yml`) runs the three checks, each in a job of its own, on pushes
-to `main` that touch the tools or the sources they read.
+to `main` and `analysis` that touch the tools or the sources they read. Push a change of the tools to `analysis` first and
+merge it into `main` once the workflow passed: a push to `main` also deploys the site.
 
 ### The scripts in CI
 

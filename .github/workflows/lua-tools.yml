@@ -6,7 +6,8 @@ name: Lua tools
 on:
   workflow_dispatch:
   push:
-    branches: ['main']
+    # A change of the tools goes to `analysis` first, and to `main`, which also deploys the site, once this passed.
+    branches: ['main', 'analysis']
     paths:
       - 'tools/**'
       - 'packages/prefab/src/**'
