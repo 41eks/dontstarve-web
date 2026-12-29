@@ -32,6 +32,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { Tackler } from '../../componets/src/tackler';
 import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { Teleporter } from '../../componets/src/teleporter';
+import { TheSim } from '../../prefab/src/TheSim';
 
 export type WilsonMovementState = 'idle' | 'walk' | 'run' | 'jump';
 export type WilsonOneShotState = 'item_in' | 'item_out' | 'item_hat' | 'pickup';
@@ -448,13 +449,6 @@ export interface WilsonStateInst {
   setPosition(x: number, y: number, z: number): void;
   /** inst.Physics: ToggleOffPhysics / ToggleOnPhysics set its mask; a teleporter's Physics:Teleport moves the body. */
   readonly physics: Pick<PhysicsState, 'SetCollisionMask' | 'CollidesWith' | 'ClearCollidesWith' | 'Teleport'>;
-  /** TheSim:FindEntities, as amulet_rebirth puts the sleepers around the player to sleep. */
-  readonly TheSim: {
-    FindEntities(
-      position: ReadonlyVector3,
-      radius: number,
-    ): readonly { readonly components: { sleeper?: { GoToSleep(seconds: number): void } } }[];
-  };
   readonly prefab: string;
   /** The folder of the character's voice; nil means dontstarve/characters/. */
   readonly talker_path_override?: string;
@@ -927,8 +921,8 @@ function ConsumeEquippedAmulet(entity: WilsonStateInst): boolean {
 
 /** SGwilson.lua amulet_rebirth: every other entity with a sleeper within `radius` goes to sleep for `seconds`. */
 function SleepNearby(entity: WilsonStateInst, radius: number, seconds: number): void {
-  for (const v of entity.TheSim.FindEntities(entity.position, radius * WORLD_SCALE)) {
-    if (v !== entity) {
+  for (const v of TheSim.FindEntities(entity.position.x, entity.position.y, entity.position.z, radius * WORLD_SCALE)) {
+    if (v !== (entity as object)) {
       v.components.sleeper?.GoToSleep(seconds);
     }
   }

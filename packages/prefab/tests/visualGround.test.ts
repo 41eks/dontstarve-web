@@ -1,11 +1,9 @@
 import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
-import { testEnts } from '../../../tests/fixtures/entsFixture';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 
 // One grass tile at cell (0, 0) in the ocean; cells are 12 units, and rows run against DST's y.
 const map = new TurfMap(240, [{ col: 0, row: 0, tileId: WORLD_TILES.GRASS }], WORLD_TILES.OCEAN_COASTAL);
-map.BindSim(testEnts().prefabs);
 const at = (col: number, row: number, x: number, z: number) => new Vector3((col + x) * 12, 0, (row + z) * 12);
 
 it('counts the land tile and the quarter of an ocean tile beside it as visual ground, as Map:IsVisualGroundAtPoint', () => {

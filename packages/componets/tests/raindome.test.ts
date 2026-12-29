@@ -65,7 +65,7 @@ it('keeps the rain off what stands under it until that leaves or the dome closes
   expect(player.hasTag('rainimmunity')).toBe(true);
   dome.inst.remove();
   expect(player.hasTag('rainimmunity')).toBe(false);
-  expect(IsUnderRainDomeAtXZ(player, player.getPosition())).toBe(false);
+  expect(IsUnderRainDomeAtXZ(player.getPosition())).toBe(false);
 });
 
 it('finds the domes that reach a point, whose edges the player watches', () => {
@@ -81,7 +81,7 @@ it('finds the domes that reach a point, whose edges the player watches', () => {
   player.ListenForEvent('exitraindome', () => events.push('exit'));
 
   // Within the largest radius of both, but only the large dome reaches it.
-  expect(GetRainDomesAtXZ(player, player.getPosition())).toEqual([large.inst]);
+  expect(GetRainDomesAtXZ(player.getPosition())).toEqual([large.inst]);
   update(0.1);
   expect(watcher.IsUnderRainDome()).toBe(true);
 
@@ -90,7 +90,7 @@ it('finds the domes that reach a point, whose edges the player watches', () => {
   expect(watcher.IsUnderRainDome()).toBe(false);
   // Growing an open dome takes effect at once.
   small.SetRadius(dstUnitsToWorld(8));
-  expect(IsUnderRainDomeAtXZ(player, player.getPosition())).toBe(true);
+  expect(IsUnderRainDomeAtXZ(player.getPosition())).toBe(true);
   update(0.1);
   expect(events).toEqual(['enter', 'exit', 'enter']);
 });

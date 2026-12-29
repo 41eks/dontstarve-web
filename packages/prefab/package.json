@@ -71,6 +71,7 @@
     "./player_common": "./src/player_common.ts",
     "./walkablePlatformMap": "./src/walkablePlatformMap.ts",
     "./pitchfork": "./src/pitchfork.ts",
+    "./TheSim": "./src/TheSim.ts",
     "./TheWorld": "./src/TheWorld.ts",
     "./turfMap": "./src/turfMap.ts",
     "./topology": "./src/topology.ts",

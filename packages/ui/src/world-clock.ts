@@ -1,8 +1,9 @@
+import { TheSim } from '@dontstarve-web/prefab/TheSim';
 import { loadImageAtlas } from '@dontstarve-web/animation/imageAtlas';
 import { loadUiAnim, type UiAnimAsset } from '@dontstarve-web/animation/uiAnim';
 import type { DecodedTexture } from '@dontstarve-web/animation/parseKtex';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import type { EntityQuery, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
+import type { PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { UiAnimState } from '@dontstarve-web/display/uiAnimState';
 import {
   UiDisplay,
@@ -368,7 +369,7 @@ export class CaveUIClock {
   }
 
   /** Lua 187-204. */
-  UpdateCaveClock(owner: PrefabInstance, world: EntityQuery): void {
+  UpdateCaveClock(owner: PrefabInstance): void {
     const lit = (guy: PrefabInstance): boolean => {
       const light = guy.light.peek();
       return light !== undefined && guy.IsNear(owner, CalculateLightRange(light, this._caveopen === true));
@@ -379,9 +380,10 @@ export class CaveUIClock {
       return;
     }
     // simutil.lua FindEntity: the nearest visible one that passes the test.
-    this._lastsinkhole = world
-      .FindEntities(owner.getPosition(), dstUnitsToWorld(20), CAVE_LIGHT_MUST_TAGS)
-      .find(guy => guy.IsVisible() && lit(guy));
+    const { x, y, z } = owner.getPosition();
+    this._lastsinkhole = TheSim.FindEntities(x, y, z, dstUnitsToWorld(20), CAVE_LIGHT_MUST_TAGS).find(
+      guy => guy.IsVisible() && lit(guy),
+    );
     if (this._lastsinkhole !== undefined) {
       this.OpenCaveClock();
     } else {
@@ -574,9 +576,9 @@ export class WorldClock {
   }
 
   /** Until the art has loaded there is no clock to open; the next call finds it. */
-  UpdateCaveClock(owner: PrefabInstance, world: EntityQuery): void {
+  UpdateCaveClock(owner: PrefabInstance): void {
     if (this.widget instanceof CaveUIClock) {
-      this.widget.UpdateCaveClock(owner, world);
+      this.widget.UpdateCaveClock(owner);
     }
   }
 

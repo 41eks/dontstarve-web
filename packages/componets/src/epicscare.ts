@@ -1,5 +1,6 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** components/epicscare.lua, with range in world units. */
 export class EpicScare {
@@ -27,8 +28,11 @@ export class EpicScare {
 
   /** Lua 18-26. */
   Scare(duration?: number): void {
-    const ents = this.inst.TheSim.FindEntities(
-      this.inst.getPosition(),
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities(
+      x,
+      y,
+      z,
       this.range,
       this.scaremusttags,
       this.scareexcludetags,

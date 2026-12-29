@@ -41,6 +41,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/deer.lua: common_fn without a gem, and growantler_fn. Not ported: deer_red and deer_blue with their spells
@@ -276,13 +277,8 @@ const onqueuegrowantler: Lua.onqueuegrowantler = luaFunction('onqueuegrowantler'
 const WALLS_ONEOF_TAGS = ['wall', 'structure'];
 // Lua 135-141
 const OnMigrate: Lua.OnMigrate = luaFunction('OnMigrate', (inst: DeerInstance): void => {
-  const buildings = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    dstUnitsToWorld(30),
-    undefined,
-    undefined,
-    WALLS_ONEOF_TAGS,
-  );
+  const { x, y, z } = inst.getPosition();
+  const buildings = TheSim.FindEntities(x, y, z, dstUnitsToWorld(30), undefined, undefined, WALLS_ONEOF_TAGS);
   if (buildings.length < 10) {
     inst.remove();
   }
@@ -409,7 +405,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.fx = world.fx;
   inst.spawnPrefab = world.spawnPrefab;
   inst.deerherding = world.deerherding;
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 433-447. MakeCharacterPhysics (Lua 443) is the definition's physics, SetBank and SetBuild its assets.
   inst.AddSoundEmitter();

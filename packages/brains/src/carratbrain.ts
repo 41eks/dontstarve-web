@@ -15,6 +15,7 @@ import type { CarratInstance as Inst } from '../../prefab/src/carrat';
 import { CARRAT_CONFIG } from '../../prefab/src/generated/carrat.schema';
 import { Brain } from './brain';
 import { ShouldAvoidElectricFence } from './braincommon';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const { brain } = CARRAT_CONFIG;
 const avoid = dstUnitsToWorld(brain.AVOID_PLAYER_DIST);
@@ -83,12 +84,11 @@ const eat_food_action = luaFunction('eat_food_action', (inst: Inst) => {
   if (!inst?.isValid()) {
     return;
   }
-  const ents_nearby = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    dstUnitsToWorld(brain.SEE_BAIT_DIST) + avoid,
-    undefined,
-    ['INLIMBO', 'outofreach'],
-  );
+  const { x, y, z } = inst.getPosition();
+  const ents_nearby = TheSim.FindEntities(x, y, z, dstUnitsToWorld(brain.SEE_BAIT_DIST) + avoid, undefined, [
+    'INLIMBO',
+    'outofreach',
+  ]);
   const foods: PrefabInstance[] = [],
     scaries: PrefabInstance[] = [];
   for (const ent of ents_nearby) {
@@ -131,12 +131,8 @@ const eat_food_action = luaFunction('eat_food_action', (inst: Inst) => {
 // Lua 156-169
 const returntobeefalo = luaFunction('returntobeefalo', (inst: Inst) => {
   if (inst.beefalo_carrat) {
-    const [target] = inst.TheSim.FindEntities(
-      inst.getPosition(),
-      dstUnitsToWorld(20),
-      ['beefalo'],
-      ['baby', 'HasCarrat'],
-    );
+    const { x, y, z } = inst.getPosition();
+    const [target] = TheSim.FindEntities(x, y, z, dstUnitsToWorld(20), ['beefalo'], ['baby', 'HasCarrat']);
     if (target) {
       return CreateBufferedAction(inst, target, 'GOHOME');
     }

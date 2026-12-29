@@ -18,6 +18,7 @@ import {
   type TimelineEvent,
 } from './stategraph';
 import { PlayFootstep, type FootstepInst } from '../../prefab/src/worldtiledefs';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * stategraphs/SGfruitdragon.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
@@ -129,15 +130,6 @@ export interface FruitDragonStateInst extends StateGraphOwner, CommonStatesInst,
   readonly sounds: FruitDragonSounds;
   /** inst.Light:Enable. */
   readonly Light: { Enable(enable: boolean): void };
-  readonly TheSim: {
-    FindEntities(
-      position: Vector3,
-      radius: number,
-      mustTags?: readonly string[],
-      cantTags?: readonly string[],
-      oneOfTags?: readonly string[],
-    ): readonly FruitDragonFireTarget[];
-  };
   readonly _is_ripe: boolean;
   readonly _ripen_pending?: boolean;
   readonly _unripen_pending?: boolean;
@@ -299,8 +291,11 @@ const attack_fire_ring = luaFunction('function@170', (inst: FruitDragonStateInst
   inst.components.timer.StopTimer('fire_cd');
   inst.components.timer.StartTimer('fire_cd', tuning.FIREATTACK_COOLDOWN);
 
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(
+    x,
+    y,
+    z,
     dstUnitsToWorld(tuning.FIREATTACK_HIT_RANGE + 6),
     undefined,
     ATTACK_FIRE_CANT_TAGS,

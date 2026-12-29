@@ -35,6 +35,7 @@ import {
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, TREE_BURN_TIME, type FireFxHost } from './treeFire';
 import type { WorldEventEmitter } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const EVERGREEN_ID = 'evergreen' as const;
 export const EVERGREEN_SPARSE_ID = 'evergreen_sparse' as const;
@@ -429,8 +430,10 @@ function chop_tree(inst: EvergreenInstance, chopper: Worker): void {
   inst.world.spawnPrefab('pine_needles_chop', inst.position).setPosition(x, inst.random() * 2 * WORLD_SCALE, z);
 
   //tell any nearby leifs to wake up
-  const ents = inst.TheSim.FindEntities(
-    inst.position,
+  const ents = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     LEIF_CONFIG.tuning.LEIF_REAWAKEN_RADIUS * WORLD_SCALE,
     LEIF_TAGS,
   );
@@ -492,8 +495,10 @@ function tryWakeLeifs(inst: EvergreenInstance, chopper: PrefabInstance | undefin
   if (inst.random() <= chance) {
     const count = days_survived <= 30 ? 1 : Math.floor(inst.random() * (days_survived <= 80 ? 2 : 3)) + 1;
     for (let k = 0; k < count; k++) {
-      const target = inst.TheSim.FindEntities(
-        inst.position,
+      const target = TheSim.FindEntities(
+        inst.position.x,
+        inst.position.y,
+        inst.position.z,
         tuning.LEIF_MAXSPAWNDIST * WORLD_SCALE,
         LEIFTARGET_MUST_TAGS,
         LEIFTARGET_CANT_TAGS,

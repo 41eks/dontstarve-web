@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -316,7 +317,7 @@ it.each(replays)('%s does what the original does in %s', async (prefab, _name, r
   }
   const found = findEntitiesCalls?.map(ents => ents.length);
   if (found) {
-    vi.spyOn(inst.TheSim, 'FindEntities').mockImplementation(() => new Array(found.shift() ?? 0).fill(inst));
+    vi.spyOn(TheSim, 'FindEntities').mockImplementation(() => new Array(found.shift() ?? 0).fill(inst));
   }
   const trace = watch(inst);
   const played = (fx: PrefabInstance) => {

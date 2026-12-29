@@ -39,6 +39,7 @@ import {
 import { GetVisualHeight } from './visualBounds';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/lunarthrall_plant.lua's deadly brightshade and its back. The file's vines (Lua 524-861) are in
@@ -479,23 +480,22 @@ export const Retarget: Lua.Retarget = luaFunction('Retarget', inst => {
   // Lua 316
   if (!inst.no_targeting) {
     // Lua 317-344: FindEntity passes over what is hidden.
-    const target = inst.TheSim.FindEntities(
-      inst.getPosition(),
-      dstUnitsToWorld(range),
-      retargetTags.must,
-      retargetTags.cant,
-    ).find(guy => {
-      if (guy === inst || !guy.IsVisible() || inst.tired) {
-        return false;
-      }
-      let total = 0;
-      for (const plant of inst.TheSim.FindEntities(inst.getPosition(), dstUnitsToWorld(crowd.radius), crowd.must)) {
-        if (plant !== inst && plant.components.combat?.target === guy) {
-          total = total + 1;
+    const { x, y, z } = inst.getPosition();
+    const target = TheSim.FindEntities(x, y, z, dstUnitsToWorld(range), retargetTags.must, retargetTags.cant).find(
+      guy => {
+        if (guy === inst || !guy.IsVisible() || inst.tired) {
+          return false;
         }
-      }
-      return total < crowd.count && inst.components.combat.CanTarget(guy);
-    });
+        let total = 0;
+        const { x, y, z } = inst.getPosition();
+        for (const plant of TheSim.FindEntities(x, y, z, dstUnitsToWorld(crowd.radius), crowd.must)) {
+          if (plant !== inst && plant.components.combat?.target === guy) {
+            total = total + 1;
+          }
+        }
+        return total < crowd.count && inst.components.combat.CanTarget(guy);
+      },
+    );
 
     // Lua 346-347
     if (inst.vinelimit > 0) {

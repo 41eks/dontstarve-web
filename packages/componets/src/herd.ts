@@ -1,5 +1,6 @@
 import { Vector3, type Vector3Like } from 'three';
 import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** What herd.lua reads from a member: its herd location, herdmember, health and combat target. */
 export interface HerdMemberEntity {
@@ -31,9 +32,6 @@ export interface HerdInst {
     fn: (member: HerdMemberEntity) => void,
     source: HerdMemberEntity,
   ): () => void;
-  readonly TheSim: {
-    FindEntities(position: Vector3Like, radius: number, mustTags?: readonly string[]): readonly HerdMemberEntity[];
-  };
   readonly components: { herd?: Herd };
 }
 
@@ -170,8 +168,11 @@ export class Herd {
     if (this.gatherrange === undefined || this.IsFull()) {
       return;
     }
-    const ents = this.inst.TheSim.FindEntities(
-      this.inst.getPosition(),
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities<HerdMemberEntity>(
+      x,
+      y,
+      z,
       dstUnitsToWorld(this.gatherrange),
       this.membersearchtags,
     );
@@ -194,7 +195,8 @@ export class Herd {
     if (this.nomerging || this.gatherrange === undefined || this.IsFull()) {
       return;
     }
-    const ents = this.inst.TheSim.FindEntities(this.inst.getPosition(), dstUnitsToWorld(this.gatherrange), HERD_TAGS);
+    const { x, y, z } = this.inst.getPosition();
+    const ents = TheSim.FindEntities<HerdMemberEntity>(x, y, z, dstUnitsToWorld(this.gatherrange), HERD_TAGS);
     for (const v of ents as readonly (HerdMemberEntity & Partial<HerdInst>)[]) {
       const other = v.components.herd as Herd | undefined;
       if (

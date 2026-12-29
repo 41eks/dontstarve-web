@@ -19,6 +19,7 @@ import {
 } from '../../prefab/src/standardcomponents';
 import { CommonHandlers } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * stategraphs/SGshadowthrall_horns.lua. Not ported: CommonHandlers.OnFallInVoid with CommonStates.AddVoidFallStates
@@ -152,8 +153,10 @@ export const DoAOEAttack = luaFunction(
       position.x += dstUnitsToWorld(dist) * Math.cos(rot);
       position.z -= dstUnitsToWorld(dist) * Math.sin(rot);
     }
-    for (const v of inst.TheSim.FindEntities(
-      position,
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
       dstUnitsToWorld(radius + AOE_RANGE_PADDING),
       AOE_TARGET_MUSTHAVE_TAGS,
       AOE_TARGET_CANT_TAGS,
@@ -223,8 +226,10 @@ export const DoAOESlap = luaFunction('DoAOESlap', (inst: Inst): void => {
   const theta = inst.rotation * DEGREES;
   const vx = Math.cos(theta);
   const vz = -Math.sin(theta);
-  for (const v of inst.TheSim.FindEntities(
-    new Vector3(x + dstUnitsToWorld(SLAP_AOE_DIST) * vx, 0, z + dstUnitsToWorld(SLAP_AOE_DIST) * vz),
+  for (const v of TheSim.FindEntities(
+    x + dstUnitsToWorld(SLAP_AOE_DIST) * vx,
+    0,
+    z + dstUnitsToWorld(SLAP_AOE_DIST) * vz,
     dstUnitsToWorld(SLAP_AOE_RADIUS + AOE_RANGE_PADDING),
     AOE_TARGET_MUSTHAVE_TAGS,
     AOE_TARGET_CANT_TAGS,
@@ -281,8 +286,10 @@ export const DoAOEWork = luaFunction(
       position.x += dstUnitsToWorld(dist) * Math.cos(rot);
       position.z -= dstUnitsToWorld(dist) * Math.sin(rot);
     }
-    for (const v of inst.TheSim.FindEntities(
-      position,
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
       dstUnitsToWorld(radius),
       undefined,
       NON_COLLAPSIBLE_TAGS,

@@ -39,6 +39,7 @@ import { definePrefabIds } from './prefabRegistration';
 import type { EntityPersistData } from './saveRecord';
 import { MakeHauntablePanic, MakeMediumBurnableCharacter, MakeMediumFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/warglet.lua. Not ported: the "statue" branches of retargetfn and KeepTarget (Lua 72-78, 97-99), as only a clay
@@ -265,8 +266,11 @@ const TARGETS_CANT_TAGS = ['playerghost'];
 const NumHoundsToSpawn: Lua.NumHoundsToSpawn = luaFunction('NumHoundsToSpawn', (inst: WargletInstance): number => {
   let numHounds = inst.base_hound_num;
 
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(
+    x,
+    y,
+    z,
     dstUnitsToWorld(tuning.WARG_NEARBY_PLAYERS_DIST),
     TARGETS_MUST_TAGS,
     TARGETS_CANT_TAGS,

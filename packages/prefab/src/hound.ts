@@ -57,6 +57,7 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
@@ -564,7 +565,7 @@ export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
   });
   inst.fx = world.fx;
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-  inst.world = CreateBrainWorld(inst, {
+  inst.world = CreateBrainWorld({
     isPassableAtPoint: (p, allowWater) =>
       world.isWalkable(p) || (allowWater === true && TheWorld.Map.IsOceanAtPoint(p.x, p.y, p.z)),
   });
@@ -890,12 +891,8 @@ const DoIceExplosion: Lua.DoIceExplosion = luaFunction('DoIceExplosion', (inst: 
   const freezable = inst.components.freezable ?? MakeMediumFreezableCharacter(inst, explosion.shatterSymbol);
   freezable.SpawnShatterFX();
   removeComponent(inst, 'freezable');
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    dstUnitsToWorld(explosion.radius),
-    explosion.mustTags,
-    explosion.cantTags,
-  );
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, dstUnitsToWorld(explosion.radius), explosion.mustTags, explosion.cantTags);
   for (const v of ents) {
     if (v.components.freezable !== undefined) {
       v.components.freezable.AddColdness(explosion.coldness);

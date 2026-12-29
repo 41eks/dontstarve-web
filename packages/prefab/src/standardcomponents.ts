@@ -52,6 +52,7 @@ import {
   LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL,
   LunarHailBuildup,
 } from '../../componets/src/lunarhailbuildup';
+import { TheSim } from './TheSim';
 
 /** World units per DST unit. */
 export { WORLD_SCALE } from './tile';
@@ -414,7 +415,8 @@ export function addPropagator(
     'propagator',
     Propagator,
     size,
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     dstUnitsToWorld(1),
     world.getWatchWorldContent,
     fixed,
@@ -858,8 +860,10 @@ export function PreventCharacterCollisionsWithPlacedObjects(inst: PrefabInstance
   let characterPassthrough = true;
   const update = () => {
     let radius = fullRadius;
-    for (const character of inst.TheSim.FindEntities(
-      inst.position,
+    for (const character of TheSim.FindEntities(
+      inst.position.x,
+      inst.position.y,
+      inst.position.z,
       2 * WORLD_SCALE,
       ['character', 'locomotor'],
       ['INLIMBO'],
@@ -1188,9 +1192,7 @@ export interface PassThroughMem {
   radius?: number;
 }
 /** An entity that jumps or dashes through others: its physics, its radius override and its stategraph's memory. */
-export interface PassThroughEntity
-  extends PhysicsEntity,
-    Pick<PrefabInstance, 'getPosition' | 'DoPeriodicTask' | 'TheSim'> {
+export interface PassThroughEntity extends PhysicsEntity, Pick<PrefabInstance, 'getPosition' | 'DoPeriodicTask'> {
   /** inst.physicsradiusoverride, in DST units. */
   readonly physicsRadiusOverride?: number;
   readonly sg: { readonly mem: PassThroughMem; hasStateTag(tag: string): boolean };
@@ -1207,8 +1209,10 @@ function OnUpdatePhysicsRadius(inst: PassThroughEntity): void {
   // Lua 1591
   let mindist = Infinity;
   // Lua 1592
-  for (const v of inst.TheSim.FindEntities(
-    position,
+  for (const v of TheSim.FindEntities(
+    position.x,
+    position.y,
+    position.z,
     dstUnitsToWorld(2),
     ONUPDATEPHYSICSRADIUS_MUST_TAGS,
     ONUPDATEPHYSICSRADIUS_CANT_TAGS,

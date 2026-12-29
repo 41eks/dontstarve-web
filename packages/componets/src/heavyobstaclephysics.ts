@@ -1,5 +1,6 @@
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import { COLLISION, type PhysicsState } from './physicsState';
+import { TheSim } from '../../prefab/src/TheSim';
 
 type PhysicsStateName = 'ITEM' | 'OBSTACLE' | 'FALLING';
 
@@ -32,15 +33,6 @@ export interface HeavyObstacleInst {
   ListenForEvent(event: 'onputininventory' | 'ondropped', fn: () => void): () => void;
   DoTaskInTime(time: number, fn: () => void): Task;
   DoPeriodicTask(time: number, fn: () => void): Task;
-  /** TheSim:FindEntities(x, y, z, radius, musttags, canttags), radius in world units. */
-  readonly TheSim: {
-    FindEntities(
-      position: Point,
-      radius: number,
-      mustTags: readonly string[],
-      cantTags: readonly string[],
-    ): readonly HeavyObstacleCharacter[];
-  };
 }
 
 const CHARACTER_MUST_TAGS = ['character', 'locomotor'];
@@ -102,8 +94,10 @@ export class HeavyObstaclePhysics {
   private OnUpdateObstacleSize(): void {
     const inst = this.inst;
     let mindist = Infinity;
-    for (const v of inst.TheSim.FindEntities(
-      inst.position,
+    for (const v of TheSim.FindEntities<HeavyObstacleCharacter>(
+      inst.position.x,
+      inst.position.y,
+      inst.position.z,
       2 * WORLD_SCALE,
       CHARACTER_MUST_TAGS,
       CHARACTER_CANT_TAGS,

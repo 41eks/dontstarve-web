@@ -2,7 +2,7 @@ import { addComponent } from '../src/components';
 import { createEmptyEntity, prefabInstance } from '../src/prefabInstance';
 import { testMap } from '../../../tests/fixtures/tileMapFixture';
 import * as THREE from 'three';
-import { afterEach, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { scheduler } from '../src/components/gameTimeScheduler';
 import { Pickable } from '../src/components/pickable';
 import { registerActionEntity } from '../src/actionEntity';
@@ -16,11 +16,13 @@ import { testEnts } from '../../../tests/fixtures/entsFixture';
 import { testItem } from '../../../tests/fixtures/testInventory';
 
 const cleanups: (() => void)[] = [];
-let ents = testEnts();
+let ents: ReturnType<typeof testEnts>;
+beforeEach(() => {
+  ents = testEnts();
+});
 afterEach(() => {
   cleanups.splice(0).forEach(stop => stop());
   ents.dispose();
-  ents = testEnts();
 });
 
 function bookWorld(root: THREE.Scene, weather: Weather): BookWorld {

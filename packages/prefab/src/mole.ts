@@ -24,7 +24,7 @@ import { LocoMotor, type LocoMotorInst, type LocoMotorPathfinder } from '../../c
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { EntityTask } from './prefabInstance';
 import { MoleBrain, type MoleBrainInst } from '../../brains/src/molebrain';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { MoleStateGraph } from '../../stategraphs/src/SGmole';
 import type { MolehillInstance } from './molehill';
 import type { ItemPrefabWorld } from './groundPrefab';
@@ -36,6 +36,7 @@ import { COLLISION } from '../../componets/src/physicsState';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
+import { TheSim } from './TheSim';
 
 export const MOLE_ID = 'mole' as const;
 export const MOLE_PERISH_TIME = 960;
@@ -259,24 +260,21 @@ export function BindMoleWorld(
   const { getWatchWorldContent } = services;
   const cycle = getWatchWorldContent(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   inst.bornAt = GetTime();
-  // Transform:GetWorldPosition of the searcher, which the brain passes as a BrainEntity.
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
   inst.world = {
     get isDay() {
       return cycle.value === 'day';
     },
     isAboveGroundAtPoint: (x, y, z) => services.isWalkable(new Vector3(x, y, z)),
     // simutil.lua FindEntity over TheSim: it skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
   };

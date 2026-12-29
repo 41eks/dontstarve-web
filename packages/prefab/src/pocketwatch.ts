@@ -12,6 +12,7 @@ import type { PlayerInstance } from './player_common';
 import { common_fn, MakeRecallMarkable, pocketWatchPrefab, type PocketWatchInstance } from './pocketwatch_common';
 import { PrefabInstance, prefabInstance } from './prefabInstance';
 import { SkeletonInstance } from './skeleton';
+import { TheSim } from './TheSim';
 
 const FRAMES = 1 / 30;
 
@@ -61,9 +62,10 @@ function healfn(inst: PocketWatchInstance): void {
 const PLAYERSKELETON_TAG = ['playerskeleton'];
 
 /** Lua 59-71: `local function revive_onActivateResurrection`. */
-function revive_onActivateResurrection(inst: ItemEntity, target: PlayerInstance): void {
+function revive_onActivateResurrection(_inst: ItemEntity, target: PlayerInstance): void {
   // Lua 60-61
-  const playerskeletons = inst.TheSim.FindEntities(target.getPosition(), dstUnitsToWorld(1), PLAYERSKELETON_TAG);
+  const { x, y, z } = target.getPosition();
+  const playerskeletons = TheSim.FindEntities(x, y, z, dstUnitsToWorld(1), PLAYERSKELETON_TAG);
   // Lua 62
   for (const skeleton of playerskeletons) {
     // Lua 63: skeleton.userid, which SetSkeletonDescription stores.

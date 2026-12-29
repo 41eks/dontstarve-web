@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { inventorySlotAddress } from '@dontstarve-web/inventory';
@@ -12,10 +12,12 @@ import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 
-let ents = testEnts();
+let ents: ReturnType<typeof testEnts>;
+beforeEach(() => {
+  ents = testEnts();
+});
 afterEach(() => {
   ents.dispose();
-  ents = testEnts();
 });
 
 function wornShell() {

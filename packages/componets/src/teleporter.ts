@@ -5,10 +5,10 @@ import type { LuaFn } from './luaFn';
 import { FindWalkableOffset } from '../../behaviours/src/simutil';
 import { dstUnitsToWorld } from '../../animation/src/units';
 import { IsPointNearHole } from '../../prefab/src/mapEntities';
-import type { EntityQuery } from '../../prefab/src/prefabInstance';
 import { TheWorld } from '../../prefab/src/TheWorld';
 import type { WorldMigratorShard } from './worldmigrator';
 import { Vector3 } from 'three';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** The cancellable task inst:DoTaskInTime returns. */
 interface Task {
@@ -47,7 +47,6 @@ export interface TeleporterInst {
   /** inst:ListenForEvent("onremove", fn, doer); the returned function is RemoveEventCallback for it. */
   ListenForEvent(event: 'onremove', fn: () => void, source: TeleporterTraveller): () => void;
   /** TheSim of the world the entity is in. */
-  readonly boundSim?: EntityQuery;
   /** TheShard with ms_playerdespawnandmigrate, for migration_data. */
   readonly worldServices?: {
     readonly shard?: WorldMigratorShard & { readonly worldid: string };
@@ -195,14 +194,13 @@ export class Teleporter implements DerivedTags {
   /** The offset search of Teleporter:Teleport around the target. */
   private FindArrivalPoint(targetTeleporter: TeleporterInst): ReadonlyVector3 {
     const pt = targetTeleporter.position;
-    const sim = this.inst.boundSim;
     const { offset = 0, trynooffset } = targetTeleporter.components.teleporter ?? {};
-    if (offset === 0 || sim === undefined) {
+    if (offset === 0) {
       return pt;
     }
-    const NoHoles = (point: Vector3) => !IsPointNearHole(sim, point);
+    const NoHoles = (point: Vector3) => !IsPointNearHole(point);
     const NoPlayersOrHoles = (point: Vector3) =>
-      sim.FindEntities(point, dstUnitsToWorld(2), ['player']).length === 0 && NoHoles(point);
+      TheSim.FindEntities(point.x, point.y, point.z, dstUnitsToWorld(2), ['player']).length === 0 && NoHoles(point);
     const world = {
       isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsAboveGroundAtPoint(x, y, z),
     };

@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { createPlayerEquipper } from '../../../tests/fixtures/playerEquipFixture';
 import { advancePlayer, facePlayer } from '../../../tests/fixtures/playerVisual';
 import { AnimState } from '../../animation/src/animState';
@@ -132,6 +133,7 @@ it('retills broken soil at the exact point, preserves blockers and crops, and re
     } finally {
       restored.farm.dispose();
     }
+    TheSim.BindEnts(farm.prefabs);
     farm.spawn(FARM_PLANT_RANDOMSEED_ID, point, {}, 'crop');
     const crops = farm.plants();
     expect(farm.map.canTill(point)).toBe(false);

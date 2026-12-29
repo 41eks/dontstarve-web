@@ -25,6 +25,7 @@ import {
 } from './standardcomponents';
 import { TILE_SIZE } from './tile';
 import { TREE_BURN_TIME } from './treeFire';
+import { TheSim } from './TheSim';
 
 export const OCEANTREE_ID = 'oceantree' as const;
 /** Asset("ANIM", ...): one bank and build per growth stage, and MakeEnriched's build. */
@@ -246,7 +247,8 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
     'propagator',
     Propagator,
     'medium',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
     world.getWatchWorldContent,
   );

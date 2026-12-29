@@ -10,6 +10,7 @@ import type { LavaeInstance as Inst } from '../../prefab/src/lavae';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { Brain } from './brain';
 import { PanicTrigger } from './braincommon';
+import { TheSim } from '../../prefab/src/TheSim';
 
 //Spawned with a purpose.
 //If no combat target, go to nearest lava pool and despawn
@@ -20,7 +21,8 @@ const ShouldResetFight = luaFunction('ShouldResetFight', (inst: Inst): boolean =
 const LAVA_TAGS = ['lava'];
 const FIND_HOME_DIST = dstUnitsToWorld(50);
 const FindHome = luaFunction('FindHome', (inst: Inst): PrefabInstance | undefined => {
-  const lavae_ponds = inst.TheSim.FindEntities(inst.getPosition(), FIND_HOME_DIST, LAVA_TAGS);
+  const { x, y, z } = inst.getPosition();
+  const lavae_ponds = TheSim.FindEntities(x, y, z, FIND_HOME_DIST, LAVA_TAGS);
   return lavae_ponds[Math.floor(inst.random() * lavae_ponds.length)];
 });
 

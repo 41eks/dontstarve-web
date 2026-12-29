@@ -8,8 +8,9 @@ import type { GroundCreep, GroundCreepEntityInst } from '../../componets/src/gro
 import type { Embarker } from '../../componets/src/embarker';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
-import type { EntityQuery, PrefabInstance } from './prefabInstance';
+import type { PrefabInstance } from './prefabInstance';
 import { GetNearestPlatformInDirection, GetPlatformAtPoint, type PlatformEntity } from './walkablePlatformMap';
+import { TheSim } from './TheSim';
 
 const OBSTACLE_CELL = 4;
 const obstacleCell = (x: number, z: number) => Math.floor(x / OBSTACLE_CELL) * 0x10000 + Math.floor(z / OBSTACLE_CELL);
@@ -134,7 +135,6 @@ const WALL_TAGS = ['wall'] as const;
 
 /** What locomotor.lua's platform hopping reaches on its inst. */
 export interface PlatformHopInst {
-  readonly TheSim: EntityQuery;
   GetCurrentPlatform(): PlatformEntity | undefined;
   readonly components: { readonly embarker?: Embarker };
   readonly sg?: { hasStateTag(tag: string): boolean };
@@ -430,7 +430,7 @@ export class Locomotor {
   ): boolean {
     const pt_x = my_x + dir_x * radius;
     const pt_z = my_z + dir_z * radius;
-    const platform = GetPlatformAtPoint(hop.inst.TheSim, pt_x, pt_z);
+    const platform = GetPlatformAtPoint(pt_x, pt_z);
     const is_water = !hop.map.IsVisualGroundAtPoint(pt_x, pt_z);
     return (is_water && platform === undefined) || platform !== my_platform;
   }
@@ -476,7 +476,7 @@ export class Locomotor {
     for (let i = 1; i <= steps; i++) {
       const pt_x = my_x + dir_x * i * step_size;
       const pt_z = my_z + dir_z * i * step_size;
-      let platform = GetPlatformAtPoint(inst.TheSim, pt_x, pt_z);
+      let platform = GetPlatformAtPoint(pt_x, pt_z);
       if (platform && !this.IsValidDestinationPlatform(my_platform, platform)) {
         platform = undefined;
       }
@@ -493,7 +493,7 @@ export class Locomotor {
           0,
           Math.floor(pt_z / WORLD_SCALE) * WORLD_SCALE,
         );
-        const blocked = inst.TheSim.FindEntities(center, 1 * WORLD_SCALE, WALL_TAGS).some(
+        const blocked = TheSim.FindEntities(center.x, center.y, center.z, 1 * WORLD_SCALE, WALL_TAGS).some(
           (v: PrefabInstance) =>
             v !== (inst as unknown) &&
             v.IsVisible() &&
@@ -604,20 +604,13 @@ export class Locomotor {
     let destpos_x: number | undefined;
     let destpos_z: number | undefined;
     const dest = this.destination;
-    if (dest && my_platform === GetPlatformAtPoint(hop.inst.TheSim, dest.x, dest.z)) {
+    if (dest && my_platform === GetPlatformAtPoint(dest.x, dest.z)) {
       destpos_x = dest.x;
       destpos_z = dest.z;
       other_platform = my_platform;
     }
     if (other_platform === undefined) {
-      const nearest = GetNearestPlatformInDirection(
-        hop.inst.TheSim,
-        mypos_x,
-        mypos_z,
-        forward_x,
-        forward_z,
-        hop_distance,
-      );
+      const nearest = GetNearestPlatformInDirection(mypos_x, mypos_z, forward_x, forward_z, hop_distance);
       if (nearest && this.IsValidDestinationPlatform(my_platform, nearest.platform)) {
         other_platform = nearest.platform;
         destpos_x = nearest.x;

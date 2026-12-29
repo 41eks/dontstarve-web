@@ -305,7 +305,7 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     inst.AnimState.SetBuild(build);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
-    inst.world = CreateBrainWorld(inst, {
+    inst.world = CreateBrainWorld({
       isPassableAtPoint: (p, allowWater) =>
         (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
     });

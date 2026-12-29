@@ -49,7 +49,7 @@ export function createFarmMap({ turf, entities }: { turf: TurfMap; entities: Far
         (ignoreTileType
           ? turf.canPlant(point)
           : turf.GetTileAtPoint(point.x, point.y, point.z) === WORLD_TILES.FARMING_SOIL) &&
-        IsDeployPointClear(entities, point, undefined, FARM_TILL_SPACING, IsNearOther, TILL_IGNORE_TAGS)
+        IsDeployPointClear(point, undefined, FARM_TILL_SPACING, IsNearOther, TILL_IGNORE_TAGS)
       );
     },
     CollapseSoilAtPoint(point) {

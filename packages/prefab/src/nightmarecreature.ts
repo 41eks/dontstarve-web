@@ -370,7 +370,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
 
   inst.getPlayers = world.getPlayers;
   inst.isPassableAtPoint = world.isPassableAtPoint;
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
 
   inst.HostileToPlayerTest = player => CLIENT_ShadowSubmissive_HostileToPlayerTest(inst, player);
 

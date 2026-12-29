@@ -21,6 +21,7 @@ import type { FireFxHost } from './treeFire';
 import type { WorldFx } from './world_fx';
 import type { ReadonlyVector3 } from './transform';
 import { WORLD_SCALE } from './tile';
+import { TheSim } from './TheSim';
 
 export type HiveChild = ChildSpawnerChild<PrefabInstance>;
 export type HiveChildSpawner<Home extends PrefabInstance> = ChildSpawner<Home, HiveChild>;
@@ -124,7 +125,14 @@ export function configureHiveRelease<Home extends HiveBody<Home>>(
   spawner.ConfigureRelease({
     valid: () => inst.isValid() && !inst.components.health?.IsDead(),
     nearbyPlayers: radius =>
-      inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['player'], ['playerghost']).length,
+      TheSim.FindEntities(
+        inst.position.x,
+        inst.position.y,
+        inst.position.z,
+        radius * WORLD_SCALE,
+        ['player'],
+        ['playerghost'],
+      ).length,
     spawn: (prefab, target) => DoSpawnChild(inst, world, physicsRadius, prefab, target),
     resolve: resolveHiveChild,
   });
@@ -160,7 +168,8 @@ export function addHivePropagator(inst: PrefabInstance, world: HiveWorld, preset
     'propagator',
     Propagator,
     preset,
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
     world.getWatchWorldContent,
   );
@@ -171,7 +180,13 @@ export function findHiveHauntTarget(
   query: { radius: number; must: readonly string[]; cant: readonly string[]; oneOf: readonly string[] },
 ): PrefabInstance | undefined {
   const combat = inst.components.combat;
-  return inst.TheSim.FindEntities(inst.position, query.radius * WORLD_SCALE, query.must, query.cant, query.oneOf).find(
-    candidate => candidate.IsVisible() && combat?.CanTarget(candidate),
-  );
+  return TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
+    query.radius * WORLD_SCALE,
+    query.must,
+    query.cant,
+    query.oneOf,
+  ).find(candidate => candidate.IsVisible() && combat?.CanTarget(candidate));
 }

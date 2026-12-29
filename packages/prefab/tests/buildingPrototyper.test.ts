@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { readFile } from 'node:fs/promises';
 import { Group, PerspectiveCamera, Scene } from 'three';
 import { expect, it, vi } from 'vitest';
@@ -49,7 +50,7 @@ it('uses real prototypers for book and sculpting stations, retaining their own c
       table = prefabInstance(tableModel)!;
     expect(book.components.prototyper!.on).toBe(false);
     builder = new Builder(registerActionEntity(prefabInstance(player)!), {
-      findEntities: (...args) => placement.prefabs.FindEntities(...args) as never,
+      findEntities: ({ x, y, z }, ...args) => TheSim.FindEntities(x, y, z, ...args) as never,
       researchMachineDistance: 12,
       entitiesChanged: placement.prefabs.entitiesChanged,
       getWatchWorldContent: sources.getWatchWorldContent,

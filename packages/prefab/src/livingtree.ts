@@ -40,6 +40,7 @@ import {
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { FireFxHost } from './treeFire';
+import { TheSim } from './TheSim';
 
 export const LIVINGTREE_ID = CONFIG.prefab;
 const SNOW_ARCHIVE = `${CONFIG.snow.build}.zip`;
@@ -164,7 +165,8 @@ function makePropagator(
     'propagator',
     Propagator,
     preset,
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
     inst.world.getWatchWorldContent,
   );

@@ -3,6 +3,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { NetBool } from './netbool';
 import { COLLISION } from './physicsState';
 import type { WalkablePlatformPlayer } from './walkableplatformplayer';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** walkableplatform.lua OnSave. */
 export interface WalkablePlatformSaveData {
@@ -241,7 +242,14 @@ export class WalkablePlatform {
     // Lua 157
     const r1 = dstUnitsToWorld(this.platform_radius);
     // Lua 158
-    const entities = this.inst.TheSim.FindEntities(position, r1, undefined, IGNORE_WALKABLE_PLATFORM_TAGS);
+    const entities = TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
+      r1,
+      undefined,
+      IGNORE_WALKABLE_PLATFORM_TAGS,
+    );
     // Lua 159
     let shouldhalt = false;
     // Lua 160

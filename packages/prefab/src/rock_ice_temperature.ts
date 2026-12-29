@@ -37,6 +37,7 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const ROCK_ICE_TEMPERATURE_ID = CONFIG.prefab;
 
@@ -130,12 +131,8 @@ const SetStage = (
     }
     // Lua 119-124
     if (inst.stage === 'dryup') {
-      const ents = inst.TheSim.FindEntities(
-        inst.getPosition(),
-        dstUnitsToWorld(CONFIG.dryupClearRadius),
-        undefined,
-        DRYUP_CANT_FLAGS,
-      );
+      const { x, y, z } = inst.getPosition();
+      const ents = TheSim.FindEntities(x, y, z, dstUnitsToWorld(CONFIG.dryupClearRadius), undefined, DRYUP_CANT_FLAGS);
       if (ents.length > 0) {
         return;
       }

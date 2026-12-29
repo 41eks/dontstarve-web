@@ -154,7 +154,7 @@ function fn(world: KnightWorld, position: ReadonlyVector3, sprites: { readonly a
     player: world.player,
     worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 90-102. MakeCharacterPhysics (Lua 96-97) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();

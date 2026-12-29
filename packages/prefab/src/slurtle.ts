@@ -43,6 +43,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 /** prefabs/slurtle.lua: the slurtle and the snurtle, makeslurtle and makesnurtle over commonfn. */
 export const SLURTLE_ID = SLURTLE_CONFIG.prefab;
@@ -368,7 +369,7 @@ function commonfn(
     inst,
     'explosive',
     Explosive,
-    (center, radius) => inst.TheSim.FindEntities(center, radius, [], ['INLIMBO', 'notarget']),
+    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], ['INLIMBO', 'notarget']),
     WORLD_SCALE,
   );
   explosive.explosiverange = CONFIG.explosive.range;
@@ -404,7 +405,7 @@ function addCombatAndHealth(inst: SlurtleInstance, CONFIG: Config): void {
 
 /** Lua 147: SetStateGraph("SGslurtle"), once the components the graph reaches are there. */
 function startGraph(inst: SlurtleInstance, world: SlurtleWorld): void {
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.SetStateGraph(entity => SlurtleStateGraph(entity));
 }
 

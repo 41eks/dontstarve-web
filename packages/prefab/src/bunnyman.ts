@@ -10,7 +10,7 @@ import {
   type WorldPhase,
 } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { BunnymanBrain } from '../../brains/src/bunnymanbrain';
 import { BunnymanStateGraph, type BunnymanGraph } from '../../stategraphs/src/SGbunnyman';
 import { AnimPlayback } from '../../componets/src/animPlayback';
@@ -57,6 +57,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
+import { TheSim } from './TheSim';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder'> &
   FootstepWorld & {
@@ -130,22 +131,20 @@ export class BunnymanInstance extends PrefabInstance {
     return 0;
   }
 }
-function CreateBrainWorld(inst: BunnymanInstance, world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase>): BrainWorld {
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase>): BrainWorld {
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
@@ -326,8 +325,11 @@ const OnNewTarget: Lua.OnNewTarget = (inst, data) => {
 // Lua 238-258
 function NormalRetargetFn(inst: BunnymanInstance) {
   if (!inst.inlimbo) {
-    return inst.TheSim.FindEntities(
-      inst.getPosition(),
+    const { x, y, z } = inst.getPosition();
+    return TheSim.FindEntities(
+      x,
+      y,
+      z,
       CONFIG.tuning.PIG_TARGET_DIST * WORLD_SCALE,
       ['_combat', '_health'],
       undefined,
@@ -441,7 +443,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   inst.ListenForEvent('ontalk', () => ontalk(inst));
   const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   inst.acidRain = world.getWatchWorldContent(WorldContentKey.IsAcidRaining, stop => inst.onRemove(stop));
-  inst.world = CreateBrainWorld(inst, world, cycle);
+  inst.world = CreateBrainWorld(world, cycle);
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
     pathfinder: world.pathfinder,

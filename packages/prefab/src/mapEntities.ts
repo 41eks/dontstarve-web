@@ -1,7 +1,8 @@
-import type { EntityQuery, PrefabInstance } from './prefabInstance';
+import type { PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
 import type { TurfMap } from './turfMap';
 import type { ReadonlyVector3 } from './transform';
+import { TheSim } from './TheSim';
 
 /** DEPLOYSPACING_RADIUS[DEPLOYSPACING.LARGE]. */
 const DEPLOYSPACING_LARGE = 4 * WORLD_SCALE;
@@ -20,10 +21,10 @@ export const DEPLOY_IGNORE_TAGS: readonly string[] = [
 const BLOCKED_ONEOF_TAGS = ['groundtargetblocker', 'groundhole'];
 
 /**
- * TheWorld.Map's entity lookups: TheSim:FindEntities and Map:GetEntitiesOnTileAtPoint, both answered by the world's
- * PrefabEntityManager from the one spatial index its entities' transforms keep current.
+ * Map:GetEntitiesOnTileAtPoint, answered by the world's PrefabEntityManager from the spatial index of its Ents that
+ * TheSim searches.
  */
-export interface MapEntities extends EntityQuery {
+export interface MapEntities {
   GetEntitiesOnTileAtPoint(position: ReadonlyVector3): PrefabInstance[];
 }
 
@@ -47,9 +48,9 @@ export function RegisterGroundTargetBlocker(radius: number): void {
 }
 
 /** Map:IsGroundTargetBlocked: only groundtargetblocker/groundhole entities block a ground target such as BLINK. */
-export function IsGroundTargetBlocked(ents: EntityQuery, pt: ReadonlyVector3, range = 0.5 * WORLD_SCALE): boolean {
+export function IsGroundTargetBlocked(pt: ReadonlyVector3, range = 0.5 * WORLD_SCALE): boolean {
   const radius = Math.max(DEPLOY_EXTRA_SPACING, MAX_GROUND_TARGET_BLOCKER_RADIUS) + range;
-  for (const blocker of ents.FindEntities(pt, radius, [], [], BLOCKED_ONEOF_TAGS)) {
+  for (const blocker of TheSim.FindEntities(pt.x, pt.y, pt.z, radius, [], [], BLOCKED_ONEOF_TAGS)) {
     const reach =
       (blocker.ground_target_blocker_radius ?? blocker._groundhole_outerradius ?? blocker.getPhysicsRadius(0)) +
       (blocker._groundhole_rangeoverride ?? range);
@@ -66,8 +67,8 @@ export function IsGroundTargetBlocked(ents: EntityQuery, pt: ReadonlyVector3, ra
 const HOLE_TAGS = ['groundhole'];
 
 /** map.lua 214-225: Map:IsPointNearHole(pt, range); world units. */
-export function IsPointNearHole(ents: EntityQuery, pt: ReadonlyVector3, range = 0.5 * WORLD_SCALE): boolean {
-  for (const hole of ents.FindEntities(pt, DEPLOY_EXTRA_SPACING + range, HOLE_TAGS)) {
+export function IsPointNearHole(pt: ReadonlyVector3, range = 0.5 * WORLD_SCALE): boolean {
+  for (const hole of TheSim.FindEntities(pt.x, pt.y, pt.z, DEPLOY_EXTRA_SPACING + range, HOLE_TAGS)) {
     const radius =
       (hole._groundhole_outerradius ?? hole.getPhysicsRadius(0)) + (hole._groundhole_rangeoverride ?? range);
     const distsq = hole.GetDistanceSqToPoint(pt);
@@ -88,7 +89,6 @@ export const BOAT_NO_BUILD_BORDER_RADIUS = -0.2;
  * ignores the platform itself. Recipe min_spacing is in DST units.
  */
 export function CanDeployRecipeAtPoint(
-  ents: EntityQuery,
   turf: Pick<TurfMap, 'IsPassableAtPointWithPlatformRadiusBias'>,
   point: ReadonlyVector3,
   minSpacing = 3.2,
@@ -102,7 +102,7 @@ export function CanDeployRecipeAtPoint(
       false,
       BOAT_NO_BUILD_BORDER_RADIUS,
       true,
-    ) && IsDeployPointClear(ents, point, undefined, minSpacing * WORLD_SCALE)
+    ) && IsDeployPointClear(point, undefined, minSpacing * WORLD_SCALE)
   );
 }
 
@@ -129,14 +129,13 @@ export const IsNearOther: NearOther = (other, pt, minSpacing) => {
  * placer and not parented (unless a childdeployblocker) is near the point, apart from the inst being deployed.
  */
 export function IsDeployPointClear(
-  ents: EntityQuery,
   pt: ReadonlyVector3,
   inst: object | undefined,
   minSpacing: number,
   nearOther: NearOther = IsNearOther,
   ignoreTags: readonly string[] = DEPLOY_IGNORE_TAGS,
 ): boolean {
-  for (const v of ents.FindEntities(pt, Math.max(DEPLOY_EXTRA_SPACING, minSpacing), [], ignoreTags)) {
+  for (const v of TheSim.FindEntities(pt.x, pt.y, pt.z, Math.max(DEPLOY_EXTRA_SPACING, minSpacing), [], ignoreTags)) {
     if (
       v !== inst &&
       v.IsVisible() &&
@@ -168,13 +167,12 @@ const IsNearOther2 = (other: PrefabInstance, pt: ReadonlyVector3, object_size: n
  * entity's own radius added to the object's size. The WagPunk arena barrier is not ported.
  */
 export function IsDeployPointClear2(
-  ents: EntityQuery,
   pt: ReadonlyVector3,
   inst: object | undefined,
   object_size: number,
   ignoreTags: readonly string[] = DEPLOY_IGNORE_TAGS,
 ): boolean {
-  for (const v of ents.FindEntities(pt, object_size + DEPLOY_EXTRA_SPACING, [], ignoreTags)) {
+  for (const v of TheSim.FindEntities(pt.x, pt.y, pt.z, object_size + DEPLOY_EXTRA_SPACING, [], ignoreTags)) {
     if (
       v !== inst &&
       v.IsVisible() &&

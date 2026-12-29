@@ -93,7 +93,7 @@ function tornado_fn(
   const inst = new TornadoInstance(TORNADO_ID, new SpriteState({ name: firstClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
   inst.BindWorld({ fx: world.fx });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 137
   inst.AddSoundEmitter();

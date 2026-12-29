@@ -2,6 +2,7 @@ import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
 import type { Combat, CombatInst } from '../../componets/src/combat';
 import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS, type BehaviourContext } from './behaviourtree';
+import { TheSim } from '../../prefab/src/TheSim';
 
 interface Wall extends CombatInst {
   isValid(): boolean;
@@ -14,10 +15,6 @@ export interface AttackWallInst extends BehaviourContext {
   getPhysicsRadius(): number;
   GetAngleToPoint(point: Vector3): number;
   isValid(): boolean;
-  readonly TheSim: {
-    /** The world's query returns nearby entities in distance order. */
-    FindEntities(position: Vector3, radius: number, mustTags: readonly string[]): readonly Wall[];
-  };
   readonly components: {
     readonly locomotor: { Stop(): void };
     readonly combat: Pick<Combat, 'CanTarget' | 'TryAttack'>;
@@ -46,8 +43,8 @@ export class AttackWall extends BehaviourNode {
     if (this.status === READY) {
       const rotation = inst.rotation;
       this.target = inst.isValid()
-        ? inst.TheSim.FindEntities(
-            inst.getPosition(),
+        ? TheSim.FindEntities(
+            ...inst.getPosition().toArray(),
             dstUnitsToWorld(1.5) + inst.getPhysicsRadius(),
             ATTACKWALL_MUST_TAGS,
           ).find(wall => {

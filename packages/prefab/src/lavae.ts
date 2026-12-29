@@ -196,7 +196,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
     player: world.player,
     worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.snowlevel = world.getWatchWorldContent(WorldContentKey.SnowLevel, stop => inst.onRemove(stop));
   inst.wetness = world.getWatchWorldContent(WorldContentKey.Wetness, stop => inst.onRemove(stop));
   inst.SpawnMoveFx = at => world.spawnPrefab(LAVAE_MOVE_FX_ID, at) as LavaeMoveFx;

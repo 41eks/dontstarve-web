@@ -12,7 +12,6 @@ import { SAVE_CATALOG } from '../../src/save/catalog';
 import { TILE_SIZE } from '../../packages/prefab/src/tile';
 import { importedSave } from '../fixtures/importedSave';
 import { drawGround, layerGeometry } from '../fixtures/groundDisplayFixture';
-import { testEnts } from '../fixtures/entsFixture';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -30,7 +29,6 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
     ],
     WORLD_TILES.IMPASSABLE,
   );
-  map.BindSim(testEnts().prefabs);
   try {
     const display = await drawGround(map);
     for (const name of ['FUNGUS', 'ARCHIVE']) {
@@ -69,7 +67,6 @@ it('draws cave land only and blocks keyboard velocity and paths across void or f
 it('loads the imported forest with distinct ocean types, ice, underlying dock tiles and retained entity state', async () => {
   const save = importedSave('Master');
   const map = new TurfMap(save.world.map.generator.options.size, save.world.map.tiles, save.world.map.defaultTileId);
-  map.BindSim(testEnts().prefabs);
   vi.stubGlobal(
     'fetch',
     async (url: string) => new Response(await readFile(new URL(`../../public${url}`, import.meta.url))),

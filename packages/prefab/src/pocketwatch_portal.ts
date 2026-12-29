@@ -25,6 +25,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 const FRAMES = 1 / 30;
 /** TUNING.SANITY_MEDLARGE */
@@ -55,11 +56,11 @@ export type PocketWatchPortalWorld = Pick<PrefabWorldContext, 'shard' | 'spawnPr
 const NOTENTCHECK_CANT_TAGS = ['FX', 'INLIMBO'];
 
 /** Lua 36-38: `local function noentcheckfn`. */
-function noentcheckfn(inst: PrefabInstance, pt: Vector3): boolean {
+function noentcheckfn(pt: Vector3): boolean {
   // Lua 37
   return (
-    !IsPointNearHole(inst.TheSim, pt) &&
-    inst.TheSim.FindEntities(pt, dstUnitsToWorld(1), undefined, NOTENTCHECK_CANT_TAGS).length === 0
+    !IsPointNearHole(pt) &&
+    TheSim.FindEntities(pt.x, pt.y, pt.z, dstUnitsToWorld(1), undefined, NOTENTCHECK_CANT_TAGS).length === 0
   );
 }
 
@@ -83,7 +84,7 @@ function DoCastSpell(inst: ItemEntity, doer: PlayerInstance): PocketWatchCastRes
         Math.random() * Math.PI * 2,
         dstUnitsToWorld(radius + Math.random()),
         16,
-        point => noentcheckfn(doer, new Vector3(point.x, point.y, point.z)),
+        point => noentcheckfn(new Vector3(point.x, point.y, point.z)),
       );
       if (found !== undefined) {
         pt.add(new Vector3(found.offset.x, found.offset.y, found.offset.z));

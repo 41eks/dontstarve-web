@@ -17,6 +17,7 @@ import type { Health } from './health';
 import type { HomeSeeker } from './homeseeker';
 import { OCEAN_FISH } from './oceanfishdef';
 import { Timer } from './timer';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** What the component reads of ocean_trawler.lua's inst. */
 export type OceanTrawlerInst = PrefabInstance & {
@@ -396,8 +397,10 @@ export class OceanTrawler {
       const timestocheck = Math.floor(this.elapsedsleeptime / this.sleepcheckperiod);
       // Lua 327-329
       const percent_ocean = schoolspawner.CalcPercentOceanTilesAtPoint(pt, 25);
-      const nearbytrawlers = this.inst.TheSim.FindEntities(
-        pt,
+      const nearbytrawlers = TheSim.FindEntities(
+        pt.x,
+        pt.y,
+        pt.z,
         this.nearbytrawlerrange,
         OCEANTRAWLER_MUST_TAGS,
         OCEANTRAWLER_CANT_TAGS,
@@ -417,7 +420,7 @@ export class OceanTrawler {
             break;
           }
           // Lua 345-349: pushed without a shoal too, as FindEntities answers a table.
-          const [shoal] = this.inst.TheSim.FindEntities(pt, this.nearbyshoalrange, SHOAL_MUST_TAGS);
+          const [shoal] = TheSim.FindEntities(pt.x, pt.y, pt.z, this.nearbyshoalrange, SHOAL_MUST_TAGS);
           world.worldEvents?.emit('ms_shoalfishhooked', shoal);
         }
       }
@@ -454,12 +457,10 @@ export class OceanTrawler {
     const container = this.inst.components.container;
     if (this.lowered && !this.fishescaped && container) {
       // Lua 392: FindEntity, the nearest visible entity but the inst.
-      const fish = this.inst.TheSim.FindEntities(
-        this.inst.getPosition(),
-        this.range,
-        OCEAN_FISH_TAGS,
-        TRAP_NO_TAGS,
-      ).find(v => v !== this.inst && v.IsVisible() && CheckTrappable(v));
+      const { x, y, z } = this.inst.getPosition();
+      const fish = TheSim.FindEntities(x, y, z, this.range, OCEAN_FISH_TAGS, TRAP_NO_TAGS).find(
+        v => v !== this.inst && v.IsVisible() && CheckTrappable(v),
+      );
       // Lua 393
       if (fish !== undefined) {
         // Lua 395-397

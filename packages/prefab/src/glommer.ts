@@ -216,7 +216,7 @@ export const fn = luaFunction(
       spawnGroundItem: world.spawnGroundItem,
     });
     inst.moon = world.getWatchWorldContent(WorldContentKey.Moon, stop => inst.onRemove(stop));
-    inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isPassableAtPoint });
+    inst.world = CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint });
     inst.AddSoundEmitter();
     // Lua 79, 83
     inst.AddDynamicShadow().SetSize(2, 0.75);

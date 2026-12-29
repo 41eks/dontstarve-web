@@ -2,6 +2,7 @@ import { WEED_FORGETMELOTS_CONFIG } from './generated/weed_forgetmelots.schema';
 import type { Nutrients } from '../../componets/src/farming_manager';
 import { WORLD_SCALE } from './tile';
 import type { WeedPlantInstance } from './weed_plants';
+import { TheSim } from './TheSim';
 
 /** weed_plants.lua's `weed_def`: the WEED_DEFS entry MakeWeed builds a prefab from. */
 export interface WeedDef {
@@ -65,8 +66,10 @@ export const WEED_DEFS = {
         // Lua 92: local x, y, z = inst.Transform:GetWorldPosition()
         const pos = inst.getPosition();
         // Lua 93: TheSim:CountEntities(x, y, z, 12, WEED_FORGETMELOTS_RESPAWNER_TAG)
-        const num_respawners = inst.TheSim.FindEntities(
-          pos,
+        const num_respawners = TheSim.FindEntities(
+          pos.x,
+          pos.y,
+          pos.z,
           RESPAWNER_COUNT_RADIUS * WORLD_SCALE,
           WEED_FORGETMELOTS_RESPAWNER_TAG,
         ).length;

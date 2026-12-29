@@ -131,7 +131,7 @@ export function common<Inst extends FruitFlyEntity>(
     spawnPrefab: world.spawnPrefab,
   });
   inst.world = {
-    ...CreateBrainWorld(inst, { isPassableAtPoint: world.isPassableAtPoint }),
+    ...CreateBrainWorld({ isPassableAtPoint: world.isPassableAtPoint }),
     weighted_seed_table,
     SpawnPrefab: (prefab, { x, y, z }) => world.spawnPrefab?.(prefab, inst.getPosition().clone().set(x, y, z)),
   };

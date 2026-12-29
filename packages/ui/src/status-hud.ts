@@ -1,6 +1,6 @@
 import { AssetElement } from './assets';
 import { WorldClock } from './world-clock';
-import type { EntityQuery, PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
+import type { PrefabInstance } from '@dontstarve-web/prefab/prefabInstance';
 import { StatusDisplays, loadOwnerStatusArt, loadStatusArt } from './badge/status-displays';
 import type { BadgeBase } from './badge/badge';
 import type { BoatMeter } from './badge/boat-meter';
@@ -75,8 +75,8 @@ export class DstStatusHudElement extends AssetElement {
   }
 
   /** UIClock:UpdateCaveClock(owner): the clock opens in the light of a sinkhole. */
-  UpdateCaveClock(owner: PrefabInstance, world: EntityQuery): void {
-    this.clock?.UpdateCaveClock(owner, world);
+  UpdateCaveClock(owner: PrefabInstance): void {
+    this.clock?.UpdateCaveClock(owner);
   }
 
   constructor() {

@@ -1,0 +1,66 @@
+import type { PrefabInstance } from './prefabInstance';
+
+/** The queries of TheSim over the world's Ents, answered by its PrefabEntityManager. Coordinates and radius are world units. */
+export interface EntityQuery {
+  FindEntities(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    musttags?: readonly string[],
+    canttags?: readonly string[],
+    mustoneoftags?: readonly string[],
+  ): PrefabInstance[];
+  FindFirstEntityWithTag(tag: string): PrefabInstance | undefined;
+  /** The animation archive a registered prefab's definition draws from, which GetVisualHeight reads its frames by. */
+  animationArchive?(prefab: string): string | undefined;
+}
+
+/**
+ * The Lua's global TheSim, of which only the entity queries are ported here; its clock is GetTick() and GetTickTime()
+ * of gameTimeScheduler.ts. There is one, as there is one `TheWorld`: the PrefabEntityManager that is built last holds
+ * the world's Ents.
+ */
+class Sim {
+  private ents?: EntityQuery;
+
+  private get Ents(): EntityQuery {
+    if (!this.ents) {
+      throw new Error('TheSim is asked for entities before a world has any Ents');
+    }
+    return this.ents;
+  }
+
+  /** The Ents that TheSim searches from now on. */
+  BindEnts(ents: EntityQuery): void {
+    this.ents = ents;
+  }
+
+  /**
+   * TheSim:FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags): every valid entity, awake or asleep,
+   * within `radius`, nearest first. The querying entity and INLIMBO entities are among them unless the caller leaves
+   * them out. `Found` is what the caller reads of the entities that have its tags.
+   */
+  FindEntities<Found = PrefabInstance>(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    musttags?: readonly string[],
+    canttags?: readonly string[],
+    mustoneoftags?: readonly string[],
+  ): Found[] {
+    return this.Ents.FindEntities(x, y, z, radius, musttags, canttags, mustoneoftags) as Found[];
+  }
+
+  /** TheSim:FindFirstEntityWithTag: an entity anywhere in the world, awake or asleep. */
+  FindFirstEntityWithTag(tag: string): PrefabInstance | undefined {
+    return this.Ents.FindFirstEntityWithTag(tag);
+  }
+
+  animationArchive(prefab: string): string | undefined {
+    return this.Ents.animationArchive?.(prefab);
+  }
+}
+
+export const TheSim = new Sim();

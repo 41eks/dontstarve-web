@@ -40,7 +40,7 @@ const respawner_test_point =
   (pt: { readonly x: number; readonly y: number; readonly z: number }): boolean => {
     // Lua 74
     const point = new Vector3(pt.x, pt.y, pt.z);
-    return !IsPointNearHole(inst.TheSim, point) && inst.weedWorld.map.CanTillSoilAtPoint(point);
+    return !IsPointNearHole(point) && inst.weedWorld.map.CanTillSoilAtPoint(point);
   };
 
 /** Lua 77-103 */

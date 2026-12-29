@@ -500,7 +500,6 @@ export function createFarmingManager(
     GetTemperatureAtXZ: (x, z) => GetTemperatureAtXZ(() => worldState.temperature.value, x, z),
     spawnOverlay: position => prefabs.spawnAs(NutrientsOverlayInstance, NUTRIENTS_OVERLAY_ID, position),
     worldsettingstimer,
-    TheSim: prefabs,
     IsNearPlayer: (inst, range, isalive) =>
       FindPlayersInRange(inst.getPosition(), range, isalive, { player }).length > 0,
     spawnLordFruitFly: position => prefabs.spawnAs(LordFruitFlyInstance, LORDFRUITFLY_ID, position),

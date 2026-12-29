@@ -11,6 +11,7 @@ import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { animationTiming, animationLengths } from './animationTimings';
 import { DoHeal } from './wortox_soul_common';
+import { TheSim } from './TheSim';
 
 class WortoxSoul extends ItemEntity {
   _task?: EntityTask;
@@ -48,7 +49,8 @@ function OnDropped(inst: ItemEntity) {
   const stack = inst.components.stackable;
   if (stack.IsStack()) {
     const { x, y, z } = inst.position;
-    const num = 10 - inst.TheSim.FindEntities(inst.position, dstUnitsToWorld(4), SOUL_TAGS).length;
+    const num =
+      10 - TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, dstUnitsToWorld(4), SOUL_TAGS).length;
     if (num > 0) {
       const count = Math.min(num, stack.StackSize());
       for (let i = 0; i < count; i++) {

@@ -59,6 +59,7 @@ import type { WeedPlantInstance } from './weed_plants';
 import type { WorldEventEmitter } from './worldContext';
 import type { WorldFx } from './world_fx';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 const { tuning } = CONFIG;
 
@@ -209,11 +210,10 @@ const call_for_reinforcements: Lua.call_for_reinforcements = (inst, target) => {
   const entity = asEntity(target);
   if (entity !== undefined && !entity.hasTag('plantkin')) {
     // Lua 19-20
-    const defenders = inst.TheSim.FindEntities(
-      inst.getPosition(),
-      dstUnitsToWorld(tuning.FARM_PLANT_DEFENDER_SEARCH_DIST),
-      ['farm_plant_defender'],
-    );
+    const { x, y, z } = inst.getPosition();
+    const defenders = TheSim.FindEntities(x, y, z, dstUnitsToWorld(tuning.FARM_PLANT_DEFENDER_SEARCH_DIST), [
+      'farm_plant_defender',
+    ]);
     // Lua 21-26
     for (const defender of defenders) {
       if (defender.components.burnable === undefined || !defender.components.burnable.IsBurning()) {
@@ -231,7 +231,7 @@ const IsTooDarkToGrow: Lua.IsTooDarkToGrow = inst => {
     // Lua 33-39
     const position = inst.getPosition();
     const range = dstUnitsToWorld(tuning.DAYLIGHT_SEARCH_RANGE);
-    for (const v of inst.TheSim.FindEntities(position, range, CANGROW_TAGS)) {
+    for (const v of TheSim.FindEntities(position.x, position.y, position.z, range, CANGROW_TAGS)) {
       // Light:GetCalculatedRadius is the engine's; the declared radius stands in for it, as in crop.ts.
       const lightrad = (v.light.peek()?.radius ?? 0) * 0.7;
       if (v.GetDistanceSqToPoint(position) < lightrad * lightrad) {
@@ -385,8 +385,8 @@ const POLLEN_SOURCE_NOT_TAGS = ['farm_plant_killjoy'];
 
 // Lua 173-176
 const KillJoyStressTest: Lua.KillJoyStressTest = inst =>
-  inst.TheSim.FindEntities(
-    inst.getPosition(),
+  TheSim.FindEntities(
+    ...inst.getPosition().toArray(),
     dstUnitsToWorld(tuning.FARM_PLANT_KILLJOY_RADIUS),
     KILLJOY_PLANT_MUST_TAGS,
   ).length > inst.plant_def.maxKilljoysTolerance;
@@ -397,8 +397,8 @@ const FamilyStressTest: Lua.FamilyStressTest = inst => {
   // Lua 180
   const num_plants =
     familyMinCount > 0
-      ? inst.TheSim.FindEntities(
-          inst.getPosition(),
+      ? TheSim.FindEntities(
+          ...inst.getPosition().toArray(),
           dstUnitsToWorld(familyCheckDist),
           [plantTypeTag],
           POLLEN_SOURCE_NOT_TAGS,

@@ -33,6 +33,7 @@ import { GetRandomMinMax, LuaMath } from './util';
 import { WEED_DEFS, type WeedDef } from './weed_defs';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
@@ -119,9 +120,8 @@ const call_for_reinforcements: Lua.call_for_reinforcements = (inst, target) => {
   // Lua 12
   inst.removeTag('farm_plant_defender');
   // Lua 14-15
-  const defenders = inst.TheSim.FindEntities(inst.getPosition(), dstUnitsToWorld(CONFIG.defenderSearchDist), [
-    'farm_plant_defender',
-  ]);
+  const { x, y, z } = inst.getPosition();
+  const defenders = TheSim.FindEntities(x, y, z, dstUnitsToWorld(CONFIG.defenderSearchDist), ['farm_plant_defender']);
   // Lua 16-21
   for (const defender of defenders) {
     if (defender.components.burnable === undefined || !defender.components.burnable.burning.value) {
@@ -452,11 +452,11 @@ const OnTrySpread: Lua.OnTrySpread = inst => {
   const tooclose_dist = dstUnitsToWorld(spread.tooclose_dist);
   /** #TheSim:FindEntities(_x, 0, _z, spread.tooclose_dist, inst.weed_def.sameweedtags) == 0 */
   const noSameWeed = (point: Vector3) =>
-    inst.TheSim.FindEntities(point, tooclose_dist, inst.weed_def.sameweedtags).length === 0;
+    TheSim.FindEntities(point.x, point.y, point.z, tooclose_dist, inst.weed_def.sameweedtags).length === 0;
 
   // Lua 287-288
   const pos = inst.getPosition().clone();
-  const soils = inst.TheSim.FindEntities(pos, dstUnitsToWorld(spread.tilled_dist), FIND_SOIL_TAG);
+  const soils = TheSim.FindEntities(pos.x, pos.y, pos.z, dstUnitsToWorld(spread.tilled_dist), FIND_SOIL_TAG);
 
   // Lua 290-292
   let spawn: Vector3 | undefined;

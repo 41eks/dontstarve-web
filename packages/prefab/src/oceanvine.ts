@@ -10,6 +10,7 @@ import { Pickable } from './components/pickable';
 import type { SpawnGroundItem } from './groundPrefab';
 import { POPULATING, PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { TILE_SIZE } from './tile';
+import { TheSim } from './TheSim';
 
 export const OCEANVINE_ID = 'oceanvine' as const;
 /** tuning.lua OCEANVINE_REGROW_TIME: total_day_time * 2.5. */
@@ -98,7 +99,8 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
     'propagator',
     Propagator,
     'small',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     TILE_SIZE / 4,
     world.getWatchWorldContent,
   );

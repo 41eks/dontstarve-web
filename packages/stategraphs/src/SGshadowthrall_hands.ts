@@ -17,6 +17,7 @@ import {
 } from '../../prefab/src/standardcomponents';
 import { CommonHandlers, CommonStates } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * stategraphs/SGshadowthrall_hands.lua. Not ported: CommonHandlers.OnFallInVoid with CommonStates.AddVoidFallStates
@@ -170,8 +171,10 @@ export const DoAOEAttack = luaFunction(
       position.x += dstUnitsToWorld(dist) * Math.cos(rot);
       position.z -= dstUnitsToWorld(dist) * Math.sin(rot);
     }
-    for (const v of inst.TheSim.FindEntities(
-      position,
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
       dstUnitsToWorld(radius + AOE_RANGE_PADDING),
       AOE_TARGET_MUSTHAVE_TAGS,
       AOE_TARGET_CANT_TAGS,

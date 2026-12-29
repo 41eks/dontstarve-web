@@ -20,6 +20,7 @@ import { bindTestWorld, drawn } from '../../../tests/fixtures/worldContentFixtur
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import { workTargets } from '../../../tests/fixtures/workTargets';
 import { testItem } from '../../../tests/fixtures/testInventory';
+import { TheSim } from '../../prefab/src/TheSim';
 
 vi.mock('../../prefab/src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -106,7 +107,7 @@ it('preserves a natural rose, shares its art after wake and burns while dormant'
     expect(model.parent).toBeNull();
     expect(sprite.loaded).toBe(false);
     expect(displays.renderEntities).toEqual([]);
-    expect(rose.TheSim.FindEntities(rose.position, 0.01, ['flower'])).toHaveLength(1);
+    expect(TheSim.FindEntities(rose.position.x, rose.position.y, rose.position.z, 0.01, ['flower'])).toHaveLength(1);
     expect(flowers.exportRecords()).toEqual(before);
     env.sources.camerarotation.set(env.rotation);
     env.awake.set(true);

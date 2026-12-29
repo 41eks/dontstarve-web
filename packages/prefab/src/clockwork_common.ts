@@ -15,6 +15,7 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import { addComponent } from './components';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
 import { FindPlayersInRangeSortedByDistance } from './simutil';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/clockwork_common.lua: what the clockwork chess pieces share. Lengths are DST units here and converted where
@@ -110,8 +111,11 @@ export const ShouldSleep = luaFunction('ShouldSleep', (inst: ClockworkInstance):
   }
 
   // since homePos can't be nil here, we can assume no leader.
-  for (const v of inst.TheSim.FindEntities(
-    inst.getPosition(),
+  const { x, y, z } = inst.getPosition();
+  for (const v of TheSim.FindEntities(
+    x,
+    y,
+    z,
     dstUnitsToWorld(SLEEP_DIST_FROMTHREAT),
     THREAT_TAGS,
     followermemory?.HasRememberedLeader() ? THREAT_NO_TAGS_WITH_LEADERMEM : THREAT_NO_TAGS,
@@ -173,19 +177,16 @@ export const Retarget = luaFunction('Retarget', (inst: ClockworkInstance, range:
 
   const chessfriend_range = worldrange * CHESSFRIEND_RANGE_PERCENT;
   // simutil.lua FindEntity: the nearest visible one.
-  return inst.TheSim.FindEntities(
-    inst.getPosition(),
-    worldrange,
-    RETARGET_MUST_TAGS,
-    RETARGET_CANT_TAGS,
-    RETARGET_ONEOF_TAGS,
-  ).find(guy => {
-    if (guy === inst || !guy.IsVisible() || (guy.hasTag('chessfriend') && !guy.IsNear(inst, chessfriend_range))) {
-      return false;
-    }
-    const target = guy as CombatInst;
-    return inst.components.combat.CanTarget(target) && !IsAlly(inst, target);
-  }) as CombatInst | undefined;
+  const { x, y, z } = inst.getPosition();
+  return TheSim.FindEntities(x, y, z, worldrange, RETARGET_MUST_TAGS, RETARGET_CANT_TAGS, RETARGET_ONEOF_TAGS).find(
+    guy => {
+      if (guy === inst || !guy.IsVisible() || (guy.hasTag('chessfriend') && !guy.IsNear(inst, chessfriend_range))) {
+        return false;
+      }
+      const target = guy as CombatInst;
+      return inst.components.combat.CanTarget(target) && !IsAlly(inst, target);
+    },
+  ) as CombatInst | undefined;
 });
 
 // Lua 129-130
@@ -202,7 +203,7 @@ export const FindAOETargetsAtXZ = luaFunction(
     fn: (guy: PrefabInstance & CombatInst, inst: Inst) => void,
   ): void => {
     const myTarget = inst.components.combat.target;
-    for (const found of inst.TheSim.FindEntities(position, radius, AOE_TAGS, AOE_CANT_TAGS)) {
+    for (const found of TheSim.FindEntities(position.x, position.y, position.z, radius, AOE_TAGS, AOE_CANT_TAGS)) {
       const v = found as PrefabInstance & CombatInst;
       if (
         v !== (inst as PrefabInstance) &&

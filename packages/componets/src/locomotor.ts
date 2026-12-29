@@ -5,6 +5,7 @@ import { SourceModifierList } from './sourcemodifierlist';
 import type { LuaFn } from './luaFn';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { BufferedAction, BufferedActionObject } from '../../stategraphs/src/bufferedaction';
+import { TheSim } from '../../prefab/src/TheSim';
 
 export interface LocoMotorPoint {
   x: number;
@@ -53,9 +54,6 @@ export interface LocoMotorInst {
   };
   /** Transform:GetRotation, and TheSim for TestForBlocked: an amphibious creature's. */
   readonly rotation?: number;
-  readonly TheSim?: {
-    FindEntities(point: LocoMotorPoint, radius: number, mustTags: readonly string[]): readonly unknown[];
-  };
   PushEvent(name: string, data?: unknown): void;
   PushBufferedAction(action: BufferedAction): void;
   addTag(tag: string): void;
@@ -781,7 +779,7 @@ export class LocoMotor {
     for (let i = 1; i <= step_count; i++) {
       const step_amount = i * PLATFORM_SCAN_STEP_SIZE;
       const pt = { x: my_x + dir_x * step_amount, y: 0, z: my_z + dir_z * step_amount };
-      if (this.inst.TheSim!.FindEntities(pt, radius + PLATFORM_SCAN_STEP_SIZE, BLOCKER_TAGS).length > 0) {
+      if (TheSim.FindEntities(pt.x, pt.y, pt.z, radius + PLATFORM_SCAN_STEP_SIZE, BLOCKER_TAGS).length > 0) {
         return true;
       }
     }

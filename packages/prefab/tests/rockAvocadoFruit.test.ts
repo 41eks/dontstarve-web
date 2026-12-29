@@ -354,6 +354,10 @@ it('cancels and restarts growth on ignition/extinguishing, reloads a stopped sou
     const saved = deserializeSave(s.save(), SAVE_CATALOG),
       record = saved.world.entities.rock_avocado_fruit_sprout_sapling[0];
     expect(record.components.saplingTimer).toEqual({ timers: {} });
+    // The saved world burns out before the reloaded one runs, as there is one TheSim.
+    s.advance(7.5);
+    expect(s.sprouts.exportRecords()).toEqual([]);
+    expect(s.ground.groundStacks().at(-1)?.itemId).toBe('ash');
     restored.sprouts.restore(ROCK_AVOCADO_SAPLING_ID, record);
     const loaded = workTargets('DIG', restored.scene)[0].model;
     expect(prefabInstance<RockAvocadoSaplingInstance>(loaded)!.components.timer.GetTimeLeft('grow')).toBe(1500);
@@ -366,9 +370,6 @@ it('cancels and restarts growth on ignition/extinguishing, reloads a stopped sou
     scheduler.advance(5000);
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([]);
     expect(restored.ground.groundStacks().at(-1)?.itemId).toBe('rock_avocado_fruit_sprout');
-    s.advance(7.5);
-    expect(s.sprouts.exportRecords()).toEqual([]);
-    expect(s.ground.groundStacks().at(-1)?.itemId).toBe('ash');
   } finally {
     s.dispose();
     restored.dispose();

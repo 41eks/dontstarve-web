@@ -26,6 +26,7 @@ import { SAVE_CATALOG } from '../../../src/save/catalog';
 import { serializeSave } from '../../../src/save/serialize';
 import { deserializeSave } from '../../../src/save/deserialize';
 import { testInventoryStore, testItem } from '../../../tests/fixtures/testInventory';
+import { TheSim } from '../src/TheSim';
 
 vi.mock('../src/sound', () => ({
   PreloadSounds: vi.fn(async () => {}),
@@ -174,7 +175,7 @@ it('expires on the extinguish timer: disappear, animover kills the loop, Remove 
   expect(star.isRemoved).toBe(true);
   await settle();
   expect(model.parent).toBeNull();
-  expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])).toEqual([]);
+  expect(TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])).toEqual([]);
 });
 
 it('haunting stops the timer and kills the light once; a repeat succeeds without another removal', async () => {
@@ -323,7 +324,7 @@ it('world clock and season changes do not restart the idle', async () => {
 it('heats nearby thermal stones with distance falloff until permanent removal', async () => {
   const { spawn, update } = setup();
   const star = spawn(new THREE.Vector3());
-  const source = star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])[0];
+  const source = TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])[0];
   expect(source.prefab).toBe('stafflight');
   expect(source.components.heater!.GetHeat()).toBe(100);
   expect(source.components.heater!.IsExothermic()).toBe(true);
@@ -336,7 +337,7 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
     temperature: createSignal(0),
     unitScale: TILE_SIZE / 4,
     findHeaters: (position, radius, ignoredTags) =>
-      star.TheSim.FindEntities(position, radius, ['HASHEATER'], ignoredTags) as never,
+      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
   });
   const temperature = stone.components.temperature!;
   const rock = stone.getComponent<HeatRock>('heatrock')!;
@@ -362,7 +363,7 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
     expect(temperature.GetCurrent()).toBeCloseTo(38.3); // Lua keeps heater during disappearance.
     update(1.01);
     expect(source.hasTag('HASHEATER')).toBe(false);
-    expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])).toEqual([]);
+    expect(TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])).toEqual([]);
     Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(38.1);
   } finally {
@@ -373,7 +374,7 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
 it('cools nearby thermal stones with endothermic falloff until permanent removal', async () => {
   const { spawn, update, awake } = setup('staffcoldlight');
   const star = spawn(new THREE.Vector3());
-  const source = star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])[0];
+  const source = TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])[0];
   const heater = source.components.heater!;
   expect(source.prefab).toBe('staffcoldlight');
   expect(heater.GetHeat()).toBe(-100);
@@ -387,7 +388,7 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     temperature: createSignal(35),
     unitScale: TILE_SIZE / 4,
     findHeaters: (position, radius, ignoredTags) =>
-      star.TheSim.FindEntities(position, radius, ['HASHEATER'], ignoredTags) as never,
+      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
   });
   const temperature = stone.components.temperature!,
     rock = stone.getComponent<HeatRock>('heatrock')!;
@@ -412,7 +413,9 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     expect(source.components.heater).toBe(heater);
     awake.set(true);
     await settle();
-    expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])[0].components.heater).toBe(heater);
+    expect(
+      TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])[0].components.heater,
+    ).toBe(heater);
     stone.transform.setPosition(0, 0, 0);
     temperature.SetTemperature(5);
     star.components.hauntable!.DoHaunt(haunter);
@@ -420,7 +423,7 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
     expect(temperature.GetCurrent()).toBe(4);
     update(1.01);
     expect(source.hasTag('HASHEATER')).toBe(false);
-    expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER'])).toEqual([]);
+    expect(TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER'])).toEqual([]);
     Update(1);
     expect(temperature.GetCurrent()).toBeCloseTo(4.2);
   } finally {
@@ -514,9 +517,11 @@ it('spawns world lights through console definitions and saves and reloads their 
     const star = entity as PrefabInstance;
     expect(star.persists).toBe(true);
     const heater = star.components.heater!;
-    expect(star.TheSim.FindEntities(star.position, 1, ['HASHEATER']).map(found => found.components.heater)).toContain(
-      heater,
-    );
+    expect(
+      TheSim.FindEntities(star.position.x, star.position.y, star.position.z, 1, ['HASHEATER']).map(
+        found => found.components.heater,
+      ),
+    ).toContain(heater);
     expect(heater.GetHeat()).toBe(star.prefab === 'stafflight' ? 100 : -100);
     expect(heater.IsEndothermic()).toBe(star.prefab === 'staffcoldlight');
   }

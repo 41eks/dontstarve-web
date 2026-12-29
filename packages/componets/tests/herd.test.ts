@@ -1,5 +1,6 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import * as THREE from 'three';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { Herd, type HerdInst, type HerdMemberEntity } from '../src/herd';
 import { KnownLocations } from '../src/knownlocations';
 
@@ -35,14 +36,6 @@ function herdAt(x: number): HerdInst & { components: { herd: Herd } } {
     hasTag: (tag: string) => tag === 'herd',
     DoPeriodicTask: () => ({ Cancel: vi.fn() }),
     ListenForEvent: () => () => undefined,
-    TheSim: {
-      FindEntities: (_: unknown, radius: number, tags: readonly string[] = []) =>
-        world.filter(
-          ent =>
-            (ent as HerdMemberEntity).getPosition().distanceTo(position) <= radius &&
-            tags.every(tag => (ent as HerdMemberEntity).hasTag(tag)),
-        ) as HerdMemberEntity[],
-    },
     components: {} as { herd: Herd },
   };
   inst.components.herd = new Herd(inst, () => 0);
@@ -51,6 +44,16 @@ function herdAt(x: number): HerdInst & { components: { herd: Herd } } {
   world.push(inst as unknown as HerdMemberEntity);
   return inst;
 }
+
+beforeEach(() => {
+  TheSim.BindEnts({
+    FindEntities: (x, y, z, radius, tags = []) =>
+      (world as HerdMemberEntity[]).filter(
+        ent => ent.getPosition().distanceTo(new THREE.Vector3(x, y, z)) <= radius && tags.every(tag => ent.hasTag(tag)),
+      ) as never,
+    FindFirstEntityWithTag: () => undefined,
+  });
+});
 
 it('gathers unherded members and merges a small herd of the same tag', () => {
   world.length = 0;

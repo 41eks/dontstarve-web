@@ -19,6 +19,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeLargeFreezableCharacter, type FreezableWorld } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
+import { TheSim } from './TheSim';
 
 export const TENTACLE_ID = CONFIG.prefab;
 export const TENTACLE_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -72,8 +73,10 @@ export class TentacleInstance extends PrefabInstance {
  */
 function retargetfn(inst: TentacleInstance): PrefabInstance | undefined {
   // TUNING.TENTACLE_ATTACK_DIST is a DST length; FindEntities searches world units.
-  return inst.TheSim.FindEntities(
-    inst.position,
+  return TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     dstUnitsToWorld(CONFIG.combat.range),
     RETARGET_MUST_TAGS,
     RETARGET_CANT_TAGS,

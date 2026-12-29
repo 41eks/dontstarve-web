@@ -32,6 +32,7 @@ import { deserializeSave } from '../../src/save/deserialize';
 import { loadSavedInventory } from '../../src/save/inventoryState';
 import { serializeSave } from '../../src/save/serialize';
 import { useTestTileMap } from '../fixtures/tileMapFixture';
+import { TheSim } from '../../packages/prefab/src/TheSim';
 
 vi.mock('@dontstarve-web/animation/imageAtlas', () => ({
   loadImageAtlas: async () => ({
@@ -97,7 +98,7 @@ describe('ground item save records', () => {
       }
       expect(matrices).not.toHaveBeenCalled();
       expect(copies).not.toHaveBeenCalled();
-      expect(entity.TheSim.FindEntities(origin, 1)).toEqual([entity]);
+      expect(TheSim.FindEntities(origin.x, origin.y, origin.z, 1)).toEqual([entity]);
 
       // A thrown inst comes down where its flight ends: the world's spatial index follows its position write.
       entity.transform.setPosition(24, 0, 0);
@@ -106,8 +107,15 @@ describe('ground item save records', () => {
       manager.update(0.1, new THREE.Quaternion());
       expect(matrices).not.toHaveBeenCalled();
       expect(copies).not.toHaveBeenCalled();
-      expect(entity.TheSim.FindEntities(origin, 1)).toHaveLength(0);
-      expect(entity.TheSim.FindEntities(entity.transform.position, 1).map(inst => inst.prefab)).toEqual(['log']);
+      expect(TheSim.FindEntities(origin.x, origin.y, origin.z, 1)).toHaveLength(0);
+      expect(
+        TheSim.FindEntities(
+          entity.transform.position.x,
+          entity.transform.position.y,
+          entity.transform.position.z,
+          1,
+        ).map(inst => inst.prefab),
+      ).toEqual(['log']);
       matrices.mockClear();
       const turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3);
       manager.update(0.1, turned);

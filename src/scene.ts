@@ -1,3 +1,4 @@
+import { TheSim } from '@dontstarve-web/prefab/TheSim';
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
 import { DynamicShadows, prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
 import type { InventoryStore } from '@dontstarve-web/inventory';
@@ -80,7 +81,6 @@ function disposeTerrain(): void {
   ground.material.dispose();
 }
 
-turfMap.BindSim(prefabs);
 const playerRadius = (playerBody.shapes[0] as CANNON.Sphere).radius;
 export const locomotor = new Locomotor(playerBody, {
   footprintRadius: playerRadius,
@@ -204,7 +204,7 @@ export async function startScene(
       clock: worldState.clock,
       unitScale: WORLD_SCALE,
       findHeaters: (position, radius, ignoredTags) =>
-        prefabs.FindEntities(position, radius, ['HASHEATER'], ignoredTags),
+        TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags),
     });
     const isCave = initialSave.world.prefab === 'cave';
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
@@ -226,7 +226,7 @@ export async function startScene(
     });
     prefabDisposers.push(
       worldEvents.on('ms_sendlightningstrike', position => {
-        SendLightningStrike({ root: scene, fx: worldFx, sim: prefabs }, position);
+        SendLightningStrike({ root: scene, fx: worldFx }, position);
       }),
       worldEvents.on('ms_deltamoisture', delta => worldState.weather.DeltaMoisture(delta)),
       // weather.lua 812 and 821-822, and its _world:PushEvent / SpawnPrefab for a strike or a thunder.
@@ -366,10 +366,11 @@ export async function startScene(
   const builder = bindPlayerBuilder(player, {
     placement: {
       recipe: id => (isManagedBuildingId(id) ? INVENTORY_RECIPES[id] : undefined),
-      CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(prefabs, turfMap, point, recipe.minSpacing),
+      CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
       SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
-    findEntities: (position, radius, mustTags, cantTags) => prefabs.FindEntities(position, radius, mustTags, cantTags),
+    findEntities: (position, radius, mustTags, cantTags) =>
+      TheSim.FindEntities(position.x, position.y, position.z, radius, mustTags, cantTags),
     entitiesChanged: prefabs.entitiesChanged,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });
