@@ -180,7 +180,7 @@ prefab 包内原先直接持有 `scene` 的 38 个类改由 `PrefabDisplayGroup`
 
 | 类型 | prefab_id |
 | --- | --- |
-| 建筑 | `cookpot`、`firepit`、`icebox`、`treasurechest`、`tent`、`moonbase`、`moondial`、`wardrobe`、`dragonflychest`、`bookstation`、`campfire`、`saltbox`、`nightlight`、`pighouse`、`sculptingtable`、`winterometer`、`lightning_rod`、`pighead`、`mermhead`、`birdcage`、`mushroom_light`、`mushroom_light2` |
+| 建筑 | `cookpot`、`firepit`、`icebox`、`treasurechest`、`tent`、`siestahut`、`moonbase`、`moondial`、`wardrobe`、`dragonflychest`、`bookstation`、`campfire`、`saltbox`、`nightlight`、`pighouse`、`sculptingtable`、`winterometer`、`lightning_rod`、`pighead`、`mermhead`、`birdcage`、`mushroom_light`、`mushroom_light2` |
 | 科技建筑 | `researchlab`、`researchlab2`、`researchlab3`、`researchlab4` |
 | 墙 | `wall_stone`、`wall_stone_2`、`wall_wood`、`wall_hay`、`wall_ruins`、`wall_ruins_2`、`wall_moonrock`、`wall_dreadstone`、`wall_scrap`，以及各自的 `wall_*_item`（两种 ID 均生成建成的墙） |
 | 洞穴植物 | `flower_cave`、`flower_cave_double`、`flower_cave_triple`、`lightflier_flower`（采摘或亮灯计时结束释放 `lightflier`，虫在外时暂停生长，回巢立即恢复；`idle` 使用共享 InstancedMesh） |

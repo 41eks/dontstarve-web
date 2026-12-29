@@ -1151,11 +1151,13 @@ ENTITIES = {
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
-    # tent.lua saves burnt, finiteuses.lua the uses left (TUNING.TENT_USES) once one is spent, and MakeSnowCovered's hail
-    # (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE). A sleeper is not saved.
-    'tent': entity({'burnt': flag(('building', 'burnt')), 'finiteuses': C['finite_uses'](15, 1),
-                    'lunarhailbuildup': lunar_hail_buildup(4, keep=True)},
-                   base={'building': {}}, skins=building_skins()),
+    # tent.lua (both prefabs) saves burnt, finiteuses.lua the uses left (TUNING.TENT_USES and SIESTA_CANOPY_USES, both 15)
+    # once one is spent, and MakeSnowCovered's hail (TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_LARGE). A sleeper is not
+    # saved.
+    **{prefab: entity({'burnt': flag(('building', 'burnt')), 'finiteuses': C['finite_uses'](15, 1),
+                       'lunarhailbuildup': lunar_hail_buildup(4, keep=True)},
+                      base={'building': {}}, skins=building_skins())
+       for prefab in ('tent', 'siestahut')},
     # rabbithouse.lua saves burnt; spawner.lua its bunnyman (inside or outside), which the project does not port.
     'rabbithouse': entity({'burnt': flag(('building', 'burnt')), 'spawner': dropped_spawner('bunnyman')},
                           base={'building': {}}, skins=building_skins()),

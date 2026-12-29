@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
-import recorded from '../../../tools/profile/snapshots/tent.json' with { type: 'json' };
+import recordedHut from '../../../tools/profile/snapshots/siestahut.json' with { type: 'json' };
+import recordedTent from '../../../tools/profile/snapshots/tent.json' with { type: 'json' };
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { managedBuildings } from '../../../tests/fixtures/managedBuildings';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -26,7 +27,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function tentWorld() {
+type TentId = 'tent' | 'siestahut';
+
+function tentWorld(id: TentId = 'tent') {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('document', {
     createElement: () => ({ setAttribute: vi.fn(), style: {} }),
@@ -51,8 +54,8 @@ function tentWorld() {
   const buildings = managedBuildings(world);
   const spawn = (components: EntityPersistData = { building: {} }, skinname?: string) =>
     prefabInstance<TentInstance>(
-      buildings.spawnFromSave('tent', {
-        id: 'tent',
+      buildings.spawnFromSave(id, {
+        id,
         transform: { position: [3, 0, -6], rotationY: 0 },
         components,
         ...(skinname ? { skinname } : {}),
@@ -62,7 +65,7 @@ function tentWorld() {
 }
 
 type Effect = readonly [name: string, ...args: unknown[]];
-type Recording = (typeof recorded.recordings)[number];
+type Recording = (typeof recordedTent.recordings | typeof recordedHut.recordings)[number];
 type Step = Record<string, unknown>;
 
 const seconds = (value: unknown) => Number((value as number).toFixed(6));
@@ -271,16 +274,18 @@ function runStep(step: Step, inst: TentInstance, sleeper: PrefabInstance, effect
   throw new Error(`Unknown step ${JSON.stringify(step)}`);
 }
 
-const played = recorded.recordings.filter(({ scenario }) => 'steps' in scenario);
+const played = [...recordedTent.recordings, ...recordedHut.recordings].filter(
+  ({ scenario }) => 'steps' in scenario && scenario.name !== 'master-cawnival',
+);
 
-it.each(played.map(recording => [recording.scenario.name, recording] as const))(
-  'does what the Lua tent recorded: %s',
-  (_name, recording) => {
+it.each(played.map(recording => [recording.scenario.prefab as TentId, recording.scenario.name, recording] as const))(
+  'does what the Lua %s recorded: %s',
+  (id, _name, recording) => {
     const { steps, queries } = recording.scenario as unknown as {
       steps: Step[];
       queries: { temperature: { GetCurrent: number | 'nil' } };
     };
-    const { collapse, spawn, dispose } = tentWorld();
+    const { collapse, spawn, dispose } = tentWorld(id);
     const effects: Effect[] = [];
     const current = queries.temperature.GetCurrent;
     const sleeper = makeSleeper(effects, current === 'nil' ? undefined : current);
@@ -297,6 +302,38 @@ it.each(played.map(recording => [recording.scenario.name, recording] as const))(
     }
   },
 );
+
+it('gives the cawnival hut the bush its skin records, and takes it back with the skin', async () => {
+  const { spawn, dispose } = tentWorld('siestahut');
+  const { operations } = recordedHut.recordings.find(({ scenario }) => scenario.name === 'master-cawnival')!;
+  const calls = (name: string) => operations.filter(op => op.name === name).map(op => op.args as unknown[]);
+  const [[, symbol, x, y]] = calls('FollowSymbol');
+  try {
+    const inst = spawn({ building: {} }, 'siestahut_cawnival');
+    // 1 + math.random() * 1.2
+    scheduler.advance(0.9);
+    expect(inst._vfx_fx_inst).toBeUndefined();
+    scheduler.advance(1.4);
+    const bush = inst._vfx_fx_inst!;
+    expect([bush.prefab, bush.entityParent, bush.persists, bush.hasTag('FX')]).toEqual([
+      'carnival_sparkle_bush',
+      inst,
+      false,
+      true,
+    ]);
+    expect(bush.sprite.sprite.value).toMatchObject({
+      clip: { name: 'idle', loop: true },
+      animScale: calls('SetScale')[0],
+    });
+    const [fx] = inst.sprite.fx.value.values();
+    expect(fx.follow!.symbol.value).toMatchObject({ symbol, x, y });
+    inst.sprite.setSkinId('siestahut_swamp');
+    await vi.waitFor(() => expect(inst._vfx_fx_inst).toBeUndefined());
+    expect([bush.isValid(), inst.sprite.fx.value.size]).toEqual([false, 0]);
+  } finally {
+    dispose();
+  }
+});
 
 it('loads its art, tags and burnt state, and keeps its clip and skin through a tile sleep', async () => {
   const unbindTiles = BindTileMapSize(8192);
@@ -328,6 +365,40 @@ it('loads its art, tags and burnt state, and keeps its clip and skin through a t
     expect([burnt.hasTag('burnt'), burnt.AnimState.IsCurrentAnimation('burnt')]).toEqual([true, true]);
     expect([burnt.components.sleepingbag, burnt.components.burnable]).toEqual([undefined, undefined]);
     expect(burnt.GetPersistData()).toMatchObject({ building: { burnt: true }, finiteuses: { uses: 4 } });
+  } finally {
+    dispose();
+    unbindTiles();
+  }
+});
+
+it('loads the siesta hut as saved: its own art, tag and icon, awake again after a tile sleep, and burnt', async () => {
+  const unbindTiles = BindTileMapSize(8192);
+  const { awake, spawn, dispose } = tentWorld('siestahut');
+  try {
+    const inst = spawn({
+      building: {},
+      finiteuses: { uses: 11 },
+      lunarhailbuildup: { buildupcurrent: 0.83125, workleft: 4 },
+    });
+    await vi.waitFor(() =>
+      expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain('/dst/data/anim/siesta_canopy.zip'),
+    );
+    const look = () => [inst.sprite.sprite.value.clip?.name, inst.sprite.sprite.value.clip?.loop, inst.minimap.icon];
+    expect(look()).toEqual(['idle', true, 'siestahut.png']);
+    expect(inst.listTags()).toEqual(expect.arrayContaining(['tent', 'structure', 'siestahut', 'blocker']));
+    expect(inst.components.sleepingbag!.GetSleepPhase()).toBe('day');
+    expect(inst.GetPersistData()).toMatchObject({
+      finiteuses: { uses: 11 },
+      lunarhailbuildup: { buildupcurrent: 0.83125, workleft: 4 },
+    });
+    awake.set(false);
+    await vi.waitFor(() => expect(inst.status.value).toBe('asleep'));
+    awake.set(true);
+    await vi.waitFor(() => expect(inst.status.value).toBe('active'));
+    expect(look()).toEqual(['idle', true, 'siestahut.png']);
+
+    const burnt = spawn({ building: { burnt: true } });
+    expect([burnt.AnimState.IsCurrentAnimation('burnt'), burnt.components.sleepingbag]).toEqual([true, undefined]);
   } finally {
     dispose();
     unbindTiles();
@@ -366,30 +437,33 @@ it('heals and dries a real sleeper, and its fire wakes them', () => {
   }
 });
 
-it('spawns through c_spawn, keeps its uses, skin and position through c_save, and is no item', async () => {
-  const source = tentWorld();
-  const loaded = tentWorld();
+it.each([
+  ['tent', 'tent_kid'],
+  ['siestahut', 'siestahut_mystical'],
+] as const)('spawns %s through c_spawn, keeps its state through c_save, and is no item', async (prefab, skin) => {
+  const source = tentWorld(prefab);
+  const loaded = tentWorld(prefab);
   const inventory = createPickupInventory();
   try {
     let inst!: TentInstance;
     const spawn = async (id: string) => {
-      if (id !== 'tent') {
+      if (id !== prefab) {
         return false;
       }
-      inst = source.spawn({ building: {} }, 'tent_kid');
+      inst = source.spawn({ building: {} }, skin);
       return true;
     };
-    expect((await executeDebugCommand('c_spawn("tent")', inventory, spawn)).ok).toBe(true);
-    expect((await executeDebugCommand('c_give("tent")', inventory, spawn)).ok).toBe(false);
+    expect((await executeDebugCommand(`c_spawn("${prefab}")`, inventory, spawn)).ok).toBe(true);
+    expect((await executeDebugCommand(`c_give("${prefab}")`, inventory, spawn)).ok).toBe(false);
     inst.components.finiteuses.Use(3);
     let json = '';
     const save = () => {
-      const records = source.buildings.exportRecords().filter(({ prefabId }) => prefabId === 'tent');
+      const records = source.buildings.exportRecords().filter(({ prefabId }) => prefabId === prefab);
       json = serializeSave(
         deserializeSave(JSON.stringify(initialWorld), SAVE_CATALOG),
         {
           entities: {
-            tent: records.map(({ record }) => ({
+            [prefab]: records.map(({ record }) => ({
               ...record,
               transform: { ...record.transform, position: [...record.transform.position] },
             })),
@@ -402,16 +476,16 @@ it('spawns through c_spawn, keeps its uses, skin and position through c_save, an
       );
     };
     expect((await executeDebugCommand('c_save()', inventory, undefined, save)).ok).toBe(true);
-    const [record] = deserializeSave(json, SAVE_CATALOG).world.entities.tent;
+    const [record] = deserializeSave(json, SAVE_CATALOG).world.entities[prefab];
     expect(record).toMatchObject({
-      id: 'tent',
-      skinname: 'tent_kid',
+      id: prefab,
+      skinname: skin,
       transform: { position: [3, 0, -6] },
       components: { building: {}, finiteuses: { uses: 12 } },
     });
-    const restored = prefabInstance<TentInstance>(loaded.buildings.spawnFromSave('tent', record))!;
+    const restored = prefabInstance<TentInstance>(loaded.buildings.spawnFromSave(prefab, record))!;
     expect(restored.components.finiteuses.GetUses()).toBe(12);
-    expect([restored.skinId, restored.AnimState.IsCurrentAnimation('idle')]).toEqual(['tent_kid', true]);
+    expect([restored.skinId, restored.AnimState.IsCurrentAnimation('idle')]).toEqual([skin, true]);
   } finally {
     source.dispose();
     loaded.dispose();
