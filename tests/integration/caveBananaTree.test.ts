@@ -150,15 +150,15 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     expect(tree.minimap.icon).toBe('cave_banana_tree.png');
     expect(tree.sprite.currentAnimation).toBe('idle_loop');
     const pickable = tree.components.pickable;
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
 
     // pickable:SetUp("cave_banana", CAVE_BANANA_GROW_TIME): onpickedfn hides the banana, onregenfn shows it again.
-    expect(pickable.pick({ picker: world.doer, giveItem: () => true })).toBe(true);
+    expect(pickable.Pick({ picker: world.doer, giveItem: () => true })).toBe(true);
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/wilson/pickup_reeds', expect.anything());
     // An undrawn sprite finishes the pick clip at once and returns to the pushed idle loop.
     expect(tree.sprite.currentAnimation).toBe('idle_loop');
     expect(bananaHidden(tree)).toBe(true);
-    expect(pickable.canBePicked).toBe(false);
+    expect(pickable.canbepicked).toBe(false);
 
     // c_save keeps the picked tree's regrow task; the reloaded tree regrows on time.
     scheduler.advance(CAVE_BANANA_GROW_TIME / 2);
@@ -169,12 +169,12 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     restored = await setup();
     await restored.registry.restoreAll({ cave_banana_tree: saved.world.entities.cave_banana_tree });
     const reloaded = restored.tree();
-    expect(reloaded.components.pickable.canBePicked).toBe(false);
+    expect(reloaded.components.pickable.canbepicked).toBe(false);
     scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
-    expect(reloaded.components.pickable.canBePicked).toBe(true);
+    expect(reloaded.components.pickable.canbepicked).toBe(true);
 
     scheduler.advance(CAVE_BANANA_GROW_TIME / 2 + 1);
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
     expect(tree.sprite.currentAnimation).toBe('idle_loop');
     expect(bananaHidden(tree)).toBe(false);
 
@@ -188,7 +188,7 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/forest/treefall', expect.anything());
     expect(world.ground()).toMatchObject({ log: 1, twigs: 2, cave_banana: 1 });
     expect(tree.components.workable.CanBeWorked()).toBe(false);
-    expect(tree.components.pickable.canInteractWith).toBe(false);
+    expect(tree.components.pickable.caninteractwith).toBe(false);
     // The fall clip's animover runs setupstump; a drawn tree waits for the display to finish it.
     await world.frames(() => tree.isRemoved);
     const stump = world.stump();
@@ -214,11 +214,11 @@ it('burns a picked tree into a burnt tree without a banana, chops it for charcoa
   try {
     expect((await world.command('c_spawn("cave_banana_tree")')).ok).toBe(true);
     const tree = world.tree();
-    expect(tree.components.pickable.pick({ picker: world.doer, giveItem: () => true })).toBe(true);
+    expect(tree.components.pickable.Pick({ picker: world.doer, giveItem: () => true })).toBe(true);
 
     // tree_startburn stops interaction; tree_onsave writes burnt and no_banana while it burns.
     tree.components.burnable.Ignite();
-    expect(tree.components.pickable.canInteractWith).toBe(false);
+    expect(tree.components.pickable.caninteractwith).toBe(false);
     expect(tree.persists).toBe(true);
     const saved = await world.save();
     const [record] = saved.world.entities.cave_banana_tree;

@@ -284,7 +284,7 @@ export const infest: Lua.infest = luaFunction('infest', (inst, target) => {
   if (target) {
     // Lua 128-134
     if (target.components.pickable) {
-      target.components.pickable.canInteractWith = false;
+      target.components.pickable.caninteractwith = false;
     }
     if (target.components.growable) {
       target.components.growable.Pause('lunarthrall_plant');
@@ -318,7 +318,7 @@ export const deinfest: Lua.deinfest = luaFunction('deinfest', inst => {
   const target = inst.components.entitytracker.GetEntity('targetplant');
   if (target) {
     if (target.components.pickable) {
-      target.components.pickable.canInteractWith = true;
+      target.components.pickable.caninteractwith = true;
     }
     if (target.components.growable) {
       target.components.growable.Resume('lunarthrall_plant');

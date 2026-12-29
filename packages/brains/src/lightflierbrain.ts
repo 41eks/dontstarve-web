@@ -22,7 +22,7 @@ export interface LightFlierBrainHome extends BrainEntity {
   readonly components: BrainComponents & {
     childspawner: NonNullable<BrainComponents['childspawner']> & { readonly numchildrenoutside: number };
     burnable: { IsBurning(): boolean };
-    pickable: { readonly canBePicked: boolean };
+    pickable: { readonly canbepicked: boolean };
   };
 }
 /** GoHomeAction's test of homeseeker.home: valid, not burning or burnt, and picked. */
@@ -31,7 +31,7 @@ export function CanGoHome(home: LightFlierBrainHome): boolean {
     home.isValid() &&
     !home.components.burnable.IsBurning() &&
     !home.hasTag('burnt') &&
-    !home.components.pickable.canBePicked
+    !home.components.pickable.canbepicked
   );
 }
 export interface LightFlierBrainInst extends BrainInst {

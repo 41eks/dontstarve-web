@@ -31,25 +31,26 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   scene.add(model);
   instance.addTag('plant');
   instance.addTag('custom');
-  const component = addComponent(instance, 'pickable', Pickable, 'log', 10);
+  const component = addComponent(instance, 'pickable', Pickable);
+  component.SetUp('log', 10);
   registerActionEntity(prefabInstance(model)!);
   expect(canDoSceneAction('PICK', model)).toBe(true);
-  component.canInteractWith = false;
-  expect(component.canBePicked).toBe(true);
+  component.caninteractwith = false;
+  expect(component.canbepicked).toBe(true);
   expect(canDoSceneAction('PICK', model)).toBe(false);
-  expect(component.pick({ giveItem: () => true })).toBe(false);
-  component.canInteractWith = true;
+  expect(component.Pick({ giveItem: () => true })).toBe(false);
+  component.caninteractwith = true;
   for (const tag of ['fire', 'intense']) {
     instance.addTag(tag);
     expect(sceneActions(model)).not.toContain('PICK');
     instance.removeTag(tag);
   }
-  component.pick({ giveItem: () => true });
+  component.Pick({ giveItem: () => true });
   expect(instance.listTags()).toEqual(['plant', 'custom']);
   expect(canDoSceneAction('PICK', model)).toBe(false);
   scheduler.advance(10);
   expect(canDoSceneAction('PICK', model)).toBe(true);
-  component.dispose();
+  component.OnRemoveFromEntity();
   expect(sceneActions(model)).toEqual([]);
   expect(instance.listTags()).toEqual(['plant', 'custom']);
   disposeActionEntity(findActionEntity(model));
@@ -67,7 +68,8 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
   scene.add(model);
   scene.add(player);
   instance.addTag('plant');
-  const component = addComponent(instance, 'pickable', Pickable, 'log', 10, 2);
+  const component = addComponent(instance, 'pickable', Pickable);
+  component.SetUp('log', 10, 2);
   registerActionEntity(prefabInstance(model)!);
   const pointer = {
     trackPointer() {},
@@ -126,13 +128,13 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     expect(create).toHaveBeenCalledExactlyOnceWith({ itemId: 'log', count: 2 });
     expect(give).toHaveBeenCalledWith(product(0), new THREE.Vector3(20, 0, 0));
     expect(inventory.count('log')).toBe(2);
-    expect(component.exportState()).toMatchObject({ picked: true });
+    expect(component.OnSave()).toMatchObject({ picked: true });
     expect(destroy).not.toHaveBeenCalled();
 
     // An inventory that refuses the product leaves the plant unpicked and destroys the spawned product.
     give.mockReturnValue(false);
     scheduler.advance(10);
-    expect(component.canBePicked).toBe(true);
+    expect(component.canbepicked).toBe(true);
     player.position.x = 0;
     click();
     expect(begin).toHaveBeenCalledTimes(2);
@@ -144,8 +146,8 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     click();
     scheduler.advance(1);
     expect(give).toHaveBeenCalledTimes(2);
-    expect(component.exportState()).toEqual({});
-    expect(component.canBePicked).toBe(true);
+    expect(component.OnSave()).toEqual({});
+    expect(component.canbepicked).toBe(true);
     expect(destroy).toHaveBeenCalledExactlyOnceWith(product(1));
   } finally {
     controller.dispose();
@@ -154,7 +156,7 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     inventory.dispose();
     expect(pointer.dispose).not.toHaveBeenCalled();
     expect(picker.getMouseActions().left).toBeUndefined();
-    component.dispose();
+    component.OnRemoveFromEntity();
     disposeActionEntity(findActionEntity(model));
     picker.dispose();
     stopEvents();

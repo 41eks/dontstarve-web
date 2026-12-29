@@ -18,7 +18,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -32,9 +31,10 @@ export const BERRYBUSH_SKINS = ['berrybush_cawnival', 'berrybush_mystical', 'ber
 const BERRY_TYPES = ['berries', 'berriesmore', 'berriesmost'] as const;
 
 /** berrybush.lua getregentimefn_normal: evaluate randomness only when starting a new regrowth task. */
-export function berrybushRegrowTime(pickable: Pickable): number {
-  const maximum = pickable.maximumCycles!;
-  return BERRYBUSH_REGROW_TIME + 240 * Math.max(0, maximum - (pickable.cyclesLeft ?? maximum)) + 960 * Math.random();
+function getregentimefn_normal(inst: BerrybushInstance): number {
+  const { pickable } = inst.components;
+  const maximum = pickable.max_cycles!;
+  return BERRYBUSH_REGROW_TIME + 240 * Math.max(0, maximum - (pickable.cycles_left ?? maximum)) + 960 * Math.random();
 }
 
 /** berrybush.lua's inst, with the components its fn adds. */
@@ -104,8 +104,8 @@ function makefullfn(inst: BerrybushInstance): void {
   const { pickable } = inst.components;
   let anim = 'idle',
     berries: number | undefined;
-  if (pickable.canBePicked) {
-    berries = pickable.cyclesLeft !== undefined ? pickable.cyclesLeft / pickable.maximumCycles! : 1;
+  if (pickable.canbepicked) {
+    berries = pickable.cycles_left !== undefined ? pickable.cycles_left / pickable.max_cycles! : 1;
   } else if (pickable.IsBarren()) {
     anim = 'dead';
   }
@@ -128,7 +128,7 @@ function dig_up_normal(inst: BerrybushInstance): void {
     lootdropper.SpawnLootPrefab('twigs', inst.position);
     lootdropper.SpawnLootPrefab('twigs', inst.position);
   } else {
-    if (pickable.canBePicked) {
+    if (pickable.canbepicked) {
       lootdropper.SpawnLootPrefab(pickable.product!, inst.position);
     }
     lootdropper.SpawnLootPrefab(`dug_${inst.prefab}`, inst.position, inst.skinId ? `dug_${inst.skinId}` : undefined);
@@ -161,27 +161,17 @@ function fn(world: PlantPrefabWorld): BerrybushInstance {
   setberries(inst, 1);
   inst.sprite.setFrameAt(Math.random());
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'berries',
-    BERRYBUSH_REGROW_TIME,
-    1,
-    () => onpickedfn(inst),
-    undefined,
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      getRegenTime: berrybushRegrowTime,
-      maxCycles: 4 + Math.floor(Math.random() * 2),
-      onEmpty: () => makeemptyfn(inst),
-      onBarren: () => makebarrenfn(inst),
-      onTransplant: () => ontransplantfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/harvest_berries';
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.makebarrenfn = () => makebarrenfn(inst);
   pickable.makefullfn = () => makefullfn(inst);
+  pickable.ontransplantfn = () => ontransplantfn(inst);
+  pickable.SetUp('berries', BERRYBUSH_REGROW_TIME);
+  pickable.getregentimefn = () => getregentimefn_normal(inst);
+  pickable.max_cycles = 4 + Math.floor(Math.random() * 2);
+  pickable.cycles_left = pickable.max_cycles;
 
   addComponent(
     inst,

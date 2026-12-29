@@ -134,19 +134,11 @@ export class TumbleweedInstance extends PrefabInstance {
     );
     this.loot = rollTumbleweedLoot(random);
     // AddComponent("pickable"): onpickedfn = onpickup, remove_when_picked, canbepicked = true.
-    const pickable = addComponent(
-      this,
-      'pickable',
-      Pickable,
-      undefined,
-      undefined,
-      1,
-      () => {
-        this.onpickup();
-      },
-      undefined,
-      undefined,
-    );
+    const pickable = addComponent(this, 'pickable', Pickable);
+    pickable.onpickedfn = () => {
+      this.onpickup();
+    };
+    pickable.canbepicked = true;
     pickable.picksound = 'dontstarve/wilson/harvest_sticks';
     pickable.remove_when_picked = true;
     this.StartUpdatingComponent({ OnUpdate: dt => this.OnUpdate(dt) });

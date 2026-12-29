@@ -9,7 +9,7 @@ export interface WitherableSave {
   protectSeconds?: number;
 }
 export interface WitherablePickable {
-  cyclesLeft: number | undefined;
+  cycles_left: number | undefined;
   IsBarren(): boolean;
   MakeBarren(): void;
   MakeEmpty(): void;
@@ -190,7 +190,7 @@ export class Witherable {
       if (crop !== undefined) {
         crop.MakeWithered();
       } else if (this.pickable !== undefined) {
-        this.restoreCycles = this.pickable.cyclesLeft;
+        this.restoreCycles = this.pickable.cycles_left;
         if (!this.pickable.IsBarren()) {
           this.pickable.MakeBarren();
         }
@@ -214,8 +214,8 @@ export class Witherable {
       // RejuvenateHandler: DoPickableRejuvenate; without a pickable it only clears withered.
       const pickable = this.pickable;
       if (pickable !== undefined) {
-        pickable.cyclesLeft =
-          this.restoreCycles === undefined ? undefined : Math.max(pickable.cyclesLeft ?? 0, this.restoreCycles);
+        pickable.cycles_left =
+          this.restoreCycles === undefined ? undefined : Math.max(pickable.cycles_left ?? 0, this.restoreCycles);
         this.restoreCycles = undefined;
         // makeemptyfn sees the withered tag during dead_to_empty.
         if (!pickable.IsBarren()) {

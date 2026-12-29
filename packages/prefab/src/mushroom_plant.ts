@@ -17,7 +17,6 @@ import {
   type WorldPhase,
 } from '@dontstarve-web/signals';
 import { groundLootSpawner } from './groundPrefab';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -87,16 +86,16 @@ function makeemptyfn(inst: MushroomPlantInstance): void {
 
 function checkregrow(inst: MushroomPlantInstance): void {
   const { pickable } = inst.components;
-  if (!pickable.canBePicked && inst.raining?.value === 'rain') {
+  if (!pickable.canbepicked && inst.raining?.value === 'rain') {
     inst.rain -= 1;
     if (inst.rain <= 0) {
-      pickable.regen();
+      pickable.Regen();
     }
   }
 }
 
 function open(inst: MushroomPlantInstance): void {
-  if (!inst.components.pickable.canBePicked) {
+  if (!inst.components.pickable.canbepicked) {
     return;
   }
   inst.growtask?.Cancel();
@@ -104,7 +103,7 @@ function open(inst: MushroomPlantInstance): void {
 }
 
 function close(inst: MushroomPlantInstance): void {
-  if (!inst.components.pickable.canBePicked) {
+  if (!inst.components.pickable.canbepicked) {
     return;
   }
   inst.growtask?.Cancel();
@@ -112,7 +111,7 @@ function close(inst: MushroomPlantInstance): void {
 }
 
 function onregenfn(inst: MushroomPlantInstance): void {
-  inst.components.pickable.canInteractWith = false; // Wait for the mushroom to become visible.
+  inst.components.pickable.caninteractwith = false; // Wait for the mushroom to become visible.
   if (inst.data.open_time === inst.cavephase?.value) {
     open(inst);
   } else {
@@ -154,7 +153,7 @@ function mushcommonfn(
     inst.AnimState.PushAnimation(data.animname, false);
     inst.SoundEmitter!.PlaySound('dontstarve/common/mushroom_up');
     inst.growtask = undefined;
-    inst.components.pickable.canInteractWith = true;
+    inst.components.pickable.caninteractwith = true;
   };
 
   inst.closetaskfn = () => {
@@ -162,25 +161,15 @@ function mushcommonfn(
     inst.AnimState.PushAnimation('inground', false);
     inst.DoTaskInTime(0.25, () => inst.SoundEmitter!.PlaySound('dontstarve/common/mushroom_down'));
     inst.growtask = undefined;
-    inst.components.pickable.canInteractWith = false;
+    inst.components.pickable.caninteractwith = false;
   };
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    data.pickloot,
-    undefined,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      onEmpty: () => makeemptyfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_plants';
+  pickable.SetUp(data.pickloot);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
 
   inst.rain = 0;
 
@@ -188,7 +177,7 @@ function mushcommonfn(
   const workable = addComponent(inst, 'workable', Workable<MushroomPlantInstance>);
   workable.SetWorkAction('DIG');
   workable.SetOnFinishCallback(inst => {
-    if (inst.components.pickable.canBePicked) {
+    if (inst.components.pickable.canbepicked) {
       inst.components.lootdropper!.SpawnLootPrefab(data.pickloot, inst.position);
     }
     inst.components.lootdropper!.SpawnLootPrefab(data.pickloot, inst.position);
@@ -236,10 +225,10 @@ function mushcommonfn(
 
   if (data.open_time === cavephase?.value) {
     inst.AnimState.PlayAnimation(data.animname);
-    pickable.canInteractWith = true;
+    pickable.caninteractwith = true;
   } else {
     inst.AnimState.PlayAnimation('inground');
-    pickable.canInteractWith = false;
+    pickable.caninteractwith = false;
   }
 
   inst.OnSave = (_inst, saved) => onsave(inst, saved);

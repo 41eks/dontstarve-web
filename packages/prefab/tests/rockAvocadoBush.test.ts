@@ -111,27 +111,27 @@ it('cycles all four stages through winter, picks three fruits or clears nil prod
     const timer = growable!.timer.value;
     s.advance(100);
     expect(growable!.timer.value).toBe(timer);
-    expect(pickable.pick(s.picker)).toBe(true);
+    expect(pickable.Pick(s.picker)).toBe(true);
     expect(s.inventory.count('rock_avocado_fruit')).toBe(3);
     expect(growable!.GetStage()).toBe(1);
     expect(growable!.timer.value).toBe(timer);
-    expect(pickable.state.timer.value.status).toBe('stopped');
+    expect(pickable.task.snapshot.value.status).toBe('stopped');
     s.season.set({ season: 'winter', progress: 0 });
     await settleEffects();
     s.advance(800);
     expect(growable!.GetStage()).toBe(2);
-    expect(pickable.canBePicked).toBe(false);
+    expect(pickable.canbepicked).toBe(false);
     s.advance(180);
     expect(growable!.GetStage()).toBe(3);
     s.advance(900);
     expect(growable!.GetStage()).toBe(4);
     expect(pickable.product).toBeUndefined();
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
     const giveItem = vi.fn(() => false);
-    expect(pickable.pick({ giveItem })).toBe(true);
+    expect(pickable.Pick({ giveItem })).toBe(true);
     expect(giveItem).not.toHaveBeenCalled();
     expect(growable!.GetStage()).toBe(1);
-    expect(pickable.cyclesLeft).toBe(3);
+    expect(pickable.cycles_left).toBe(3);
     s.season.set({ season: 'spring', progress: 0 });
     await settleEffects();
     s.advance(300);
@@ -208,8 +208,8 @@ it('digs three separate fruits and a root, transplants, fertilizes and stops aft
     for (let cycle = 3; cycle > 0; cycle--) {
       growable!.DoGrowth();
       growable!.DoGrowth();
-      expect(pickable.pick(s.picker)).toBe(true);
-      expect(pickable.cyclesLeft).toBe(cycle - 1);
+      expect(pickable.Pick(s.picker)).toBe(true);
+      expect(pickable.cycles_left).toBe(cycle - 1);
       if (cycle === 3) {
         const saved = deserializeSave(s.save(), SAVE_CATALOG),
           record = saved.world.entities.rock_avocado_bush[0];

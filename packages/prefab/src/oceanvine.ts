@@ -76,14 +76,13 @@ function commonfn(world: OceanVineWorld): OceanVineInstance {
   inst.addTag('oceanvine');
   inst.addTag('high_dolongaction');
   addComponent(inst, 'inspectable', Inspectable);
-  const pickable = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1, undefined, undefined, undefined, {
-    onEmpty: () => makeempty(inst),
-  });
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/harvest_berries';
+  pickable.makeemptyfn = () => makeempty(inst);
   pickable.makefullfn = () => makefull(inst);
   pickable.SetUp('fig', OCEANVINE_REGROW_TIME);
   // max_cycles = nil; cycles_left = 1.
-  pickable.cyclesLeft = 1;
+  pickable.cycles_left = 1;
   // MakeSmallBurnable(inst, nil, nil, nil, "swap_fire"), without its fx and callbacks, then SetBurnTime.
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(2);

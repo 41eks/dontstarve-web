@@ -235,8 +235,8 @@ it('quick-picks petals at frame six, preserves a cancelled flower and reloads th
     expect(killed).toHaveBeenCalledWith({ doer: picker, pos: new THREE.Vector3(2, 0, 0) });
     expect(picked).toHaveBeenCalledOnce();
     expect(entity.isRemoved).toBe(true);
-    expect(component!.state.timer.value).toEqual({ status: 'stopped' });
-    expect(component!.canBePicked).toBe(false);
+    expect(component!.task.snapshot.value).toEqual({ status: 'stopped' });
+    expect(component!.canbepicked).toBe(false);
     // The shared display group releases a removed entity's display on its next frame.
     s.displays.update(0);
     expect(flower.parent).toBeNull();
@@ -278,11 +278,11 @@ it('applies rose thorns through combat and respects equipped bramble protection 
     torch.addTag('bramble_resistant');
     const rose = await s.flowers.spawnFromSave('rose:pick', 'rose', new THREE.Vector3());
     const component = prefabInstance(rose)!.components.pickable;
-    expect(component!.pick({ picker, giveItem: () => false })).toBe(false);
+    expect(component!.Pick({ picker, giveItem: () => false })).toBe(false);
     expect(health.currenthealth).toBe(150);
     expect(sanity).not.toHaveBeenCalled();
     expect(
-      component!.pick({ picker, giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count) }),
+      component!.Pick({ picker, giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count) }),
     ).toBe(true);
     expect(health.currenthealth).toBe(149);
     expect(pushEvent).toHaveBeenCalledExactlyOnceWith('thorns');
@@ -291,7 +291,7 @@ it('applies rose thorns through combat and respects equipped bramble protection 
     const protectedRose = await s.flowers.spawnFromSave('rose:protected', 'rose', new THREE.Vector3(8, 0, 0));
     picker.addTag('plantkin');
     expect(
-      prefabInstance(protectedRose)!.components.pickable!.pick({
+      prefabInstance(protectedRose)!.components.pickable!.Pick({
         picker,
         giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count),
       }),
@@ -331,7 +331,7 @@ it('perishes harvested petals in discrete batches and preserves freshness and qu
   try {
     const flower = await s.flowers.spawnFromSave('flower:petals', 'f1', new THREE.Vector3());
     expect(
-      prefabInstance(flower)!.components.pickable!.pick({
+      prefabInstance(flower)!.components.pickable!.Pick({
         giveItem: (itemId: string, count: number) => s.inventory.add(itemId, count),
       }),
     ).toBe(true);
@@ -515,7 +515,7 @@ it('uses the live instance in source callbacks and declares type changes without
     expect(thorns).toHaveBeenCalledExactlyOnceWith('thorns');
     expect(killed).toHaveBeenCalledExactlyOnceWith({ doer: picker, pos: new THREE.Vector3(3, 0, 6) });
     expect(events).toEqual(['plantkilled', 'picked', 'removed']);
-    expect(pickable.state.timer.value).toEqual({ status: 'stopped' });
+    expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
   } finally {
     flower.remove();
     fire.dispose();

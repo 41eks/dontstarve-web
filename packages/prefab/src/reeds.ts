@@ -70,22 +70,12 @@ function fn(world: PlantPrefabWorld): ReedsInstance {
   const colour = CONFIG.colour.base + Math.random() * CONFIG.colour.spread;
   inst.AnimState.SetMultColour(colour, colour, colour, 1);
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    undefined,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      onEmpty: () => makeemptyfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = CONFIG.pickable.picksound;
   pickable.SetUp(CONFIG.pickable.product, CONFIG.regrowTime);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
 
   addComponent(inst, 'inspectable', Inspectable);
 

@@ -134,7 +134,7 @@ it('picks twigs, regrows after four days through grow → sway, and saves/restor
     expect(canDoSceneAction('PICK', model)).toBe(true);
 
     expect(
-      plantInstance(model).components.pickable.pick({
+      plantInstance(model).components.pickable.Pick({
         giveItem: (item: string, count: number) => s.inventory.add(item, count),
       }),
     ).toBe(true);
@@ -152,7 +152,7 @@ it('picks twigs, regrows after four days through grow → sway, and saves/restor
     expect(lookupPrefabInstance(copy)?.entityId).toBe(lookupPrefabInstance(model)?.entityId);
 
     tickWorld(prefabDisplays(s.saplings), 920, new THREE.Quaternion());
-    expect(plantInstance(model).components.pickable.state.phase.value).toBe('ready');
+    expect(plantInstance(model).components.pickable.canbepicked).toBe(true);
     expect(animation.currentAnimation).toBe('grow');
     for (let frame = 0; frame < 45; frame++) {
       tickWorld(prefabDisplays(s.saplings), 1 / 30, new THREE.Quaternion());
@@ -190,7 +190,7 @@ it('digs sapling_moon into dug_sapling_moon plus ready twigs, and burns a picked
     expect(s.saplings.exportRecords()).toEqual([]);
 
     const model = await drawn(s.saplings.spawn('sapling', new THREE.Vector3(30, 0, 0)).transform.model);
-    plantInstance(model).components.pickable.pick({ giveItem: () => true });
+    plantInstance(model).components.pickable.Pick({ giveItem: () => true });
     // The worker holds its tool: SpawnPrefab puts the inst in the world, GiveItem takes it out of the scene.
     const torch = s.inventory.entities.create({ itemId: 'torch', count: 1 });
     s.inventory.GiveItem(torch);
@@ -230,7 +230,7 @@ it('restores an imported wither check through save/load, reschedules on expiry a
     tickWorld(prefabDisplays(restored.saplings), 0.5, new THREE.Quaternion());
     expect(witherable!.state.timer.value).not.toBe(timer);
     expect(witherable!.state.timer.value.status).toBe('scheduled');
-    expect(plantInstance(copy).components.pickable.canBePicked).toBe(true);
+    expect(plantInstance(copy).components.pickable.canbepicked).toBe(true);
     plantInstance(copy).remove();
     expect(witherable!.state.timer.value).toEqual({ status: 'stopped' });
     tickWorld(prefabDisplays(restored.saplings), 60, new THREE.Quaternion());

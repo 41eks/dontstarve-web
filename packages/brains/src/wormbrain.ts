@@ -98,15 +98,16 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
 
   for (const item of ents) {
     const { pickable } = item.components;
-    if (item.prefab !== inst.prefab && pickable && pickable.canInteractWith && pickable.canBePicked) {
+    if (item.prefab !== inst.prefab && pickable && pickable.caninteractwith && pickable.canbepicked) {
       return new BufferedAction(
         'PICK',
         () =>
           pickable.Pick({
+            picker: inst,
             giveItem: (itemId, count) => inventory.GiveItem(inst.spawnItem({ itemId, count })),
             giveEntity: entity => inventory.GiveItem(entity),
           }),
-        () => inst.isValid() && item.isValid() && pickable.canBePicked,
+        () => inst.isValid() && item.isValid() && pickable.canbepicked,
         { target: item, doer: inst },
       );
     }

@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, POPULATING, type PrefabEntityDefinition } from './prefabInstance';
@@ -17,7 +18,6 @@ import {
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -60,27 +60,27 @@ function play_grow(inst: RockAvocadoBushInstance, stage: number): void {
 
 function set_stage1(inst: RockAvocadoBushInstance): void {
   inst.components.pickable.ChangeProduct(undefined);
-  inst.components.pickable.canBePicked = false;
+  inst.components.pickable.canbepicked = false;
   play_idle(inst, 1);
 }
 
 function set_stage2(inst: RockAvocadoBushInstance): void {
   inst.components.pickable.ChangeProduct(undefined);
-  inst.components.pickable.canBePicked = false;
+  inst.components.pickable.canbepicked = false;
   play_idle(inst, 2);
 }
 
 function set_stage3(inst: RockAvocadoBushInstance): void {
   inst.components.pickable.ChangeProduct(ROCK_AVOCADO_FRUIT_ID);
-  inst.components.pickable.regen();
+  inst.components.pickable.Regen();
   play_idle(inst, 3);
 }
 
 function set_stage4(inst: RockAvocadoBushInstance): void {
   inst.components.pickable.ChangeProduct(undefined);
   // If we got set here directly, instead of going through stage 3, we still need to be pickable.
-  if (!inst.components.pickable.canBePicked) {
-    inst.components.pickable.regen();
+  if (!inst.components.pickable.canbepicked) {
+    inst.components.pickable.Regen();
   }
   play_idle(inst, 4);
 }
@@ -208,6 +208,7 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }),
   );
   inst.AnimState.PlayAnimation(clips[CONFIG.initialClip].name);
+  inst.BindWorld(plantWorldServices(world));
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   // MakeSmallObstaclePhysics(inst, .1) is the prefab's `physics`; it adds the blocker tag.
   inst.addTag('blocker');
@@ -236,27 +237,17 @@ function rock_avocado_bush(world: PlantPrefabWorld): RockAvocadoBushInstance {
   workable.SetWorkLeft(1);
   workable.SetOnFinishCallback(on_dug_up);
 
-  const growthDuration = SpringGrowthMod(inst, world.getWatchWorldContent);
   // numtoharvest = 3; ChangeProduct sets the product per stage. TUNING.ROCK_FRUIT_PICKABLE_CYCLES = 3.
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    ROCK_AVOCADO_FRUIT_ID,
-    undefined,
-    CONFIG.pickable.numToHarvest,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration,
-      maxCycles: CONFIG.pickable.maxCycles,
-      onEmpty: () => makeemptyfn(inst),
-      onBarren: () => makebarrenfn(inst),
-      onTransplant: () => ontransplantfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/harvest_berries';
+  pickable.numtoharvest = CONFIG.pickable.numToHarvest;
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.makebarrenfn = () => makebarrenfn(inst);
+  pickable.ontransplantfn = () => ontransplantfn(inst);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.max_cycles = CONFIG.pickable.maxCycles;
+  pickable.cycles_left = pickable.max_cycles;
 
   addComponent(
     inst,

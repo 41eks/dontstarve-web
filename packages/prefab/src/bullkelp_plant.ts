@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { createSignal, readonlySignal } from '@dontstarve-web/signals';
 import { Hauntable } from '../../componets/src/hauntable';
@@ -17,7 +18,6 @@ import {
 import { GROUND_ITEM_DEFINITIONS } from './groundItems';
 import { createArchiveEntity, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
-import { SpringGrowthMod } from './simutil';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeInventoryPhysics } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
@@ -140,6 +140,7 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
   // The manager will set the initial tile activity after it places the plant.
   inst.setActive(false);
   inst.world = world;
+  inst.BindWorld(plantWorldServices(world));
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.loop);
@@ -169,25 +170,13 @@ function fn(world: BullkelpWorld, sprites: SpriteResources): ReturnType<Fn> {
   const color = CONFIG.shade.min + Math.random() * CONFIG.shade.span;
   inst.AnimState.SetMultColour(color, color, color, 1);
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    undefined,
-    1,
-    undefined,
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      onEmpty: () => makeemptyfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = CONFIG.pickable.sound;
   pickable.savesCanInteractWith = CONFIG.pickable.savesCanInteractWith;
   pickable.SetUp(CONFIG.pickable.product, CONFIG.pickable.regrowTime);
+  pickable.onregenfn = () => onregenfn(inst);
   pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
 
   addComponent(inst, 'inspectable', Inspectable);
 

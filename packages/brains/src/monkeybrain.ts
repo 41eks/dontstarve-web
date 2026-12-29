@@ -116,15 +116,16 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: MonkeyInstance) => {
   for (const item of ents) {
     const p = item.components.pickable;
     // conventions-allow prefab-id-branch: monkeybrain.lua:136 explicitly includes worm regardless of its product.
-    if (p?.canInteractWith && p.canBePicked && (item.prefab === 'worm' || ItemIsInList(p.product, ValidFoodsToPick))) {
+    if (p?.caninteractwith && p.canbepicked && (item.prefab === 'worm' || ItemIsInList(p.product, ValidFoodsToPick))) {
       return new BufferedAction(
         'PICK',
         () =>
           p.Pick({
+            picker: inst,
             giveItem: (itemId, count) => inventory.GiveItem(inst.spawnItem({ itemId, count })),
             giveEntity: entity => inventory.GiveItem(entity),
           }),
-        () => item.isValid() && p.canBePicked,
+        () => item.isValid() && p.canbepicked,
         { target: item, doer: inst },
       );
     }

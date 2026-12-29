@@ -63,19 +63,9 @@ function fn(prefab: CaveFernId, world: PlantPrefabWorld): CaveFernInstance {
   inst.animname = animname;
   inst.AnimState.PlayAnimation(inst.animname);
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    PRODUCTS[prefab],
-    CAVE_FERN_REGROW_TIME,
-    1,
-    undefined,
-    undefined,
-    undefined,
-    { onRemove: () => inst.remove() },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_plants';
+  pickable.SetUp(PRODUCTS[prefab], CAVE_FERN_REGROW_TIME);
   pickable.remove_when_picked = true;
   pickable.quickpick = true;
 

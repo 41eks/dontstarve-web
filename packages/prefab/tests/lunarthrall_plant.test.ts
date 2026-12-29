@@ -208,7 +208,7 @@ it('spawns with c_spawn, refuses c_give, and infests its grass again after c_sav
     grass.components.pickable!.MakeEmpty();
     plant.infest(grass);
     expect(plant.targetsize).toBe('short');
-    expect(grass.components.pickable!.canInteractWith).toBe(false);
+    expect(grass.components.pickable!.caninteractwith).toBe(false);
     plant.components.health.DoDelta(-250);
     plant.components.timer.StartTimer('targetswitched', CONFIG.combat.targetSwitchTime);
     const template = JSON.parse(
@@ -248,13 +248,13 @@ it('spawns with c_spawn, refuses c_give, and infests its grass again after c_sav
     const grass = restored.prefabs.get(entities.grass[0].id) as LunarThrallTarget;
     expect(grass.lunarthrall_plant).toBe(plant);
     expect(grass.hasTag('NOCLICK')).toBe(true);
-    expect(grass.components.pickable!.canInteractWith).toBe(false);
+    expect(grass.components.pickable!.caninteractwith).toBe(false);
     expect(clipOf(plant).name).toBe(CONFIG.clips.idle_short.name);
     expect(clipOf(plant.back!).name).toBe(CONFIG.back.clips.idle_short.name);
     expect(restored.infested).toHaveBeenCalledWith('lunarthrallplant_infested', grass);
     plant.remove();
     expect(grass.hasTag('NOCLICK')).toBe(false);
-    expect(grass.components.pickable!.canInteractWith).toBe(true);
+    expect(grass.components.pickable!.caninteractwith).toBe(true);
   } finally {
     restored.dispose();
   }
@@ -480,7 +480,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
         });
       }
       if (pickable) {
-        bush.components.pickable = { canInteractWith: true } as never;
+        bush.components.pickable = { caninteractwith: true } as never;
       }
       if (growable) {
         bush.components.growable = {

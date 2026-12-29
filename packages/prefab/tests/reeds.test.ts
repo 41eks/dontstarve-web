@@ -74,8 +74,8 @@ it('loads the imported save records with the clip, tags, bank and component valu
   const { spawn, records, definitions, requested, dispose } = setup();
   try {
     const inst = spawn(full);
-    // fn's AddTag, then SetUp's pickable, the inspectable, fuel and burnable constructors' tags.
-    expect(inst.listTags()).toEqual(['plant', 'silviculture', 'pickable', 'inspectable', 'BURNABLE_fuel', 'canlight']);
+    // fn's AddTag, the inspectable and fuel constructors' tags, then the pickable's and burnable's derived ones.
+    expect(inst.listTags()).toEqual(['plant', 'silviculture', 'inspectable', 'BURNABLE_fuel', 'pickable', 'canlight']);
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
     expect(inst.sprite.sprite.value.billboard).toBe(true);
     expect(definitions.reeds).toMatchObject({
@@ -83,7 +83,7 @@ it('loads the imported save records with the clip, tags, bank and component valu
       minimapIcon: 'reeds.png',
     });
     const { pickable, fuel, burnable } = inst.components;
-    expect([pickable.product, pickable.picksound, pickable.canBePicked]).toEqual([
+    expect([pickable.product, pickable.picksound, pickable.canbepicked]).toEqual([
       'cutreeds',
       'dontstarve/wilson/pickup_reeds',
       true,
@@ -144,12 +144,12 @@ it('picks into picking and regrows into the looping idle', () => {
     const inst = spawn({ id: 'pick-reeds', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
     // onpickedfn: the pickup sound, then picking -> pushed picked (which settles on the empty reed).
-    expect(inst.components.pickable.pick({ giveItem: () => true })).toBe(true);
-    expect(inst.components.pickable.canBePicked).toBe(false);
+    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.canbepicked).toBe(false);
     expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
     // onregenfn: grow -> pushed looping idle, once the regrow deadline fires.
     scheduler.advance(REEDS_REGROW_TIME);
-    expect(inst.components.pickable.canBePicked).toBe(true);
+    expect(inst.components.pickable.canbepicked).toBe(true);
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: true });
   } finally {
     dispose();
@@ -197,7 +197,7 @@ it('keeps a c_spawn reed through c_save and a reload, and rejects c_give', async
     }
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(clip(loaded)).toMatchObject({ name: 'idle', loop: true });
-    expect(loaded.components.pickable.canBePicked).toBe(true);
+    expect(loaded.components.pickable.canbepicked).toBe(true);
     expect(loaded.components.fuel.fuelvalue).toBe(15);
     expect(second.records()).toEqual(saved);
     // A picked reed keeps its picked state and regrow time through the same round trip.

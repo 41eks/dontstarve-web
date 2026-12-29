@@ -35,7 +35,7 @@ export function DestroyEntity(
     if (ent.isValid() && ent.hasTag('stump')) {
       ent.remove();
     }
-  } else if (pickable !== undefined && pickable.canBePicked && !ent.hasTag('intense')) {
+  } else if (pickable !== undefined && pickable.canbepicked && !ent.hasTag('intense')) {
     pickable.Pick();
   } else if (kill_all_creatures && health !== undefined) {
     if (!health.IsDead()) {

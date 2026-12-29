@@ -98,7 +98,7 @@ it('loads the imported save records with what flower_evil.lua fn and onload decl
     });
     const { sanityaura, pickable, burnable, hauntable } = inst.components;
     expect(sanityaura.aura).toBeCloseTo(-100 / 240);
-    expect(pickable).toMatchObject({ product: 'petals_evil', regenTime: 10, ...PICKABLE_FIELDS });
+    expect(pickable).toMatchObject({ product: 'petals_evil', regentime: 10, ...PICKABLE_FIELDS });
     expect(burnable.burntime).toBe(CONFIG.burnable.burnTime);
     expect(hauntable.onhaunt!(inst, inst)).toBe(false);
     await prefabDisplay(inst.transform.model)!.artLoaded();
@@ -149,7 +149,7 @@ it("changes the picker's sanity as each recorded Lua pick did, and removes the f
         hasTag: () => false,
         components: { sanity: { DoDelta }, ...(skills ? { skilltreeupdater: { IsActivated } } : {}) },
       };
-      expect(inst.components.pickable.pick({ picker, giveItem })).toBe(true);
+      expect(inst.components.pickable.Pick({ picker, giveItem })).toBe(true);
       expect(DoDelta.mock.calls).toEqual(calls('components.sanity').map(op => op.args));
       expect(IsActivated.mock.calls).toEqual(calls('components.skilltreeupdater').map(op => op.args));
       expect(giveItem).toHaveBeenCalledExactlyOnceWith('petals_evil', 1, expect.anything());
@@ -214,7 +214,7 @@ it('keeps a c_spawn evil flower through c_save and a reload, and rejects c_give'
     }
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(clip(loaded)).toMatchObject({ name: spawned.animname, loop: false });
-    expect(loaded.components.pickable.canBePicked).toBe(true);
+    expect(loaded.components.pickable.canbepicked).toBe(true);
     expect(second.records()).toEqual(saved);
   } finally {
     first.dispose();

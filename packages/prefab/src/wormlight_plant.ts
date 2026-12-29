@@ -90,22 +90,12 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
   // MasterSim only in Lua (after SetPristine); the port builds one instance.
   inst.setRotation(CONFIG.rotation.base + Math.random() * CONFIG.rotation.span);
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    undefined,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      onEmpty: () => makeemptyfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = CONFIG.pickable.picksound;
   pickable.SetUp(CONFIG.pickable.product, CONFIG.regrowTime);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
 
   addComponent(inst, 'lootdropper', LootDropper, groundLootSpawner(world));
 

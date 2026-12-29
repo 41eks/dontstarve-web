@@ -9,7 +9,7 @@ export interface BookInst {
 export interface BookReaderInst {
   readonly components: {
     sanity?: { DoDelta(delta: number): void };
-    reader?: { getSanityPenaltyMultiplier(): number };
+    reader?: { GetSanityPenaltyMultiplier(): number };
   };
 }
 
@@ -71,7 +71,7 @@ export class Book<Inst extends BookInst, Reader extends BookReaderInst, World ex
 
   DoReadPenalties(reader: Reader): void {
     reader.components.sanity?.DoDelta(
-      (this.readSanity ?? 0) * (reader.components.reader?.getSanityPenaltyMultiplier() ?? 1),
+      (this.readSanity ?? 0) * (reader.components.reader?.GetSanityPenaltyMultiplier() ?? 1),
     );
   }
 

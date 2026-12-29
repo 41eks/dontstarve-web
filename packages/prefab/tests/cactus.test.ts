@@ -54,7 +54,7 @@ async function setup() {
   for (const name of ['attacked', 'thorns']) {
     picker.ListenForEvent(name, () => events.push(name));
   }
-  const pick = (model: THREE.Group) => plantInstance(model).components.pickable.pick({ picker, giveItem: () => true });
+  const pick = (model: THREE.Group) => plantInstance(model).components.pickable.Pick({ picker, giveItem: () => true });
   return {
     scheduler,
     world,
@@ -93,10 +93,10 @@ it('pricks the picker through worn armor, empties and regrows, giving a flower o
     expect(test.inventory.count('cactus_flower')).toBe(0);
 
     tickWorld(prefabDisplays(test.cacti), CACTUS_REGROW_TIME - 1, new THREE.Quaternion());
-    expect(plantInstance(cactus).components.pickable.canBePicked).toBe(false);
+    expect(plantInstance(cactus).components.pickable.canbepicked).toBe(false);
     test.world.season.set({ season: 'summer', progress: 0 });
     tickWorld(prefabDisplays(test.cacti), 1, new THREE.Quaternion());
-    expect(plantInstance(cactus).components.pickable.canBePicked).toBe(true);
+    expect(plantInstance(cactus).components.pickable.canbepicked).toBe(true);
     expect(physics()).toBe(true);
     expect(test.pick(cactus)).toBe(true);
     expect(test.inventory.count('cactus_flower')).toBe(1);
@@ -115,7 +115,7 @@ it('spares bramble_resistant pickers and restores a picked cactus empty', async 
     const torch = test.inventory.getEntity(inventorySlotAddress(0))!;
     torch.addTag('bramble_resistant');
     expect(test.inventory.EquipFromInventory(torch)).toBe(true);
-    expect(plantInstance(oasis).components.pickable.pick({ picker: test.picker, giveItem: () => true })).toBe(true);
+    expect(plantInstance(oasis).components.pickable.Pick({ picker: test.picker, giveItem: () => true })).toBe(true);
     expect(attacked).not.toHaveBeenCalled();
     const [{ prefabId, record }] = test.cacti.exportRecords();
     expect(prefabId).toBe('oasis_cactus');
@@ -125,7 +125,7 @@ it('spares bramble_resistant pickers and restores a picked cactus empty', async 
     ).toEqual(record.components);
     const restored = await test.cacti.spawn('oasis_cactus', new THREE.Vector3(3, 0, 3), { ...record, id: 'restored' })
       .transform.model;
-    expect(plantInstance(restored).components.pickable.canBePicked).toBe(false);
+    expect(plantInstance(restored).components.pickable.canbepicked).toBe(false);
     expect(plantInstance(restored).sprite.currentAnimation).toBe('empty');
   } finally {
     test.dispose();

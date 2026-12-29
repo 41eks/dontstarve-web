@@ -130,10 +130,8 @@ export class AtriumGateInstance extends PrefabInstance {
     InitializePathFinding(this, world.pathfinder);
 
     // A new pickable has no product until OnKeyGiven's SetUp: nothing to pick.
-    const pickable = addComponent(this, 'pickable', Pickable, 'atrium_key', undefined, 1, undefined, undefined, {
-      picked: true,
-    });
-    pickable.canInteractWith = false;
+    const pickable = addComponent(this, 'pickable', Pickable);
+    pickable.caninteractwith = false;
     pickable.savesCanInteractWith = true;
     addComponent(this, 'trader', Trader);
     const playerprox = addComponent(this, 'playerprox', PlayerProx);
@@ -192,7 +190,7 @@ function SocketVaultKey(inst: AtriumGateInstance): void {
 function SetMiniMapIcon(inst: AtriumGateInstance): void {
   const repaired = inst.components.charliecutscene.IsGateRepaired();
   const active =
-    inst.components.pickable.canInteractWith ||
+    inst.components.pickable.caninteractwith ||
     inst.components.worldsettingstimer.ActiveTimerExists('destabilizedelay');
   inst.minimap.SetIcon(
     active
@@ -223,7 +221,7 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
   if (inst.IsDestabilizing()) {
     // StartDestabilizing(inst, true)
     trader.Disable();
-    pickable.canInteractWith = false;
+    pickable.caninteractwith = false;
     inst.removeTag('intense');
     ShowFx(inst, 'overload');
     inst.light.set({
@@ -237,13 +235,14 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
   } else if (worldsettingstimer.ActiveTimerExists('cooldown')) {
     // StartCooldown(inst, true)
     trader.Disable();
-    pickable.canInteractWith = false;
+    pickable.caninteractwith = false;
     inst.sprite.start('cooldown');
-  } else if (pickable.canInteractWith || worldsettingstimer.ActiveTimerExists('destabilizedelay')) {
+  } else if (pickable.caninteractwith || worldsettingstimer.ActiveTimerExists('destabilizedelay')) {
     // OnKeyGiven(inst)
     trader.Disable();
-    pickable.canBePicked = true;
-    pickable.canInteractWith = true;
+    pickable.SetUp('atrium_key', 1000000);
+    pickable.Pause();
+    pickable.caninteractwith = true;
     inst.sprite.playOnce('idle_active');
     SetMiniMapIcon(inst);
     inst.world.worldEvents?.emit('atriumpowered', true);
@@ -256,7 +255,7 @@ function OnLoadPostPass(inst: AtriumGateInstance): void {
     }
     if (delayed) {
       trader.Disable();
-      pickable.canInteractWith = false;
+      pickable.caninteractwith = false;
       inst.removeTag('intense');
     }
   }

@@ -73,7 +73,7 @@ function AddSketch(inst: SculptingTableInstance, sketch: SketchInstance): void {
 function onhammered(inst: SculptingTableInstance): void {
   inst.components.lootdropper!.DropLoot();
   const { pickable } = inst.components;
-  if (pickable.canInteractWith && pickable.product) {
+  if (pickable.caninteractwith && pickable.product) {
     inst.components.lootdropper!.SpawnLootPrefab(pickable.product);
   }
   // Lua 55-57
@@ -102,8 +102,8 @@ function onbuilt(inst: SculptingTableInstance): void {
 /** onitemtaken: the pickable stops being interactable and the block disappears. */
 function onitemtaken(inst: SculptingTableInstance): void {
   const { pickable } = inst.components;
-  if (pickable.canInteractWith) {
-    pickable.canInteractWith = false;
+  if (pickable.caninteractwith) {
+    pickable.caninteractwith = false;
     playsound(inst, ITEM_SOUND);
   }
   inst.AnimState.ClearOverrideSymbol(SCULPTING_SYMBOL);
@@ -114,9 +114,9 @@ function onitemtaken(inst: SculptingTableInstance): void {
 function giveitem(inst: SculptingTableInstance, itemname: SculptableMaterial): void {
   const { pickable } = inst.components;
   pickable.SetUp(itemname, HELD_ITEM_REGEN_TIME);
-  pickable.pause();
-  if (!pickable.canInteractWith) {
-    pickable.canInteractWith = true;
+  pickable.Pause();
+  if (!pickable.caninteractwith) {
+    pickable.caninteractwith = true;
     playsound(inst, ITEM_SOUND);
   }
   inst.AnimState.ClearOverrideSymbol(SCULPTING_SYMBOL);
@@ -141,7 +141,7 @@ function abletoaccepttest(inst: SculptingTableInstance, item: TradeItem): TradeA
       ? { ok: false, reason: 'DUPLICATE' }
       : { ok: true };
   }
-  if (inst.components.pickable.canInteractWith) {
+  if (inst.components.pickable.caninteractwith) {
     return { ok: false, reason: 'SLOTFULL' };
   }
   return isSculptableMaterial(item.prefab) ? { ok: true } : { ok: false, reason: 'NOTSCULPTABLE' };
@@ -174,7 +174,7 @@ function onsave(inst: SculptingTableInstance, data: EntityPersistData): void {
   SaveBuilding(inst, data);
   delete data.pickable;
   const { pickable } = inst.components;
-  if (pickable.canInteractWith && pickable.product) {
+  if (pickable.caninteractwith && pickable.product) {
     data.sculptingtable = { itemname: pickable.product };
   }
 }
@@ -229,10 +229,10 @@ function fn(world: PrefabWorldContext, sprites: SpriteResources): SculptingTable
   prototyper.onturnoff = onturnoff;
 
   // pickable:SetUp(itemname, 1000000) then Pause(): the held item never regrows.
-  const pickable = addComponent(inst, 'pickable', Pickable, '', HELD_ITEM_REGEN_TIME, 1);
-  pickable.canInteractWith = false;
+  const pickable = addComponent(inst, 'pickable', Pickable);
+  pickable.paused = true;
+  pickable.caninteractwith = false;
   pickable.onpickedfn = onitemtaken;
-  pickable.pause();
 
   const trader = addComponent(inst, 'trader', Trader<TradeItem, unknown, SculptingTableInstance>);
   trader.SetAbleToAcceptTest(abletoaccepttest);
