@@ -23,8 +23,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  save-data:
+  check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Save data schema is up to date
+            run: pnpm save:schema --check
+          - name: Save callback scaffold coverage
+            run: pnpm save:coverage --check
+          - name: Local variable scaffold coverage
+            run: pnpm locals:coverage --check
     timeout-minutes: 60
     env:
       SCRIPTS_PACKAGE: ghcr.io/41eks/dst-lua-scripts
@@ -61,8 +72,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Save data schema is up to date
-        run: pnpm save:schema --check
-
-      - name: Save callback scaffold coverage
-        run: pnpm save:coverage --check
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}

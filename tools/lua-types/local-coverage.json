@@ -1,0 +1,83 @@
+{
+  "files": 2938,
+  "failed": 8,
+  "folders": {
+    "brains": {
+      "names": 2502,
+      "declared": 2488,
+      "unknown": 151
+    },
+    "components": {
+      "names": 12280,
+      "declared": 12274,
+      "unknown": 1767
+    },
+    "prefabs": {
+      "names": 23978,
+      "declared": 23973,
+      "unknown": 1893
+    },
+    "stategraphs": {
+      "names": 5945,
+      "declared": 5942,
+      "unknown": 352
+    }
+  },
+  "kinds": {
+    "field": {
+      "names": 3549,
+      "declared": 3549,
+      "unknown": 1106
+    },
+    "method call": {
+      "names": 15435,
+      "declared": 15432,
+      "unknown": 907
+    },
+    "call": {
+      "names": 9789,
+      "declared": 9775,
+      "unknown": 614
+    },
+    "and/or": {
+      "names": 3298,
+      "declared": 3298,
+      "unknown": 588
+    },
+    "index": {
+      "names": 1142,
+      "declared": 1142,
+      "unknown": 330
+    },
+    "nil": {
+      "names": 1778,
+      "declared": 1769,
+      "unknown": 308
+    },
+    "table": {
+      "names": 1792,
+      "declared": 1792,
+      "unknown": 208
+    },
+    "variable": {
+      "names": 354,
+      "declared": 354,
+      "unknown": 55
+    },
+    "operator": {
+      "names": 5157,
+      "declared": 5157,
+      "unknown": 47
+    },
+    "literal": {
+      "names": 2365,
+      "declared": 2365,
+      "unknown": 0
+    },
+    "function": {
+      "names": 46,
+      "declared": 44,
+      "unknown": 0
+    }
+  }
+}

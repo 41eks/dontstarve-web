@@ -24,6 +24,7 @@
     "types:events": "node tools/lua-types/event-report.mjs",
     "save:schema": "node tools/lua-types/save-schema.mjs",
     "save:coverage": "node tools/lua-types/save-coverage.mjs",
+    "locals:coverage": "node tools/lua-types/local-coverage.mjs",
     "fx:definitions": "node tools/lua-extractor/fx-definitions.mjs"
   },
   "devDependencies": {
