@@ -1,6 +1,7 @@
 import { isBooleanOrNil, isTestable, knownTypes, mayAccept, needsUndefined, typesOfValue } from './field-types.mjs';
 import { nodeKind } from './node-types.mjs';
 import { isLocalSelf } from './lua-bindings.mjs';
+import { formOfTypes, formOfUses } from './table-forms.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
@@ -202,6 +203,9 @@ export function createStateDrafter(
       if (mapped !== undefined) {
         return mapped;
       }
+      if (node.type === 'IndexExpression') {
+        return keyedRead(node, self) ?? null;
+      }
       if (node.type !== 'MemberExpression') {
         return null;
       }
@@ -277,6 +281,56 @@ export function createStateDrafter(
       return mappedCall(node, self, false) ?? null;
     },
   });
+
+  /** What a table is in TS: as the port declares it, else as the uses in the file make it. */
+  function tableForm(node) {
+    const { typeSource, types: declared } = fact(node) ?? {};
+    return typeSource === 'ts' || typeSource === 'mapping' ? formOfTypes(declared) : formOfUses(node);
+  }
+
+  const EMPTY = { list: '[]', object: '{}', map: 'new Map()', set: 'new Set()' };
+  /** The empty table that `target` is given. */
+  const emptyTable = (target, value) =>
+    value.type === 'TableConstructorExpression' && !value.fields.length ? EMPTY[tableForm(target)] : undefined;
+
+  /** A value or key by its draft, or by its name where the port declares it. */
+  const namedValue = (node, self) =>
+    syntax.draftExpression(node, self) ??
+    (['Identifier', 'MemberExpression'].includes(node.type) ? namedReference(node, self) : undefined);
+
+  /** The table and the key of `t[k]`, for a table that is no list: those count from 1 in Lua. */
+  function keyed(node, self) {
+    const form = tableForm(node.base);
+    if (!form || form === 'list') {
+      return undefined;
+    }
+    const inner = node.base.type === 'IndexExpression' ? keyedRead(node.base, self) : undefined;
+    const base = inner ? (inner.endsWith(')') ? `${inner}!` : inner) : namedReference(node.base, self);
+    const key = base && namedValue(node.index, self);
+    return key && { form, base, key };
+  }
+
+  /** `t[k]` as `t[k]`, `t.get(k)` or `t.has(k)`. */
+  function keyedRead(node, self) {
+    const { form, base, key } = keyed(node, self) ?? {};
+    return form && { object: `${base}[${key}]`, map: `${base}.get(${key})`, set: `${base}.has(${key})` }[form];
+  }
+
+  /** `t[k] = v`, and `t[k] = nil`, which removes the key: `pairs` does not find it any more. */
+  function keyedWrite(target, rhs, self) {
+    const { form, base, key } = keyed(target, self) ?? {};
+    if (!form || ['dst', 'dst²', 'world', 'world²'].includes(fact(rhs)?.unit)) {
+      return undefined;
+    }
+    if (rhs.type === 'NilLiteral') {
+      return form === 'object' ? `delete ${base}[${key}]` : `${base}.delete(${key})`;
+    }
+    if (form === 'set') {
+      return rhs.type === 'BooleanLiteral' && rhs.value ? `${base}.add(${key})` : undefined;
+    }
+    const value = emptyTable(target, rhs) ?? namedValue(rhs, self);
+    return value && (form === 'object' ? `${base}[${key}] = ${value}` : `${base}.set(${key}, ${value})`);
+  }
 
   /** A reference that a field or a method follows. */
   function referenceBase(node, self) {
@@ -462,7 +516,7 @@ export function createStateDrafter(
     const mutable = vars.some(v => site(v)?.reassigned);
     const keyword = mutable ? 'let' : 'const';
     if (vars.length === 1) {
-      const value = syntax.draftExpression(init, self);
+      const value = emptyTable(vars[0], init) ?? syntax.draftExpression(init, self);
       if (value === undefined) {
         return undefined;
       }
@@ -551,7 +605,16 @@ export function createStateDrafter(
     }
     const [target] = node.variables;
     const [rhs] = node.init;
-    const value = syntax.draftExpression(rhs, self);
+    if (target.type === 'IndexExpression') {
+      return keyedWrite(target, rhs, self);
+    }
+    const table = emptyTable(target, rhs);
+    // The name that gets a table needs no value before.
+    if (table && target.type === 'Identifier') {
+      const name = namedReference(target, self);
+      return name && `${name} = ${table}`;
+    }
+    const value = table ?? syntax.draftExpression(rhs, self);
     if (value === undefined) {
       return undefined;
     }

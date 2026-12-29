@@ -202,7 +202,16 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    of the loop variable drafts as the ported ones among them declare it. They are candidates, which only comments use: a
    tag added by a computed name is not seen. A tag that a component, stategraph or shared helper adds, one that starts
    with `_`, and one that more than 20 files add give none.
-   Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
+   A write of such a field drafts where the ported class can take the value, and its Lua property setter is one that the
+   port runs with it. Any other write needs a mapping.
+   `t = {}`, `t[k] = v`, `t[k] = nil` and `t[k]` draft by what the table is in TS ([table-forms.mjs](table-forms.mjs)): what the port
+   declares the field as, else what the uses in the file make of a table that it creates with `{}`. String keys, fields
+   and numbers that do not count from 1 make an object (`{}`, `t[k] = v`, `delete t[k]`), entities and tables as keys a
+   `Map` (`t.set(k, v)`, `t.get(k)`, `t.delete(k)`), and `#t`, `ipairs(t)` or `table.insert(t, v)` a list (`[]`). A
+   declared `Set` takes `t.add(k)` for `t[k] = true`. Uses that do not agree leave the hole, and so do the keys of a list
+   and a table whose only keys count from 1, which may be a list. The draft names the container only: the port gives it
+   its type, and checks a `t.get(k)` for undefined.
+   `luaModuleFunction(module, name)` maps a function of a module bound by
    `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
    Lua's `recipe and recipe.stacksize or 1` drafts as `(recipe?.stacksize ?? 1)` when the field is listed and not

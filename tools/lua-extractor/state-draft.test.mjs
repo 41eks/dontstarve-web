@@ -728,3 +728,71 @@ end`,
   assert.match(rest, /this\.KillFX\(\);[^]*self\.fastextinguish = true;/);
   assert.doesNotMatch(rest, /this\.fastextinguish/);
 });
+
+test('an empty table and its keys draft as what the uses in the file make the table', () => {
+  const text = drafts(
+    emitComponentScaffold(
+      `local function fill(inst, targets, r)
+  local grid = {}
+  for dx = -r, r do
+    local inner = grid[dx]
+    if not inner then
+      inner = {}
+      grid[dx] = inner
+    end
+    inner[dx] = { ent = inst }
+  end
+  local hit = {}
+  inst:AddTag("filled")
+  hit[inst] = true
+  hit[inst] = nil
+  local was = hit[inst]
+  local named = {}
+  named.first = 1
+  named["second"] = nil
+  local slots = {}
+  for i = 1, r do slots[i] = inst end
+  local both = {}
+  both[1] = inst
+  both.name = "x"
+  local unused = {}
+  local list = {}
+  list[1] = inst
+  return #list
+end
+local Example = Class(function(self, inst) self.inst = inst end)`,
+      'components/example.lua',
+      options,
+    ),
+  );
+  assert.match(text, /const grid = \{\};/);
+  // `inner` holds what the grid does, so the keys of either say what both are.
+  assert.match(text, /let inner = grid\[dx\];/);
+  assert.match(text, /[^ ]* inner = \{\};\n.*grid\[dx\] = inner;/);
+  assert.match(text, /const hit = new Map\(\);/);
+  assert.match(text, /hit\.set\(inst, true\);\n.*hit\.delete\(inst\);\n.*const was = hit\.get\(inst\);/);
+  assert.match(text, /const named = \{\};/);
+  assert.match(text, /delete named\["second"\];/);
+  // Keys that count from 1 may be those of a list or not, and a list's own keys count from 0 in TS.
+  assert.doesNotMatch(text, /slots|both =|unused|list\[/);
+});
+
+test('a table field that the port declares drafts as its declared collection', () => {
+  const text = drafts(
+    emitComponentScaffold(
+      `local RainDome = Class(function(self, inst)
+  self.inst = inst
+  self.targets = {}
+end)
+function RainDome:Track(target)
+  self.targets[target] = true
+  self.targets[target] = nil
+end`,
+      'components/raindome.lua',
+      options,
+    ),
+  );
+  assert.match(text, /this\.targets = new Set\(\);/);
+  assert.match(text, /this\.targets!?\.add\(target\);/);
+  assert.match(text, /this\.targets!?\.delete\(target\);/);
+});
