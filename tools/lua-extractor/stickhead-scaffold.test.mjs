@@ -304,7 +304,9 @@ test('drafts or between boolean methods as ||, Lua indices with a note, and name
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'update');
   // A draft, or code once none of it is unknown.
-  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`) || output.includes(`\n${text}\n`), text);
+  const flat = text => text.replace(/\s+/g, '');
+  const code = flat(output.replace(/^\/\/.*$/gm, ''));
+  const draft = text => assert.ok(output.includes(`// JS draft: ${text}\n`) || code.includes(flat(text)), text);
 
   // `false ?? true` is false: between booleans `or` is `||`.
   draft('let either = (inst.hasTag("a") || inst.hasTag("b"));');
@@ -620,12 +622,12 @@ end`;
   assert.match(output, /\nattacker === undefined \|\|\n[^\n]*JS draft[^\n]*\nTODO<unknown>\(2\) === attacker\n/);
   assert.match(output, /return \(attacker as unknown\) !== repair_item;/);
   assert.match(output, /\nv === "x"\n/);
-  // Locals are declared by their holes only: in the loop body, in `until`, and after the last declaration.
-  assert.match(output, /Lua 4: attacker == nil\n[^\n]*\nTODO<unknown>\(4\) === undefined/);
-  assert.match(output, /Lua 6: repair_item == nil\n[^\n]*\nTODO<unknown>\(6\) === undefined/);
+  // A local that hides a name gets another: in the loop body, in `until`, and after the last declaration.
+  assert.match(output, /Lua 4: attacker == nil\n_attacker === undefined/);
+  assert.match(output, /Lua 6: repair_item == nil\n_repair_item === undefined/);
   assert.match(output, /Lua 7: attacker == nil\nattacker === undefined\n/);
   assert.match(output, /return repair_item === undefined;/);
-  assert.match(output, /return TODO<unknown>\(9\) === undefined;/);
+  assert.match(output, /return _attacker === undefined;/);
 });
 
 test('constrains parameters and loop variables by their entity calls and writes the queries as code', () => {
@@ -697,9 +699,9 @@ end`;
   assert.match(output, /\nreturn Math\.min\(damage - 1, TODO<number>\(8\)\);\n/);
   // The parameter is optional, as the Lua sets it to nil after.
   assert.match(output, /\nTODO<number>\(9\) \+ scale! > 3\n/);
-  // A nil, a DST length and a second declaration of a name keep the whole hole.
+  // A nil keeps the whole hole, a DST length its value, and a second declaration of a name gets another.
   assert.match(output, /Lua 9: scale = nil\n[^\n]*\nTODO<void>\(9\);/);
-  assert.match(output, /Units: radius 4 [^\n]*\n[^\n]*\nTODO<void>\(10\);/);
-  assert.match(output, /Lua 11: local damage = 2\n[^\n]*\nTODO<void>\(11\);/);
+  assert.match(output, /Units: radius 4 [^\n]*\n[^\n]*\nlet radius = TODO<number>\(10\);/);
+  assert.match(output, /Lua 11: local damage = 2\nlet _damage: number = 2;/);
   assert.match(output, /\nreturn total;/);
 });

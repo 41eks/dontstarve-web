@@ -77,6 +77,6 @@ test('a field that holds an entity is compared with the null of its declaration'
     { stateDrafts: true },
   );
   assert.match(output, /JS draft: return \(this\.owner !== null\);/);
-  assert.match(output, /\(owner === null\)/);
+  assert.match(output, /\nowner === null\n/);
   assert.doesNotMatch(output, /owner [!=]== undefined/);
 });

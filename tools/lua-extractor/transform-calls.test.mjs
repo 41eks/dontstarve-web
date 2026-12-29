@@ -83,13 +83,13 @@ test('a position v:Get() makes v a vector, and a field of unknown type has a dra
     const output = scaffold(source, options);
     assert.match(output, /function plant<DataTypeUnknown>\(pt: Vector3, data: DataTypeUnknown\)/);
     assert.match(output, /JS draft: (?:let|const) sapling = SpawnPrefab\("acorn_sapling"\);/);
-    assert.match(output, /JS draft: sapling\.copyPosition\(pt\);/);
+    assert.match(output, /\nsapling!?\.copyPosition\(pt\);/);
     assert.match(output, /function onhit\(inst: PrefabInstance, pos: Vector3, offset: Vector3\)/);
     assert.match(output, /\nlet \{ x, y, z \} = pos;/);
     assert.match(output, /\ninst\.copyPosition\(pos\);/);
     assert.match(output, /\ninst\.copyPosition\(pos\.clone\(\)\.add\(offset\)\);/);
     assert.match(output, /spawnPrefab\?\.\("vex_hit", pos\);/);
-    assert.match(output, /JS draft: sapling\.copyPosition\(data\.pos\);/);
+    assert.match(output, /JS draft: sapling!?\.copyPosition\(data\.pos\);/);
   }
 });
 
@@ -105,11 +105,8 @@ test('state drafts place an entity by name at a vector by name, but not at a con
     end`,
     { stateDrafts: true },
   );
-  const notes = output.split('\n').filter(line => line.includes('// JS draft:'));
-  assert.deepEqual(
-    notes.map(line => line.trim()),
-    ['// JS draft: plant.copyPosition(at);'],
-  );
+  assert.match(output, /\nplant!?\.copyPosition\(at\);/);
+  assert.doesNotMatch(output, /copyPosition\(OFFSET\)/);
 });
 
 test('a Get with one value does not make its owner a vector', () => {

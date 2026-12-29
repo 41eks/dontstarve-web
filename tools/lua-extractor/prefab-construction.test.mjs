@@ -216,7 +216,7 @@ test('a module string used by a function is a constant, and sg is tested for nil
   assert.match(output, /inst\.sg !== undefined &&[\s\S]*?inst\.sg!\.hasStateTag\(TOKEN\)/);
   assert.match(output, /!\(\s*(?:\/\/.*\s*)*inst\.sg !== undefined\s*\)/);
   // A local of the same name is another value.
-  assert.match(output, /data\.item\.prefab === TODO<unknown>\(13\)/);
+  assert.match(output, /\(data\.item\.prefab as unknown\) === _TOKEN\n/);
   const component = emitComponentScaffold(
     `local TAG = "wet"
     local C = Class(function(self, inst) self.inst = inst end)
@@ -370,4 +370,72 @@ test('a parameter of an inner function hides the state graph names around it', (
   const text = emitStateScaffold(source, 'stategraphs/SGexample.lua', 'State:idle', [], {});
   assert.match(text, /JS draft: inst\.addTag\("inner"\);/);
   assert.match(text, /\ninst\.addTag\("outer"\);/);
+});
+
+test('a local that is only true or false is declared, with holes for the unknown parts of its value', () => {
+  const output = emitComponentScaffold(
+    `local C = Class(function(self, inst) self.inst = inst end)
+    function C:Run(target, list)
+      local isplant = target:HasTag("plant") and not (target.components.nosuch ~= nil and target.components.nosuch:IsSick())
+      local many = #list > 3
+      local maybe = target.components.nosuch and target:HasTag("plant")
+      if isplant then self:Add(1) end
+      if not many then self:Add(2) end
+      if maybe then self:Add(3) end
+    end
+    return C`,
+    'components/example.lua',
+    { stateDrafts: true },
+  );
+  const code = output.replace(/^\s*\/\/.*\n/gm, '');
+  assert.match(
+    code,
+    /let isplant =\s*\(?\s*target\.hasTag\("plant"\) &&\s*!\(\s*\(?\s*TODO<unknown>\(3\) !== undefined &&\s*TODO<boolean>\(3\)/,
+  );
+  assert.match(code, /if \(\s*isplant\s*\)/);
+  assert.match(code, /let many = /);
+  assert.match(code, /if \(\s*!\(\s*many\s*\)\s*\)/);
+  // It may be nil, which is no false.
+  assert.match(code, /let maybe = TODO<boolean \| undefined>\(5\);/);
+});
+
+test('every local is declared, whatever its value is, and an assignment to it is code', () => {
+  const output = emitComponentScaffold(
+    `local C = Class(function(self, inst) self.inst = inst end)
+    function C:Run(target, data)
+      local name = "pig"
+      local found = false
+      local late
+      local first, second = nil, 2
+      local _, extra = mystery(data)
+      local item = data[1]
+      local where = target
+      local heavy = { weight = 3 }
+      local combat = target ~= nil and target.components.combat or nil
+      if data.x then
+        local name = data.name
+        local other = name
+        late = data.y
+        found = true
+      end
+      return found, late, first, second, extra, item, where, heavy, combat, name
+    end
+    return C`,
+    'components/example.lua',
+    { stateDrafts: true },
+  );
+  const code = output.replace(/^\s*\/\/.*\n/gm, '');
+  assert.match(code, /\nlet name: string = "pig";/);
+  assert.match(code, /\nlet found: boolean = false;/);
+  assert.match(code, /\nlet late: unknown;/);
+  assert.match(code, /\nlet first: unknown;\nlet second: number = 2;/);
+  assert.match(code, /\nlet \[, extra\] = TODO<\[unknown, unknown\]>\(7\);/);
+  assert.match(code, /\nlet item = TODO<unknown>\(8\);/);
+  assert.match(code, /\nlet where = target;/);
+  assert.match(code, /\nlet heavy = TODO<unknown>\(10\);/);
+  assert.match(code, /\nlet combat = TODO<Combat[^\n]* \| undefined>\(11\);/);
+  // A name of an outer block gets another.
+  assert.match(code, /\nlet _name = TODO<unknown>\(13\);/);
+  assert.match(code, /\nlet other = _name;/);
+  assert.match(code, /\nlate = TODO<unknown>\(15\);\nfound = true;/);
 });

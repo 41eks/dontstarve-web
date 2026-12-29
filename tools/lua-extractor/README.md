@@ -534,6 +534,19 @@ says that it is none ([module-constants.mjs](module-constants.mjs)): compared wi
 an index, or an argument such as the seconds of `DoTaskInTime`. Sums, `math.random` and products with a plain number are
 followed outwards. With any other use, or a name such as `MAX_RADIUS`, it stays with the Lua to port by hand.
 
+Every local is declared, so that the code after it can name it, and `--state-drafts` changes nothing in that. What is not
+known of the value is a hole of the type that the value or the uses of the name tell, and `unknown` without one:
+
+- A literal is code: `let found: boolean = false;`, `let name: string = "pig";`. One without a value is `let late: T | undefined;`.
+- A value that can only be true or false (`not`, a comparison, a boolean call, or `and`/`or` of these) is written as an `if`
+  condition is: `let isplant = inst.hasTag("plant") && !(TODO<boolean>(5));`. Then `if isplant` is `if (isplant)`.
+- A component is `TODO<Combat | undefined>(5)`, also in `x ~= nil and x.components.combat or nil`.
+- Several names take a tuple: `let [, extra] = TODO<[unknown, number]>(5);`.
+- A DST length is a hole beside its `// Units:` note, and its uses keep theirs.
+- A name that an outer block or a parameter already has gets another, `_name`, in the code and in the drafts.
+
+An assignment to such a local is code too (`late = TODO<T>(9);`), as TS has to see what it may hold.
+
 A local that reads something known is code, and its type reaches the conditions after it:
 `local skin_build = inst:GetSkinBuild()` is `let skin_build = inst.GetSkinBuild?.();`, so `skin_build ~= nil` is
 `skin_build !== undefined`. In a prefab scaffold a `return` of such a read is code as well. The reads are:

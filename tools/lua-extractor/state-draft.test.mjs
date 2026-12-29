@@ -45,13 +45,13 @@ return Propagator`;
   assert.match(notes, /const prop_range: number = this.propagationRange.value;/);
   assert.match(notes, /const prop_range_sq: number = \(prop_range \* prop_range\);/);
   assert.match(notes, /let heat = this.currentheat.value;/);
-  assert.match(notes, /const heat: number = 2;/);
-  assert.match(notes, /this.currentheat.set\(\(this.currentheat.value \+ heat\)\);/);
+  assert.match(text, /\n\s*let _heat: number = 2;/);
+  assert.match(notes, /this.currentheat.set\(\(this.currentheat.value \+ _heat\)\);/);
   assert.match(notes, /this.spreading.set\(\(this.acceptsheat \|\| this.damages\)\);/);
   assert.doesNotMatch(text, /this\.(flashpoint|currentheat) =/);
   assert.doesNotMatch(
     drafts(emitComponentScaffold(source.replace('Tick(dt)', 'Tick(TheWorld)'), file, options)),
-    /prop_range/,
+    /const prop_range:/,
   );
   assert.doesNotMatch(emitComponentScaffold(source, file, { stateHints: true }), /this.currentheat.set/);
 });
@@ -262,8 +262,8 @@ test('spawning a prefab at an entity goes through its world services, with holes
 end`;
   const file = 'prefabs/frog.lua';
   const text = emitPrefabScaffold(source, file, options);
-  // The lengths 1 and 2 and the unknown id have no draft.
-  assert.equal(drafts(text), '');
+  // The lengths 1 and 2 have no draft.
+  assert.equal(drafts(text), '// JS draft: inst.worldServices?.spawnPrefab?.(id, inst.getPosition());');
   assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("impact", inst.getPosition\(\)\);/);
   assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\(TODO<string>\(5\), inst.getPosition\(\)\);/);
   assert.match(text, /\ninst.worldServices\?.spawnPrefab\?.\("impact", TODO<Vector3>\(6\)\);/);

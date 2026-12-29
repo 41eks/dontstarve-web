@@ -109,5 +109,5 @@ test('an effect of world_fx.ts is spawned as one when the Lua only places it, an
   assert.doesNotMatch(placed, /let fx/);
   const used = code(`local fx = SpawnPrefab("explode_small")\n${place}\nfx:AddTag("big")`);
   assert.doesNotMatch(used, /worldServices/);
-  assert.match(used, /TODO<void>\(2\);\nTODO<void>\(3\);/);
+  assert.match(used, /let fx = TODO<PrefabInstance(?: \| undefined)?>\(2\);/);
 });

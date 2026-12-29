@@ -32,7 +32,7 @@ test('an entity whose prefab is unknown is a plain PrefabInstance', () => {
   assert.match(code('inst:AddComponent("health")', { id: 'name' }), /\nlet inst = CreateEntity\(world\);\n/);
   // The display name is not ported.
   const named = code('local other = CreateEntity("debug name")');
-  assert.doesNotMatch(named, /let other/);
+  assert.match(named, /\nlet other = TODO<PrefabInstance>\(\d+\);/);
 });
 
 test('an item or a prefab with a class is made by its constructor, a hole of its type', () => {

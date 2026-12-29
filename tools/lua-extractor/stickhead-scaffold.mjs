@@ -61,7 +61,7 @@ import {
   PREFAB_MODULES,
 } from './scaffold-types.mjs';
 import { bindLua, componentOf, groupOf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
-import { ENTITY_TYPE, nodeKind, nodeType, typeChunk } from './node-types.mjs';
+import { ENTITY_TYPE, isBoolean, mayBeNil, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
 import { listInsert, listRemove } from './list-calls.mjs';
 import { bindPrefabCallback, instanceMembers, prefabCallbacks, saveFlag } from './prefab-callbacks.mjs';
@@ -1058,6 +1058,188 @@ export function scaffoldFunctionBody(
     const returned = componentValue(value, entityContext);
     return returned && { name: returned.code, kind: returned.kind, type: returned.type, optional: returned.optional };
   };
+  /** Whether a value is true or false and never nil, so that it is also what a condition makes of it. */
+  const isTruth = value => {
+    if (value.type === 'LogicalExpression') {
+      return isTruth(value.left) && isTruth(value.right);
+    }
+    if (value.type === 'UnaryExpression' && value.operator === 'not') {
+      return true;
+    }
+    if (value.type === 'BinaryExpression') {
+      return ['==', '~=', '<', '<=', '>', '>='].includes(value.operator);
+    }
+    if (value.type === 'BooleanLiteral') {
+      return true;
+    }
+    const known = value.type === 'Identifier' ? bindingOf(value) : knownRead(value);
+    return known ? known.kind === 'boolean' && !known.optional : isBoolean(value) && !mayBeNil(value);
+  };
+  /** `local isplant = inst:HasTag("plant") and not diseased`: written as a condition is, with a hole for each unknown part. */
+  const truthLocal = statement => {
+    const [target] = statement.variables ?? [];
+    const [value] = statement.init ?? [];
+    if (
+      statement.type !== 'LocalStatement' ||
+      statement.variables.length !== 1 ||
+      statement.init.length !== 1 ||
+      value.type === 'BooleanLiteral' ||
+      taken.has(target.name) ||
+      jsName(target.name) !== target.name ||
+      !isTruth(value)
+    ) {
+      return undefined;
+    }
+    const code = drafts.renderDraftCondition(value, hole, self);
+    if (
+      new RegExp(`(?<![\\w$.])${target.name.replaceAll('$', '\\$')}(?![\\w$])`).test(code.replace(/^\/\/.*$/gm, ''))
+    ) {
+      return undefined;
+    }
+    taken.add(target.name);
+    lets.set(target, target.name);
+    names.set(target.name, { name: target.name, kind: 'boolean', type: 'boolean' });
+    return {
+      code: code.includes('\n') ? `let ${target.name} = (\n${code}\n);` : `let ${target.name} = ${code};`,
+      open: code.includes(`${todo}<`),
+      draftsParts: true,
+    };
+  };
+  /** The literal a local starts with, as code. A nil, or no value at all, is an empty string. */
+  const literalCode = value => {
+    if (!value || value.type === 'NilLiteral') {
+      return '';
+    }
+    const text = value.type === 'StringLiteral' ? stringValue(value) : undefined;
+    return value.type === 'BooleanLiteral'
+      ? String(value.value)
+      : value.type === 'NumericLiteral' && Number.isFinite(value.value)
+        ? String(value.value)
+        : text === undefined
+          ? undefined
+          : JSON.stringify(text);
+  };
+  const LITERAL_KINDS = { BooleanLiteral: 'boolean', NumericLiteral: 'number', StringLiteral: 'string' };
+  /** `x` of `y ~= nil and x or nil` and of `y and x`, which is nil without it. */
+  const guardedValue = value => {
+    if (value.type !== 'LogicalExpression') {
+      return value;
+    }
+    if (value.operator === 'or') {
+      return value.right.type === 'NilLiteral' ? guardedValue(value.left) : value;
+    }
+    return guardedValue(value.right);
+  };
+  /** The locals whose name in TS is another, as an outer block has theirs. */
+  const renamed = new Map();
+  let namesRenamed = false;
+  /**
+   * The declaration of a local that knownStatement has no code for, so that the code after it can name it whatever its
+   * value is: a literal, or a hole of the type that its value or its uses tell, `unknown` without one. Several names
+   * take a tuple. A length has no kind here, as only the port knows its unit.
+   */
+  const declaredLocal = (statement, rest) => {
+    const { variables, init } = statement;
+    if (variables.every(({ name }) => name === '_')) {
+      return undefined;
+    }
+    // `inst` again in `local inst = inst`, or a name that an outer block has, which TS would read before it is declared.
+    const inUse = new Set(taken);
+    init.forEach(value => value.type === 'Identifier' && inUse.add(bindingOf(value)?.name ?? jsName(value.name)));
+    const written = variables.map(({ name }) => (name === '_' ? undefined : uniqueIdentifier(jsName(name), inUse)));
+    const copied = variables.length === 1 && init[0]?.type === 'Identifier' ? bindingOf(init[0]) : undefined;
+    const isLength = unitHints(source, statement).length > 0;
+    const bindings = variables.map((variable, index) => {
+      const name = written[index];
+      const value = init[index];
+      if (copied) {
+        return { ...copied, name, optional: copied.optional && !proven.has(copied) };
+      }
+      const component = value && variables.length === 1 ? hole.component(guardedValue(value)) : undefined;
+      if (component) {
+        return { name, type: component, optional: true };
+      }
+      const atoms = nodeType(variable)?.atoms.filter(atom => atom !== 'nil');
+      const isItemEntity = atoms?.length === 1 && atoms[0] === 'ItemEntity';
+      const found = inferBinding(variable, variable.name, rest, {
+        entityType: isItemEntity ? 'ItemEntity' : 'PrefabInstance',
+      });
+      const kind = LITERAL_KINDS[value?.type];
+      const binding =
+        kind && !found.type
+          ? { ...found, kind, type: kind }
+          : found.kind === 'number' && kind
+            ? { ...found, kind }
+            : found;
+      const isNil = value ? value.type === 'NilLiteral' : init.at(-1)?.type !== 'CallExpression';
+      return isNil && binding.type && !binding.optional
+        ? { ...binding, name, optional: true, type: `${binding.type} | undefined` }
+        : { ...binding, name };
+    });
+    const types = bindings.map(({ type }) => type ?? (copied ? `typeof ${copied.name}` : 'unknown'));
+    const line = statement.loc.start.line;
+    const literals = variables.map((_, index) => literalCode(init[index]));
+    const isLiteral = !literals.includes(undefined) && !isLength && init.at(-1)?.type !== 'CallExpression';
+    let code;
+    if (copied) {
+      code = `let ${written[0]} = ${copied.name};`;
+    } else if (isLiteral) {
+      code = bindings
+        .map(({ name }, index) => name && `let ${name}: ${types[index]}${literals[index] && ` = ${literals[index]}`};`)
+        .filter(Boolean)
+        .join('\n');
+    } else if (variables.length === 1) {
+      code = `let ${written[0]} = ${hole(line, types[0])};`;
+    } else {
+      code = `let [${written.map(name => name ?? '').join(', ')}] = ${hole(line, `[${types.join(', ')}]`)};`;
+    }
+    bindings.forEach((binding, index) => {
+      if (binding.name) {
+        taken.add(binding.name);
+        lets.set(variables[index], binding.name);
+        names.set(variables[index].name, {
+          ...(isLength ? { name: binding.name } : binding),
+          declared: types[index],
+        });
+        if (binding.name !== jsName(variables[index].name)) {
+          renamed.set(variableOf(variables[index]), binding.name);
+        }
+      }
+    });
+    if (renamed.size && !namesRenamed) {
+      // The drafts name it as the code does.
+      namesRenamed = true;
+      const outer = self !== null && typeof self === 'object' ? self : { self };
+      self = {
+        ...outer,
+        identifier: reference => outer.identifier?.(reference) ?? renamed.get(variableOf(reference)),
+      };
+    }
+    return {
+      code,
+      open: !isLiteral && !copied,
+      renames: variables.map(({ name }, index) => [jsName(name), written[index]]),
+    };
+  };
+  /** An assignment to a local of declaredLocal, which TS has to see to know what the local may hold after it. */
+  const assignedLocal = statement => {
+    const [target] = statement.variables;
+    const [value] = statement.init;
+    const seen = statement.variables.length === 1 && target.type === 'Identifier' ? visible(target) : undefined;
+    const binding = seen?.absent ?? seen;
+    if (!binding?.declared || statement.init.length !== 1) {
+      return undefined;
+    }
+    const isNil = value.type === 'NilLiteral';
+    const literal = isNil ? 'undefined' : LITERAL_KINDS[value.type] === binding.kind ? literalCode(value) : undefined;
+    const isOpen = literal === undefined || (isNil && !binding.optional && binding.declared !== 'unknown');
+    names.set(target.name, binding);
+    proven.delete(binding);
+    return {
+      code: `${binding.name} = ${isOpen ? hole(value.loc.start.line, binding.declared) : literal};`,
+      open: isOpen,
+    };
+  };
   /**
    * A statement whose form is known, with holes for its unknown operands only: a known read (knownRead) in a new local or
    * returned, a number or vector assigned to a name or to a new local, a known value returned and a call of the class's own method. Undefined for any other, and for one with DST
@@ -1070,7 +1252,7 @@ export function scaffoldFunctionBody(
       return { code: speed.code, converted: true };
     }
     if (unitHints(source, statement).length) {
-      return undefined;
+      return truthLocal(statement);
     }
     const graphCode =
       graphStatement(statement, entityContext, functionName) ??
@@ -1272,6 +1454,10 @@ export function scaffoldFunctionBody(
       const known = knownRead(value);
       if (known) {
         return add({ ...known, name }, { code: known.name });
+      }
+      const truth = truthLocal(statement);
+      if (truth) {
+        return truth;
       }
       const binding = inferBinding(target, name, rest, { entityType });
       const { kind } = binding;
@@ -1545,7 +1731,16 @@ export function scaffoldFunctionBody(
       }
       statement = nameFunctions(statement, constants);
     }
-    const known = jsDraft ? knownStatement(statement, rest) : undefined;
+    const known = !jsDraft
+      ? undefined
+      : (knownStatement(statement, rest) ??
+        (initializer
+          ? undefined
+          : statement.type === 'LocalStatement'
+            ? declaredLocal(statement, rest)
+            : statement.type === 'AssignmentStatement'
+              ? assignedLocal(statement)
+              : undefined));
     if (known) {
       // The draft also records which locals it could not follow.
       const silent = Object.assign(() => '', hole, { number: () => ({ code: '' }) });
@@ -1560,7 +1755,15 @@ export function scaffoldFunctionBody(
               made.has(name) && known.code.includes(name) ? '' : text,
             );
       const shown = known.converted ? used.replace(/^\/\/ Units: .*\n?/gm, '') : used;
-      return [shown.trimEnd(), ...notes, ...(known.note ? [known.note] : []), known.code].join('\n');
+      // The draft of the whole statement says what those of its parts do.
+      const declares = /^(\/\/ JS draft: (?:let|const) )([\w$]+)/;
+      const renames = new Map(known.renames);
+      const shownNotes = notes.map(text =>
+        text.replace(declares, (_, start, name) => start + (renames.get(name) ?? name)),
+      );
+      const isDrafted = known.draftsParts && notes.some(text => text.startsWith('// JS draft: '));
+      const code = isDrafted ? known.code.replace(/^\/\/ JS draft: .*\n/gm, '') : known.code;
+      return [shown.trimEnd(), ...shownNotes, ...(known.note ? [known.note] : []), code].join('\n');
     }
     if (initializer) {
       return `${comment}\n${initializer.draft}${hole(line)};`;

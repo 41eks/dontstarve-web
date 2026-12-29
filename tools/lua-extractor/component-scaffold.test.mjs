@@ -116,7 +116,7 @@ test("moves a manager constructor's own functions into methods and keeps the las
   const output = emitComponentScaffold(source, 'components/spawn_manager.lua');
 
   assert.match(output, /export class SpawnManager \{/);
-  assert.match(output, /\/\/ Lua 2: local _active = false\n\/\/ JS draft: let _active = false;\nTODO<void>\(2\);/);
+  assert.match(output, /\/\/ Lua 2: local _active = false\nlet _active: boolean = false;/);
   assert.match(output, /\/\/ Lua 3-5: local function Start is scaffolded as the method Start_L3C5 below\./);
   assert.match(output, /\/\/ Lua 6-8: self:Start is scaffolded as the method Start below\./);
   // The calls `Start(0)` and `Start(1)` type the parameter.
