@@ -514,7 +514,8 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
     }
   });
   if (services.getWatchWorldContent) {
-    addComponent(inst, 'sleeper', Sleeper, services.getWatchWorldContent).sleeptestfn = () => false;
+    addComponent(inst, 'sleeper', Sleeper, services.getWatchWorldContent, undefined, WORLD_SCALE).sleeptestfn = () =>
+      false;
     inst.addTag('sleeper');
   }
   inst.OnEntitySleep = OnEntitySleep;

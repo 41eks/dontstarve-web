@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createEffect, type GetWatchWorldContent, WorldContentKey } from '../../signals/src';
 import { CanStayOpen, type ContainerInst, type ContainerOpener } from './container';
 
@@ -25,11 +26,12 @@ export class ContainerProxy<Master extends ProxyContainer> {
   private readonly openers = new Set<ContainerOpener>();
   private readonly inst: ContainerInst;
   private readonly watch?: GetWatchWorldContent;
+  /** constants.lua CONTAINER_AUTOCLOSE_DISTANCE, in world units. */
   private readonly autoCloseDistance: number;
   private readonly masterListeners: (() => void)[] = [];
   private stopPositions?: () => void;
 
-  constructor(inst: ContainerInst, watch?: GetWatchWorldContent, autoCloseDistance = 3) {
+  constructor(inst: ContainerInst, watch?: GetWatchWorldContent, autoCloseDistance = dstUnitsToWorld(3)) {
     this.inst = inst;
     this.watch = watch;
     this.autoCloseDistance = autoCloseDistance;

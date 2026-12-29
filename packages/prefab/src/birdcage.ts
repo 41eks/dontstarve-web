@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { addComponent, removeComponent } from './components';
 import { Workable } from '../../componets/src/workable';
@@ -364,7 +365,7 @@ const OnOccupied: OnOccupiedFn = (inst, bird) => {
   // Only if the bird can actually sleep: every ported bird has a sleeper in birds.lua.
   const getWatchWorldContent = inst.worldServices?.getWatchWorldContent;
   if (getWatchWorldContent) {
-    const sleeper = addComponent(inst, 'sleeper', Sleeper, getWatchWorldContent);
+    const sleeper = addComponent(inst, 'sleeper', Sleeper, getWatchWorldContent, undefined, dstUnitsToWorld(1));
     sleeper.sleeptestfn = ShouldSleep;
     sleeper.waketestfn = ShouldWake;
   }

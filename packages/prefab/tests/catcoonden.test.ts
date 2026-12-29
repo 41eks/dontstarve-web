@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { CATCOONDEN_ID, CatcoonDenInstance, catcoondenPrefabs } from '../src/catcoonden';
 import { FireFxHost } from '../src/treeFire';
-import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
+import { createEmptyEntity, PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -106,6 +107,32 @@ it('shows the dead pose of an empty den and revives it after the repair delay', 
     expect(clip(inst)).toMatchObject({ name: 'idle' });
     expect(inst.components.activatable.inactive).toBe(true);
     expect(inst.components.childspawner.maxchildren).toBe(1);
+  } finally {
+    dispose();
+  }
+});
+
+it('turns only the children within CATCOON_DEN_LEASH_MAX_DIST on whoever ransacks it', () => {
+  const { spawn, dispose } = setup();
+  try {
+    const inst = spawn({ id: 'den', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
+    const doer = createEmptyEntity('wilson').instance;
+    const [near, far] = [29, 31].map(distance => {
+      const child = createEmptyEntity('catcoon').instance;
+      child.setPosition(dstUnitsToWorld(distance), 0, 0);
+      const follower = { GetLeader: () => doer, StopFollowing: vi.fn() };
+      const combat = { SuggestTarget: vi.fn() };
+      Reflect.set(child.components, 'follower', follower);
+      Reflect.set(child.components, 'combat', combat);
+      inst.components.childspawner.childrenoutside.add(child as never);
+      return { follower, combat };
+    });
+    inst.components.activatable.DoActivate(doer);
+    expect(near.follower.StopFollowing).toHaveBeenCalledOnce();
+    expect(near.combat.SuggestTarget).toHaveBeenCalledWith(doer);
+    expect(far.follower.StopFollowing).not.toHaveBeenCalled();
+    expect(far.combat.SuggestTarget).not.toHaveBeenCalled();
+    inst.components.childspawner.childrenoutside.clear();
   } finally {
     dispose();
   }
