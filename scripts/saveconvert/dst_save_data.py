@@ -1222,7 +1222,7 @@ CarratSaveData = with_config(STRICT)(TypedDict("CarratSaveData", {
 
 CarratPlantedSaveData = with_config(STRICT)(TypedDict("CarratPlantedSaveData", {
     "beefalo_carrat": NotRequired[StrictBool],
-    "color": NotRequired[JsonValue],
+    "color": NotRequired[str],
     "has_trained": StrictBool,
     "is_burrowed": StrictBool,
 }))
@@ -1306,7 +1306,7 @@ ChestMimicRuinsspawnTrackerSaveData = with_config(STRICT)(TypedDict("ChestMimicR
 }))
 
 ChesterSaveData = with_config(STRICT)(TypedDict("ChesterSaveData", {
-    "ChesterState": str,
+    "ChesterState": NotRequired[str],
 }))
 
 ChesterEyeboneSaveData = with_config(STRICT)(TypedDict("ChesterEyeboneSaveData", {
@@ -1355,7 +1355,7 @@ CrabkingSaveData = with_config(STRICT)(TypedDict("CrabkingSaveData", {
     "arms": NotRequired[JsonValue],
     "cannontowers": NotRequired[JsonValue],
     "damagetotal": NotRequired[Number],
-    "freezetime": NotRequired[JsonValue],
+    "freezetime": NotRequired[Number],
     "healthpercent": Number,
     "icewall": NotRequired[StrictBool],
     "keystones": NotRequired[JsonValue],
@@ -1687,8 +1687,8 @@ GiftsurprisenojiggleSaveData = with_config(STRICT)(TypedDict("Giftsurprisenojigg
 }))
 
 GingerbreadhouseSaveData = with_config(STRICT)(TypedDict("GingerbreadhouseSaveData", {
-    "bank": JsonValue,
-    "build": JsonValue,
+    "bank": str,
+    "build": str,
     "burnt": NotRequired[StrictBool],
 }))
 
@@ -1844,7 +1844,7 @@ HutchFishbowlSaveData = with_config(STRICT)(TypedDict("HutchFishbowlSaveData", {
 }))
 
 IceSaveData = with_config(STRICT)(TypedDict("IceSaveData", {
-    "anim": JsonValue,
+    "anim": str,
 }))
 
 IcehoundSaveData = with_config(STRICT)(TypedDict("IcehoundSaveData", {
@@ -2343,7 +2343,7 @@ PerdshrineSaveData = with_config(STRICT)(TypedDict("PerdshrineSaveData", {
 PigguardSaveData = with_config(STRICT)(TypedDict("PigguardSaveData", {
     "_frankeninitialized": StrictBool,
     "_pigtokeninitialized": StrictBool,
-    "build": JsonValue,
+    "build": str,
     "franken": NotRequired[StrictBool],
 }))
 
@@ -2783,7 +2783,7 @@ SharkboiSaveData = with_config(STRICT)(TypedDict("SharkboiSaveData", {
     "brow": NotRequired[Number],
     "hue": NotRequired[Number],
     "mane": NotRequired[Number],
-    "reward": NotRequired[Number],
+    "reward": NotRequired[Number | str],
     "skaterhatgiven": NotRequired[StrictBool],
     "sketchgiven": NotRequired[StrictBool],
     "stock": NotRequired[Number],
@@ -2892,7 +2892,7 @@ SmallghostSaveData = with_config(STRICT)(TypedDict("SmallghostSaveData", {
 }))
 
 SnowmanSaveData = with_config(STRICT)(TypedDict("SnowmanSaveData", {
-    "size": NotRequired[JsonValue],
+    "size": NotRequired[str],
     "waxed": NotRequired[StrictBool],
 }))
 
@@ -3424,7 +3424,7 @@ WintersfeastbugSaveData = with_config(STRICT)(TypedDict("WintersfeastbugSaveData
 }))
 
 WintersfeastcandleSaveData = with_config(STRICT)(TypedDict("WintersfeastcandleSaveData", {
-    "eventstate": NotRequired[JsonValue],
+    "eventstate": NotRequired[str],
     "hascheer": NotRequired[StrictBool],
     "pendinggifttypes": NotRequired[JsonValue],
 }))

@@ -2516,6 +2516,7 @@
           "x-dst-lua": "prefabs/carrat.lua:118"
         },
         "color": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -2934,9 +2935,6 @@
           "x-dst-lua": "prefabs/chester.lua:566"
         }
       },
-      "required": [
-        "ChesterState"
-      ],
       "additionalProperties": false
     },
     "chester_eyebone": {
@@ -3157,6 +3155,7 @@
           "x-dst-lua": "prefabs/crabking.lua:589"
         },
         "freezetime": {
+          "type": "number",
           "x-dst-sources": [
             "static"
           ],
@@ -4718,12 +4717,14 @@
       "type": "object",
       "properties": {
         "bank": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
           "x-dst-lua": "prefabs/gingerbreadhouse.lua:82"
         },
         "build": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -5441,6 +5442,7 @@
       "type": "object",
       "properties": {
         "anim": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -7713,6 +7715,7 @@
           "x-dst-lua": "prefabs/pigman.lua:705"
         },
         "build": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -9592,7 +9595,10 @@
           "x-dst-lua": "prefabs/sharkboi.lua:601"
         },
         "reward": {
-          "type": "number",
+          "type": [
+            "number",
+            "string"
+          ],
           "x-dst-sources": [
             "static"
           ],
@@ -10115,6 +10121,7 @@
       "type": "object",
       "properties": {
         "size": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -12397,6 +12404,7 @@
       "type": "object",
       "properties": {
         "eventstate": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],

@@ -568,7 +568,7 @@ export interface CarratPlantedSaveData {
   /** static. prefabs/carrat.lua:118. */
   beefalo_carrat?: boolean;
   /** static. prefabs/carrat.lua:115. */
-  color?: unknown;
+  color?: string;
   /** static. prefabs/carrat.lua:121. */
   has_trained: boolean;
   /** static. prefabs/carrat.lua:120. */
@@ -700,7 +700,7 @@ export interface ChestMimicRuinsspawnTrackerSaveData {
 /** chester. */
 export interface ChesterSaveData {
   /** runtime, save, static. prefabs/chester.lua:566. */
-  ChesterState: string;
+  ChesterState?: string;
 }
 
 /** chester_eyebone. */
@@ -778,7 +778,7 @@ export interface CrabkingSaveData {
   /** save, static. prefabs/crabking.lua:589. */
   damagetotal?: number;
   /** static. prefabs/crabking.lua:597. */
-  freezetime?: unknown;
+  freezetime?: number;
   /** save, static. prefabs/crabking.lua:586. */
   healthpercent: number;
   /** static. prefabs/crabking.lua:593. */
@@ -1298,9 +1298,9 @@ export interface GiftsurprisenojiggleSaveData {
 /** gingerbreadhouse. */
 export interface GingerbreadhouseSaveData {
   /** static. prefabs/gingerbreadhouse.lua:82. */
-  bank: unknown;
+  bank: string;
   /** static. prefabs/gingerbreadhouse.lua:81. */
-  build: unknown;
+  build: string;
   /** static. prefabs/gingerbreadhouse.lua:84. */
   burnt?: boolean;
 }
@@ -1516,7 +1516,7 @@ export interface HutchFishbowlSaveData {
 /** ice. */
 export interface IceSaveData {
   /** static. prefabs/inv_rocks_ice.lua:9. */
-  anim: unknown;
+  anim: string;
 }
 
 /** icehound. */
@@ -2300,7 +2300,7 @@ export interface PigguardSaveData {
   /** static. prefabs/pigman.lua:705. */
   _pigtokeninitialized: boolean;
   /** static. prefabs/pigman.lua:704. */
-  build: unknown;
+  build: string;
   /** static. prefabs/pigman.lua:703. */
   franken?: boolean;
 }
@@ -2950,7 +2950,7 @@ export interface SharkboiSaveData {
   /** static. prefabs/sharkboi.lua:601. */
   mane?: number;
   /** static. prefabs/sharkboi.lua:604. */
-  reward?: number;
+  reward?: number | string;
   /** static. prefabs/sharkboi.lua:606. */
   skaterhatgiven?: boolean;
   /** static. prefabs/sharkboi.lua:605. */
@@ -3124,7 +3124,7 @@ export interface SmallghostSaveData {
 /** snowman. */
 export interface SnowmanSaveData {
   /** static. prefabs/snowman.lua:573. */
-  size?: unknown;
+  size?: string;
   /** static. prefabs/snowman.lua:576. */
   waxed?: boolean;
 }
@@ -3927,7 +3927,7 @@ export interface WintersfeastbugSaveData {
 /** wintersfeastcandle. */
 export interface WintersfeastcandleSaveData {
   /** static. prefabs/wintersfeastcandle.lua:626. */
-  eventstate?: unknown;
+  eventstate?: string;
   /** static. prefabs/wintersfeastcandle.lua:629. */
   hascheer?: boolean;
   /** static. prefabs/wintersfeastcandle.lua:632. */
