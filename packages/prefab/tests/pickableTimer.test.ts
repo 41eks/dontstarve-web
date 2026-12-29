@@ -138,3 +138,14 @@ it('restores a barren grass timer saved by pickable.lua and settles it at its de
   expect(onRegen).toHaveBeenCalledOnce();
   pickable.dispose();
 });
+
+it('cancels a scheduled timer by the Lua name of a task, distinct from expiring', () => {
+  const done = vi.fn();
+  const timer = new ComponentTimer(done);
+  timer.Cancel();
+  timer.start(5);
+  timer.Cancel();
+  scheduler.advance(10);
+  expect(done).not.toHaveBeenCalled();
+  expect(timer.snapshot.value).toEqual({ status: 'stopped' });
+});

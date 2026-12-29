@@ -69,6 +69,11 @@ export class ComponentTimer {
       this.state.set(Object.freeze({ status: 'stopped' }));
     }
   }
+
+  /** Lua's name for `stop()` on the task this timer stands for: scheduler.lua Periodic:Cancel. */
+  Cancel(): void {
+    this.stop();
+  }
 }
 
 export interface SavedNamedTimer {
