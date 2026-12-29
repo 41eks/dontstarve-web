@@ -38,6 +38,7 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 import { Update } from '../src/update';
+import { worldMap } from '../../../tests/fixtures/worldMap';
 
 type Graph = { enterState(name: string, params: unknown): void };
 
@@ -57,6 +58,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const isVisualGroundAtPoint = vi.fn(() => true);
+  worldMap({ IsVisualGroundAtPoint: isVisualGroundAtPoint });
   const spawnPrefab = vi.fn<(prefab: string, at: Vector3) => PrefabInstance | undefined>(() => undefined);
   const infested = vi.fn();
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
@@ -68,7 +70,6 @@ async function setup() {
       getWatchWorldContent: world.getWatchWorldContent,
       fx: { spawn: vi.fn(), attach: vi.fn(), shatter: vi.fn() } as never,
       fire: { spawn: vi.fn() } as never,
-      groundMap: { isVisualGroundAtPoint } as never,
       worldEvents: { emit: infested } as never,
       spawnGroundItem: vi.fn(),
       spawnPrefab,

@@ -53,7 +53,7 @@ type SoilDrinker = PrefabInstance & { readonly components: { readonly farmsoildr
 
 /** TheWorld as the manager reaches it. */
 export interface FarmingWorld {
-  readonly map: Pick<TurfMap, 'cellRange' | 'cellsOfTile' | 'tileCoordsAtPoint' | 'underTileAtCell'>;
+  readonly map: Pick<TurfMap, 'cellRange' | 'cellsOfTile' | 'GetTileCoordsAtPoint' | 'underTileAtCell'>;
   /** WORLD_TILES.FARMING_SOIL and the map's tile size. */
   readonly farmingSoilTile: number;
   readonly tileSize: number;
@@ -260,7 +260,8 @@ export class FarmingManager {
 
   /** Lua 183-192 */
   private OnRemoveSoilDrinker(drinker: SoilDrinker): void {
-    const index = this._drinkersgrid.GetIndex(...this.inst.map.tileCoordsAtPoint(drinker.getPosition()));
+    const { x, y, z } = drinker.getPosition();
+    const index = this._drinkersgrid.GetIndex(...this.inst.map.GetTileCoordsAtPoint(x, y, z));
     const soil_drinkers = this._drinkersgrid.GetDataAtIndex(index);
     if (soil_drinkers !== undefined) {
       soil_drinkers.delete(drinker);
@@ -272,7 +273,8 @@ export class FarmingManager {
 
   /** Lua 194-215 */
   private OnRegisterSoilDrinker(drinker: SoilDrinker): void {
-    const index = this._drinkersgrid.GetIndex(...this.inst.map.tileCoordsAtPoint(drinker.getPosition()));
+    const { x, y, z } = drinker.getPosition();
+    const index = this._drinkersgrid.GetIndex(...this.inst.map.GetTileCoordsAtPoint(x, y, z));
     let soil_drinkers = this._drinkersgrid.GetDataAtIndex(index);
     if (soil_drinkers === undefined) {
       soil_drinkers = new Set();
@@ -512,7 +514,7 @@ export class FarmingManager {
     restore?: readonly (boolean | undefined)[],
     test_only = false,
   ): boolean {
-    const [x, y] = this.inst.map.tileCoordsAtPoint(position);
+    const [x, y] = this.inst.map.GetTileCoordsAtPoint(position.x, position.y, position.z);
     const nutrients_overlay = this._overlaygrid.GetDataAtPoint(x, y);
     if (nutrients_overlay === undefined) {
       // The soil is depleted.
@@ -574,7 +576,9 @@ export class FarmingManager {
   /** Lua 461-470 */
   AddSoilMoistureAtPoint(position: ReadonlyVector3, moisture_delta: number): void {
     if (moisture_delta !== 0) {
-      const index = this._overlaygrid.GetIndex(...this.inst.map.tileCoordsAtPoint(position));
+      const index = this._overlaygrid.GetIndex(
+        ...this.inst.map.GetTileCoordsAtPoint(position.x, position.y, position.z),
+      );
       // A tile that is not used for farming needs no moisture.
       const nutrients_overlay = this._overlaygrid.GetDataAtIndex(index);
       if (nutrients_overlay !== undefined) {
@@ -586,7 +590,9 @@ export class FarmingManager {
 
   /** Lua 472-475 */
   IsSoilMoistAtPoint(position: ReadonlyVector3): boolean {
-    const soilmoisture = this._moisturegrid.GetDataAtPoint(...this.inst.map.tileCoordsAtPoint(position));
+    const soilmoisture = this._moisturegrid.GetDataAtPoint(
+      ...this.inst.map.GetTileCoordsAtPoint(position.x, position.y, position.z),
+    );
     return (soilmoisture !== undefined && soilmoisture > 0) || this.inst.state.wetness.value > 0;
   }
 

@@ -35,7 +35,6 @@ import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
 import { player, playerBody, playerInstance, disposePlayer } from './player';
 import { bindPlayerLocomotor, GetSpeedMultiplier, PlayerLimitsAllow } from '@dontstarve-web/prefab/player_common';
-import { IsPassableAtPoint } from '@dontstarve-web/prefab/walkablePlatformMap';
 import { isManagedBuildingId, type PlaceableBuildingInteractionChange } from './placeableBuilding';
 import { dstLighting, scene } from './universal';
 import { updateMovement } from './updatePlayerMovement';
@@ -81,13 +80,13 @@ function disposeTerrain(): void {
   ground.material.dispose();
 }
 
-const isGround = (x: number, z: number) => turfMap.isPassableAtPoint({ x, z });
+turfMap.BindSim(prefabs);
 const playerRadius = (playerBody.shapes[0] as CANNON.Sphere).radius;
 export const locomotor = new Locomotor(playerBody, {
   footprintRadius: playerRadius,
   // The ground, and the player collision wall of the platform the player stands on, or of every platform otherwise.
   isPassable: (x, z) => PlayerLimitsAllow(playerInstance, turfMap, x, z),
-  isDestinationPassable: (x, z) => IsPassableAtPoint(playerInstance.TheSim, isGround, x, z),
+  isDestinationPassable: (x, z) => turfMap.IsPassableAtPoint(x, 0, z),
   pathfinder,
   // player_common_extensions.lua.
   pathcaps: { player: true, ignorecreep: true },
@@ -140,7 +139,7 @@ export async function startScene(
 ) {
   playerInstance.locomotor = locomotor;
   bindPlayerLocomotor(playerInstance, locomotor, {
-    IsVisualGroundAtPoint: (x, z) => turfMap.isVisualGroundAtPoint({ x, z }),
+    IsVisualGroundAtPoint: (x, z) => turfMap.IsVisualGroundAtPoint(x, 0, z),
   });
   const clockUpdater = createWorldClockUpdater(
     worldState,
@@ -326,7 +325,6 @@ export async function startScene(
       TheFocalPoint,
       isCave,
       shard: shardLink,
-      groundMap: turfMap,
       spawnPrefab: (prefab, position, skinId) => target.registry.SpawnPrefab(prefab, position, skinId),
       spawnItem: state => inventory.entities.create(state),
       // What the player's states and callbacks SpawnPrefab at it or parented to it.

@@ -38,7 +38,6 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import { BurnableBinding } from './treeFire';
-import { GetPlatformAtPoint } from './walkablePlatformMap';
 
 export const OAR_ID = CONFIG.prefab;
 export const OAR_MAX_USES = CONFIG.finiteUses.maxUses;
@@ -104,10 +103,6 @@ const UseModifier: ModifyUse = (uses, action, doer) =>
     ? uses * CONFIG.rowing.masterCrewmanMultiplier
     : uses;
 
-/** The platform half of Map:IsOceanAtPoint and Map:IsPassableAtPoint, which `map` leaves out. */
-const onPlatform = (inst: ItemEntity) =>
-  GetPlatformAtPoint(inst.TheSim, inst.position.x, inst.position.z) !== undefined;
-
 const [front, back] = CONFIG.floater.effects;
 const rippleEffects = [
   { ...front, clip: front.clips[front.clip].name },
@@ -134,7 +129,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.idle].name, CONFIG.loop);
   const floater = MakeInventoryFloatable(inst, CONFIG.floater.size, undefined, CONFIG.floater.scale);
   floater.BindWorld({
-    isOceanAtPoint: position => map.isOceanAtPoint(position) && !onPlatform(inst),
+    isOceanAtPoint: position => map.isOceanAtPoint(position),
     SpawnSplash: position => world.fx?.spawn('splash', position),
   });
   bindFloatFx(inst, floater, sprites, WORLD_SCALE, rippleEffects);
@@ -160,7 +155,7 @@ function fn(world: ItemPrefabWorld, sprites: SpriteResources): ReturnType<LuaFac
 
   addComponent(inst, 'inventoryitemmoisture', InventoryItemMoisture, inst);
   inst.components.inventoryitem.BindLandingWorld({
-    ShouldEntitySink: (item, sinks) => !onPlatform(item) && ShouldEntitySink(item, sinks, map),
+    ShouldEntitySink: (item, sinks) => ShouldEntitySink(item, sinks, map),
     SinkEntity,
   });
   inst.ListenForEvent('enterlimbo', () => inst.components.inventoryphysics.Stop());

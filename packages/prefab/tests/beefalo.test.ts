@@ -44,7 +44,7 @@ import { deserializeSave } from '../../../src/save/deserialize';
 import { serializeSave } from '../../../src/save/serialize';
 import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 
-const OPEN_GROUND = { isLandTileAtPoint: () => true, isOceanAtWorld: () => false };
+const OPEN_GROUND = { IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false };
 const DAY = 480;
 
 afterEach(() => {

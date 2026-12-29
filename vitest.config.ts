@@ -16,7 +16,11 @@ export default defineConfig({
   ],
   test: {
     include: ['packages/*/tests/**/*.test.{ts,mjs}', 'tests/integration/**/*.test.ts'],
-    setupFiles: ['./tests/fixtures/resetAnimationAssets.ts', './tests/fixtures/resetScheduler.ts'],
+    setupFiles: [
+      './tests/fixtures/resetAnimationAssets.ts',
+      './tests/fixtures/resetScheduler.ts',
+      './tests/fixtures/resetTheWorld.ts',
+    ],
     // Transforming the module graph takes most of a run. Keep the results in node_modules/.vitest-cache, keyed by each
     // file's contents, so that later runs of this checkout reuse them.
     fsModuleCache: true,

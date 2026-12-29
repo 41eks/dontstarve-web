@@ -41,7 +41,7 @@ const steps = [
   family(
     'pocketwatch_portal',
     'pocketWatchPortalRegistration',
-    '{ shard: services.shardLink, groundMap: services.turfMap, spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position) }',
+    '{ shard: services.shardLink, spawnPrefab: (prefab, position) => target.prefabs.spawn(prefab, position) }',
   ),
   step('plants', 'registerBulbPlants'),
   step('terrain', 'registerStalagmites'),
@@ -195,7 +195,7 @@ const steps = [
   family(
     'beehive',
     'beehiveRegistration',
-    '{ getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.isOceanAtWorld(position), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.isLandTileAtPoint(position) }',
+    '{ getWatchWorldContent: services.worldState.getWatchWorldContent, fx: services.worldFx, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
   ),
   step('creatures', 'registerSlurtleholes'),
   family('shadow_forge', 'shadowForgeRegistration'),
@@ -205,7 +205,7 @@ const steps = [
   family(
     'wasphive',
     'wasphiveRegistration',
-    '{ getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.isOceanAtWorld(position), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.isLandTileAtPoint(position) }',
+    '{ getWatchWorldContent: services.worldState.getWatchWorldContent, fire: services.prefabFire, spawnGroundItem: services.groundItems.spawnGroundItem, isOcean: position => services.turfMap.IsOceanTileAtPoint(position.x, position.y, position.z), spawnChild: (prefab, position) => target.prefabs.spawn(prefab, position), isWalkable: position => services.turfMap.IsLandTileAtPoint(position.x, position.y, position.z) }',
   ),
   family('oceanvine_deco', 'oceanVineDecoRegistration'),
   step('buildings', 'registerAtriumFence'),

@@ -407,7 +407,6 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

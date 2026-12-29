@@ -21,8 +21,6 @@ const NO_SHARD: WorldMigratorShard = {
 };
 
 export interface CaveExitWorld {
-  /** TheWorld.Map, which GetMigrationPortalLocation reads beside this portal. */
-  groundMap?: PrefabWorldContext['groundMap'];
   /** The shard link behind the stairs; without it the destination is never available. */
   shard?: PrefabWorldContext['shard'];
 }

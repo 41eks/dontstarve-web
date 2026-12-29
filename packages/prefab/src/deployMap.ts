@@ -3,6 +3,7 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import type { DeployMap } from '../../componets/src/deployable';
 import { createDockWorld } from './dock_kit';
 import {
+  BOAT_NO_BUILD_BORDER_RADIUS,
   DEPLOY_IGNORE_TAGS,
   IsDeployPointClear,
   IsDeployPointClear2,
@@ -22,14 +23,14 @@ const BOAT_IGNORE_TAGS = [...DEPLOY_IGNORE_TAGS, '_inventoryitem'];
 
 /** Map:IsSurroundedByWater(x, y, z, radius), with the radius in DST units: ocean at the corners, edges and inside. */
 export function IsSurroundedByWater(
-  turf: Pick<TurfMap, 'isOceanAtWorld'>,
+  turf: Pick<TurfMap, 'IsOceanTileAtPoint'>,
   x: number,
   z: number,
   radius: number,
 ): boolean {
   radius = radius + 1; //add 1 to radius for map overhang, way cheaper than doing an IsVisualGround test
   const num_edge_points = Math.ceil((radius * 2) / 4) - 1;
-  const ocean = (dx: number, dz: number) => turf.isOceanAtWorld({ x: x + dx * WORLD_SCALE, z: z + dz * WORLD_SCALE });
+  const ocean = (dx: number, dz: number) => turf.IsOceanTileAtPoint(x + dx * WORLD_SCALE, 0, z + dz * WORLD_SCALE);
   //test the corners first
   if (!ocean(radius, radius) || !ocean(-radius, radius) || !ocean(radius, -radius) || !ocean(-radius, -radius)) {
     return false;
@@ -104,18 +105,29 @@ export function createDeployMap({
     deployPlow: (point, inst) => inst instanceof ItemEntity && (farm?.deploy(point, inst) ?? false),
     canDeployDock: point => docks.canDeployDock(point),
     createDock: point => docks.createDock(point),
-    isPassableAtPoint: point => turf.isPassableAtPoint(point),
-    isOceanTileAtPoint: point => turf.isOceanAtWorld(point),
+    isPassableAtPoint: point => turf.IsPassableAtPoint(point.x, point.y, point.z),
+    isOceanTileAtPoint: point => turf.IsOceanTileAtPoint(point.x, point.y, point.z),
     canPlaceTurf: point => turf.canPlaceTurf(point),
-    GetTileAtPoint: point => turf.getTileAtWorld(point),
-    setTile: (col, row, tileId) => turf.setTile(col, row, tileId as Parameters<TurfMap['setTile']>[2]),
-    tileCenter: point => turf.tileCenter(point),
+    GetTileAtPoint: point => turf.GetTileAtPoint(point.x, point.y, point.z),
+    setTile: (col, row, tileId) => turf.SetTile(col, row, tileId as Parameters<TurfMap['SetTile']>[2]),
+    tileCenter: point => {
+      const [x, , z] = turf.GetTileCenterPoint(point.x, point.y, point.z);
+      return { x, z };
+    },
     // map.lua CanDeployAtPoint.
     canDeployAtPoint: (point, inst, spacing) =>
-      turf.isPassableAtPoint(point) && IsDeployPointClear(ents, point, inst, spacing),
+      turf.IsPassableAtPointWithPlatformRadiusBias(
+        point.x,
+        point.y,
+        point.z,
+        false,
+        false,
+        BOAT_NO_BUILD_BORDER_RADIUS,
+        true,
+      ) && IsDeployPointClear(ents, point, inst, spacing),
     // map.lua CanDeployBoatAtPointInWater, without a mouseover.
     canDeployBoatAtPointInWater: (point, _inst, { boat_radius, boat_extra_spacing, min_distance_from_land }) => {
-      const tile = turf.getTileAtWorld(point);
+      const tile = turf.GetTileAtPoint(point.x, point.y, point.z);
       if (!isLandTile(tile) && !isOceanTile(tile)) {
         return false;
       }
@@ -133,7 +145,7 @@ export function createDeployMap({
     },
     // map.lua CanDeployAtPointInWater, without a mouseover.
     canDeployAtPointInWater: (point, _inst, { land, boat, radius }) => {
-      const tile = turf.getTileAtWorld(point);
+      const tile = turf.GetTileAtPoint(point.x, point.y, point.z);
       return (
         (isLandTile(tile) || isOceanTile(tile)) &&
         !isPlatformNear(ents, point, radius + boat) &&
@@ -147,7 +159,15 @@ export function createDeployMap({
     canDeployWall: (point, inst) => {
       const slot = snapWallPoint(point);
       return (
-        turf.isPassableAtPoint(slot) &&
+        turf.IsPassableAtPointWithPlatformRadiusBias(
+          slot.x,
+          slot.y,
+          slot.z,
+          false,
+          false,
+          BOAT_NO_BUILD_BORDER_RADIUS,
+          false,
+        ) &&
         IsDeployPointClear(ents, slot, inst, WALL_SLOT_SIZE, (other, pt, spacing) => {
           if (other.hasTag('wall') || other.hasTag('player')) {
             return snapWallPoint(other.position).equals(slot);

@@ -3,6 +3,7 @@
 import { createTurfGround } from '@dontstarve-web/prefab/turf';
 import { Pathfinder } from '@dontstarve-web/prefab/pathfinder';
 import { TurfMap, WORLD_TILES } from '@dontstarve-web/prefab/turfMap';
+import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 import { WorldTopology } from '@dontstarve-web/prefab/topology';
 import { GroundDisplay } from '@dontstarve-web/display';
 import { initialSave } from './save/initialSave';
@@ -20,6 +21,7 @@ export const turfMap = new TurfMap(
   initialSave.world.map.tiles,
   initialSave.world.map.defaultTileId,
 );
+TheWorld.BindMap(turfMap);
 /** TheWorld.topology and the map's per-tile node IDs. */
 export const worldTopology = new WorldTopology(initialSave.world.map.topology);
 /** TheWorld.Pathfinder. */

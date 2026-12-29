@@ -56,6 +56,7 @@ function setup(tiles = oceanTiles()) {
     mouseActions: new PlayerActionPicker(new PointerRaycaster({ camera, renderer })),
   } as unknown as WorldContext;
   const ents = mapEntities(world.scene);
+  turf.BindSim(ents);
   return { turf, world, ents, docks: createDockWorld(turf, ents) };
 }
 
@@ -69,9 +70,9 @@ it('deploys only on ocean touching land or a dock, covers the ocean tile and sur
   expect(docks.canDeployDock(centre(2, 0))).toBe(false); // open water, no adjacent land or dock
   expect(docks.canDeployDock(centre(0, 0))).toBe(true); // shore
   docks.createDock(centre(0, 0));
-  expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
+  expect(turf.GetTile(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
   expect(turf.underTileAtCell(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
-  expect(turf.isOceanAtWorld({ x: 6, z: 6 })).toBe(false);
+  expect(turf.IsOceanTileAtPoint(6, 0, 6)).toBe(false);
   expect(docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
 
   // The new dock extends the reach one tile at a time.
@@ -80,7 +81,7 @@ it('deploys only on ocean touching land or a dock, covers the ocean tile and sur
   expect(docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false); // touches only the dock at (0, 0)
 
   const restored = setup(turf.exportTiles());
-  expect(restored.turf.tileIdAtCell(1, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
+  expect(restored.turf.GetTile(1, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
   expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
   expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false);
   expect(restored.docks.canDeployDock(centre(2, 0))).toBe(true);
@@ -185,9 +186,9 @@ it('walks to the shore through DEPLOY, reaches over the water, consumes one kit 
     // actions.lua ExtraDeployDist: 1.1 + DEPLOYSPACING.DEFAULT (2) + 1 DST units, from land to an ocean point.
     expect(actor.graph.stateName).toBe('doshortaction');
     scheduler.advance(5 / 30);
-    expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
+    expect(turf.GetTile(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
     scheduler.advance(1 / 30);
-    expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
+    expect(turf.GetTile(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
     expect(setParameter).toHaveBeenCalledWith('intensity', 0.8);
     expect(inventory.get(cursorSlotAddress())?.count).toBe(1);
 

@@ -12,6 +12,7 @@ import {
   angleConstant,
   clockCall,
   isChoice,
+  mapQuery,
   childOfGetParent,
   coordinatesOf,
   draftEntityCall,
@@ -21,6 +22,7 @@ import {
   draftTableInsert,
   draftTableRemove,
   DST_API,
+  isVector,
 } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
@@ -291,6 +293,19 @@ export function createStateDrafter(
       const clock = clockCall(node);
       if (clock !== undefined) {
         return clock;
+      }
+      const query = mapQuery(
+        node,
+        (arg, method) => {
+          // A position in unknown or DST units is left to the port; GetTile takes cells.
+          const isKnown =
+            method === 'GetTile' || arg.value === 0 || arg.type === 'BooleanLiteral' || fact(arg)?.unit === 'world';
+          return isKnown ? syntax.draftExpression(arg, self) : undefined;
+        },
+        vector => (isVector(vector) ? syntax.draftExpression(vector, self) : undefined),
+      );
+      if (query) {
+        return query.code;
       }
       const found = findEntities(node, self);
       if (found !== undefined) {

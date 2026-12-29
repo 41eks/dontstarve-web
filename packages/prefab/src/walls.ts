@@ -29,6 +29,7 @@ import { snapWallPoint, TILE_SIZE } from './tile';
 import { BurnableBinding } from './treeFire';
 import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /** DST distance unit in world units. */
 const UNIT = TILE_SIZE / 4;
@@ -207,12 +208,11 @@ const ValidRepairFn: Lua.ValidRepairFn = inst => {
   if (inst.physics.IsActive()) {
     return true;
   }
-  const map = inst.worldServices?.groundMap,
-    { position } = inst;
-  if (!map || map.isLandTileAtPoint(position)) {
+  const { position } = inst;
+  if (TheWorld.Map.IsLandTileAtPoint(position.x, position.y, position.z)) {
     return true;
   }
-  if (map.isVisualGroundAtPoint(position)) {
+  if (TheWorld.Map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
     const cell = (value: number) => Math.floor(value / UNIT);
     for (const v of inst.TheSim.FindEntities(position, CONFIG.repairSearchRadius * UNIT, PLAYER_TAGS)) {
       if (v !== inst && v.IsVisible() && v.entityParent === undefined) {

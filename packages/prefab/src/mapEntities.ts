@@ -1,6 +1,5 @@
 import type { EntityQuery, PrefabInstance } from './prefabInstance';
 import { WORLD_SCALE } from './tile';
-import { IsPassableAtPointWithPlatformRadiusBias } from './walkablePlatformMap';
 import type { TurfMap } from './turfMap';
 import type { ReadonlyVector3 } from './transform';
 
@@ -81,7 +80,7 @@ export function IsPointNearHole(ents: EntityQuery, pt: ReadonlyVector3, range = 
 }
 
 /** TUNING.BOAT.NO_BUILD_BORDER_RADIUS, in DST units: the boat search is narrowed, keeping builds off the rim. */
-const BOAT_NO_BUILD_BORDER_RADIUS = -0.2;
+export const BOAT_NO_BUILD_BORDER_RADIUS = -0.2;
 
 /**
  * Map:CanDeployRecipeAtPoint for the ported BUILDMODE.LAND recipes (no testfn or overridecandeployrecipeatpointfn):
@@ -90,17 +89,19 @@ const BOAT_NO_BUILD_BORDER_RADIUS = -0.2;
  */
 export function CanDeployRecipeAtPoint(
   ents: EntityQuery,
-  turf: Pick<TurfMap, 'isLandTileAtPoint'>,
+  turf: Pick<TurfMap, 'IsPassableAtPointWithPlatformRadiusBias'>,
   point: ReadonlyVector3,
   minSpacing = 3.2,
 ): boolean {
   return (
-    IsPassableAtPointWithPlatformRadiusBias(
-      ents,
-      (x, z) => turf.isLandTileAtPoint({ x, z }),
+    turf.IsPassableAtPointWithPlatformRadiusBias(
       point.x,
+      point.y,
       point.z,
+      false,
+      false,
       BOAT_NO_BUILD_BORDER_RADIUS,
+      true,
     ) && IsDeployPointClear(ents, point, undefined, minSpacing * WORLD_SCALE)
   );
 }

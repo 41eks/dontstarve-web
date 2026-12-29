@@ -78,6 +78,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { RainDomeWatcher } from '../../componets/src/raindomewatcher';
 import { AreaAware, type AreaAwareWorld } from '../../componets/src/areaaware';
 import { PlayerVision } from '../../componets/src/playervision';
+import { TheWorld } from './TheWorld';
 
 /** tuning.lua WILSON_HEALTH / WILSON_HUNGER / WILSON_SANITY, the player_common.lua defaults. Older saves may omit all stats. */
 export const WILSON_HEALTH = 150;
@@ -410,7 +411,7 @@ export class PlayerInstance extends PrefabInstance {
   /** drownable:IsOverWater() */
   // conventions-allow instance-method: components/drownable.lua IsOverWater, whose component players do not have yet
   IsOverWater(): boolean {
-    return this.worldServices?.groundMap?.isVisualGroundAtPoint(this.position) === false;
+    return !TheWorld.Map.IsVisualGroundAtPoint(this.position.x, this.position.y, this.position.z);
   }
   resurrect_multiplier?: number;
   /** player_common_extensions.lua OnPlayerDeath: where a second chance watch takes the ghost. */
@@ -876,19 +877,19 @@ function GetHopDistance(speed_mult: number): number {
  */
 export function PlayerLimitsAllow(
   inst: PlayerInstance,
-  turf: Pick<TurfMap, 'isPassableAtPoint' | 'isOceanAtWorld'>,
+  turf: Pick<TurfMap, 'IsPassableAtPoint' | 'IsOceanTileAtPoint'>,
   x: number,
   z: number,
 ): boolean {
   const mask = inst.physics.json.value!.mask;
   const crossesShore = (mask & COLLISION.LAND_OCEAN_LIMITS) === 0;
-  if (crossesShore && turf.isOceanAtWorld({ x, z })) {
+  if (crossesShore && turf.IsOceanTileAtPoint(x, 0, z)) {
     return true;
   }
   const platform = inst.GetCurrentPlatform();
   return (
     ((mask & COLLISION.BOAT_LIMITS) === 0 || PlayerCollisionAllows(inst.TheSim, platform, x, z)) &&
-    ((platform !== undefined && !crossesShore) || turf.isPassableAtPoint({ x, z }))
+    ((platform !== undefined && !crossesShore) || turf.IsPassableAtPoint(x, 0, z, false, true))
   );
 }
 

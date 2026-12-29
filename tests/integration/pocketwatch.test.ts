@@ -80,9 +80,7 @@ async function setup() {
   const shard = { worldid: 'Master', isWorldAvailable: vi.fn(() => true), isWorldFull: () => false, migratePlayer };
   const spawnPrefab = (name: string, position: { x: number; y: number; z: number }) =>
     items.prefabs.spawn(name, new THREE.Vector3(position.x, position.y, position.z));
-  items.prefabs.register(
-    pocketWatchPortalPrefabs({ shard, spawnPrefab, groundMap: { isLandTileAtPoint: () => true } as never }),
-  );
+  items.prefabs.register(pocketWatchPortalPrefabs({ shard, spawnPrefab }));
   Object.assign(items.world, { shard });
   inst.BindWorld({ spawnPrefab: items.world.spawnPrefab, shard });
   inst.SpawnPrefab = (name, position) => items.prefabs.spawn(name, position);

@@ -13,7 +13,6 @@ import { COLLISION } from '../../packages/componets/src/physicsState';
 import { Locomotor } from '../../packages/prefab/src/locomotor';
 import { bindPlayerLocomotor, PlayerLimitsAllow, startMovement } from '../../packages/prefab/src/player_common';
 import { TurfMap, WORLD_TILES, type TurfTileSave } from '../../packages/prefab/src/turfMap';
-import { IsPassableAtPoint } from '../../packages/prefab/src/walkablePlatformMap';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { updateMovement } from '../../src/updatePlayerMovement';
 import { advancePlayer, createPlayerPrefab, playerEnts } from '../fixtures/playerVisual';
@@ -45,12 +44,12 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     tileId: WORLD_TILES.OCEAN_COASTAL,
   }));
   const turf = new TurfMap(240, tiles);
-  const isGround = (x: number, z: number) => turf.isPassableAtPoint({ x, z });
   // The land's overhang reaches about a DST unit into col 0; the rim is about another DST unit off it, within a hop,
   // which passes over its first landing point.
   const { model, instance, body } = await createPlayerPrefab('/dst/data/anim', new CANNON.World(), {});
   const ents = playerEnts(instance);
   const { prefabs } = ents;
+  turf.BindSim(prefabs);
   const walkableplatformmanager = new WalkablePlatformManager(turf, () => [instance]);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager }));
   const boat = prefabs.spawn(BOAT_ID, new THREE.Vector3(19.5, 0, 0));
@@ -63,11 +62,11 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     const locomotor = new Locomotor(body, {
       footprintRadius: radius,
       isPassable: (x, z) => PlayerLimitsAllow(instance, turf, x, z),
-      isDestinationPassable: (x, z) => IsPassableAtPoint(instance.TheSim, isGround, x, z),
+      isDestinationPassable: (x, z) => turf.IsPassableAtPoint(x, 0, z),
     });
     instance.locomotor = locomotor;
     bindPlayerLocomotor(instance, locomotor, {
-      IsVisualGroundAtPoint: (x, z) => turf.isVisualGroundAtPoint({ x, z }),
+      IsVisualGroundAtPoint: (x, z) => turf.IsVisualGroundAtPoint(x, 0, z),
     });
     const move = updateMovement(fixedCamera(45), model, body, locomotor);
     const states = new Set<string>();
@@ -103,7 +102,10 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     instance.ListenForEvent('got_off_platform', () => platformEvents.push('off'));
 
     // The deck is a destination though it is over the ocean: Map:IsPassableAtPoint counts the platform.
-    expect(isGround(19.5, 0)).toBe(false);
+    expect(turf.IsPassableAtPoint(19.5, 0, 0)).toBe(true);
+    expect(turf.IsPassableAtPoint(19.5, 0, 0, false, true)).toBe(false);
+    expect(turf.IsOceanAtPoint(19.5, 0, 0)).toBe(false);
+    expect(turf.IsOceanAtPoint(19.5, 0, 0, true)).toBe(true);
     walkTo(19.5, 240);
     expect([...states]).toEqual(expect.arrayContaining(['hop_pre', 'hop_loop', 'hop_pst']));
     expect(instance.GetCurrentPlatform()).toBe(boat);
@@ -137,7 +139,7 @@ it('hops the player from the shore onto a boat, walks its deck inside the rim, a
     expect(instance.GetCurrentPlatform()).toBeUndefined();
     expect(platformEvents).toEqual(['on', 'off']);
     expect((boat as BoatInstance).components.walkableplatform.GetPlayersOnPlatform().size).toBe(0);
-    expect(isGround(instance.position.x, instance.position.z)).toBe(true);
+    expect(turf.IsPassableAtPoint(instance.position.x, 0, instance.position.z)).toBe(true);
     expect(instance.position.x).toBeCloseTo(-12, 0);
 
     // A ghost floats over the shore and across the boat without hopping, which would give it a living player's mask.

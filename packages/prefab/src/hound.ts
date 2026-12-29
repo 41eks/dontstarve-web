@@ -56,6 +56,7 @@ import {
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
@@ -131,9 +132,6 @@ export type HoundWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fi
     Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player' | 'worldEvents' | 'spawnPrefab' | 'spawnGroundItem'>
   > & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    /** TheWorld.Map: the shore an amphibious hound crosses, and the ocean its brain may walk to. */
-    groundMap?: NonNullable<PrefabWorldContext['groundMap']> &
-      Pick<import('./turfMap').TurfMap, 'isPassableAtPoint' | 'isOceanAtPoint'>;
     /** Map:IsPassableAtPoint and IsAboveGroundAtPoint, for the brains. */
     isWalkable(position: Vector3): boolean;
     spawnLoot: LootSpawn;
@@ -246,7 +244,7 @@ export class HoundInstance extends PrefabInstance {
 
   // conventions-allow instance-method: TheWorld.Map:IsVisualGroundAtPoint for CommonStates' amphibious hop states
   IsVisualGroundAtPoint(point: ReadonlyVector3): boolean {
-    return this.worldServices?.groundMap?.isVisualGroundAtPoint(point as Vector3) ?? true;
+    return TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z);
   }
 
   // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
@@ -562,14 +560,13 @@ export function BindHoundWorld(inst: HoundInstance, world: HoundWorld): void {
     player: world.player,
     worldEvents: world.worldEvents,
     spawnPrefab: world.spawnPrefab,
-    groundMap: world.groundMap,
     hounded: world.hounded,
   });
   inst.fx = world.fx;
   // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
   inst.world = CreateBrainWorld(inst, {
     isPassableAtPoint: (p, allowWater) =>
-      world.isWalkable(p) || (allowWater === true && world.groundMap?.isOceanAtPoint(p) === true),
+      world.isWalkable(p) || (allowWater === true && TheWorld.Map.IsOceanAtPoint(p.x, p.y, p.z)),
   });
 }
 
@@ -591,9 +588,9 @@ export function SetHoundArt(
 }
 
 /** AddComponent("amphibiouscreature") with SetBanks(bank, bank.."_water"). */
-export function AddAmphibiousCreature(inst: HoundInstance, world: HoundWorld): AmphibiousCreature {
+export function AddAmphibiousCreature(inst: HoundInstance): AmphibiousCreature {
   const amphibiouscreature = addComponent(inst, 'amphibiouscreature', AmphibiousCreature, {
-    IsPassableAtPoint: p => world.groundMap?.isPassableAtPoint(p) ?? true,
+    IsPassableAtPoint: p => TheWorld.Map.IsPassableAtPoint(p.x, p.y, p.z),
     IsVisualGroundAtPoint: p => inst.IsVisualGroundAtPoint(p),
   });
   amphibiouscreature.SetBanks(CONFIG.bank, WATER_BANK);
@@ -742,7 +739,7 @@ function fncommon(
     embarker.embark_speed = tuning.HOUND_SPEED;
     embarker.antic = true;
     locomotor.SetAllowPlatformHopping(true);
-    const amphibiouscreature = AddAmphibiousCreature(inst, world);
+    const amphibiouscreature = AddAmphibiousCreature(inst);
     amphibiouscreature.SetEnterWaterFn(() => OnEnterWater(inst));
     amphibiouscreature.SetExitWaterFn(() => OnExitWater(inst));
   }

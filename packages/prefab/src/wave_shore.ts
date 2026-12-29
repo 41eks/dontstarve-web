@@ -8,7 +8,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
 import { isLandTile, isOceanTile } from './turfMap';
 import { LuaMath } from './util';
-import type { PrefabWorldContext } from './worldContext';
+import { TheWorld } from './TheWorld';
 
 export const WAVE_SHORE_ID = 'wave_shore' as const;
 
@@ -24,28 +24,23 @@ const WAVE_TINT_AMOUNT = 0.8;
 const small = ['idle_small', 'idle_small2', 'idle_small3', 'idle_small4'] as const;
 const smallsize = small.length;
 
-/** TheWorld as the wave reads it: TheWorld.Map's tiles. */
-export type WaveShoreWorld = Required<Pick<PrefabWorldContext, 'groundMap'>>;
-
 export class WaveShoreInstance extends PrefabInstance {
   /** Lua 65: `inst.SetAnim`, which wavemanager.lua calls once the wave has its position and rotation. */
   SetAnim!: () => void;
 }
 
 /** Lua 9-33 */
-function SetAnim(inst: WaveShoreInstance, world: WaveShoreWorld): void {
+function SetAnim(inst: WaveShoreInstance): void {
   // Lua 10
   const { x: ex, y: ey, z: ez } = inst.getPosition();
   // Lua 11
   const bearing = -(inst.rotation + 90) * DEGREES;
 
   // Lua 13
-  const map = world.groundMap;
+  const map = TheWorld.Map;
   // Lua 14-17: the tiles one DST unit away, 45 and 90 degrees to each side.
   const tileAt = (angle: number): number =>
-    map.tileIdAtCell(
-      ...map.tileCoordsAtPoint({ x: ex + WORLD_SCALE * Math.cos(angle), z: ez + WORLD_SCALE * Math.sin(angle) }),
-    );
+    map.GetTileAtPoint(ex + WORLD_SCALE * Math.cos(angle), 0, ez + WORLD_SCALE * Math.sin(angle));
   const r45 = tileAt(bearing - 0.25 * Math.PI);
   const r90 = tileAt(bearing - 0.5 * Math.PI);
   const l45 = tileAt(bearing + 0.25 * Math.PI);
@@ -81,7 +76,7 @@ function SetAnim(inst: WaveShoreInstance, world: WaveShoreWorld): void {
 }
 
 /** Lua 35-68 */
-function fn(world: WaveShoreWorld): WaveShoreInstance {
+function fn(): WaveShoreInstance {
   // Lua 36: CreateEntity(), as the wave's own instance class; its art lies OnGround and does not face the camera.
   const inst = new WaveShoreInstance(WAVE_SHORE_ID, new SpriteState({ name: '', none: true }));
   // Lua 37: AddTransform is part of PrefabInstance construction. Lua 38: AddAnimState, on the logical clock of the
@@ -119,19 +114,17 @@ function fn(world: WaveShoreWorld): WaveShoreInstance {
   inst.persists = false;
 
   // Lua 65
-  inst.SetAnim = () => SetAnim(inst, world);
+  inst.SetAnim = () => SetAnim(inst);
 
   // Lua 67
   return inst;
 }
 
 /** Lua 70 */
-export function waveShorePrefabs(
-  world: WaveShoreWorld,
-): Readonly<Record<typeof WAVE_SHORE_ID, PrefabEntityDefinition<WaveShoreInstance>>> {
+export function waveShorePrefabs(): Readonly<Record<typeof WAVE_SHORE_ID, PrefabEntityDefinition<WaveShoreInstance>>> {
   return {
     [WAVE_SHORE_ID]: {
-      fn: () => fn(world),
+      fn,
       assets: { animationArchive: ART.archive, buildArchives: [ART.archive], bank: ART.bank },
       targetable: false,
     },

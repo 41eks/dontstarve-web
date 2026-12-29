@@ -1,4 +1,3 @@
-import type { PrefabWorldContext } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { groundLootSpawner } from './groundPrefab';
@@ -32,8 +31,6 @@ const BACKGROUND_MESH_ORDER = -0.5;
 export const CAVES_SHARD = 'Caves';
 
 export interface CaveEntranceWorld {
-  /** TheWorld.Map, which GetMigrationPortalLocation reads beside this portal. */
-  groundMap?: PrefabWorldContext['groundMap'];
   /** The shard link behind `cave_entrance_open`; without it the destination is never available. */
   shard?: WorldMigratorShard;
   /** lootdropper:DropLoot when the closed entrance is mined open; the loot's display loads its art. */
@@ -136,14 +133,8 @@ function open_fn(inst: CaveEntranceInstance): void {
 export function caveEntrancePrefabs(
   world: CaveEntranceWorld,
 ): Readonly<Record<CaveEntranceId, PrefabEntityDefinition<CaveEntranceInstance>>> {
-  // TheWorld as the entrances see it, one object for all of them: only the map is a world service here.
-  const services: Partial<PrefabWorldContext> = { groundMap: world.groundMap };
   const definition = (id: CaveEntranceId): PrefabEntityDefinition<CaveEntranceInstance> => ({
-    fn: position => {
-      const inst = new CaveEntranceInstance(id, world, position);
-      inst.BindWorld(services);
-      return inst;
-    },
+    fn: position => new CaveEntranceInstance(id, world, position),
     assets: { animationArchive: 'cave_entrance.zip', buildArchives: ['cave_entrance.zip'], bank: 'cave_entrance' },
     physics: { make: MakeObstaclePhysics, radius: PHYSICS_RADIUS },
     minimapIcon: id === CAVE_ENTRANCE_ID ? 'cave_closed.png' : 'cave_open.png',

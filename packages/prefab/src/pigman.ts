@@ -452,7 +452,6 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

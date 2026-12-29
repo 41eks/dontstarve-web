@@ -41,8 +41,8 @@ it('loads lunar rift ground as hard land drawn with its own noise, keeping the r
   const map = new TurfMap(save.world.map.generator.options.size, save.world.map.tiles, save.world.map.defaultTileId);
   try {
     const centre = new THREE.Vector3((RIFT.col + 0.5) * TILE_SIZE, 0, (RIFT.row + 0.5) * TILE_SIZE);
-    expect(map.tileIdAtCell(RIFT.col, RIFT.row)).toBe(WORLD_TILES.RIFT_MOON);
-    expect(map.isPassableAtPoint(centre)).toBe(true);
+    expect(map.GetTile(RIFT.col, RIFT.row)).toBe(WORLD_TILES.RIFT_MOON);
+    expect(map.IsPassableAtPoint(centre.x, centre.y, centre.z)).toBe(true);
     // tiledefs.lua: cannotbedug and hard.
     expect(map.canTerraform(centre)).toBe(false);
     expect(map.canDeployPlantAtPoint(centre)).toBe(false);

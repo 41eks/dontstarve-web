@@ -74,7 +74,6 @@ function world() {
       getWatchWorldContent: content.getWatchWorldContent,
       // Dry, barren soil.
       farming_manager: new Proxy({}, { get: () => () => false }),
-      groundMap: { getTileAtPoint: () => undefined },
       spawnLoot: () => undefined,
       spawnPrefab,
       GetEntitiesOnTileAtPoint: () => [],

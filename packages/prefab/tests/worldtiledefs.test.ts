@@ -4,10 +4,12 @@ import { PrefabInstance } from '../src/prefabInstance';
 import { TILE_SIZE } from '../src/tile';
 import { TurfMap, WORLD_TILES } from '../src/turfMap';
 import { PlayFootstep, type FootstepInst } from '../src/worldtiledefs';
+import { TheWorld } from '../src/TheWorld';
 
 function walker(map: TurfMap, x: number, z: number, oncreep = false) {
   const inst = new PrefabInstance('walker', new SpriteState({ name: 'idle' }));
-  inst.BindWorld({ groundMap: map, groundCreep: { OnCreep: () => oncreep } });
+  TheWorld.BindMap(map);
+  inst.BindWorld({ groundCreep: { OnCreep: () => oncreep } });
   inst.setPosition(x, 0, z);
   const played: [string, number | null | undefined][] = [];
   inst.AddSoundEmitter().PlaySound = (path, _name, volume) => void played.push([path, volume]);
@@ -41,8 +43,8 @@ it('takes the higher tile beside a non-land one the inst stands near the edge of
   // Impassable everywhere but the cell east of the origin, which is grass.
   const map = new TurfMap(96, [{ col: 1, row: 0, tileId: WORLD_TILES.GRASS }], WORLD_TILES.IMPASSABLE);
   const nearEdge = walker(map, TILE_SIZE * 0.9, TILE_SIZE * 0.5);
-  expect(nearEdge.inst.GetCurrentTileType()?.[0]).toBe(WORLD_TILES.GRASS);
-  expect(walker(map, TILE_SIZE * 0.5, TILE_SIZE * 0.5).inst.GetCurrentTileType()?.[0]).toBe(WORLD_TILES.IMPASSABLE);
+  expect(nearEdge.inst.GetCurrentTileType()[0]).toBe(WORLD_TILES.GRASS);
+  expect(walker(map, TILE_SIZE * 0.5, TILE_SIZE * 0.5).inst.GetCurrentTileType()[0]).toBe(WORLD_TILES.IMPASSABLE);
 
   const web = walker(new TurfMap(96, [], WORLD_TILES.GRASS), 1, 1, true);
   PlayFootstep(web.inst);

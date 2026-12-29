@@ -85,7 +85,7 @@ function testArea(map: TurfMap, x: number, z: number, onLand: boolean, r: number
   for (let dz = -1; dz <= 1; dz++) {
     for (let dx = -1; dx <= 1; dx++) {
       const point = { x: x + dstUnitsToWorld(dx * r), z: z + dstUnitsToWorld(dz * r) };
-      const tile = map.getTileAtWorld(point);
+      const tile = map.GetTileAtPoint(point.x, 0, point.z);
       if (onLand === isLandTile(tile)) {
         const layer = renderLayer(tile);
         if (layer > (best?.layer ?? -1)) {
@@ -106,7 +106,7 @@ export function FindVisualNodeAtPoint(
   topology: WorldTopology,
   point: Vector2,
 ): { node: TopologyNode | undefined; index: number } {
-  const onLand = map.isVisualGroundAtPoint(point);
+  const onLand = map.IsVisualGroundAtPoint(point.x, 0, point.z);
   const best =
     testArea(map, point.x, point.z, onLand, 0.95) ??
     testArea(map, point.x, point.z, onLand, 1.25) ??

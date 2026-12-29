@@ -22,6 +22,7 @@ import { Teleport } from './player_common_extensions';
 import type { PrefabInstance } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEventPath } from './sound';
+import { TheWorld } from './TheWorld';
 
 const { tuning: TUNING, forms: FORMS, human: HUMAN } = WOODIE_CONFIG;
 
@@ -352,13 +353,12 @@ const SHORE_SEARCH = 200;
 
 /** Puts him on the nearest ground when he stands over water. */
 function ReturnToShore(inst: PlayerInstance): void {
-  const map = inst.worldServices?.groundMap;
-  if (!map || !inst.IsOverWater()) {
+  if (!inst.IsOverWater()) {
     return;
   }
   const { x, z } = inst.getPosition();
   const world = {
-    isAboveGroundAtPoint: (x: number, y: number, z: number) => map.isVisualGroundAtPoint(new Vector3(x, y, z)),
+    isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsVisualGroundAtPoint(x, y, z),
   };
   for (let radius = 1; radius <= SHORE_SEARCH; radius++) {
     const found = FindWalkableOffset(world, { x, y: 0, z }, 0, dstUnitsToWorld(radius), 8 + radius);
@@ -982,14 +982,11 @@ const WOODIE_IDLE = 'idle_woodie';
 // the skill tree uses.
 
 /** inst.components.tackler's TheWorld.Map. */
-function GetTacklerMap(inst: PlayerInstance): TacklerMap | undefined {
-  const map = inst.worldServices?.groundMap;
-  return (
-    map && {
-      IsAboveGroundAtPoint: point => map.isVisualGroundAtPoint(point),
-      IsGroundTargetBlocked: () => false,
-    }
-  );
+function GetTacklerMap(): TacklerMap {
+  return {
+    IsAboveGroundAtPoint: point => TheWorld.Map.IsVisualGroundAtPoint(point.x, point.y, point.z),
+    IsGroundTargetBlocked: () => false,
+  };
 }
 
 /** Lua 1750-1801: `local function common_postinit`. */
@@ -1037,13 +1034,7 @@ function master_postinit(inst: PlayerInstance): void {
 
   // Lua 1833-1843
   const { tackler: config } = WOODIE_CONFIG;
-  const tackler = addComponent(
-    inst,
-    'tackler',
-    Tackler<PlayerInstance>,
-    () => inst.rotation,
-    () => GetTacklerMap(inst),
-  );
+  const tackler = addComponent(inst, 'tackler', Tackler<PlayerInstance>, () => inst.rotation, GetTacklerMap);
   tackler.SetOnStartTackleFn(OnTackleStart);
   tackler.SetDistance(dstUnitsToWorld(config.distance));
   tackler.SetRadius(dstUnitsToWorld(config.radius));

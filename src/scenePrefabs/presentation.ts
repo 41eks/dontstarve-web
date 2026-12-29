@@ -97,7 +97,7 @@ export function registerOceanWaves(
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, waveShimmerRegistration);
-  registerPrefabFamily(target, waveShoreRegistration, { groundMap: turfMap });
+  registerPrefabFamily(target, waveShoreRegistration);
   if (isCave) {
     return;
   }

@@ -27,7 +27,7 @@ type PlatformPlayer = PrefabInstance & {
 /** TheWorld.Map, as SetEntitiesOnPlatform reads it. */
 export interface WalkablePlatformMap {
   /** Map:IsVisualGroundAtPoint(x, 0, z): land and its overhang. */
-  isVisualGroundAtPoint(point: { readonly x: number; readonly z: number }): boolean;
+  IsVisualGroundAtPoint(x: number, y: number, z: number): boolean;
 }
 
 /**
@@ -280,7 +280,7 @@ export class WalkablePlatform {
       }
     }
     // Lua 185
-    const shouldbreak = this.manager.map.isVisualGroundAtPoint(position);
+    const shouldbreak = this.manager.map.IsVisualGroundAtPoint(position.x, position.y, position.z);
     // Lua 186-189
     const { boatphysics, health } = this.inst.components;
     boatphysics?.SetHalting(shouldhalt || shouldbreak);

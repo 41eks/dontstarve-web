@@ -170,7 +170,10 @@ export async function checkCursorPreview() {
   const slot = testItem({ itemId: 'wall_stone_item', count: 1 });
   configureWallItemEntity(slot);
   let held = true;
-  const map = createDeployMap({ turf: { isPassableAtPoint: () => true } as TurfMap, ents: chest.prefabs });
+  const map = createDeployMap({
+    turf: { IsPassableAtPointWithPlatformRadiusBias: () => true } as unknown as TurfMap,
+    ents: chest.prefabs,
+  });
   const deploy = new DeployPlacer(world, map, () => (held ? slot : null), chest.prefabs);
   window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 220 }));
   deploy.update();

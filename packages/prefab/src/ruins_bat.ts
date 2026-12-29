@@ -14,7 +14,7 @@ import { IsPointNearHole } from './mapEntities';
 import { PrefabInstance, type EntityQuery } from './prefabInstance';
 import { ShadowtentacleInstance } from './shadowtentacle';
 import { MakeHauntableLaunch } from './standardcomponents';
-import { IsPassableAtPoint } from './walkablePlatformMap';
+import { TheWorld } from './TheWorld';
 
 /** prefabs/ruins_bat.lua. The shadow tentacle its blows raise is ./shadowtentacle. */
 export { RUINS_BAT_CONFIG } from './generated/ruins_bat.schema';
@@ -78,17 +78,15 @@ const onattack: Lua.onattack = (inst, owner, target) => {
       pt = owner.getPosition();
       target = undefined;
     }
-    const map = inst.worldServices?.map;
-    if (!map || !(owner instanceof PrefabInstance)) {
-      throw new Error(`${CONFIG.prefab} needs TheWorld.Map and an owner in the world`);
+    if (!(owner instanceof PrefabInstance)) {
+      throw new Error(`${CONFIG.prefab} needs an owner in the world`);
     }
     // The bat is in its owner's inventory, which no world query holds, so the owner's TheSim answers.
     const sim = owner.TheSim;
     // Lua 46: allow_water is false and allow_boats true, so a point is walkable on the ground or a platform. check_los is
     // false, and ignore_walls and ignore_teleportchecks are true: neither walls nor teleport permission count.
     const ground = {
-      isAboveGroundAtPoint: (x: number, _y: number, z: number) =>
-        IsPassableAtPoint(sim, (gx, gz) => map.isPassableAtPoint(new Vector3(gx, 0, gz)), x, z),
+      isAboveGroundAtPoint: (x: number, y: number, z: number) => TheWorld.Map.IsPassableAtPoint(x, y, z),
     };
     const offset = FindWalkableOffset(
       ground,

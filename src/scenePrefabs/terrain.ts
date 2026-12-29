@@ -90,7 +90,7 @@ export function registerStatues(
   }: {
     worldState: Pick<ScenePrefabInputs<'worldState'>['worldState'], 'getWatchWorldContent'>;
     groundItems: Pick<ScenePrefabInputs<'groundItems'>['groundItems'], 'spawnGroundItem'>;
-    turfMap: Pick<ScenePrefabInputs<'turfMap'>['turfMap'], 'getTileAtWorld'>;
+    turfMap: Pick<ScenePrefabInputs<'turfMap'>['turfMap'], 'GetTileAtPoint'>;
   },
 ) {
   const { prefabs } = target;
@@ -101,7 +101,7 @@ export function registerStatues(
     spawnLoot,
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: (id, position) => (prefabs.has(id) ? prefabs.spawn(id, position) : undefined),
-    isAboveGroundAtPoint: point => turfMap.getTileAtWorld(point) !== WORLD_TILES.INVALID,
+    isAboveGroundAtPoint: point => turfMap.GetTileAtPoint(point.x, point.y, point.z) !== WORLD_TILES.INVALID,
   });
 }
 
@@ -152,7 +152,7 @@ export function registerRockIces(
     ...world,
     worldEvents,
     fx: worldFx,
-    isOcean: position => turfMap.isOceanAtWorld(position),
+    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -387,23 +387,18 @@ export function registerPonds(
 
 export function registerCaveEntrances(
   target: ScenePrefabTarget,
-  { groundItems, shardLink, turfMap }: ScenePrefabInputs<'groundItems' | 'shardLink' | 'turfMap'>,
+  { groundItems, shardLink }: ScenePrefabInputs<'groundItems' | 'shardLink'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, caveEntranceRegistration, {
     spawnGroundItem: groundItems.spawnGroundItem,
     spawnPrefab: (prefab, position) => prefabs.spawnAs(CaveEntranceInstance, prefab, position),
     shard: shardLink,
-    // GetMigrationPortalLocation's TheWorld.Map.
-    groundMap: turfMap,
   });
 }
 
-export function registerCaveExits(
-  target: ScenePrefabTarget,
-  { shardLink, turfMap }: ScenePrefabInputs<'shardLink' | 'turfMap'>,
-) {
-  registerPrefabFamily(target, caveExitRegistration, { shard: shardLink, groundMap: turfMap });
+export function registerCaveExits(target: ScenePrefabTarget, { shardLink }: ScenePrefabInputs<'shardLink'>) {
+  registerPrefabFamily(target, caveExitRegistration, { shard: shardLink });
 }
 
 /** rope_bridge.lua's rope_bridge_fx (with its rope and icon entities) and the cave's ropebridgemanager. */

@@ -99,7 +99,7 @@ it('deploys one CotL turf on dirt, rejects covered ground and restores terrain a
     expect(item.isRemoved).toBe(true);
     expect(inventory.get(address)!.count).toBe(1);
     expect(WORLD_TILES.COTL_BRICK).toBe(256); // TileManager's first non-legacy land ID, after ROAD=2.
-    expect(map.getTileAtWorld(point)).toBe(WORLD_TILES.COTL_BRICK);
+    expect(map.GetTileAtPoint(point.x, point.y, point.z)).toBe(WORLD_TILES.COTL_BRICK);
     expect(map.canPlaceTurf(point)).toBe(false);
     expect(entity.components.deployable!.CanDeploy(point, deployMap)).toBe(false);
     expect(deployer.PushEvent).toHaveBeenCalledWith('deployitem', { prefab: 'turf_cotl_brick' });
@@ -115,9 +115,9 @@ it('deploys one CotL turf on dirt, rejects covered ground and restores terrain a
     expect(layerGeometry(restoredDisplay, 'COTL_BRICK').getAttribute('groundTileUv').array).toEqual(
       brick.getAttribute('groundTileUv').array,
     );
-    expect(turfItemForTile(restored.getTileAtWorld(point))).toBe('turf_cotl_brick');
+    expect(turfItemForTile(restored.GetTileAtPoint(point.x, point.y, point.z))).toBe('turf_cotl_brick');
     expect(restored.dig(point)).toBe(true);
-    expect(restored.getTileAtWorld(point)).toBe(WORLD_TILES.DIRT);
+    expect(restored.GetTileAtPoint(point.x, point.y, point.z)).toBe(WORLD_TILES.DIRT);
     expect(layerMeshes(restoredDisplay, 'COTL_BRICK')).toHaveLength(0);
     display.dispose();
     restoredDisplay.dispose();

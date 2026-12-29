@@ -66,7 +66,6 @@ declare module '../../componets/src/entityEvents' {
 export type DeerWorld = Pick<PrefabWorldContext, 'physics' | 'pathfinder' | 'fire'> &
   Required<Pick<PrefabWorldContext, 'getWatchWorldContent' | 'player'>> & {
     fx: Pick<import('./world_fx').WorldFx, 'spawn' | 'shatter' | 'collapse'>;
-    groundMap?: PrefabWorldContext['groundMap'];
     groundCreep?: PrefabWorldContext['groundCreep'];
     /** Map:IsAboveGroundAtPoint, for the brain's walks. */
     isWalkable(position: Vector3): boolean;
@@ -404,7 +403,6 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
     getWatchWorldContent: world.getWatchWorldContent,
     fx: world.fx,
     fire: world.fire,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
     player: world.player,
   });

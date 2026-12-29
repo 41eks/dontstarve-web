@@ -36,7 +36,7 @@ function setup(physics: CANNON.World = new CANNON.World(), tickingarea?: WorldCo
   camera.position.set(0, 12, 40);
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
-  const pathfinder = new Pathfinder({ isLandTileAtPoint: () => true, isOceanAtWorld: () => false });
+  const pathfinder = new Pathfinder({ IsLandTileAtPoint: () => true, IsOceanTileAtPoint: () => false });
   const world = {
     physics,
     tickingarea,

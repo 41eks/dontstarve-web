@@ -401,7 +401,6 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.BindWorld({
     getWatchWorldContent: world.getWatchWorldContent,
     restoreItem: world.restoreItem,
-    groundMap: world.groundMap,
     groundCreep: world.groundCreep,
   });
   inst.AddSoundEmitter();

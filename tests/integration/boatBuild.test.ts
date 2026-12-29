@@ -55,6 +55,7 @@ function deck() {
   const platforms = new WalkablePlatformManager(turf, () => []);
   prefabs.register(boatPrefabs({ spawnGroundItem: () => undefined, walkableplatformmanager: platforms }));
   const center = 90;
+  turf.BindSim(prefabs);
   return {
     buildings,
     prefabs,
@@ -92,7 +93,7 @@ it('builds on a boat deck inside its no-build border, and the sinking boat destr
     expect(canBuild(center + 3.9 * WORLD_SCALE)).toBe(false);
     // Open ocean, and the land's overhang (walkable, but ignore_land_overhang for builds), are no place to build.
     expect(canBuild(center + 6 * WORLD_SCALE)).toBe(false);
-    expect(turf.isPassableAtPoint({ x: 1.5, z: 0 })).toBe(true);
+    expect(turf.IsPassableAtPoint(1.5, 0, 0)).toBe(true);
     expect(canBuild(1.5)).toBe(false);
     expect(canBuild(-12)).toBe(true);
 

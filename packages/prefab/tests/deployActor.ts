@@ -12,9 +12,10 @@ import type { WorldContext } from '../src/worldContext';
 /** A TurfMap stub that is all walkable land except for the overridden rules. */
 export const landTurf = (rules: Partial<Record<keyof TurfMap, unknown>>) =>
   ({
-    getTileAtWorld: () => WORLD_TILES.DIRT,
-    isOceanAtWorld: () => false,
-    isPassableAtPoint: () => true,
+    GetTileAtPoint: () => WORLD_TILES.DIRT,
+    IsOceanTileAtPoint: () => false,
+    IsPassableAtPoint: () => true,
+    IsPassableAtPointWithPlatformRadiusBias: () => true,
     ...rules,
   }) as unknown as TurfMap;
 

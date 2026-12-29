@@ -19,9 +19,9 @@ const DOCK_DEPLOY_SOUND = 'dontstarve/common/together/boat/damage' as const;
 /** tilegroups.lua classification: void tiles are neither land nor ocean. */
 export const dockMapOf = (turf: TurfMap): DockMap => ({
   cellRange: () => turf.cellRange(),
-  tileCoordsAtPoint: point => turf.tileCoordsAtPoint(point),
-  getTile: (col, row) => turf.tileIdAtCell(col, row),
-  setTile: (col, row, tile, under) => turf.setTile(col, row, tile as never, under as never),
+  tileCoordsAtPoint: point => turf.GetTileCoordsAtPoint(point.x, point.y, point.z),
+  getTile: (col, row) => turf.GetTile(col, row),
+  setTile: (col, row, tile, under) => turf.SetTile(col, row, tile as never, under as never),
   cellsOfTile: tile => turf.cellsOfTile(tile),
   isLandTile,
   isTemporaryTile: tile => tile === WORLD_TILES.FARMING_SOIL || tile === WORLD_TILES.MONKEY_DOCK,
@@ -50,7 +50,7 @@ export function createDockWorld(turf: TurfMap, ents: MapEntities) {
       const [col, row] = cellOf(point),
         snapped = snapToTileCenter(point);
       const center = new THREE.Vector3(snapped.x, 0, snapped.z);
-      if (turf.tileIdAtCell(col, row) !== WORLD_TILES.OCEAN_COASTAL) {
+      if (turf.GetTile(col, row) !== WORLD_TILES.OCEAN_COASTAL) {
         return false;
       }
       let adjacent = false;
@@ -104,6 +104,6 @@ export function configureDockKitEntity(entity: ItemEntity): void {
 function dockNearOtherOnOcean(turf: TurfMap): NearOther {
   return (other, pt, minSpacing) => {
     const position = other.getPosition();
-    return IsNearOther(other, pt, minSpacing) && !isLandTile(turf.tileIdAtCell(...cellOf(position)));
+    return IsNearOther(other, pt, minSpacing) && !isLandTile(turf.GetTile(...cellOf(position)));
   };
 }

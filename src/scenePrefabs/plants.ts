@@ -352,7 +352,7 @@ export function registerTumbleweeds(
     getWatchWorldContent: worldState.getWatchWorldContent,
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
     // EntityScript:IsOnValidGround.
-    isOnValidGround: position => turfMap.isVisualGroundAtPoint(position),
+    isOnValidGround: position => turfMap.IsVisualGroundAtPoint(position.x, position.y, position.z),
     constrainPosition: position => {
       const edge = mapHalfSize - WORLD_SCALE;
       position.x = THREE.MathUtils.clamp(position.x, -edge, edge);
@@ -417,7 +417,7 @@ export function registerPineconeSaplings(
         position,
       );
     },
-    isOcean: position => turfMap.isOceanAtWorld(position),
+    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
   });
 }
 
@@ -468,7 +468,7 @@ export function registerLivingTrees(
     spawnGroundItem: groundItems.spawnGroundItem,
     // The browser world supports the offline skin catalog.
     supportsOfflineSkins: true,
-    isOcean: position => turfMap.isOceanAtWorld(position),
+    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     shakeCamera: (position, duration, speed, scale, radius) =>
       followCamera.shakeFullAt(position, duration, speed, scale, radius),
   });
@@ -562,17 +562,13 @@ export function registerFarmPlants(
     farming_manager,
     prefabFire,
     groundItems,
-    turfMap,
-  }: ScenePrefabInputs<
-    'worldState' | 'worldEvents' | 'worldFx' | 'farming_manager' | 'prefabFire' | 'groundItems' | 'turfMap'
-  >,
+  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'worldFx' | 'farming_manager' | 'prefabFire' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, farmPlantRegistration, {
     getWatchWorldContent: worldState.getWatchWorldContent,
     farming_manager,
     worldEvents,
-    groundMap: turfMap,
     fx: worldFx,
     fire: prefabFire,
     spawnGroundItem: groundItems.spawnGroundItem,
@@ -602,7 +598,6 @@ export function registerWeeds(
   const { prefabs } = target;
   const world: WeedWorld = {
     map: farmMap,
-    groundMap: turfMap,
     farming_manager,
     worldEvents,
     fx: worldFx,
@@ -610,7 +605,7 @@ export function registerWeeds(
     getWatchWorldContent: worldState.getWatchWorldContent,
     tickingarea: worldState.tickingarea,
     spawnGroundItem: groundItems.spawnGroundItem,
-    isOcean: position => turfMap.isOceanAtWorld(position),
+    isOcean: position => turfMap.IsOceanTileAtPoint(position.x, position.y, position.z),
     spawnPrefab: (prefab, position) => prefabs.spawn(prefab, position),
   };
   registerPrefabFamily(target, weedPlantRegistration, world);
