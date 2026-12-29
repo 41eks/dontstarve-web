@@ -337,6 +337,34 @@ export function applyContracts(chunk, functions, bindings) {
   }
 }
 
+/**
+ * Mark the parameters that a direct call in the file leaves out or passes a literal nil: `StopBusy()` of a function that
+ * is also a DoTaskInTime callback. A contract tells what its registration passes, not what the other calls do. A
+ * final call or `...` can give the later arguments, so those stay as they are. `functions` have their `flow`.
+ */
+export function markOmitted(functions) {
+  const byId = new Map(functions.map(fn => [fn.id, fn]));
+  for (const { callee, args, multi } of functions.flatMap(fn => fn.flow.calls)) {
+    byId.get(callee.fn)?.params.forEach((param, i) => {
+      if (i < args.length ? args[i]?.atom === 'nil' : !multi) {
+        param.omitted = true;
+      }
+    });
+  }
+}
+
+/** What a contract declares parameter `i` of `fn` to be, also nil where a call leaves it out; undefined for none. */
+export function declaredParameter(fn, i) {
+  if (i === 0 && fn.selfType) {
+    return fn.selfType;
+  }
+  const { declaredType: type, omitted } = fn.params[i] ?? {};
+  if (!type || !omitted || /^(?:unknown|any)$|\bundefined$/.test(type)) {
+    return type;
+  }
+  return `${type.includes('=>') ? `(${type})` : type} | undefined`;
+}
+
 // Read the very same TS aliases as the scaffold, generated from the current snapshot. Some profiles emit
 // only a subset of the file's functions, so never zip the emitted statements with the declaration index.
 export function applyProfileSignatures(snapshot, typeImports, signatures) {

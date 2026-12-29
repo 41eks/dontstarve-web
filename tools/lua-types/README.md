@@ -36,6 +36,9 @@ no evidence yet is skipped until the solution settles, then counts as unknown to
 `unknown` does not widen what the hook saw. A component method called on any `X.components.<name>` returns its TS
 declaration, with a type parameter read as its default or constraint.
 
+A callback's contract tells what its registration passes. A parameter that another call of the file leaves out, or passes
+a literal nil (`StopBusy()`, also a `DoTaskInTime` callback), is declared `| undefined` too (`declaredParameter`).
+
 A field is typed by the writes of the file: `self.<name>` in the methods and constructor of its class, and
 `inst.<name>` of the file's entities, unless `PrefabInstance` declares the field. A field the file never writes is
 unknown.

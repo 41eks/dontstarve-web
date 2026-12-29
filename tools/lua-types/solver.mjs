@@ -15,6 +15,7 @@
 // versions that reach it. Uses flow back as constraints: what the uses of a parameter or local require (its usage
 // type) is sent to the argument a call passes, to the value of the assignment whose version a read takes, and through
 // a call's result to the value the callee returns. Constraints that disagree are a conflict, which narrows nothing.
+import { declaredParameter } from './contracts.mjs';
 import { createFacts } from './facts.mjs';
 import { requires, typeByUses, typing } from './uses.mjs';
 
@@ -217,7 +218,7 @@ export function solveFlow(
       if (versions && !versions.includes(0)) {
         return later.reduce(union, undefined);
       }
-      const declared = (key === 0 && fn.selfType) || fn.params[key]?.declaredType;
+      const declared = declaredParameter(fn, key);
       const evidence = declared
         ? declaredType(declared)
         : orUsage(
