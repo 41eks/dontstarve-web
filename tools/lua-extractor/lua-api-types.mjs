@@ -382,14 +382,13 @@ export function apiHints(node) {
 }
 
 /**
- * Engine handle calls whose TS form is not a statement of their own, by `<handle>:<method>`: the note says where the
+ * Engine handle calls whose TS form is not, or not only, the same call, by `<handle>:<method>`: the note says where the
  * port writes it instead (lua-api-map.md has the same rows).
  */
 const HANDLE_NOTES = new Map([
-  ['entity:AddTransform', "has no TS call: the PrefabInstance's Transform, made by its constructor, is the root."],
   [
     'entity:AddAnimState',
-    "has no TS call: inst.AnimState is made on first use; an fn with archive art declares it with inst.sprite.setAnimState(inst.AnimState.json, sprites.archives), sprites being the fn's SpriteResources.",
+    "is inst.AddAnimState(), which does nothing as inst.AnimState is made on first use; an fn with archive art declares it with inst.sprite.setAnimState(inst.AnimState.json, sprites.archives), sprites being the fn's SpriteResources.",
   ],
   [
     'Transform:SetEightFaced',

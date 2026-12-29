@@ -672,6 +672,10 @@ export class PrefabInstance<
   readonly removal: ReadonlySignal<boolean> = readonlySignal(this.removedState);
   /** inst.Light: the light the entity declares; its display lists it while the entity is active. */
   readonly light = new LightState();
+  /** inst.entity:AddTransform(): does nothing, as the constructor made the Transform. It keeps the Lua line in a port. */
+  AddTransform(): void {}
+  /** inst.entity:AddAnimState(): does nothing, as `AnimState` is made on first use. It keeps the Lua line in a port. */
+  AddAnimState(): void {}
   /** inst.SoundEmitter, once AddSoundEmitter made it. */
   SoundEmitter?: SoundEmitter;
   /**
