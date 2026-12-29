@@ -22,11 +22,6 @@ export interface SpiderWebSpitWorld {
 
 export class SpiderWebSpitInstance extends PrefabInstance {
   declare readonly components: PrefabInstance['components'] & { projectile: Projectile<SpiderWebSpitInstance> };
-  // conventions-allow instance-method: Transform:SetFourFaced draws the heading with four facings
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, ART.facings);
-  }
 }
 
 /** Lua 18-20 */
@@ -73,7 +68,7 @@ function fn(prefab: SpiderWebSpitId): SpiderWebSpitInstance {
   const inst = new SpiderWebSpitInstance(prefab, new SpriteState({ name: ART.anim, billboard: true }));
   inst.AddSoundEmitter();
   // Not ported (Lua 46): MakeProjectilePhysics; the projectile component moves the spit, and nothing collides with it.
-  inst.sprite.setFacingRotation(inst.rotation, ART.facings);
+  inst.SetFourFaced();
   // SetBank / SetBuild("spider_spit") are the definition's assets; PlayAnimation("idle").
   inst.sprite.start(ART.anim);
   inst.addTag('projectile');

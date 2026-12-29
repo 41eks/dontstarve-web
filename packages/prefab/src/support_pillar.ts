@@ -115,7 +115,7 @@ const RegisterPathFinding: RegisterPathFindingFn = inst => {
 function PushDebrisFX(inst: SupportPillarInstance, clip: DebrisClip): void {
   const fx = inst.world.spawnPrefab(SUPPORT_PILLAR_DEBRIS_ID, inst.position.clone());
   if (clip === CONFIG.debris.collapseClip) {
-    fx.sprite.setFacingRotation(0);
+    fx.SetEightFaced();
     fx.AnimState.PlayAnimation(clip);
     const erode = new ErodeAway(
       amount => fx.sprite.setErosion(amount),
@@ -367,8 +367,7 @@ function fn(world: SupportPillarWorld): SupportPillarInstance {
   inst.world = world;
   inst.AddSoundEmitter();
   inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
-  // Transform:SetEightFaced, at rotation 0.
-  inst.sprite.setFacingRotation(0);
+  inst.SetEightFaced();
   inst.AnimState.PlayAnimation(CLIPS[CONFIG.initialClip].name);
   // MakeObstaclePhysics' blocker first; its body is the definition's physics.
   for (const tag of CONFIG.tags) {

@@ -1398,7 +1398,7 @@ function fn(
   //   inst.entity:AddLightWatcher()
   //   inst.entity:AddNetwork()
   // Lua 2425-2427
-  inst.sprite.setFacingRotation(0, 4);
+  inst.SetFourFaced();
   inst.AnimState.SetBank('wilson');
   // Not ported (Lua 2430-2432): debug spawns of restricted characters.
   //   if IsRestrictedCharacter(name) then inst.AnimState:SetBuild("wilson")

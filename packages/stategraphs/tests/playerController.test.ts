@@ -69,6 +69,8 @@ function setup(
   const scene = new THREE.Scene(),
     canvas = new EventTarget();
   const { instance: playerInstance, display: playerDisplay } = createEmptyEntity('player');
+  // player_common.lua fn, which the bare entity stands in for.
+  playerInstance.SetFourFaced();
   const player = playerDisplay.model;
   const actionEvents = new EventEmitter<PlayerActionEvents>();
   const world = {

@@ -140,7 +140,6 @@ export class BishopInstance extends ClockworkInstance {
   SpawnTargetingFx!: (position: ReadonlyVector3) => BishopTargetingFx;
   SpawnChargeFx!: (position: ReadonlyVector3) => BishopCharge2FxInstance;
   CreateShotSegFx!: Lua.CreateShotSegFx;
-  private facings: 4 | 6 = CONFIG.facings;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
@@ -160,24 +159,6 @@ export class BishopInstance extends ClockworkInstance {
   // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
   GetDeathLootLevel(): number {
     return 0;
-  }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with the current facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, this.facings);
-  }
-
-  // conventions-allow instance-method: Transform:SetFourFaced.
-  SetFourFaced(): void {
-    this.facings = 4;
-    this.sprite.setFacingRotation(this.rotation, 4);
-  }
-
-  // conventions-allow instance-method: Transform:SetSixFaced.
-  SetSixFaced(): void {
-    this.facings = 6;
-    this.sprite.setFacingRotation(this.rotation, 6);
   }
 }
 
@@ -439,7 +420,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
   inst.AddSoundEmitter();
   // Lua 197, 202
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
-  inst.setRotation(0);
+  inst.SetFourFaced();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
@@ -578,8 +559,6 @@ export function bishopPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
     [BISHOP_TARGETING_FX_ID]: {
       fn: reticulefn,

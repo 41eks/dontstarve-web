@@ -127,8 +127,6 @@ export class RockyInstance extends PrefabInstance {
   isboulder?: boolean;
   displaynamefn!: Lua.DisplayNameFn;
   SetBoulderState!: Lua.SetBoulderState;
-  /** Transform:SetNoFaced() or SetFourFaced(), whichever came last. */
-  private nofaced = false;
   // conventions-allow instance-method: simulation clock for BrainInst.
   getTime() {
     return GetTime();
@@ -145,23 +143,6 @@ export class RockyInstance extends PrefabInstance {
   // conventions-allow instance-method: default EntityScript death level.
   GetDeathLootLevel() {
     return 0;
-  }
-  // conventions-allow instance-method: Transform.SetFourFaced projects the rotation onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    if (!this.nofaced) {
-      this.sprite.setFacingRotation(degrees, CONFIG.facings);
-    }
-  }
-  // conventions-allow instance-method: Transform:SetNoFaced; its clips draw every facing alike.
-  SetNoFaced() {
-    this.nofaced = true;
-    this.sprite.setFacing(0);
-  }
-  // conventions-allow instance-method: Transform:SetFourFaced.
-  SetFourFaced() {
-    this.nofaced = false;
-    this.sprite.setFacingRotation(this.transform.rotation, CONFIG.facings);
   }
   // conventions-allow instance-method: inst.IsTargetFightingBoss, which the brain and the graph ask.
   IsTargetFightingBoss(): boolean {
@@ -559,7 +540,7 @@ function fn(world: RockyWorld, position: ReadonlyVector3, sprites: SpriteResourc
   inst.AddSoundEmitter();
   // Lua 192, 214
   inst.AddDynamicShadow().SetSize(...SHADOW_SIZE);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 199-208
   for (const tag of CONFIG.tags) {
@@ -721,8 +702,6 @@ export function rockyPrefabs(world: RockyWorld): Record<typeof ROCKY_ID, PrefabE
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

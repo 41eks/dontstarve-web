@@ -35,9 +35,6 @@ export const BOMB_LUNARPLANT_EXPLODE_FX_ID = CONFIG.explosion.fx.prefab;
 /** explosive.lua OnBurnt: TheSim:FindEntities(x, y, z, self.explosiverange, nil, { "INLIMBO", "notarget" }). */
 const EXPLOSIVE_CANT_TAGS = ['INLIMBO', 'notarget'] as const;
 
-/** Transform:SetTwoFaced. */
-const TWO_FACED = 2;
-
 /** The inst of bomb_lunarplant.lua fn: the fields its callbacks keep on it. */
 export class BombLunarplantEntity extends ItemEntity {
   ispvp = false;
@@ -249,7 +246,7 @@ export const onthrown: LuaOnThrown = (entity, attacker) => {
   // Not ported (Lua 132): bloom is not rendered.
   //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
   // Launch has turned the inst; SetTwoFaced draws the side it now looks to.
-  inst.sprite.setFacingRotation(inst.rotation, TWO_FACED);
+  inst.SetTwoFaced();
   // Lua 133
   inst.AnimState.PlayAnimation(CONFIG.clips[thrown.clip].name, thrown.loop);
   // Lua 134
@@ -350,7 +347,7 @@ export function bombLunarplantPrefab(world: ItemPrefabWorld): ItemPrefabDefiniti
     const idle = CONFIG.clips[CONFIG.idle].name;
     inst.sprite.resetPresentation({ name: idle, held: !CONFIG.loop, billboard: true });
     // Lua 176
-    inst.sprite.setFacingRotation(inst.rotation, TWO_FACED);
+    inst.SetTwoFaced();
     // Lua 187-189
     inst.AnimState.SetBank(CONFIG.bank);
     inst.AnimState.SetBuild(CONFIG.build);

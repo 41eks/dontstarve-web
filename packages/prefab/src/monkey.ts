@@ -136,11 +136,6 @@ export class MonkeyInstance extends PrefabInstance {
   GetDeathLootLevel() {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetRotation projects the source six-faced transform onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 function SetHarassPlayer(inst: MonkeyInstance, player?: PrefabInstance) {
   if (inst.harassplayer !== player) {
@@ -413,7 +408,7 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   inst.AddSoundEmitter();
   // Lua 416, 419
   inst.AddDynamicShadow().SetSize(2, 1.25);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.AnimState.DeclareAnimationAssets([CONFIG.archives[0]], sprites.archives);
   inst.AnimState.SetBank(CONFIG.bank);
   inst.AnimState.SetBuild(CONFIG.archives[0]);
@@ -536,7 +531,6 @@ export function monkeyPrefabs(world: MonkeyWorld): Record<'monkey', PrefabEntity
         radius: CONFIG.capsule[0],
         followBody: true,
       },
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

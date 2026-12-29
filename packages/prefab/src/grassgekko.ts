@@ -156,12 +156,6 @@ export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStat
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** GetRandomWithVariance(baseval, randomval). */
@@ -264,8 +258,7 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   inst.AddSoundEmitter();
   // Lua 90, 93
   inst.AddDynamicShadow().SetSize(2, 0.75);
-  // Transform:SetFourFaced.
-  inst.setRotation(0);
+  inst.SetFourFaced();
   // MakeCharacterPhysics is the definition's physics. SetBank / SetBuild are the definition's assets; the layers and
   // symbols AnimState declares (Hide("tail"), swap_frozen) are drawn from inst.AnimState.
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
@@ -388,8 +381,6 @@ export function grassGekkoPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

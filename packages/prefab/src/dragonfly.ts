@@ -139,8 +139,6 @@ export class DragonflyInstance extends PrefabInstance {
   /** SpawnPrefab("vomitfire_fx") at the dragonfly, turned as it is. */
   SpawnVomitFx!: (position: ReadonlyVector3, rotation: number) => PrefabInstance;
   vomitfx?: PrefabInstance;
-  /** Transform:SetSixFaced, or SetTwoFaced while it spits out a lavae. */
-  facings: 2 | 6 = CONFIG.facings;
   /** Where spawn_electrocute_fx would draw; the electrocute fx is not ported. */
   override_combat_fx_height?: string;
 
@@ -195,18 +193,6 @@ export class DragonflyInstance extends PrefabInstance {
     }
     this.components.knownlocations.RememberLocation('home', home.getPosition());
     (this.components.homeseeker ?? addComponent(this, 'homeseeker', HomeSeeker<PrefabInstance>)).SetHome(home);
-  }
-
-  // conventions-allow instance-method: Transform:SetTwoFaced and SetSixFaced draw the current heading anew.
-  SetFacings(facings: 2 | 6): void {
-    this.facings = facings;
-    this.sprite.setFacingRotation(this.rotation, facings);
-  }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with the current facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, this.facings);
   }
 }
 
@@ -612,7 +598,6 @@ function fn(
   inst.SpawnVomitFx = (at, rotation) => {
     const fx = world.spawnPrefab(DRAGONFLY_VOMIT_FX_ID, at);
     fx.setRotation(rotation);
-    fx.sprite.setFacingRotation(rotation, 2);
     return fx;
   };
 
@@ -620,7 +605,7 @@ function fn(
   inst.AddSoundEmitter();
   // Lua 454, 458
   inst.AddDynamicShadow().SetSize(6, 3.5);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.setScale(CONFIG.scale);
 
   // Lua 464-467
@@ -826,6 +811,7 @@ export const DRAGONFLY_VOMIT_FX_ID = 'vomitfire_fx';
 /** fx.lua vomitfire_fx: twofaced art of the fire it spits, gone with its clip. Not ported: bloom. */
 function vomitFx(): PrefabInstance {
   const inst = new PrefabInstance(DRAGONFLY_VOMIT_FX_ID, new SpriteState({ name: 'vomit', billboard: true }));
+  inst.SetTwoFaced();
   inst.addTag('FX');
   inst.persists = false;
   inst.sprite.playOnce('vomit', () => inst.remove());
@@ -847,8 +833,6 @@ export function dragonflyPrefabs(
         followBody: true,
         followHeight: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, inst.facings),
     },
     [DRAGONFLY_VOMIT_FX_ID]: {
       fn: vomitFx,

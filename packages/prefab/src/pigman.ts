@@ -127,11 +127,6 @@ export class PigmanInstance extends PrefabInstance {
   GetDeathLootLevel() {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetRotation projects the source four-faced transform onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 function CreateBrainWorld(inst: PigmanInstance, world: PigmanWorld, cycle?: ReadonlySignal<WorldPhase>) {
   const origin = new Vector3();
@@ -463,7 +458,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   inst.AddSoundEmitter();
   // Lua 583, 588
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   inst.AnimState.DeclareAnimationAssets(CONFIG.animations, sprites.archives);
   for (const tag of CONFIG.tags.slice(0, 3)) {
@@ -609,7 +604,6 @@ export function pigmanPrefabs(world: PigmanWorld): Record<'pigman', PrefabEntity
         radius: CONFIG.capsule[0],
         followBody: true,
       },
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

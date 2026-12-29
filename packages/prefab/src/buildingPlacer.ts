@@ -34,27 +34,8 @@ export interface BuildingPlacerSpec {
   readonly facing?: 'four' | 'six' | 'eight';
 }
 
-/** The facings each MakePlacer `facing` draws with. */
-const FACINGS = { four: 4, six: 6, eight: 8 } as const;
-
-/**
- * A MakePlacer inst whose Transform is SetFourFaced / SetSixFaced / SetEightFaced: SetRotation turns the root and picks
- * its facing from the rotation and the camera heading, as the engine draws a faced transform.
- */
-export class FacedPlacerInstance extends PrefabInstance {
-  private readonly facings: 4 | 6 | 8;
-
-  constructor(prefab: string, sprite: SpriteState, facings: 4 | 6 | 8) {
-    super(prefab, sprite);
-    this.facings = facings;
-  }
-
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which the placer component calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, this.facings);
-  }
-}
+/** The Transform method of each MakePlacer `facing`. */
+const SET_FACED = { four: 'SetFourFaced', six: 'SetSixFaced', eight: 'SetEightFaced' } as const;
 
 /** This project draws placers translucent; MakePlacer itself only sets SetLightOverride(1). */
 const PLACER_OPACITY = 0.65;
@@ -142,8 +123,10 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     const prefab = `${buildId}_placer`,
       plainClip = { name: spec.animation, billboard: true };
     // MakePlacer: Transform:SetFourFaced() and the like make the placer a faced inst, at rotation 0 until it turns.
-    const faced = spec.facing && new FacedPlacerInstance(prefab, new SpriteState(plainClip), FACINGS[spec.facing]);
-    faced?.setRotation(0);
+    const faced = spec.facing && new PrefabInstance(prefab, new SpriteState(plainClip));
+    if (faced) {
+      faced[SET_FACED[spec.facing!]]();
+    }
     const clip = faced ? { ...plainClip, instance: faced } : plainClip;
     const declare = (entity: PrefabInstance) => {
       declarePlacer(entity);
