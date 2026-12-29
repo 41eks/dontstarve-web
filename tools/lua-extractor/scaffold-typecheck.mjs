@@ -201,6 +201,10 @@ function scaffoldEdits(text, drafts) {
     if (ts.isVariableDeclaration(node) && node.initializer && holesIn(node.initializer, todo)[0] === node.initializer) {
       node.initializer.typeArguments?.forEach(type => retype(type, node.name.getText(source)));
     }
+    // `let saddler: unknown;`, a local that starts as nil.
+    if (ts.isVariableDeclaration(node) && !node.initializer && node.type) {
+      retype(node.type, node.name.getText(source));
+    }
     if (ts.isImportDeclaration(node) && node.importClause?.isTypeOnly) {
       const names = node.importClause.namedBindings?.elements?.map(({ name }) => name.text) ?? [];
       const isValue = name => new RegExp(`\\bnew ${name}\\(`).test(drafted);

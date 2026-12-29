@@ -889,3 +889,37 @@ end`;
     rmSync(root, { recursive: true });
   }
 });
+
+test('a local that starts as nil is the component a branch gives it, unless branches differ', () => {
+  const emit = (init, branch) =>
+    emitPrefabScaffold(
+      `local function f(inst)
+  ${init}
+  if inst.x then
+    ${branch}
+  end
+  if c then c:IsDead() end
+end`,
+      'prefabs/example.lua',
+      options,
+    );
+  for (const [init, branch] of [
+    ['local c = nil', 'c = inst.components.health'],
+    ['local c', 'c = inst.components.health'],
+    ['local c = nil', 'if inst.y then c = inst.components.health end'],
+  ]) {
+    const output = emit(init, branch);
+    assert.match(output, /let c: Health \| undefined;/);
+    assert.match(output, /State: component call Health\.IsDead\(\)/);
+    assert.match(drafts(output), /c\.IsDead\(\);/);
+  }
+  for (const [init, branch] of [
+    ['local c = nil', 'c = inst.components.health else c = inst.components.combat'],
+    ['local c = nil', 'c = inst.components.health if inst.y then c = inst.components.combat end'],
+    ['local c = 5', 'c = inst.components.health'],
+  ]) {
+    const output = emit(init, branch);
+    assert.doesNotMatch(output, /let c: Health/);
+    assert.match(output, /State: unknown call c:IsDead\(\)/);
+  }
+});

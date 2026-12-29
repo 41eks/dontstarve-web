@@ -218,8 +218,29 @@ export function createLocalTypes(file, declaredNames, constantOf) {
     return keys.size === 1 && key !== undefined ? { type: keyed(key, 'unknown'), imports } : undefined;
   };
 
+  /** The component that every assignment in `body` gives a local that starts as nil. */
+  const ofAssignments = (variable, body) => {
+    const id = variableOf(variable);
+    const values = [];
+    walkLua(body, node => {
+      if (node.type === 'AssignmentStatement') {
+        node.variables.forEach((target, index) => {
+          if (id !== undefined && variableOf(target) === id) {
+            values.push(...(node.init[index] ? choices(node.init[index]) : [node.init.at(-1)]));
+          }
+        });
+      }
+    });
+    const components = values.map(componentOf);
+    const [first] = components;
+    return first && components.every(found => found?.type === first.type)
+      ? { ...first, type: `${first.type} | undefined` }
+      : undefined;
+  };
+
   return (variable, value, body, position = 0) =>
     ofTable(nodeType(variable)) ??
+    (!value || value.type === 'NilLiteral' ? ofAssignments(variable, body) : undefined) ??
     (value?.type === 'TableConstructorExpression' && !value.fields.length
       ? ofKeys(variable, body)
       : value && ofForm(value, position));
