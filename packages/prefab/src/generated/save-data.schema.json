@@ -6837,6 +6837,7 @@
           "x-dst-lua": "prefabs/moonbase.lua:570"
         },
         "staffname": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -9149,6 +9150,7 @@
           "x-dst-lua": "prefabs/sculptingtable.lua:236"
         },
         "itemname": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],
@@ -12431,6 +12433,7 @@
       "type": "object",
       "properties": {
         "completed_dish_name": {
+          "type": "string",
           "x-dst-sources": [
             "static"
           ],

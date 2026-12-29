@@ -1984,7 +1984,7 @@ export interface MoonbaseSaveData {
   /** static. prefabs/moonbase.lua:570. */
   staff?: unknown;
   /** static. prefabs/moonbase.lua:572. */
-  staffname?: unknown;
+  staffname?: string;
   /** static. prefabs/moonbase.lua:573. */
   staffuse?: number;
 }
@@ -2786,7 +2786,7 @@ export interface SculptingtableSaveData {
   /** static. prefabs/sculptingtable.lua:236. */
   burnt?: boolean;
   /** static. prefabs/sculptingtable.lua:239. */
-  itemname?: unknown;
+  itemname?: string;
 }
 
 /** seafaring_prototyper. */
@@ -3937,7 +3937,7 @@ export interface WintersfeastcandleSaveData {
 /** wintersfeastoven. */
 export interface WintersfeastovenSaveData {
   /** static. prefabs/wintersfeastoven.lua:281. */
-  completed_dish_name?: unknown;
+  completed_dish_name?: string;
 }
 
 /** witchbroom. */
