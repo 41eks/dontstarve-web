@@ -315,13 +315,13 @@ export function emitClassFileScaffold(
       return [variableOf(fn.identifier), { name: functionNames[index].exportName, parameters: types.length, types }];
     }),
   );
-  // A component scaffold names no entity type: a returned entity leaves the own type open.
+  // Nothing here follows which prefab a returned entity is of, so it has the type of any.
   const types = fileTypes(file, source, luaRoot);
   const memberOwner = new Map(
     [...classes.values()].flatMap(({ members }) => members.filter(({ fn }) => fn).map(({ fn }) => [fn, members])),
   );
   const returnTypes = aliasReturns(
-    new Map([...returnNames].map(([fn, name]) => [fn, tableReturn(types.returns(fn), name)])),
+    new Map([...returnNames].map(([fn, name]) => [fn, tableReturn(types.returns(fn), name, OWNER.type)])),
     ({ base }, fn) =>
       base.indexer === ':' && base.base.name === 'self'
         ? memberOwner.get(fn)?.find(member => member.name === base.identifier.name)?.fn

@@ -97,6 +97,10 @@ A call site also describes its arguments and its callee. `args` holds one type p
   component is not ported: `no TS method rider:IsRiding() [Lua (): boolean] (component rider is not ported)`. If the Lua gives
   only a boolean there, a condition or value drafts the call under its Lua name,
   `reader.components.rider!.IsRiding()`, which compiles once the component is ported and declared on the entity.
+- A read or write of a field of another component that is not ported has the same `note`. A write drafts under its Lua
+  names, `this.inst.components.sheltered!.mounted = false`, when the value has a known type; a function, a DST length and
+  a field with a property setter keep the hole alone. The assignment is one `TODO<void>`, since only a target that TS
+  declares can be code with a hole for its value.
 - `accepts` is the least and most arguments the TS method takes. `(passes 1, TS takes 2)` marks a Lua call the port does
   not accept as written, so the port dropped, split or reordered a parameter.
 - When the method does not match the state owner's name, it follows `via`: `Entity.tags via HasTag("player")`.
@@ -535,6 +539,10 @@ known of it:
   entity's type.
 - `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
 
+Another value compared with nil that the type table knows to be an entity has that type in its hole: `self.mount ~= nil`
+gives `TODO<PrefabInstance | undefined>(n) !== undefined`, and `PrefabInstance | null` where TS empties the field with
+`null`. A value of any other type stays `TODO<unknown>(n)`.
+
 A field of such a component is read as its class declares it, in a condition, a local, a number or an argument:
 `item.components.equippable!.equipslot === 'head'`.
 
@@ -834,8 +842,9 @@ file alone ([lua-types/file-types.mjs](../lua-types/file-types.mjs), read by
 [return-types.mjs](return-types.mjs)): the scaffold only writes it, and renders each function once. A number, string,
 boolean, `Vector3` or list is written as is; an entity is named by the TS type the code gives what is returned, so in
 `amulet.lua` `commonfn` returns `AmuletPrefabs`, and `red`, whose `inst` comes from `commonfn(...)`, returns
-`AmuletEntity` (`PrefabInstance` where the code names none; a component or brain scaffold, which names no entity type,
-leaves it open). A `return` without a value, and a body that can end without one, add `| undefined`.
+`AmuletEntity` (`PrefabInstance` where the code names none). A component or brain scaffold does not follow which prefab
+it is and always writes `PrefabInstance`: `Rider:GetMount`, which returns `self.mount`, is
+`GetMount(): PrefabInstance | undefined`. A single-function scaffold leaves it open. A `return` without a value, and a body that can end without one, add `| undefined`.
 
 Any other function that returns a value, and one that returns several, has a return type of its own name, which its
 callers use. Where each of its returns is nil, a literal or a call of another function whose type is open, the type

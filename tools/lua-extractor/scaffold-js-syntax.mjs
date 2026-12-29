@@ -562,7 +562,8 @@ export function createJsDrafter(api) {
    * A comparison with its operator as code and each computed operand as its own hole: `TODO<number>(5) <= 0`. The draft
    * covers the whole comparison, or else the operands that have one, and is left out once the code has no hole.
    * Equality needs no type, so `hole` may answer an operand with the name in scope it is: `attacker === undefined`. A
-   * component compared with nil has the type `hole.component(node)` gives: `TODO<Sanity | undefined>(5) !== undefined`.
+   * component compared with nil has the type `hole.component(node)` gives: `TODO<Sanity | undefined>(5) !== undefined`,
+   * and an entity the one `hole.entity(node)` gives, with the nil it is compared with.
    * Undefined for any other expression, and for operands the API maps to another form (vectors compare with `equals`).
    */
   function renderComparison(expression, hole, self) {
@@ -579,6 +580,11 @@ export function createJsDrafter(api) {
     const whole = draftNote(expression, self);
     // The nil of a field that TS empties with null.
     const { empty, loose } = emptyOf(isNil ? api.valueTypes?.(expression.left) : undefined);
+    const nilType = loose ? 'null | undefined' : empty;
+    const comparedWithNil = node => {
+      const entity = hole.entity?.(node);
+      return hole.component(node) ?? (entity && `${entity} | ${nilType}`);
+    };
     const operand = (node, other) => {
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
         ? isNil && node.type === 'NilLiteral'
@@ -595,7 +601,7 @@ export function createJsDrafter(api) {
         const operand = code.includes(' ?? ') ? `(${code})` : code;
         return { code: operand, open, note: whole || !open ? '' : draftNote(node, self) };
       }
-      const code = hole(line, (other.type === 'NilLiteral' && hole.component(node)) || 'unknown', node);
+      const code = hole(line, (other.type === 'NilLiteral' && comparedWithNil(node)) || 'unknown', node);
       const named = REFERENCE.test(code);
       return { code, named, open: !named, note: whole || named ? '' : draftNote(node, self) };
     };

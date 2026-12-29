@@ -95,3 +95,40 @@ test('single functions and anonymous functions name their return type too', () =
   assert.match(inner, /return TODO<GetthingTypeUnknown>\(2\);/);
   assert.match(inner, /const gettwo = \(\): number => \{\n[^\n]*\nreturn 2;/);
 });
+
+test('a component method that returns an entity is a PrefabInstance, as is an entity compared with nil', () => {
+  const output = code(
+    emitComponentScaffold(
+      `local function Announce(inst, self)
+        local mount = self:GetMount()
+        if mount ~= nil then inst:PushEvent("mountwounded") end
+      end
+      local Rider = Class(function(self, inst)
+        self.inst = inst
+        self.mount = nil
+        self.saddle = nil
+      end)
+      function Rider:Mount(target, saddle)
+        target:AddTag("ridden")
+        self.mount, self.saddle = target, saddle
+      end
+      function Rider:GetMount() return self.mount end
+      function Rider:GetSaddle() return self.saddle end
+      function Rider:IsMounted() return self.mount ~= nil end
+      function Rider:IsFree() return nil == self.mount end
+      function Rider:IsSaddled() return self.saddle ~= nil end
+      function Rider:IsOn(other) return self.mount == other.mount end
+      return Rider`,
+      'components/newrider.lua',
+    ),
+  );
+  assert.match(output, /GetMount\(\): PrefabInstance \| undefined \{\nreturn TODO<PrefabInstance \| undefined>\(14\);/);
+  assert.match(output, /import type \{ PrefabInstance \}/);
+  assert.doesNotMatch(output, /GetMountTypeUnknown/);
+  assert.match(output, /return TODO<PrefabInstance \| undefined>\(16\) !== undefined;/);
+  assert.match(output, /return undefined === TODO<PrefabInstance \| undefined>\(17\);/);
+  // What the file does not tell stays open, and so does a comparison with anything but nil.
+  assert.match(output, /GetSaddle\(\): GetSaddleTypeUnknown \{/);
+  assert.match(output, /return TODO<unknown>\(18\) !== undefined;/);
+  assert.match(output, /return TODO<unknown>\(19\) === TODO<unknown>\(19\);/);
+});
