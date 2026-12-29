@@ -459,7 +459,9 @@ for (const [kind, names] of [
   ['lifecycle', ['Remove', 'IsValid', 'SetPrefabName']],
 ]) {
   for (const name of names) {
-    const handle = kind === 'task' && name !== 'CancelAllPendingTasks' ? { receiver: 'Task' } : undefined;
+    // The type that prefabInstance.ts declares for the task, so that what holds it has that type too.
+    const handle =
+      kind === 'task' && name !== 'CancelAllPendingTasks' ? { receiver: 'Task', tsType: 'EntityTask' } : undefined;
     register(
       'EntityScript',
       name,

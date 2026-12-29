@@ -192,6 +192,9 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    entity classes that have one of that name, when all declare it alike and public; on an unported prefab it keeps its
    Lua name. A component's port that holds the task as a type without
    `Cancel(): void`, such as `ComponentTimer`, keeps the TODO.
+   What `DoTaskInTime`, `DoPeriodicTask` and `PushEventInTime` return is an `EntityTask`, which types the field or local it
+   is assigned to and drafts as its value: `inst.task = inst.DoTaskInTime(120, inst => fn(inst, undefined));`. A field that
+   TS declares as a type without that `Cancel` keeps the TODO here too.
    Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
    `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.
