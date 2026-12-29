@@ -105,6 +105,8 @@ export interface CombatInst<HealthComponent extends Pick<Health, 'IsDead' | 'DoD
     damagereflect?: DamageReflect;
     /** damagetypebonus:GetBonus(target), CalcDamage's damage type multiplier. */
     damagetypebonus?: DamageTypeBonus;
+    /** Its multiplier of what an attack wears off the weapon. */
+    efficientuser?: Pick<import('./efficientuser').EfficientUser, 'GetMultiplier'>;
     /** Dampens the regular damage it takes. */
     planarentity?: Pick<PlanarEntity, 'AbsorbDamage' | 'OnPlanarAttackUndefended'>;
     planardamage?: Pick<PlanarDamage, 'GetDamage'>;

@@ -209,7 +209,8 @@ export function BunnymanStateGraph(inst: Inst): BunnymanGraph {
     true,
   );
   CommonStates.AddSleepStates(states, { sleeptimeline: [time(35, inst => sound(inst, 'sleep'))] });
-  CommonStates.AddIdle(states, 'funnyidle', clips.idle_loop.name, () => inst.random());
+  // Lua 72-110. Not ported (Lua 79, 91-93): vampire, which becomes no ported bunnyman.
+  CommonStates.AddIdle(states, 'funnyidle', clips.idle_loop.name, () => inst.random(), undefined, 'animqueueover');
   states.push({
     name: 'refuse',
     tags: ['busy'],

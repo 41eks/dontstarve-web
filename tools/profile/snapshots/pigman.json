@@ -25915,14 +25915,6 @@
       },
       {
         "file": "stategraphs/SGpig.lua",
-        "kind": "function",
-        "name": "function@129",
-        "startLine": 129,
-        "endLine": 133,
-        "text": "EventHandler(\"animqueueover\", function(inst)"
-      },
-      {
-        "file": "stategraphs/SGpig.lua",
         "kind": "branch",
         "clause": "if",
         "within": "funnyidle.onenter",
@@ -28318,7 +28310,7 @@
               "advance": 2
             },
             {
-              "animationDone": "animover"
+              "animationDone": "animqueueover"
             },
             {
               "advance": 2
@@ -30819,6 +30811,7 @@
               1330,
               1331,
               1333,
+              1334,
               1338,
               1341
             ],
@@ -30829,12 +30822,18 @@
               13,
               27,
               33,
+              39,
               59,
               105,
               109,
               148,
+              264,
               332,
+              392,
               401,
+              463,
+              473,
+              490,
               529,
               616,
               656,
@@ -30855,6 +30854,9 @@
               34,
               35,
               37,
+              40,
+              41,
+              42,
               60,
               61,
               62,
@@ -30891,9 +30893,14 @@
               150,
               152,
               153,
+              154,
               155,
               156,
               157,
+              265,
+              266,
+              267,
+              268,
               333,
               334,
               335,
@@ -30907,7 +30914,28 @@
               343,
               344,
               345,
+              393,
+              396,
+              398,
+              399,
               402,
+              464,
+              465,
+              466,
+              467,
+              471,
+              474,
+              476,
+              477,
+              478,
+              479,
+              480,
+              484,
+              487,
+              488,
+              491,
+              492,
+              494,
               530,
               532,
               538,
@@ -30970,7 +30998,8 @@
           },
           {
             "enteredFunctions": [
-              101
+              101,
+              129
             ],
             "executedLines": [
               102,
@@ -30979,7 +31008,10 @@
               113,
               116,
               119,
-              121
+              121,
+              130,
+              131,
+              133
             ],
             "file": "stategraphs/SGpig.lua"
           },
@@ -31181,13 +31213,98 @@
             "args": [],
             "entity": 1,
             "kind": "event",
-            "name": "animover",
+            "name": "animqueueover",
             "source": {
               "file": "replay.lua",
               "line": 302
             },
             "target": "inst",
             "tick": 2
+          },
+          {
+            "args": [
+              "idle"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animqueueover",
+            "source": {
+              "file": "stategraphs/SGpig.lua",
+              "line": 129
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "from": "idle",
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGpig.lua",
+              "line": 131
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGpig.lua",
+              "line": 101
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StopMoving",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGpig.lua",
+              "line": 102
+            },
+            "target": "components.locomotor",
+            "tick": 3
+          },
+          {
+            "args": [
+              0.5333333333333333
+            ],
+            "entity": 1,
+            "kind": "setTimeout",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGpig.lua",
+              "line": 119
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 3
           }
         ],
         "secondsPerTick": 0.03333333333333333,

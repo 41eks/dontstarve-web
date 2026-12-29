@@ -2,7 +2,7 @@ import { Group, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Burnable } from '../../componets/src/burnable';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
-import { HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
+import { HAUNT_COOLDOWN_MEDIUM, HAUNT_INSTANT_REZ } from '../../componets/src/hauntable';
 import { InventoryPhysics } from '../../componets/src/inventoryphysics';
 import { Sleeper } from '../../componets/src/sleeper';
 import { entityOf } from '../../../tests/fixtures/entityFixture';
@@ -47,22 +47,21 @@ it('launches both item variants, applies the source cooldown, and reports succes
     expect(ignitionHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: 4 });
     expect(ghost.PushEvent).not.toHaveBeenCalled();
 
-    MakeHauntableLaunchAndPerish(perish, 0.25, undefined, undefined, undefined, 7, HAUNT_INSTANT_REZ);
+    // It always launches, sets no cooldown of its own and leaves the freshness.
+    MakeHauntableLaunchAndPerish(perish);
     const perishHaunt = perish.components.hauntable!;
-    perishHaunt.DoHaunt(ghost);
-    expect(perishBody.flying).toBe(false);
-    expect(perishHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: 3 });
-    scheduler.advance(3);
-    roll.mockReturnValue(0.2);
     perishHaunt.DoHaunt(ghost);
     expect(perishBody.flying).toBe(true);
     expect(perish.components.inventoryitem.isLanded).toBe(false);
-    expect(perishHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: 10 });
+    expect(perishHaunt.cooldownState.value).toEqual({ status: 'scheduled', endTime: HAUNT_COOLDOWN_MEDIUM });
     expect(perish.components.perishable.GetPercent()).toBe(before);
-    expect(ghost.PushEvent).toHaveBeenCalledExactlyOnceWith('respawnfromghost', { source: perish });
 
     // Lua clears a value assigned inside a successful callback after applying its haunter effect.
-    scheduler.advance(7);
+    scheduler.advance(HAUNT_COOLDOWN_MEDIUM);
+    perishHaunt.SetOnHauntFn(() => (perishHaunt.SetHauntValueForHaunt(HAUNT_INSTANT_REZ), true));
+    perishHaunt.DoHaunt(ghost);
+    expect(ghost.PushEvent).toHaveBeenCalledExactlyOnceWith('respawnfromghost', { source: perish });
+    scheduler.advance(HAUNT_COOLDOWN_MEDIUM);
     perishHaunt.SetOnHauntFn(() => true);
     perishHaunt.DoHaunt(ghost);
     expect(ghost.PushEvent).toHaveBeenCalledOnce();

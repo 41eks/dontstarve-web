@@ -226,6 +226,9 @@ function fn(
   // Lua 207
   inst.setScale(lord.scale);
 
+  // Lua 74, by common(inst)
+  inst.addTag('plantcreature');
+
   // Lua 209-213
   inst.addTag('lordfruitfly');
   inst.addTag('fruitfly');
@@ -344,6 +347,9 @@ function minifn(
 
   // Lua 311
   inst.setScale(minion.scale);
+
+  // Lua 74, by common(inst)
+  inst.addTag('plantcreature');
 
   // Lua 313-314
   inst.addTag('fruitfly');

@@ -109,7 +109,6 @@ it('loads a saved stage 3 den with the clip, tags, bank and components spiderden
       'blocker',
       'cavedweller',
       'structure',
-      'lifedrainable',
       'beaverchewable',
       'hostile',
       'spiderden',

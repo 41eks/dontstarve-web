@@ -14318,14 +14318,6 @@
       },
       {
         "file": "stategraphs/SGbunnyman.lua",
-        "kind": "function",
-        "name": "function@104",
-        "startLine": 104,
-        "endLine": 108,
-        "text": "EventHandler(\"animqueueover\", function(inst)"
-      },
-      {
-        "file": "stategraphs/SGbunnyman.lua",
         "kind": "branch",
         "clause": "if",
         "within": "funnyidle.onenter",
@@ -16381,7 +16373,7 @@
               "advance": 2
             },
             {
-              "animationDone": "animover"
+              "animationDone": "animqueueover"
             },
             {
               "advance": 2
@@ -18615,6 +18607,7 @@
               1330,
               1331,
               1333,
+              1334,
               1338,
               1341
             ],
@@ -18625,12 +18618,18 @@
               13,
               27,
               33,
+              39,
               59,
               105,
               109,
               148,
+              264,
               332,
+              392,
               401,
+              463,
+              473,
+              490,
               529,
               616,
               656,
@@ -18651,6 +18650,9 @@
               34,
               35,
               37,
+              40,
+              41,
+              42,
               60,
               61,
               62,
@@ -18687,9 +18689,14 @@
               150,
               152,
               153,
+              154,
               155,
               156,
               157,
+              265,
+              266,
+              267,
+              268,
               333,
               334,
               335,
@@ -18703,7 +18710,28 @@
               343,
               344,
               345,
+              393,
+              396,
+              398,
+              399,
               402,
+              464,
+              465,
+              466,
+              467,
+              471,
+              474,
+              476,
+              477,
+              478,
+              479,
+              480,
+              484,
+              487,
+              488,
+              491,
+              492,
+              494,
               530,
               532,
               538,
@@ -18766,7 +18794,8 @@
           },
           {
             "enteredFunctions": [
-              76
+              76,
+              104
             ],
             "executedLines": [
               77,
@@ -18775,7 +18804,10 @@
               88,
               91,
               94,
-              96
+              96,
+              105,
+              106,
+              108
             ],
             "file": "stategraphs/SGbunnyman.lua"
           },
@@ -18963,13 +18995,98 @@
             "args": [],
             "entity": 1,
             "kind": "event",
-            "name": "animover",
+            "name": "animqueueover",
             "source": {
               "file": "replay.lua",
               "line": 302
             },
             "target": "inst",
             "tick": 2
+          },
+          {
+            "args": [
+              "idle"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animqueueover",
+            "source": {
+              "file": "stategraphs/SGbunnyman.lua",
+              "line": 104
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [
+              {
+                "from": "idle",
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGbunnyman.lua",
+              "line": 106
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGbunnyman.lua",
+              "line": 76
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StopMoving",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGbunnyman.lua",
+              "line": 77
+            },
+            "target": "components.locomotor",
+            "tick": 3
+          },
+          {
+            "args": [
+              0.5333333333333333
+            ],
+            "entity": 1,
+            "kind": "setTimeout",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGbunnyman.lua",
+              "line": 94
+            },
+            "target": "sg",
+            "tick": 3
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 3
           }
         ],
         "secondsPerTick": 0.03333333333333333,

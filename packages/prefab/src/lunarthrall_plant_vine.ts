@@ -297,6 +297,7 @@ export const vinefn = luaFunction(
     inst.addTag('fx');
     inst.addTag('NOCLICK');
     inst.addTag('soulless');
+    inst.addTag('plantcreature');
 
     // Lua 601
     inst.nameoverride = CONFIG.nub.nameOverride;
@@ -451,6 +452,7 @@ export const vineendfn = luaFunction(
     inst.addTag('hostile');
     inst.addTag('soulless');
     inst.addTag('NPCcanaggro');
+    inst.addTag('plantcreature');
 
     // Not ported (Lua 791-792): customPlayAnimation and customPushAnimation, which nothing calls on a vine.
 

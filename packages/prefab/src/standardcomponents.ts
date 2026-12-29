@@ -292,61 +292,22 @@ export function MakeHauntableLaunchAndIgnite(
   });
 }
 
-/** The launch the Perish and DropFirstItem variants keep after HAUNTFIX: the cooldown is set by a successful roll. */
-function launchWithSuccessCooldown(
-  inst: LaunchHauntEntity,
-  launchchance: number | undefined,
-  speed: number | undefined,
-  cooldown: number | undefined,
-  launch_haunt_value: number | undefined,
-): void {
-  const hauntable = ensureHauntable(inst);
-  hauntable.SetOnHauntFn((_inst, haunter) => {
-    // Lua 1314-1322, 1489-1497: set the configured cooldown only after a successful roll.
-    if (Math.random() <= (launchchance ?? HAUNT_CHANCE_ALWAYS)) {
-      Launch(inst, haunter, speed ?? LAUNCH_SPEED_SMALL);
-      hauntable.SetHauntValueForHaunt(launch_haunt_value ?? HAUNT_TINY);
-      hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
-      updateHauntedLanding(inst);
-      // Lua 1333, 1522: both variants report success after launching.
-      return true;
-    }
-    return false;
-  });
+/** Lua 1064-1072. */
+const OnHauntLaunch = (inst: LaunchHauntEntity, haunter: Parameters<typeof Launch>[1]): boolean => {
+  Launch(inst, haunter, LAUNCH_SPEED_SMALL);
+  inst.components.hauntable!.SetHauntValueForHaunt(HAUNT_TINY);
+  updateHauntedLanding(inst);
+  return true;
+};
+
+/** Lua 1232-1235: only the launch is left, and no cooldown of its own. */
+export function MakeHauntableLaunchAndPerish(inst: LaunchHauntEntity): void {
+  ensureHauntable(inst).SetOnHauntFn((_inst, haunter) => OnHauntLaunch(inst, haunter));
 }
 
-/** Lua 1311-1337: HAUNTFIX comments out the freshness change. */
-export function MakeHauntableLaunchAndPerish(
-  inst: LaunchHauntEntity,
-  launchchance?: number,
-  _perishchance?: number,
-  speed?: number,
-  _perishpct?: number,
-  cooldown?: number,
-  launch_haunt_value?: number,
-  _perish_haunt_value?: number,
-): void {
-  // Not ported (Lua 1323-1332): the perish attempt is commented out (#HAUNTFIX).
-  launchWithSuccessCooldown(inst, launchchance, speed, cooldown, launch_haunt_value);
-}
-
-/** standardcomponents.lua MakeHauntableDropFirstItem (Lua 1455-1484): HAUNTFIX leaves only the cooldown. */
-export function MakeHauntableDropFirstItem(
-  inst: PrefabInstance,
-  _chance?: number,
-  cooldown?: number,
-  _haunt_value?: number,
-): void {
-  // Lua 1456
-  const hauntable = ensureHauntable(inst);
-  // Lua 1457
-  hauntable.SetOnHauntFn(() => {
-    // Lua 1458
-    hauntable.SetCooldown(cooldown ?? HAUNT_COOLDOWN_SMALL);
-    // Not ported (Lua 1459-1481): dropping the first inventory or container item is commented out (#HAUNTFIX).
-    // Lua 1482
-    return false;
-  });
+/** Lua 1332-1335: _hauntempty, with no cooldown of its own. */
+export function MakeHauntableDropFirstItem(inst: PrefabInstance): void {
+  ensureHauntable(inst).SetOnHauntFn(() => false);
 }
 
 /**
@@ -406,18 +367,9 @@ export function AddHauntableCustomReaction(
   });
 }
 
-/** Lua 1486-1526: HAUNTFIX comments out dropping a held item. */
-export function MakeHauntableLaunchAndDropFirstItem(
-  inst: LaunchHauntEntity,
-  launchchance?: number,
-  _dropchance?: number,
-  speed?: number,
-  cooldown?: number,
-  launch_haunt_value?: number,
-  _drop_haunt_value?: number,
-): void {
-  // Not ported (Lua 1498-1521): dropping the first item is commented out (#HAUNTFIX).
-  launchWithSuccessCooldown(inst, launchchance, speed, cooldown, launch_haunt_value);
+/** Lua 1337-1340: only the launch is left, and no cooldown of its own. */
+export function MakeHauntableLaunchAndDropFirstItem(inst: LaunchHauntEntity): void {
+  ensureHauntable(inst).SetOnHauntFn((_inst, haunter) => OnHauntLaunch(inst, haunter));
 }
 
 /** An entity with a declared inst.Physics; `PrefabInstance` is one. */

@@ -11,9 +11,13 @@ import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { EventData } from '../../componets/src/entityEvents';
 import { COLLISION } from '../../componets/src/physicsState';
 import {
+  CommonStates,
   type ElectrocuteEventData,
+  type KnockbackData,
+  type KnockbackMem,
   idleonanimover,
   onentersleeping,
+  onknockback,
   onstep,
   onwakeup,
   sleeponanimover,
@@ -26,15 +30,13 @@ type Companion = ChesterInstance | HutchInstance;
 type Name = keyof typeof CONFIG.stateTags;
 type Clip = keyof typeof CONFIG.clips & keyof typeof HUTCH_CONFIG.clips;
 type MorphFn = (inst: Companion) => void;
-/** The radius is in DST units. */
-type Knockback = { knocker?: PrefabInstance; radius?: number; strengthmult?: number; forcelanded?: boolean };
 type Devoured = { attacker: PrefabInstance };
-type Spitout = { spitter?: PrefabInstance; rot?: number; radius?: number; strengthmult?: number };
+type Spitout = { spitter?: PrefabInstance; rot?: number; radius?: number; strengthmult?: number; starthigh?: boolean };
 
 declare module '../../componets/src/entityEvents' {
   interface EntityEventData {
     morph: { morphfn?: MorphFn };
-    knockback: Knockback | undefined;
+    knockback: KnockbackData | undefined;
     devoured: Devoured | undefined;
     spitout: Spitout | undefined;
     electrocute: (ElectrocuteEventData & { numforks?: number }) | undefined;
@@ -46,22 +48,17 @@ interface Spec {
   data: {
     open_idle: ChesterSwirl | undefined;
     morph: MorphFn | undefined;
-    knockbacklanded: Knockback | undefined;
+    knockback: KnockbackData | undefined;
+    knockbacklanded: KnockbackData | undefined;
     devoured: Devoured | undefined;
     electrocute: { duration?: number } | undefined;
   };
-  mem: {
+  mem: KnockbackMem & {
     open: boolean;
     closing: boolean;
     swirl: ChesterSwirl;
     light: ReturnType<ChesterInstance['SpawnTransitionLight']>;
     morphfn: MorphFn;
-    speed: number;
-    dspeed: number;
-    reverse: boolean;
-    safepos: Vector3;
-    landed: boolean;
-    restoremass: number;
     attacker: PrefabInstance;
     isphysicstoggle: boolean;
     not_interrupted: boolean;
@@ -255,80 +252,16 @@ function OnMorphExit(inst: Companion): void {
   SetContainerCanBeOpened(inst, true);
 }
 
-function OnKnockbackLanded(inst: Companion, data: Knockback | undefined): void {
+/** SGchester.lua:629. */
+function _knockbackonenter(inst: Companion): void {
   ClearStatusAilments(inst);
-  inst.components.locomotor.Stop();
   inst.ClearBufferedAction();
-  play(inst, 'idle_loop');
-  const mem = inst.sg.statemem;
-  const knocker = data?.knocker;
-  if (data?.radius !== undefined && knocker?.isValid()) {
-    const point = knocker.getPosition();
-    const distance = inst.GetDistanceSqToPoint(point);
-    const range = (data.radius * WORLD_SCALE) ** 2;
-    const angle = distance > 0 ? inst.GetAngleToPoint(point) : knocker.rotation + 180;
-    const delta = Math.abs(MathUtils.euclideanModulo(inst.rotation - angle + 180, 360) - 180);
-    mem.speed = (data.strengthmult ?? 1) * 8 * (distance < range ? (0.3 * distance) / range - 1 : -0.7);
-    mem.dspeed = 0;
-    mem.reverse = delta > 90;
-    inst.setRotation(angle + (mem.reverse ? 180 : 0));
-    inst.physics.SetMotorVel((mem.reverse ? -mem.speed : mem.speed) * WORLD_SCALE);
-  }
-  const at = inst.getPosition();
-  if (CompanionIsPassable(inst, at)) {
-    mem.safepos = at.clone();
-  } else if (knocker?.isValid()) {
-    const center = knocker.getPosition();
-    if (CompanionIsPassable(inst, center)) {
-      const radius = knocker.getPhysicsRadius(0) - inst.getPhysicsRadius(0);
-      const candidate = at.clone().sub(center);
-      if (radius > 0 && candidate.lengthSq() > 0) {
-        candidate.setLength(radius).add(center);
-      }
-      mem.safepos = (radius > 0 && CompanionIsPassable(inst, candidate) ? candidate : center).clone();
-    }
-  }
-  inst.sg.setTimeout(11 * FRAMES);
+  SetContainerCanBeOpened(inst, false);
 }
 
-function OnKnockbackUpdate(inst: Companion): void {
-  const mem = inst.sg.statemem;
-  if (mem.speed !== undefined) {
-    mem.speed += mem.dspeed ?? 0;
-    if (mem.speed < 0) {
-      mem.dspeed = (mem.dspeed ?? 0) + 0.075;
-      inst.physics.SetMotorVel((mem.reverse ? -mem.speed : mem.speed) * WORLD_SCALE);
-    } else {
-      mem.speed = undefined;
-      mem.dspeed = undefined;
-      inst.physics.Stop();
-    }
-  }
-  if (mem.safepos) {
-    const at = inst.getPosition();
-    if (CompanionIsPassable(inst, at)) {
-      mem.safepos.copy(at);
-    } else if (mem.landed) {
-      const mass = inst.physics.GetMass();
-      if (mass > 0) {
-        mem.restoremass = mass;
-        inst.physics.SetMass(99999);
-      }
-      inst.copyPosition(mem.safepos);
-      inst.physics.Teleport();
-      mem.safepos = undefined;
-    }
-  }
-}
-
-function OnKnockbackExit(inst: Companion): void {
-  const { restoremass, speed } = inst.sg.statemem;
-  if (restoremass !== undefined) {
-    inst.physics.SetMass(restoremass);
-  }
-  if (speed !== undefined) {
-    inst.physics.Stop();
-  }
+/** SGchester.lua:634. */
+function _knockbackonexit(inst: Companion): void {
+  SetContainerCanBeOpened(inst, true);
 }
 
 function OnDevoured(inst: Companion, data: Devoured | undefined): void {
@@ -488,7 +421,7 @@ function OnAttacked(inst: Companion, data: EventData<'attacked'>): void {
   if (data?.stimuli === 'electric' && !inst.sg.hasStateTag('noelectrocute')) {
     OnElectrocute(inst, undefined);
     inst.SoundEmitter.PlaySound(inst.sounds.hurt);
-  } else if (!inst.sg.hasStateTag('electrocute')) {
+  } else if (!inst.sg.hasAnyStateTag('electrocute', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
     inst.sg.goToState('hit');
     inst.SoundEmitter.PlaySound(inst.sounds.hurt);
   }
@@ -660,24 +593,6 @@ const states: Definition[] = [
     OnMorph,
   ),
   State(
-    'knockbacklanded',
-    {
-      onupdate: OnKnockbackUpdate,
-      onexit: OnKnockbackExit,
-      timeline: Timeline(
-        'knockbacklanded',
-        inst => inst.SoundEmitter.PlaySound('dontstarve/movement/bodyfall_dirt'),
-        inst => {
-          inst.sg.statemem.landed = true;
-          inst.sg.removeStateTag('nointerrupt');
-          inst.sg.removeStateTag('jumping');
-        },
-      ),
-      ontimeout: inst => inst.sg.goToState('idle', true),
-    },
-    OnKnockbackLanded,
-  ),
-  State(
     'devoured',
     {
       onupdate: OnDevouredUpdate,
@@ -741,6 +656,14 @@ const states: Definition[] = [
   ),
 ];
 
+// Lua 637-645
+CommonStates.AddKnockbackStates<Companion, Name, Spec>(states, undefined, undefined, {
+  knockback_onenter: _knockbackonenter,
+  knockback_onexit: _knockbackonexit,
+  knockbacklanded_onenter: _knockbackonenter,
+  knockbacklanded_onexit: _knockbackonexit,
+});
+
 export function CreateChesterGraph(inst: Companion): ChesterGraph {
   const sg = new ChesterGraph(inst, states, []);
   sg.listenForEvent('step', inst => onstep(inst));
@@ -749,11 +672,7 @@ export function CreateChesterGraph(inst: Companion): ChesterGraph {
   sg.listenForEvent('electrocute', (inst, data) => OnElectrocute(inst, data));
   sg.listenForEvent('attacked', (inst, data) => OnAttacked(inst, data));
   sg.listenForEvent('morph', (inst, data) => inst.sg.goToState('morph', data.morphfn));
-  sg.listenForEvent('knockback', (inst, data) => {
-    if (!inst.components.health.IsDead()) {
-      inst.sg.goToState('knockbacklanded', data);
-    }
-  });
+  sg.listenForEvent('knockback', (inst, data) => onknockback(inst, data));
   sg.listenForEvent('devoured', (inst, data) => {
     if (!inst.components.health.IsDead() && data?.attacker.isValid()) {
       inst.sg.goToState('devoured', data);

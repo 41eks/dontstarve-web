@@ -1297,7 +1297,7 @@ it.each(replays.flat())('replays %s %s against the Lua recording', async (prefab
     // timeinstate sums dt in floats (moving's frame 3 fires 4 ticks in on one entry and 3 on the next). Compare the
     // sounds in order, each within a tick, before the recording's last tick lets one fall either side of its end.
     const before = tick - 1;
-    // DoHeal (prefabs/spider.lua 478-508) against the recording: each function it calls with its arguments and
+    // DoHeal (prefabs/spider.lua 480-510) against the recording: each function it calls with its arguments and
     // return value, the health:DoDelta it makes on each spider and the FX it spawns, in order.
     const entityId = (x: unknown): unknown =>
       x === inst
@@ -1335,7 +1335,7 @@ it.each(replays.flat())('replays %s %s against the Lua recording', async (prefab
         o =>
           (o.kind === 'functionCall' &&
             HEAL_FUNCTIONS.includes(o.name) &&
-            (o.name === 'DoHeal' || o.caller?.function === 478)) ||
+            (o.name === 'DoHeal' || o.caller?.function === 480)) ||
           (o.kind === 'call' && o.name === 'DoDelta'),
       )
       .map(o =>
@@ -1437,13 +1437,22 @@ it.each(replays.flat())('replays %s %s against the Lua recording', async (prefab
     const WATER_FX = ['splash_green', 'ocean_splash_small1', 'spider_mutate_fx', 'boat_water_fx'];
     const waterFxLua = operations.filter(
       o =>
-        o.kind === 'call' && o.target === 'global' && o.name === 'SpawnPrefab' && WATER_FX.includes(String(o.args[0])),
+        (o.kind === 'call' &&
+          o.target === 'global' &&
+          o.name === 'SpawnPrefab' &&
+          WATER_FX.includes(String(o.args[0]))) ||
+        // spider.lua's PushWaterFx takes its wake, of boat_water_fx's art, from a pool instead.
+        (o.kind === 'functionCall' && o.function?.name === '_waterfxpool_restartfn'),
     );
     const waterFxTs = context.fxSpawns.filter(([prefab]) => WATER_FX.includes(prefab));
     expect(waterFxTs.map(([prefab, , , , animScale]) => [prefab, animScale])).toEqual(
       waterFxLua.map(o => {
-        const fx = (o.args[1] as { entity: number }).entity;
-        return [o.args[0], operations.find(t => t.entity === fx && t.name === 'SetScale')?.args];
+        const pooled = o.kind === 'functionCall';
+        const fx = (o.args[pooled ? 0 : 1] as { entity: number }).entity;
+        return [
+          pooled ? 'boat_water_fx' : o.args[0],
+          operations.find(t => t.entity === fx && t.name === 'SetScale')?.args,
+        ];
       }),
     );
     for (const [i, [prefab, , , now]] of waterFxTs.entries()) {

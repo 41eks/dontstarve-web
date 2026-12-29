@@ -6134,6 +6134,9 @@
         "MIN_FOLLOW_DIST": 4,
         "TARGET_FOLLOW_DIST": 6,
         "MAX_FOLLOW_DIST": 10,
+        "MIN_FOLLOW_CONTENDER_DIST": 8,
+        "TARGET_FOLLOW_CONTENDER_DIST": 12,
+        "MAX_FOLLOW_CONTENDER_DIST": 16,
         "DAMAGE_UNTIL_SHIELD": 200,
         "SHIELD_TIME": 5,
         "LOSE_LOYALTY_CHANCE": 0.2
@@ -15943,6 +15946,13 @@
           "ROCKY_DAMAGE",
           "ROCKY_HEALTH",
           "ROCKY_WALK_SPEED",
+          "ROCKY_ATTACK_RANGE",
+          "ROCKY_HIT_RANGE",
+          "ROCKY_STAGGER_TIME",
+          "ROCKY_SHIELD_TIME",
+          "ROCKY_SHIELD_TIME_VARIANCE",
+          "ROCKY_SHIELD_COOLDOWN",
+          "ROCKY_SHIELD_COOLDOWN_VARIANCE",
           "ROCKY_MAX_SCALE",
           "ROCKY_MIN_SCALE",
           "ROCKY_GROW_RATE",
@@ -18388,17 +18398,24 @@
         "ROCKYHERD_SPAWNER_RANGE": 20,
         "ROCKY_ABSORB": 0.95,
         "ROCKY_ACIDRAIN_SHRINK_RATE": 0.0009374999999999999,
+        "ROCKY_ATTACK_RANGE": 2,
         "ROCKY_DAMAGE": 75,
         "ROCKY_GROW_RATE": 0.00019531249999999998,
         "ROCKY_HEALTH": 3000,
+        "ROCKY_HIT_RANGE": 3,
         "ROCKY_LOYALTY": 180,
         "ROCKY_MAX_SCALE": 1.2,
         "ROCKY_MIN_SCALE": 0.75,
         "ROCKY_POLITENESS_LOYALTY_BONUS": 60,
         "ROCKY_REGEN_AMOUNT": 10,
         "ROCKY_REGEN_PERIOD": 1,
+        "ROCKY_SHIELD_COOLDOWN": 60,
+        "ROCKY_SHIELD_COOLDOWN_VARIANCE": 120,
+        "ROCKY_SHIELD_TIME": 60,
+        "ROCKY_SHIELD_TIME_VARIANCE": 15,
         "ROCKY_SPAWN_DELAY": 1920,
         "ROCKY_SPAWN_VAR": 0,
+        "ROCKY_STAGGER_TIME": 4,
         "ROCKY_WALK_SPEED": 2.7,
         "TOTAL_DAY_TIME": 480
       }
@@ -60978,7 +60995,7 @@
           ],
           "steps": [
             {
-              "advance": 1
+              "advance": 3
             },
             {
               "event": "attacked",
@@ -60994,7 +61011,7 @@
               "target": "player"
             },
             {
-              "advance": 56
+              "advance": 57
             },
             {
               "animationDone": "animover"
@@ -63948,7 +63965,7 @@
             "file": "stategraphs/commonstates.lua"
           }
         ],
-        "endTick": 152,
+        "endTick": 155,
         "operations": [
           {
             "args": [
@@ -65774,6 +65791,20 @@
             "tick": 1
           },
           {
+            "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
             "args": [],
             "entity": 1,
             "kind": "event",
@@ -65783,7 +65814,7 @@
               "line": 299
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65827,7 +65858,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65841,7 +65872,7 @@
               "line": 47
             },
             "target": "components.combat",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [],
@@ -65853,7 +65884,7 @@
               "line": 435
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65896,7 +65927,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65930,7 +65961,7 @@
               "line": 414
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [],
@@ -65942,7 +65973,7 @@
               "line": 80
             },
             "target": "task",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65959,7 +65990,7 @@
               "line": 49
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -65979,7 +66010,7 @@
               "line": 52
             },
             "target": "components.combat",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -66022,7 +66053,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -66067,7 +66098,7 @@
               "line": 29
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -66081,7 +66112,7 @@
               "line": 308
             },
             "target": "components.combat",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [],
@@ -66093,7 +66124,7 @@
               "line": 435
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -66136,7 +66167,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -66170,21 +66201,7 @@
               "line": 414
             },
             "target": "function",
-            "tick": 1
-          },
-          {
-            "args": [
-              "rocky"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "locomote",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 223
-            },
-            "target": "sg",
-            "tick": 2
+            "tick": 3
           },
           {
             "args": [
@@ -66198,7 +66215,7 @@
               "line": 237
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -66248,7 +66265,7 @@
               "line": 243
             },
             "target": "function",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -66268,7 +66285,7 @@
               "line": 244
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -66280,7 +66297,7 @@
               "line": 51
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -66292,7 +66309,7 @@
               "line": 711
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -66304,7 +66321,7 @@
               "line": 712
             },
             "target": "components.locomotor",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -66318,7 +66335,7 @@
               "line": 713
             },
             "target": "AnimState",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -66354,11 +66371,11 @@
               "line": 714
             },
             "target": "function",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
-              10.066666666666666
+              10.133333333333333
             ],
             "entity": 1,
             "kind": "write",
@@ -66368,7 +66385,7 @@
               "line": 161
             },
             "target": "inst",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -66380,7 +66397,7 @@
               "line": 594
             },
             "target": "inst",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -66397,7 +66414,7 @@
               "line": 719
             },
             "target": "sg",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66435,7 +66452,7 @@
               "line": 720
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66473,7 +66490,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66487,7 +66504,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66525,7 +66542,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66542,7 +66559,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66578,7 +66595,7 @@
               "line": 721
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66616,7 +66633,7 @@
               "line": 30
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66654,7 +66671,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66668,7 +66685,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66706,7 +66723,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -66723,7 +66740,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -67527,529 +67544,6 @@
           {
             "args": [
               {
-                "frame": 8,
-                "seconds": 0.26666666666666666
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "hit",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 723
-            },
-            "target": "sg",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              {
-                "id": "player",
-                "kind": "entity"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 723,
-              "line": 726
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 215,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "ChooseAttack",
-              "parameters": [
-                "inst",
-                "target"
-              ],
-              "startColumn": 0,
-              "startLine": 167
-            },
-            "kind": "functionCall",
-            "name": "ChooseAttack",
-            "returns": [
-              true
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 726
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 167,
-              "line": 170
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 170
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "from": "hit",
-                "tags": [
-                  "attack",
-                  "busy"
-                ]
-              }
-            ],
-            "entity": 1,
-            "kind": "transition",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 171
-            },
-            "target": "sg",
-            "tick": 11
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "enter",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 669
-            },
-            "target": "sg",
-            "tick": 11
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "call",
-            "name": "StopMoving",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 670
-            },
-            "target": "components.locomotor",
-            "tick": 11
-          },
-          {
-            "args": [
-              "atk"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayAnimation",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 671
-            },
-            "target": "AnimState",
-            "tick": 11
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "call",
-            "name": "StartAttack",
-            "source": {
-              "file": "replay-world.lua",
-              "line": 48
-            },
-            "target": "components.combat",
-            "tick": 11
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "event",
-            "name": "newstate",
-            "source": {
-              "file": "stategraph.lua",
-              "line": 594
-            },
-            "target": "inst",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "frame": 0,
-                "seconds": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 678
-            },
-            "target": "sg",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 678,
-              "line": 679
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 31,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobFoley",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 29
-            },
-            "kind": "functionCall",
-            "name": "PlayLobFoley",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 679
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              "dontstarve/creatures/rocklobster/foley"
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 29,
-              "line": 30
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 23,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobSound",
-              "parameters": [
-                "inst",
-                "sound"
-              ],
-              "startColumn": 0,
-              "startLine": 14
-            },
-            "kind": "functionCall",
-            "name": "PlayLobSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 30
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 17
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 12,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsShadow",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 10
-            },
-            "kind": "functionCall",
-            "name": "IsShadow",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              "shadowthrall"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "HasTag",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "inst",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 18
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 18
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/foley",
-              {
-                "size": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySoundWithParams",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 22
-            },
-            "target": "SoundEmitter",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              "dontstarve/creatures/rocklobster/attack"
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 678,
-              "line": 680
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 23,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobSound",
-              "parameters": [
-                "inst",
-                "sound"
-              ],
-              "startColumn": 0,
-              "startLine": 14
-            },
-            "kind": "functionCall",
-            "name": "PlayLobSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 680
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 17
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 12,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsShadow",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 10
-            },
-            "kind": "functionCall",
-            "name": "IsShadow",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              "shadowthrall"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "HasTag",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "inst",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 18
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 18
-            },
-            "target": "function",
-            "tick": 11
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/attack",
-              {
-                "size": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySoundWithParams",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 22
-            },
-            "target": "SoundEmitter",
-            "tick": 11
-          },
-          {
-            "args": [
-              {
                 "after": "RUNNING",
                 "before": "RUNNING",
                 "path": "1"
@@ -68125,6 +67619,541 @@
             "tick": 12
           },
           {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "doattack",
+            "source": {
+              "file": "replay-world.lua",
+              "line": 48
+            },
+            "target": "inst",
+            "tick": 12
+          },
+          {
+            "args": [
+              {
+                "frame": 8,
+                "seconds": 0.26666666666666666
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "hit",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 723
+            },
+            "target": "sg",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              {
+                "id": "player",
+                "kind": "entity"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 723,
+              "line": 726
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 215,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "ChooseAttack",
+              "parameters": [
+                "inst",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 167
+            },
+            "kind": "functionCall",
+            "name": "ChooseAttack",
+            "returns": [
+              true
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 726
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 167,
+              "line": 170
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 170
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "from": "hit",
+                "tags": [
+                  "attack",
+                  "busy"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 171
+            },
+            "target": "sg",
+            "tick": 13
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 669
+            },
+            "target": "sg",
+            "tick": 13
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StopMoving",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 670
+            },
+            "target": "components.locomotor",
+            "tick": 13
+          },
+          {
+            "args": [
+              "atk"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 671
+            },
+            "target": "AnimState",
+            "tick": 13
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StartAttack",
+            "source": {
+              "file": "replay-world.lua",
+              "line": 48
+            },
+            "target": "components.combat",
+            "tick": 13
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "frame": 0,
+                "seconds": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 678
+            },
+            "target": "sg",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 678,
+              "line": 679
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobFoley",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 29
+            },
+            "kind": "functionCall",
+            "name": "PlayLobFoley",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 679
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "dontstarve/creatures/rocklobster/foley"
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 29,
+              "line": 30
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobSound",
+              "parameters": [
+                "inst",
+                "sound"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            },
+            "kind": "functionCall",
+            "name": "PlayLobSound",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 30
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 17
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 12,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsShadow",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 10
+            },
+            "kind": "functionCall",
+            "name": "IsShadow",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              "shadowthrall"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "inst",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 18
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 18
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/foley",
+              {
+                "size": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySoundWithParams",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 22
+            },
+            "target": "SoundEmitter",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "dontstarve/creatures/rocklobster/attack"
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 678,
+              "line": 680
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobSound",
+              "parameters": [
+                "inst",
+                "sound"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            },
+            "kind": "functionCall",
+            "name": "PlayLobSound",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 680
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 17
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 12,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsShadow",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 10
+            },
+            "kind": "functionCall",
+            "name": "IsShadow",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              "shadowthrall"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "inst",
+            "tick": 13
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 18
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 18
+            },
+            "target": "function",
+            "tick": 13
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/attack",
+              {
+                "size": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySoundWithParams",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 22
+            },
+            "target": "SoundEmitter",
+            "tick": 13
+          },
+          {
             "args": [
               "rocky"
             ],
@@ -68134,6 +68163,20 @@
             "source": {
               "file": "stategraphs/SGrocky.lua",
               "line": 223
+            },
+            "target": "sg",
+            "tick": 13
+          },
+          {
+            "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "doattack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 232
             },
             "target": "sg",
             "tick": 13
@@ -68305,168 +68348,6 @@
             },
             "target": "components.combat",
             "tick": 16
-          },
-          {
-            "args": [
-              {
-                "frame": 5,
-                "seconds": 0.16666666666666666
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 29
-            },
-            "target": "sg",
-            "tick": 17
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              "dontstarve/creatures/rocklobster/foley"
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 29,
-              "line": 30
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 23,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobSound",
-              "parameters": [
-                "inst",
-                "sound"
-              ],
-              "startColumn": 0,
-              "startLine": 14
-            },
-            "kind": "functionCall",
-            "name": "PlayLobSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 30
-            },
-            "target": "function",
-            "tick": 17
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 17
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 12,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsShadow",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 10
-            },
-            "kind": "functionCall",
-            "name": "IsShadow",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "function",
-            "tick": 17
-          },
-          {
-            "args": [
-              "shadowthrall"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "HasTag",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "inst",
-            "tick": 17
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 18
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 18
-            },
-            "target": "function",
-            "tick": 17
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/foley",
-              {
-                "size": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySoundWithParams",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 22
-            },
-            "target": "SoundEmitter",
-            "tick": 17
           },
           {
             "args": [
@@ -69059,8 +68940,8 @@
           {
             "args": [
               {
-                "frame": 8,
-                "seconds": 0.26666666666666666
+                "frame": 5,
+                "seconds": 0.16666666666666666
               }
             ],
             "entity": 1,
@@ -69068,24 +68949,155 @@
             "name": "attack",
             "source": {
               "file": "stategraphs/SGrocky.lua",
-              "line": 683
+              "line": 29
             },
             "target": "sg",
-            "tick": 20
+            "tick": 19
           },
           {
             "args": [
-              "dontstarve/creatures/rocklobster/clawsnap_small"
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "dontstarve/creatures/rocklobster/foley"
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 29,
+              "line": 30
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobSound",
+              "parameters": [
+                "inst",
+                "sound"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            },
+            "kind": "functionCall",
+            "name": "PlayLobSound",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 30
+            },
+            "target": "function",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 17
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 12,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsShadow",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 10
+            },
+            "kind": "functionCall",
+            "name": "IsShadow",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "function",
+            "tick": 19
+          },
+          {
+            "args": [
+              "shadowthrall"
             ],
             "entity": 1,
             "kind": "call",
-            "name": "PlaySound",
+            "name": "HasTag",
             "source": {
               "file": "stategraphs/SGrocky.lua",
-              "line": 683
+              "line": 17
+            },
+            "target": "inst",
+            "tick": 19
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 18
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 18
+            },
+            "target": "function",
+            "tick": 19
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/foley",
+              {
+                "size": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySoundWithParams",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 20
+            "tick": 19
           },
           {
             "args": [
@@ -69181,6 +69193,37 @@
           {
             "args": [
               {
+                "frame": 8,
+                "seconds": 0.26666666666666666
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 683
+            },
+            "target": "sg",
+            "tick": 22
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/clawsnap_small"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 683
+            },
+            "target": "SoundEmitter",
+            "tick": 22
+          },
+          {
+            "args": [
+              {
                 "after": "RUNNING",
                 "before": "RUNNING",
                 "path": "1"
@@ -69254,37 +69297,6 @@
             },
             "target": "components.combat",
             "tick": 23
-          },
-          {
-            "args": [
-              {
-                "frame": 12,
-                "seconds": 0.4
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 684
-            },
-            "target": "sg",
-            "tick": 24
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/clawsnap_small"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySound",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 684
-            },
-            "target": "SoundEmitter",
-            "tick": 24
           },
           {
             "args": [
@@ -69950,6 +69962,37 @@
             },
             "target": "components.combat",
             "tick": 25
+          },
+          {
+            "args": [
+              {
+                "frame": 12,
+                "seconds": 0.4
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 684
+            },
+            "target": "sg",
+            "tick": 26
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/clawsnap_small"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 684
+            },
+            "target": "SoundEmitter",
+            "tick": 26
           },
           {
             "args": [
@@ -70059,37 +70102,6 @@
           {
             "args": [
               {
-                "frame": 18,
-                "seconds": 0.6
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "attack",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 685
-            },
-            "target": "sg",
-            "tick": 30
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/attack_whoosh"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySound",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 685
-            },
-            "target": "SoundEmitter",
-            "tick": 30
-          },
-          {
-            "args": [
-              {
                 "after": "RUNNING",
                 "before": "RUNNING",
                 "path": "1"
@@ -70167,8 +70179,8 @@
           {
             "args": [
               {
-                "frame": 20,
-                "seconds": 0.6666666666666666
+                "frame": 18,
+                "seconds": 0.6
               }
             ],
             "entity": 1,
@@ -70176,21 +70188,21 @@
             "name": "attack",
             "source": {
               "file": "stategraphs/SGrocky.lua",
-              "line": 686
+              "line": 685
             },
             "target": "sg",
             "tick": 32
           },
           {
             "args": [
-              "dontstarve/creatures/rocklobster/clawsnap"
+              "dontstarve/creatures/rocklobster/attack_whoosh"
             ],
             "entity": 1,
             "kind": "call",
             "name": "PlaySound",
             "source": {
               "file": "stategraphs/SGrocky.lua",
-              "line": 686
+              "line": 685
             },
             "target": "SoundEmitter",
             "tick": 32
@@ -70859,6 +70871,37 @@
             },
             "target": "components.combat",
             "tick": 33
+          },
+          {
+            "args": [
+              {
+                "frame": 20,
+                "seconds": 0.6666666666666666
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "attack",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 686
+            },
+            "target": "sg",
+            "tick": 34
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/clawsnap"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySound",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 686
+            },
+            "target": "SoundEmitter",
+            "tick": 34
           },
           {
             "args": [
@@ -70953,6 +70996,20 @@
           },
           {
             "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 37
+          },
+          {
+            "args": [
               {
                 "frame": 25,
                 "seconds": 0.8333333333333334
@@ -70966,7 +71023,7 @@
               "line": 687
             },
             "target": "sg",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71002,7 +71059,7 @@
               "line": 688
             },
             "target": "function",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71040,7 +71097,7 @@
               "line": 30
             },
             "target": "function",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71078,7 +71135,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71092,7 +71149,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71130,7 +71187,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71147,7 +71204,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71161,21 +71218,7 @@
               "line": 689
             },
             "target": "components.combat",
-            "tick": 37
-          },
-          {
-            "args": [
-              "rocky"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "locomote",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 223
-            },
-            "target": "sg",
-            "tick": 37
+            "tick": 39
           },
           {
             "args": [
@@ -71921,6 +71964,20 @@
           },
           {
             "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 42
+          },
+          {
+            "args": [
               {
                 "frame": 30,
                 "seconds": 1
@@ -71934,7 +71991,7 @@
               "line": 29
             },
             "target": "sg",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -71972,7 +72029,7 @@
               "line": 30
             },
             "target": "function",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -72010,7 +72067,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -72024,7 +72081,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -72062,7 +72119,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -72079,21 +72136,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 42
-          },
-          {
-            "args": [
-              "rocky"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "locomote",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 223
-            },
-            "target": "sg",
-            "tick": 42
+            "tick": 44
           },
           {
             "args": [
@@ -72930,6 +72973,20 @@
           },
           {
             "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 50
+          },
+          {
+            "args": [
               {
                 "frame": 38,
                 "seconds": 1.2666666666666666
@@ -72943,21 +73000,7 @@
               "line": 692
             },
             "target": "sg",
-            "tick": 50
-          },
-          {
-            "args": [
-              "rocky"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "locomote",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 223
-            },
-            "target": "sg",
-            "tick": 50
+            "tick": 52
           },
           {
             "args": [
@@ -73793,18 +73836,6 @@
             "tick": 57
           },
           {
-            "args": [],
-            "entity": 1,
-            "kind": "event",
-            "name": "animover",
-            "source": {
-              "file": "replay.lua",
-              "line": 302
-            },
-            "target": "inst",
-            "tick": 57
-          },
-          {
             "args": [
               "rocky"
             ],
@@ -73816,105 +73847,6 @@
               "line": 223
             },
             "target": "sg",
-            "tick": 58
-          },
-          {
-            "args": [
-              "attack"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "animover",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 699
-            },
-            "target": "sg",
-            "tick": 58
-          },
-          {
-            "args": [
-              {
-                "from": "attack",
-                "tags": [
-                  "canrotate",
-                  "idle"
-                ]
-              }
-            ],
-            "entity": 1,
-            "kind": "transition",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 701
-            },
-            "target": "sg",
-            "tick": 58
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "enter",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 275
-            },
-            "target": "sg",
-            "tick": 58
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "call",
-            "name": "StopMoving",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 276
-            },
-            "target": "components.locomotor",
-            "tick": 58
-          },
-          {
-            "args": [
-              "idle_loop",
-              true
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayAnimation",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 286
-            },
-            "target": "AnimState",
-            "tick": 58
-          },
-          {
-            "args": [
-              2
-            ],
-            "entity": 1,
-            "kind": "setTimeout",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 288
-            },
-            "target": "sg",
-            "tick": 58
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "event",
-            "name": "newstate",
-            "source": {
-              "file": "stategraph.lua",
-              "line": 594
-            },
-            "target": "inst",
             "tick": 58
           },
           {
@@ -73979,37 +73911,31 @@
           },
           {
             "args": [
-              {
-                "x": 1.4,
-                "y": 0,
-                "z": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "FacePoint",
-            "source": {
-              "file": "behaviours/chaseandattack.lua",
-              "line": 92
-            },
-            "target": "inst",
-            "tick": 60
-          },
-          {
-            "args": [
               "player"
             ],
             "entity": 1,
             "kind": "call",
             "name": "TryAttack",
             "returns": [
-              false
+              true
             ],
             "source": {
               "file": "behaviours/chaseandattack.lua",
               "line": 96
             },
             "target": "components.combat",
+            "tick": 60
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 302
+            },
+            "target": "inst",
             "tick": 60
           },
           {
@@ -74024,6 +73950,105 @@
               "line": 223
             },
             "target": "sg",
+            "tick": 61
+          },
+          {
+            "args": [
+              "attack"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 699
+            },
+            "target": "sg",
+            "tick": 61
+          },
+          {
+            "args": [
+              {
+                "from": "attack",
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 701
+            },
+            "target": "sg",
+            "tick": 61
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 275
+            },
+            "target": "sg",
+            "tick": 61
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StopMoving",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 276
+            },
+            "target": "components.locomotor",
+            "tick": 61
+          },
+          {
+            "args": [
+              "idle_loop",
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 286
+            },
+            "target": "AnimState",
+            "tick": 61
+          },
+          {
+            "args": [
+              2
+            ],
+            "entity": 1,
+            "kind": "setTimeout",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 288
+            },
+            "target": "sg",
+            "tick": 61
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
             "tick": 61
           },
           {
@@ -74120,204 +74145,6 @@
             },
             "target": "components.combat",
             "tick": 63
-          },
-          {
-            "args": [
-              {
-                "frame": 5,
-                "seconds": 0.16666666666666666
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 294
-            },
-            "target": "sg",
-            "tick": 64
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 294,
-              "line": 296
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 31,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobFoley",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 29
-            },
-            "kind": "functionCall",
-            "name": "PlayLobFoley",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 296
-            },
-            "target": "function",
-            "tick": 64
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              "dontstarve/creatures/rocklobster/foley"
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 29,
-              "line": 30
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 23,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobSound",
-              "parameters": [
-                "inst",
-                "sound"
-              ],
-              "startColumn": 0,
-              "startLine": 14
-            },
-            "kind": "functionCall",
-            "name": "PlayLobSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 30
-            },
-            "target": "function",
-            "tick": 64
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 17
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 12,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsShadow",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 10
-            },
-            "kind": "functionCall",
-            "name": "IsShadow",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "function",
-            "tick": 64
-          },
-          {
-            "args": [
-              "shadowthrall"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "HasTag",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "inst",
-            "tick": 64
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 18
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 18
-            },
-            "target": "function",
-            "tick": 64
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/foley",
-              {
-                "size": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySoundWithParams",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 22
-            },
-            "target": "SoundEmitter",
-            "tick": 64
           },
           {
             "args": [
@@ -75033,6 +74860,204 @@
             },
             "target": "sg",
             "tick": 66
+          },
+          {
+            "args": [
+              {
+                "frame": 5,
+                "seconds": 0.16666666666666666
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 294
+            },
+            "target": "sg",
+            "tick": 67
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 294,
+              "line": 296
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobFoley",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 29
+            },
+            "kind": "functionCall",
+            "name": "PlayLobFoley",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 296
+            },
+            "target": "function",
+            "tick": 67
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "dontstarve/creatures/rocklobster/foley"
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 29,
+              "line": 30
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobSound",
+              "parameters": [
+                "inst",
+                "sound"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            },
+            "kind": "functionCall",
+            "name": "PlayLobSound",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 30
+            },
+            "target": "function",
+            "tick": 67
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 17
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 12,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsShadow",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 10
+            },
+            "kind": "functionCall",
+            "name": "IsShadow",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "function",
+            "tick": 67
+          },
+          {
+            "args": [
+              "shadowthrall"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "inst",
+            "tick": 67
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 18
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 18
+            },
+            "target": "function",
+            "tick": 67
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/foley",
+              {
+                "size": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySoundWithParams",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 22
+            },
+            "target": "SoundEmitter",
+            "tick": 67
           },
           {
             "args": [
@@ -77187,204 +77212,6 @@
           },
           {
             "args": [
-              {
-                "frame": 30,
-                "seconds": 1
-              }
-            ],
-            "entity": 1,
-            "kind": "timeline",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 299
-            },
-            "target": "sg",
-            "tick": 89
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 299,
-              "line": 301
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 31,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobFoley",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 29
-            },
-            "kind": "functionCall",
-            "name": "PlayLobFoley",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 301
-            },
-            "target": "function",
-            "tick": 89
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              },
-              "dontstarve/creatures/rocklobster/foley"
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 29,
-              "line": 30
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 23,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "PlayLobSound",
-              "parameters": [
-                "inst",
-                "sound"
-              ],
-              "startColumn": 0,
-              "startLine": 14
-            },
-            "kind": "functionCall",
-            "name": "PlayLobSound",
-            "returns": [],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 30
-            },
-            "target": "function",
-            "tick": 89
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 17
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 12,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsShadow",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 10
-            },
-            "kind": "functionCall",
-            "name": "IsShadow",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "function",
-            "tick": 89
-          },
-          {
-            "args": [
-              "shadowthrall"
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "HasTag",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 17
-            },
-            "target": "inst",
-            "tick": 89
-          },
-          {
-            "args": [
-              {
-                "entity": 1,
-                "kind": "reference",
-                "target": "inst"
-              }
-            ],
-            "caller": {
-              "file": "stategraphs/SGrocky.lua",
-              "function": 14,
-              "line": 18
-            },
-            "entity": 1,
-            "function": {
-              "endColumn": 3,
-              "endLine": 8,
-              "file": "stategraphs/SGrocky.lua",
-              "kind": "luaFunction",
-              "name": "IsBoss",
-              "parameters": [
-                "inst"
-              ],
-              "startColumn": 0,
-              "startLine": 6
-            },
-            "kind": "functionCall",
-            "name": "IsBoss",
-            "returns": [
-              false
-            ],
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 18
-            },
-            "target": "function",
-            "tick": 89
-          },
-          {
-            "args": [
-              "dontstarve/creatures/rocklobster/foley",
-              {
-                "size": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlaySoundWithParams",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 22
-            },
-            "target": "SoundEmitter",
-            "tick": 89
-          },
-          {
-            "args": [
               "rocky"
             ],
             "entity": 1,
@@ -77988,6 +77815,204 @@
             },
             "target": "sg",
             "tick": 90
+          },
+          {
+            "args": [
+              {
+                "frame": 30,
+                "seconds": 1
+              }
+            ],
+            "entity": 1,
+            "kind": "timeline",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 299
+            },
+            "target": "sg",
+            "tick": 92
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 299,
+              "line": 301
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 31,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobFoley",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 29
+            },
+            "kind": "functionCall",
+            "name": "PlayLobFoley",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 301
+            },
+            "target": "function",
+            "tick": 92
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              },
+              "dontstarve/creatures/rocklobster/foley"
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 29,
+              "line": 30
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 23,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "PlayLobSound",
+              "parameters": [
+                "inst",
+                "sound"
+              ],
+              "startColumn": 0,
+              "startLine": 14
+            },
+            "kind": "functionCall",
+            "name": "PlayLobSound",
+            "returns": [],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 30
+            },
+            "target": "function",
+            "tick": 92
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 17
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 12,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsShadow",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 10
+            },
+            "kind": "functionCall",
+            "name": "IsShadow",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "function",
+            "tick": 92
+          },
+          {
+            "args": [
+              "shadowthrall"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "HasTag",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 17
+            },
+            "target": "inst",
+            "tick": 92
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "stategraphs/SGrocky.lua",
+              "function": 14,
+              "line": 18
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 8,
+              "file": "stategraphs/SGrocky.lua",
+              "kind": "luaFunction",
+              "name": "IsBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 6
+            },
+            "kind": "functionCall",
+            "name": "IsBoss",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 18
+            },
+            "target": "function",
+            "tick": 92
+          },
+          {
+            "args": [
+              "dontstarve/creatures/rocklobster/foley",
+              {
+                "size": 0
+              }
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlaySoundWithParams",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 22
+            },
+            "target": "SoundEmitter",
+            "tick": 92
           },
           {
             "args": [
@@ -85339,117 +85364,6 @@
             "tick": 149
           },
           {
-            "args": [],
-            "entity": 1,
-            "kind": "event",
-            "name": "animover",
-            "source": {
-              "file": "replay.lua",
-              "line": 302
-            },
-            "target": "inst",
-            "tick": 149
-          },
-          {
-            "args": [
-              "attack"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "animover",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 699
-            },
-            "target": "sg",
-            "tick": 150
-          },
-          {
-            "args": [
-              {
-                "from": "attack",
-                "tags": [
-                  "canrotate",
-                  "idle"
-                ]
-              }
-            ],
-            "entity": 1,
-            "kind": "transition",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 701
-            },
-            "target": "sg",
-            "tick": 150
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "enter",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 275
-            },
-            "target": "sg",
-            "tick": 150
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "call",
-            "name": "StopMoving",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 276
-            },
-            "target": "components.locomotor",
-            "tick": 150
-          },
-          {
-            "args": [
-              "idle_loop",
-              true
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "PlayAnimation",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 286
-            },
-            "target": "AnimState",
-            "tick": 150
-          },
-          {
-            "args": [
-              2
-            ],
-            "entity": 1,
-            "kind": "setTimeout",
-            "name": "idle",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 288
-            },
-            "target": "sg",
-            "tick": 150
-          },
-          {
-            "args": [],
-            "entity": 1,
-            "kind": "event",
-            "name": "newstate",
-            "source": {
-              "file": "stategraph.lua",
-              "line": 594
-            },
-            "target": "inst",
-            "tick": 150
-          },
-          {
             "args": [
               {
                 "after": "RUNNING",
@@ -85511,31 +85425,13 @@
           },
           {
             "args": [
-              {
-                "x": 1.4,
-                "y": 0,
-                "z": 0
-              }
-            ],
-            "entity": 1,
-            "kind": "call",
-            "name": "FacePoint",
-            "source": {
-              "file": "behaviours/chaseandattack.lua",
-              "line": 92
-            },
-            "target": "inst",
-            "tick": 151
-          },
-          {
-            "args": [
               "player"
             ],
             "entity": 1,
             "kind": "call",
             "name": "TryAttack",
             "returns": [
-              false
+              true
             ],
             "source": {
               "file": "behaviours/chaseandattack.lua",
@@ -85620,6 +85516,691 @@
           },
           {
             "args": [
+              "player"
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "TryAttack",
+            "returns": [
+              true
+            ],
+            "source": {
+              "file": "behaviours/chaseandattack.lua",
+              "line": 96
+            },
+            "target": "components.combat",
+            "tick": 152
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "animover",
+            "source": {
+              "file": "replay.lua",
+              "line": 302
+            },
+            "target": "inst",
+            "tick": 152
+          },
+          {
+            "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 153
+          },
+          {
+            "args": [
+              "attack"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "animover",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 699
+            },
+            "target": "sg",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "from": "attack",
+                "tags": [
+                  "canrotate",
+                  "idle"
+                ]
+              }
+            ],
+            "entity": 1,
+            "kind": "transition",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 701
+            },
+            "target": "sg",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "enter",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 275
+            },
+            "target": "sg",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "StopMoving",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 276
+            },
+            "target": "components.locomotor",
+            "tick": 153
+          },
+          {
+            "args": [
+              "idle_loop",
+              true
+            ],
+            "entity": 1,
+            "kind": "call",
+            "name": "PlayAnimation",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 286
+            },
+            "target": "AnimState",
+            "tick": 153
+          },
+          {
+            "args": [
+              2
+            ],
+            "entity": 1,
+            "kind": "setTimeout",
+            "name": "idle",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 288
+            },
+            "target": "sg",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "newstate",
+            "source": {
+              "file": "stategraph.lua",
+              "line": 594
+            },
+            "target": "inst",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "READY",
+                "before": "READY",
+                "path": "1.1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Sequence",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 445
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "SUCCESS",
+                "before": "READY",
+                "path": "1.1.1.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "ActionNode",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 264
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "caller": {
+              "file": "behaviourtree.lua",
+              "function": 264,
+              "line": 265
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 65,
+              "endLine": 169,
+              "file": "brains/rockybrain.lua",
+              "kind": "luaFunction",
+              "parameters": [],
+              "startColumn": 27,
+              "startLine": 169
+            },
+            "kind": "functionCall",
+            "name": "action",
+            "returns": [],
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 265
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "class": "Brain",
+                "kind": "object"
+              }
+            ],
+            "caller": {
+              "file": "brains/rockybrain.lua",
+              "function": 169,
+              "line": 169
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 130,
+              "file": "brains/rockybrain.lua",
+              "kind": "luaFunction",
+              "name": "ScaredLoseLoyalty",
+              "parameters": [
+                "self"
+              ],
+              "startColumn": 0,
+              "startLine": 112
+            },
+            "kind": "functionCall",
+            "name": "ScaredLoseLoyalty",
+            "returns": [],
+            "source": {
+              "file": "brains/rockybrain.lua",
+              "line": 169
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Priority",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 582
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "READY",
+                "before": "READY",
+                "path": "1.1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Event(breakshield)",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 749
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.1.2.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "UseShield",
+            "source": {
+              "file": "behaviours/useshield.lua",
+              "line": 126
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "class": "BehaviourNode",
+                "kind": "object",
+                "name": "UseShield"
+              }
+            ],
+            "caller": {
+              "file": "behaviours/useshield.lua",
+              "function": 126,
+              "line": 128
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "behaviours/useshield.lua",
+              "kind": "luaFunction",
+              "parameters": [],
+              "startColumn": 0,
+              "startLine": 79
+            },
+            "kind": "functionCall",
+            "name": "ShouldShield",
+            "returns": [
+              false
+            ],
+            "source": {
+              "file": "behaviours/useshield.lua",
+              "line": 128
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "behaviours/useshield.lua",
+              "function": 79,
+              "line": 89
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 39,
+              "file": "brains/rockybrain.lua",
+              "kind": "luaFunction",
+              "name": "ShouldShield",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 32
+            },
+            "kind": "functionCall",
+            "name": "shouldshieldfn",
+            "returns": [],
+            "source": {
+              "file": "behaviours/useshield.lua",
+              "line": 89
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "kind": "object"
+              },
+              "bouldercd"
+            ],
+            "caller": {
+              "file": "brains/rockybrain.lua",
+              "function": 32,
+              "line": 36
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 29,
+              "file": "components/timer.lua",
+              "kind": "luaFunction",
+              "parameters": [
+                "name"
+              ],
+              "startColumn": 0,
+              "startLine": 27
+            },
+            "kind": "functionCall",
+            "name": "TimerExists",
+            "returns": [
+              true
+            ],
+            "source": {
+              "file": "brains/rockybrain.lua",
+              "line": 36
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.2"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.2.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "PanicTrigger",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "caller": {
+              "file": "behaviourtree.lua",
+              "function": 207,
+              "line": 208
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 67,
+              "endLine": 94,
+              "file": "brains/braincommon.lua",
+              "kind": "luaFunction",
+              "parameters": [],
+              "startColumn": 21,
+              "startLine": 94
+            },
+            "kind": "functionCall",
+            "name": "fn",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 208
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "behaviourtree.lua",
+              "function": 207,
+              "line": 208
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 90,
+              "file": "brains/braincommon.lua",
+              "kind": "luaFunction",
+              "name": "ShouldTriggerPanic",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 87
+            },
+            "kind": "functionCall",
+            "name": "?",
+            "returns": [
+              {
+                "kind": "nil"
+              }
+            ],
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 208
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.3"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "Parallel",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 661
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "FAILED",
+                "before": "READY",
+                "path": "1.3.1"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "is rocky boss fighting target",
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 207
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "caller": {
+              "file": "behaviourtree.lua",
+              "function": 207,
+              "line": 208
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 72,
+              "endLine": 178,
+              "file": "brains/rockybrain.lua",
+              "kind": "luaFunction",
+              "parameters": [],
+              "startColumn": 18,
+              "startLine": 178
+            },
+            "kind": "functionCall",
+            "name": "fn",
+            "returns": [],
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 208
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "entity": 1,
+                "kind": "reference",
+                "target": "inst"
+              }
+            ],
+            "caller": {
+              "file": "behaviourtree.lua",
+              "function": 207,
+              "line": 208
+            },
+            "entity": 1,
+            "function": {
+              "endColumn": 3,
+              "endLine": 401,
+              "file": "prefabs/rocky.lua",
+              "kind": "luaFunction",
+              "name": "IsTargetFightingBoss",
+              "parameters": [
+                "inst"
+              ],
+              "startColumn": 0,
+              "startLine": 380
+            },
+            "kind": "functionCall",
+            "name": "?",
+            "returns": [],
+            "source": {
+              "file": "behaviourtree.lua",
+              "line": 208
+            },
+            "target": "function",
+            "tick": 153
+          },
+          {
+            "args": [
+              {
+                "after": "RUNNING",
+                "before": "RUNNING",
+                "path": "1.4"
+              }
+            ],
+            "entity": 1,
+            "kind": "visit",
+            "name": "ChaseAndAttack",
+            "source": {
+              "file": "behaviours/chaseandattack.lua",
+              "line": 36
+            },
+            "target": "brain",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "call",
+            "name": "Stop",
+            "source": {
+              "file": "behaviours/chaseandattack.lua",
+              "line": 90
+            },
+            "target": "components.locomotor",
+            "tick": 153
+          },
+          {
+            "args": [],
+            "entity": 1,
+            "kind": "event",
+            "name": "locomote",
+            "source": {
+              "file": "replay.lua",
+              "line": 238
+            },
+            "target": "inst",
+            "tick": 153
+          },
+          {
+            "args": [
               {
                 "x": 1.4,
                 "y": 0,
@@ -85634,7 +86215,7 @@
               "line": 92
             },
             "target": "inst",
-            "tick": 152
+            "tick": 153
           },
           {
             "args": [
@@ -85651,7 +86232,21 @@
               "line": 96
             },
             "target": "components.combat",
-            "tick": 152
+            "tick": 153
+          },
+          {
+            "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 154
           }
         ],
         "secondsPerTick": 0.03333333333333333,
@@ -89290,7 +89885,7 @@
           ],
           "steps": [
             {
-              "advance": 1
+              "advance": 3
             },
             {
               "event": "attacked",
@@ -89303,7 +89898,7 @@
               ]
             },
             {
-              "advance": 33
+              "advance": 31
             },
             {
               "animationDone": "animover"
@@ -94244,6 +94839,20 @@
             "tick": 1
           },
           {
+            "args": [
+              "rocky"
+            ],
+            "entity": 1,
+            "kind": "eventHandler",
+            "name": "locomote",
+            "source": {
+              "file": "stategraphs/SGrocky.lua",
+              "line": 223
+            },
+            "target": "sg",
+            "tick": 2
+          },
+          {
             "args": [],
             "entity": 1,
             "kind": "event",
@@ -94253,7 +94862,7 @@
               "line": 299
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94297,7 +94906,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94311,7 +94920,7 @@
               "line": 47
             },
             "target": "components.combat",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [],
@@ -94323,7 +94932,7 @@
               "line": 435
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94366,7 +94975,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94400,7 +95009,7 @@
               "line": 414
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [],
@@ -94412,7 +95021,7 @@
               "line": 80
             },
             "target": "task",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94429,7 +95038,7 @@
               "line": 49
             },
             "target": "inst",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94449,7 +95058,7 @@
               "line": 52
             },
             "target": "components.combat",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94492,7 +95101,7 @@
               "line": 1325
             },
             "target": "function",
-            "tick": 1
+            "tick": 3
           },
           {
             "args": [
@@ -94537,21 +95146,7 @@
               "line": 29
             },
             "target": "function",
-            "tick": 1
-          },
-          {
-            "args": [
-              "rocky"
-            ],
-            "entity": 1,
-            "kind": "eventHandler",
-            "name": "locomote",
-            "source": {
-              "file": "stategraphs/SGrocky.lua",
-              "line": 223
-            },
-            "target": "sg",
-            "tick": 2
+            "tick": 3
           },
           {
             "args": [
@@ -94565,7 +95160,7 @@
               "line": 237
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -94615,7 +95210,7 @@
               "line": 243
             },
             "target": "function",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -94635,7 +95230,7 @@
               "line": 244
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -94647,7 +95242,7 @@
               "line": 51
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -94659,7 +95254,7 @@
               "line": 711
             },
             "target": "sg",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -94671,7 +95266,7 @@
               "line": 712
             },
             "target": "components.locomotor",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -94685,7 +95280,7 @@
               "line": 713
             },
             "target": "AnimState",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -94721,11 +95316,11 @@
               "line": 714
             },
             "target": "function",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
-              10.066666666666666
+              10.133333333333333
             ],
             "entity": 1,
             "kind": "write",
@@ -94735,7 +95330,7 @@
               "line": 161
             },
             "target": "inst",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [],
@@ -94747,7 +95342,7 @@
               "line": 594
             },
             "target": "inst",
-            "tick": 2
+            "tick": 4
           },
           {
             "args": [
@@ -94764,7 +95359,7 @@
               "line": 719
             },
             "target": "sg",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94802,7 +95397,7 @@
               "line": 720
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94840,7 +95435,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94854,7 +95449,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94892,7 +95487,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94909,7 +95504,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94945,7 +95540,7 @@
               "line": 721
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -94983,7 +95578,7 @@
               "line": 30
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -95021,7 +95616,7 @@
               "line": 17
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -95035,7 +95630,7 @@
               "line": 17
             },
             "target": "inst",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -95073,7 +95668,7 @@
               "line": 18
             },
             "target": "function",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -95090,7 +95685,7 @@
               "line": 22
             },
             "target": "SoundEmitter",
-            "tick": 3
+            "tick": 5
           },
           {
             "args": [
@@ -152522,7 +153117,7 @@
           },
           {
             "args": [
-              11.044856645870228,
+              10.978189979203561,
               {
                 "endColumn": 3,
                 "endLine": 34,
@@ -152548,7 +153143,7 @@
                     "end_time": 21.07818997920356,
                     "initial_time": 21.07818997920356,
                     "paused": false,
-                    "timeleft": 11.044856645870228
+                    "timeleft": 10.978189979203561
                   }
                 }
               },
@@ -152591,7 +153186,7 @@
             "kind": "functionCall",
             "name": "GetTimeLeft",
             "returns": [
-              11.044856645870226
+              10.978189979203563
             ],
             "source": {
               "file": "prefabs/rocky.lua",
@@ -154602,7 +155197,7 @@
             "kind": "functionCall",
             "name": "GetTimeLeft",
             "returns": [
-              10.71152331253689
+              10.644856645870227
             ],
             "source": {
               "file": "stategraphs/SGrocky.lua",
@@ -154684,7 +155279,7 @@
                 },
                 "timers": {
                   "bouldercd": {
-                    "end_time": 28.81152331253689,
+                    "end_time": 28.74485664587023,
                     "initial_time": 21.07818997920356,
                     "paused": false,
                     "timeleft": 15

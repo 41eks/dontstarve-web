@@ -31,7 +31,7 @@ export type OnStartFade = (inst: HoneyTrailInstance) => void;
 export type OnAnimOver = (inst: HoneyTrailInstance) => void;
 
 /** OnInit from prefabs/honey_trail.lua:52. */
-export type OnInit = (inst: HoneyTrailInstance, _exclude_tags: number, scale: unknown) => void;
+export type OnInit = (inst: HoneyTrailInstance, _exclude_tags: readonly string[], scale: number) => void;
 
 /** OverrideSearchParams from prefabs/honey_trail.lua:63. No recorded scenario runs it. */
 export type OverrideSearchParams = (inst: unknown, registered_tags: unknown, filterfn: unknown) => void;

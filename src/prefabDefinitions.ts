@@ -2941,7 +2941,7 @@ const WORLD_PREFAB_DEFINITIONS = {
       };
     },
   ),
-  // rocky.lua onsave (its colour), scaler.lua, health, inventory, when it last ate and its herd's place.
+  // rocky.lua onsave (its colour), scaler.lua, health, inventory, when it last ate, its herd's place and its boulder cooldown.
   rockies: describePrefabs(
     rockyRegistration.families.rockies,
     (value, path, context) => {
@@ -2950,11 +2950,20 @@ const WORLD_PREFAB_DEFINITIONS = {
         'inventory',
         'eater',
         'knownlocations',
+        'timer',
         'colour',
         'scaler',
       ]);
       const components = componentParser({
-        keys: ['health', 'inventory', 'eater', 'knownlocations'],
+        keys: [
+          'health',
+          'inventory',
+          'eater',
+          'knownlocations',
+          ...(rest.timer === undefined ? [] : ['timer' as const]),
+        ],
+        // rocky.lua 553: 15 + math.random() * 15.
+        timers: { bouldercd: 30 },
         componentHealth: true,
         inventorySlots: 15,
         headEquipment: true,

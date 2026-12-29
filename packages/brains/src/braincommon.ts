@@ -25,7 +25,7 @@ export const PanicTrigger = luaFunction(
   'BrainCommon.PanicTrigger',
   (inst: Pick<BrainInst, 'components'>): BehaviourNode =>
     WhileNode(
-      luaFunction('function@93', () => ShouldTriggerPanic(inst)),
+      luaFunction('function@94', () => ShouldTriggerPanic(inst)),
       'PanicTrigger',
       new Panic(inst),
     ),
@@ -115,7 +115,7 @@ export const ElectricFencePanicTrigger = luaFunction(
   'BrainCommon.ElectricFencePanicTrigger',
   (inst: BrainInst): BehaviourNode =>
     WhileNode(
-      luaFunction('function@105', () => ShouldAvoidElectricFence(inst)),
+      luaFunction('function@106', () => ShouldAvoidElectricFence(inst)),
       'ElectricShock',
       new AvoidElectricFence(inst),
     ),
@@ -136,7 +136,7 @@ export const PanicTriggerShadowCreature = luaFunction(
   'BrainCommon.PanicTriggerShadowCreature',
   (inst: ShadowCreaturePanicInst): BehaviourNode =>
     WhileNode(
-      luaFunction('function@120', () => ShouldTriggerPanicShadowCreature(inst)),
+      luaFunction('function@121', () => ShouldTriggerPanicShadowCreature(inst)),
       'PanicTriggerShadowCreature',
       new Panic(inst),
     ),

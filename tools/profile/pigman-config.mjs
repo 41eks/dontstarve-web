@@ -90,6 +90,8 @@ const replay = (steps, stategraphOnly = true) => ({
   steps: [{ advance: 2 }, ...steps],
 });
 const done = [{ animationDone: 'animover' }, { advance: 2 }];
+// idle listens for animqueueover.
+const idleDone = [{ animationDone: 'animqueueover' }, { advance: 2 }];
 const master = (name, seed, options = {}) => ({
   name,
   seed,
@@ -164,7 +166,7 @@ const profile = {
         'TOTAL_DAY_TIME',
       ],
       declarations: true,
-      replay: replay(done),
+      replay: replay(idleDone),
     }),
     master('brain', 48, { replay: replay([{ advance: 6 }], false) }),
     master('were', 49, { declarations: true, steps: [{ registeredCallback: 'SetOnWereFn' }], replay: replay(done) }),

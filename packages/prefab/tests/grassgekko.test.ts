@@ -347,6 +347,8 @@ const RECORDED_NAMES = new Set(
 RECORDED_NAMES.delete(undefined);
 
 /** A recorded argument or return as the port passes it: the gekko, a world distance, a table without SG fields. */
+/** The gekko's own number in the recording: a scenario's players are created before it. */
+let instEntity = 1;
 function expectedValue(value: LuaValue | undefined, inst: PrefabInstance): unknown {
   if (value === undefined || (typeof value === 'object' && value.kind === 'nil')) {
     return undefined;
@@ -354,7 +356,7 @@ function expectedValue(value: LuaValue | undefined, inst: PrefabInstance): unkno
   if (typeof value !== 'object') {
     return value;
   }
-  if (value.kind === 'reference' && value.entity === 1) {
+  if (value.kind === 'reference' && value.entity === instEntity) {
     return inst;
   }
   if (value.kind === 'reference' || value.kind === 'object') {
@@ -507,6 +509,7 @@ it.each(REPLAYS)('matches the original Lua grassgekko replay %s', async name => 
   const recording = snapshot.recordings.find(({ scenario }) => scenario.name === name)!;
   const input = recording.scenario.replay!;
   const { operations, secondsPerTick } = recording.replay!;
+  instEntity = operations.find(op => op.kind === 'transition')?.entity ?? 1;
   const targets: PrefabInstance[] = [];
   const context = setup(new Vector3(), () => targets.filter(target => target.hasTag('player')));
   const calls: LuaCall[] = [];

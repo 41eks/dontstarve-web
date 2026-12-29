@@ -316,7 +316,7 @@
     "wathgrithr_improvedhat": {
       "name": "统帅头盔",
       "icon": "wathgrithr_improvedhat.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "archive": "hat_wathgrithr_improved.zip",
       "equip": {
         "mode": "normal",
@@ -338,7 +338,7 @@
     "walterhat": {
       "name": "松树先锋队帽子",
       "icon": "walterhat.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "archive": "hat_walter.zip",
       "equip": {
         "mode": "normal",
@@ -656,7 +656,7 @@
     "plantregistryhat": {
       "name": "耕作先驱帽",
       "icon": "plantregistryhat.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "archive": "hat_plantregistry.zip",
       "equip": {
         "mode": "normal",
@@ -945,7 +945,7 @@
     "polly_rogershat": {
       "name": "波莉·罗杰的帽子",
       "icon": "polly_rogershat.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "archive": "hat_polly_rogers.zip",
       "equip": {
         "mode": "normal",
@@ -995,7 +995,7 @@
     "dreadstonehat": {
       "name": "绝望石头盔",
       "icon": "dreadstonehat.tex",
-      "atlas": "images/inventoryimages1.xml",
+      "atlas": "images/inventoryimages2.xml",
       "archive": "hat_dreadstone.zip",
       "equip": {
         "mode": "normal",
@@ -1059,7 +1059,7 @@
     "wagpunkhat": {
       "name": "W.A.R.B.I.S.头戴齿轮",
       "icon": "wagpunkhat.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "archive": "hat_wagpunk.zip",
       "equip": {
         "mode": "normal",
@@ -1336,7 +1336,7 @@
       "itemId": "deserthat",
       "name": "侦探软呢帽",
       "icon": "deserthat_fedora.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "earmuffshat_beeguard": {
       "itemId": "earmuffshat",
@@ -1840,145 +1840,145 @@
       "itemId": "walrushat",
       "name": "海风贝雷帽",
       "icon": "walrushat_blue.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_cawnival": {
       "itemId": "walrushat",
       "name": "鸦年华贝雷帽",
       "icon": "walrushat_cawnival.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_ceremonial": {
       "itemId": "walrushat",
       "name": "雅仕扁帽",
       "icon": "walrushat_ceremonial.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_minigolf_green": {
       "itemId": "walrushat",
       "name": "蛋形球童帽",
       "icon": "walrushat_minigolf_green.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_minigolf_purple": {
       "itemId": "walrushat",
       "name": "蝴蝶结球童帽",
       "icon": "walrushat_minigolf_purple.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_minigolf_red": {
       "itemId": "walrushat",
       "name": "旗帜球童帽",
       "icon": "walrushat_minigolf_red.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walrushat_party": {
       "itemId": "walrushat",
       "name": "歌舞同乐会扁帽",
       "icon": "walrushat_party.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_20s": {
       "itemId": "walterhat",
       "name": "飞行员帽",
       "icon": "walterhat_20s.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_ancient": {
       "itemId": "walterhat",
       "name": "游隼帽",
       "icon": "walterhat_ancient.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_bee": {
       "itemId": "walterhat",
       "name": "嗡嗡男孩帽",
       "icon": "walterhat_bee.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_beep": {
       "itemId": "walterhat",
       "name": "嗡嗡男孩帽",
       "icon": "walterhat_beep.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_detective": {
       "itemId": "walterhat",
       "name": "猎鹿帽",
       "icon": "walterhat_detective.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_formal": {
       "itemId": "walterhat",
       "name": "松树队长帽",
       "icon": "walterhat_formal.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_ice": {
       "itemId": "walterhat",
       "name": "舒适帽",
       "icon": "walterhat_ice.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_lunar": {
       "itemId": "walterhat",
       "name": "月之童子军帽",
       "icon": "walterhat_lunar.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_nature": {
       "itemId": "walterhat",
       "name": "冒险家头巾",
       "icon": "walterhat_nature.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_rose": {
       "itemId": "walterhat",
       "name": "玫瑰毡帽",
       "icon": "walterhat_rose.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_shadow": {
       "itemId": "walterhat",
       "name": "歪帽子",
       "icon": "walterhat_shadow.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_survivor": {
       "itemId": "walterhat",
       "name": "灌木迷彩帽",
       "icon": "walterhat_survivor.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_ventriloquist": {
       "itemId": "walterhat",
       "name": "话多的帽子",
       "icon": "walterhat_ventriloquist.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_victorian": {
       "itemId": "walterhat",
       "name": "报童帽",
       "icon": "walterhat_victorian.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "walterhat_yule": {
       "itemId": "walterhat",
       "name": "树顶帽",
       "icon": "walterhat_yule.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "watermelonhat_banana": {
       "itemId": "watermelonhat",
       "name": "香蕉头巾",
       "icon": "watermelonhat_banana.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "watermelonhat_cantaloupe": {
       "itemId": "watermelonhat",
       "name": "蜜瓜礼帽",
       "icon": "watermelonhat_cantaloupe.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "watermelonhat_pumpkin": {
       "itemId": "watermelonhat",
@@ -1990,55 +1990,55 @@
       "itemId": "wathgrithr_improvedhat",
       "name": "野花头盔",
       "icon": "wathgrithr_improvedhat_flower.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithr_improvedhat_lunar": {
       "itemId": "wathgrithr_improvedhat",
       "name": "月光统帅之冠",
       "icon": "wathgrithr_improvedhat_lunar.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithr_improvedhat_valkyrie": {
       "itemId": "wathgrithr_improvedhat",
       "name": "飞翼统帅头盔",
       "icon": "wathgrithr_improvedhat_valkyrie.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithr_improvedhat_western": {
       "itemId": "wathgrithr_improvedhat",
       "name": "叛徒头目遮阳帽",
       "icon": "wathgrithr_improvedhat_western.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithr_improvedhat_wrestle": {
       "itemId": "wathgrithr_improvedhat",
       "name": "黄金统帅头盔",
       "icon": "wathgrithr_improvedhat_wrestle.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithrhat_flower": {
       "itemId": "wathgrithrhat",
       "name": "野花头盔",
       "icon": "wathgrithrhat_flower.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithrhat_lunar": {
       "itemId": "wathgrithrhat",
       "name": "月光之冠",
       "icon": "wathgrithrhat_lunar.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithrhat_valkyrie": {
       "itemId": "wathgrithrhat",
       "name": "飞翼头盔",
       "icon": "wathgrithrhat_valkyrie.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithrhat_western": {
       "itemId": "wathgrithrhat",
       "name": "牧人宽檐帽",
       "icon": "wathgrithrhat_western.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wathgrithrhat_wrestle": {
       "itemId": "wathgrithrhat",
@@ -2062,7 +2062,7 @@
       "itemId": "winterhat",
       "name": "小狗针织帽",
       "icon": "winterhat_fancy_puppyalt.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "winterhat_pink_hibiscus": {
       "itemId": "winterhat",
@@ -2086,7 +2086,7 @@
       "itemId": "winterhat",
       "name": "咯咯响的冬帽",
       "icon": "winterhat_rooster_alt.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "winterhat_stocking_cap_green_forest": {
       "itemId": "winterhat",
@@ -2098,7 +2098,7 @@
       "itemId": "winterhat",
       "name": "牧牛人冬帽",
       "icon": "winterhat_western.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     }
   },
   "recipes": [

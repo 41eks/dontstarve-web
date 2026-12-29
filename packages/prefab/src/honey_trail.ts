@@ -35,17 +35,22 @@ export class HoneyTrailInstance extends PrefabInstance {
   SetVariation!: Lua.SetVariation;
 }
 
-// Lua 8-14
-const OnUpdate: Lua.OnUpdate = luaFunction('OnUpdate', (inst: HoneyTrailInstance, _x, _y, _z, rad): void => {
-  for (const v of inst.TheSim.FindEntities(
-    inst.getPosition(),
-    rad,
-    HONEYTRAILSLOWDOWN_MUST_TAGS,
-    HONEYTRAILSLOWDOWN_CANT_TAGS,
-  )) {
-    (v.components as { locomotor?: LocoMotor }).locomotor?.PushTempGroundSpeedMultiplier(CONFIG.speedPenalty);
-  }
-});
+// Lua 5-17
+const OnUpdateServer: Lua.OnUpdateServer = luaFunction(
+  'OnUpdateServer',
+  (inst: HoneyTrailInstance, _x, _y, _z, rad, server_exclude_tags): void => {
+    // Not ported (Lua 7-8, 12): inst.registered_tags and inst.filterfn, which only OverrideSearchParams sets; the
+    // shrouden calls it.
+    for (const v of inst.TheSim.FindEntities(
+      inst.getPosition(),
+      rad,
+      HONEYTRAILSLOWDOWN_MUST_TAGS,
+      server_exclude_tags,
+    )) {
+      (v.components as { locomotor?: LocoMotor }).locomotor?.PushTempGroundSpeedMultiplier(CONFIG.speedPenalty);
+    }
+  },
+);
 
 // Lua 33-37
 const OnStartFade: Lua.OnStartFade = luaFunction('OnStartFade', (inst: HoneyTrailInstance): void => {
@@ -64,12 +69,12 @@ const OnAnimOver: Lua.OnAnimOver = luaFunction('OnAnimOver', (inst: HoneyTrailIn
 });
 
 // Lua 48-57. The scale is the radius in DST units.
-const OnInit: Lua.OnInit = luaFunction('OnInit', (inst: HoneyTrailInstance, scale): void => {
+const OnInit: Lua.OnInit = luaFunction('OnInit', (inst: HoneyTrailInstance, _exclude_tags, scale): void => {
   const { x, y, z } = inst.getPosition();
   const rad = dstUnitsToWorld(scale);
   inst.task.Cancel();
-  inst.task = inst.DoPeriodicTask(0, () => OnUpdate(inst, x, y, z, rad));
-  OnUpdate(inst, x, y, z, rad);
+  inst.task = inst.DoPeriodicTask(0, () => OnUpdateServer(inst, x, y, z, rad, _exclude_tags));
+  OnUpdateServer(inst, x, y, z, rad, _exclude_tags);
 });
 
 // Lua 59-72
@@ -85,7 +90,7 @@ const SetVariation: Lua.SetVariation = luaFunction(
       inst.AnimState.PlayAnimation(CONFIG.clips[`${inst.trailname}_pre` as Clip].name);
       inst.ListenForEvent('animover', () => OnAnimOver(inst));
 
-      OnInit(inst, scale);
+      OnInit(inst, HONEYTRAILSLOWDOWN_CANT_TAGS, scale);
     }
   },
 );

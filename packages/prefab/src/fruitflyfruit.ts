@@ -87,9 +87,9 @@ export const OnPreLoad: Lua.OnPreLoad = luaFunction('OnPreLoad', (inst, data) =>
   }
 });
 
-/** Lua 516-518. */
-export const OnSave: Lua.OnSave_L516C1 = luaFunction('OnSave', (inst, data) => {
-  // Lua 517: `not HasTag(...) or nil` leaves a living fruit's record without the field.
+/** Lua 518-520. */
+export const OnSave: Lua.OnSave_L518C1 = luaFunction('OnSave', (inst, data) => {
+  // Lua 519: `not HasTag(...) or nil` leaves a living fruit's record without the field.
   if (!inst.hasTag(CONFIG.tags[0])) {
     data.deadchild = true;
   }

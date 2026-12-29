@@ -161,7 +161,7 @@ it('grows by itself, shrinks in acid rain and grows from a haunt', async () => {
     const { scaler } = inst.components;
     expect(scaler.scale).toBe(tuning.ROCKY_MIN_SCALE);
     scheduler.advance(65.1);
-    const grown = tuning.ROCKY_MIN_SCALE + tuning.ROCKY_GROW_RATE * 500;
+    const grown = tuning.ROCKY_MIN_SCALE + tuning.ROCKY_GROW_RATE * 60;
     expect(scaler.scale).toBeCloseTo(grown);
     expect(inst.components.health.maxhealth).toBeCloseTo(tuning.ROCKY_HEALTH * grown);
 
@@ -173,7 +173,7 @@ it('grows by itself, shrinks in acid rain and grows from a haunt', async () => {
     const before = scaler.scale;
     vi.spyOn(Math, 'random').mockReturnValue(0);
     inst.components.hauntable.DoHaunt(context.player as never);
-    expect(scaler.scale).toBeCloseTo(before + tuning.ROCKY_GROW_RATE * 500);
+    expect(scaler.scale).toBeCloseTo(before + tuning.ROCKY_GROW_RATE * 60);
   } finally {
     context.dispose();
   }
@@ -206,6 +206,55 @@ it('follows whoever gives it a rock until its loyalty runs out, and eats the roc
     scheduler.advance(tuning.ROCKY_LOYALTY);
     expect(follower.GetLeader()).toBeUndefined();
     expect(context.player.components.leader!.GetNumFollowers()).toBe(0);
+  } finally {
+    context.dispose();
+  }
+});
+
+it('hides as a boulder that is mined with attacks, and is stunned once it is mined out', async () => {
+  const context = setup();
+  try {
+    const inst = context.prefabs.spawn(ROCKY_ID, position) as RockyInstance;
+    inst.StopBrain('test');
+    const { health, timer } = inst.components;
+    expect(timer.TimerExists('bouldercd')).toBe(true);
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 30; i++) {
+        scheduler.advance(1 / 30);
+        Update(1 / 30);
+      }
+    };
+    const { player } = context;
+    addComponent(player, 'health', Health).SetMaxHealth(150);
+    addComponent(player, 'combat', Combat).SetDefaultDamage(20);
+    player.copyPosition(position);
+
+    run(0.1);
+    inst.PushEvent('entershield');
+    run(1);
+    expect(inst.sg.stateName).toBe('shield');
+    expect(inst.isboulder).toBe(true);
+    expect(health.absorb).toBe(tuning.ROCKY_ABSORB);
+    expect(inst.listTags()).toEqual(expect.arrayContaining(['MINE_workable', 'nogelblob']));
+    // Neither the boulder nor its work is saved, only the cooldown.
+    expect(inst.GetPersistData()).toHaveProperty('timer.timers.bouldercd');
+    expect(inst.GetPersistData()).not.toHaveProperty('workable.workleft');
+
+    const before = health.currenthealth;
+    const { workable } = inst.components;
+    workable!.WorkedBy(player, 1);
+    expect(workable!.workleft.value).toBe(3);
+    // Mining hits through the shell, which is hard again afterwards.
+    expect(health.currenthealth).toBeCloseTo(before - 20);
+    expect(health.absorb).toBe(tuning.ROCKY_ABSORB);
+    expect(inst.sg.stateName).toBe('shield');
+
+    workable!.WorkedBy(player, 3);
+    run(0.1);
+    expect(inst.sg.stateName).toBe('stun_pre');
+    expect(inst.isboulder).toBe(false);
+    expect(inst.components.workable).toBeUndefined();
+    expect(health.absorb).toBe(0);
   } finally {
     context.dispose();
   }
@@ -446,6 +495,8 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       const traced: { call: LuaCall; tick: number }[] = [];
 
       const inst = context.prefabs.spawn(ROCKY_ID, position) as RockyInstance;
+      // The recording has no herdmember.lua, whose herd would form after 5 s and be a place to wander to.
+      inst.components.herdmember.Enable(false);
       stopTrace = traceLuaCalls(call => traced.push({ call, tick }));
       // fn plays idle_loop before the graph starts, and the recording begins with the graph.
       animations.splice(0, 1);

@@ -10,9 +10,12 @@ import {
 } from '../../componets/src/componentutil';
 import type { EventData } from '../../componets/src/entityEvents';
 import { luaFunction } from '../../componets/src/luaTrace';
-import { COLLISION } from '../../componets/src/physicsState';
+import { COLLISION, type PhysicsState } from '../../componets/src/physicsState';
 import type { SoundEventPath } from '../../prefab/src/sound';
+import type { Vector3 } from 'three';
+import { DiffAngle } from '../../prefab/src/simutil';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
+import { WORLD_SCALE } from '../../prefab/src/tile';
 import {
   EventHandler,
   FRAMES,
@@ -450,7 +453,12 @@ export const onwakeup = luaFunction('onwakeup', (inst: CommonStateHost<'wake'>):
   }
 });
 
-export const onentersleeping = luaFunction('onentersleeping', (inst: AnimationStateHost): void => {
+type SleepingHost = AnimationStateHost & {
+  readonly components: { readonly locomotor?: { StopMoving(): void } };
+};
+export const onentersleeping = luaFunction('onentersleeping', (inst: SleepingHost): void => {
+  // Lua 1197-1199
+  inst.components.locomotor?.StopMoving();
   inst.AnimState.PlayAnimation('sleep_loop');
 });
 
@@ -621,6 +629,11 @@ export const CommonHandlers = {
   OnHop: <Inst extends HopHost, Name extends string, Spec extends StateGraphSpec = DefaultStateGraphSpec>() =>
     handler<Inst, Name, Spec, 'onhop'>('onhop', onhop),
   TryElectrocuteOnAttacked: try_electrocute_onattacked,
+  OnKnockback: <
+    Inst extends KnockbackHost,
+    Name extends string,
+    Spec extends StateGraphSpec = DefaultStateGraphSpec,
+  >() => handler<Inst, Name, Spec, 'knockback'>('knockback', (inst, data) => onknockback(inst, data)),
   OnSleepEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
     handler<Inst, Name, Spec, 'gotosleep'>('gotosleep', onsleepex),
   OnWakeEx: <Inst extends SleepExHost, Name extends string, Spec extends StateGraphSpec>() =>
@@ -1070,6 +1083,8 @@ function AddSleepExStates<Inst extends SleepExHost, Name extends string, Spec ex
     fns?.onsleep?.(inst);
   });
   const sleeping_onenter = luaFunction('sleeping.onenter', (inst: Inst) => {
+    // Lua 1763-1765
+    inst.components.locomotor?.StopMoving();
     inst.AnimState.PlayAnimation('sleep_loop');
     // Lua 1758-1760
     fns?.onsleeping?.(inst);
@@ -1379,6 +1394,352 @@ function AddElectrocuteStates<Inst extends CommonStatesInst, Name extends string
   );
 }
 
+/** The data `knockback` carries. The radius is in DST units. */
+export interface KnockbackData {
+  readonly knocker?: {
+    isValid(): boolean;
+    getPosition(): Vector3;
+    readonly rotation: number;
+  };
+  readonly radius?: number;
+  readonly strengthmult?: number;
+  readonly forcelanded?: boolean;
+}
+
+/** What the knockback states keep in statemem, speeds in DST units per second, and read from sg.mem. */
+export interface KnockbackMem {
+  sleeping?: boolean;
+  noknockback?: boolean;
+  reverse?: boolean;
+  speed?: number;
+  dspeed?: number;
+  limitmask?: number;
+  needstoland?: boolean;
+  landed?: boolean;
+}
+
+/** What the knockback states reach on their inst. */
+interface KnockbackHost extends AnimationStateHost {
+  readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasState' | 'hasStateTag' | 'hasAnyStateTag' | 'stateName'> & {
+    readonly mem: KnockbackMem;
+    readonly statemem: KnockbackMem & SleepExHost['sg']['statemem'];
+    addStateTag(tag: string): void;
+    removeStateTag(tag: string): void;
+  };
+  readonly components: {
+    readonly health?: { IsDead(): boolean };
+    readonly locomotor?: { StopMoving(): void };
+    readonly sleeper?: { IsAsleep(): boolean; WakeUp(): void };
+    readonly amphibiouscreature?: { CheckSwimming(): void };
+    readonly inventoryitem?: { SetLanded(is_landed: boolean, should_poll_for_landing: boolean): void };
+  };
+  readonly physics: Pick<
+    PhysicsState,
+    'Stop' | 'SetMotorVelOverride' | 'ClearMotorVelOverride' | 'CollidesWith' | 'ClearCollidesWith' | 'GetCollisionMask'
+  >;
+  readonly SoundEmitter?: { PlaySound(path: SoundEventPath): void };
+  readonly rotation: number;
+  setRotation(degrees: number): void;
+  getPosition(): Vector3;
+  setPosition(x: number, y: number, z: number): void;
+  hasTag(tag: string): boolean;
+}
+
+// Lua 3124-3150
+export const try_knockback_onevent = luaFunction(
+  'try_knockback_onevent',
+  (inst: KnockbackHost, data: KnockbackData | undefined, ongotostatefn?: (inst: KnockbackHost) => void): void => {
+    // Lua 3126-3127
+    if (!(inst.sg.hasAnyStateTag('nointerrupt', 'noknockback') || inst.sg.mem.noknockback)) {
+      // Lua 3129
+      let state: string | undefined;
+      // Lua 3130
+      const swimming = inst.hasTag('swimming');
+      if (
+        // Lua 3131-3136. Not ported (Lua 3135): no creature with these states wears heavyarmor.
+        //   (inst.components.inventory and inst.components.inventory:EquipHasTag("heavyarmor"))
+        inst.sg.hasState('knockbacklanded') &&
+        (data?.forcelanded || swimming || inst.hasTag('heavybody'))
+      ) {
+        // Lua 3138
+        state = 'knockbacklanded';
+      } else if (
+        // Lua 3139
+        inst.sg.hasState('knockback') &&
+        !swimming
+      ) {
+        // Lua 3140
+        state = 'knockback';
+      }
+      // Lua 3143-3147
+      if (state !== undefined) {
+        ongotostatefn?.(inst);
+        inst.sg.goToState(state, data);
+      }
+    }
+  },
+);
+
+// Lua 3152-3156
+export const onknockback = luaFunction(
+  'onknockback',
+  (inst: KnockbackHost, data: EventData<'knockback'> | undefined): void => {
+    // Lua 3153-3154
+    if (!inst.components.health?.IsDead()) {
+      try_knockback_onevent(inst, data);
+    }
+  },
+);
+
+// Lua 3221-3232
+const _knockback_onexit = luaFunction('_knockback_onexit', (inst: KnockbackHost): void => {
+  // Lua 3222-3225
+  if (inst.sg.statemem.speed !== undefined) {
+    inst.physics.ClearMotorVelOverride();
+    inst.physics.Stop();
+  }
+  // Lua 3226-3228
+  if (inst.sg.statemem.limitmask) {
+    inst.physics.CollidesWith(inst.sg.statemem.limitmask);
+  }
+  // Lua 3229-3231
+  if (inst.sg.statemem.needstoland && inst.components.inventoryitem) {
+    inst.components.inventoryitem.SetLanded(true, false);
+  }
+});
+
+/** The knocker's push both states' onenter start with (Lua 3245-3269, 3382-3404); `strength` is their 10 and 9. */
+function KnockbackSpeed(
+  inst: KnockbackHost,
+  data: KnockbackData | undefined,
+  strength: number,
+  speedmult: number,
+): number {
+  let speed = 0;
+  if (data && data.radius !== undefined && data.knocker && data.knocker.isValid()) {
+    const from = data.knocker.getPosition();
+    const at = inst.getPosition();
+    const dx = from.x - at.x;
+    const dz = from.z - at.z;
+    const dsq = dx * dx + dz * dz;
+    const rangesq = (data.radius * WORLD_SCALE) ** 2;
+    const k = dsq < rangesq ? (0.3 * dsq) / rangesq - 1 : -0.7;
+    speed = (data.strengthmult ?? 1) * strength * k;
+    if (speed < 0) {
+      const rot = inst.rotation;
+      const rot1 = dsq > 0 ? (Math.atan2(-dz, dx) * 180) / Math.PI : data.knocker.rotation + 180;
+      if (DiffAngle(rot, rot1) > 90) {
+        inst.sg.statemem.reverse = true;
+        inst.setRotation(rot1 + 180);
+        inst.physics.SetMotorVelOverride(-speed * speedmult * WORLD_SCALE, 0, 0);
+      } else {
+        inst.setRotation(rot1);
+        inst.physics.SetMotorVelOverride(speed * speedmult * WORLD_SCALE, 0, 0);
+      }
+    }
+  }
+  if (speed < 0) {
+    inst.sg.statemem.speed = speed;
+    inst.sg.statemem.dspeed = 0;
+  }
+  return speed;
+}
+
+/** Both states' onupdate (Lua 3298-3322, 3416-3433): slow down by a growing step, then `stopped`. */
+function KnockbackUpdate(
+  inst: KnockbackHost,
+  acceleration: number,
+  speedmult: number,
+  stopped: (inst: KnockbackHost) => void,
+): void {
+  const { statemem } = inst.sg;
+  if (statemem.speed === undefined) {
+    return;
+  }
+  const speed = statemem.speed + statemem.dspeed!;
+  if (speed < 0) {
+    statemem.speed = speed;
+    statemem.dspeed! += acceleration;
+    inst.physics.SetMotorVelOverride((statemem.reverse ? -speed : speed) * speedmult * WORLD_SCALE, 0, 0);
+  } else {
+    statemem.speed = undefined;
+    statemem.dspeed = undefined;
+    inst.physics.ClearMotorVelOverride();
+    inst.physics.Stop();
+    stopped(inst);
+  }
+}
+
+/** CommonStates.AddKnockbackStates(states, timelines, anims, fns, speedmult), Lua 3234-3454. */
+function AddKnockbackStates<Inst extends KnockbackHost, Name extends string, Spec extends StateGraphSpec>(
+  states: StateDefinition<Inst, Name, Spec>[],
+  timelines?: { knockback?: Timeline<Inst, Name, Spec>; knockbacklanded?: Timeline<Inst, Name, Spec> },
+  anims?: { knockback?: ElectrocuteAnim<Inst>; knockbacklanded?: ElectrocuteAnim<Inst> },
+  fns?: {
+    knockback_onenter?: (inst: Inst, data: KnockbackData | undefined) => void;
+    knockback_onexit?: (inst: Inst) => void;
+    knockback_onanimover?: string | ((inst: Inst) => void);
+    knockbacklanded_onenter?: (inst: Inst, data: KnockbackData | undefined) => void;
+    knockbacklanded_onexit?: (inst: Inst) => void;
+    knockbacklanded_onanimover?: Name;
+  },
+  // Lua 3235
+  speedmult = 1,
+): void {
+  const animOf = (inst: Inst, anim: ElectrocuteAnim<Inst> | undefined, fallback: string): string =>
+    (typeof anim === 'function' ? anim(inst) : anim) ?? fallback;
+  const frame = (at: number, fn: (inst: Inst) => void) => TimeEvent<Inst, Name, Spec>(at * FRAMES, fn);
+  states.push(
+    // Lua 3237-3372
+    State<Inst, Name, Spec>({
+      name: 'knockback' as Name,
+      tags: ['knockback', 'busy', 'nosleep', 'nofreeze', 'noelectrocute', 'jumping'],
+      onenter: (inst, raw) => {
+        const data = raw as KnockbackData | undefined;
+        const host: KnockbackHost = inst;
+        // Lua 3242-3243
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(animOf(inst, anims?.knockback, 'knockback'));
+        // Lua 3245-3273
+        const speed = KnockbackSpeed(inst, data, 10, speedmult);
+        // Lua 3275-3281. Not ported: IsPointInWalledOffVRS, as no virtual room is walled off here.
+        if (speed < 0 && !inst.hasTag('companion')) {
+          const limitmask = inst.physics.GetCollisionMask() & COLLISION.LIMITS;
+          if (limitmask !== 0) {
+            inst.physics.ClearCollidesWith(limitmask);
+            host.sg.statemem.limitmask = limitmask;
+          }
+        }
+        // Lua 3283-3291
+        if (inst.components.inventoryitem && !inst.hasTag('flying')) {
+          const { x, z } = inst.getPosition();
+          inst.setPosition(x, 0, z);
+          inst.components.inventoryitem.SetLanded(false, false);
+          host.sg.statemem.needstoland = true;
+        }
+        // Lua 3293-3295
+        fns?.knockback_onenter?.(inst, data);
+      },
+      // Lua 3298-3322
+      onupdate: inst =>
+        KnockbackUpdate(inst, 0.075, speedmult, ({ sg, physics }) => {
+          if (sg.statemem.landed) {
+            sg.removeStateTag('jumping');
+          }
+          if (sg.statemem.limitmask) {
+            physics.CollidesWith(sg.statemem.limitmask);
+            sg.statemem.limitmask = undefined;
+          }
+        }),
+      // Lua 3164-3206, 3324-3327
+      timeline: [
+        ...(timelines?.knockback ?? []),
+        frame(12, inst => {
+          const { sg }: KnockbackHost = inst;
+          // Not ported (Lua 3167-3172): there is no drownable component.
+          //   inst.components.drownable:CheckDrownable()
+          // Lua 3173-3178
+          if (inst.components.amphibiouscreature) {
+            inst.components.amphibiouscreature.CheckSwimming();
+            if (sg.stateName !== 'knockback') {
+              return;
+            }
+          }
+          // Lua 3179-3182
+          if (sg.statemem.limitmask) {
+            inst.physics.CollidesWith(sg.statemem.limitmask);
+            sg.statemem.limitmask = undefined;
+          }
+          // Lua 3183-3189
+          if (sg.statemem.needstoland) {
+            sg.statemem.needstoland = undefined;
+            inst.SoundEmitter?.PlaySound('dontstarve/movement/bodyfall_dirt');
+            inst.components.inventoryitem?.SetLanded(true, false);
+          }
+          // Lua 3190
+          sg.statemem.landed = true;
+        }),
+        frame(14, inst => {
+          const { sg }: KnockbackHost = inst;
+          sg.removeStateTag('nofreeze');
+          sg.removeStateTag('noelectrocute');
+        }),
+        frame(32, inst => {
+          const { sg }: KnockbackHost = inst;
+          inst.components.sleeper?.WakeUp();
+          sg.removeStateTag('nosleep');
+          sg.addStateTag('caninterrupt');
+        }),
+        frame(35, inst => (inst as KnockbackHost).sg.removeStateTag('busy')),
+      ],
+      events: [
+        // Not ported (Lua 3331-3341): "ms_enterwater", which spawns splash_green and goes to sleep or idle; nothing
+        // pushes it.
+        handler<Inst, Name, Spec, 'animover'>('animover', inst => {
+          const { sg }: KnockbackHost = inst;
+          // Lua 3343
+          if (inst.AnimState.AnimDone()) {
+            // Not ported (Lua 3344-3349): there is no drownable component.
+            //   inst.components.drownable:CheckDrownable()
+            // Lua 3350-3359
+            if (sg.mem.sleeping) {
+              sg.goToState('sleep');
+            } else {
+              const nextstate = fns?.knockback_onanimover ?? 'idle';
+              if (typeof nextstate === 'string') {
+                sg.goToState(nextstate);
+              } else {
+                nextstate(inst);
+              }
+            }
+          }
+        }),
+      ],
+      // Lua 3365-3371
+      onexit: inst => {
+        _knockback_onexit(inst);
+        fns?.knockback_onexit?.(inst);
+      },
+    }),
+    // Lua 3374-3453
+    State<Inst, Name, Spec>({
+      name: 'knockbacklanded' as Name,
+      tags: ['knockback', 'busy', 'nosleep', 'nofreeze', 'noelectrocute', 'jumping'],
+      onenter: (inst, raw) => {
+        const data = raw as KnockbackData | undefined;
+        // Lua 3379-3380
+        inst.components.locomotor?.StopMoving();
+        inst.AnimState.PlayAnimation(animOf(inst, anims?.knockbacklanded, 'hit'));
+        // Lua 3382-3409
+        KnockbackSpeed(inst, data, 9, speedmult);
+        // Lua 3411-3413
+        fns?.knockbacklanded_onenter?.(inst, data);
+      },
+      // Lua 3416-3433
+      onupdate: inst => KnockbackUpdate(inst, 0.15, speedmult, ({ sg }) => sg.removeStateTag('jumping')),
+      // Lua 3208-3219, 3435-3438
+      timeline: [
+        ...(timelines?.knockbacklanded ?? []),
+        frame(6, inst => {
+          const { sg }: KnockbackHost = inst;
+          sg.removeStateTag('nofreeze');
+          sg.removeStateTag('noelectrocute');
+          inst.components.sleeper?.WakeUp();
+          sg.removeStateTag('nosleep');
+          sg.addStateTag('caninterrupt');
+        }),
+      ],
+      // Lua 3440-3443
+      events: [CommonHandlers.OnNoSleepAnimOver<Inst, Name, Spec>(fns?.knockbacklanded_onanimover ?? ('idle' as Name))],
+      // Lua 3445-3452
+      onexit: inst => {
+        _knockback_onexit(inst);
+        fns?.knockbacklanded_onexit?.(inst);
+      },
+    }),
+  );
+}
+
 /** CommonStates.AddInitState(states, default_state). */
 function AddInitState<Inst extends object, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
@@ -1412,6 +1773,8 @@ function AddIdle<I extends IdleHost, N extends string, Spec extends StateGraphSp
   clip: string,
   random: () => number,
   timeline?: StateDefinition<I, N, Spec>['timeline'],
+  // SGpig.lua and SGbunnyman.lua write this state out themselves, ending on animqueueover.
+  over: 'animover' | 'animqueueover' = 'animover',
 ) {
   const next = () => (random() < 0.1 ? funny : ('idle' as N));
   states.push({
@@ -1435,7 +1798,7 @@ function AddIdle<I extends IdleHost, N extends string, Spec extends StateGraphSp
     ontimeout: inst => (inst.sg as CommonStatesSG).goToState(next()),
     events: [
       {
-        name: 'animover',
+        name: over,
         fn: inst => {
           if (inst.AnimState.AnimDone()) {
             (inst.sg as CommonStatesSG).goToState(next());
@@ -1497,10 +1860,10 @@ export interface CorpseInst extends CommonStatesInst {
 function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec extends StateGraphSpec>(
   states: StateDefinition<Inst, Name, Spec>[],
   anims?: { corpse?: (inst: Inst) => readonly [anim: string, loop: boolean] | undefined },
-  fns?: undefined,
+  fns?: { corpseonenter?: (inst: Inst) => void },
   overridecorpseprefab?: string,
 ): void {
-  void [fns, overridecorpseprefab];
+  void overridecorpseprefab;
   // Lua 2501-2507. Not ported (Lua 2504-2506): fns.corpseonerode.
   const DoCorpseErode = (inst: Inst): void => {
     inst.erosion.start();
@@ -1529,7 +1892,8 @@ function AddCorpseStates<Inst extends CorpseInst, Name extends string, Spec exte
       name: 'corpse' as Name,
       tags: ['dead', 'busy', 'noattack'],
       onenter: inst => {
-        // Not ported (Lua 2534-2536): fns.corpseonenter.
+        // Lua 2534-2536
+        fns?.corpseonenter?.(inst);
         // Assuming the death animation is one animation. Is there a case where it's split up?
         (inst.sg.statemem as { deathtimeelapsed?: number }).deathtimeelapsed =
           (inst.AnimState.GetCurrentAnimationNumFrames() + 1) * FRAMES;
@@ -1778,6 +2142,7 @@ export const CommonStates = {
   AddFrozenStates,
   AddCombatStates,
   AddElectrocuteStates,
+  AddKnockbackStates,
   AddInitState,
   AddCorpseStates,
 };

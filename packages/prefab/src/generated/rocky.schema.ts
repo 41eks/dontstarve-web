@@ -4,6 +4,7 @@ import type { RockySaveData } from './saveData';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { PrefabInstance } from '../prefabInstance';
 import type { CombatInst } from '../../../componets/src/combat';
+import type { Worker } from '../../../componets/src/workable';
 import type { EventData } from '../../../componets/src/entityEvents';
 
 /** ShouldSleep from prefabs/rocky.lua:36. */
@@ -31,10 +32,10 @@ export type applyscale = (inst: RockyInstance, scale: number) => void;
 export type OnGrowthStateDirty = (inst: RockyInstance) => void;
 
 /** OnInfuse from prefabs/rocky.lua:153. No recorded scenario runs it. */
-export type OnInfuse = (inst: unknown) => void;
+export type OnInfuse = (inst: RockyInstance) => void;
 
 /** OnUninfuse from prefabs/rocky.lua:158. No recorded scenario runs it. */
-export type OnUninfuse = (inst: unknown) => void;
+export type OnUninfuse = (inst: RockyInstance) => void;
 
 /** SetNitre from prefabs/rocky.lua:163. No recorded scenario runs it. */
 export type SetNitre = (inst: unknown) => void;
@@ -70,22 +71,22 @@ export type onload = (inst: RockyInstance, data: Partial<RockySaveData> | undefi
 export type CustomOnHaunt = (inst: RockyInstance, haunter: PrefabInstance | undefined) => boolean;
 
 /** OnWork from prefabs/rocky.lua:291. No recorded scenario runs it. */
-export type OnWork = (inst: unknown, worker: unknown, workleft: unknown, numworks: unknown) => void;
+export type OnWork = (inst: RockyInstance, worker: Worker, workleft: number, numworks: number) => void;
 
 /** OnWorkFinished from prefabs/rocky.lua:327. No recorded scenario runs it. */
-export type OnWorkFinished = (inst: unknown, worker: unknown) => void;
+export type OnWorkFinished = (inst: RockyInstance, worker: Worker) => void;
 
 /** SetBoulderState from prefabs/rocky.lua:336. No recorded scenario runs it. */
-export type SetBoulderState = (inst: unknown, enable: unknown) => void;
+export type SetBoulderState = (inst: RockyInstance, enable: boolean) => void;
 
 /** IsTargetFightingBoss from prefabs/rocky.lua:380. No recorded scenario runs it. */
-export type IsTargetFightingBoss = (inst: unknown) => unknown;
+export type IsTargetFightingBoss = (inst: RockyInstance) => boolean | undefined;
 
 /** IsMaxSize from prefabs/rocky.lua:403. No recorded scenario runs it. */
 export type IsMaxSize = (inst: unknown) => unknown;
 
 /** GetStatus from prefabs/rocky.lua:407. No recorded scenario runs it. */
-export type GetStatus = (inst: unknown) => unknown;
+export type GetStatus = (inst: RockyInstance) => string | undefined;
 
 /** OnNewCombatTarget from prefabs/rocky.lua:413. No recorded scenario runs it. */
 export type OnNewCombatTarget = (inst: RockyInstance, data: EventData<'newcombattarget'>) => void;
@@ -94,13 +95,13 @@ export type OnNewCombatTarget = (inst: RockyInstance, data: EventData<'newcombat
 export type OnDroppedTarget = (inst: RockyInstance) => void;
 
 /** OnEntityWake from prefabs/rocky.lua:424. No recorded scenario runs it. */
-export type OnEntityWake = (inst: unknown) => void;
+export type OnEntityWake = (inst: RockyInstance) => void;
 
 /** OnEntitySleep from prefabs/rocky.lua:428. No recorded scenario runs it. */
-export type OnEntitySleep = (inst: unknown) => void;
+export type OnEntitySleep = (inst: RockyInstance) => void;
 
 /** DisplayNameFn from prefabs/rocky.lua:432. No recorded scenario runs it. */
-export type DisplayNameFn = (inst: unknown) => unknown;
+export type DisplayNameFn = (inst: RockyInstance) => string | undefined;
 
 /** fn from prefabs/rocky.lua:439. */
 export type fn = () => RockyInstance;
@@ -445,17 +446,24 @@ export const ROCKY_CONFIG = {
     ROCKYHERD_SPAWNER_RANGE: 20,
     ROCKY_ABSORB: 0.95,
     ROCKY_ACIDRAIN_SHRINK_RATE: 0.0009374999999999999,
+    ROCKY_ATTACK_RANGE: 2,
     ROCKY_DAMAGE: 75,
     ROCKY_GROW_RATE: 0.00019531249999999998,
     ROCKY_HEALTH: 3000,
+    ROCKY_HIT_RANGE: 3,
     ROCKY_LOYALTY: 180,
     ROCKY_MAX_SCALE: 1.2,
     ROCKY_MIN_SCALE: 0.75,
     ROCKY_POLITENESS_LOYALTY_BONUS: 60,
     ROCKY_REGEN_AMOUNT: 10,
     ROCKY_REGEN_PERIOD: 1,
+    ROCKY_SHIELD_COOLDOWN: 60,
+    ROCKY_SHIELD_COOLDOWN_VARIANCE: 120,
+    ROCKY_SHIELD_TIME: 60,
+    ROCKY_SHIELD_TIME_VARIANCE: 15,
     ROCKY_SPAWN_DELAY: 1920,
     ROCKY_SPAWN_VAR: 0,
+    ROCKY_STAGGER_TIME: 4,
     ROCKY_WALK_SPEED: 2.7,
     TOTAL_DAY_TIME: 480,
   },
@@ -468,6 +476,9 @@ export const ROCKY_CONFIG = {
     MIN_FOLLOW_DIST: 4,
     TARGET_FOLLOW_DIST: 6,
     MAX_FOLLOW_DIST: 10,
+    MIN_FOLLOW_CONTENDER_DIST: 8,
+    TARGET_FOLLOW_CONTENDER_DIST: 12,
+    MAX_FOLLOW_CONTENDER_DIST: 16,
     DAMAGE_UNTIL_SHIELD: 200,
     SHIELD_TIME: 5,
     LOSE_LOYALTY_CHANCE: 0.2,

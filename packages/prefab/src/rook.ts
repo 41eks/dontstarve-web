@@ -284,8 +284,8 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
 
-  // Lua 161-164: the tags before common_postinit's.
-  for (const tag of CONFIG.tags.slice(0, 4)) {
+  // Lua 161-165: the tags before common_postinit's.
+  for (const tag of CONFIG.tags.slice(0, 5)) {
     inst.addTag(tag);
   }
 

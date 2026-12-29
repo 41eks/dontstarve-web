@@ -618,6 +618,8 @@ export const fn = luaFunction(
     inst.addTag('retaliates');
     inst.addTag('NPCcanaggro');
     inst.addTag('gestaltmutant');
+    inst.addTag('plantcreature');
+    inst.addTag('soulless');
 
     // Lua 458-462
     inst.flame = CreateFlame(inst, sprites);

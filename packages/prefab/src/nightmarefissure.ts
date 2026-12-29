@@ -303,6 +303,9 @@ const states: Readonly<Record<FissurePhase, PhaseState>> = {
       inst.AnimState.HideSymbol(symbol);
     }
 
+    // Lua 232
+    inst.removeTag('nightmarecorruptable');
+
     if (instant) {
       inst.AnimState.PlayAnimation(CLIPS.idle_open_rift.name, true);
       inst.fx.AnimState.PlayAnimation(CLIPS.open_2.name, false); // open_2 intentional
@@ -341,8 +344,8 @@ const ShowPhaseState: Lua.ShowPhaseState = (inst, phase, instant) => {
   inst._oldfissurestate = phase;
 };
 
-/** Lua 271-293 */
-const OnNightmarePhaseChanged: Lua.OnNightmarePhaseChanged = (inst, phase, instant) => {
+/** Lua 273-299 */
+const OnNightmarePhaseChanged: Lua.OnNightmarePhaseChanged = (inst, phase, instant, instanttask) => {
   if (inst.world.shadowthrallmanager?.GetControlledFissure() === inst) {
     // Force phase to controlled if it is being controlled and do not play any animations.
     phase = 'controlled';
@@ -358,6 +361,8 @@ const OnNightmarePhaseChanged: Lua.OnNightmarePhaseChanged = (inst, phase, insta
   inst._phasetask?.Cancel();
   if (instant || inst.IsAsleep()) {
     ShowPhaseState(inst, phase, true);
+  } else if (instanttask) {
+    ShowPhaseState(inst, phase, undefined);
   } else {
     inst._phasetask = inst.DoTaskInTime(Math.random() * CONFIG.phaseDelay.max, () =>
       ShowPhaseState(inst, phase, undefined),
@@ -472,7 +477,10 @@ const OnReleasedFromControl_Animation: Lua.OnReleasedFromControl_Animation = ins
     inst.AnimState.SetSymbolLightOverride(symbol, 0);
   }
 
-  inst.OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', false);
+  // Lua 403
+  inst.addTag('nightmarecorruptable');
+
+  inst.OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', false, undefined);
   if (inst.temp) {
     const erosion = new ErodeAway(
       amount => inst.sprite.setErosion(amount),
@@ -516,7 +524,7 @@ const OnReleasedFromControl: Lua.OnReleasedFromControl = inst => {
 /** Lua 430-433 */
 const MakeTempFissure: Lua.MakeTempFissure = inst => {
   inst.temp = true;
-  inst.OnNightmarePhaseChanged(inst, 'calm', true);
+  inst.OnNightmarePhaseChanged(inst, 'calm', true, undefined);
 };
 
 /** Lua 435-438 */
@@ -606,6 +614,7 @@ function fn(
 
   // Lua 508
   inst.addTag('okayforarena');
+  inst.addTag('nightmarecorruptable');
 
   // Lua 521-522
   inst.fx = spawnNightmareFx(fx.prefab, fx.bank, inst, sprites);
@@ -648,10 +657,12 @@ function fn(
 
   // Lua 551-553
   inst.OnNightmarePhaseChanged = OnNightmarePhaseChanged;
-  const watch = followNightmarePhase(inst, world.getWatchWorldContent, OnNightmarePhaseChanged);
+  const watch = followNightmarePhase(inst, world.getWatchWorldContent, (inst, phase, instant) =>
+    OnNightmarePhaseChanged(inst, phase, instant, undefined),
+  );
   inst._nightmarephase = watch?.phase;
   inst.StopWatchingNightmarePhase = watch?.StopWatchingWorldState;
-  inst.OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
+  inst.OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true, undefined);
 
   // Lua 555-558
   inst.OnEntityWake = OnEntityWake;

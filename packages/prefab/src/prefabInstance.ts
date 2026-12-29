@@ -103,6 +103,7 @@ export interface PrefabComponents extends ActionComponents {
   finiteuses?:
     | import('../../componets/src/finiteuses').FiniteUses
     | import('../../inventory/src/entity').FiniteUsesComponent;
+  efficientuser?: import('../../componets/src/efficientuser').EfficientUser;
   /** locomotor.lua on a creature. Its speeds are in world units per second. */
   locomotor?: import('../../componets/src/locomotor').LocoMotor;
   knownlocations?: import('../../componets/src/knownlocations').KnownLocations;
@@ -170,7 +171,13 @@ export interface PrefabComponents extends ActionComponents {
         import('@dontstarve-web/inventory').ItemEntity,
         import('../../componets/src/inventoryitem').ItemHolder
       >,
-      'owner' | 'canbepickedup' | 'canbepickedupalive' | 'nobounce' | 'cangoincontainer' | 'pushlandedevents'
+      | 'owner'
+      | 'SetLanded'
+      | 'canbepickedup'
+      | 'canbepickedupalive'
+      | 'nobounce'
+      | 'cangoincontainer'
+      | 'pushlandedevents'
     >;
   equippable?: ActionComponents['equippable'] &
     Pick<

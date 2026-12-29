@@ -272,6 +272,10 @@ it.each(
         }
       } else if (step.goToState) {
         inst.sg.goToState(step.goToState);
+      } else if (step.animationDone === 'animqueueover') {
+        // The looping idle never ends its queue: the recording calls it done.
+        vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
+        inst.PushEvent('animqueueover');
       } else if (step.animationDone) {
         if (inst.animstate.animation.value.loop) {
           vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);

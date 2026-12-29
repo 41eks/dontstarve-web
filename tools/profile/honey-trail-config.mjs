@@ -85,7 +85,7 @@ const signatures = snapshot =>
       },
       OnStartFade: { parameters: [instance], returnType: 'void' },
       OnAnimOver: { parameters: [instance], returnType: 'void' },
-      OnInit: { parameters: [instance, 'number'], returnType: 'void' },
+      OnInit: { parameters: [instance, 'readonly string[]', 'number'], returnType: 'void' },
       SetVariation: { parameters: [instance, 'number', 'number', 'number'], returnType: 'void' },
     },
   });

@@ -107,6 +107,9 @@ function friendlyfn(
   // Lua 414-416: the icon is the definition's.
   inst.minimap.SetPriority(CONFIG.minimap.priority);
 
+  // Lua 74, by common(inst)
+  inst.addTag('plantcreature');
+
   // Lua 418-419
   inst.addTag('friendlyfruitfly');
   inst.addTag('cattoyairborne');

@@ -496,7 +496,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   locomotor.runspeed = CONFIG.normal.run * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.normal.walk * WORLD_SCALE;
   const eater = addComponent(inst, 'eater', Eater);
-  eater.SetDiet(CONFIG.diet[0].map(group => group.name));
+  eater.SetDiet(CONFIG.diet[0].map(group => (typeof group === 'string' ? group : group.name)));
   eater.SetOnEatFn((_, food) => OnEat(inst, food, world));
   addComponent(inst, 'health', Health, undefined);
   addComponent(inst, 'combat', Combat);

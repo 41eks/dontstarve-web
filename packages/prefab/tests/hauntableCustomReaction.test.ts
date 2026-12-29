@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { SpriteState } from '@dontstarve-web/display';
-import { HAUNT_COOLDOWN_SMALL, type Haunter } from '../../componets/src/hauntable';
+import { HAUNT_COOLDOWN_MEDIUM, type Haunter } from '../../componets/src/hauntable';
 import { PrefabInstance } from '../src/prefabInstance';
 import { AddHauntableCustomReaction, MakeHauntable, MakeHauntableDropFirstItem } from '../src/standardcomponents';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
@@ -56,7 +56,7 @@ it('runs a second reaction after the existing onhaunt succeeds, or regardless wi
   expect(ignoring.calls).toEqual(['existing', 'custom']);
 });
 
-it('wraps MakeHauntableDropFirstItem, whose HAUNTFIX onhaunt only sets the small cooldown', () => {
+it('wraps MakeHauntableDropFirstItem, which sets no cooldown of its own', () => {
   const inst = new PrefabInstance('chester', new SpriteState({ name: 'idle' }));
   MakeHauntableDropFirstItem(inst);
   AddHauntableCustomReaction(inst, () => true, false, false, true);
@@ -64,7 +64,7 @@ it('wraps MakeHauntableDropFirstItem, whose HAUNTFIX onhaunt only sets the small
 
   hauntable.DoHaunt(ghost);
   expect(hauntable.IsHaunted()).toBe(true);
-  scheduler.advance(HAUNT_COOLDOWN_SMALL - 0.01);
+  scheduler.advance(HAUNT_COOLDOWN_MEDIUM - 0.01);
   expect(hauntable.IsHaunted()).toBe(true);
   scheduler.advance(0.02);
   expect(hauntable.IsHaunted()).toBe(false);

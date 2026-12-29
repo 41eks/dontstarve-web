@@ -85,6 +85,8 @@ export interface EntityEventData {
   stun_finished: undefined;
   /** dragonflybrain.lua: it is where it spits out a lavae. */
   spawnlavae: undefined;
+  /** rocky.lua OnWorkFinished: its shell was mined open. */
+  breakshield: undefined;
   /** combat.lua EngageTarget. */
   newcombattarget: {
     readonly target?: import('./combat').CombatInst;

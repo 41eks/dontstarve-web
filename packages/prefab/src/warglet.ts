@@ -350,7 +350,7 @@ function fncommon(
   // Lua 286-304
   const amphibiouscreature = AddAmphibiousCreature(inst, world);
   amphibiouscreature.SetEnterWaterFn(
-    luaFunction('function@289', (_inst: unknown) => {
+    luaFunction('function@291', (_inst: unknown) => {
       inst.landspeed = locomotor.runspeed;
       locomotor.runspeed = dstUnitsToWorld(CONFIG.swimspeed);
       inst.hop_distance = locomotor.hop_distance;
@@ -358,7 +358,7 @@ function fncommon(
     }),
   );
   amphibiouscreature.SetExitWaterFn(
-    luaFunction('function@296', (_inst: unknown) => {
+    luaFunction('function@298', (_inst: unknown) => {
       if (inst.landspeed) {
         locomotor.runspeed = inst.landspeed;
       }

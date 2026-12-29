@@ -346,8 +346,10 @@ export const DoSpitOut = luaFunction('DoSpitOut', (inst: Inst, target: Devourabl
   if (IsDevouring(inst, target)) {
     target!.sg!.handleEvent('spitout', {
       spitter: inst,
+      rot: inst.rotation,
       radius: inst.getPhysicsRadius(0) / WORLD_SCALE + 3,
-      strengthmult: 1,
+      strengthmult: 0.667,
+      starthigh: true,
     });
     if (!inst.components.health.IsDead()) {
       inst.components.combat.SetTarget(target as CombatInst);
@@ -864,7 +866,8 @@ const states = [
       FrameEvent(38, inst => DoChew(inst, inst.sg.statemem.devoured)),
       FrameEvent(44, inst => DoChew(inst, inst.sg.statemem.devoured)),
       FrameEvent(55, inst => inst.SoundEmitter.PlaySound('rifts2/thrall_horns/spit_f46')),
-      FrameEvent(58, inst => DoChew(inst, inst.sg.statemem.devoured, true)),
+      // The Lua lists the chew first, but State's table.sort, which is not stable, leaves this timeline's two frame 58
+      // events the other way round: the target is spat out before the last chew, which then hits nothing.
       FrameEvent(58, inst => {
         inst.SoundEmitter.KillSound('devour_loop');
         const devoured = inst.sg.statemem.devoured;
@@ -872,6 +875,7 @@ const states = [
         DoSpitOut(inst, devoured);
         SetTeamAttackCooldown(inst); //team may have dropped target while devoured
       }),
+      FrameEvent(58, inst => DoChew(inst, inst.sg.statemem.devoured, true)),
     ],
     events: [toIdle],
     onexit: inst => {

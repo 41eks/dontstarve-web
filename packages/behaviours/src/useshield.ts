@@ -25,7 +25,12 @@ export interface UseShieldData {
   readonly usecustomanims?: boolean;
   readonly dontshieldforfire?: boolean;
   readonly checkstategraph?: boolean;
-  readonly shouldshieldfn?: (inst: UseShieldInst) => ShieldDecision;
+  /** It may also return how long to shield for. */
+  readonly shouldshieldfn?: () => ShieldDecision | undefined;
+  /** Whether to emerge; nil continues with the usual checks. */
+  readonly shouldemergefn?: () => boolean | undefined;
+  /** Whether to emerge before the time shouldshieldfn gave has passed. */
+  readonly shouldemergefromshieldendfn?: () => boolean;
 }
 
 /** behaviours/useshield.lua: decide when to request the stategraph's shield and emerge states. */
@@ -66,6 +71,7 @@ export class UseShield extends BehaviourNode {
     }
     const onfiredamage = () => this.OnAttacked();
     this.stopListening.push(
+      // Not ported (Lua 28): if not IsEquipmentOnAttackedOrBlocked(inst, inst, data), a hit an equipped item reacts to.
       inst.ListenForEvent('attacked', (_inst, { attacker, damage }) => this.OnAttacked(attacker, damage)),
       inst.ListenForEvent('hostileprojectile', () => this.OnAttacked(undefined, 0, true)),
       inst.ListenForEvent('firedamage', onfiredamage),
@@ -80,13 +86,20 @@ export class UseShield extends BehaviourNode {
     }
   };
 
+  /** Lua 66-92. */
   TimeToEmerge(): boolean {
+    const shouldemerge = this.data?.shouldemergefn?.();
+    if (shouldemerge !== undefined) {
+      return shouldemerge;
+    }
     const t = this.inst.getTime();
-    return (
-      t - this.timelastattacked > this.shieldtime &&
-      t >= this.scareendtime &&
-      (this.shieldendtime === undefined || t >= this.shieldendtime)
-    );
+    if (t - this.timelastattacked <= this.shieldtime) {
+      return false;
+    }
+    if (t < this.scareendtime) {
+      return false;
+    }
+    return !(this.shieldendtime !== undefined && t < this.shieldendtime && !this.data?.shouldemergefromshieldendfn?.());
   }
 
   ShouldShield(): ShieldDecision {
@@ -97,7 +110,7 @@ export class UseShield extends BehaviourNode {
     ) {
       return [false];
     }
-    const custom = data?.shouldshieldfn?.(inst);
+    const custom = data?.shouldshieldfn?.();
     if (custom?.[0]) {
       return custom;
     }
@@ -123,11 +136,14 @@ export class UseShield extends BehaviourNode {
       inst.AnimState.PushAnimation('hide_loop');
       return;
     }
-    if (damage !== undefined) {
-      this.damagetaken += damage;
-    }
-    if (projectile && this.hidefromprojectiles) {
-      this.projectileincoming = true;
+    // Lua 135-142
+    if (!inst.sg.hasAnyStateTag('shield', 'ignoredamageforshield')) {
+      if (damage !== undefined) {
+        this.damagetaken += damage;
+      }
+      if (projectile && this.hidefromprojectiles) {
+        this.projectileincoming = true;
+      }
     }
   }
 
@@ -157,9 +173,13 @@ export class UseShield extends BehaviourNode {
     if (this.status === RUNNING) {
       if (inst.sg.hasStateTag('electrocute')) {
         this.status = FAILED;
+        this.damagetaken = 0;
+        this.projectileincoming = false;
       } else if (this.TimeToEmerge() && !this.ShieldsForFire()) {
         inst.PushEvent('exitshield');
         this.status = SUCCESS;
+        this.damagetaken = 0;
+        this.projectileincoming = false;
       }
     }
   }

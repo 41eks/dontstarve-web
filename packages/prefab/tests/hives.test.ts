@@ -97,7 +97,6 @@ it('loads saved hives with the clip, tags, bank and component values beehive.lua
     expect(bees.listTags()).toEqual([
       'blocker',
       'structure',
-      'lifedrainable',
       'beaverchewable',
       'hive',
       'beehive',

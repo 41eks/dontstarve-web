@@ -90,6 +90,7 @@ export class Weapon<Inst extends object = object> {
   OnAttack(attacker: CombatActor, target: CombatInst, projectile?: object): void {
     void projectile;
     this.onattack?.(this.inst, attacker, target);
-    this.uses?.(this.inst)?.use(this.attackwear);
+    // Lua 114-119
+    this.uses?.(this.inst)?.use(this.attackwear * (attacker.components.efficientuser?.GetMultiplier('ATTACK') ?? 1));
   }
 }

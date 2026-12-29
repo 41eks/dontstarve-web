@@ -246,6 +246,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
           inst.sg.goToState(step.goToState);
         } else if (step.animationDone) {
           if (step.animationDone === 'animqueueover') {
+            vi.spyOn(inst.animstate, 'AnimDone').mockReturnValueOnce(true);
             inst.PushEvent('animqueueover');
             continue;
           }
@@ -286,7 +287,9 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       expect(play.mock.calls.slice(1).map(([clip, loop]) => [clip, !!loop])).toEqual(
         operations.filter(o => o.name === 'PlayAnimation').map(o => [o.args[0], !!o.args[1]]),
       );
-      expect(push.mock.calls).toEqual(operations.filter(o => o.name === 'PushAnimation').map(o => o.args));
+      expect(push.mock.calls.map(([clip, loop]) => [clip, !!loop])).toEqual(
+        operations.filter(o => o.name === 'PushAnimation').map(o => [o.args[0], !!o.args[1]]),
+      );
       expect(hits).toEqual(operations.filter(o => o.name === 'DoAttack').map(o => o.tick));
       expect(visits).toEqual(
         operations

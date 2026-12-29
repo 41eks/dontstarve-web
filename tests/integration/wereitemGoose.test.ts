@@ -170,7 +170,8 @@ it('answers each eater and a haunt as the recorded Lua callbacks did', async () 
     const ghost = createEmptyEntity('ghost').instance;
     ghost.addTag('playerghost');
     expect([hauntable!.onhaunt!(inst as never, ghost as never)]).toEqual(returned('SetOnHauntFn'));
-    expect(cooldown).toHaveBeenCalledExactlyOnceWith(CONFIG.haunt.cooldown);
+    // MakeHauntableLaunchAndPerish sets no cooldown, so DoHaunt's own default applies.
+    expect(cooldown).not.toHaveBeenCalled();
     expect(value).toHaveBeenCalledExactlyOnceWith(CONFIG.haunt.value);
     ghost.remove();
   } finally {

@@ -1943,7 +1943,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/dreadstone.lua",
       "name": "绝望石",
       "icon": "dreadstone.tex",
-      "atlas": "images/inventoryimages1.xml",
+      "atlas": "images/inventoryimages2.xml",
       "animationArchive": "dreadstone.zip",
       "buildArchives": [
         "dreadstone.zip"
@@ -1969,7 +1969,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/wagpunk_bits.lua",
       "name": "废料",
       "icon": "wagpunk_bits.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wagpunk_bits.zip",
       "buildArchives": [
         "wagpunk_bits.zip"
@@ -2056,7 +2056,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/dock_kit.lua",
       "name": "码头套装",
       "icon": "dock_kit.tex",
-      "atlas": "images/inventoryimages1.xml",
+      "atlas": "images/inventoryimages2.xml",
       "animationArchive": "dock_kit.zip",
       "buildArchives": [
         "dock_kit.zip"
@@ -2623,7 +2623,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "巨型土豆",
       "icon": "potato_oversized.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "farm_plant_potato.zip",
       "buildArchives": [
         "farm_plant_potato.zip"
@@ -2639,7 +2639,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "巨型腐烂土豆",
       "icon": "potato_oversized_rot.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "farm_plant_potato.zip",
       "buildArchives": [
         "farm_plant_potato.zip"
@@ -4002,6 +4002,46 @@
       "skinArchives": {},
       "pickupSound": "paper",
       "inventoryImageVariants": {
+        "chesspiece_pawn_sketch.tex": {
+          "icon": "chesspiece_pawn_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_rook_sketch.tex": {
+          "icon": "chesspiece_rook_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_daywalker2_sketch.tex": {
+          "icon": "chesspiece_daywalker2_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_bishop_sketch.tex": {
+          "icon": "chesspiece_bishop_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_muse_sketch.tex": {
+          "icon": "chesspiece_muse_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_formal_sketch.tex": {
+          "icon": "chesspiece_formal_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_deerclops_sketch.tex": {
+          "icon": "chesspiece_deerclops_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_bearger_sketch.tex": {
+          "icon": "chesspiece_bearger_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_moosegoose_sketch.tex": {
+          "icon": "chesspiece_moosegoose_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_dragonfly_sketch.tex": {
+          "icon": "chesspiece_dragonfly_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
         "chesspiece_clayhound_sketch.tex": {
           "icon": "chesspiece_clayhound_sketch.tex",
           "atlas": "images/inventoryimages.xml"
@@ -4034,12 +4074,44 @@
           "icon": "chesspiece_crabking_sketch.tex",
           "atlas": "images/inventoryimages1.xml"
         },
+        "chesspiece_toadstool_sketch.tex": {
+          "icon": "chesspiece_toadstool_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_stalker_sketch.tex": {
+          "icon": "chesspiece_stalker_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_klaus_sketch.tex": {
+          "icon": "chesspiece_klaus_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_beequeen_sketch.tex": {
+          "icon": "chesspiece_beequeen_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_antlion_sketch.tex": {
+          "icon": "chesspiece_antlion_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_minotaur_sketch.tex": {
+          "icon": "chesspiece_minotaur_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
         "chesspiece_beefalo_sketch.tex": {
           "icon": "chesspiece_beefalo_sketch.tex",
           "atlas": "images/inventoryimages1.xml"
         },
         "chesspiece_guardianphase3_sketch.tex": {
           "icon": "chesspiece_guardianphase3_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_eyeofterror_sketch.tex": {
+          "icon": "chesspiece_eyeofterror_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_twinsofterror_sketch.tex": {
+          "icon": "chesspiece_twinsofterror_sketch.tex",
           "atlas": "images/inventoryimages1.xml"
         },
         "chesspiece_kitcoon_sketch.tex": {
@@ -4056,6 +4128,18 @@
         },
         "chesspiece_daywalker_sketch.tex": {
           "icon": "chesspiece_daywalker_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_deerclops_mutated_sketch.tex": {
+          "icon": "chesspiece_deerclops_mutated_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_warg_mutated_sketch.tex": {
+          "icon": "chesspiece_warg_mutated_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_bearger_mutated_sketch.tex": {
+          "icon": "chesspiece_bearger_mutated_sketch.tex",
           "atlas": "images/inventoryimages1.xml"
         },
         "chesspiece_yotd_sketch.tex": {
@@ -4088,6 +4172,30 @@
         },
         "chesspiece_vault_pillar_guard_sketch.tex": {
           "icon": "chesspiece_vault_pillar_guard_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_batboss_shadow_sketch.tex": {
+          "icon": "chesspiece_batboss_shadow_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_rockyboss_shadow_sketch.tex": {
+          "icon": "chesspiece_rockyboss_shadow_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_wormboss_shadow_sketch.tex": {
+          "icon": "chesspiece_wormboss_shadow_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_charlie_boss_sketch.tex": {
+          "icon": "chesspiece_charlie_boss_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_shrouden_sketch.tex": {
+          "icon": "chesspiece_shrouden_sketch.tex",
+          "atlas": "images/inventoryimages1.xml"
+        },
+        "chesspiece_wintersfeastbug_sketch.tex": {
+          "icon": "chesspiece_wintersfeastbug_sketch.tex",
           "atlas": "images/inventoryimages1.xml"
         }
       },
@@ -5073,7 +5181,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/phonograph.lua",
       "name": "留声机",
       "icon": "phonograph.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "phonograph.zip",
       "buildArchives": [
         "phonograph.zip"
@@ -5415,7 +5523,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/ocean_trawler.lua",
       "name": "海洋拖网捕鱼器套装",
       "icon": "ocean_trawler_kit.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "ocean_trawler.zip",
       "buildArchives": [
         "ocean_trawler.zip"
@@ -6388,7 +6496,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pickaxe_lunarplant.lua",
       "name": "亮茄粉碎者",
       "icon": "pickaxe_lunarplant.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pickaxe_lunarplant.zip",
       "buildArchives": [
         "pickaxe_lunarplant.zip"
@@ -6839,7 +6947,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/wateringcan.lua",
       "name": "空浇水壶",
       "icon": "wateringcan.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wateringcan.zip",
       "buildArchives": [
         "wateringcan.zip"
@@ -7286,7 +7394,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/walls.lua",
       "name": "废料墙",
       "icon": "wall_scrap_item.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wall.zip",
       "buildArchives": [
         "wall_scrap.zip"
@@ -7302,7 +7410,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/walls.lua",
       "name": "绝望石墙",
       "icon": "wall_dreadstone_item.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wall_dreadstone.zip",
       "buildArchives": [
         "wall_dreadstone.zip"
@@ -7895,7 +8003,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pondfish.lua",
       "name": "淡水鱼",
       "icon": "pondfish.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "fish.zip",
       "buildArchives": [
         "fish.zip"
@@ -8493,7 +8601,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "土豆",
       "icon": "potato.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "potato.zip",
       "buildArchives": [
         "potato.zip"
@@ -8514,7 +8622,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "烤土豆",
       "icon": "potato_cooked.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "potato.zip",
       "buildArchives": [
         "potato.zip"
@@ -8648,7 +8756,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "辣椒",
       "icon": "pepper.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pepper.zip",
       "buildArchives": [
         "pepper.zip"
@@ -8669,7 +8777,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "烤辣椒",
       "icon": "pepper_cooked.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pepper.zip",
       "buildArchives": [
         "pepper.zip"
@@ -8858,7 +8966,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "毛茸茸的种子",
       "icon": "potato_seeds.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "farm_plant_seeds.zip",
       "buildArchives": [
         "farm_plant_seeds.zip"
@@ -8896,7 +9004,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "尖形种子",
       "icon": "onion_seeds.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "farm_plant_seeds.zip",
       "buildArchives": [
         "farm_plant_seeds.zip"
@@ -8934,7 +9042,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/veggies.lua",
       "name": "块状种子",
       "icon": "pepper_seeds.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "farm_plant_seeds.zip",
       "buildArchives": [
         "farm_plant_seeds.zip"
@@ -9732,7 +9840,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/preparedfoods.lua",
       "name": "花式回旋块茎",
       "icon": "potatotornado.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "cook_pot_food.zip",
       "buildArchives": [
         "cook_pot_food.zip"
@@ -9972,7 +10080,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/preparedfoods.lua",
       "name": "爆炒填馅辣椒",
       "icon": "pepperpopper.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "cook_pot_food.zip",
       "buildArchives": [
         "cook_pot_food.zip"
@@ -10689,7 +10797,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
       "name": "不老表",
       "icon": "pocketwatch_heal.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch.zip",
       "buildArchives": [
         "pocketwatch_marble.zip"
@@ -10713,7 +10821,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
       "name": "第二次机会表",
       "icon": "pocketwatch_revive.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch.zip",
       "buildArchives": [
         "pocketwatch_wood.zip"
@@ -10737,7 +10845,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
       "name": "倒走表",
       "icon": "pocketwatch_warp.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch.zip",
       "buildArchives": [
         "pocketwatch_warp.zip"
@@ -10761,7 +10869,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch.lua",
       "name": "溯源表",
       "icon": "pocketwatch_recall.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch.zip",
       "buildArchives": [
         "pocketwatch_recall.zip"
@@ -10785,7 +10893,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_portal.lua",
       "name": "裂缝表",
       "icon": "pocketwatch_portal.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch.zip",
       "buildArchives": [
         "pocketwatch_portal.zip"
@@ -10809,7 +10917,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_weapon.lua",
       "name": "警钟",
       "icon": "pocketwatch_weapon.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch_weapon.zip",
       "buildArchives": [
         "pocketwatch_weapon.zip"
@@ -10833,7 +10941,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_dismantler.lua",
       "name": "钟表匠工具",
       "icon": "pocketwatch_dismantler.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch_dismantler.zip",
       "buildArchives": [
         "pocketwatch_dismantler.zip"
@@ -10857,7 +10965,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pocketwatch_parts.lua",
       "name": "时间碎片",
       "icon": "pocketwatch_parts.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "pocketwatch_parts.zip",
       "buildArchives": [
         "pocketwatch_parts.zip"
@@ -10917,7 +11025,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
       "name": "俗气海狸像",
       "icon": "wereitem_beaver.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wereitems.zip",
       "buildArchives": [
         "wereitems.zip"
@@ -10936,7 +11044,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
       "name": "俗气鹿像",
       "icon": "wereitem_moose.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wereitems.zip",
       "buildArchives": [
         "wereitems.zip"
@@ -10955,7 +11063,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/wereitems.lua",
       "name": "俗气鹅像",
       "icon": "wereitem_goose.tex",
-      "atlas": "images/inventoryimages3.xml",
+      "atlas": "images/inventoryimages4.xml",
       "animationArchive": "wereitems.zip",
       "buildArchives": [
         "wereitems.zip"
@@ -11179,7 +11287,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/palmcone_scale.lua",
       "name": "棕榈松果树鳞片",
       "icon": "palmcone_scale.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "palmcone_scale.zip",
       "buildArchives": [
         "palmcone_scale.zip"
@@ -11200,7 +11308,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/pinecone.lua",
       "name": "棕榈松果树芽",
       "icon": "palmcone_seed.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "palmcone_seed.zip",
       "buildArchives": [
         "palmcone_seed.zip"
@@ -12024,7 +12132,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/playbill.lua",
       "name": "附魔玩偶\n舞台剧",
       "icon": "playbill.tex",
-      "atlas": "images/inventoryimages2.xml",
+      "atlas": "images/inventoryimages3.xml",
       "animationArchive": "playbill.zip",
       "buildArchives": [
         "playbill.zip"
@@ -12235,7 +12343,7 @@
       "source": "databundles/scripts_unpacked/scripts/prefabs/hats.lua",
       "name": "绝望石头盔",
       "icon": "dreadstonehat.tex",
-      "atlas": "images/inventoryimages1.xml",
+      "atlas": "images/inventoryimages2.xml",
       "animationArchive": "hat_dreadstone.zip",
       "buildArchives": [
         "hat_dreadstone.zip"
@@ -13336,37 +13444,37 @@
       "itemId": "phonograph",
       "name": "鸦年华氛围机",
       "icon": "decor_phonograph_cawnival.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "decor_phonograph_fantasy": {
       "itemId": "phonograph",
       "name": "花之旋律",
       "icon": "decor_phonograph_fantasy.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "decor_phonograph_hallowed": {
       "itemId": "phonograph",
       "name": "幽美旋律发声器",
       "icon": "decor_phonograph_hallowed.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "decor_phonograph_handmade": {
       "itemId": "phonograph",
       "name": "田园唱机",
       "icon": "decor_phonograph_handmade.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "decor_phonograph_rose": {
       "itemId": "phonograph",
       "name": "镀金玫瑰留声机",
       "icon": "decor_phonograph_rose.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "decor_phonograph_western": {
       "itemId": "phonograph",
       "name": "客厅留声机",
       "icon": "decor_phonograph_western.tex",
-      "atlas": "images/inventoryimages1.xml"
+      "atlas": "images/inventoryimages2.xml"
     },
     "dug_berrybush_cawnival": {
       "itemId": "dug_berrybush",
@@ -13930,7 +14038,7 @@
       "itemId": "ocean_trawler_kit",
       "name": "白骨拖网渔船",
       "icon": "ocean_trawler_pirate_kit.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_ancient": {
       "itemId": "orangestaff",
@@ -13942,31 +14050,31 @@
       "itemId": "orangestaff",
       "name": "糖果懒人魔杖",
       "icon": "orangestaff_candycane.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_harlequin": {
       "itemId": "orangestaff",
       "name": "愚人探索手杖",
       "icon": "orangestaff_harlequin.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_rodofdiscord": {
       "itemId": "orangestaff",
       "name": "混沌传送杖",
       "icon": "orangestaff_rodofdiscord.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_rose": {
       "itemId": "orangestaff",
       "name": "浪漫旅行者",
       "icon": "orangestaff_rose.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_sharp": {
       "itemId": "orangestaff",
       "name": "腐败魔杖",
       "icon": "orangestaff_sharp.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "orangestaff_victorian": {
       "itemId": "orangestaff",
@@ -13978,85 +14086,85 @@
       "itemId": "panflute",
       "name": "新排箫",
       "icon": "panflute_an.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "panflute_harlequin": {
       "itemId": "panflute",
       "name": "愚人排笛",
       "icon": "panflute_harlequin.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "panflute_insect": {
       "itemId": "panflute",
       "name": "蝶箫",
       "icon": "panflute_insect.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "panflute_swamp": {
       "itemId": "panflute",
       "name": "原始排箫",
       "icon": "panflute_swamp.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_feathered": {
       "itemId": "pickaxe",
       "name": "猎人鹤嘴锄",
       "icon": "pickaxe_feathered.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_invisible": {
       "itemId": "pickaxe",
       "name": "拟真鹤嘴锄",
       "icon": "pickaxe_invisible.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_northern": {
       "itemId": "pickaxe",
       "name": "北欧鹤嘴锄",
       "icon": "pickaxe_northern.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_reavershark": {
       "itemId": "pickaxe",
       "name": "掠夺鲨",
       "icon": "pickaxe_reavershark.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_scythe": {
       "itemId": "pickaxe",
       "name": "生锈镰刀",
       "icon": "pickaxe_scythe.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_scythe_alt": {
       "itemId": "pickaxe",
       "name": "生锈镰刀",
       "icon": "pickaxe_scythe_alt.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pickaxe_victorian": {
       "itemId": "pickaxe",
       "name": "华丽鹤嘴锄",
       "icon": "pickaxe_victorian.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pitchfork_fork": {
       "itemId": "pitchfork",
       "name": "pitchfork_fork",
       "icon": "pitchfork_fork.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pitchfork_invisible": {
       "itemId": "pitchfork",
       "name": "拟真干草叉",
       "icon": "pitchfork_invisible.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "pitchfork_rose": {
       "itemId": "pitchfork",
       "name": "怒放干草叉",
       "icon": "pitchfork_rose.tex",
-      "atlas": "images/inventoryimages2.xml"
+      "atlas": "images/inventoryimages3.xml"
     },
     "razor_barber": {
       "itemId": "razor",
@@ -14326,109 +14434,109 @@
       "itemId": "wall_dreadstone_item",
       "name": "分层绝望石墙",
       "icon": "wall_dreadstone_relicitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_hay_cornitem": {
       "itemId": "wall_hay_item",
       "name": "玉米墙",
       "icon": "wall_hay_cornitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_moonrock_victorianitem": {
       "itemId": "wall_moonrock_item",
       "name": "月光维多利亚墙",
       "icon": "wall_moonrock_victorianitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_ruins_thulecite2item": {
       "itemId": "wall_ruins_item",
       "name": "远古装饰墙",
       "icon": "wall_ruins_thulecite2item.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_ruins_thulecite2item_alt": {
       "itemId": "wall_ruins_item",
       "name": "远古装饰墙",
       "icon": "wall_ruins_thulecite2item_alt.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_ruins_thulecite_alt_item": {
       "itemId": "wall_ruins_item",
       "name": "远古装饰墙",
       "icon": "wall_ruins_thulecite_alt_item.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_ruins_thuleciteitem": {
       "itemId": "wall_ruins_item",
       "name": "远古装饰墙",
       "icon": "wall_ruins_thuleciteitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_ruins_victorianitem": {
       "itemId": "wall_ruins_item",
       "name": "维多利亚铥墙",
       "icon": "wall_ruins_victorianitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_ancient_alt_item": {
       "itemId": "wall_stone_item",
       "name": "远古石墙",
       "icon": "wall_stone_ancient_alt_item.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_ancientitem": {
       "itemId": "wall_stone_item",
       "name": "远古石墙",
       "icon": "wall_stone_ancientitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_anitem": {
       "itemId": "wall_stone_item",
       "name": "新石墙",
       "icon": "wall_stone_anitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_gothicitem": {
       "itemId": "wall_stone_item",
       "name": "哥特柱",
       "icon": "wall_stone_gothicitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_roseitem": {
       "itemId": "wall_stone_item",
       "name": "玫瑰花瓣柱",
       "icon": "wall_stone_roseitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_shellitem": {
       "itemId": "wall_stone_item",
       "name": "贝艺墙",
       "icon": "wall_stone_shellitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_stone_victorianitem": {
       "itemId": "wall_stone_item",
       "name": "维多利亚石墙",
       "icon": "wall_stone_victorianitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wall_wood_ornateitem": {
       "itemId": "wall_wood_item",
       "name": "胡桃木书架",
       "icon": "wall_wood_ornateitem.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wateringcan_cactus": {
       "itemId": "wateringcan",
       "name": "仙人浇水壶",
       "icon": "wateringcan_cactus.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     },
     "wateringcan_rustic": {
       "itemId": "wateringcan",
       "name": "家纺浇水壶",
       "icon": "wateringcan_rustic.tex",
-      "atlas": "images/inventoryimages3.xml"
+      "atlas": "images/inventoryimages4.xml"
     }
   },
   "staffMorphSkins": {

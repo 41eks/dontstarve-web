@@ -66,6 +66,8 @@ const replay = (steps, stategraphOnly = true) => ({
   steps: [{ advance: 2 }, ...steps],
 });
 const done = [{ animationDone: 'animover' }, { advance: 2 }];
+// idle listens for animqueueover.
+const idleDone = [{ animationDone: 'animqueueover' }, { advance: 2 }];
 const master = (name, seed, options = {}) => ({
   name,
   seed,
@@ -139,7 +141,7 @@ const profile = {
         'SANITYAURA_SMALL',
         'RABBITKINGSPEAR_SCARE_RADIUS',
       ],
-      replay: replay(done),
+      replay: replay(idleDone),
     }),
     master('brain', 48, { replay: replay([{ advance: 35 }], false) }),
     master('run', 22, {

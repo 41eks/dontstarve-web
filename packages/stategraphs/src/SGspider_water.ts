@@ -305,8 +305,8 @@ const states: StateDefinition<Inst, Name>[] = [
             .getPosition()
             .clone()
             .add(new Vector3(Math.cos(theta), 0, -Math.sin(theta)).multiplyScalar(dstUnitsToWorld(0.5)));
-          // SpawnPrefab("boat_water_fx"), Transform:SetPosition, SetRotation(reverse_rot - 90) and
-          // AnimState:SetScale(0.7, 0.7).
+          // spider.lua 1002-1084: PushWaterFx takes an entity of boat_water_fx's art at 0.7 scale from a pool of its own;
+          // here world fx draws it.
           inst.itemWorld.fx?.spawn('boat_water_fx', pos, undefined, reverse_rot - 90, [0.7, 0.7]);
         }
       }),
