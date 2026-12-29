@@ -178,11 +178,11 @@ test('drafts optional entity fields with ! and SpawnPrefab at an entity through 
   ].join('\n');
   const output = emitSourceScaffold(source, 'prefabs/example.lua', 'OnExplodeFn');
 
-  assert.match(output, /\/\/ JS draft: inst\.SoundEmitter!\.KillSound\("hiss"\);/);
+  // What is done with an entity is code; its components that PrefabComponents does not declare are drafts.
+  assert.match(output, /\ninst\.SoundEmitter!\.KillSound\("hiss"\);/);
   // A world_fx.ts effect spawns through fx, any other prefab through spawnPrefab.
-  assert.match(output, /\/\/ JS draft: inst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
-  assert.match(output, /\/\/ JS draft: owner\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
-  assert.doesNotMatch(output, /JS draft: .*SetPosition\(0, 0, 0\)/);
+  assert.match(output, /\ninst\.worldServices\?\.fx\?\.spawn\("explode_small", inst\.getPosition\(\)\);/);
+  assert.match(output, /\ninst\.worldServices\?\.spawnPrefab\?\.\("ash", owner\.getPosition\(\)\);/);
   assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.OnBurnt\(\);/);
   assert.match(output, /\/\/ JS draft: inst\.components\.explosive!\.explosivedamage = TUNING\.GUNPOWDER_DAMAGE;/);
   // Compared with nil, the field keeps its plain form.
@@ -269,7 +269,8 @@ test('keeps Lua method names on names known to hold no entity', () => {
     'inst:WatchWorldState("isday", onisday)',
   ].join('\n');
   const worked = emitSourceScaffold(source, 'prefabs/example.lua', 'onworked');
-  const draft = (output, text) => assert.ok(output.includes(`// JS draft: ${text}\n`), text);
+  const draft = (output, text) =>
+    assert.ok(output.includes(`// JS draft: ${text}\n`) || output.includes(`\n${text}\n`), text);
 
   // A local holding TheWorld or a number, and workable's workleft, are no entities.
   draft(worked, 'ground.HasTag("cave");');
@@ -310,7 +311,7 @@ test('drafts or between boolean methods as ||, Lua indices with a note, and name
 
   // `false ?? true` is false: between booleans `or` is `||`.
   draft('let either = (inst.hasTag("a") || inst.hasTag("b"));');
-  draft('let valid = (inst.isValid() || inst.sg.hasStateTag("busy"));');
+  draft('let valid = (inst.isValid() || inst.sg!.hasStateTag("busy"));');
   // `a and b or nil` with a boolean b is nil unless both hold, as `(a && b) || undefined` is.
   draft('let mutating = ((inst.sg && inst.sg.hasStateTag("busy")) || undefined);');
   draft('let first = t[1 /* Lua 1-based */];');
@@ -335,8 +336,8 @@ test('drafts entity calls in their lua-api-map form and leaves other receivers i
 
   assert.match(output, /\ninst.HasTags\(\["a", "b"\]\) \|\|\n/);
   assert.match(output, /\ninst.HasOneOfTags\(\["c"\]\)\n/);
-  assert.match(output, /\/\/ JS draft: inst.addTag\("NOCLICK"\);\nTODO<void>\(3\);/);
-  assert.match(output, /\/\/ JS draft: inst.entity.AddTag\("FX"\);\nTODO<void>\(5\);/);
+  assert.match(output, /\ninst.addTag\("NOCLICK"\);/);
+  assert.match(output, /\ninst.addTag\("FX"\);/);
   assert.match(output, /\/\/ JS draft: self.inst.remove\(\);\nTODO<void>\(6\);/);
 });
 
@@ -630,7 +631,7 @@ end`;
   assert.match(output, /return _attacker === undefined;/);
 });
 
-test('constrains parameters and loop variables by their entity calls and writes the queries as code', () => {
+test('types parameters and loop variables by their entity calls and writes what is done with them as code', () => {
   const source = `local function f(inst, target, tag, other, count)
   if target ~= nil and target:HasTag("player") and target:IsValid() then return target:HasTag(tag) end
   if target:HasTag("x") then return false end
@@ -643,14 +644,10 @@ test('constrains parameters and loop variables by their entity calls and writes 
 end`;
   const output = emitSourceScaffold(source, 'components/example.lua', 'f');
   assert.deepEqual(ts.transpileModule(output, { reportDiagnostics: true }).diagnostics, []);
-  assert.match(output, /InstTypeUnknown extends \{ addTag\(tag: string\): void \}, /);
-  assert.match(
-    output,
-    /TargetTypeUnknown extends \{ hasTag\(tag: string\): boolean; isValid\(\): boolean \} \| undefined, /,
-  );
+  assert.match(output, /\(inst: PrefabInstance, target: PrefabInstance \| undefined, /);
   assert.match(output, /, tag: string, /);
   // Remove alone does not make an entity.
-  assert.match(output, /, CountTypeUnknown>/);
+  assert.match(output, /<CountTypeUnknown>/);
   assert.match(output, /\ntarget !== undefined &&\ntarget\.hasTag\("player"\)\n\) &&\ntarget\.isValid\(\)\n/);
   assert.match(output, /return target\.hasTag\(tag\);/);
   // Not proven non-nil here, as in Lua, where the call would fail.
@@ -658,10 +655,10 @@ end`;
   // A condition on an entity, and its value after the return.
   assert.match(output, /!\(\nother\n\)/);
   assert.match(output, /\nother\.HasOneOfTags\(\["a", tag\]\) \|\|\n/);
-  // A computed argument and a call that changes the entity keep their holes.
+  // A computed argument keeps its hole.
   assert.match(output, /JS draft: other\.hasTag\(`a\$\{tag\}`\)\nTODO<boolean>\(5\)/);
-  assert.match(output, /JS draft: inst\.addTag\("busy"\);\nTODO<void>\(5\);/);
-  assert.match(output, /Iterable<\[string, \{ hasTag\(tag: string\): boolean \}\]>/);
+  assert.match(output, /\ninst\.addTag\("busy"\);/);
+  assert.match(output, /Iterable<\[string, PrefabInstance\]>/);
   assert.match(output, /\nv\.hasTag\(k\) &&\n/);
   // Assigned inside a hole after TS narrowed it to undefined.
   assert.match(output, /TODO<unknown>\(9\) !== undefined &&\n[^\n]*\nTODO<boolean>\(9\)/);

@@ -791,7 +791,7 @@ does not move with it until the port attaches its display, as a note at the top 
 The interface of a prefab without a TS class extends `ItemEntity`, with the component types that class declares, when its
 construction always adds `inventoryitem` and no `heavyobstaclephysics`; any other extends `PrefabInstance`.
 
-Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
+Each parameter whose type is not known has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
 constrain it or replace it with the real type when porting. [node-types.mjs](node-types.mjs) gives the kind of a node
 (number, vector, string, entity, function, a number or vector, list) from the static type table of lua-types
 (`fileTypes(...).typeOf`): what the values the code gives it are, else what its uses require, and a callee's parameter
@@ -805,10 +805,9 @@ the statements does not matter: after `local n = p:Cross(p)`, a later `p:LengthS
 - A name that Vector3's own methods are called on, or that is added to a vector, is a `Vector3`.
 - A name passed as a tag or used with `..` and a string default is a `string`.
 - A name that a method only EntityScript has is called on, such as `HasTag`, or whose `components` are read, is an
-  entity: `PrefabInstance` in a prefab file and in the scaffold of a whole component, so that what the body does with it
-  (`reader.components.sanity !== undefined`, `reader.components.sanity!.DoDelta(...)`) is code. A port that needs less of
-  it narrows the type. Elsewhere it is a constraint to the methods called,
-  `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
+  entity: a `PrefabInstance` in every scaffold but that of a stategraph, whose own entity is `Inst`. What the body does
+  with it (`reader.components.sanity !== undefined`, `reader.components.sanity!.DoDelta(...)`) is code. A port that needs
+  less of it narrows the type. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
   other classes too and prove nothing.
 - A name that may be a number or a vector is `PosTypeUnknown extends number | Vector3`, and `self.pos - pos` is
   `TODO<PosTypeUnknown>(n)`.

@@ -60,6 +60,7 @@ import {
   valueKind,
   PREFAB_MODULES,
 } from './scaffold-types.mjs';
+import { OWNER } from './owner-entity.mjs';
 import { bindLua, componentOf, groupOf, isLocalSelf, listenerOf, memberOf, variableOf } from './lua-bindings.mjs';
 import { ENTITY_TYPE, isBoolean, mayBeNil, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { apiHints } from './lua-api-types.mjs';
@@ -358,7 +359,10 @@ export function sourceFunctionSignature(node, name = 'LuaSignature', { generic =
     [{ name, parameters: luaParameterNames({ parameters }), startLine: loc.start.line, startColumn: loc.start.column }],
     [['LuaSignature']],
   );
-  const { typeParameters, list, scope } = parameterList(parameters, parameterNames, node.body, { generic });
+  const { typeParameters, list, scope } = parameterList(parameters, parameterNames, node.body, {
+    generic,
+    entityType: OWNER.type,
+  });
   return {
     scope,
     parameters,
@@ -448,10 +452,11 @@ function emitFunctionScaffold(
     jsDraft,
     stateHints,
     renderReturn: hooks?.renderReturn,
+    entityType: OWNER.type,
     scope,
     luaRoot,
   });
-  // A function on its own has no entity type to name.
+  // The entity that a function on its own returns is not followed.
   const returns = ownReturn && tableReturn(fileTypes(file, source, luaRoot).returns(node), ownReturn);
   const named = returns?.open ? returnDeclarations(new Map([[node, returns]]), [declaredSignature]) : '';
   const typed = returns
