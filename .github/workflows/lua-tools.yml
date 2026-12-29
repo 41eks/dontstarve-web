@@ -1,21 +1,34 @@
 name: Lua tools
 
-# The scaffold and type tools read the DST Lua scripts, which are not in the repository: the job runs on the
-# self-hosted runner that has them under DST_LUA_ROOT.
-# Not enabled yet: it runs only when started by hand. To run it on pushes again, add a `push` trigger for
-# tools/**, packages/prefab/src/**, packages/componets/src/** and scripts/saveconvert/**.
+# The scaffold and type tools read the DST Lua scripts, which are Klei's and must not be public: they are not in this
+# repository but in a private GHCR package, tagged with the start of the SHA-256 of its scripts.zip.
+# To move to newer scripts, see "The scripts in CI" in tools/lua-types/README.md.
 on:
   workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'tools/**'
+      - 'packages/prefab/src/**'
+      - 'packages/componets/src/**'
+      - 'scripts/saveconvert/**'
+      - '.github/workflows/lua-tools.yml'
 
 permissions:
   contents: read
+  packages: read
+
+concurrency:
+  group: lua-tools-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   save-data:
-    runs-on: [self-hosted, linux, x64, n100]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      DST_LUA_ROOT: /data/copy/AssetArchive-Dev/data/DST/data/databundles/scripts_unpacked/scripts
+      SCRIPTS_PACKAGE: ghcr.io/41eks/dst-lua-scripts
+      SCRIPTS_SHA256: fd918a5b4055b30a0e1da3872f67141b3a56983e242ee21e9485411313318125
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,13 +42,21 @@ jobs:
         with:
           version: 10.32.1
 
-      - name: Check the DST Lua scripts
+      - uses: oras-project/setup-oras@v1
+
+      - name: Fetch the DST Lua scripts
         shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
         run: |
-          if [ ! -d "$DST_LUA_ROOT/prefabs" ]; then
-            echo "::error::DST Lua scripts not found under $DST_LUA_ROOT on this runner"
-            exit 1
-          fi
+          dir="$RUNNER_TEMP/dst"
+          mkdir -p "$dir"
+          echo "$GHCR_TOKEN" | oras login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          oras pull "$SCRIPTS_PACKAGE:${SCRIPTS_SHA256:0:12}" -o "$dir"
+          echo "$SCRIPTS_SHA256  $dir/scripts.zip" | sha256sum --check
+          unzip -q "$dir/scripts.zip" -d "$dir"
+          test -d "$dir/scripts/prefabs"
+          echo "DST_LUA_ROOT=$dir/scripts" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

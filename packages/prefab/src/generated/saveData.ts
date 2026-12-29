@@ -3,9 +3,9 @@
 
 /** abigail. */
 export interface AbigailSaveData {
-  /** static. prefabs/abigail.lua:703. */
+  /** static. prefabs/abigail.lua:705. */
   bonus_max_health: number;
-  /** static. prefabs/abigail.lua:704. */
+  /** static. prefabs/abigail.lua:706. */
   gestalt: boolean;
 }
 
@@ -113,7 +113,7 @@ export interface AnchorSaveData {
 
 /** ancient_husk. */
 export interface AncientHuskSaveData {
-  /** save, static. prefabs/ancient_husks.lua:24. */
+  /** save, static. prefabs/ancient_husks.lua:29. */
   id?: string;
 }
 
@@ -199,9 +199,9 @@ export interface ArchiveResonatorBaseSaveData {
 
 /** archive_rune_statue. */
 export interface ArchiveRuneStatueSaveData {
-  /** save, static. prefabs/archive_props.lua:204. */
+  /** save, static. prefabs/archive_props.lua:205. */
   anim: number | string;
-  /** static. prefabs/archive_props.lua:199. */
+  /** static. prefabs/archive_props.lua:200. */
   storyprogress?: number;
 }
 
@@ -209,7 +209,7 @@ export interface ArchiveRuneStatueSaveData {
 export interface ArchiveSwitchSaveData {
   /** save. */
   spawnopal: boolean;
-  /** static. prefabs/archive_props.lua:881. */
+  /** static. prefabs/archive_props.lua:882. */
   startwar?: boolean;
 }
 
@@ -233,13 +233,11 @@ export interface AtriumFenceSaveData {
 
 /** atrium_gate. */
 export interface AtriumGateSaveData {
-  /** static. prefabs/atrium_gate.lua:487. */
-  can_spawn_charlie_hand_keystone?: boolean;
-  /** static. prefabs/atrium_gate.lua:489. */
+  /** static. prefabs/atrium_gate.lua:567. */
   launch_key?: boolean;
-  /** save. */
+  /** save, static. prefabs/atrium_gate.lua:565. */
   ritual_state: number;
-  /** static. prefabs/atrium_gate.lua:486. */
+  /** static. prefabs/atrium_gate.lua:564. */
   vault_key_socketed?: unknown;
 }
 
@@ -261,12 +259,6 @@ export interface AtriumRubbleSaveData {
   animid: number;
   /** static. prefabs/atrium_rubble.lua:26. */
   storyprogress?: unknown;
-}
-
-/** atriummarker_gate_center. */
-export interface AtriummarkerGateCenterSaveData {
-  /** save. */
-  virtualroomset: { currentroomname: string; roomsavedata: unknown[] | Record<string, unknown>; version: number };
 }
 
 /** balloon. */
@@ -339,7 +331,7 @@ export interface BeeguardSaveData {
 
 /** beequeen. */
 export interface BeequeenSaveData {
-  /** static. prefabs/beequeen.lua:282. */
+  /** static. prefabs/beequeen.lua:288. */
   boost?: number;
 }
 
@@ -473,9 +465,9 @@ export interface BundlewrapBlueprintSaveData {
 
 /** bunnyman. */
 export interface BunnymanSaveData {
-  /** save. */
+  /** save, static. prefabs/bunnyman.lua:322. */
   _vampireinitialized: boolean;
-  /** save. */
+  /** save, static. prefabs/bunnyman.lua:321. */
   vampire?: boolean;
 }
 
@@ -487,6 +479,12 @@ export interface BurntgroundSaveData {
   rotation: number;
   /** save. */
   scale: number[];
+}
+
+/** buzzardspawner. */
+export interface BuzzardspawnerSaveData {
+  /** static. prefabs/buzzardspawner.lua:328. */
+  childspawner?: unknown;
 }
 
 /** campfire. */
@@ -579,7 +577,7 @@ export interface CarratPlantedSaveData {
 
 /** cartographydesk. */
 export interface CartographydeskSaveData {
-  /** static. prefabs/cartography_prototyper.lua:43. */
+  /** static. prefabs/cartography_prototyper.lua:54. */
   burnt?: boolean;
 }
 
@@ -659,12 +657,32 @@ export interface CaveinBoulderSaveData {
   variation?: number;
 }
 
+/** charlie_boss. */
+export interface CharlieBossSaveData {
+  /** static. prefabs/charlie_boss.lua:639. */
+  looted?: unknown;
+}
+
+/** charlie_boss_trial. */
+export interface CharlieBossTrialSaveData {
+  /** static. prefabs/charlie_boss_trial.lua:208. */
+  dreadstonespikes: unknown;
+  /** static. prefabs/charlie_boss_trial.lua:204. */
+  unstable: boolean;
+}
+
 /** charlie_stage_post. */
 export interface CharlieStagePostSaveData {
   /** save, static. prefabs/charlie_stage.lua:549. */
   loaded: boolean;
   /** static. prefabs/charlie_stage.lua:550. */
   spawned_princess_costume?: boolean;
+}
+
+/** charliearena_spike. */
+export interface CharliearenaSpikeSaveData {
+  /** static. prefabs/charliearena_spike.lua:227. */
+  variation: number | string;
 }
 
 /** chesspiece_malbatross. */
@@ -705,7 +723,7 @@ export interface ClayhoundSaveData {
   hedgeitem?: unknown;
   /** static. prefabs/hound.lua:319. */
   ispet?: boolean;
-  /** static. prefabs/hound.lua:757. */
+  /** static. prefabs/hound.lua:763. */
   reanimated?: boolean;
 }
 
@@ -753,25 +771,25 @@ export interface CozyBunnymanSaveData {
 
 /** crabking. */
 export interface CrabkingSaveData {
-  /** static. prefabs/crabking.lua:552. */
+  /** static. prefabs/crabking.lua:554. */
   arms?: unknown;
-  /** static. prefabs/crabking.lua:563. */
+  /** static. prefabs/crabking.lua:565. */
   cannontowers?: unknown;
-  /** save, static. prefabs/crabking.lua:587. */
+  /** save, static. prefabs/crabking.lua:589. */
   damagetotal?: number;
-  /** static. prefabs/crabking.lua:595. */
+  /** static. prefabs/crabking.lua:597. */
   freezetime?: unknown;
-  /** save, static. prefabs/crabking.lua:584. */
+  /** save, static. prefabs/crabking.lua:586. */
   healthpercent: number;
-  /** static. prefabs/crabking.lua:591. */
+  /** static. prefabs/crabking.lua:593. */
   icewall?: boolean;
-  /** static. prefabs/crabking.lua:574. */
+  /** static. prefabs/crabking.lua:576. */
   keystones?: unknown;
-  /** save, static. prefabs/crabking.lua:541. */
+  /** save, static. prefabs/crabking.lua:543. */
   socketed: unknown[] | Record<string, unknown>;
-  /** save, static. prefabs/crabking.lua:542. */
+  /** save, static. prefabs/crabking.lua:544. */
   socketedslot: unknown[] | Record<string, unknown>;
-  /** save, static. prefabs/crabking.lua:540. */
+  /** save, static. prefabs/crabking.lua:542. */
   socketlist: number[];
 }
 
@@ -809,9 +827,9 @@ export interface CursedMonkeyTokenSaveData {
 
 /** daywalker. */
 export interface DaywalkerSaveData {
-  /** static. prefabs/daywalker.lua:986. */
+  /** static. prefabs/daywalker.lua:990. */
   hostile?: boolean;
-  /** static. prefabs/daywalker.lua:987. */
+  /** static. prefabs/daywalker.lua:991. */
   looted?: boolean;
 }
 
@@ -837,8 +855,8 @@ export interface Daywalker2SaveData {
 
 /** dead_sea_bones. */
 export interface DeadSeaBonesSaveData {
-  /** save, static. prefabs/dead_sea_bones.lua:38. */
-  animnum: number;
+  /** runtime, save, static. prefabs/dead_sea_bones.lua:38. */
+  animnum?: number;
 }
 
 /** deciduoustree. */
@@ -923,25 +941,25 @@ export interface DragonflyfurnaceSaveData {
 
 /** driftwood_small1. */
 export interface DriftwoodSmall1SaveData {
-  /** save, static. prefabs/driftwood_trees.lua:151. */
+  /** runtime, save, static. prefabs/driftwood_trees.lua:151. */
   burnt?: boolean;
-  /** static. prefabs/driftwood_trees.lua:154. */
+  /** runtime, static. prefabs/driftwood_trees.lua:154. */
   stump?: boolean;
 }
 
 /** driftwood_small2. */
 export interface DriftwoodSmall2SaveData {
-  /** static. prefabs/driftwood_trees.lua:151. */
+  /** runtime, static. prefabs/driftwood_trees.lua:151. */
   burnt?: boolean;
-  /** static. prefabs/driftwood_trees.lua:154. */
+  /** runtime, static. prefabs/driftwood_trees.lua:154. */
   stump?: boolean;
 }
 
 /** driftwood_tall. */
 export interface DriftwoodTallSaveData {
-  /** static. prefabs/driftwood_trees.lua:151. */
+  /** runtime, static. prefabs/driftwood_trees.lua:151. */
   burnt?: boolean;
-  /** static. prefabs/driftwood_trees.lua:154. */
+  /** runtime, static. prefabs/driftwood_trees.lua:154. */
   stump?: boolean;
 }
 
@@ -1001,9 +1019,9 @@ export interface EvergreenSparseSaveData {
 
 /** eyeofterror. */
 export interface EyeofterrorSaveData {
-  /** static. prefabs/eyeofterror.lua:262. */
+  /** static. prefabs/eyeofterror.lua:265. */
   is_transformed?: unknown;
-  /** static. prefabs/eyeofterror.lua:266. */
+  /** static. prefabs/eyeofterror.lua:269. */
   leftday?: number;
 }
 
@@ -1201,13 +1219,13 @@ export interface FruitdragonSaveData {
 
 /** fruitfly. */
 export interface FruitflySaveData {
-  /** static. prefabs/fruitfly.lua:99. */
+  /** static. prefabs/fruitfly.lua:100. */
   hascausedhavoc?: unknown;
 }
 
 /** fruitflyfruit. */
 export interface FruitflyfruitSaveData {
-  /** runtime, static. prefabs/fruitfly.lua:511. */
+  /** runtime, static. prefabs/fruitfly.lua:513. */
   deadchild?: boolean;
 }
 
@@ -1223,8 +1241,8 @@ export interface GelblobSaveData {
 
 /** gelblob_storage. */
 export interface GelblobStorageSaveData {
-  /** save. */
-  wasperishing: boolean;
+  /** save, static. prefabs/gelblob_storage.lua:142. */
+  wasperishing?: boolean;
 }
 
 /** gemsocket. */
@@ -1267,7 +1285,13 @@ export interface GiftSaveData {
 
 /** giftsurprise. */
 export interface GiftsurpriseSaveData {
-  /** static. prefabs/giftsurprise.lua:38. */
+  /** static. prefabs/giftsurprise.lua:39. */
+  creature: unknown;
+}
+
+/** giftsurprisenojiggle. */
+export interface GiftsurprisenojiggleSaveData {
+  /** static. prefabs/giftsurprise.lua:39. */
   creature: unknown;
 }
 
@@ -1277,6 +1301,8 @@ export interface GingerbreadhouseSaveData {
   bank: unknown;
   /** static. prefabs/gingerbreadhouse.lua:81. */
   build: unknown;
+  /** static. prefabs/gingerbreadhouse.lua:84. */
+  burnt?: boolean;
 }
 
 /** gingerbreadpig. */
@@ -1353,7 +1379,7 @@ export interface GravestoneSaveData {
 
 /** graveurn. */
 export interface GraveurnSaveData {
-  /** static. prefabs/graveurn.lua:151. */
+  /** static. prefabs/graveurn.lua:152. */
   grave_record: unknown;
 }
 
@@ -1427,11 +1453,11 @@ export interface HermitcrabSaveData {
 
 /** hermitcrab_teashop. */
 export interface HermitcrabTeashopSaveData {
-  /** static. prefabs/hermitcrab_teashop.lua:300. */
-  abandoned?: boolean;
-  /** static. prefabs/hermitcrab_teashop.lua:296. */
-  burnt?: boolean;
   /** static. prefabs/hermitcrab_teashop.lua:304. */
+  abandoned?: boolean;
+  /** static. prefabs/hermitcrab_teashop.lua:300. */
+  burnt?: boolean;
+  /** static. prefabs/hermitcrab_teashop.lua:308. */
   tea_product?: unknown;
 }
 
@@ -1535,6 +1561,12 @@ export interface JunkPileBigSaveData {
   variations: number;
 }
 
+/** king_cane. */
+export interface KingCaneSaveData {
+  /** static. prefabs/king_cane.lua:237. */
+  gem: string;
+}
+
 /** kitcoonden. */
 export interface KitcoondenSaveData {
   /** static. prefabs/kitcoonden.lua:319. */
@@ -1565,10 +1597,10 @@ export interface LavaPondSaveData {
 
 /** leafpile. */
 export interface LeafpileSaveData {
-  /** save. */
-  build: string;
-  /** save. */
-  leafsize?: string;
+  /** save, static. prefabs/leafpile.lua:476. */
+  build: number | string;
+  /** save, static. prefabs/leafpile.lua:473. */
+  leafsize?: number | string;
 }
 
 /** leif. */
@@ -1653,7 +1685,7 @@ export interface LivingtreeHalloweenSaveData {
 
 /** lordfruitfly. */
 export interface LordfruitflySaveData {
-  /** static. prefabs/fruitfly.lua:99. */
+  /** static. prefabs/fruitfly.lua:100. */
   hascausedhavoc?: unknown;
 }
 
@@ -1707,6 +1739,24 @@ export interface MalbatrossSaveData {
   feathers?: number;
   /** static. prefabs/malbatross.lua:312. */
   stolen_fish?: number;
+}
+
+/** mapscroll_crabking. */
+export interface MapscrollCrabkingSaveData {
+  /** static. prefabs/mapscroll.lua:174. */
+  whirlpoolscroll: boolean;
+}
+
+/** mapscroll_pirate. */
+export interface MapscrollPirateSaveData {
+  /** static. prefabs/mapscroll.lua:174. */
+  whirlpoolscroll: boolean;
+}
+
+/** mapscroll_sharkboi. */
+export interface MapscrollSharkboiSaveData {
+  /** static. prefabs/mapscroll.lua:174. */
+  whirlpoolscroll: boolean;
 }
 
 /** marbleshrub. */
@@ -1805,13 +1855,13 @@ export interface MermhouseSaveData {
 
 /** mermking. */
 export interface MermkingSaveData {
-  /** static. prefabs/mermking.lua:435. */
+  /** static. prefabs/mermking.lua:497. */
   guards?: unknown;
-  /** static. prefabs/mermking.lua:431. */
+  /** static. prefabs/mermking.lua:493. */
   guards_available?: number;
-  /** static. prefabs/mermking.lua:427. */
+  /** static. prefabs/mermking.lua:489. */
   max_hunger?: unknown;
-  /** static. prefabs/mermking.lua:443. */
+  /** static. prefabs/mermking.lua:505. */
   task_remaining?: number;
 }
 
@@ -1865,7 +1915,7 @@ export interface MolebatSaveData {
 
 /** monkey. */
 export interface MonkeySaveData {
-  /** runtime, save, static. prefabs/monkey.lua:396. */
+  /** runtime, save, static. prefabs/monkey.lua:391. */
   nightmare?: boolean;
 }
 
@@ -1885,7 +1935,7 @@ export interface MonkeyislandDockgenSafeareacenterSaveData {
 
 /** monkeyisland_portal. */
 export interface MonkeyislandPortalSaveData {
-  /** save, static. prefabs/monkeyisland_portal.lua:312. */
+  /** save, static. prefabs/monkeyisland_portal.lua:320. */
   loot?: number[];
 }
 
@@ -1931,11 +1981,11 @@ export interface MoonTreeSaveData {
 
 /** moonbase. */
 export interface MoonbaseSaveData {
-  /** static. prefabs/moonbase.lua:531. */
+  /** static. prefabs/moonbase.lua:570. */
   staff?: unknown;
-  /** static. prefabs/moonbase.lua:533. */
+  /** static. prefabs/moonbase.lua:572. */
   staffname?: unknown;
-  /** static. prefabs/moonbase.lua:534. */
+  /** static. prefabs/moonbase.lua:573. */
   staffuse?: number;
 }
 
@@ -2245,10 +2295,14 @@ export interface PerdshrineSaveData {
 
 /** pigguard. */
 export interface PigguardSaveData {
-  /** static. prefabs/pigman.lua:553. */
+  /** static. prefabs/pigman.lua:706. */
+  _frankeninitialized: boolean;
+  /** static. prefabs/pigman.lua:705. */
   _pigtokeninitialized: boolean;
-  /** static. prefabs/pigman.lua:552. */
+  /** static. prefabs/pigman.lua:704. */
   build: unknown;
+  /** static. prefabs/pigman.lua:703. */
+  franken?: boolean;
 }
 
 /** pighead. */
@@ -2259,19 +2313,19 @@ export interface PigheadSaveData {
 
 /** pighouse. */
 export interface PighouseSaveData {
-  /** static. prefabs/pighouse.lua:274. */
+  /** static. prefabs/pighouse.lua:288. */
   burnt?: boolean;
 }
 
 /** pigman. */
 export interface PigmanSaveData {
-  /** save. */
+  /** save, static. prefabs/pigman.lua:706. */
   _frankeninitialized?: boolean;
-  /** runtime, save, static. prefabs/pigman.lua:553. */
-  _pigtokeninitialized: boolean;
-  /** runtime, save, static. prefabs/pigman.lua:552. */
+  /** save, static. prefabs/pigman.lua:705. */
+  _pigtokeninitialized?: boolean;
+  /** runtime, save, static. prefabs/pigman.lua:704. */
   build: string;
-  /** save. */
+  /** save, static. prefabs/pigman.lua:703. */
   franken?: boolean;
 }
 
@@ -2445,6 +2499,14 @@ export interface QuagmireCampfireSaveData {
   queued_charcoal?: boolean;
 }
 
+/** queen_torch. */
+export interface QueenTorchSaveData {
+  /** static. prefabs/queen_torch.lua:217. */
+  lit?: boolean;
+  /** static. prefabs/queen_torch.lua:215. */
+  thrower?: { brightnessmod: number };
+}
+
 /** rabbithole. */
 export interface RabbitholeSaveData {
   /** static. prefabs/rabbithole.lua:165. */
@@ -2453,7 +2515,7 @@ export interface RabbitholeSaveData {
 
 /** rabbithouse. */
 export interface RabbithouseSaveData {
-  /** static. prefabs/rabbithouse.lua:128. */
+  /** static. prefabs/rabbithouse.lua:161. */
   burnt?: boolean;
 }
 
@@ -2567,7 +2629,7 @@ export interface RocksSaveData {
 
 /** rocky. */
 export interface RockySaveData {
-  /** runtime, save, static. prefabs/rocky.lua:154. */
+  /** runtime, save, static. prefabs/rocky.lua:261. */
   colour: number;
 }
 
@@ -2735,9 +2797,9 @@ export interface SeafaringPrototyperSaveData {
 
 /** seastack. */
 export interface SeastackSaveData {
-  /** save, static. prefabs/seastack.lua:95. */
-  stackid: number | string;
   /** save, static. prefabs/seastack.lua:96. */
+  stackid: number | string;
+  /** save, static. prefabs/seastack.lua:97. */
   tinted: boolean;
 }
 
@@ -2755,7 +2817,7 @@ export interface SewingMannequinSaveData {
 
 /** shadow_battleaxe. */
 export interface ShadowBattleaxeSaveData {
-  /** static. prefabs/shadow_battleaxe.lua:497. */
+  /** static. prefabs/shadow_battleaxe.lua:501. */
   epic_kill_count?: number;
 }
 
@@ -2793,17 +2855,17 @@ export interface ShadowKnightSaveData {
 
 /** shadow_pillar. */
 export interface ShadowPillarSaveData {
-  /** static. prefabs/shadow_pillar.lua:235. */
+  /** static. prefabs/shadow_pillar.lua:237. */
   flipped?: boolean;
-  /** static. prefabs/shadow_pillar.lua:236. */
+  /** static. prefabs/shadow_pillar.lua:238. */
   hasplatform?: boolean;
-  /** static. prefabs/shadow_pillar.lua:234. */
+  /** static. prefabs/shadow_pillar.lua:236. */
   variation?: number;
 }
 
 /** shadow_pillar_target. */
 export interface ShadowPillarTargetSaveData {
-  /** static. prefabs/shadow_pillar.lua:537. */
+  /** static. prefabs/shadow_pillar.lua:540. */
   hasplatform?: boolean;
 }
 
@@ -2837,15 +2899,15 @@ export interface ShadowthrallCentipedeHeadSaveData {
 
 /** shadowthrall_centipede_spawner. */
 export interface ShadowthrallCentipedeSpawnerSaveData {
-  /** static. prefabs/shadowthrall_centipede.lua:451. */
+  /** static. prefabs/shadowthrall_centipede.lua:448. */
   ready_to_despawn?: boolean;
-  /** static. prefabs/shadowthrall_centipede.lua:450. */
+  /** static. prefabs/shadowthrall_centipede.lua:447. */
   ready_to_spawn?: boolean;
 }
 
 /** shadowthrall_mouth. */
 export interface ShadowthrallMouthSaveData {
-  /** static. prefabs/shadowthrall_mouth.lua:142. */
+  /** static. prefabs/shadowthrall_mouth.lua:161. */
   stealth?: boolean;
 }
 
@@ -2877,24 +2939,32 @@ export interface ShallowGravePlayerSaveData {
 
 /** sharkboi. */
 export interface SharkboiSaveData {
-  /** static. prefabs/sharkboi.lua:568. */
+  /** static. prefabs/sharkboi.lua:603. */
   aggro?: boolean;
-  /** static. prefabs/sharkboi.lua:564. */
+  /** static. prefabs/sharkboi.lua:599. */
   brightness?: number;
-  /** static. prefabs/sharkboi.lua:565. */
+  /** static. prefabs/sharkboi.lua:600. */
   brow?: number;
-  /** static. prefabs/sharkboi.lua:563. */
+  /** static. prefabs/sharkboi.lua:598. */
   hue?: number;
-  /** static. prefabs/sharkboi.lua:566. */
+  /** static. prefabs/sharkboi.lua:601. */
   mane?: number;
-  /** static. prefabs/sharkboi.lua:569. */
+  /** static. prefabs/sharkboi.lua:604. */
   reward?: number;
-  /** static. prefabs/sharkboi.lua:570. */
+  /** static. prefabs/sharkboi.lua:606. */
+  skaterhatgiven?: boolean;
+  /** static. prefabs/sharkboi.lua:605. */
   sketchgiven?: boolean;
-  /** static. prefabs/sharkboi.lua:572. */
+  /** static. prefabs/sharkboi.lua:608. */
   stock?: number;
-  /** static. prefabs/sharkboi.lua:567. */
+  /** static. prefabs/sharkboi.lua:602. */
   voice?: number;
+}
+
+/** sharkboi_arena_shadow. */
+export interface SharkboiArenaShadowSaveData {
+  /** static. prefabs/sharkboi_arena_shadow.lua:144. */
+  item: unknown;
 }
 
 /** sharkboi_ice_hazard. */
@@ -2905,11 +2975,11 @@ export interface SharkboiIceHazardSaveData {
 
 /** sharkboi_icespike. */
 export interface SharkboiIcespikeSaveData {
-  /** static. prefabs/sharkboi_icespike.lua:271. */
+  /** static. prefabs/sharkboi_icespike.lua:277. */
   dodmg?: boolean;
-  /** static. prefabs/sharkboi_icespike.lua:269. */
+  /** static. prefabs/sharkboi_icespike.lua:275. */
   variation?: number;
-  /** static. prefabs/sharkboi_icespike.lua:276. */
+  /** static. prefabs/sharkboi_icespike.lua:282. */
   worked?: number;
 }
 
@@ -2917,6 +2987,14 @@ export interface SharkboiIcespikeSaveData {
 export interface ShellweaverSaveData {
   /** static. prefabs/shellweaver.lua:173. */
   istier2?: boolean;
+}
+
+/** shrouden. */
+export interface ShroudenSaveData {
+  /** static. prefabs/shrouden.lua:741. */
+  changearena?: boolean;
+  /** static. prefabs/shrouden.lua:747. */
+  looted?: unknown;
 }
 
 /** siestahut. */
@@ -2927,7 +3005,7 @@ export interface SiestahutSaveData {
 
 /** singingshell_critterfx. */
 export interface SingingshellCritterfxSaveData {
-  /** static. prefabs/singingshell.lua:107. */
+  /** static. prefabs/singingshell.lua:102. */
   variation: number | string;
 }
 
@@ -2946,6 +3024,12 @@ export interface SingingshellOctave4SaveData {
 /** singingshell_octave5. */
 export interface SingingshellOctave5SaveData {
   /** save. */
+  variation: number;
+}
+
+/** singingshell_wintersfeastbug. */
+export interface SingingshellWintersfeastbugSaveData {
+  /** static. prefabs/singingshell_wintersfeastbug.lua:99. */
   variation: number;
 }
 
@@ -3009,9 +3093,9 @@ export interface SkeletonPlayerSaveData {
 
 /** sketch. */
 export interface SketchSaveData {
-  /** static. prefabs/sketch.lua:74. */
+  /** static. prefabs/sketch.lua:80. */
   sketchid?: number;
-  /** runtime, save, static. prefabs/sketch.lua:76. */
+  /** runtime, save, static. prefabs/sketch.lua:82. */
   sketchitem: string;
 }
 
@@ -3177,11 +3261,11 @@ export interface TeleportatoBaseSaveData {
 
 /** temp_beta_msg. */
 export interface TempBetaMsgSaveData {
-  /** static. prefabs/temp_beta_msg.lua:21. */
+  /** static. prefabs/temp_beta_msg.lua:30. */
   boss: string;
-  /** static. prefabs/temp_beta_msg.lua:20. */
+  /** static. prefabs/temp_beta_msg.lua:29. */
   killtime: number;
-  /** static. prefabs/temp_beta_msg.lua:17. */
+  /** static. prefabs/temp_beta_msg.lua:26. */
   ver: string;
 }
 
@@ -3201,7 +3285,7 @@ export interface TentaclePillarSaveData {
 export interface TentaclePillarAtriumSaveData {
   /** static. prefabs/tentacle_pillar.lua:268. */
   overtaken?: boolean;
-  /** save, static. prefabs/tentacle_pillar.lua:503. */
+  /** save, static. prefabs/tentacle_pillar.lua:513. */
   spawn_outer?: boolean;
 }
 
@@ -3263,15 +3347,15 @@ export interface ToadstoolDarkSaveData {
 
 /** torch. */
 export interface TorchSaveData {
-  /** static. prefabs/torch.lua:383. */
+  /** static. prefabs/torch.lua:402. */
   lit?: boolean;
-  /** static. prefabs/torch.lua:381. */
+  /** static. prefabs/torch.lua:400. */
   thrower?: { brightnessmod: number; fuelmod: number };
 }
 
 /** trap_fumarole. */
 export interface TrapFumaroleSaveData {
-  /** static. prefabs/trap_fumarole.lua:517. */
+  /** static. prefabs/trap_fumarole.lua:519. */
   settrap?: boolean;
 }
 
@@ -3327,7 +3411,7 @@ export interface TrophyscaleOversizedveggiesSaveData {
 
 /** tumbleweed. */
 export interface TumbleweedSaveData {
-  /** static. prefabs/tumbleweed.lua:313. */
+  /** static. prefabs/tumbleweed.lua:325. */
   burnt?: boolean;
 }
 
@@ -3349,23 +3433,23 @@ export interface TwiggytreeSaveData {
 
 /** twinmanager. */
 export interface TwinmanagerSaveData {
-  /** static. prefabs/eyeofterror.lua:909. */
+  /** static. prefabs/eyeofterror.lua:913. */
   hardmode_reset_counter: number;
 }
 
 /** twinofterror1. */
 export interface Twinofterror1SaveData {
-  /** static. prefabs/eyeofterror.lua:262. */
+  /** static. prefabs/eyeofterror.lua:265. */
   is_transformed?: unknown;
-  /** static. prefabs/eyeofterror.lua:266. */
+  /** static. prefabs/eyeofterror.lua:269. */
   leftday?: number;
 }
 
 /** twinofterror2. */
 export interface Twinofterror2SaveData {
-  /** static. prefabs/eyeofterror.lua:262. */
+  /** static. prefabs/eyeofterror.lua:265. */
   is_transformed?: unknown;
-  /** static. prefabs/eyeofterror.lua:266. */
+  /** static. prefabs/eyeofterror.lua:269. */
   leftday?: number;
 }
 
@@ -3423,27 +3507,27 @@ export interface VaultPillarSaveData {
 
 /** vault_pillar_guard. */
 export interface VaultPillarGuardSaveData {
-  /** static. prefabs/vault_pillar_guard.lua:484. */
+  /** static. prefabs/vault_pillar_guard.lua:488. */
   crafted?: boolean;
 }
 
 /** vault_pillar_guard_dormant. */
 export interface VaultPillarGuardDormantSaveData {
-  /** static. prefabs/vault_pillar_guard.lua:740. */
+  /** static. prefabs/vault_pillar_guard.lua:744. */
   crafted?: boolean;
 }
 
 /** vault_rune. */
 export interface VaultRuneSaveData {
-  /** static. prefabs/vault_runes.lua:21. */
+  /** static. prefabs/vault_runes.lua:25. */
   id?: string;
 }
 
 /** vault_statue. */
 export interface VaultStatueSaveData {
-  /** static. prefabs/vault_statues.lua:59. */
+  /** static. prefabs/vault_statues.lua:80. */
   id?: string;
-  /** static. prefabs/vault_statues.lua:60. */
+  /** static. prefabs/vault_statues.lua:81. */
   // conventions-allow scene: a field name of the DST save data
   scene?: string;
 }
@@ -3462,8 +3546,8 @@ export interface VaultTableRoundSaveData {
 
 /** vault_teleporter. */
 export interface VaultTeleporterSaveData {
-  /** save. */
-  virtualroomteleporter: { direction: string; roomsetname: string; shuffleddirection: string };
+  /** static. prefabs/vault_teleporter.lua:514. */
+  broken?: boolean;
 }
 
 /** vault_torch. */
@@ -3474,16 +3558,10 @@ export interface VaultTorchSaveData {
   stuck?: unknown;
 }
 
-/** vaultmarker_lobby_center. */
-export interface VaultmarkerLobbyCenterSaveData {
-  /** save. */
-  virtualroomset: { currentroomname: string; roomsavedata: unknown[] | Record<string, unknown>; version: number };
-}
-
 /** vaultmarker_vault_center. */
 export interface VaultmarkerVaultCenterSaveData {
   /** save. */
-  virtualroomset: { currentroomname: string; originalfloortiles: (number | string)[]; roomsavedata: unknown[] | Record<string, unknown>; version: number };
+  vaultroom: { room: string };
 }
 
 /** vaultrelic_bowl. */
@@ -3524,17 +3602,17 @@ export interface WRadioSaveData {
 
 /** wagboss_robot. */
 export interface WagbossRobotSaveData {
-  /** static. prefabs/wagboss_robot.lua:1298. */
+  /** static. prefabs/wagboss_robot.lua:1305. */
   active?: boolean;
-  /** static. prefabs/wagboss_robot.lua:1295. */
-  hostile?: boolean;
   /** static. prefabs/wagboss_robot.lua:1302. */
+  hostile?: boolean;
+  /** static. prefabs/wagboss_robot.lua:1309. */
   reset?: boolean;
-  /** static. prefabs/wagboss_robot.lua:1301. */
+  /** static. prefabs/wagboss_robot.lua:1308. */
   shattered?: boolean;
-  /** static. prefabs/wagboss_robot.lua:1300. */
+  /** static. prefabs/wagboss_robot.lua:1307. */
   socketed?: boolean;
-  /** static. prefabs/wagboss_robot.lua:1296. */
+  /** static. prefabs/wagboss_robot.lua:1303. */
   threat?: number;
 }
 
@@ -3616,7 +3694,7 @@ export interface WalrusCampSaveData {
 
 /** wanderingtrader. */
 export interface WanderingtraderSaveData {
-  /** static. prefabs/wanderingtrader.lua:392. */
+  /** static. prefabs/wanderingtrader.lua:401. */
   islunarhailing?: unknown;
 }
 
@@ -3636,9 +3714,9 @@ export interface WargletSaveData {
 
 /** wargshrine. */
 export interface WargshrineSaveData {
-  /** static. prefabs/wargshrine.lua:245. */
+  /** static. prefabs/wargshrine.lua:250. */
   burnt?: boolean;
-  /** static. prefabs/wargshrine.lua:247. */
+  /** static. prefabs/wargshrine.lua:252. */
   torch?: unknown;
 }
 
@@ -3840,10 +3918,32 @@ export interface WinterometerSaveData {
   burnt?: boolean;
 }
 
+/** wintersfeastbug. */
+export interface WintersfeastbugSaveData {
+  /** static. prefabs/wintersfeastbug.lua:179. */
+  followermemory?: unknown;
+}
+
+/** wintersfeastcandle. */
+export interface WintersfeastcandleSaveData {
+  /** static. prefabs/wintersfeastcandle.lua:626. */
+  eventstate?: unknown;
+  /** static. prefabs/wintersfeastcandle.lua:629. */
+  hascheer?: boolean;
+  /** static. prefabs/wintersfeastcandle.lua:632. */
+  pendinggifttypes?: unknown;
+}
+
 /** wintersfeastoven. */
 export interface WintersfeastovenSaveData {
-  /** static. prefabs/wintersfeastoven.lua:298. */
+  /** static. prefabs/wintersfeastoven.lua:281. */
   completed_dish_name?: unknown;
+}
+
+/** witchbroom. */
+export interface WitchbroomSaveData {
+  /** static. prefabs/witchbroom.lua:121. */
+  living: boolean;
 }
 
 /** woby_commands_classified. */
@@ -3894,17 +3994,33 @@ export interface WoodTableSquareSaveData {
 
 /** worm_boss. */
 export interface WormBossSaveData {
-  /** static. prefabs/worm_boss.lua:328. */
+  /** static. prefabs/worm_boss.lua:391. */
   chunks?: unknown;
-  /** static. prefabs/worm_boss.lua:302. */
+  /** static. prefabs/worm_boss.lua:365. */
   headlootdropped?: { x: unknown; z: unknown };
-  /** static. prefabs/worm_boss.lua:305. */
+  /** static. prefabs/worm_boss.lua:368. */
   lootspots?: unknown;
-  /** static. prefabs/worm_boss.lua:316. */
+  /** static. prefabs/worm_boss.lua:379. */
   luck_num?: number;
-  /** static. prefabs/worm_boss.lua:321. */
+  /** static. prefabs/worm_boss.lua:384. */
   new_chunk_pos?: { x: unknown; z: unknown };
-  /** static. prefabs/worm_boss.lua:297. */
+  /** static. prefabs/worm_boss.lua:360. */
+  state: unknown;
+}
+
+/** worm_boss_shadow. */
+export interface WormBossShadowSaveData {
+  /** static. prefabs/worm_boss.lua:391. */
+  chunks?: unknown;
+  /** static. prefabs/worm_boss.lua:365. */
+  headlootdropped?: { x: unknown; z: unknown };
+  /** static. prefabs/worm_boss.lua:368. */
+  lootspots?: unknown;
+  /** static. prefabs/worm_boss.lua:379. */
+  luck_num?: number;
+  /** static. prefabs/worm_boss.lua:384. */
+  new_chunk_pos?: { x: unknown; z: unknown };
+  /** static. prefabs/worm_boss.lua:360. */
   state: unknown;
 }
 
@@ -3928,15 +4044,15 @@ export interface WurtSwampTerraformerSaveData {
 
 /** wx78_backupbody. */
 export interface Wx78BackupbodySaveData {
-  /** static. prefabs/wx78_backupbody.lua:831. */
-  body_inventory: unknown;
-  /** static. prefabs/wx78_backupbody.lua:834. */
-  is_planar?: unknown;
-  /** static. prefabs/wx78_backupbody.lua:833. */
-  is_possessed?: unknown;
-  /** static. prefabs/wx78_backupbody.lua:832. */
-  maxcharge?: unknown;
   /** static. prefabs/wx78_backupbody.lua:835. */
+  body_inventory: unknown;
+  /** static. prefabs/wx78_backupbody.lua:838. */
+  is_planar?: unknown;
+  /** static. prefabs/wx78_backupbody.lua:837. */
+  is_possessed?: unknown;
+  /** static. prefabs/wx78_backupbody.lua:836. */
+  maxcharge?: unknown;
+  /** static. prefabs/wx78_backupbody.lua:839. */
   saved_stats?: unknown;
 }
 
@@ -3962,19 +4078,19 @@ export interface Wx78PossessedbodySaveData {
 
 /** wx78_scanner. */
 export interface Wx78ScannerSaveData {
-  /** static. prefabs/wx78_scanner.lua:801. */
+  /** static. prefabs/wx78_scanner.lua:802. */
   scanned_id?: unknown;
-  /** static. prefabs/wx78_scanner.lua:808. */
+  /** static. prefabs/wx78_scanner.lua:809. */
   scanned_prefab?: unknown;
-  /** static. prefabs/wx78_scanner.lua:793. */
+  /** static. prefabs/wx78_scanner.lua:794. */
   schematic?: string;
-  /** static. prefabs/wx78_scanner.lua:797. */
+  /** static. prefabs/wx78_scanner.lua:798. */
   turned_off?: boolean;
 }
 
 /** wx78_scanner_succeeded. */
 export interface Wx78ScannerSucceededSaveData {
-  /** static. prefabs/wx78_scanner.lua:1061. */
+  /** static. prefabs/wx78_scanner.lua:1063. */
   module_recipe?: string;
 }
 
@@ -4142,7 +4258,6 @@ export interface PrefabSaveData {
   atrium_idol: AtriumIdolSaveData;
   atrium_overgrowth: AtriumOvergrowthSaveData;
   atrium_rubble: AtriumRubbleSaveData;
-  atriummarker_gate_center: AtriummarkerGateCenterSaveData;
   balloon: BalloonSaveData;
   balloonparty: BalloonpartySaveData;
   balloons_empty: BalloonsEmptySaveData;
@@ -4173,6 +4288,7 @@ export interface PrefabSaveData {
   bundlewrap_blueprint: BundlewrapBlueprintSaveData;
   bunnyman: BunnymanSaveData;
   burntground: BurntgroundSaveData;
+  buzzardspawner: BuzzardspawnerSaveData;
   campfire: CampfireSaveData;
   carnival_crowkid: CarnivalCrowkidSaveData;
   carnival_host: CarnivalHostSaveData;
@@ -4195,7 +4311,10 @@ export interface PrefabSaveData {
   cave_vent_ground_fx: CaveVentGroundFxSaveData;
   cave_vent_rock: CaveVentRockSaveData;
   cavein_boulder: CaveinBoulderSaveData;
+  charlie_boss: CharlieBossSaveData;
+  charlie_boss_trial: CharlieBossTrialSaveData;
   charlie_stage_post: CharlieStagePostSaveData;
+  charliearena_spike: CharliearenaSpikeSaveData;
   chesspiece_malbatross: ChesspieceMalbatrossSaveData;
   chest_mimic_ruinsspawn_tracker: ChestMimicRuinsspawnTrackerSaveData;
   chester: ChesterSaveData;
@@ -4275,6 +4394,7 @@ export interface PrefabSaveData {
   ghostvision_buff: GhostvisionBuffSaveData;
   gift: GiftSaveData;
   giftsurprise: GiftsurpriseSaveData;
+  giftsurprisenojiggle: GiftsurprisenojiggleSaveData;
   gingerbreadhouse: GingerbreadhouseSaveData;
   gingerbreadpig: GingerbreadpigSaveData;
   glommer: GlommerSaveData;
@@ -4307,6 +4427,7 @@ export interface PrefabSaveData {
   itemmimic_revealed: ItemmimicRevealedSaveData;
   junk_pile: JunkPileSaveData;
   junk_pile_big: JunkPileBigSaveData;
+  king_cane: KingCaneSaveData;
   kitcoonden: KitcoondenSaveData;
   klaus: KlausSaveData;
   klaus_sack: KlausSackSaveData;
@@ -4329,6 +4450,9 @@ export interface PrefabSaveData {
   lureplant: LureplantSaveData;
   magician_chest: MagicianChestSaveData;
   malbatross: MalbatrossSaveData;
+  mapscroll_crabking: MapscrollCrabkingSaveData;
+  mapscroll_pirate: MapscrollPirateSaveData;
+  mapscroll_sharkboi: MapscrollSharkboiSaveData;
   marbleshrub: MarbleshrubSaveData;
   marsh_tree: MarshTreeSaveData;
   mast: MastSaveData;
@@ -4428,6 +4552,7 @@ export interface PrefabSaveData {
   punchingbag_lunar: PunchingbagLunarSaveData;
   punchingbag_shadow: PunchingbagShadowSaveData;
   quagmire_campfire: QuagmireCampfireSaveData;
+  queen_torch: QueenTorchSaveData;
   rabbithole: RabbitholeSaveData;
   rabbithouse: RabbithouseSaveData;
   rabbitkingminion_bunnyman: RabbitkingminionBunnymanSaveData;
@@ -4491,14 +4616,17 @@ export interface PrefabSaveData {
   shallow_grave: ShallowGraveSaveData;
   shallow_grave_player: ShallowGravePlayerSaveData;
   sharkboi: SharkboiSaveData;
+  sharkboi_arena_shadow: SharkboiArenaShadowSaveData;
   sharkboi_ice_hazard: SharkboiIceHazardSaveData;
   sharkboi_icespike: SharkboiIcespikeSaveData;
   shellweaver: ShellweaverSaveData;
+  shrouden: ShroudenSaveData;
   siestahut: SiestahutSaveData;
   singingshell_critterfx: SingingshellCritterfxSaveData;
   singingshell_octave3: SingingshellOctave3SaveData;
   singingshell_octave4: SingingshellOctave4SaveData;
   singingshell_octave5: SingingshellOctave5SaveData;
+  singingshell_wintersfeastbug: SingingshellWintersfeastbugSaveData;
   sisturn: SisturnSaveData;
   skeleton: SkeletonSaveData;
   skeleton_notplayer: SkeletonNotplayerSaveData;
@@ -4569,7 +4697,6 @@ export interface PrefabSaveData {
   vault_table_round: VaultTableRoundSaveData;
   vault_teleporter: VaultTeleporterSaveData;
   vault_torch: VaultTorchSaveData;
-  vaultmarker_lobby_center: VaultmarkerLobbyCenterSaveData;
   vaultmarker_vault_center: VaultmarkerVaultCenterSaveData;
   vaultrelic_bowl: VaultrelicBowlSaveData;
   vaultrelic_planter: VaultrelicPlanterSaveData;
@@ -4613,13 +4740,17 @@ export interface PrefabSaveData {
   winter_tree: WinterTreeSaveData;
   winter_treestand: WinterTreestandSaveData;
   winterometer: WinterometerSaveData;
+  wintersfeastbug: WintersfeastbugSaveData;
+  wintersfeastcandle: WintersfeastcandleSaveData;
   wintersfeastoven: WintersfeastovenSaveData;
+  witchbroom: WitchbroomSaveData;
   woby_commands_classified: WobyCommandsClassifiedSaveData;
   wobybig: WobybigSaveData;
   wobysmall: WobysmallSaveData;
   wood_table_round: WoodTableRoundSaveData;
   wood_table_square: WoodTableSquareSaveData;
   worm_boss: WormBossSaveData;
+  worm_boss_shadow: WormBossShadowSaveData;
   wormhole: WormholeSaveData;
   wurt_swamp_terraformer: WurtSwampTerraformerSaveData;
   wx78_backupbody: Wx78BackupbodySaveData;

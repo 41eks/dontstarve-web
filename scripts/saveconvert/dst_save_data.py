@@ -36,10 +36,12 @@ COMPONENT_KEYS = frozenset({
     "area_unlock",
     "areaaware",
     "armor",
+    "atriumritualorgantracker",
     "attackdodger",
     "attunable",
     "attuner",
     "aura",
+    "autojiggle",
     "autosaver",
     "autoterraformer",
     "avengingghost",
@@ -115,6 +117,8 @@ COMPONENT_KEYS = frozenset({
     "channelcastable",
     "channelcaster",
     "chargingreticule",
+    "charlie_tracker",
+    "charliearenawatcher",
     "charliecutscene",
     "chessunlocks",
     "childspawner",
@@ -150,6 +154,7 @@ COMPONENT_KEYS = frozenset({
     "cookiecutterdrill",
     "cooldown",
     "corpsepersistmanager",
+    "corruption",
     "counter",
     "crabkingspawner",
     "craftingstation",
@@ -177,6 +182,7 @@ COMPONENT_KEYS = frozenset({
     "deerclopsspawner",
     "deerherding",
     "deerherdspawner",
+    "deflectable",
     "deployable",
     "deployhelper",
     "desolationspawner",
@@ -342,6 +348,7 @@ COMPONENT_KEYS = frozenset({
     "hunger",
     "hunger_replica",
     "hunter",
+    "iceskater",
     "incinerator",
     "incrementalproducer",
     "inkable",
@@ -358,6 +365,7 @@ COMPONENT_KEYS = frozenset({
     "inventoryitemtemperature",
     "itemaffinity",
     "itemmimic",
+    "itemmimicconfig",
     "itemstore",
     "itemweigher",
     "joustsource",
@@ -377,6 +385,7 @@ COMPONENT_KEYS = frozenset({
     "lavaarenamusic",
     "leader",
     "leaderrollcall",
+    "leafpilemanager",
     "lighter",
     "lightningblocker",
     "lightpostpartner",
@@ -580,6 +589,7 @@ COMPONENT_KEYS = frozenset({
     "rider_replica",
     "riftspawner",
     "riftthralltype",
+    "rockybossspawner",
     "rooted",
     "ropebridgemanager",
     "roseinspectable",
@@ -615,6 +625,7 @@ COMPONENT_KEYS = frozenset({
     "shadowthrall_mimics",
     "shadowthrallmanager",
     "shard_autosaver",
+    "shard_charlieinfo",
     "shard_clock",
     "shard_daywalkerspawner",
     "shard_mermkingwatcher",
@@ -688,6 +699,8 @@ COMPONENT_KEYS = frozenset({
     "staffsanity",
     "stageactingprop",
     "stageactor",
+    "stalkerinspectable",
+    "stalkermanager",
     "steeringwheel",
     "steeringwheeluser",
     "stewer",
@@ -701,6 +714,8 @@ COMPONENT_KEYS = frozenset({
     "stunnable",
     "submersible",
     "summoningitem",
+    "sweepable",
+    "sweeper",
     "symbolswapdata",
     "tackler",
     "tacklesketch",
@@ -753,15 +768,14 @@ COMPONENT_KEYS = frozenset({
     "vanish_on_sleep",
     "vase",
     "vasedecoration",
-    "vault_floor_helper",
-    "vault_teleporter",
     "vaultmusiclistener",
     "vaultorbteleportdestination",
     "vaultorbteleporter",
-    "vaultroom",
-    "vaultroommanager",
     "vaulttorchgrid",
     "vinebridgemanager",
+    "virtualroommanager",
+    "virtualroomset",
+    "virtualroomteleporter",
     "wagboss_tracker",
     "wagpunk_arena_manager",
     "wagpunk_floor_helper",
@@ -813,6 +827,7 @@ COMPONENT_KEYS = frozenset({
     "worldsettings",
     "worldsettingstimer",
     "worldstate",
+    "worldstaticlayouts",
     "worldtemperature",
     "worldvoter",
     "worldwind",
@@ -987,7 +1002,6 @@ AtriumFenceSaveData = with_config(STRICT)(TypedDict("AtriumFenceSaveData", {
 }))
 
 AtriumGateSaveData = with_config(STRICT)(TypedDict("AtriumGateSaveData", {
-    "can_spawn_charlie_hand_keystone": NotRequired[StrictBool],
     "launch_key": NotRequired[StrictBool],
     "ritual_state": Number,
     "vault_key_socketed": NotRequired[JsonValue],
@@ -1004,16 +1018,6 @@ AtriumOvergrowthSaveData = with_config(STRICT)(TypedDict("AtriumOvergrowthSaveDa
 AtriumRubbleSaveData = with_config(STRICT)(TypedDict("AtriumRubbleSaveData", {
     "animid": Number,
     "storyprogress": NotRequired[JsonValue],
-}))
-
-AtriummarkerGateCenterSaveData_Virtualroomset = with_config(STRICT)(TypedDict("AtriummarkerGateCenterSaveData_Virtualroomset", {
-    "currentroomname": str,
-    "roomsavedata": list[JsonValue] | dict[str, JsonValue],
-    "version": Number,
-}))
-
-AtriummarkerGateCenterSaveData = with_config(STRICT)(TypedDict("AtriummarkerGateCenterSaveData", {
-    "virtualroomset": AtriummarkerGateCenterSaveData_Virtualroomset,
 }))
 
 BalloonSaveData = with_config(STRICT)(TypedDict("BalloonSaveData", {
@@ -1164,6 +1168,10 @@ BurntgroundSaveData = with_config(STRICT)(TypedDict("BurntgroundSaveData", {
     "scale": list[Number],
 }))
 
+BuzzardspawnerSaveData = with_config(STRICT)(TypedDict("BuzzardspawnerSaveData", {
+    "childspawner": NotRequired[JsonValue],
+}))
+
 CampfireSaveData = with_config(STRICT)(TypedDict("CampfireSaveData", {
     "queued_charcoal": NotRequired[StrictBool],
 }))
@@ -1271,9 +1279,22 @@ CaveinBoulderSaveData = with_config(STRICT)(TypedDict("CaveinBoulderSaveData", {
     "variation": NotRequired[Number],
 }))
 
+CharlieBossSaveData = with_config(STRICT)(TypedDict("CharlieBossSaveData", {
+    "looted": NotRequired[JsonValue],
+}))
+
+CharlieBossTrialSaveData = with_config(STRICT)(TypedDict("CharlieBossTrialSaveData", {
+    "dreadstonespikes": JsonValue,
+    "unstable": StrictBool,
+}))
+
 CharlieStagePostSaveData = with_config(STRICT)(TypedDict("CharlieStagePostSaveData", {
     "loaded": StrictBool,
     "spawned_princess_costume": NotRequired[StrictBool],
+}))
+
+CharliearenaSpikeSaveData = with_config(STRICT)(TypedDict("CharliearenaSpikeSaveData", {
+    "variation": Number | str,
 }))
 
 ChesspieceMalbatrossSaveData = with_config(STRICT)(TypedDict("ChesspieceMalbatrossSaveData", {
@@ -1381,7 +1402,7 @@ Daywalker2SaveData = with_config(STRICT)(TypedDict("Daywalker2SaveData", {
 }))
 
 DeadSeaBonesSaveData = with_config(STRICT)(TypedDict("DeadSeaBonesSaveData", {
-    "animnum": Number,
+    "animnum": NotRequired[Number],
 }))
 
 DeciduoustreeSaveData = with_config(STRICT)(TypedDict("DeciduoustreeSaveData", {
@@ -1629,7 +1650,7 @@ GelblobSaveData = with_config(STRICT)(TypedDict("GelblobSaveData", {
 }))
 
 GelblobStorageSaveData = with_config(STRICT)(TypedDict("GelblobStorageSaveData", {
-    "wasperishing": StrictBool,
+    "wasperishing": NotRequired[StrictBool],
 }))
 
 GemsocketSaveData = with_config(STRICT)(TypedDict("GemsocketSaveData", {
@@ -1661,9 +1682,14 @@ GiftsurpriseSaveData = with_config(STRICT)(TypedDict("GiftsurpriseSaveData", {
     "creature": JsonValue,
 }))
 
+GiftsurprisenojiggleSaveData = with_config(STRICT)(TypedDict("GiftsurprisenojiggleSaveData", {
+    "creature": JsonValue,
+}))
+
 GingerbreadhouseSaveData = with_config(STRICT)(TypedDict("GingerbreadhouseSaveData", {
     "bank": JsonValue,
     "build": JsonValue,
+    "burnt": NotRequired[StrictBool],
 }))
 
 GingerbreadpigSaveData = with_config(STRICT)(TypedDict("GingerbreadpigSaveData", {
@@ -1847,6 +1873,10 @@ JunkPileBigSaveData = with_config(STRICT)(TypedDict("JunkPileBigSaveData", {
     "variations": Number,
 }))
 
+KingCaneSaveData = with_config(STRICT)(TypedDict("KingCaneSaveData", {
+    "gem": str,
+}))
+
 KitcoondenSaveData = with_config(STRICT)(TypedDict("KitcoondenSaveData", {
     "burnt": NotRequired[StrictBool],
 }))
@@ -1871,8 +1901,8 @@ LavaPondSaveData = with_config(STRICT)(TypedDict("LavaPondSaveData", {
 }))
 
 LeafpileSaveData = with_config(STRICT)(TypedDict("LeafpileSaveData", {
-    "build": str,
-    "leafsize": NotRequired[str],
+    "build": Number | str,
+    "leafsize": NotRequired[Number | str],
 }))
 
 LeifSaveData = with_config(STRICT)(TypedDict("LeifSaveData", {
@@ -1959,6 +1989,18 @@ MagicianChestSaveData = with_config(STRICT)(TypedDict("MagicianChestSaveData", {
 MalbatrossSaveData = with_config(STRICT)(TypedDict("MalbatrossSaveData", {
     "feathers": NotRequired[Number],
     "stolen_fish": NotRequired[Number],
+}))
+
+MapscrollCrabkingSaveData = with_config(STRICT)(TypedDict("MapscrollCrabkingSaveData", {
+    "whirlpoolscroll": StrictBool,
+}))
+
+MapscrollPirateSaveData = with_config(STRICT)(TypedDict("MapscrollPirateSaveData", {
+    "whirlpoolscroll": StrictBool,
+}))
+
+MapscrollSharkboiSaveData = with_config(STRICT)(TypedDict("MapscrollSharkboiSaveData", {
+    "whirlpoolscroll": StrictBool,
 }))
 
 MarbleshrubSaveData = with_config(STRICT)(TypedDict("MarbleshrubSaveData", {
@@ -2299,8 +2341,10 @@ PerdshrineSaveData = with_config(STRICT)(TypedDict("PerdshrineSaveData", {
 }))
 
 PigguardSaveData = with_config(STRICT)(TypedDict("PigguardSaveData", {
+    "_frankeninitialized": StrictBool,
     "_pigtokeninitialized": StrictBool,
     "build": JsonValue,
+    "franken": NotRequired[StrictBool],
 }))
 
 PigheadSaveData = with_config(STRICT)(TypedDict("PigheadSaveData", {
@@ -2313,7 +2357,7 @@ PighouseSaveData = with_config(STRICT)(TypedDict("PighouseSaveData", {
 
 PigmanSaveData = with_config(STRICT)(TypedDict("PigmanSaveData", {
     "_frankeninitialized": NotRequired[StrictBool],
-    "_pigtokeninitialized": StrictBool,
+    "_pigtokeninitialized": NotRequired[StrictBool],
     "build": str,
     "franken": NotRequired[StrictBool],
 }))
@@ -2438,6 +2482,15 @@ PunchingbagShadowSaveData = with_config(STRICT)(TypedDict("PunchingbagShadowSave
 
 QuagmireCampfireSaveData = with_config(STRICT)(TypedDict("QuagmireCampfireSaveData", {
     "queued_charcoal": NotRequired[StrictBool],
+}))
+
+QueenTorchSaveData_Thrower = with_config(STRICT)(TypedDict("QueenTorchSaveData_Thrower", {
+    "brightnessmod": Number,
+}))
+
+QueenTorchSaveData = with_config(STRICT)(TypedDict("QueenTorchSaveData", {
+    "lit": NotRequired[StrictBool],
+    "thrower": NotRequired[QueenTorchSaveData_Thrower],
 }))
 
 RabbitholeSaveData = with_config(STRICT)(TypedDict("RabbitholeSaveData", {
@@ -2731,9 +2784,14 @@ SharkboiSaveData = with_config(STRICT)(TypedDict("SharkboiSaveData", {
     "hue": NotRequired[Number],
     "mane": NotRequired[Number],
     "reward": NotRequired[Number],
+    "skaterhatgiven": NotRequired[StrictBool],
     "sketchgiven": NotRequired[StrictBool],
     "stock": NotRequired[Number],
     "voice": NotRequired[Number],
+}))
+
+SharkboiArenaShadowSaveData = with_config(STRICT)(TypedDict("SharkboiArenaShadowSaveData", {
+    "item": JsonValue,
 }))
 
 SharkboiIceHazardSaveData = with_config(STRICT)(TypedDict("SharkboiIceHazardSaveData", {
@@ -2748,6 +2806,11 @@ SharkboiIcespikeSaveData = with_config(STRICT)(TypedDict("SharkboiIcespikeSaveDa
 
 ShellweaverSaveData = with_config(STRICT)(TypedDict("ShellweaverSaveData", {
     "istier2": NotRequired[StrictBool],
+}))
+
+ShroudenSaveData = with_config(STRICT)(TypedDict("ShroudenSaveData", {
+    "changearena": NotRequired[StrictBool],
+    "looted": NotRequired[JsonValue],
 }))
 
 SiestahutSaveData = with_config(STRICT)(TypedDict("SiestahutSaveData", {
@@ -2767,6 +2830,10 @@ SingingshellOctave4SaveData = with_config(STRICT)(TypedDict("SingingshellOctave4
 }))
 
 SingingshellOctave5SaveData = with_config(STRICT)(TypedDict("SingingshellOctave5SaveData", {
+    "variation": Number,
+}))
+
+SingingshellWintersfeastbugSaveData = with_config(STRICT)(TypedDict("SingingshellWintersfeastbugSaveData", {
     "variation": Number,
 }))
 
@@ -3116,14 +3183,8 @@ VaultTableRoundSaveData = with_config(STRICT)(TypedDict("VaultTableRoundSaveData
     "variation": NotRequired[Number],
 }))
 
-VaultTeleporterSaveData_Virtualroomteleporter = with_config(STRICT)(TypedDict("VaultTeleporterSaveData_Virtualroomteleporter", {
-    "direction": str,
-    "roomsetname": str,
-    "shuffleddirection": str,
-}))
-
 VaultTeleporterSaveData = with_config(STRICT)(TypedDict("VaultTeleporterSaveData", {
-    "virtualroomteleporter": VaultTeleporterSaveData_Virtualroomteleporter,
+    "broken": NotRequired[StrictBool],
 }))
 
 VaultTorchSaveData = with_config(STRICT)(TypedDict("VaultTorchSaveData", {
@@ -3131,25 +3192,12 @@ VaultTorchSaveData = with_config(STRICT)(TypedDict("VaultTorchSaveData", {
     "stuck": NotRequired[JsonValue],
 }))
 
-VaultmarkerLobbyCenterSaveData_Virtualroomset = with_config(STRICT)(TypedDict("VaultmarkerLobbyCenterSaveData_Virtualroomset", {
-    "currentroomname": str,
-    "roomsavedata": list[JsonValue] | dict[str, JsonValue],
-    "version": Number,
-}))
-
-VaultmarkerLobbyCenterSaveData = with_config(STRICT)(TypedDict("VaultmarkerLobbyCenterSaveData", {
-    "virtualroomset": VaultmarkerLobbyCenterSaveData_Virtualroomset,
-}))
-
-VaultmarkerVaultCenterSaveData_Virtualroomset = with_config(STRICT)(TypedDict("VaultmarkerVaultCenterSaveData_Virtualroomset", {
-    "currentroomname": str,
-    "originalfloortiles": list[Number | str],
-    "roomsavedata": list[JsonValue] | dict[str, JsonValue],
-    "version": Number,
+VaultmarkerVaultCenterSaveData_Vaultroom = with_config(STRICT)(TypedDict("VaultmarkerVaultCenterSaveData_Vaultroom", {
+    "room": str,
 }))
 
 VaultmarkerVaultCenterSaveData = with_config(STRICT)(TypedDict("VaultmarkerVaultCenterSaveData", {
-    "virtualroomset": VaultmarkerVaultCenterSaveData_Virtualroomset,
+    "vaultroom": VaultmarkerVaultCenterSaveData_Vaultroom,
 }))
 
 VaultrelicBowlSaveData = with_config(STRICT)(TypedDict("VaultrelicBowlSaveData", {
@@ -3371,8 +3419,22 @@ WinterometerSaveData = with_config(STRICT)(TypedDict("WinterometerSaveData", {
     "burnt": NotRequired[StrictBool],
 }))
 
+WintersfeastbugSaveData = with_config(STRICT)(TypedDict("WintersfeastbugSaveData", {
+    "followermemory": NotRequired[JsonValue],
+}))
+
+WintersfeastcandleSaveData = with_config(STRICT)(TypedDict("WintersfeastcandleSaveData", {
+    "eventstate": NotRequired[JsonValue],
+    "hascheer": NotRequired[StrictBool],
+    "pendinggifttypes": NotRequired[JsonValue],
+}))
+
 WintersfeastovenSaveData = with_config(STRICT)(TypedDict("WintersfeastovenSaveData", {
     "completed_dish_name": NotRequired[JsonValue],
+}))
+
+WitchbroomSaveData = with_config(STRICT)(TypedDict("WitchbroomSaveData", {
+    "living": StrictBool,
 }))
 
 WobyCommandsClassifiedSaveData = with_config(STRICT)(TypedDict("WobyCommandsClassifiedSaveData", {
@@ -3419,6 +3481,25 @@ WormBossSaveData = with_config(STRICT)(TypedDict("WormBossSaveData", {
     "lootspots": NotRequired[JsonValue],
     "luck_num": NotRequired[Number],
     "new_chunk_pos": NotRequired[WormBossSaveData_NewChunkPos],
+    "state": JsonValue,
+}))
+
+WormBossShadowSaveData_Headlootdropped = with_config(STRICT)(TypedDict("WormBossShadowSaveData_Headlootdropped", {
+    "x": JsonValue,
+    "z": JsonValue,
+}))
+
+WormBossShadowSaveData_NewChunkPos = with_config(STRICT)(TypedDict("WormBossShadowSaveData_NewChunkPos", {
+    "x": JsonValue,
+    "z": JsonValue,
+}))
+
+WormBossShadowSaveData = with_config(STRICT)(TypedDict("WormBossShadowSaveData", {
+    "chunks": NotRequired[JsonValue],
+    "headlootdropped": NotRequired[WormBossShadowSaveData_Headlootdropped],
+    "lootspots": NotRequired[JsonValue],
+    "luck_num": NotRequired[Number],
+    "new_chunk_pos": NotRequired[WormBossShadowSaveData_NewChunkPos],
     "state": JsonValue,
 }))
 
@@ -3581,7 +3662,6 @@ PREFAB_SAVE_DATA = {
     "atrium_idol": AtriumIdolSaveData,
     "atrium_overgrowth": AtriumOvergrowthSaveData,
     "atrium_rubble": AtriumRubbleSaveData,
-    "atriummarker_gate_center": AtriummarkerGateCenterSaveData,
     "balloon": BalloonSaveData,
     "balloonparty": BalloonpartySaveData,
     "balloons_empty": BalloonsEmptySaveData,
@@ -3612,6 +3692,7 @@ PREFAB_SAVE_DATA = {
     "bundlewrap_blueprint": BundlewrapBlueprintSaveData,
     "bunnyman": BunnymanSaveData,
     "burntground": BurntgroundSaveData,
+    "buzzardspawner": BuzzardspawnerSaveData,
     "campfire": CampfireSaveData,
     "carnival_crowkid": CarnivalCrowkidSaveData,
     "carnival_host": CarnivalHostSaveData,
@@ -3634,7 +3715,10 @@ PREFAB_SAVE_DATA = {
     "cave_vent_ground_fx": CaveVentGroundFxSaveData,
     "cave_vent_rock": CaveVentRockSaveData,
     "cavein_boulder": CaveinBoulderSaveData,
+    "charlie_boss": CharlieBossSaveData,
+    "charlie_boss_trial": CharlieBossTrialSaveData,
     "charlie_stage_post": CharlieStagePostSaveData,
+    "charliearena_spike": CharliearenaSpikeSaveData,
     "chesspiece_malbatross": ChesspieceMalbatrossSaveData,
     "chest_mimic_ruinsspawn_tracker": ChestMimicRuinsspawnTrackerSaveData,
     "chester": ChesterSaveData,
@@ -3714,6 +3798,7 @@ PREFAB_SAVE_DATA = {
     "ghostvision_buff": GhostvisionBuffSaveData,
     "gift": GiftSaveData,
     "giftsurprise": GiftsurpriseSaveData,
+    "giftsurprisenojiggle": GiftsurprisenojiggleSaveData,
     "gingerbreadhouse": GingerbreadhouseSaveData,
     "gingerbreadpig": GingerbreadpigSaveData,
     "glommer": GlommerSaveData,
@@ -3746,6 +3831,7 @@ PREFAB_SAVE_DATA = {
     "itemmimic_revealed": ItemmimicRevealedSaveData,
     "junk_pile": JunkPileSaveData,
     "junk_pile_big": JunkPileBigSaveData,
+    "king_cane": KingCaneSaveData,
     "kitcoonden": KitcoondenSaveData,
     "klaus": KlausSaveData,
     "klaus_sack": KlausSackSaveData,
@@ -3768,6 +3854,9 @@ PREFAB_SAVE_DATA = {
     "lureplant": LureplantSaveData,
     "magician_chest": MagicianChestSaveData,
     "malbatross": MalbatrossSaveData,
+    "mapscroll_crabking": MapscrollCrabkingSaveData,
+    "mapscroll_pirate": MapscrollPirateSaveData,
+    "mapscroll_sharkboi": MapscrollSharkboiSaveData,
     "marbleshrub": MarbleshrubSaveData,
     "marsh_tree": MarshTreeSaveData,
     "mast": MastSaveData,
@@ -3867,6 +3956,7 @@ PREFAB_SAVE_DATA = {
     "punchingbag_lunar": PunchingbagLunarSaveData,
     "punchingbag_shadow": PunchingbagShadowSaveData,
     "quagmire_campfire": QuagmireCampfireSaveData,
+    "queen_torch": QueenTorchSaveData,
     "rabbithole": RabbitholeSaveData,
     "rabbithouse": RabbithouseSaveData,
     "rabbitkingminion_bunnyman": RabbitkingminionBunnymanSaveData,
@@ -3930,14 +4020,17 @@ PREFAB_SAVE_DATA = {
     "shallow_grave": ShallowGraveSaveData,
     "shallow_grave_player": ShallowGravePlayerSaveData,
     "sharkboi": SharkboiSaveData,
+    "sharkboi_arena_shadow": SharkboiArenaShadowSaveData,
     "sharkboi_ice_hazard": SharkboiIceHazardSaveData,
     "sharkboi_icespike": SharkboiIcespikeSaveData,
     "shellweaver": ShellweaverSaveData,
+    "shrouden": ShroudenSaveData,
     "siestahut": SiestahutSaveData,
     "singingshell_critterfx": SingingshellCritterfxSaveData,
     "singingshell_octave3": SingingshellOctave3SaveData,
     "singingshell_octave4": SingingshellOctave4SaveData,
     "singingshell_octave5": SingingshellOctave5SaveData,
+    "singingshell_wintersfeastbug": SingingshellWintersfeastbugSaveData,
     "sisturn": SisturnSaveData,
     "skeleton": SkeletonSaveData,
     "skeleton_notplayer": SkeletonNotplayerSaveData,
@@ -4008,7 +4101,6 @@ PREFAB_SAVE_DATA = {
     "vault_table_round": VaultTableRoundSaveData,
     "vault_teleporter": VaultTeleporterSaveData,
     "vault_torch": VaultTorchSaveData,
-    "vaultmarker_lobby_center": VaultmarkerLobbyCenterSaveData,
     "vaultmarker_vault_center": VaultmarkerVaultCenterSaveData,
     "vaultrelic_bowl": VaultrelicBowlSaveData,
     "vaultrelic_planter": VaultrelicPlanterSaveData,
@@ -4052,13 +4144,17 @@ PREFAB_SAVE_DATA = {
     "winter_tree": WinterTreeSaveData,
     "winter_treestand": WinterTreestandSaveData,
     "winterometer": WinterometerSaveData,
+    "wintersfeastbug": WintersfeastbugSaveData,
+    "wintersfeastcandle": WintersfeastcandleSaveData,
     "wintersfeastoven": WintersfeastovenSaveData,
+    "witchbroom": WitchbroomSaveData,
     "woby_commands_classified": WobyCommandsClassifiedSaveData,
     "wobybig": WobybigSaveData,
     "wobysmall": WobysmallSaveData,
     "wood_table_round": WoodTableRoundSaveData,
     "wood_table_square": WoodTableSquareSaveData,
     "worm_boss": WormBossSaveData,
+    "worm_boss_shadow": WormBossShadowSaveData,
     "wormhole": WormholeSaveData,
     "wurt_swamp_terraformer": WurtSwampTerraformerSaveData,
     "wx78_backupbody": Wx78BackupbodySaveData,

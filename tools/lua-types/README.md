@@ -206,8 +206,20 @@ The components' own records (`AgeSave` and the like) keep their hand-written TS 
 `inst.OnLoad` or `inst.OnPreLoad`, and counts each Lua statement of those callbacks as code (no TODO), draft (a TODO
 with a `// JS draft:`) or hole. `--check` fails when a kind's code falls or its holes grow against
 `tools/lua-types/save-coverage.json`, or more files fail to scaffold; after an intended change, `--write` records the
-new counts. The `Lua tools` workflow (`.github/workflows/lua-tools.yml`) runs both checks on the self-hosted runner that
-has the DST scripts; for now it runs only when started by hand.
+new counts. The `Lua tools` workflow (`.github/workflows/lua-tools.yml`) runs both checks on pushes to `main` that touch
+the tools or the sources they read.
+
+### The scripts in CI
+
+The workflow takes `scripts.zip` from the private GHCR package `ghcr.io/41eks/dst-lua-scripts`. The scripts are Klei's:
+keep the package private, and never put them in this public repository, its releases or its workflow artifacts. The
+package's settings must give this repository read access under "Manage Actions access". For newer scripts, log in with a
+token that has `write:packages`, push them, set `SCRIPTS_SHA256` in the workflow and regenerate both outputs:
+
+```sh
+cd /data/copy/AssetArchive-Dev/data/DST/data/databundles
+oras push "ghcr.io/41eks/dst-lua-scripts:$(sha256sum scripts.zip | cut -c1-12)" scripts.zip:application/zip
+```
 
 ## Baselines
 

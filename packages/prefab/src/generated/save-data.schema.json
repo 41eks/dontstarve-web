@@ -28,10 +28,12 @@
     "area_unlock",
     "areaaware",
     "armor",
+    "atriumritualorgantracker",
     "attackdodger",
     "attunable",
     "attuner",
     "aura",
+    "autojiggle",
     "autosaver",
     "autoterraformer",
     "avengingghost",
@@ -107,6 +109,8 @@
     "channelcastable",
     "channelcaster",
     "chargingreticule",
+    "charlie_tracker",
+    "charliearenawatcher",
     "charliecutscene",
     "chessunlocks",
     "childspawner",
@@ -142,6 +146,7 @@
     "cookiecutterdrill",
     "cooldown",
     "corpsepersistmanager",
+    "corruption",
     "counter",
     "crabkingspawner",
     "craftingstation",
@@ -169,6 +174,7 @@
     "deerclopsspawner",
     "deerherding",
     "deerherdspawner",
+    "deflectable",
     "deployable",
     "deployhelper",
     "desolationspawner",
@@ -334,6 +340,7 @@
     "hunger",
     "hunger_replica",
     "hunter",
+    "iceskater",
     "incinerator",
     "incrementalproducer",
     "inkable",
@@ -350,6 +357,7 @@
     "inventoryitemtemperature",
     "itemaffinity",
     "itemmimic",
+    "itemmimicconfig",
     "itemstore",
     "itemweigher",
     "joustsource",
@@ -369,6 +377,7 @@
     "lavaarenamusic",
     "leader",
     "leaderrollcall",
+    "leafpilemanager",
     "lighter",
     "lightningblocker",
     "lightpostpartner",
@@ -572,6 +581,7 @@
     "rider_replica",
     "riftspawner",
     "riftthralltype",
+    "rockybossspawner",
     "rooted",
     "ropebridgemanager",
     "roseinspectable",
@@ -607,6 +617,7 @@
     "shadowthrall_mimics",
     "shadowthrallmanager",
     "shard_autosaver",
+    "shard_charlieinfo",
     "shard_clock",
     "shard_daywalkerspawner",
     "shard_mermkingwatcher",
@@ -680,6 +691,8 @@
     "staffsanity",
     "stageactingprop",
     "stageactor",
+    "stalkerinspectable",
+    "stalkermanager",
     "steeringwheel",
     "steeringwheeluser",
     "stewer",
@@ -693,6 +706,8 @@
     "stunnable",
     "submersible",
     "summoningitem",
+    "sweepable",
+    "sweeper",
     "symbolswapdata",
     "tackler",
     "tacklesketch",
@@ -745,15 +760,14 @@
     "vanish_on_sleep",
     "vase",
     "vasedecoration",
-    "vault_floor_helper",
-    "vault_teleporter",
     "vaultmusiclistener",
     "vaultorbteleportdestination",
     "vaultorbteleporter",
-    "vaultroom",
-    "vaultroommanager",
     "vaulttorchgrid",
     "vinebridgemanager",
+    "virtualroommanager",
+    "virtualroomset",
+    "virtualroomteleporter",
     "wagboss_tracker",
     "wagpunk_arena_manager",
     "wagpunk_floor_helper",
@@ -805,6 +819,7 @@
     "worldsettings",
     "worldsettingstimer",
     "worldstate",
+    "worldstaticlayouts",
     "worldtemperature",
     "worldvoter",
     "worldwind",
@@ -836,14 +851,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/abigail.lua:703"
+          "x-dst-lua": "prefabs/abigail.lua:705"
         },
         "gestalt": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/abigail.lua:704"
+          "x-dst-lua": "prefabs/abigail.lua:706"
         }
       },
       "required": [
@@ -1148,7 +1163,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/ancient_husks.lua:24"
+          "x-dst-lua": "prefabs/ancient_husks.lua:29"
         }
       },
       "additionalProperties": false
@@ -1409,14 +1424,14 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/archive_props.lua:204"
+          "x-dst-lua": "prefabs/archive_props.lua:205"
         },
         "storyprogress": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/archive_props.lua:199"
+          "x-dst-lua": "prefabs/archive_props.lua:200"
         }
       },
       "required": [
@@ -1439,7 +1454,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/archive_props.lua:881"
+          "x-dst-lua": "prefabs/archive_props.lua:882"
         }
       },
       "required": [
@@ -1497,31 +1512,26 @@
       "title": "AtriumGateSaveData",
       "type": "object",
       "properties": {
-        "can_spawn_charlie_hand_keystone": {
-          "type": "boolean",
-          "x-dst-sources": [
-            "static"
-          ],
-          "x-dst-lua": "prefabs/atrium_gate.lua:487"
-        },
         "launch_key": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/atrium_gate.lua:489"
+          "x-dst-lua": "prefabs/atrium_gate.lua:567"
         },
         "ritual_state": {
           "type": "number",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/atrium_gate.lua:565"
         },
         "vault_key_socketed": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/atrium_gate.lua:486"
+          "x-dst-lua": "prefabs/atrium_gate.lua:564"
         }
       },
       "required": [
@@ -1584,45 +1594,6 @@
       },
       "required": [
         "animid"
-      ],
-      "additionalProperties": false
-    },
-    "atriummarker_gate_center": {
-      "title": "AtriummarkerGateCenterSaveData",
-      "type": "object",
-      "properties": {
-        "virtualroomset": {
-          "type": "object",
-          "properties": {
-            "currentroomname": {
-              "type": "string",
-              "examples": [
-                "virtualroomlobby"
-              ]
-            },
-            "roomsavedata": {
-              "type": [
-                "array",
-                "object"
-              ],
-              "properties": {}
-            },
-            "version": {
-              "type": "number"
-            }
-          },
-          "required": [
-            "currentroomname",
-            "roomsavedata",
-            "version"
-          ],
-          "x-dst-sources": [
-            "save"
-          ]
-        }
-      },
-      "required": [
-        "virtualroomset"
       ],
       "additionalProperties": false
     },
@@ -1851,7 +1822,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/beequeen.lua:282"
+          "x-dst-lua": "prefabs/beequeen.lua:288"
         }
       },
       "additionalProperties": false
@@ -2246,14 +2217,18 @@
         "_vampireinitialized": {
           "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/bunnyman.lua:322"
         },
         "vampire": {
           "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/bunnyman.lua:321"
         }
       },
       "required": [
@@ -2292,6 +2267,19 @@
         "rotation",
         "scale"
       ],
+      "additionalProperties": false
+    },
+    "buzzardspawner": {
+      "title": "BuzzardspawnerSaveData",
+      "type": "object",
+      "properties": {
+        "childspawner": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/buzzardspawner.lua:328"
+        }
+      },
       "additionalProperties": false
     },
     "campfire": {
@@ -2563,7 +2551,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/cartography_prototyper.lua:43"
+          "x-dst-lua": "prefabs/cartography_prototyper.lua:54"
         }
       },
       "additionalProperties": false
@@ -2814,6 +2802,43 @@
       },
       "additionalProperties": false
     },
+    "charlie_boss": {
+      "title": "CharlieBossSaveData",
+      "type": "object",
+      "properties": {
+        "looted": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/charlie_boss.lua:639"
+        }
+      },
+      "additionalProperties": false
+    },
+    "charlie_boss_trial": {
+      "title": "CharlieBossTrialSaveData",
+      "type": "object",
+      "properties": {
+        "dreadstonespikes": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/charlie_boss_trial.lua:208"
+        },
+        "unstable": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/charlie_boss_trial.lua:204"
+        }
+      },
+      "required": [
+        "dreadstonespikes",
+        "unstable"
+      ],
+      "additionalProperties": false
+    },
     "charlie_stage_post": {
       "title": "CharlieStagePostSaveData",
       "type": "object",
@@ -2836,6 +2861,26 @@
       },
       "required": [
         "loaded"
+      ],
+      "additionalProperties": false
+    },
+    "charliearena_spike": {
+      "title": "CharliearenaSpikeSaveData",
+      "type": "object",
+      "properties": {
+        "variation": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/charliearena_spike.lua:227"
+        }
+      },
+      "required": [
+        "variation"
       ],
       "additionalProperties": false
     },
@@ -2961,7 +3006,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/hound.lua:757"
+          "x-dst-lua": "prefabs/hound.lua:763"
         }
       },
       "additionalProperties": false
@@ -3095,13 +3140,13 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:552"
+          "x-dst-lua": "prefabs/crabking.lua:554"
         },
         "cannontowers": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:563"
+          "x-dst-lua": "prefabs/crabking.lua:565"
         },
         "damagetotal": {
           "type": "number",
@@ -3109,13 +3154,13 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:587"
+          "x-dst-lua": "prefabs/crabking.lua:589"
         },
         "freezetime": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:595"
+          "x-dst-lua": "prefabs/crabking.lua:597"
         },
         "healthpercent": {
           "type": "number",
@@ -3123,20 +3168,20 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:584"
+          "x-dst-lua": "prefabs/crabking.lua:586"
         },
         "icewall": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:591"
+          "x-dst-lua": "prefabs/crabking.lua:593"
         },
         "keystones": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:574"
+          "x-dst-lua": "prefabs/crabking.lua:576"
         },
         "socketed": {
           "type": [
@@ -3148,7 +3193,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:541"
+          "x-dst-lua": "prefabs/crabking.lua:543"
         },
         "socketedslot": {
           "type": [
@@ -3160,7 +3205,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:542"
+          "x-dst-lua": "prefabs/crabking.lua:544"
         },
         "socketlist": {
           "type": "array",
@@ -3171,7 +3216,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/crabking.lua:540"
+          "x-dst-lua": "prefabs/crabking.lua:542"
         }
       },
       "required": [
@@ -3276,14 +3321,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/daywalker.lua:986"
+          "x-dst-lua": "prefabs/daywalker.lua:990"
         },
         "looted": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/daywalker.lua:987"
+          "x-dst-lua": "prefabs/daywalker.lua:991"
         }
       },
       "additionalProperties": false
@@ -3367,15 +3412,13 @@
         "animnum": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "save",
             "static"
           ],
           "x-dst-lua": "prefabs/dead_sea_bones.lua:38"
         }
       },
-      "required": [
-        "animnum"
-      ],
       "additionalProperties": false
     },
     "deciduoustree": {
@@ -3630,6 +3673,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "save",
             "static"
           ],
@@ -3638,6 +3682,7 @@
         "stump": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/driftwood_trees.lua:154"
@@ -3652,6 +3697,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/driftwood_trees.lua:151"
@@ -3659,6 +3705,7 @@
         "stump": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/driftwood_trees.lua:154"
@@ -3673,6 +3720,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/driftwood_trees.lua:151"
@@ -3680,6 +3728,7 @@
         "stump": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/driftwood_trees.lua:154"
@@ -3844,14 +3893,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:262"
+          "x-dst-lua": "prefabs/eyeofterror.lua:265"
         },
         "leftday": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:266"
+          "x-dst-lua": "prefabs/eyeofterror.lua:269"
         }
       },
       "additionalProperties": false
@@ -4473,7 +4522,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/fruitfly.lua:99"
+          "x-dst-lua": "prefabs/fruitfly.lua:100"
         }
       },
       "additionalProperties": false
@@ -4488,7 +4537,7 @@
             "runtime",
             "static"
           ],
-          "x-dst-lua": "prefabs/fruitfly.lua:511"
+          "x-dst-lua": "prefabs/fruitfly.lua:513"
         }
       },
       "additionalProperties": false
@@ -4530,13 +4579,12 @@
         "wasperishing": {
           "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/gelblob_storage.lua:142"
         }
       },
-      "required": [
-        "wasperishing"
-      ],
       "additionalProperties": false
     },
     "gemsocket": {
@@ -4641,7 +4689,23 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/giftsurprise.lua:38"
+          "x-dst-lua": "prefabs/giftsurprise.lua:39"
+        }
+      },
+      "required": [
+        "creature"
+      ],
+      "additionalProperties": false
+    },
+    "giftsurprisenojiggle": {
+      "title": "GiftsurprisenojiggleSaveData",
+      "type": "object",
+      "properties": {
+        "creature": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/giftsurprise.lua:39"
         }
       },
       "required": [
@@ -4664,6 +4728,13 @@
             "static"
           ],
           "x-dst-lua": "prefabs/gingerbreadhouse.lua:81"
+        },
+        "burnt": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/gingerbreadhouse.lua:84"
         }
       },
       "required": [
@@ -4957,7 +5028,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/graveurn.lua:151"
+          "x-dst-lua": "prefabs/graveurn.lua:152"
         }
       },
       "required": [
@@ -5203,20 +5274,20 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:300"
+          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:304"
         },
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:296"
+          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:300"
         },
         "tea_product": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:304"
+          "x-dst-lua": "prefabs/hermitcrab_teashop.lua:308"
         }
       },
       "additionalProperties": false
@@ -5502,6 +5573,23 @@
       ],
       "additionalProperties": false
     },
+    "king_cane": {
+      "title": "KingCaneSaveData",
+      "type": "object",
+      "properties": {
+        "gem": {
+          "type": "string",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/king_cane.lua:237"
+        }
+      },
+      "required": [
+        "gem"
+      ],
+      "additionalProperties": false
+    },
     "kitcoonden": {
       "title": "KitcoondenSaveData",
       "type": "object",
@@ -5606,25 +5694,35 @@
       "type": "object",
       "properties": {
         "build": {
-          "type": "string",
+          "type": [
+            "number",
+            "string"
+          ],
           "examples": [
             "none",
             "red",
             "yellow"
           ],
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/leafpile.lua:476"
         },
         "leafsize": {
-          "type": "string",
+          "type": [
+            "number",
+            "string"
+          ],
           "examples": [
             "large",
             "medium"
           ],
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/leafpile.lua:473"
         }
       },
       "required": [
@@ -5886,7 +5984,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/fruitfly.lua:99"
+          "x-dst-lua": "prefabs/fruitfly.lua:100"
         }
       },
       "additionalProperties": false
@@ -6038,6 +6136,57 @@
           "x-dst-lua": "prefabs/malbatross.lua:312"
         }
       },
+      "additionalProperties": false
+    },
+    "mapscroll_crabking": {
+      "title": "MapscrollCrabkingSaveData",
+      "type": "object",
+      "properties": {
+        "whirlpoolscroll": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/mapscroll.lua:174"
+        }
+      },
+      "required": [
+        "whirlpoolscroll"
+      ],
+      "additionalProperties": false
+    },
+    "mapscroll_pirate": {
+      "title": "MapscrollPirateSaveData",
+      "type": "object",
+      "properties": {
+        "whirlpoolscroll": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/mapscroll.lua:174"
+        }
+      },
+      "required": [
+        "whirlpoolscroll"
+      ],
+      "additionalProperties": false
+    },
+    "mapscroll_sharkboi": {
+      "title": "MapscrollSharkboiSaveData",
+      "type": "object",
+      "properties": {
+        "whirlpoolscroll": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/mapscroll.lua:174"
+        }
+      },
+      "required": [
+        "whirlpoolscroll"
+      ],
       "additionalProperties": false
     },
     "marbleshrub": {
@@ -6319,27 +6468,27 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/mermking.lua:435"
+          "x-dst-lua": "prefabs/mermking.lua:497"
         },
         "guards_available": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/mermking.lua:431"
+          "x-dst-lua": "prefabs/mermking.lua:493"
         },
         "max_hunger": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/mermking.lua:427"
+          "x-dst-lua": "prefabs/mermking.lua:489"
         },
         "task_remaining": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/mermking.lua:443"
+          "x-dst-lua": "prefabs/mermking.lua:505"
         }
       },
       "additionalProperties": false
@@ -6485,7 +6634,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/monkey.lua:396"
+          "x-dst-lua": "prefabs/monkey.lua:391"
         }
       },
       "additionalProperties": false
@@ -6538,7 +6687,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/monkeyisland_portal.lua:312"
+          "x-dst-lua": "prefabs/monkeyisland_portal.lua:320"
         }
       },
       "additionalProperties": false
@@ -6683,20 +6832,20 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/moonbase.lua:531"
+          "x-dst-lua": "prefabs/moonbase.lua:570"
         },
         "staffname": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/moonbase.lua:533"
+          "x-dst-lua": "prefabs/moonbase.lua:572"
         },
         "staffuse": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/moonbase.lua:534"
+          "x-dst-lua": "prefabs/moonbase.lua:573"
         }
       },
       "additionalProperties": false
@@ -7549,21 +7698,36 @@
       "title": "PigguardSaveData",
       "type": "object",
       "properties": {
+        "_frankeninitialized": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/pigman.lua:706"
+        },
         "_pigtokeninitialized": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/pigman.lua:553"
+          "x-dst-lua": "prefabs/pigman.lua:705"
         },
         "build": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/pigman.lua:552"
+          "x-dst-lua": "prefabs/pigman.lua:704"
+        },
+        "franken": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/pigman.lua:703"
         }
       },
       "required": [
+        "_frankeninitialized",
         "_pigtokeninitialized",
         "build"
       ],
@@ -7592,7 +7756,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/pighouse.lua:274"
+          "x-dst-lua": "prefabs/pighouse.lua:288"
         }
       },
       "additionalProperties": false
@@ -7604,17 +7768,18 @@
         "_frankeninitialized": {
           "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/pigman.lua:706"
         },
         "_pigtokeninitialized": {
           "type": "boolean",
           "x-dst-sources": [
-            "runtime",
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/pigman.lua:553"
+          "x-dst-lua": "prefabs/pigman.lua:705"
         },
         "build": {
           "type": "string",
@@ -7627,17 +7792,18 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/pigman.lua:552"
+          "x-dst-lua": "prefabs/pigman.lua:704"
         },
         "franken": {
           "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "save",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/pigman.lua:703"
         }
       },
       "required": [
-        "_pigtokeninitialized",
         "build"
       ],
       "additionalProperties": false
@@ -8132,6 +8298,35 @@
       },
       "additionalProperties": false
     },
+    "queen_torch": {
+      "title": "QueenTorchSaveData",
+      "type": "object",
+      "properties": {
+        "lit": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/queen_torch.lua:217"
+        },
+        "thrower": {
+          "type": "object",
+          "properties": {
+            "brightnessmod": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "brightnessmod"
+          ],
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/queen_torch.lua:215"
+        }
+      },
+      "additionalProperties": false
+    },
     "rabbithole": {
       "title": "RabbitholeSaveData",
       "type": "object",
@@ -8155,7 +8350,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/rabbithouse.lua:128"
+          "x-dst-lua": "prefabs/rabbithouse.lua:161"
         }
       },
       "additionalProperties": false
@@ -8497,7 +8692,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/rocky.lua:154"
+          "x-dst-lua": "prefabs/rocky.lua:261"
         }
       },
       "required": [
@@ -8986,7 +9181,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/seastack.lua:95"
+          "x-dst-lua": "prefabs/seastack.lua:96"
         },
         "tinted": {
           "type": "boolean",
@@ -8994,7 +9189,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/seastack.lua:96"
+          "x-dst-lua": "prefabs/seastack.lua:97"
         }
       },
       "required": [
@@ -9040,7 +9235,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadow_battleaxe.lua:497"
+          "x-dst-lua": "prefabs/shadow_battleaxe.lua:501"
         }
       },
       "additionalProperties": false
@@ -9133,21 +9328,21 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadow_pillar.lua:235"
+          "x-dst-lua": "prefabs/shadow_pillar.lua:237"
         },
         "hasplatform": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadow_pillar.lua:236"
+          "x-dst-lua": "prefabs/shadow_pillar.lua:238"
         },
         "variation": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadow_pillar.lua:234"
+          "x-dst-lua": "prefabs/shadow_pillar.lua:236"
         }
       },
       "additionalProperties": false
@@ -9161,7 +9356,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadow_pillar.lua:537"
+          "x-dst-lua": "prefabs/shadow_pillar.lua:540"
         }
       },
       "additionalProperties": false
@@ -9252,14 +9447,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadowthrall_centipede.lua:451"
+          "x-dst-lua": "prefabs/shadowthrall_centipede.lua:448"
         },
         "ready_to_spawn": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadowthrall_centipede.lua:450"
+          "x-dst-lua": "prefabs/shadowthrall_centipede.lua:447"
         }
       },
       "additionalProperties": false
@@ -9273,7 +9468,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/shadowthrall_mouth.lua:142"
+          "x-dst-lua": "prefabs/shadowthrall_mouth.lua:161"
         }
       },
       "additionalProperties": false
@@ -9366,65 +9561,88 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:568"
+          "x-dst-lua": "prefabs/sharkboi.lua:603"
         },
         "brightness": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:564"
+          "x-dst-lua": "prefabs/sharkboi.lua:599"
         },
         "brow": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:565"
+          "x-dst-lua": "prefabs/sharkboi.lua:600"
         },
         "hue": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:563"
+          "x-dst-lua": "prefabs/sharkboi.lua:598"
         },
         "mane": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:566"
+          "x-dst-lua": "prefabs/sharkboi.lua:601"
         },
         "reward": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:569"
+          "x-dst-lua": "prefabs/sharkboi.lua:604"
+        },
+        "skaterhatgiven": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/sharkboi.lua:606"
         },
         "sketchgiven": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:570"
+          "x-dst-lua": "prefabs/sharkboi.lua:605"
         },
         "stock": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:572"
+          "x-dst-lua": "prefabs/sharkboi.lua:608"
         },
         "voice": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi.lua:567"
+          "x-dst-lua": "prefabs/sharkboi.lua:602"
         }
       },
+      "additionalProperties": false
+    },
+    "sharkboi_arena_shadow": {
+      "title": "SharkboiArenaShadowSaveData",
+      "type": "object",
+      "properties": {
+        "item": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/sharkboi_arena_shadow.lua:144"
+        }
+      },
+      "required": [
+        "item"
+      ],
       "additionalProperties": false
     },
     "sharkboi_ice_hazard": {
@@ -9461,21 +9679,21 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi_icespike.lua:271"
+          "x-dst-lua": "prefabs/sharkboi_icespike.lua:277"
         },
         "variation": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi_icespike.lua:269"
+          "x-dst-lua": "prefabs/sharkboi_icespike.lua:275"
         },
         "worked": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sharkboi_icespike.lua:276"
+          "x-dst-lua": "prefabs/sharkboi_icespike.lua:282"
         }
       },
       "additionalProperties": false
@@ -9490,6 +9708,26 @@
             "static"
           ],
           "x-dst-lua": "prefabs/shellweaver.lua:173"
+        }
+      },
+      "additionalProperties": false
+    },
+    "shrouden": {
+      "title": "ShroudenSaveData",
+      "type": "object",
+      "properties": {
+        "changearena": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/shrouden.lua:741"
+        },
+        "looted": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/shrouden.lua:747"
         }
       },
       "additionalProperties": false
@@ -9520,7 +9758,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/singingshell.lua:107"
+          "x-dst-lua": "prefabs/singingshell.lua:102"
         }
       },
       "required": [
@@ -9569,6 +9807,23 @@
           "x-dst-sources": [
             "save"
           ]
+        }
+      },
+      "required": [
+        "variation"
+      ],
+      "additionalProperties": false
+    },
+    "singingshell_wintersfeastbug": {
+      "title": "SingingshellWintersfeastbugSaveData",
+      "type": "object",
+      "properties": {
+        "variation": {
+          "type": "number",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/singingshell_wintersfeastbug.lua:99"
         }
       },
       "required": [
@@ -9765,7 +10020,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/sketch.lua:74"
+          "x-dst-lua": "prefabs/sketch.lua:80"
         },
         "sketchitem": {
           "type": "string",
@@ -9781,7 +10036,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/sketch.lua:76"
+          "x-dst-lua": "prefabs/sketch.lua:82"
         }
       },
       "required": [
@@ -10270,21 +10525,21 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/temp_beta_msg.lua:21"
+          "x-dst-lua": "prefabs/temp_beta_msg.lua:30"
         },
         "killtime": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/temp_beta_msg.lua:20"
+          "x-dst-lua": "prefabs/temp_beta_msg.lua:29"
         },
         "ver": {
           "type": "string",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/temp_beta_msg.lua:17"
+          "x-dst-lua": "prefabs/temp_beta_msg.lua:26"
         }
       },
       "required": [
@@ -10339,7 +10594,7 @@
             "save",
             "static"
           ],
-          "x-dst-lua": "prefabs/tentacle_pillar.lua:503"
+          "x-dst-lua": "prefabs/tentacle_pillar.lua:513"
         }
       },
       "additionalProperties": false
@@ -10512,7 +10767,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/torch.lua:383"
+          "x-dst-lua": "prefabs/torch.lua:402"
         },
         "thrower": {
           "type": "object",
@@ -10531,7 +10786,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/torch.lua:381"
+          "x-dst-lua": "prefabs/torch.lua:400"
         }
       },
       "additionalProperties": false
@@ -10545,7 +10800,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/trap_fumarole.lua:517"
+          "x-dst-lua": "prefabs/trap_fumarole.lua:519"
         }
       },
       "additionalProperties": false
@@ -10735,7 +10990,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/tumbleweed.lua:313"
+          "x-dst-lua": "prefabs/tumbleweed.lua:325"
         }
       },
       "additionalProperties": false
@@ -10795,7 +11050,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:909"
+          "x-dst-lua": "prefabs/eyeofterror.lua:913"
         }
       },
       "required": [
@@ -10811,14 +11066,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:262"
+          "x-dst-lua": "prefabs/eyeofterror.lua:265"
         },
         "leftday": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:266"
+          "x-dst-lua": "prefabs/eyeofterror.lua:269"
         }
       },
       "additionalProperties": false
@@ -10831,14 +11086,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:262"
+          "x-dst-lua": "prefabs/eyeofterror.lua:265"
         },
         "leftday": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/eyeofterror.lua:266"
+          "x-dst-lua": "prefabs/eyeofterror.lua:269"
         }
       },
       "additionalProperties": false
@@ -10993,7 +11248,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/vault_pillar_guard.lua:484"
+          "x-dst-lua": "prefabs/vault_pillar_guard.lua:488"
         }
       },
       "additionalProperties": false
@@ -11007,7 +11262,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/vault_pillar_guard.lua:740"
+          "x-dst-lua": "prefabs/vault_pillar_guard.lua:744"
         }
       },
       "additionalProperties": false
@@ -11021,7 +11276,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/vault_runes.lua:21"
+          "x-dst-lua": "prefabs/vault_runes.lua:25"
         }
       },
       "additionalProperties": false
@@ -11035,14 +11290,14 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/vault_statues.lua:59"
+          "x-dst-lua": "prefabs/vault_statues.lua:80"
         },
         "scene": {
           "type": "string",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/vault_statues.lua:60"
+          "x-dst-lua": "prefabs/vault_statues.lua:81"
         }
       },
       "additionalProperties": false
@@ -11079,45 +11334,14 @@
       "title": "VaultTeleporterSaveData",
       "type": "object",
       "properties": {
-        "virtualroomteleporter": {
-          "type": "object",
-          "properties": {
-            "direction": {
-              "type": "string",
-              "examples": [
-                "IN",
-                "N",
-                "OUT"
-              ]
-            },
-            "roomsetname": {
-              "type": "string",
-              "examples": [
-                "VAULT"
-              ]
-            },
-            "shuffleddirection": {
-              "type": "string",
-              "examples": [
-                "IN",
-                "N",
-                "OUT"
-              ]
-            }
-          },
-          "required": [
-            "direction",
-            "roomsetname",
-            "shuffleddirection"
-          ],
+        "broken": {
+          "type": "boolean",
           "x-dst-sources": [
-            "save"
-          ]
+            "static"
+          ],
+          "x-dst-lua": "prefabs/vault_teleporter.lua:514"
         }
       },
-      "required": [
-        "virtualroomteleporter"
-      ],
       "additionalProperties": false
     },
     "vault_torch": {
@@ -11139,86 +11363,22 @@
       },
       "additionalProperties": false
     },
-    "vaultmarker_lobby_center": {
-      "title": "VaultmarkerLobbyCenterSaveData",
-      "type": "object",
-      "properties": {
-        "virtualroomset": {
-          "type": "object",
-          "properties": {
-            "currentroomname": {
-              "type": "string",
-              "examples": [
-                "virtualroomlobby"
-              ]
-            },
-            "roomsavedata": {
-              "type": [
-                "array",
-                "object"
-              ],
-              "properties": {}
-            },
-            "version": {
-              "type": "number"
-            }
-          },
-          "required": [
-            "currentroomname",
-            "roomsavedata",
-            "version"
-          ],
-          "x-dst-sources": [
-            "save"
-          ]
-        }
-      },
-      "required": [
-        "virtualroomset"
-      ],
-      "additionalProperties": false
-    },
     "vaultmarker_vault_center": {
       "title": "VaultmarkerVaultCenterSaveData",
       "type": "object",
       "properties": {
-        "virtualroomset": {
+        "vaultroom": {
           "type": "object",
           "properties": {
-            "currentroomname": {
+            "room": {
               "type": "string",
               "examples": [
                 "mask1"
               ]
-            },
-            "originalfloortiles": {
-              "type": "array",
-              "items": {
-                "type": [
-                  "number",
-                  "string"
-                ],
-                "examples": [
-                  "x"
-                ]
-              }
-            },
-            "roomsavedata": {
-              "type": [
-                "array",
-                "object"
-              ],
-              "properties": {}
-            },
-            "version": {
-              "type": "number"
             }
           },
           "required": [
-            "currentroomname",
-            "originalfloortiles",
-            "roomsavedata",
-            "version"
+            "room"
           ],
           "x-dst-sources": [
             "save"
@@ -11226,7 +11386,7 @@
         }
       },
       "required": [
-        "virtualroomset"
+        "vaultroom"
       ],
       "additionalProperties": false
     },
@@ -11335,42 +11495,42 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1298"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1305"
         },
         "hostile": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1295"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1302"
         },
         "reset": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1302"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1309"
         },
         "shattered": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1301"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1308"
         },
         "socketed": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1300"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1307"
         },
         "threat": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wagboss_robot.lua:1296"
+          "x-dst-lua": "prefabs/wagboss_robot.lua:1303"
         }
       },
       "additionalProperties": false
@@ -11590,7 +11750,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wanderingtrader.lua:392"
+          "x-dst-lua": "prefabs/wanderingtrader.lua:401"
         }
       },
       "additionalProperties": false
@@ -11643,13 +11803,13 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wargshrine.lua:245"
+          "x-dst-lua": "prefabs/wargshrine.lua:250"
         },
         "torch": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wargshrine.lua:247"
+          "x-dst-lua": "prefabs/wargshrine.lua:252"
         }
       },
       "additionalProperties": false
@@ -12219,6 +12379,45 @@
       },
       "additionalProperties": false
     },
+    "wintersfeastbug": {
+      "title": "WintersfeastbugSaveData",
+      "type": "object",
+      "properties": {
+        "followermemory": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/wintersfeastbug.lua:179"
+        }
+      },
+      "additionalProperties": false
+    },
+    "wintersfeastcandle": {
+      "title": "WintersfeastcandleSaveData",
+      "type": "object",
+      "properties": {
+        "eventstate": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/wintersfeastcandle.lua:626"
+        },
+        "hascheer": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/wintersfeastcandle.lua:629"
+        },
+        "pendinggifttypes": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/wintersfeastcandle.lua:632"
+        }
+      },
+      "additionalProperties": false
+    },
     "wintersfeastoven": {
       "title": "WintersfeastovenSaveData",
       "type": "object",
@@ -12227,9 +12426,26 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wintersfeastoven.lua:298"
+          "x-dst-lua": "prefabs/wintersfeastoven.lua:281"
         }
       },
+      "additionalProperties": false
+    },
+    "witchbroom": {
+      "title": "WitchbroomSaveData",
+      "type": "object",
+      "properties": {
+        "living": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/witchbroom.lua:121"
+        }
+      },
+      "required": [
+        "living"
+      ],
       "additionalProperties": false
     },
     "woby_commands_classified": {
@@ -12353,7 +12569,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:328"
+          "x-dst-lua": "prefabs/worm_boss.lua:391"
         },
         "headlootdropped": {
           "type": "object",
@@ -12368,20 +12584,20 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:302"
+          "x-dst-lua": "prefabs/worm_boss.lua:365"
         },
         "lootspots": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:305"
+          "x-dst-lua": "prefabs/worm_boss.lua:368"
         },
         "luck_num": {
           "type": "number",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:316"
+          "x-dst-lua": "prefabs/worm_boss.lua:379"
         },
         "new_chunk_pos": {
           "type": "object",
@@ -12396,13 +12612,78 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:321"
+          "x-dst-lua": "prefabs/worm_boss.lua:384"
         },
         "state": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/worm_boss.lua:297"
+          "x-dst-lua": "prefabs/worm_boss.lua:360"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "worm_boss_shadow": {
+      "title": "WormBossShadowSaveData",
+      "type": "object",
+      "properties": {
+        "chunks": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:391"
+        },
+        "headlootdropped": {
+          "type": "object",
+          "properties": {
+            "x": {},
+            "z": {}
+          },
+          "required": [
+            "x",
+            "z"
+          ],
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:365"
+        },
+        "lootspots": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:368"
+        },
+        "luck_num": {
+          "type": "number",
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:379"
+        },
+        "new_chunk_pos": {
+          "type": "object",
+          "properties": {
+            "x": {},
+            "z": {}
+          },
+          "required": [
+            "x",
+            "z"
+          ],
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:384"
+        },
+        "state": {
+          "x-dst-sources": [
+            "static"
+          ],
+          "x-dst-lua": "prefabs/worm_boss.lua:360"
         }
       },
       "required": [
@@ -12472,31 +12753,31 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_backupbody.lua:831"
+          "x-dst-lua": "prefabs/wx78_backupbody.lua:835"
         },
         "is_planar": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_backupbody.lua:834"
+          "x-dst-lua": "prefabs/wx78_backupbody.lua:838"
         },
         "is_possessed": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_backupbody.lua:833"
+          "x-dst-lua": "prefabs/wx78_backupbody.lua:837"
         },
         "maxcharge": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_backupbody.lua:832"
+          "x-dst-lua": "prefabs/wx78_backupbody.lua:836"
         },
         "saved_stats": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_backupbody.lua:835"
+          "x-dst-lua": "prefabs/wx78_backupbody.lua:839"
         }
       },
       "required": [
@@ -12575,27 +12856,27 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_scanner.lua:801"
+          "x-dst-lua": "prefabs/wx78_scanner.lua:802"
         },
         "scanned_prefab": {
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_scanner.lua:808"
+          "x-dst-lua": "prefabs/wx78_scanner.lua:809"
         },
         "schematic": {
           "type": "string",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_scanner.lua:793"
+          "x-dst-lua": "prefabs/wx78_scanner.lua:794"
         },
         "turned_off": {
           "type": "boolean",
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_scanner.lua:797"
+          "x-dst-lua": "prefabs/wx78_scanner.lua:798"
         }
       },
       "additionalProperties": false
@@ -12609,7 +12890,7 @@
           "x-dst-sources": [
             "static"
           ],
-          "x-dst-lua": "prefabs/wx78_scanner.lua:1061"
+          "x-dst-lua": "prefabs/wx78_scanner.lua:1063"
         }
       },
       "additionalProperties": false
