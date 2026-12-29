@@ -593,6 +593,9 @@ export function createStateDrafter(
     const isNew = !declared && isOwn && receiver === 'component';
     // A task drafts as Lua writes it, whatever type the port keeps it as: the port adapts it.
     const isTask = fact(target)?.receiver === 'Task';
+    if (receiver === 'component' && !isOwn && !isPortedComponent(owner)) {
+      return unportedWrite(target, rhs, value, base);
+    }
     if (
       isNew
         ? ported?.unreadable.has(name) || ported?.methods.has(name)
@@ -632,6 +635,25 @@ export function createStateDrafter(
           : value;
     const path = `${base}${receiver === 'component' && target.base.type === 'MemberExpression' ? '!.' : '.'}${name}`;
     return write === 'set' ? { call: `${path}.set(${code})` } : { place: path, value: code };
+  }
+
+  /**
+   * A write of a field of another component that is not ported, under its Lua name: `x.components.sheltered!.mounted =
+   * false`. A value of no known type, a function, a length and a field with a property setter keep the hole.
+   */
+  function unportedWrite(target, rhs, value, base) {
+    const name = target.identifier.name;
+    const isNil = rhs.type === 'NilLiteral';
+    const given = isNil ? ['undefined'] : allTypes(rhs);
+    const { unit, valueType, arity } = fact(rhs) ?? {};
+    const isLength =
+      ['dst', 'dst²', 'world', 'world²'].includes(unit) ||
+      (namesLength(name) && given?.includes('number') && rhs.value !== 0);
+    if (!given || isLength || valueType === 'function' || arity || site(target).setter) {
+      return undefined;
+    }
+    const member = target.base.type === 'MemberExpression' ? '!.' : '.';
+    return { place: `${base}${member}${name}`, value: isNil ? 'undefined' : value };
   }
 
   /** An assignment of any number of targets, each written as it is alone. */

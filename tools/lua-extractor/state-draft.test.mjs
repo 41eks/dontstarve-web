@@ -858,3 +858,34 @@ end`;
     ],
   );
 });
+
+test('a field write of an unported component says so and drafts, unless a setter, length or unknown value is in it', () => {
+  const root = mkdtempSync(join(tmpdir(), 'unported-'));
+  try {
+    mkdirSync(join(root, 'components'));
+    writeFileSync(
+      join(root, 'components/exampleshelter.lua'),
+      `local function onlevel(self, level) self.inst:PushEvent("level") end
+local ExampleShelter = Class(function(self, inst) self.inst = inst; self.mounted = false; self.level = 1 end, nil, { level = onlevel })
+return ExampleShelter`,
+    );
+    const source = `local function f(inst, other)
+  inst.components.exampleshelter.mounted = false
+  inst.components.exampleshelter.mounted = nil
+  inst.components.exampleshelter.level = 2
+  inst.components.exampleshelter.range = 4
+  inst.components.exampleshelter.mounted = other.foo
+  inst.components.exampleshelter.fn = function() end
+  inst.components.health.nofadeout = true
+end`;
+    const output = emitPrefabScaffold(source, 'prefabs/example.lua', { ...options, luaRoot: root });
+    assert.match(output, /write exampleshelter\.mounted: boolean \(component exampleshelter is not ported\)/);
+    assert.doesNotMatch(output, /component [Hh]ealth is not ported/);
+    assert.deepEqual(
+      [...output.matchAll(/\/\/ JS draft: (.*exampleshelter.*)/g)].map(([, draft]) => draft),
+      ['inst.components.exampleshelter!.mounted = false;', 'inst.components.exampleshelter!.mounted = undefined;'],
+    );
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
