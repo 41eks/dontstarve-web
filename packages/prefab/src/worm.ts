@@ -128,11 +128,6 @@ export class WormInstance extends PrefabInstance {
   GetDeathLootLevel() {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetFourFaced projects the rotation onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 68-90
@@ -398,7 +393,7 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 279-284. Not ported (Lua 281-283): yots_worm's override build. Lua 285-286 are the scrapbook's.
   inst.AnimState.DeclareAnimationAssets([CONFIG.animationArchive], sprites.archives);
@@ -514,8 +509,6 @@ export function wormPrefabs(world: WormWorld): Record<typeof WORM_ID, PrefabEnti
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

@@ -146,12 +146,6 @@ export class FruitDragonInstance extends PrefabInstance implements FruitDragonSt
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** A fruit dragon another one reads: only fruit dragons carry the "fruitdragon" tag. */
@@ -620,8 +614,8 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
   inst.AddSoundEmitter();
   // Lua 382, 385
   inst.AddDynamicShadow().SetSize(2, 0.75);
-  // Lua 385: Transform:SetFourFaced.
-  inst.setRotation(0);
+  // Lua 385
+  inst.SetFourFaced();
 
   // Lua 387: MakeCharacterPhysics is the definition's physics. Lua 389-391: SetBank / SetBuild are the definition's
   // assets; the build and symbols AnimState declares are drawn from inst.AnimState.
@@ -773,8 +767,6 @@ export function fruitDragonPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

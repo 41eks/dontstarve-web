@@ -573,6 +573,9 @@ function SetShatterLevel(inst: PrefabInstance, level: number): void {
   inst.sprite.playOnce(anim, () => inst.remove());
 }
 
+/** fx.lua MakeFx: the Transform method of an entry's facings. */
+const SET_FACED = { 4: 'SetFourFaced', 6: 'SetSixFaced', 8: 'SetEightFaced' } as const;
+
 export function worldFxSpawner(manager: Pick<PrefabEntityManager<string, PrefabInstance>, 'spawn'>): WorldFx {
   return {
     spawn: (prefab, position, scale, rotation, animScale) => {
@@ -581,11 +584,11 @@ export function worldFxSpawner(manager: Pick<PrefabEntityManager<string, PrefabI
         fx.setScale(...scale);
       }
       if (rotation !== undefined) {
-        fx.setRotation(rotation);
         const facings = (FX_PREFABS as Readonly<Record<string, FxDefinition>>)[prefab]?.facings;
         if (facings) {
-          fx.sprite.setFacingRotation(rotation, facings);
+          fx[SET_FACED[facings]]();
         }
+        fx.setRotation(rotation);
       }
       if (animScale) {
         fx.sprite.setAnimScale(...animScale);

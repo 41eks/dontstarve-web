@@ -111,12 +111,6 @@ export class ShadowThrallHandsInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading four-faced (Transform:SetFourFaced).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 30-55
@@ -284,7 +278,7 @@ function fn(
   // Lua 197, 202
   inst.AddDynamicShadow().SetSize(2, 1);
   inst.physicsRadiusOverride = CONFIG.physics.radiusOverride;
-  inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
+  inst.SetFourFaced();
 
   // Lua 205-209
   for (const tag of CONFIG.tags) {
@@ -403,8 +397,6 @@ export function shadowThrallHandsPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

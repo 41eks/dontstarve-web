@@ -53,8 +53,7 @@ export class AlterguardianHatEquipped {
         instance.addTag('FX');
         instance.addTag('DECOR');
         instance.persists = false;
-        // Transform:SetNoFaced()
-        instance.sprite.setFacing(0);
+        instance.SetNoFaced();
       },
       owner.status,
     );

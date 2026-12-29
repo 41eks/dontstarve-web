@@ -92,7 +92,7 @@ const lightAssets = (data: WallData | WallItemData) =>
  * SetMultColour, for the hay wall, needs the sprite's own material copies (its assetOptions' colour).
  */
 function declareWallArt(inst: PrefabInstance, data: WallData): void {
-  inst.sprite.setFacingRotation(0);
+  inst.SetEightFaced();
   if ('multColour' in data) {
     inst.sprite.setColour(data.multColour);
   }

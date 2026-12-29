@@ -68,7 +68,7 @@ const idle = { name: 'animover', fn: (inst: CarratGraph['inst']) => inst.sg.goTo
 const physicsOn = (inst: CarratGraph['inst']) => inst.physics.SetActive(true);
 const sixFaced = (inst: CarratGraph['inst']) => {
   physicsOn(inst);
-  inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
+  inst.SetSixFaced();
 };
 // Lua 13-21
 const beefalotest = luaFunction('beefalotest', (inst: Inst) => {
@@ -161,7 +161,7 @@ const states: StateDefinition<Inst, Name>[] = [
       inst.components.locomotor?.StopMoving();
       inst.physics.Stop();
       inst.physics.SetActive(false);
-      inst.sprite.setFacing(0);
+      inst.SetNoFaced();
       inst.AnimState.PlayAnimation(clips.submerge.name, false);
     },
     timeline: [
@@ -179,7 +179,7 @@ const states: StateDefinition<Inst, Name>[] = [
     tags: ['busy', 'noattack', 'noelectrocute'],
     onenter(inst) {
       inst.physics.SetActive(false);
-      inst.sprite.setFacing(0);
+      inst.SetNoFaced();
       inst.AnimState.PlayAnimation(clips.planted.name, false);
       inst.GoToSubmerged(inst);
     },

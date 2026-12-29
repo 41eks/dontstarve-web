@@ -117,22 +117,6 @@ export class MandrakeActiveInstance extends PrefabInstance implements MandrakeSt
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetNoFaced, which SGMandrake's death state calls on inst.
-  SetNoFaced(): void {
-    this.sprite.setFacing(0);
-  }
-
-  // conventions-allow instance-method: Transform:SetFourFaced, which SGMandrake's death.onexit calls on inst.
-  SetFourFaced(): void {
-    this.sprite.setFacingRotation(this.transform.rotation, CONFIG.facings);
-  }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** mandrake_active.lua DEATH_TIMER. */
@@ -324,8 +308,8 @@ function fn(world: MandrakeActiveWorld, position: ReadonlyVector3, sprites: { re
   inst.AddSoundEmitter();
   // Lua 142, 147
   inst.AddDynamicShadow().SetSize(1.75, 0.5);
-  // Lua 146: Transform:SetFourFaced.
-  inst.setRotation(0);
+  // Lua 146
+  inst.SetFourFaced();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
@@ -416,8 +400,6 @@ export function mandrakeActivePrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

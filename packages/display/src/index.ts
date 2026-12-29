@@ -5,6 +5,7 @@ export { SpriteResources, prewarmCachedBuilds } from './spriteResources';
 export {
   SpriteState,
   type ArchiveSpriteCommands,
+  type FacingMode,
   type PrefabStatus,
   type SpriteDeclaration,
   type SpriteJson,

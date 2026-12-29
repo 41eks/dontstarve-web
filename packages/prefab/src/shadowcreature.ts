@@ -154,12 +154,6 @@ export class ShadowCreatureInstance extends PrefabInstance implements ShadowCrea
   SpawnFx(prefab: 'shadow_teleport_out', point: Vector3): void {
     this.shadowWorld.fx.spawn(prefab, point);
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 4);
-  }
 }
 
 /** Lua 10-14. */
@@ -431,7 +425,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   for (const tag of data.tags) {
     inst.addTag(tag);
@@ -524,7 +518,6 @@ export function shadowCreaturePrefabs(
       followBody: true,
     },
     // A heading set before spawning is the transform's rotation, which SetRotation's facing follows.
-    onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, 4),
   });
   return { crawlinghorror: define('crawlinghorror'), terrorbeak: define('terrorbeak') };
 }

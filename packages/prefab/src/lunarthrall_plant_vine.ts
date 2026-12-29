@@ -94,12 +94,6 @@ export class LunarThrallVineInstance extends PrefabInstance {
   ChooseAction?(): void;
   setweakstate?(weak: boolean): void;
 
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with the six facings of SetSixFaced.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
-
   // conventions-allow instance-method: inst.makeweak (Lua 620), which the stategraph calls on a nub.
   makeweak(headplant?: LunarThrallVineEndInstance): void {
     makeweak(this, headplant);
@@ -231,6 +225,7 @@ function MakeVine<Inst extends LunarThrallVineInstance>(
 ): Inst {
   inst.BindWorld(world);
   inst.AddSoundEmitter();
+  inst.SetSixFaced();
   const bankTimings = (bank: string) => (bank === CONFIG.weak.bank ? WEAK : THIN);
   inst.animstate = new AnimPlayback(THIN.lengths, name => inst.PushEvent(name), THIN.frameRates);
   inst.onRemove(() => inst.animstate.dispose());
@@ -538,8 +533,6 @@ export function lunarThrallVinePrefabs(
     assets: LUNARTHRALL_PLANT_VINE_ART,
     // The plant's tint, SetMultColour.
     assetOptions: { colour: [1, 1, 1] as [number, number, number] },
-    onSpawned: (inst: LunarThrallVineInstance) =>
-      inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
   };
   return {
     [LUNARTHRALL_PLANT_VINE_ID]: { fn: (_position, sprites) => vinefn(world, sprites), ...look },

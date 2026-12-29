@@ -617,7 +617,7 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
     name: 'lavae',
     tags: ['busy'],
     onenter: inst => {
-      inst.SetFacings(2);
+      inst.SetTwoFaced();
       inst.components.locomotor.StopMoving();
       inst.AnimState.PlayAnimation(clips.vomit.name);
       inst.vomitfx = inst.SpawnVomitFx(inst.getPosition(), inst.rotation);
@@ -638,7 +638,7 @@ const states: StateDefinition<Inst, Name, DragonflySpec>[] = [
     ],
     events: [toIdle],
     onexit: inst => {
-      inst.SetFacings(6);
+      inst.SetSixFaced();
       if (inst.vomitfx) {
         inst.vomitfx.remove();
       }

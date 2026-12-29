@@ -111,12 +111,6 @@ export abstract class FruitFlyEntity extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with four facings (Lua 64).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** Lua 56-76: common. The physics (Lua 66) and the bank (Lua 68) are the definition's. */
@@ -144,7 +138,7 @@ export function common<Inst extends FruitFlyEntity>(
   inst.AddSoundEmitter();
   // Lua 62: each fly sets its size.
   inst.AddDynamicShadow();
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 70-73
   inst.addTag('flying');
@@ -228,6 +222,4 @@ export const FRUITFLY_DEFINITION = {
     radius: CONFIG.physics.radius,
     followBody: true,
   },
-  // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-  onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
 } satisfies Pick<PrefabEntityDefinition<FruitFlyEntity>, 'physics' | 'onSpawned'>;

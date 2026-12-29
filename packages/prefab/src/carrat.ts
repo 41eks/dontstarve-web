@@ -111,13 +111,6 @@ export class CarratInstance extends ItemEntity {
   DropDeathLoot() {
     this.components.lootdropper?.DropLoot(this.getPosition());
   }
-  // conventions-allow instance-method: Transform six-faced mode except while burrowing
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    if (!this._is_burrowed && this.sg?.stateName !== 'submerge') {
-      this.sprite.setFacingRotation(degrees, CONFIG.facings);
-    }
-  }
 }
 
 // Lua 84-111. The separate worldgen prefab only overrides carrot_parts.
@@ -314,7 +307,7 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.DynamicShadow.Enable(false);
     MakeCharacterPhysics(inst, CONFIG.mass, CONFIG.radius);
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, held: !CONFIG.initialLoop, billboard: true });
-    inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
+    inst.SetSixFaced();
     inst.AnimState.DeclareAnimationAssets(CONFIG.animations, world.sprites.archives);
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);

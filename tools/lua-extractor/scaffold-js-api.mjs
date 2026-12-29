@@ -809,10 +809,10 @@ export function markNonEntityLocals(source, fn) {
 }
 
 /** The TS form lua-api-map.md gives an EntityScript method call on an entity, or undefined for any other call. */
-export function draftEntityCall(node, self, drafter) {
+export function draftEntityCall(node, self, drafter, isKnown = false) {
   const { base } = node;
   const method = base.type === 'MemberExpression' && base.indexer === ':' && ENTITY_METHODS.get(base.identifier.name);
-  if (!method || !isEntityReceiver(base.base)) {
+  if (!method || !(isKnown || isEntityReceiver(base.base))) {
     return undefined;
   }
   let args = node.arguments;

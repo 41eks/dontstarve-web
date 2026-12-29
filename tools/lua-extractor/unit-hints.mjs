@@ -118,6 +118,28 @@ const DISTANCE = new Set(['Dist', 'Length']);
 
 const COMPARISONS = new Set(['<', '<=', '>', '>=']);
 
+/** Whether a call gives a squared distance, by its name. */
+export const isSquaredDistance = node => node.type === 'CallExpression' && SQUARED_DISTANCE.has(calleeName(node.base));
+
+/**
+ * A squared length in DST units as one in world units: `dstUnitsToWorld(x) ** 2` for `x * x`, and any other, such as
+ * `r * r + 1`, times the square of a unit. `write(node)` gives the code of a number, or undefined.
+ */
+export function squaredWorldLength(node, write) {
+  if (node.type === 'BinaryExpression' && node.operator === '*') {
+    const [left, right] = [node.left, node.right].map(write);
+    if (left !== undefined && left === right) {
+      return `dstUnitsToWorld(${left}) ** 2`;
+    }
+  }
+  const code = write(node);
+  if (code === undefined) {
+    return undefined;
+  }
+  const isBare = node.type !== 'BinaryExpression' || /^\([^()]*\)$/.test(code);
+  return `${isBare ? code : `(${code})`} * dstUnitsToWorld(1) ** 2`;
+}
+
 const text = (source, node) => source.slice(...node.range).replace(/\s+/g, ' ');
 
 function calleeName(base) {
@@ -234,12 +256,11 @@ export function unitHints(source, node) {
         const value = text(source, limit);
         note(value, `${value} is compared with a distance in DST units; write dstUnitsToWorld(${value}).`);
       }
-      const squared = side => side.type === 'CallExpression' && SQUARED_DISTANCE.has(calleeName(side.base));
       // A variable named as a squared length only marks a number it is compared with.
       const squaredName = side => SQUARED_LENGTH_NAME.test(variableName(side) ?? '');
-      const other = squared(child.left)
+      const other = isSquaredDistance(child.left)
         ? child.right
-        : squared(child.right)
+        : isSquaredDistance(child.right)
           ? child.left
           : squaredName(child.left) && isLengthLiteral(child.right)
             ? child.right

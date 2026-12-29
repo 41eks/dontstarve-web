@@ -172,13 +172,6 @@ export class BeefaloInstance extends PrefabInstance implements BeefaloBrainInst 
   random(): number {
     return this.randomSource();
   }
-
-  /** Transform:SetRotation; Transform:SetSixFaced draws the heading with six facings. */
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which locomotor and FaceEntity call on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 6);
-  }
 }
 
 /** OnResetBeard; brushable, domestication and skins are not ported. has_beard and the shaved build follow the beard's hairy memo. */
@@ -411,7 +404,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
       inst.addTag(tag);
     }
   }
-  inst.setRotation(0);
+  inst.SetSixFaced();
 
   const beard = addComponent(inst, 'beard', Beard, {
     secondsUntilNextDay: now => world.secondsUntilNextDay(now),
@@ -589,8 +582,6 @@ export function beefaloPrefabs(
         radius: CONFIG.physics.radius,
       },
       onSpawned: inst => {
-        // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-        inst.setRotation(inst.transform.rotation);
         inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst, world) });
       },
     },

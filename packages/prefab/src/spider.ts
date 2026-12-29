@@ -248,11 +248,6 @@ export class SpiderInstance extends ItemEntity {
   IsVisualGroundAtPoint(point: ReadonlyVector3): boolean {
     return this.itemWorld.map?.isVisualGroundAtPoint(point) ?? true;
   }
-  // conventions-allow instance-method: Transform:SetFourFaced draws the heading with four facings
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /**
@@ -846,9 +841,9 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 578, 583
     inst.AddDynamicShadow().SetSize(1.5, 0.5);
     MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
-    // Lua 585: Transform:SetFourFaced, in setRotation.
+    // Lua 585
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, billboard: true });
-    inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
+    inst.SetFourFaced();
     // Lua 587-600: the tags before scrapbook_deps, in the recorded order.
     for (const t of CONFIG.tags.slice(0, 11)) {
       inst.addTag(t);

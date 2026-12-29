@@ -103,7 +103,6 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
   /** The angle around the target the team keeps this one at (SGshadowthrall_horns SetTeamAttackCooldown). */
   formation?: number;
   displaynamefn?: Lua.DisplayNameFn;
-  private facings: 4 | 8 = CONFIG.facings;
 
   // conventions-allow instance-method: GetTime(), read by the brain and the stategraph.
   getTime(): number {
@@ -123,24 +122,6 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
   // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
   GetDeathLootLevel(): number {
     return 0;
-  }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with the current facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, this.facings);
-  }
-
-  // conventions-allow instance-method: Transform:SetFourFaced.
-  SetFourFaced(): void {
-    this.facings = 4;
-    this.sprite.setFacingRotation(this.rotation, 4);
-  }
-
-  // conventions-allow instance-method: Transform:SetEightFaced.
-  SetEightFaced(): void {
-    this.facings = 8;
-    this.sprite.setFacingRotation(this.rotation, this.facings);
   }
 }
 
@@ -419,8 +400,6 @@ export function shadowThrallHornsPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

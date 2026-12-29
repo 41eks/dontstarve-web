@@ -49,7 +49,7 @@ export function bindLua(chunk) {
 
   // Lexical variables, not groups: holding one value does not make two callbacks identical.
   const listeners = new Map();
-  const listener = fn => ({ fn, events: new Set(), sources: new Set() });
+  const listener = fn => ({ fn, events: new Set(), sources: new Set(), handles: false });
   const reassigned = new Set();
   const fields = new Map();
   const declare = (node, scope) => {
@@ -133,9 +133,21 @@ export function bindLua(chunk) {
     const method =
       node.base.type === 'MemberExpression' && node.base.indexer === ':' ? node.base.identifier.name : undefined;
     const listen = method === 'ListenForEvent' && [2, 3].includes(node.arguments.length);
-    const callback = listen || method === 'RemoveEventCallback';
+    // A stategraph's `EventHandler("e", fn)` calls fn(inst, data) too, with the graph's entity.
+    const handler =
+      node.base.type === 'Identifier' &&
+      node.base.name === 'EventHandler' &&
+      !scope.has('EventHandler') &&
+      node.arguments.length === 2 &&
+      stringValue(node.arguments[0]) !== undefined;
+    const callback = listen || handler || method === 'RemoveEventCallback';
     const args = node.arguments.map((argument, index) => value(argument, scope, callback && index === 1));
     if (!method) {
+      const handled = handler && listeners.get(args[1]);
+      if (handled) {
+        handled.events.add(stringValue(node.arguments[0]));
+        handled.handles = true;
+      }
       value(node.base, scope);
       return create();
     }
@@ -259,15 +271,15 @@ export function bindLua(chunk) {
 
   block(chunk.body, new Map());
   const listenerSources = new Map();
-  for (const { fn, events, sources } of listeners.values()) {
-    if (!sources.size) {
+  for (const { fn, events, sources, handles } of listeners.values()) {
+    if (!sources.size && !handles) {
       continue;
     }
     const [inst, data] = fn.parameters;
     const instance = inst && bound.get(inst);
     // The code may use the first parameter as something else (its kind in the type table), or assign it.
     const kind = inst && nodeKind(inst);
-    if (instance && !reassigned.has(instance.variable) && (kind === undefined || kind === 'entity')) {
+    if (instance && !handles && !reassigned.has(instance.variable) && (kind === undefined || kind === 'entity')) {
       listenerSources.set(fn, sources);
       // Only a single stable lexical binding can also stand for a captured outer variable.
       const [source] = sources;

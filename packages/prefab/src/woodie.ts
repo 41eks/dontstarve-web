@@ -642,7 +642,11 @@ function CustomSetSkinMode(inst: PlayerInstance, skinmode: string): void {
   if (data.debuffsymbol !== undefined) {
     inst.components.debuffable?.SetFollowSymbol(...data.debuffsymbol);
   }
-  inst.sprite.setFacingRotation(inst.sprite.sprite.value.facingRotation ?? 0, data.facings === 8 ? 8 : 4);
+  if (data.facings === 8) {
+    inst.SetEightFaced();
+  } else {
+    inst.SetFourFaced();
+  }
 }
 
 // Not ported (Lua 1143-1183): UpdateShadowDominanceState and RecalculateWereformSpeed, which only skills change.

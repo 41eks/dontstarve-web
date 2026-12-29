@@ -311,8 +311,7 @@ end`;
   // A callback argument keeps the hole: the TS signature decides its parameters.
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
   assert.match(output, /API map: entity:AddTransform has no TS call/);
-  assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
-  assert.match(output, /API map: Transform:SetFourFaced .*at run time, .* calls inst\.SetFourFaced\(\)/);
+  assert.match(notes, /inst\.SetFourFaced\(\);/);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
@@ -509,7 +508,7 @@ test('engine handles separate declarations from adapters and move the transform 
   assert.match(output, /\ninst.physics.SetCapsule\(1, 2\);/);
   assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);
   assert.match(notes, /inst.copyPosition\(target.getPosition\(\)\); inst.physics.Teleport\(\)/);
-  assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|SetSixFaced|OnHit|components.Physics/);
+  assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|OnHit|components.Physics/);
   assert.match(notes, /const frames: number = inst.sprite.numFrames/);
   assert.match(output, /State: engine-retained write DynamicShadow.size/);
   assert.match(output, /State: engine-retained write Transform.facing/);
@@ -887,5 +886,77 @@ end`;
     );
   } finally {
     rmSync(root, { recursive: true });
+  }
+});
+
+test('the data of an EventHandler has the fields that EntityEventData declares, unless the function is called too', () => {
+  const graph = extra => `local function onattack(inst, data)
+  inst.sg:GoToState(not (data.target ~= nil and data.target:IsValid()) and "idle" or "attack")
+end
+${extra}
+local events = { EventHandler("doattack", onattack) }
+return StateGraph("example", {}, events, "idle")`;
+  const emit = extra => emitSourceScaffold(graph(extra), 'stategraphs/SGexample.lua', 'onattack', [], options);
+  assert.match(
+    drafts(emit('')),
+    /goToState\(\(!\(\(data\.target !== undefined\) && data\.target\.isValid\(\)\) \? "idle" : "attack"\)\);/,
+  );
+  assert.equal(drafts(emit('local function other(inst) onattack(inst, {}) end')), '');
+});
+
+test('a squared distance is compared in world units, and with a number of unknown unit it keeps the hole', () => {
+  const output = emitSourceScaffold(
+    `local function pick(inst, target, range)
+  inst:Say(inst:GetDistanceSqToInst(target) < 4 * 4 and "a" or "b")
+  if inst:GetDistanceSqToInst(target) <= 3 * 3 + 1 then return 1 end
+  if 9 > inst:GetDistanceSqToInst(target) then return 2 end
+  if inst:GetDistanceSqToInst(target) > 0 then return 3 end
+  if inst:GetDistanceSqToInst(target) < range * range then return 4 end
+end`,
+    'prefabs/newthing.lua',
+    'pick',
+    [],
+    options,
+  );
+  const code = output.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ');
+  assert.match(code, /<= \(\(3 \* 3\) \+ 1\) \* dstUnitsToWorld\(1\) \*\* 2/);
+  assert.match(code, /9 \* dstUnitsToWorld\(1\) \*\* 2 > /);
+  assert.match(code, /> 0\b/);
+  assert.match(code, /TODO<number>\(6\) < TODO<number>\(6\)/);
+  assert.match(output, /import \{ dstUnitsToWorld \} from '@dontstarve-web\/animation\/units';/);
+  assert.match(drafts(output), /GetDistanceSqToInst\(target\) <= \(\(3 \* 3\) \+ 1\) \* dstUnitsToWorld\(1\) \*\* 2/);
+});
+
+test('a local that starts as nil is the component a branch gives it, unless branches differ', () => {
+  const emit = (init, branch) =>
+    emitPrefabScaffold(
+      `local function f(inst)
+  ${init}
+  if inst.x then
+    ${branch}
+  end
+  if c then c:IsDead() end
+end`,
+      'prefabs/example.lua',
+      options,
+    );
+  for (const [init, branch] of [
+    ['local c = nil', 'c = inst.components.health'],
+    ['local c', 'c = inst.components.health'],
+    ['local c = nil', 'if inst.y then c = inst.components.health end'],
+  ]) {
+    const output = emit(init, branch);
+    assert.match(output, /let c: Health \| undefined;/);
+    assert.match(output, /State: component call Health\.IsDead\(\)/);
+    assert.match(drafts(output), /c\.IsDead\(\);/);
+  }
+  for (const [init, branch] of [
+    ['local c = nil', 'c = inst.components.health else c = inst.components.combat'],
+    ['local c = nil', 'c = inst.components.health if inst.y then c = inst.components.combat end'],
+    ['local c = 5', 'c = inst.components.health'],
+  ]) {
+    const output = emit(init, branch);
+    assert.doesNotMatch(output, /let c: Health/);
+    assert.match(output, /State: unknown call c:IsDead\(\)/);
   }
 });

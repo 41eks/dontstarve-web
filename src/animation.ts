@@ -81,7 +81,6 @@ export function createAnimationUpdater(model: THREE.Group) {
     const jumpProgress = createSignal<number | undefined>(undefined);
     sprite.setFrameSource({ name: 'jump', progress: readonlySignal(jumpProgress) });
     const direction = new THREE.Vector3();
-    const origin = new THREE.Vector3();
 
     return function listener() {
       direction.set(playerBody.velocity.x, 0, playerBody.velocity.z);
@@ -89,7 +88,7 @@ export function createAnimationUpdater(model: THREE.Group) {
       const isJumping = input.isPressed('Space') || !playerBody.canJump;
 
       if (isMoving) {
-        sprite.facePoint(origin, direction);
+        inst.ForceFacePoint(direction.add(inst.position));
       }
 
       startMovement(inst, isJumping ? 'jump' : isMoving ? (input.isPressed('ShiftLeft') ? 'run' : 'walk') : 'idle');

@@ -96,13 +96,6 @@ export class SewingMannequinInstance extends PrefabInstance {
   get id(): string {
     return String(this.entityId);
   }
-
-  /** Transform:SetRotation of a four-faced inst: the heading SetFourFaced draws with four facings. */
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which savedrotation calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** EQUIPSLOTS.HANDS / HEAD / BODY, as the project's equippable names them. */
@@ -244,8 +237,7 @@ function MakeMannequin(world: PrefabWorldContext, sprites: SpriteResources): { f
       inst.addTag(tag);
     }
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
-    // Transform:SetFourFaced.
-    inst.setRotation(0);
+    inst.SetFourFaced();
     for (const layer of CONFIG.hiddenLayers) {
       inst.AnimState.Hide(layer);
     }

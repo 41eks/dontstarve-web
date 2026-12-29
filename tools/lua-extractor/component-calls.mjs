@@ -85,7 +85,7 @@ const WORLD_SERVICES = {
 };
 /** Parameters that take the world units of a DST unit. Most default to 1, which is not the project's scale. */
 const LENGTH_UNITS = new Set(['unitsPerMeter', 'unitScale', 'worldScale']);
-const UNITS_MODULE = '@dontstarve-web/animation/units';
+export const UNITS_MODULE = '@dontstarve-web/animation/units';
 /** What the Lua constructor starts with, for a parameter that TS requires: equippable.lua 29, EQUIPSLOTS.HANDS. */
 const LUA_DEFAULTS = { EquipmentKind: '"hand"' };
 const LOOT_MODULE = 'packages/prefab/src/groundPrefab.ts';
@@ -353,7 +353,7 @@ export function stackSplit(node, context, callbackName) {
  * A number of literals, constants and `math.random`, as Lua calculates it: `3 * 2.2` for `TUNING.X_WALK_SPEED * 2.2`.
  * Undefined with any name in it, whose unit is not known here.
  */
-function dstNumber(node, constantOf) {
+export function dstNumber(node, constantOf) {
   if (node.type === 'NumericLiteral') {
     return String(node.value);
   }

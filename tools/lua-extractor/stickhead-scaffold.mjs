@@ -6,12 +6,14 @@ import { entityCall, knownArgument, persistsAssignment, pushCall } from './entit
 import { listenCall } from './listen-calls.mjs';
 import { constantValue, settingNotes } from './constant-values.mjs';
 import {
+  UNITS_MODULE,
   componentAssignment,
   componentCall,
   componentQuery,
   componentValue,
   componentField,
   componentLifecycle,
+  dstNumber,
   motorCall,
   speedAssignment,
   stackRemoval,
@@ -82,7 +84,7 @@ import {
 import { graphMemory, graphOf, graphStatement } from './graph-calls.mjs';
 import { isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import { createStateDrafter } from './state-draft.mjs';
-import { UNIT_IMPORT, returnsLength, unitHints } from './unit-hints.mjs';
+import { UNIT_IMPORT, isSquaredDistance, returnsLength, squaredWorldLength, unitHints } from './unit-hints.mjs';
 
 /** Whether a block ends by leaving the code after its `if`, as TS sees it. */
 function alwaysLeaves(statements) {
@@ -846,6 +848,18 @@ export function scaffoldFunctionBody(
     return field?.kind === 'number' && !field.optional
       ? { code: field.name, named: true }
       : valueCode(node, valueBinding, read, hole);
+  };
+  /** What a squared distance is compared with, in world units: a calculation of the Lua's literals and constants. */
+  hole.limit = (node, distance) => {
+    const isSquared = isSquaredDistance(distance) || drafts.unitOf?.(distance) === 'world²';
+    const code =
+      isSquared && node.value !== 0
+        ? squaredWorldLength(node, side => dstNumber(side, entityContext.lengthOf))
+        : undefined;
+    if (code !== undefined) {
+      componentTypes.set('dstUnitsToWorld', UNITS_MODULE);
+    }
+    return code;
   };
   hole.nullable = nullableField;
   hole.constant = scalarConstant;

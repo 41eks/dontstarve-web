@@ -153,12 +153,6 @@ export class HutchInstance extends PrefabInstance implements ChesterBrainInst {
   random(): number {
     return this.hutchWorld.random?.() ?? Math.random();
   }
-
-  // conventions-allow instance-method: Transform:SetRotation with SetFourFaced, read by the locomotor.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 function ShouldWakeUp(inst: HutchInstance, phase: WorldPhase): boolean {
@@ -552,7 +546,7 @@ function create_hutch(world: HutchWorld, sprites: SpriteResources): HutchInstanc
   inst.AnimState.SetBuild(CONFIG.forms.NORMAL.build);
   inst.AnimState.Hide(CONFIG.hiddenLayer);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.setRotation(0);
+  inst.SetFourFaced();
   SetNormalLight(inst);
 
   const combat = addComponent(inst, 'combat', Combat);
@@ -661,7 +655,6 @@ export function hutchPrefabs(world: HutchWorld) {
       },
     },
     onSpawned(inst) {
-      inst.setRotation(inst.transform.rotation);
       const container = inst.components.container;
       world.inventory.registerContainer(containerId(inst), container);
       const stopItems = container.ListenForItemEvents();

@@ -8,7 +8,6 @@ import {
   type ReadonlySignal,
   type Signal,
 } from '@dontstarve-web/signals';
-import * as THREE from 'three';
 import {
   hasOceanShading,
   NO_OCEAN_SHADING,
@@ -314,7 +313,8 @@ export interface ArchiveSpriteCommands {
   /** AnimState:SetFrame at `fraction` of the clip's frames, for a frame chosen before the art has loaded. */
   setFrameAt(fraction: number): void;
   setFacing(facing: number): void;
-  facePoint(from: THREE.Vector3, to: THREE.Vector3): void;
+  /** Transform:Set*Faced at this heading, in degrees: the display picks the view of it from its camera input. */
+  setFacingRotation(rotation: number, facingMode?: FacingMode): void;
   setColour(colour: readonly number[]): void;
   /** AnimState:SetMultColour(r, g, b, a): the colour and the opacity together. */
   setMultColour(colour: MultColour): void;
@@ -722,14 +722,6 @@ export class SpriteState
   setFacingRotation(rotation: number, facingMode: FacingMode = 8): void {
     if (rotation !== this.state.facingRotation || facingMode !== this.state.facingMode) {
       this.write({ facingRotation: rotation, facingMode, facing: undefined, mirrored: undefined });
-    }
-  }
-  /** World-space direction; coincident points preserve the previous logical heading. */
-  facePoint(from: THREE.Vector3, to: THREE.Vector3): void {
-    const x = to.x - from.x,
-      z = to.z - from.z;
-    if (x * x + z * z > 1e-8) {
-      this.setFacingRotation((Math.atan2(-z, x) * 180) / Math.PI, this.state.facingMode);
     }
   }
   setPlaybackRate(playbackRate: number): void {

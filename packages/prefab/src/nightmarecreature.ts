@@ -152,7 +152,6 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   ShouldKeepTarget?: (target: CombatInst) => boolean;
   /** SGruinsnightmare.lua SpawnDoubleHornAttack's SpawnPrefab. */
   SpawnHornAttack?: () => RuinsNightmareHornAttackInstance;
-  private facings: 4 | 8 = 4;
 
   /** child.GUID as childspawner saves it: the entity id its save record carries. */
   get id(): string {
@@ -172,24 +171,6 @@ export class NightmareCreatureInstance extends PrefabInstance implements ShadowC
   // conventions-allow instance-method: TheWorld.Map:IsPassableAtPoint, read by the hit state's teleport.
   IsPassableAtPoint(point: Vector3): boolean {
     return this.isPassableAtPoint(point);
-  }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with the current facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, this.facings);
-  }
-
-  // conventions-allow instance-method: Transform:SetFourFaced.
-  SetFourFaced(): void {
-    this.facings = 4;
-    this.sprite.setFacingRotation(this.transform.rotation, 4);
-  }
-
-  // conventions-allow instance-method: Transform:SetEightFaced.
-  SetEightFaced(): void {
-    this.facings = 8;
-    this.sprite.setFacingRotation(this.transform.rotation, this.facings);
   }
 
   /**
@@ -373,7 +354,7 @@ function fn(world: NightmareCreatureWorld, id: NightmareCreatureId): NightmareCr
   inst.AddSoundEmitter();
 
   // MakeCharacterPhysics is the definition's physics; RemovePhysicsColliders and the SANITY collision group follow.
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   inst.animstate = new AnimPlayback(new Map(Object.entries(creature.clipSeconds)), name => inst.PushEvent(name));
   inst.AnimState.BindPlayback(inst.animstate);
@@ -459,7 +440,6 @@ export function nightmareCreaturePrefabs(
       followBody: true,
     },
     // A heading set before spawning is the transform's rotation, which SetRotation's facing follows.
-    onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, 4),
   });
   return {
     crawlingnightmare: define('crawlingnightmare'),

@@ -125,11 +125,6 @@ export class LeifInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetFourFaced projects the rotation onto the sprite.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 21-36
@@ -270,7 +265,7 @@ function common_fn(
   inst.AddSoundEmitter();
   // Lua 98, 103
   inst.AddDynamicShadow().SetSize(4, 1.5);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 106-113
   for (const tag of CONFIG.tags) {
@@ -371,8 +366,6 @@ export function leifPrefabs(world: LeifWorld): Record<LeifId, PrefabEntityDefini
       radius: CONFIG.physics.radius,
       followBody: true,
     },
-    // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-    onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
   });
   return { [LEIF_ID]: definition(LEIF_ID), [LEIF_SPARSE_ID]: definition(LEIF_SPARSE_ID) };
 }

@@ -85,3 +85,15 @@ test('calls the ported CommonStates and CommonHandlers builders and names the ot
     "import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';",
   ]);
 });
+
+test('a named handler takes the data of its event', () => {
+  const output = emit(
+    'local function onattack(inst, data) inst.sg:GoToState("idle") end',
+    'local events = { EventHandler("doattack", onattack) }',
+    'return StateGraph("pig", {}, events, "idle")',
+  );
+  includes(output, [
+    `export function onattack(inst: Inst, data: EventData<'doattack'>): void {`,
+    'EventHandler<Inst, StateName, "doattack">("doattack", (inst, data) => onattack(inst, data))',
+  ]);
+});
