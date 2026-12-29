@@ -719,13 +719,16 @@ end`,
     'components/burnable.lua',
     options,
   );
-  const [helper, unknown, rest] = text.split(/^function unknownSelf|^class Burnable/m).map(drafts);
-  assert.match(helper, /const self = inst\.components\.burnable;/);
-  assert.match(helper, /self\.fastextinguish = true;/);
-  assert.equal(helper.match(/self\.KillFX\(\);/g).length, 2);
+  // `inst` is an entity, so what its component gives is code.
+  const [helper, unknown, rest] = text
+    .replace(/^\/\/ (?!JS draft).*$/gm, '')
+    .split(/^function unknownSelf|^class Burnable/m);
+  assert.match(helper, /let self = inst\.components\.burnable;/);
+  assert.match(helper, /self!?\.fastextinguish = true;/);
+  assert.equal(helper.match(/self!?\.KillFX\(\);/g).length, 2);
   // A `self` that nothing declares has no JS form.
-  assert.equal(unknown, '');
-  assert.match(rest, /this\.KillFX\(\);[^]*self\.fastextinguish = true;/);
+  assert.equal(drafts(unknown), '');
+  assert.match(rest, /this\.KillFX\(\);[^]*self!?\.fastextinguish = true;/);
   assert.doesNotMatch(rest, /this\.fastextinguish/);
 });
 

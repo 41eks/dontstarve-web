@@ -805,7 +805,9 @@ the statements does not matter: after `local n = p:Cross(p)`, a later `p:LengthS
 - A name that Vector3's own methods are called on, or that is added to a vector, is a `Vector3`.
 - A name passed as a tag or used with `..` and a string default is a `string`.
 - A name that a method only EntityScript has is called on, such as `HasTag`, or whose `components` are read, is an
-  entity: `PrefabInstance` in a prefab file, and elsewhere a constraint to the methods called,
+  entity: `PrefabInstance` in a prefab file and in the scaffold of a whole component, so that what the body does with it
+  (`reader.components.sanity !== undefined`, `reader.components.sanity!.DoDelta(...)`) is code. A port that needs less of
+  it narrows the type. Elsewhere it is a constraint to the methods called,
   `AttackerTypeUnknown extends { hasTag(tag: string): boolean }`. `IsValid`, `IsAsleep`, `PushEvent` and `Remove` are methods of
   other classes too and prove nothing.
 - A name that may be a number or a vector is `PosTypeUnknown extends number | Vector3`, and `self.pos - pos` is

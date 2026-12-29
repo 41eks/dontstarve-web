@@ -171,16 +171,18 @@ test('a component tested for nil is code where the entity type declares it, and 
   const component = emitComponentScaffold(
     `local Combat = Class(function(self, inst) self.inst = inst end)
 function Combat:Test(target)
-  if target.components.health ~= nil and target.components.combat ~= nil then return true end
+  if target.components.health ~= nil and target.components.projectile ~= nil then return true end
+  target.components.health:DoDelta(target.foo)
 end
 return Combat`,
     'components/combat.lua',
   );
-  assert.match(component, /TODO<Health \| undefined>\(3\) !== undefined/);
-  assert.match(component, /import type \{ Health \} from '\.\/health';/);
-  // The scaffold declares this class itself.
-  assert.match(component, /TODO<Combat \| undefined>\(3\) !== undefined/);
-  assert.doesNotMatch(component, /import type \{ Combat \}/);
+  // An entity that a component is given is a PrefabInstance too, so what follows from it is code.
+  assert.match(component, /Test\(target: PrefabInstance\)/);
+  assert.match(component, /\n\s*target\.components\.health !== undefined &&/);
+  assert.match(component, /\n\s*target\.components\.health!\.DoDelta\(TODO<number>\(4\)\);/);
+  assert.match(component, /TODO<Projectile \| undefined>\(3\) !== undefined/);
+  assert.match(component, /import type \{ Projectile \} from '\.\/projectile';/);
 });
 
 test('a module string used by a function is a constant, and sg is tested for nil as code', () => {
@@ -266,7 +268,7 @@ test('a module-level number is a constant when every use says that it is no leng
 test('a component file names its own class without arguments and no class that its own replica hides', () => {
   const source = `local Container = Class(function(self, inst) self.inst = inst end)
   function Container:Has(item)
-    if item.components.container ~= nil then return true end
+    if item.foo.components.container ~= nil then return true end
     if item.components.werebeast ~= nil then return true end
   end
   return Container`;

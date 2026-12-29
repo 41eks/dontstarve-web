@@ -279,7 +279,7 @@ export function emitClassFileScaffold(
     )[0].parameterNames;
     return {
       names,
-      ...parameterList(parameters, names, body, options),
+      ...parameterList(parameters, names, body, { entityType: OWNER.type, ...options }),
       forward: names.map((name, i) => (parameters[i].type === 'VarargLiteral' ? `...${name}` : name)),
     };
   };
@@ -345,6 +345,7 @@ export function emitClassFileScaffold(
       moved,
       prepared,
       jsDraft: true,
+      entityType: OWNER.type,
       self,
       scope,
       methods,
