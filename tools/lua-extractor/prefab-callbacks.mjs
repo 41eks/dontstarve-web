@@ -193,6 +193,12 @@ function instanceOf(file, id) {
   return match.entity && !others.length ? asMember(match) : undefined;
 }
 
+/**
+ * The member that an entity of a prefab of any file is. Where its class is not known, by a computed ID or two classes of
+ * the name, it is one of no known field, so that no field of the others is taken to be its own.
+ */
+export const prefabMember = (file, id) => instanceOf(file, id) ?? { from: 'unknown', fields: new Map() };
+
 function globalCall(node, name) {
   return (
     node?.type === 'CallExpression' && node.base.type === 'Identifier' && !node.base.isLocal && node.base.name === name
