@@ -205,12 +205,14 @@ label the other types. The text listing includes the same labels in brackets.
 | `runtime` | The hook sampled a value in Lua with no known scenario or stub origin. |
 | `static` | A call's argument, a local's assigned value or a return statement in the Lua gives the type (no sample). |
 | `runtime+static` | The Lua code adds types to the runtime samples, such as a call that leaves the parameter out. |
+| `usage` | No Lua sample or value types the slot; what the code's uses require does (`target:HasTag(x)`). |
+| `runtime+usage` | The hook saw only nil or an empty table, and the uses tell the rest (`EntityScript \| undefined`). |
 | `mixed` | Both scenario and stub samples contributed, with no independent Lua sample. |
 | `auto` | The exploration built the argument (see [Explore what the scenarios did not run](#explore-what-the-scenarios-did-not-run)). |
 | `unknown` | The hook saw no value. |
 
 A declaration takes precedence over samples. Otherwise the summary prefers runtime samples, with the static type
-added, when either is present. If only scenario or stub samples exist, their type remains visible with its source.
+added, when either is present, and what the uses require where those give only nil, an empty table or no type. If only scenario or stub samples exist, their type remains visible with its source.
 Treat those types as fixture data when writing an interface. A parameter with a declaration or several recorded
 sources also has an `observed` union of all recorded samples; static types are not samples and stay out of it.
 

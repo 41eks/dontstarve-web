@@ -485,6 +485,21 @@ main()`,
   assert.equal(helper.id, mergedHelper.id);
 });
 
+test('uses tell the rest of a slot the hook saw only nil in, and leave one it saw a value in', async t => {
+  const source = `local function clear(target) if target then target:HasTag("x") end end
+local function mark(target) if target ~= "name" then target:HasTag("x") end end
+local function negate(a) if a then return -a end end
+clear(nil)
+mark("name")
+negate(nil)`;
+  const [clear, mark, negate] = await recordSample(t, source, 'scope');
+  const given = ({ params: [{ type, source: from, observed }] }) => [type, from, observed];
+  assert.deepEqual(given(clear), ['EntityScript | undefined', 'runtime+usage', 'undefined']);
+  assert.deepEqual(given(mark), ['string', 'runtime', undefined]);
+  // A number or a vector says only what the value is not.
+  assert.deepEqual(given(negate), ['undefined', 'runtime', undefined]);
+});
+
 test('exploration answers methods the sandbox lacks from their TS declarations, and only those', async t => {
   const index = indexDeclarations(
     'stand.lua',

@@ -108,7 +108,8 @@ the only value is nil (`self:SetRod(nil)`, which the uses tell the rest of): a r
 passes. A number or a vector, and a number or a string, say only what a value is not and type nothing; a string or a
 list is a list. `typeByUses` in uses.mjs is the one place of these rules: the solver's reads, the type table and `typeOf`
 of file-types.mjs all go through it. Only `typeOf` asks for the constraint as it is (`loose`): `-a` gives
-`number | Vector3` there, which the scaffolds tell from no type, and `unknown` in the table. A slot given only values of no known type waits for the usage stage, as one without evidence does, so a
+`number | Vector3` there, which the scaffolds tell from no type, and `unknown` in the table. Runtime samples go through it too: a slot the hook saw
+only nil in is `runtime+usage`, `EntityScript | undefined`. A slot given only values of no known type waits for the usage stage, as one without evidence does, so a
 value other slots took from it cannot outlast what its uses make it. A write that reads its own field
 (`self.x = self.x or y`) reads the field's other writes.
 

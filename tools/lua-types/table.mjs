@@ -22,8 +22,9 @@ function mergeSamples(into, samples) {
 
 /**
  * The type of one slot. A declaration wins. Otherwise the Lua evidence: what the hook sampled in Lua (`runtime`) and
- * what the code passes, assigns or returns (`static`); a static type adds to the runtime one. Only without either
- * does a scenario's or stand-in's sample give the type, labelled with that source.
+ * what the code passes, assigns or returns (`static`); a static type adds to the runtime one, and what the uses require
+ * (`usage`) stands beside them where they give only nil, an empty table or no type. Only without any of these does a
+ * scenario's or stand-in's sample give the type, labelled with that source.
  */
 function summary(samples = {}, declaration, returned = 0, usage = undefined) {
   let { static: code, ...recordedSamples } = samples;
@@ -33,11 +34,14 @@ function summary(samples = {}, declaration, returned = 0, usage = undefined) {
     return { type: declaration, source: 'declaration', ...(all ? { observed: typeText(all) } : {}) };
   }
   const { runtime } = recordedSamples;
-  // What its uses narrow it to types a slot that no recording or code does.
-  const given = fromSlot(code);
-  const used = runtime ? given : typeByUses(given, usage);
-  if (used !== given) {
-    return { type: textOf(used), source: 'usage', ...(all ? { observed: typeText(all) } : {}) };
+  const observed = all ? { observed: typeText(all) } : {};
+  // Without a recording, what its uses require types a slot that the code does not (typeByUses).
+  if (!runtime) {
+    const given = fromSlot(code);
+    const used = typeByUses(given, usage);
+    if (used !== given) {
+      return { type: textOf(used), source: 'usage', ...observed };
+    }
   }
   if (!all && !code) {
     return { type: 'unknown', source: 'unknown' };
@@ -56,6 +60,12 @@ function summary(samples = {}, declaration, returned = 0, usage = undefined) {
     selected = mergeSlot(mergeSlot(undefined, runtime), code);
     const adds = code && Object.keys(code.atoms).some(atom => !runtime?.atoms[atom]);
     source = !runtime ? 'static' : adds ? 'runtime+static' : 'runtime';
+    // The hook saw only nil or an empty table: the uses tell the rest, as the solver reads the slot.
+    const given = fromSlot(selected);
+    const used = runtime ? typeByUses(given, usage) : given;
+    if (used !== given) {
+      return { type: textOf(used), source: `${source}+usage`, ...observed };
+    }
   } else {
     selected = all;
     source = sources.length === 1 ? sources[0] : 'mixed';
