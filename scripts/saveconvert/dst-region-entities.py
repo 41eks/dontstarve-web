@@ -867,7 +867,7 @@ def storage(slot_count, *, upgraded_skins=True, **saved):
     """An item container building: container.lua OnSave writes items by one-based slot (`slot_count` is the containers.lua
     widget's); the building component holds no saved state."""
     return entity({**saved, 'container': container(slot_count)}, defaults={'container': {}}, base={'building': {}},
-                  order=('container', 'building'), skins=building_skins(upgraded_skins))
+                  order=('container', 'building', *saved), skins=building_skins(upgraded_skins))
 
 
 def equipment_entity(prefab: str) -> Entity:
@@ -1606,9 +1606,10 @@ ENTITIES = {
                             defaults={'container': {}}, base={'building': {}},
                             order=('container', 'building', 'lunarhailbuildup', 'oceantrawler'),
                             onload=(burnt_structure('container'),), skins=building_skins()),
-    # icebox.lua / saltbox.lua: neither has its own OnSave, and preserver.lua saves nothing.
+    # icebox.lua / saltbox.lua: neither has its own OnSave, and preserver.lua saves nothing. MakeSnowCovered's hail saves
+    # its own record (saltbox: TUNING.LUNARHAIL_BUILDUP_TOTAL_WORK_AMOUNT_SMALL).
     'icebox': storage(9),
-    'saltbox': storage(9),
+    'saltbox': storage(9, lunarhailbuildup=lunar_hail_buildup(2, keep=True)),
     # dragonfly_chest.lua has no OnSave of its own and cannot burn. Its upgrade permits oversized stacks that the current
     # container cannot restore: an upgraded chest is not imported (skippedEntities), preserving the source save.
     'dragonflychest': storage(12, upgraded_skins=False,

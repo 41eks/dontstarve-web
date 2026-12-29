@@ -11,7 +11,7 @@ import { Container } from '../../componets/src/container';
 import { IsCookingIngredient } from '../../componets/src/cooking';
 import { isOceanFishItem } from '../../componets/src/oceanfishdef';
 import { isBookCabinetItem } from './books';
-import { isCookableItem } from './cookableItems';
+import { isCookableItem, isSaltBoxItem } from './cookableItems';
 import itemCatalog from './groundItems.json' with { type: 'json' };
 import { PrefabInstance } from './prefabInstance';
 import { addComponent, removeComponent } from './components';
@@ -40,15 +40,7 @@ export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabI
           }
           return true;
         })
-      : // containers.lua params.bookstation.itemtestfn: item:HasTag("bookcabinet_item").
-        new StorageSlot(
-          prefab === 'bookstation'
-            ? (_spec, itemId) => itemId !== undefined && isBookCabinetItem(itemId)
-            : // params.dragonflyfurnace.itemtestfn: not item:HasTag("irreplaceable").
-              prefab === 'dragonflyfurnace'
-              ? (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId)
-              : undefined,
-        );
+      : new StorageSlot(storageItemTest(prefab));
   // SpawnSaveRecord of each content, in the building's world.
   const loadItem = (record: InventoryStack) => spawnWorldItem(inst, record);
   const container = addComponent(
@@ -62,6 +54,22 @@ export function createBuildingContainer(prefab: StorageBuildingId, inst: PrefabI
   container.type = definition.type;
   container.SetNumSlots(definition.slotCount);
   return container;
+}
+
+/** containers.lua params[prefab].itemtestfn of a building whose slots hold stacks; undefined takes everything. */
+function storageItemTest(prefab: StorageBuildingId): ConstructorParameters<typeof StorageSlot>[0] {
+  switch (prefab) {
+    case 'bookstation':
+      // Its itemtestfn: item:HasTag("bookcabinet_item").
+      return (_spec, itemId) => itemId !== undefined && isBookCabinetItem(itemId);
+    case 'dragonflyfurnace':
+      // Its itemtestfn: not item:HasTag("irreplaceable").
+      return (_spec, itemId) => itemId === undefined || !isIrreplaceable(itemId);
+    case 'saltbox':
+      return (_spec, itemId) => itemId !== undefined && isSaltBoxItem(itemId);
+    default:
+      return undefined;
+  }
 }
 
 /** The item prefabs whose catalog entry declares the "irreplaceable" tag. */

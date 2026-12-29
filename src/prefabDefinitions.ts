@@ -378,6 +378,7 @@ import { COOK_POT_ID } from '@dontstarve-web/prefab/cook_pot';
 import { TREASURE_CHEST_ID } from '@dontstarve-web/prefab/treasurechest';
 import { OCEAN_TRAWLER_ID } from '../packages/prefab/src/ocean_trawler';
 import { MUSHROOM_LIGHT_IDS } from '@dontstarve-web/prefab/mushroom_light';
+import { SALT_BOX_ID } from '@dontstarve-web/prefab/saltbox';
 import { BOOKSTATION_ID } from '@dontstarve-web/prefab/bookstation';
 import { WARDROBE_ID } from '@dontstarve-web/prefab/wardrobe';
 import { WINTEROMETER_ID } from '@dontstarve-web/prefab/winterometer';
@@ -391,6 +392,7 @@ import { BURNABLE_TABLE_IDS, FURNITURE_TABLE_IDS } from '@dontstarve-web/prefab/
 import { SEWING_MANNEQUIN_ID } from '@dontstarve-web/prefab/sewing_mannequin';
 import { PUNCHINGBAG_ID } from '@dontstarve-web/prefab/punchingbag';
 import { BIRDCAGE_CONFIG } from '../packages/prefab/src/generated/birdcage.schema';
+import { SALTBOX_CONFIG } from '../packages/prefab/src/generated/saltbox.schema';
 import { RABBITHOUSE_ID } from '@dontstarve-web/prefab/rabbithouse';
 import { LUA_EQUIPSLOTS } from '../packages/inventory/src/creatureInventory';
 import { RESEARCH_LAB_IDS } from '@dontstarve-web/prefab/scienceprototyper';
@@ -1908,6 +1910,11 @@ const building = componentParser({ keys: ['building'] });
 const storage = componentParser({ keys: ['building', 'container'] });
 const burntBuilding = componentParser({ keys: ['building'], burntStructure: true });
 const burntStorage = componentParser({ keys: ['building', 'container'], burntStructure: true });
+/** saltbox.lua has no OnSave: the container and MakeSnowCovered's hail buildup save their own records. */
+const saltBox = componentParser({
+  keys: ['building', 'container', 'lunarhailbuildup'],
+  lunarHailWork: SALTBOX_CONFIG.lunarHail.totalWork,
+});
 /** mushroom_light.lua onsave writes burnt; MakeSnowCovered's hail buildup and the container save their own records. */
 const mushroomLight = componentParser({
   keys: ['building', 'container', 'lunarhailbuildup'],
@@ -2820,6 +2827,7 @@ const WORLD_PREFAB_DEFINITIONS = {
     perPrefab(BUILDING_PREFAB_IDS.prefabIds, catalogBuilding(false), {
       ...mapPrefabs(BURNABLE_CATALOG_BUILDINGS, () => catalogBuilding(true)),
       [COOK_POT_ID]: cookPot,
+      [SALT_BOX_ID]: saltBox,
       ...mapPrefabs(MUSHROOM_LIGHT_IDS, () => mushroomLight),
       [OCEAN_TRAWLER_ID]: oceanTrawler,
       [SCULPTING_TABLE_ID]: sculptingTable,

@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 import zipfile
 
-SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "tent"]
+SKINNED_PREFABS = ["cookpot", "researchlab", "researchlab2", "researchlab3", "researchlab4", "sculptingtable", "winterometer", "lightning_rod", "birdcage", "moondial", "bookstation", "dragonflyfurnace", "wood_chair", "wood_table_round", "wood_table_square", "stone_table_round", "stone_table_square", "stagehand", "sewing_mannequin", "rabbithouse", "boat", "chester", "hutch", "magician_chest", "resurrectionstatue", "saltbox", "tent"]
 # Buildings whose base Asset("ANIM", ...) archives this script mirrors from data/anim, by prefab.
 BASE_ARCHIVES = {
     # resurrectionstatue.lua Asset("ANIM", "anim/wilsonstatue.zip"): bank and build in one archive.
@@ -33,6 +33,8 @@ BASE_ARCHIVES = {
     "boat": ["anim/boat_test.zip"],
     # tent.lua tent_assets Asset("ANIM", "anim/tent.zip"): bank and build in one archive.
     "tent": ["anim/tent.zip"],
+    # saltbox.lua Asset("ANIM", "anim/saltbox.zip"): bank and build in one archive.
+    "saltbox": ["anim/saltbox.zip"],
 }
 
 # chester.lua's bank, builds, breath FX and container widgets, plus chesterlight.lua and fx.lua.

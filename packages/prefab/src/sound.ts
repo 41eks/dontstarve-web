@@ -3435,6 +3435,10 @@ const sounds = {
     loop: false,
     volume: 0.2818382978439331,
   },
+  // saltbox.lua → saltydog.fev sounddefs 25 to 27 (open_, close_ and place_saltbox_DST, file_index 151, 150 and 152).
+  'saltydog/common/saltbox/open': { bank: 'saltydog', streams: [152], loop: false, volume: 0.3801893889904022 },
+  'saltydog/common/saltbox/close': { bank: 'saltydog', streams: [151], loop: false, volume: 0.3845917880535126 },
+  'saltydog/common/saltbox/place': { bank: 'saltydog', streams: [153], loop: false, volume: 0.5401321053504944 },
   // tent.lua → dontstarve.fev sounddefs 1323 (tent_craft_2, common file_index 183), 1334 (eleven tent_sleep_loop
   // variants, sfx file_index 394–404), 171 and 172.
   'dontstarve/common/tent_craft': { bank: 'common', streams: [184], loop: false, volume: 0.5623413324356079 },

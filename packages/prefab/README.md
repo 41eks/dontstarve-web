@@ -117,6 +117,11 @@ DST 场景预制体。该包基于 `@dontstarve-web/animation` 组合具体资�
 面板并回到 `idle_empty`；槽位内容随存档保存和恢复。面板的烹饪按钮经
 `PlaceableBuildingPlacement.performContainerAction()` 对打开的实体执行 `ACTIONS.COOK`。
 
+盐盒 `saltbox`（`saltbox.ts`）按 `saltbox.lua` 组装，数据来自 `generated/saltbox.schema.ts`。`c_spawn("saltbox")` 在鼠标位置生成空盐盒，无额外参数；
+`c_give("saltbox")` 被拒绝。`c_save()` 保存位置、皮肤（`saltbox_kitchen`、`_nautical`、`_shaker`、`_victorian`）、`container.items`（9 格）和
+`lunarhailbuildup`（工作量上限 2）。槽位只收可烹饪的易腐生食、鸟蛋和腐烂食物（`isSaltBoxItem`），里面的食物按 0.25 倍速度腐坏。开合播放
+`open`／`close` 及各自的声音；锤 1 次掉出全部物品并合上，锤 2 次拆除。盐盒没有碰撞体，不会燃烧，作祟无效果。
+
 帐篷 `tent`（`tent.ts`）按 `tent.lua` 组装，数据来自 `generated/tent.schema.ts`。`c_spawn("tent")` 在鼠标位置生成满耐久的帐篷，无额外参数；
 `c_give("tent")` 被拒绝。`c_save()` 保存位置、皮肤（`tent_an`、`_ancient`、`_beach`、`_chess`、`_circus`、`_kid`、`_leaf`、`_spider`）、
 `finiteuses.uses`（1～15）、`building.burnt` 和 `lunarhailbuildup`，睡眠者不入档。夜间睡觉每秒回复 2 点生命、扣 1 点饥饿，并按 1／秒干燥；

@@ -849840,7 +849840,11 @@
                 }
               }
             },
-            "building": {}
+            "building": {},
+            "lunarhailbuildup": {
+              "buildupcurrent": 0.83125,
+              "workleft": 2
+            }
           }
         }
       ],
