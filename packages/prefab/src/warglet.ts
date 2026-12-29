@@ -40,6 +40,7 @@ import type { EntityPersistData } from './saveRecord';
 import { MakeHauntablePanic, MakeMediumBurnableCharacter, MakeMediumFreezableCharacter } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * prefabs/warglet.lua. Not ported: the "statue" branches of retargetfn and KeepTarget (Lua 72-78, 97-99), as only a clay
@@ -115,7 +116,7 @@ const retargetfn: Lua.retargetfn = luaFunction('retargetfn', (inst: WargletInsta
   return leader === undefined ||
     (ispet && !playerleader) ||
     inst.IsNear(leader, dstUnitsToWorld(tuning.HOUND_FOLLOWER_AGGRO_DIST))
-    ? (inst.world.findEntity(
+    ? (FindEntity(
         inst,
         dstUnitsToWorld(ispet || leader !== undefined ? tuning.HOUND_FOLLOWER_TARGET_DIST : tuning.HOUND_TARGET_DIST),
         guy => target(guy as unknown as CombatInst),

@@ -44,20 +44,9 @@ export interface BrainComponents {
   growable?: { GetCurrentStageData(): { readonly tendable?: boolean } | undefined };
 }
 
-/** simutil.lua queries (TheSim:FindEntities, TheWorld.Map) used by the ported brains. */
+/** What the ported brains read of TheWorld. */
 export interface BrainWorld {
   readonly isDay: boolean;
-  /** simutil.lua FindEntity: nearest visible entity other than `from` that passes the filters. */
-  findEntity(
-    from: BrainEntity,
-    radius: number,
-    fn?: (guy: BrainEntity, from: BrainEntity) => boolean,
-    mustTags?: readonly string[],
-    cantTags?: readonly string[],
-    oneOfTags?: readonly string[],
-  ): BrainEntity | undefined;
-  /** simutil.lua GetClosestInstWithTag. */
-  getClosestInstWithTag(tags: readonly string[], from: BrainEntity, radius: number): BrainEntity | undefined;
   /** Map:IsAboveGroundAtPoint(x, y, z, allow_water): land, and the ocean too when water is allowed. */
   isAboveGroundAtPoint(x: number, y: number, z: number, allow_water?: boolean): boolean;
   /** SpawnPrefab with its position, and weed_defs.lua's weighted_seed_table, for ACTIONS.PLANTWEED. */

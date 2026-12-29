@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { GetTileInfo, GROUND_TILE_DEFINITIONS } from '../../prefab/src/groundTiles';
 import { prefabInstance } from '../../prefab/src/prefabInstance';
 import * as THREE from 'three';
@@ -27,17 +28,22 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
     [near, nearHeat],
     [far, farHeat],
   ] as const) {
-    target.components.propagator = new Propagator(target, 'small', () => [], 3, getBoundWatchWorldContent());
+    target.components.propagator = new Propagator(target, 'small', getBoundWatchWorldContent());
     vi.spyOn(target.components.propagator, 'AddHeat').mockImplementation(receive);
   }
-  const nearby = vi.fn((radius: number) => [near, far].filter(target => target.getPosition().length() <= radius));
-  const propagator = new Propagator(source, 'default', nearby, 3, getBoundWatchWorldContent());
+  const ents = testEnts();
+  for (const inst of [source, near, far]) {
+    ents.track(inst as never);
+  }
+  const query = vi.spyOn(TheSim, 'FindEntities');
+  const radius = () => query.mock.lastCall![3];
+  const propagator = new Propagator(source, 'default', getBoundWatchWorldContent());
   source.components.propagator = propagator;
   propagator.heatoutput = 15;
   vi.spyOn(Math, 'random').mockReturnValue(0);
   propagator.spreading.set(true);
   scheduler.advance(0.5);
-  expect(nearby).toHaveBeenLastCalledWith(9);
+  expect(radius()).toBe(9);
   expect(nearHeat).toHaveBeenLastCalledWith(15 * (1 - 36 / 81) * 0.5, source);
   expect(farHeat).toHaveBeenCalledOnce();
 
@@ -47,24 +53,25 @@ it('uses the current spring radius for neighbour queries and heat falloff withou
   expect(propagator.timer.value).toBe(deadline);
   expect(nearHeat).toHaveBeenCalledOnce();
   scheduler.advance(0.5);
-  expect(nearby.mock.calls.at(-1)![0]).toBeCloseTo(9 * 0.67);
+  expect(radius()).toBeCloseTo(9 * 0.67);
   expect(nearHeat.mock.calls.at(-1)![0]).toBeCloseTo(15 * Math.max(0.1, 1 - 36 / (9 * 0.67) ** 2) * 0.5);
   expect(farHeat).toHaveBeenCalledOnce();
 
   season.set({ season: 'summer', progress: 0 });
   scheduler.advance(0.5);
   expect(propagator.propagationRange.value).toBe(3);
-  expect(nearby).toHaveBeenLastCalledWith(9);
+  expect(radius()).toBe(9);
   expect(farHeat).toHaveBeenCalledTimes(2);
   propagator.dispose();
   near.components.propagator!.dispose();
   far.components.propagator!.dispose();
-  const calls = nearby.mock.calls.length;
+  const calls = query.mock.calls.length;
   season.set({ season: 'spring', progress: 0 });
   scheduler.advance(1);
   expect(propagator.propagationRange.value).toBe(3);
   expect(propagator.timer.value).toEqual({ status: 'stopped' });
-  expect(nearby).toHaveBeenCalledTimes(calls);
+  expect(query).toHaveBeenCalledTimes(calls);
+  ents.dispose();
   unbind();
 });
 
@@ -151,18 +158,15 @@ it('damages health with heat inside its damage range, including its own burning 
     fireDamage.set(inst, DoFireDamage);
     Reflect.set(inst.components, 'health', { DoFireDamage, vulnerabletoheatdamage: vulnerable });
     if (inst !== unburnable) {
-      inst.components.propagator = new Propagator(inst, 'small', () => [], 3);
+      inst.components.propagator = new Propagator(inst, 'small');
     }
   }
   const all = [source, near, far, unburnable, immune];
-  const propagator = new Propagator(
-    source,
-    'small',
-    radius => all.filter(target => target.getPosition().length() <= radius),
-    3,
-    getBoundWatchWorldContent(),
-    { propagaterange: 3, heatoutput: 4 },
-  );
+  const ents = testEnts();
+  for (const inst of all) {
+    ents.track(inst as never);
+  }
+  const propagator = new Propagator(source, 'small', getBoundWatchWorldContent(), { propagaterange: 3, heatoutput: 4 });
   source.components.propagator!.dispose();
   source.components.propagator = propagator;
   expect([propagator.damages, propagator.damagerange]).toEqual([true, 2]);
@@ -177,12 +181,13 @@ it('damages health with heat inside its damage range, including its own burning 
   }
 
   // A bare propagator does not damage.
-  const bare = new Propagator(source, 'default', () => [], 3);
+  const bare = new Propagator(source, 'default');
   expect([bare.damages, bare.damagerange]).toEqual([false, 3]);
   bare.dispose();
   for (const inst of all) {
     inst.components.propagator?.dispose();
   }
+  ents.dispose();
   unbind();
 });
 

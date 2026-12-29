@@ -5,6 +5,7 @@ import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity
 import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import type { BrainEntity } from '../../behaviours/src/types';
+import { GetClosestInstWithTag } from '../../behaviours/src/simutil';
 
 /** lightninggoatbrain.lua, in DST units. */
 const WANDER_DIST_DAY = 20;
@@ -35,7 +36,7 @@ export class LightningGoatBrain extends Brain {
       scale = this.scale;
     // GetFaceTargetFn: FindClosestPlayerToInst(inst, START_FACE_DIST, true), alive players only.
     const GetFaceTargetFn = (): BrainEntity | undefined => {
-      const target = inst.world.getClosestInstWithTag(['player'], inst, START_FACE_DIST * scale);
+      const target = GetClosestInstWithTag(['player'], inst, START_FACE_DIST * scale);
       return target && !target.hasTag('notarget') && !target.hasTag('playerghost') ? target : undefined;
     };
     const KeepFaceTargetFn = (_inst: unknown, target: BrainEntity) =>

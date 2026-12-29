@@ -1,6 +1,7 @@
 import { ActionNode, BT, EventNode, IfNode, PriorityNode, WhileNode } from '../../behaviours/src/behaviourtree';
 import type { BrainInst } from '../../behaviours/src/types';
 import { Brain } from './brain';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** The bird as birdbrain.lua reads it. */
 export interface BirdBrainInst extends BrainInst {
@@ -23,7 +24,7 @@ function ShouldFlyAway(inst: BirdBrainInst, unit: number): boolean {
     (inst.world.isNight ||
       inst.world.isLunarHailing ||
       (health?.takingfiredamage === true && !inst.components.burnable?.IsBurning()) ||
-      inst.world.findEntity(
+      FindEntity(
         inst,
         inst.flyawaydistance * unit,
         undefined,

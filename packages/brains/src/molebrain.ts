@@ -14,6 +14,7 @@ import {
   StealMoleBaitAction,
   type MoleBaitTarget,
 } from '../../stategraphs/src/moleactions';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 export interface MoleBrainInst extends BrainInst {
   /** ACTIONS.MAKEMOLEHILL's SpawnPrefab("molehill"), through the moles' world. */
@@ -94,13 +95,7 @@ export class MoleBrain extends Brain {
       ) {
         return;
       }
-      const target = inst.world.findEntity(
-        inst,
-        20 * unit,
-        IsMoleBait,
-        ['molebait'],
-        ['outofreach', 'INLIMBO', 'fire'],
-      );
+      const target = FindEntity(inst, 20 * unit, IsMoleBait, ['molebait'], ['outofreach', 'INLIMBO', 'fire']);
       // Source checks the mark after FindEntity, rather than searching for the next bait.
       if (target && IsMoleBait(target) && !target.selectedasmoletarget && IsOnValidGround(inst, target)) {
         target.selectedasmoletarget = true;

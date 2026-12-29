@@ -1,3 +1,4 @@
+import { nowhere } from '../../../tests/fixtures/nowhere';
 import { readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HAT_DEFINITIONS, HatActivationController, HatEquipmentAssets } from '../src/hats';
@@ -58,7 +59,10 @@ describe('Enlightened Crown source activation', () => {
       declared()
         [index].display!.resolveFrame()
         .map(({ element, image, materials }) => ({ element, image, materials: materials.map(({ name }) => name) }));
-    const sanity = new Sanity({ StartUpdatingComponent: () => {}, components: {}, hasTag: () => false }, 200);
+    const sanity = new Sanity(
+      { ...nowhere, StartUpdatingComponent: () => {}, components: {}, hasTag: () => false },
+      200,
+    );
     sanity.SetCurrent(169);
     const sanityRead = vi.spyOn(sanity.percent, 'get');
     const swapHatHidden = vi.fn();

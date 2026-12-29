@@ -16,7 +16,6 @@ import { bulbPlantLight, BULB_PLANT_LIGHT_SAMPLE_INTERVAL, type BulbPlantLightSt
 import type { LightFlier, LightFlierHabitat } from './lightflier';
 import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
-import { WORLD_SCALE } from './standardcomponents';
 
 export const LIGHTFLIER_FLOWER_ID = 'lightflier_flower';
 /** tuning.lua LIGHTFLIER_FLOWER_REGROW_TIME: twelve days. */
@@ -428,7 +427,7 @@ function single(world: LightFlierFlowerWorld, art: SpriteResources['archives']):
     world.dropLoot('ash', 1, inst.position.clone());
     inst.remove();
   });
-  addComponent(inst, 'propagator', Propagator, 'small', () => [], WORLD_SCALE, world.getWatchWorldContent);
+  addComponent(inst, 'propagator', Propagator, 'small', world.getWatchWorldContent);
   // MakeHauntableIgnite's ignite is disabled in the source.
   addComponent(inst, 'hauntable', Hauntable).SetOnHauntFn(() => false);
   inst.ListenForEvent('timerdone', ontimerdone);

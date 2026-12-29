@@ -39,7 +39,7 @@ import {
   StandardWakeChecks,
   Sleeper,
 } from '../../componets/src/sleeper';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { ChesterBrain, type ChesterBrainInst } from '../../brains/src/chesterbrain';
 import { CreateChesterGraph, type ChesterGraph } from '../../stategraphs/src/SGchester';
 import { addComponent, removeComponent } from './components';
@@ -65,7 +65,6 @@ import {
 import type { SoundEmitter } from './soundEmitter';
 import type { HeldEntityRecord } from './saveRecord';
 import { PlayFootstep as PlayFootstepOf, type FootstepWorld } from './worldtiledefs';
-import { TheSim } from './TheSim';
 
 export const CHESTER_ID = CONFIG.prefab;
 export const SHADOW_CONTAINER_ID = 'shadow_container';
@@ -837,22 +836,10 @@ export function CreateBrainWorld(
 ): BrainWorld {
   const cycle = world.getWatchWorldContent(WorldContentKey.Cycle, stop => inst.onRemove(stop));
   const point = new Vector3();
-  const at = (from: BrainEntity) => {
-    const origin = from.getPosition();
-    return point.set(origin.x, origin.y, origin.z);
-  };
   return {
     get isDay() {
       return cycle.value === 'day';
     },
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) =>
-      TheSim.FindEntities(...at(from).toArray(), radius, tags).find(entity => entity !== from),
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(point.set(x, y, z)),
   };
 }

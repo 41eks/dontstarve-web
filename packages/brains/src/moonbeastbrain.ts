@@ -12,6 +12,7 @@ import type { HoundInstance as Inst } from '../../prefab/src/hound';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, IpecacsyrupPanicTrigger, PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** brains/moonbeastbrain.lua, which the moonhound shares with the unported moonpig. */
 // Lua 7-15
@@ -83,7 +84,7 @@ const WorkMoonBase = luaFunction('WorkMoonBase', (inst: Inst): void => {
 // Lua 76-82
 const BREAKSKELETONS_MUST_TAGS = ['playerskeleton', 'HAMMER_workable'];
 const BreakSkeletons = luaFunction('BreakSkeletons', (inst: Inst): void => {
-  const skel = inst.world.findEntity(inst, dstUnitsToWorld(1.25), undefined, BREAKSKELETONS_MUST_TAGS) as
+  const skel = FindEntity(inst, dstUnitsToWorld(1.25), undefined, BREAKSKELETONS_MUST_TAGS) as
     | PrefabInstance
     | undefined;
   if (skel !== undefined) {

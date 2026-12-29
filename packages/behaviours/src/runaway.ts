@@ -1,6 +1,6 @@
 import { WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { BehaviourNode, FAILED, READY, RUNNING, SUCCESS } from './behaviourtree';
-import { DEGREES, FindWalkableOffset, distsq } from './simutil';
+import { DEGREES, FindWalkableOffset, distsq, FindEntity } from './simutil';
 import type { BrainEntity, BrainInst } from './types';
 
 export interface RunAwayHunterParams {
@@ -98,7 +98,7 @@ export class RunAway extends BehaviourNode {
         inst = this.inst;
       this.hunter = this.gethunterfn
         ? this.gethunterfn(inst)
-        : inst.world.findEntity(
+        : FindEntity(
             inst,
             this.see_dist,
             hunterfn && (guy => hunterfn(guy, inst)),

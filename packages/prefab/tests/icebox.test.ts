@@ -1,3 +1,5 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../src/TheSim';
 import { onSignalChange } from '../../signals/tests/signalChanges';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -191,14 +193,16 @@ it('honours lowcool, nocool, heater falloff and ignored stones, and cleans up wo
   const heater = new Heater({ addTag() {}, removeTag() {} });
   heater.SetHeat(60);
   const source = {
-    getPosition: () => new THREE.Vector3(5, 0, 0),
+    getPosition: () => new THREE.Vector3(dstUnitsToWorld(5), 0, 0),
     components: { heater },
     hasTag: (_tag: string) => false,
   };
+  vi.spyOn(TheSim, 'FindEntities').mockImplementation((_x, _y, _z, _radius, _musttags, canttags = []) =>
+    canttags.some(source.hasTag) ? [] : [source as never],
+  );
   const temp = new Temperature(item, {
     temperature: ambient,
     clock: phase,
-    findHeaters: () => [source],
   });
   const watchedAmbient = vi.spyOn(ambient, 'get'),
     watchedPhase = vi.spyOn(phase, 'get');

@@ -1,3 +1,5 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import {
   createEffect,
   createSignal,
@@ -78,19 +80,17 @@ function canBufferBuild(inst: BuilderInst): inst is BuilderInst & PlayerActionDo
   return !!getInventory(inst) && 'position' in inst && inst.PushEvent !== undefined;
 }
 
+/** tuning.lua RESEARCH_MACHINE_DIST, in DST units. */
+const RESEARCH_MACHINE_DIST = 4;
+/** builder.lua PROTOTYPER_TAGS. */
+const PROTOTYPER_TAGS: readonly string[] = ['prototyper'];
+
 export interface BuilderWorld {
-  findEntities(
-    position: Vector3,
-    radius: number,
-    mustTags: readonly string[],
-    cantTags: readonly string[],
-  ): PrototyperInst[];
   placement?: {
     recipe(id: string): BuildRecipe | undefined;
     CanDeployRecipeAtPoint(point: ReadonlyVector3, recipe: BuildRecipe): boolean;
     SpawnPrefab(prefab: string, point: Vector3, skin?: string): BuildProduct | undefined;
   };
-  researchMachineDistance?: number;
   getWatchWorldContent?: GetWatchWorldContent;
   /** World query-index changes: creation, removal, activity and tags. */
   entitiesChanged?: ReadonlySignal<number>;
@@ -403,9 +403,14 @@ export class Builder {
     if (this.enabled) {
       stations = this.override
         ? [this.override]
-        : this.world
-            .findEntities(position, this.world.researchMachineDistance ?? 4, ['prototyper'], this.exclude_tags)
-            .sort((a, b) => a.getPosition().distanceToSquared(position) - b.getPosition().distanceToSquared(position));
+        : TheSim.FindEntities<PrototyperInst>(
+            position.x,
+            position.y,
+            position.z,
+            dstUnitsToWorld(RESEARCH_MACHINE_DIST),
+            PROTOTYPER_TAGS,
+            this.exclude_tags,
+          );
     }
     this.current = undefined;
     this.watchStations(stations);

@@ -26,6 +26,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import { FindClosestPlayerToInst } from '../../prefab/src/simutil';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * brains/houndbrain.lua. Not ported, as neither the hound nor the moonhound has the "clay" tag: TryReanimate,
@@ -52,7 +53,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst) => {
   if (inst.sg.hasStateTag('busy') && !inst.sg.hasStateTag('wantstoeat')) {
     return undefined;
   }
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     SEE_DIST,
     item => item instanceof ItemEntity && IsFoodValid(item, inst),
@@ -132,7 +133,7 @@ export class HoundBrain extends Brain<Inst> {
   /** Lua 132-135. */
   SelectCarcass(): boolean {
     const { inst } = this;
-    this.carcass = inst.world.findEntity(
+    this.carcass = FindEntity(
       inst,
       SEE_DIST,
       guy => IsCarcassValid(guy as unknown as Carcass, inst),

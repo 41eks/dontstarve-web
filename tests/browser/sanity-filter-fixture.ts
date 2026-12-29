@@ -1,3 +1,4 @@
+import { nowhere } from '../fixtures/nowhere';
 import * as THREE from 'three';
 import { parseKtex } from '@dontstarve-web/animation/parseKtex';
 import { clockstate, seasonstate, moonphasestate } from '@dontstarve-web/signals';
@@ -12,7 +13,7 @@ export async function checkSanityFilter() {
   renderer.setSize(128, 128);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   document.body.append(renderer.domElement);
-  const sanity = new Sanity({ components: {}, hasTag: () => false, StartUpdatingComponent: () => {} }, 200);
+  const sanity = new Sanity({ ...nowhere, components: {}, hasTag: () => false, StartUpdatingComponent: () => {} }, 200);
   sanity.SetCurrent(35);
   const lighting = await DstLightingRenderer.create(renderer, '/dst/data/images/colour_cubes', {
     sanityPercent: sanity.percent,

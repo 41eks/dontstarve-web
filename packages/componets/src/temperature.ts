@@ -1,3 +1,5 @@
+import { dstUnitsToWorld } from '../../animation/src/units';
+import { TheSim } from '../../prefab/src/TheSim';
 import type { Vector3 } from 'three';
 import { createSignal, readonlySignal, watchSignal, type ReadonlySignal } from '../../signals/src';
 import type { Heater } from './heater';
@@ -19,6 +21,11 @@ export interface TemperatureInst {
   StartUpdatingComponent(cmp: UpdatingComponent): void;
   StopUpdatingComponent(cmp: UpdatingComponent): void;
 }
+/** temperature.lua ZERO_DISTANCE, in DST units. */
+const ZERO_DISTANCE = 10;
+/** temperature.lua UPDATE_NOSPAWNLIGHT_MUST_TAGS. */
+const UPDATE_NOSPAWNLIGHT_MUST_TAGS: readonly string[] = ['HASHEATER'];
+
 export interface TemperatureSource {
   getPosition(): Vector3;
   readonly components: { heater?: Heater };
@@ -27,10 +34,7 @@ export interface TemperatureSource {
 export interface TemperatureWorld {
   readonly temperature: ReadonlySignal<number>;
   readonly clock?: ReadonlySignal<{ readonly phase: string }>;
-  /** Scene units per DST unit; radius and falloff calculations use the same scale. */
-  readonly unitScale?: number;
   getLocalTemperature?(position: Vector3): number;
-  findHeaters?(position: Vector3, radius: number, ignoredTags: readonly string[]): readonly TemperatureSource[];
 }
 export interface TemperatureSaveData {
   readonly current: number;
@@ -171,11 +175,19 @@ export class Temperature {
       let delta = ambient - current;
       if (!owner?.hasTag('pocketdimension_container')) {
         const position = this.inst.getPosition(),
-          scale = this.world?.unitScale ?? 1,
-          radius = 10 * scale;
+          radius = dstUnitsToWorld(ZERO_DISTANCE);
+        const { x, y, z } = position;
         const self: object = this.inst; // a heater found here may be this inst itself; only identity is compared
-        for (const source of this.world?.findHeaters?.(position, radius, this.ignoreheatertags) ?? []) {
-          if (source === self || this.ignoreheatertags.some(tag => source.hasTag(tag))) {
+        const ents = TheSim.FindEntities<TemperatureSource>(
+          x,
+          y,
+          z,
+          radius,
+          UPDATE_NOSPAWNLIGHT_MUST_TAGS,
+          this.ignoreheatertags,
+        );
+        for (const source of ents) {
+          if (source === self) {
             continue;
           }
           const heater = source.components.heater,
@@ -186,7 +198,7 @@ export class Temperature {
           const distanceSquared = position.distanceToSquared(source.getPosition());
           let factor = heater.ShouldFalloff() ? 1 - distanceSquared / (radius * radius) : 1;
           const cutoff = heater.GetHeatRadiusCutoff();
-          if (cutoff !== undefined && distanceSquared > (cutoff * scale) ** 2) {
+          if (cutoff !== undefined && distanceSquared > dstUnitsToWorld(cutoff) ** 2) {
             factor = 0;
           }
           if (factor <= 0) {

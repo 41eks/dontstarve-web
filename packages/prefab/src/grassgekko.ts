@@ -50,7 +50,6 @@ import {
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
-import { TheSim } from './TheSim';
 
 export const GRASSGEKKO_ID = CONFIG.prefab;
 
@@ -225,17 +224,6 @@ function CreateBrainWorld(world: GrassGekkoWorld, cycle?: ReadonlySignal<WorldPh
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
-    },
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies BrainWorld;

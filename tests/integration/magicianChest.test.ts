@@ -271,7 +271,7 @@ it('executes the recorded construction and container callbacks, and finishes wor
     const master = context.shadow().components.container;
     master.slots[3].setEntity(testItem({ itemId: 'bluegem', count: 2 }));
     const worker = testPlayer({ position: POS, inventory: context.inventory });
-    const builder = new Builder(worker, { findEntities: () => [] });
+    const builder = new Builder(worker, {});
     expect(builder.CanLearn(ID)).toBe(false);
     worker.addTag('shadowmagic');
     expect(builder.CanLearn(ID)).toBe(true);

@@ -138,7 +138,6 @@ export async function checkCursorPreview() {
     ingredients: {},
   };
   const builder = addComponent(doer, 'builder', Builder, {
-    findEntities: () => [],
     placement: { recipe: () => recipe, CanDeployRecipeAtPoint: () => true, SpawnPrefab: chest.spawnBuilding },
   });
   inventory.craft(recipe);

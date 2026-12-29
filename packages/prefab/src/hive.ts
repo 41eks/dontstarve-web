@@ -9,7 +9,7 @@ import { FindValidPositionByFan } from '../../behaviours/src/simutil';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { Burnable } from '../../componets/src/burnable';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
 import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
@@ -163,16 +163,7 @@ export function addHiveBurnable(
 }
 
 export function addHivePropagator(inst: PrefabInstance, world: HiveWorld, preset: 'medium' | 'large'): void {
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    preset,
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, preset, world.getWatchWorldContent);
 }
 
 export function findHiveHauntTarget(

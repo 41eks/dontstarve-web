@@ -227,7 +227,7 @@ it('teaches as the recorded Lua does', async () => {
   const recorded = await recordings();
   const s = await setup();
   const doer = testPlayer({ inventory: s.inventory });
-  const builder = addComponent(doer, 'builder', Builder, { findEntities: () => [] });
+  const builder = addComponent(doer, 'builder', Builder, {});
   const events: unknown[] = [];
   doer.ListenForEvent(
     'learnrecipe' as never,
@@ -314,7 +314,7 @@ it('picks and changes recipes from the recorded pool', async () => {
     expect(common.components.teacher.recipe).toBe(pool[1].name);
     expect(common.tile.value.name).toBe(commonName(NAMES[pool[1].name.toUpperCase()]));
     // haunt-common-known: a haunter who knows every recipe changes nothing.
-    addComponent(ghost, 'builder', Builder, { findEntities: () => [] });
+    addComponent(ghost, 'builder', Builder, {});
     expect(OnHaunt(common, haunter)).toBe(false);
     // haunt-rare
     const rare = s.spawn(SPECIFIC);

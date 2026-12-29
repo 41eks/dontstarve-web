@@ -38,6 +38,7 @@ import {
   MakeSmallBurnableCharacter,
   MakeTinyFreezableCharacter,
 } from './standardcomponents';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * prefabs/bee.lua: commonfn, workerbee and killerbee. Not ported: inst.AnimState:SetRayTestOnBB (Lua
@@ -219,7 +220,7 @@ const CanTarget = (inst: BeeInstance, guy: unknown): boolean =>
 
 // Lua 115-124
 const KillerRetarget: Lua.KillerRetarget = luaFunction('KillerRetarget', (inst: BeeInstance) => {
-  const found = inst.world.findEntity(
+  const found = FindEntity(
     inst,
     dstUnitsToWorld(SpringCombatMod(8)),
     guy => CanTarget(inst, guy),
@@ -235,7 +236,7 @@ const SpringBeeRetarget: Lua.SpringBeeRetarget = luaFunction('SpringBeeRetarget'
   if (!(inst.isspring?.value ?? false)) {
     return false;
   }
-  const found = inst.world.findEntity(
+  const found = FindEntity(
     inst,
     dstUnitsToWorld(4),
     guy => CanTarget(inst, guy),

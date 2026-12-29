@@ -8,7 +8,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper, type LootSpawn } from '../../componets/src/lootdropper';
 import { WaterPhysics, Waxable } from '../../componets/src/oceantreeSignatures';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { SimpleMagicGrower } from '../../componets/src/simplemagicgrower';
 import { Timer } from '../../componets/src/timer';
 import { Workable } from '../../componets/src/workable';
@@ -23,9 +23,7 @@ import {
   SetLunarHailBuildupAmountMedium,
   SetLunarHailBuildupAmountSmall,
 } from './standardcomponents';
-import { TILE_SIZE } from './tile';
 import { TREE_BURN_TIME } from './treeFire';
-import { TheSim } from './TheSim';
 
 export const OCEANTREE_ID = 'oceantree' as const;
 /** Asset("ANIM", ...): one bank and build per growth stage, and MakeEnriched's build. */
@@ -242,16 +240,7 @@ function fn(world: OceanTreeWorld, sprites: SpriteResources): OceanTreeInstance 
   const burnable = addComponent(inst, 'burnable', Burnable);
   burnable.SetFXLevel(4);
   burnable.SetBurnTime(TREE_BURN_TIME);
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'medium',
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    TILE_SIZE / 4,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, 'medium', world.getWatchWorldContent);
   burnable.SetFXLevel(5);
   addComponent(inst, 'inspectable', Inspectable);
   const workable = addComponent(inst, 'workable', Workable);

@@ -10,8 +10,6 @@ import { GROUND_ITEM_DEFINITIONS, groundItemPrefab, type ItemPrefabDefinition } 
 import type { ItemPrefabWorld } from './groundPrefab';
 import { AddWeapon } from './handTool';
 import { MakeHauntableLaunch } from './standardcomponents';
-import { WORLD_SCALE } from './tile';
-import { TheSim } from './TheSim';
 
 export const WATERINGCAN_ID = 'wateringcan';
 /** tuning.lua WATERINGCAN_USES. */
@@ -115,13 +113,7 @@ function MakeWateringCan(inst: ItemEntity): void {
   inst.addTag('wateringcan');
   addComponent(inst, 'inspectable', Inspectable).getstatus = getstatus;
 
-  // TheSim:FindEntities around the poured point, over the world the can is in.
-  const wateryprotection = addComponent(
-    inst,
-    'wateryprotection',
-    WateryProtection<ItemEntity>,
-    (point, dist, canttags) => TheSim.FindEntities(point.x, point.y, point.z, dist * WORLD_SCALE, undefined, canttags),
-  );
+  const wateryprotection = addComponent(inst, 'wateryprotection', WateryProtection<ItemEntity>);
   wateryprotection.extinguishheatpercent = WATERINGCAN_EXTINGUISH_HEAT_PERCENT;
   wateryprotection.temperaturereduction = WATERINGCAN_TEMP_REDUCTION;
   wateryprotection.witherprotectiontime = WATERINGCAN_PROTECTION_TIME;

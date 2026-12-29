@@ -18,7 +18,7 @@ import { Inspectable } from '../../componets/src/inspectable';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable, type LootSpawn } from '../../componets/src/lootdropper';
 import { LunarHailBuildup } from '../../componets/src/lunarhailbuildup';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { Workable } from '../../componets/src/workable';
 import { StagehandStateGraph, type StagehandStateInst } from '../../stategraphs/src/SGstagehand';
 import { addComponent } from './components';
@@ -177,16 +177,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   inst.sprite.hideLayer(CONFIG.snow.layer);
 
   inst.scrapbook_speechstatus = CONFIG.scrapbookSpeechStatus;
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    CONFIG.propagator,
-    range =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, range, undefined, PROPAGATOR_CANT_TAGS),
-    WORLD_SCALE,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, CONFIG.propagator, world.getWatchWorldContent);
   const hauntable = addComponent(inst, 'hauntable', Hauntable);
   hauntable.SetCooldown(CONFIG.hauntCooldown);
   hauntable.SetOnHauntFn(() => false); // MakeHauntableWork's work branch is commented out.

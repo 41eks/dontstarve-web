@@ -7,8 +7,6 @@ import { bindBurnableItem, configureBurnableItemEntity } from './burnableItems';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeHauntableLaunchAndIgnite } from './standardcomponents';
-import { TILE_SIZE } from './tile';
-import { TheSim } from './TheSim';
 
 /**
  * prefabs/gunpowder.lua. The ground half of `fn` (Lua 33-44: the entity, physics, bank, build and animation) is the
@@ -19,7 +17,6 @@ export const GUNPOWDER_ID = 'gunpowder';
 /** tuning.lua GUNPOWDER_DAMAGE. */
 const GUNPOWDER_DAMAGE = 200;
 /** explosive.lua OnBurnt: TheSim:FindEntities(x, y, z, self.explosiverange, nil, { "INLIMBO", "notarget" }). */
-const EXPLOSIVE_CANT_TAGS = ['INLIMBO', 'notarget'] as const;
 
 /** Lua 11-14: `local function OnIgniteFn`. */
 export function OnIgniteFn(inst: ItemEntity): void {
@@ -82,13 +79,7 @@ export function fn(inst: ItemEntity): ItemEntity {
   burnable.SetOnExtinguishFn(() => OnExtinguishFn(inst));
 
   // Lua 70
-  const explosive = addComponent(
-    inst,
-    'explosive',
-    Explosive,
-    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], EXPLOSIVE_CANT_TAGS),
-    TILE_SIZE / 4,
-  );
+  const explosive = addComponent(inst, 'explosive', Explosive);
   // Lua 71
   explosive.SetOnExplodeFn(() => OnExplodeFn(inst));
   // Lua 72

@@ -255,13 +255,7 @@ function fn(world: SlurtleholeWorld): ReturnType<Lua.fn> {
   burnable.SetOnExtinguishFn(() => OnExtinguishFn(inst));
   burnable.SetOnBurntFn(undefined);
 
-  const explosive = addComponent(
-    inst,
-    'explosive',
-    Explosive,
-    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], ['INLIMBO', 'notarget']),
-    WORLD_SCALE,
-  );
+  const explosive = addComponent(inst, 'explosive', Explosive);
   explosive.SetOnExplodeFn(() => OnExplodeFn(inst));
   explosive.explosivedamage = CONFIG.explosive.explosivedamage;
   explosive.buildingdamage = CONFIG.explosive.buildingdamage;

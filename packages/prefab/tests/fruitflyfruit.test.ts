@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { scheduler } from '@dontstarve-web/signals';
@@ -56,8 +57,7 @@ function setup() {
       spawnLoot: () => undefined,
     }),
   );
-  // The scene's findPrefab (TheSim:FindFirstEntityWithTag) and walkable ground.
-  ground.world.findPrefab = prefab => ground.prefabs.instances(prefab).next().value;
+  // The scene's walkable ground.
   ground.world.actionMap = { isAboveGroundAtPoint: () => true } as never;
   const registry = new EntityRegistry([], ground.prefabs, () => player.position);
   registry.register(
@@ -182,6 +182,7 @@ it('dies with its fly: the dead clip, image, spoilage, fuel and burnable, saved 
 it('c_spawns and c_gives, survives the inventory, then saves and reloads the dead fruit', async () => {
   const { ground, registry, inventory, save, flies, dispose } = setup();
   const second = setup();
+  TheSim.BindEnts(ground.prefabs);
   try {
     const spawn = (command: string) => executeDebugCommand(command, inventory, prefab => registry.spawn(prefab));
     expect((await spawn('c_spawn("fruitflyfruit")')).ok).toBe(true);
@@ -216,6 +217,7 @@ it('c_spawns and c_gives, survives the inventory, then saves and reloads the dea
       /deadchild/,
     );
 
+    TheSim.BindEnts(second.ground.prefabs);
     const restored = second.ground.prefabs.restore(FRUITFLYFRUIT_ID, reloaded[0]!) as FruitFlyFruitInstance;
     expect(restored).toBeInstanceOf(FruitFlyFruitInstance);
     expect(restored.getPosition()).toMatchObject({ x: 6, z: -3 });

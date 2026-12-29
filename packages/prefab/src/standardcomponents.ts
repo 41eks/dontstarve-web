@@ -8,7 +8,7 @@ import type { FireFxHost } from './treeFire';
 import { Freezable } from '../../componets/src/freezable';
 import { WaterPhysics } from '../../componets/src/waterphysics';
 import { Floater, type FloaterInst, type FloaterSize, type FloaterSwapData } from '../../componets/src/floater';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import {
   Hauntable,
   HAUNT_COOLDOWN_MEDIUM,
@@ -409,18 +409,7 @@ export function addPropagator(
   fixed?: PropagatorValues,
   world: PropagatorWorld = propagatorWorld(inst),
 ): Propagator {
-  // propagator.lua OnUpdate queries TheSim in world units and excludes TARGET_CANT_TAGS.
-  return addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    size,
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    dstUnitsToWorld(1),
-    world.getWatchWorldContent,
-    fixed,
-  );
+  return addComponent(inst, 'propagator', Propagator, size, world.getWatchWorldContent, fixed);
 }
 
 export function MakeSmallPropagator(inst: PrefabInstance): Propagator {

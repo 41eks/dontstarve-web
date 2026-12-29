@@ -4,8 +4,6 @@ import type { FarmPlantTendable } from '../../componets/src/farmplanttendable';
 import { Instrument } from '../../componets/src/instrument';
 import { Tool } from '../../componets/src/tool';
 import { itemSkinBuild } from './itemSkinBuild';
-import { TILE_SIZE } from './tile';
-import { TheSim } from './TheSim';
 
 export const PANFLUTE_ID = 'panflute';
 export const PANFLUTE_SLEEPTIME = 20;
@@ -28,14 +26,6 @@ export interface PanfluteMusician {
   getPosition(): import('three').Vector3;
 }
 export type PanfluteInstrument = Instrument<PanfluteMusician, PanfluteListener>;
-
-/** instrument.lua Play: TheSim:FindEntities(x, y, z, self.range, nil, {"FX", "DECOR", "INLIMBO"}) at the musician. */
-const findListeners = (musician: PanfluteMusician, range: number) =>
-  TheSim.FindEntities(...musician.getPosition().toArray(), (range * TILE_SIZE) / 4, undefined, [
-    'FX',
-    'DECOR',
-    'INLIMBO',
-  ]);
 
 /**
  * panflute.lua HearPanFlute for the ported branches: farm plants are tended, and sleepers that are not players fall
@@ -69,7 +59,6 @@ export function configurePanfluteEntity(entity: ItemEntity): void {
     entity,
     'instrument',
     Instrument<PanfluteMusician, PanfluteListener>,
-    findListeners,
   );
   instrument.SetRange(PANFLUTE_SLEEPRANGE);
   instrument.SetOnHeardFn(HearPanFlute);

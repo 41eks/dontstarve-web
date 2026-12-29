@@ -23,6 +23,7 @@ import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { WargletInstance as Inst } from '../../prefab/src/warglet';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * brains/wargbrain.lua, for the warglet, which uses SGhound. Not ported, as no ported warg has the "clay" tag:
@@ -51,7 +52,7 @@ export class WargBrain extends Brain<Inst> {
   /** Lua 42-45. */
   SelectCarcass(): boolean {
     const { inst } = this;
-    this.carcass = inst.world.findEntity(inst, SEE_DIST, undefined, CARCASS_TAGS, CARCASS_NO_TAGS) as unknown as
+    this.carcass = FindEntity(inst, SEE_DIST, undefined, CARCASS_TAGS, CARCASS_NO_TAGS) as unknown as
       | PrefabInstance
       | undefined;
     return this.carcass !== undefined;

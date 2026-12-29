@@ -58,6 +58,7 @@ import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
 import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /**
  * prefabs/hound.lua: fndefault (hound), fnfire (firehound), fncold (icehound), fnmoon (moonhound) and fnmutated
@@ -313,7 +314,7 @@ const FindTarget = (
   fn: (guy: CombatInst) => boolean,
   cantTags: readonly string[],
 ): CombatInst | undefined =>
-  inst.world.findEntity(inst, dstUnitsToWorld(radius), guy => fn(guy as unknown as CombatInst), undefined, cantTags) as
+  FindEntity(inst, dstUnitsToWorld(radius), guy => fn(guy as unknown as CombatInst), undefined, cantTags) as
     | CombatInst
     | undefined;
 

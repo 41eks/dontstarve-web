@@ -1,4 +1,3 @@
-import { TheSim } from '@dontstarve-web/prefab/TheSim';
 import { SendLightningStrike } from '@dontstarve-web/prefab/lightning';
 import { DynamicShadows, prefabDisplay, prewarmCachedBuilds, SpriteResources } from '@dontstarve-web/display';
 import type { InventoryStore } from '@dontstarve-web/inventory';
@@ -30,7 +29,6 @@ import { DynamicMusic } from '../packages/componets/src/dynamicmusic';
 import { createOceanLimits } from '../packages/prefab/src/oceanLimits';
 import { WalkablePlatformManager } from '../packages/componets/src/walkableplatform';
 import { createGroundCreep, groundCreepDeclaration } from './groundCreep';
-import { WORLD_SCALE } from '../packages/prefab/src/standardcomponents';
 import type { WorldEvents } from '@dontstarve-web/prefab/worldContext';
 import { getPlayerStats, playerStats } from './playerStats';
 import type { EntityRegistry } from './entityRegistry';
@@ -202,9 +200,6 @@ export async function startScene(
     inventory.entities.bindTemperatureWorld({
       temperature: worldState.temperature,
       clock: worldState.clock,
-      unitScale: WORLD_SCALE,
-      findHeaters: (position, radius, ignoredTags) =>
-        TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags),
     });
     const isCave = initialSave.world.prefab === 'cave';
     const dynamicMusic = new DynamicMusic(TheFocalPoint.SoundEmitter, isCave ? undefined : worldState.cycle);
@@ -369,8 +364,6 @@ export async function startScene(
       CanDeployRecipeAtPoint: (point, recipe) => CanDeployRecipeAtPoint(turfMap, point, recipe.minSpacing),
       SpawnPrefab: (prefab, point, skin) => registry.SpawnPrefab(prefab, point, skin),
     },
-    findEntities: (position, radius, mustTags, cantTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, mustTags, cantTags),
     entitiesChanged: prefabs.entitiesChanged,
     getWatchWorldContent: worldState.getWatchWorldContent,
   });

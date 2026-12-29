@@ -7,6 +7,7 @@ import { RunAway } from '../../behaviours/src/runaway';
 import { Wander } from '../../behaviours/src/wander';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import type { BrainEntity, BrainInst } from '../../behaviours/src/types';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 const { brain } = RABBIT_CONFIG;
 
@@ -32,7 +33,7 @@ function GoHomeAction(inst: RabbitBrainInst, unit: number) {
 
 /** EatFoodAction */
 function EatFoodAction(inst: RabbitBrainInst, unit: number) {
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     brain.bait.see * unit,
     item =>

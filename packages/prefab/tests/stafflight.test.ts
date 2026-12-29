@@ -335,9 +335,6 @@ it('heats nearby thermal stones with distance falloff until permanent removal', 
   configureHeatRockEntity(stone);
   stone.BindTemperatureWorld({
     temperature: createSignal(0),
-    unitScale: TILE_SIZE / 4,
-    findHeaters: (position, radius, ignoredTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
   });
   const temperature = stone.components.temperature!;
   const rock = stone.getComponent<HeatRock>('heatrock')!;
@@ -386,9 +383,6 @@ it('cools nearby thermal stones with endothermic falloff until permanent removal
   configureHeatRockEntity(stone);
   stone.BindTemperatureWorld({
     temperature: createSignal(35),
-    unitScale: TILE_SIZE / 4,
-    findHeaters: (position, radius, ignoredTags) =>
-      TheSim.FindEntities(position.x, position.y, position.z, radius, ['HASHEATER'], ignoredTags) as never,
   });
   const temperature = stone.components.temperature!,
     rock = stone.getComponent<HeatRock>('heatrock')!;

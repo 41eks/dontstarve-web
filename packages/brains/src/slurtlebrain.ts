@@ -24,6 +24,7 @@ import {
   StealAction,
 } from './slurtlesnailbrain';
 import { TheSim } from '../../prefab/src/TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** brains/slurtlebrain.lua. GoHomeAction and ShouldGoHome (Lua 22-34) are the same as slurtlesnailbrain.lua's. */
 // Lua 9-16
@@ -53,7 +54,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
     }
   }
 
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     dstUnitsToWorld(30),
     item => item instanceof PrefabInstance && IsFoodValid(item, inst),

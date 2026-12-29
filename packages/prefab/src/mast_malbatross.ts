@@ -6,7 +6,7 @@ import { Hauntable } from '../../componets/src/hauntable';
 import { Inspectable } from '../../componets/src/inspectable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { Mast, MAST_MALBATROSS } from '../../componets/src/mast';
-import { Propagator, PROPAGATOR_CANT_TAGS } from '../../componets/src/propagator';
+import { Propagator } from '../../componets/src/propagator';
 import { Upgradeable, UPGRADETYPES } from '../../componets/src/upgradeable';
 import { Workable } from '../../componets/src/workable';
 import { addComponent } from './components';
@@ -14,7 +14,6 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
-import { TheSim } from './TheSim';
 
 export const MAST_MALBATROSS_ID = 'mast_malbatross' as const;
 /**
@@ -138,16 +137,7 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
   burnable.SetBurnTime(LARGE_BURN_TIME);
   burnable.ignorefuel = true;
   // MakeLargePropagator(inst), without SetOnFlashPoint.
-  addComponent(
-    inst,
-    'propagator',
-    Propagator,
-    'large',
-    radius =>
-      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
-    UNIT,
-    world.getWatchWorldContent,
-  );
+  addComponent(inst, 'propagator', Propagator, 'large', world.getWatchWorldContent);
 
   addComponent(inst, 'hauntable', Hauntable);
   addComponent(inst, 'inspectable', Inspectable);

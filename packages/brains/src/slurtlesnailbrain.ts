@@ -19,6 +19,7 @@ import { performStealAction } from '../../stategraphs/src/steal';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
 import { TheSim } from '../../prefab/src/TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 /** brains/slurtlesnailbrain.lua. */
 // Lua 10-22. Not ported (Lua 10-14): START_FACE_DIST, KEEP_FACE_DIST, GO_HOME_DIST and MAX_CHASE_*, which nothing reads.
@@ -70,7 +71,7 @@ const EatFoodAction = luaFunction('EatFoodAction', (inst: Inst): BufferedAction 
     }
   }
 
-  const target = inst.world.findEntity(
+  const target = FindEntity(
     inst,
     dstUnitsToWorld(30),
     item => {

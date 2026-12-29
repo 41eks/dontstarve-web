@@ -42,6 +42,7 @@ import type { PrefabWorldContext } from './worldContext';
 import type { FootstepWorld } from './worldtiledefs';
 import { GetTime } from '../../componets/src/gameTimeScheduler';
 import { TheSim } from './TheSim';
+import { FindEntity } from '../../behaviours/src/simutil';
 
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
@@ -257,13 +258,13 @@ const RetargetFn = luaFunction('RetargetFn', (inst: FruitDragonInstance): Combat
       return inst.components.combat.target;
     } else if (inst.components.entitytracker.GetEntity('home') !== undefined) {
       const found =
-        inst.world.findEntity(
+        FindEntity(
           inst,
           dstUnitsToWorld(tuning.CHALLENGE_DIST),
           guy => ShouldTarget(asFruitDragon(guy)),
           FRUITDRAGON_TAGS,
         ) ??
-        inst.world.findEntity(
+        FindEntity(
           inst.components.entitytracker.GetEntity('home')!,
           dstUnitsToWorld(tuning.CHALLENGE_DIST),
           guy => guy !== inst && ShouldTarget(asFruitDragon(guy)),
@@ -584,17 +585,6 @@ function CreateBrainWorld(world: FruitDragonWorld, cycle: ReadonlySignal<WorldPh
     },
     get isNight() {
       return cycle.value === 'night';
-    },
-    findEntity: (from, radius, fn, must, cant, oneOf) => {
-      const { x, y, z } = from.getPosition();
-      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
-        entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      );
-    },
-    getClosestInstWithTag: (tags, from, radius) => {
-      const { x, y, z } = from.getPosition();
-      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
-      return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => world.isWalkable(new Vector3(x, y, z)),
   } satisfies FruitDragonInstance['world'];
