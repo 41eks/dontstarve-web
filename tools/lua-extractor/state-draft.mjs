@@ -5,7 +5,8 @@ import { formOfTypes, formOfUses } from './table-forms.mjs';
 import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
-import { namesLength } from './component-calls.mjs';
+import { dstNumber, namesLength } from './component-calls.mjs';
+import { constantValue } from './constant-values.mjs';
 import { assignmentCode, assignmentPairs, createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
   angleConstant,
@@ -22,7 +23,7 @@ import {
 } from './scaffold-js-api.mjs';
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
-import { dstArguments } from './unit-hints.mjs';
+import { dstArguments, squaredWorldLength } from './unit-hints.mjs';
 import { componentClass, componentMethod, entityField, isPortedComponent, ownerMember } from './ts-components.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
@@ -63,7 +64,7 @@ function retainedRead(node, base, site, fact) {
  * says whether a name may be undefined here, so that a draft that uses it writes `!`.
  */
 export function createStateDrafter(
-  { site, fact, binding, types, luaRoot },
+  { site, fact, binding, types, luaRoot, source },
   fn,
   omitted = new Set(),
   isOptional = () => false,
@@ -174,8 +175,16 @@ export function createStateDrafter(
     return hasTruth(side.left) && isTestable(value) && (!mayBeFalse || isBooleanOrNil(value));
   }
 
+  const isOrdered = operator => ['<', '>', '<=', '>='].includes(operator);
+  /** The number that a squared distance is compared with, in world units: a calculation of literals and constants. */
+  const squaredLimit = (node, distance) =>
+    fact(distance)?.unit === 'world²' && node.value !== 0
+      ? squaredWorldLength(node, side => dstNumber(side, part => constantValue(part, luaRoot, source, true)))
+      : undefined;
+
   const syntax = createJsDrafter({
     ...DST_API,
+    draftLimit: (node, distance, operator) => (isOrdered(operator) ? squaredLimit(node, distance) : undefined),
     isBoolean: node => fact(node)?.valueType === 'boolean',
     isBooleanOrNil: node => isBooleanOrNil(types(node)),
     mayBeNil: node => !!allTypes(node)?.some(type => type === 'undefined' || type === 'null'),
@@ -212,6 +221,10 @@ export function createStateDrafter(
       if (node.type === 'BinaryExpression') {
         // Nil has no unit.
         if (node.right.type === 'NilLiteral') {
+          return true;
+        }
+        // draftLimit converts it.
+        if (isOrdered(node.operator) && (squaredLimit(node.right, node.left) ?? squaredLimit(node.left, node.right))) {
           return true;
         }
         const left = fact(node.left)?.unit,
@@ -489,7 +502,7 @@ export function createStateDrafter(
     }
     if (adapter === 'entity') {
       const call = target === 'entity' ? { ...node, base: { ...node.base, base: receiver } } : node;
-      return draftEntityCall(call, self, syntax);
+      return draftEntityCall(call, self, syntax, value.receiver === 'EntityScript');
     }
     const wanted = parameterTypes(value, template);
     const parts = args.map((arg, index) => {
@@ -984,5 +997,5 @@ export function createStateDrafter(
       omitted.delete(statement.type === 'LocalStatement' ? site(target) : binding(target));
     }
   }
-  return { ...syntax, renderDraftStatement, omitted, declare };
+  return { ...syntax, renderDraftStatement, omitted, declare, unitOf: node => fact(node)?.unit };
 }

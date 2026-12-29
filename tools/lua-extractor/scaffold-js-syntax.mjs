@@ -446,8 +446,10 @@ export function createJsDrafter(api) {
         if (operator === undefined) {
           return undefined;
         }
-        const left = draftExpression(node.left, self);
-        const right = draftExpression(node.right, self);
+        const [left, right] = [
+          [node.left, node.right],
+          [node.right, node.left],
+        ].map(([side, other]) => api.draftLimit?.(side, other, node.operator) ?? draftExpression(side, self));
         if (left === undefined || right === undefined) {
           return undefined;
         }
@@ -586,6 +588,10 @@ export function createJsDrafter(api) {
       return hole.component(node) ?? (entity && `${entity} | ${nilType}`);
     };
     const operand = (node, other) => {
+      const limit = ordered ? hole.limit?.(node, other) : undefined;
+      if (limit !== undefined) {
+        return { code: limit, note: '', literal: true };
+      }
       const literal = ['NilLiteral', 'BooleanLiteral', 'NumericLiteral', 'StringLiteral'].includes(node.type)
         ? isNil && node.type === 'NilLiteral'
           ? empty
@@ -596,7 +602,7 @@ export function createJsDrafter(api) {
       }
       const line = node.loc.start.line;
       if (ordered) {
-        const { code, open } = hole.number(node, expression);
+        const { code, open } = hole.number(node, hole.limit?.(other, node) === undefined ? expression : node);
         // `??` binds looser than a comparison.
         const operand = code.includes(' ?? ') ? `(${code})` : code;
         return { code: operand, open, note: whole || !open ? '' : draftNote(node, self) };

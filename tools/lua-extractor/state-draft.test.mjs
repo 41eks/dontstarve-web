@@ -889,3 +889,41 @@ end`;
     rmSync(root, { recursive: true });
   }
 });
+
+test('the data of an EventHandler has the fields that EntityEventData declares, unless the function is called too', () => {
+  const graph = extra => `local function onattack(inst, data)
+  inst.sg:GoToState(not (data.target ~= nil and data.target:IsValid()) and "idle" or "attack")
+end
+${extra}
+local events = { EventHandler("doattack", onattack) }
+return StateGraph("example", {}, events, "idle")`;
+  const emit = extra => emitSourceScaffold(graph(extra), 'stategraphs/SGexample.lua', 'onattack', [], options);
+  assert.match(
+    drafts(emit('')),
+    /goToState\(\(!\(\(data\.target !== undefined\) && data\.target\.isValid\(\)\) \? "idle" : "attack"\)\);/,
+  );
+  assert.equal(drafts(emit('local function other(inst) onattack(inst, {}) end')), '');
+});
+
+test('a squared distance is compared in world units, and with a number of unknown unit it keeps the hole', () => {
+  const output = emitSourceScaffold(
+    `local function pick(inst, target, range)
+  inst:Say(inst:GetDistanceSqToInst(target) < 4 * 4 and "a" or "b")
+  if inst:GetDistanceSqToInst(target) <= 3 * 3 + 1 then return 1 end
+  if 9 > inst:GetDistanceSqToInst(target) then return 2 end
+  if inst:GetDistanceSqToInst(target) > 0 then return 3 end
+  if inst:GetDistanceSqToInst(target) < range * range then return 4 end
+end`,
+    'prefabs/newthing.lua',
+    'pick',
+    [],
+    options,
+  );
+  const code = output.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ');
+  assert.match(code, /<= \(\(3 \* 3\) \+ 1\) \* dstUnitsToWorld\(1\) \*\* 2/);
+  assert.match(code, /9 \* dstUnitsToWorld\(1\) \*\* 2 > /);
+  assert.match(code, /> 0\b/);
+  assert.match(code, /TODO<number>\(6\) < TODO<number>\(6\)/);
+  assert.match(output, /import \{ dstUnitsToWorld \} from '@dontstarve-web\/animation\/units';/);
+  assert.match(drafts(output), /GetDistanceSqToInst\(target\) <= \(\(3 \* 3\) \+ 1\) \* dstUnitsToWorld\(1\) \*\* 2/);
+});

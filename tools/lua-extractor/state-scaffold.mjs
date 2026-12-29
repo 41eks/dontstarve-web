@@ -9,6 +9,8 @@ import { typeChunk } from './node-types.mjs';
 import { luaParameterNames, walkLua } from './lua-source.mjs';
 import { draftExpression } from './scaffold-js-draft.mjs';
 import { emitSourceScaffold, luaComment, scaffoldFunctionBody, todoHelper } from './stickhead-scaffold.mjs';
+import { isTypedEvent } from './event-types.mjs';
+import { eventDataType } from './lua-api-types.mjs';
 import { UNIT_IMPORT } from './unit-hints.mjs';
 
 /**
@@ -180,12 +182,17 @@ export function graphEntries(
     return `${parameters} => {\n${[...notes, ...extraNote, unused, body.statements].filter(Boolean).join('\n')}\n}`;
   };
 
-  /** A referenced callback stays a TODO until its function is ported. */
-  const referenced = (fn, extra = [], returnType = 'void') => {
+  /**
+   * A referenced callback stays a TODO until its function is ported. `passed` is the type of the first of `extra`, which
+   * a function that takes it, or a union with it, accepts.
+   */
+  const referenced = (fn, extra = [], returnType = 'void', passed = undefined) => {
     const known = shared.functionNames?.get(variableOf(fn) ?? memberOf(fn));
     if (known?.types?.[0] === instType && known.parameters <= extra.length + 1 && !known.takesWorld) {
       const taken = extra.slice(0, known.parameters - 1);
-      if (known.types.slice(1).every(type => type === 'unknown')) {
+      if (
+        known.types.slice(1).every((type, i) => type === 'unknown' || (i === 0 && type.split(' | ').includes(passed)))
+      ) {
         const call = `${known.name}(${['inst', ...taken].join(', ')})`;
         const result = returnType === 'void' ? call : `${call} as ${returnType}`;
         return `${taken.length ? `(${['inst', ...taken].join(', ')})` : 'inst'} => ${result}`;
@@ -277,8 +284,16 @@ ${stateHints?.strict ? '' : `// JS draft: ${call};\n`}${returnType === 'void' ? 
       const eventName = event && stringValue(event);
       if (eventName !== undefined && (fn?.type === 'FunctionDeclaration' || isReference(fn))) {
         used.add('EventHandler');
-        const arrow = fn.type === 'FunctionDeclaration' ? callback(fn, ['data']) : referenced(fn, ['data']);
-        return `${comment}\nEventHandler${types}(${JSON.stringify(eventName)}, ${arrow})`;
+        const arrow =
+          fn.type === 'FunctionDeclaration'
+            ? callback(fn, ['data'])
+            : referenced(fn, ['data'], 'void', eventDataType(eventName));
+        // With the first type arguments given, TS infers no event: without its name the data is unknown.
+        const handled =
+          arrow.startsWith('(') && isTypedEvent(eventName)
+            ? types.replace(/>$/, `, ${JSON.stringify(eventName)}>`)
+            : types;
+        return `${comment}\nEventHandler${handled}(${JSON.stringify(eventName)}, ${arrow})`;
       }
     }
     used.add('StateEvent');

@@ -296,6 +296,15 @@ Lua lengths and speeds are DST units, while the project works in world units (`W
 - a number written to a field or local named as a length (`attackrange`, `hitdist`, `MAX_RADIUS`; combat.lua `self.attackrange = 3`), or as a squared one (`attackrangesq`), and a number compared with such a squared name (`attackrangesq > 4`);
 - a value compared with a squared distance (`GetDistanceSqToInst`, `distsq`), written as `dstUnitsToWorld(d) ** 2`.
 
+A comparison of a squared distance with a calculation of literals and `TUNING` constants is converted, in code and in
+drafts: `< 4 * 4` as `< dstUnitsToWorld(4) ** 2`, and any other, `<= 3 * 3 + 1`, times `dstUnitsToWorld(1) ** 2`. A name
+such as `range * range` keeps its hole, since its unit is not known.
+
+The `data` of a function that is only registered, by `ListenForEvent` or a stategraph's `EventHandler("doattack", fn)`,
+has the fields that `EntityEventData` declares for the event, so `data.target:IsValid()` drafts as an entity's call.
+A handler that takes `data` names its event in the type arguments, `EventHandler<Inst, StateName, 'doattack'>`, without
+which TS has `unknown` data.
+
 The sizes of a collider (`Make*Physics`, `SetCapsule`, `SetSphere`, `SetCylinder`) and the lengths and speeds of `Launch`, `Launch2`, `LaunchAt` and `MakeHauntableLaunch*` get no note: their TS takes DST units, as the Lua writes them.
 
 It does not follow values through locals, so a length computed elsewhere still has to be found by reading the Lua. The notes apply to the function, SG, brain, behaviour and component scaffolds alike.

@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { declaredTypes, fieldTypes as typesOfField, logicalTypes, typesOfValue, unionTypes } from './field-types.mjs';
 import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
-import { bindLua, listenerOf } from './lua-bindings.mjs';
+import { bindLua, listenerOf, payloadOf } from './lua-bindings.mjs';
 import { ENTITY_TYPE, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { setterKind } from './lua-setters.mjs';
 import { commonField, instanceField, prefabMember } from './prefab-callbacks.mjs';
@@ -392,6 +392,8 @@ export function analyzeState(
         bind(scope, name, { ...entity, members });
       } else if (parameter === sender) {
         bind(scope, name, entity);
+      } else if (payloadOf(parameter)?.fields) {
+        bind(scope, name, { receiver: 'payload', payload: payloadOf(parameter) });
       } else if (name === 'self' && owner) {
         bind(scope, name, component(owner));
       } else if (name) {
@@ -455,6 +457,25 @@ export function analyzeState(
       : instanceField(ported, name);
   }
 
+  /** A field of an event's data, as EntityEventData declares it. */
+  function payloadField({ fields, optional }, name) {
+    const found = fields.get(name);
+    const read = { recordField: true, optionalBase: optional };
+    if (found?.kind === 'entity') {
+      return { ...entity, ...read };
+    }
+    if (!['boolean', 'number', 'string'].includes(found?.kind)) {
+      return unknown;
+    }
+    const isOptional = found.optional || optional;
+    return {
+      ...temporary,
+      valueType: found.kind,
+      ...(isOptional ? { types: [found.kind, 'undefined'] } : {}),
+      ...read,
+    };
+  }
+
   function field(node, scope, access, value, valueNode) {
     const known = access === 'read' && constant(node, scope);
     if (known) {
@@ -474,6 +495,9 @@ export function analyzeState(
       const valueType = node.type === 'MemberExpression' ? recordField(base.record, name) : undefined;
       // A field of a record that may be nil reads through `?.`.
       return valueType ? { ...temporary, valueType, recordField: true, optionalBase: base.optional } : unknown;
+    }
+    if (base.receiver === 'payload') {
+      return payloadField(base.payload, node.type === 'MemberExpression' ? name : undefined);
     }
     if (base.receiver === 'components') {
       return component(name === basename(file, '.lua') && className ? className : componentName(name));
@@ -637,7 +661,7 @@ export function analyzeState(
     if (value.receiver === 'component') {
       return value.owner;
     }
-    return value.receiver ?? 'unknown';
+    return value.receiver === 'payload' ? 'table' : (value.receiver ?? 'unknown');
   }
   function tableType(node) {
     const fields = node.fields.map(field => {
@@ -1102,6 +1126,7 @@ export function analyzeState(
   }
   return {
     file,
+    source,
     sites,
     /** The DST scripts directory, for drafts that read other Lua files (fx.lua's effects). */
     luaRoot,
