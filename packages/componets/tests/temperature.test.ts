@@ -3,6 +3,9 @@ import { inventorySlotAddress, type InventoryStore } from '../../inventory/src';
 import { addComponent } from '../../prefab/src/components';
 import { configureHatEntity } from '../../prefab/src/hats';
 import { configureHeatRockEntity } from '../../prefab/src/heatrock';
+import { readFile } from 'node:fs/promises';
+import { World } from 'cannon-es';
+import { createPlayerPrefab } from '../../../tests/fixtures/playerVisual';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { testItem } from '../../../tests/fixtures/testInventory';
 import { playerStatsFixture } from '../../../tests/fixtures/playerStatsFixture';
@@ -95,5 +98,32 @@ it('slows cooling by worn insulation, is warmed by a carried hot stone and chill
   } finally {
     inst.remove();
     inventory.dispose();
+  }
+});
+
+it('shivers while freezing and wipes its brow while overheating, in a character made by its prefab', async () => {
+  vi.stubGlobal(
+    'fetch',
+    async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url))),
+  );
+  const { instance, display } = await createPlayerPrefab('/dst/data/anim', new World(), {});
+  const temperature = instance.components.temperature!;
+  const enter = (current: number, state: 'idle' | 'funnyidle') => {
+    temperature.SetTemperature(current);
+    instance.sg.goToState(state);
+    return instance.sprite.currentAnimation;
+  };
+  try {
+    expect(temperature.usespawnlight).toBe(true);
+    expect([enter(35, 'idle'), enter(-1, 'idle'), enter(71, 'idle')]).toEqual([
+      'idle_loop',
+      'idle_shiver_pre',
+      'idle_hot_pre',
+    ]);
+    expect([enter(4, 'funnyidle'), enter(61, 'funnyidle')]).toEqual(['idle_shiver_pre', 'idle_hot_pre']);
+  } finally {
+    instance.remove();
+    display.dispose();
+    vi.unstubAllGlobals();
   }
 });
