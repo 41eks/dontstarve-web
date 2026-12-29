@@ -1,6 +1,6 @@
 /**
- * Runs each `Prefab("id", fn)` of a Lua file abstractly, as the server does, to learn which components its entity gets
- * and which statements it never reaches. `common(true)` and `common(false)` are separate runs, so `if not moonbeast`
+ * Runs each `Prefab("id", fn)` of a Lua file abstractly, as the server does, to learn which components and tags its
+ * entity gets and which statements it never reaches. `common(true)` and `common(false)` are separate runs, so `if not moonbeast`
  * takes one side in each. A condition that is not known takes every side: what only some of them add is optional.
  * Callbacks do not run. The global helpers of HELPER_FILES, such as MakeHauntablePanic, do. The game mode is survival.
  */
@@ -10,7 +10,6 @@ import { join } from 'node:path';
 import { parseLua, stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { bindLua, variableOf } from './lua-bindings.mjs';
-import { typeChunk } from './node-types.mjs';
 
 /** The value of an expression that is not known. Known ones are `{ constant }`, `{ fn }` and `{ entity }`. */
 const UNKNOWN = {};
@@ -37,7 +36,6 @@ function globalHelpers(root) {
       if (existsSync(path)) {
         const source = readFileSync(path, 'utf8');
         const chunk = parseLua(source);
-        typeChunk(chunk, name, source, root);
         bindLua(chunk);
         const file = scopeOf(chunk);
         for (const node of chunk.body) {
@@ -92,7 +90,7 @@ function literal(node) {
   }
 }
 
-/** entity → component → 'always' or 'maybe' on the paths that led here */
+/** entity → component → 'always' or 'maybe' on the paths that led here; `entity.tags` → tag likewise */
 const copy = state => new Map([...state].map(([entity, components]) => [entity, new Map(components)]));
 
 /** What holds on either of several paths. `assumed` marks a component a path only tests for. */
@@ -346,7 +344,17 @@ function construct(factory, file, globals, calls) {
     }
     if (method) {
       const components = state.get(callee.entity);
+      const tags = state.get(callee.entity?.tags);
       const name = values[0]?.constant;
+      if (tags && typeof name === 'string') {
+        if (method === 'AddTag') {
+          tags.set(name, 'always');
+        } else if (method === 'AddOrRemoveTag') {
+          tags.set(name, 'maybe');
+        } else if (method === 'RemoveTag') {
+          tags.delete(name);
+        }
+      }
       if (components && typeof name === 'string') {
         if (method === 'AddComponent') {
           components.set(name, 'always');
@@ -359,33 +367,41 @@ function construct(factory, file, globals, calls) {
     if (callee.fn) {
       return invoke(callee.fn, { values, env: callee.env }, callee.scope);
     }
-    if (base.type !== 'Identifier' || base.isLocal) {
-      return UNKNOWN;
-    }
-    if (base.name === 'CreateEntity') {
-      const entity = {};
+    const isGlobal = base.type === 'Identifier' && !base.isLocal;
+    if (isGlobal && base.name === 'CreateEntity') {
+      const entity = { tags: {} };
       state.set(entity, new Map());
+      state.set(entity.tags, new Map());
       return { entity };
     }
-    const helper = globals.get(base.name);
-    return helper && values.some(value => value.entity)
-      ? invoke(helper.fn, { values, env: new Map() }, helper.file)
-      : UNKNOWN;
+    const given = values.filter(value => value.entity);
+    const helper = isGlobal ? globals.get(base.name) : undefined;
+    if (helper && given.length) {
+      return invoke(helper.fn, { values, env: new Map() }, helper.file);
+    }
+    // A function that is not followed may add anything to the entities it gets.
+    given.forEach(value => (value.entity.open = true));
+    return UNKNOWN;
   }
 
   const { entity } = invoke(factory, { values: [UNKNOWN], env: new Map() }, file);
-  return { components: entity && state.get(entity), reached, walked };
+  return {
+    components: entity && state.get(entity),
+    tags: entity && state.get(entity.tags),
+    open: !!entity?.open,
+    reached,
+    walked,
+  };
 }
 
-const isPrefab = node =>
-  node.type === 'CallExpression' &&
-  node.base.type === 'Identifier' &&
-  !node.base.isLocal &&
-  node.base.name === 'Prefab';
+/** Whether a node calls the global function `name`. */
+export const isGlobalCall = (node, name) =>
+  node.type === 'CallExpression' && node.base.type === 'Identifier' && !node.base.isLocal && node.base.name === name;
+const isPrefab = node => isGlobalCall(node, 'Prefab');
 
 /**
- * Per prefab ID: `components`, a Map of component name → 'always' or 'maybe', or undefined when the entity is not
- * known; and `skips(node)`, whether its construction runs the code around a node without ever reaching the node.
+ * Per prefab ID: `components` and `tags`, Maps of name → 'always' or 'maybe', or undefined when the entity is not
+ * known; `open`, whether a function that is not followed gets the entity too; and `skips(node)`, whether its construction runs the code around a node without ever reaching the node.
  */
 export function constructPrefabs(chunk, luaRoot) {
   const file = scopeOf(chunk);
@@ -418,10 +434,12 @@ export function constructPrefabs(chunk, luaRoot) {
   const onlyConstructs = fn => named.has(fn) && (uses.get(fn) ?? []).every(use => isRun(use, fn));
 
   return new Map(
-    [...runs].map(([id, { components, reached, walked }]) => [
+    [...runs].map(([id, { components, tags, open, reached, walked }]) => [
       id,
       {
         components,
+        tags,
+        open: !!open,
         walked,
         skips(node) {
           for (let inner = node, outer = parents.get(node); outer; inner = outer, outer = parents.get(outer)) {
