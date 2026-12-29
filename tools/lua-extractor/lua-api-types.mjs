@@ -451,7 +451,7 @@ const PUBLIC_FUNCTION_TABLE = [
       ['MakeLargeFreezableCharacter', SAME],
       ['MakeHugeFreezableCharacter', SAME],
       ['MakeInventoryPhysics', SAME],
-      ['MakeProjectilePhysics', MISSING],
+      ['MakeProjectilePhysics', SAME],
       ['MakeCharacterPhysics', SAME],
       ['MakeFlyingCharacterPhysics', SAME],
       ['MakeTinyFlyingCharacterPhysics', MISSING],

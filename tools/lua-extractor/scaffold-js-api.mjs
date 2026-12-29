@@ -43,15 +43,36 @@ const ANGLE_CONSTANTS = new Map([
   ['PI2', 'PI2'],
   ['TWOPI', 'PI2'],
 ]);
-export const ANGLE_MODULE = 'packages/behaviours/src/simutil.ts';
+const ANGLE_MODULE = 'packages/behaviours/src/simutil.ts';
 const ANGLE_EXPORTS = [...new Set(ANGLE_CONSTANTS.values())].filter(name => !name.includes('.'));
 /** The TS form of a Lua global that is an angle constant, or undefined for another node. */
 export const angleConstant = node =>
   node.type === 'Identifier' && isGlobal(node, node.name) ? ANGLE_CONSTANTS.get(node.name) : undefined;
-/** The exports of ANGLE_MODULE that TS code reads, outside its comments. */
-export const angleConstantsIn = text => {
+
+/** mainfunctions.lua's clock, which CLOCK_MODULE exports under the same names. */
+const CLOCK_FUNCTIONS = ['GetTime', 'GetTick', 'GetTickTime'];
+const CLOCK_MODULE = 'packages/signals/src/gameTimeScheduler.ts';
+/** What of the clock is TheSim's own: mainfunctions.lua's GetTick() is TheSim:GetTick(). */
+const SIM_CLOCK_METHODS = ['GetTick', 'GetTickTime'];
+/** `GetTime()`, `GetTick()` or `GetTickTime()` as TS code, also for `TheSim:GetTick()`; undefined for another node. */
+export function clockCall(node) {
+  if (node.type !== 'CallExpression' || node.arguments.length > 0) {
+    return undefined;
+  }
+  const name =
+    CLOCK_FUNCTIONS.find(name => isGlobal(node.base, name)) ??
+    SIM_CLOCK_METHODS.find(name => methodName(node) === name && isGlobal(node.base.base, 'TheSim'));
+  return name && `${name}()`;
+}
+
+const GLOBAL_EXPORTS = new Map([
+  ...ANGLE_EXPORTS.map(name => [name, ANGLE_MODULE]),
+  ...CLOCK_FUNCTIONS.map(name => [name, CLOCK_MODULE]),
+]);
+/** `[name, module]` of the angle constants and clock functions that TS code reads, outside its comments. */
+export const globalExportsIn = text => {
   const code = text.replace(/^\s*\/\/.*$/gm, '');
-  return ANGLE_EXPORTS.filter(name => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
+  return [...GLOBAL_EXPORTS].filter(([name]) => new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(code));
 };
 
 /** A method call's name (`x:Name(...)`), or undefined for another call. */
@@ -942,6 +963,7 @@ export function draftSpriteCall(node, self, drafter, entityOf = drafter.draftRef
 
 /** The mapped forms of a call, tried in turn; the first that is not undefined wins (null: the call has no draft). */
 const CALL_DRAFTS = [
+  clockCall,
   draftTableInsert,
   (node, self, drafter) => draftTableRemove(node, self, drafter),
   // `(a or b)(self)` calls one of two functions: as a JS method it would lose its `this`.

@@ -1,6 +1,6 @@
 import { stringValue } from './lua-eval.mjs';
 import { luaComponents } from './construction-check.mjs';
-import { ANGLE_MODULE, angleConstantsIn, angleConstant } from './scaffold-js-api.mjs';
+import { angleConstant, clockCall, globalExportsIn } from './scaffold-js-api.mjs';
 import { createdEntity } from './create-entity.mjs';
 import { entityCall, knownArgument, persistsAssignment, pushCall } from './entity-calls.mjs';
 import { listenCall } from './listen-calls.mjs';
@@ -808,13 +808,13 @@ export function scaffoldFunctionBody(
     }
     return undefined;
   };
-  let readsAngleConstant = false;
-  /** The binding of an operand: a name in scope, a call that reads a known entity, the length of a list, or `DEGREES`. */
+  let readsGlobalExport = false;
+  /** The binding of an operand: a name in scope, a read of a known entity, a list's length, `DEGREES` or `GetTime()`. */
   const valueBinding = node => {
-    const angle = angleConstant(node);
-    if (angle) {
-      readsAngleConstant = true;
-      return { name: angle, kind: 'number', type: 'number' };
+    const global = angleConstant(node) ?? clockCall(node);
+    if (global) {
+      readsGlobalExport = true;
+      return { name: global, kind: 'number', type: 'number' };
     }
     return ['CallExpression', 'UnaryExpression'].includes(node.type)
       ? conditionBinding(node)
@@ -1873,8 +1873,8 @@ export function scaffoldFunctionBody(
       "// the child's display as packages/prefab/docs/lua-api-map.md says for entity:SetParent.",
     );
   }
-  if (readsAngleConstant) {
-    angleConstantsIn(statements).forEach(name => componentTypes.set(name, componentModule(ANGLE_MODULE, file)));
+  if (readsGlobalExport) {
+    globalExportsIn(statements).forEach(([name, path]) => componentTypes.set(name, componentModule(path, file)));
   }
   return {
     header,

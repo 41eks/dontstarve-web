@@ -10,6 +10,7 @@ import { constantValue } from './constant-values.mjs';
 import { assignmentCode, assignmentPairs, createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
   angleConstant,
+  clockCall,
   isChoice,
   childOfGetParent,
   coordinatesOf,
@@ -287,6 +288,10 @@ export function createStateDrafter(
       return retainedRead(node, base, site, fact) ?? null;
     },
     draftCall(node, self) {
+      const clock = clockCall(node);
+      if (clock !== undefined) {
+        return clock;
+      }
       const found = findEntities(node, self);
       if (found !== undefined) {
         return found;

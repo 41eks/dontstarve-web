@@ -722,6 +722,10 @@ entity is the number `inst.rotation`, also inside arithmetic, and drafts as `.ro
 `RADIANS` are code too, with their import from `packages/behaviours/src/simutil.ts`: `let theta = inst.rotation * DEGREES;`.
 `PI` is `Math.PI`, and `PI2` and `TWOPI` are both `PI2` of the same module.
 
+mainfunctions.lua's `GetTime()`, `GetTick()` and `GetTickTime()` are code as well, with their import from
+`packages/signals/src/gameTimeScheduler.ts`: `let time = GetTime();`. `TheSim:GetTick()` and `TheSim:GetTickTime()` are the
+same functions. Drafts call them too, without an import.
+
 `inst:AddComponent("health")` and `inst:RemoveComponent("health")` are calls of `components.ts`
 ([component-calls.mjs](component-calls.mjs)): `addComponent(inst, 'herdmember', HerdMember, TODO<HerdSpawn>(12));`,
 with the imports of both.
