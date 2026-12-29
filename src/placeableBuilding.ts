@@ -19,7 +19,7 @@ import {
 import { snapWallPoint } from '@dontstarve-web/prefab/tile';
 import type { WorldContext } from '@dontstarve-web/prefab/worldContext';
 import type { EntitySaveRecord } from '@dontstarve-web/prefab/saveRecord';
-import { TENT_ID, TENT_PLACER, tentPrefabs } from '@dontstarve-web/prefab/tent';
+import { SIESTAHUT_ID, SIESTAHUT_PLACER, TENT_ID, TENT_PLACER, tentPrefabs } from '@dontstarve-web/prefab/tent';
 import { PANDORAS_CHEST_ID, PANDORAS_CHEST_PLACER, pandorasChestPrefabs } from '@dontstarve-web/prefab/pandoraschest';
 import { MOONBASE_ID, MOONBASE_PLACER, moonbasePrefabs } from '@dontstarve-web/prefab/moonbase';
 import {
@@ -75,7 +75,7 @@ import { MUSHROOM_LIGHT_PLACERS, mushroomLightPrefabs } from '@dontstarve-web/pr
 
 export { TREASURE_CHEST_ID } from '@dontstarve-web/prefab/treasurechest';
 
-export { TENT_ID } from '@dontstarve-web/prefab/tent';
+export { SIESTAHUT_ID, TENT_ID } from '@dontstarve-web/prefab/tent';
 
 /** Buildings declared on the shared PrefabEntityManager; the rest move here as they migrate. */
 const MANAGED_BUILDING_PLACERS = {
@@ -96,6 +96,7 @@ const MANAGED_BUILDING_PLACERS = {
   [OCEAN_TRAWLER_ID]: OCEAN_TRAWLER_PLACER,
   [FIRE_PIT_ID]: FIRE_PIT_PLACER,
   [TENT_ID]: TENT_PLACER,
+  [SIESTAHUT_ID]: SIESTAHUT_PLACER,
   [MOONBASE_ID]: MOONBASE_PLACER,
   [MOONDIAL_ID]: MOONDIAL_PLACER,
   [WOOD_CHAIR_ID]: WOOD_CHAIR_PLACER,

@@ -675,7 +675,7 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `dragonflyfurnace` | 可生成 | 不能入栏 | `prefabs/dragonfurnace.lua`（`fn`）；`saladfurnace` 未移植 |
 | `bookstation` | 可生成 | 不能入栏 | `prefabs/bookstation.lua` |
 | `tent` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
-| `siestahut` | 可生成 | 不能入栏 | `prefabs/tent.lua` |
+| `siestahut` | 可生成 | 不能入栏 | `prefabs/tent.lua`：`c_save()` 保留皮肤、剩余耐久、烧毁状态与月雹堆积 |
 | `wardrobe` | 可生成 | 不能入栏 | `prefabs/wardrobe.lua` |
 | `pighouse` | 可生成 | 不能入栏 | `prefabs/pighouse.lua` |
 | `rabbithouse` | 可生成 | 不能入栏 | `prefabs/rabbithouse.lua` |
@@ -1021,3 +1021,5 @@ spider.lua 还有其他共享构造的蜘蛛，但本表只单列已查看的 `s
 2026-12-27 补充伍迪的物品：`lucy`（`prefabs/lucy.lua`）、`wereitem_beaver`、`wereitem_moose`、`wereitem_goose`（`prefabs/wereitems.lua`）。都有 `inventoryitem`，`c_spawn` 与 `c_give` 都可用；露西的存档字段为 `possessedaxe`（`prefab`、`uses`、`userid`、`waittimeremaining`）。未移植 `sentientaxe`，露西不说话。验证见 `tests/integration/woodieItems.test.ts`。三种图腾的 `GetHealthFn`／`GetSanityFn` 已移植，`wereitem_goose` 的数值取自生成的 schema，见 `tests/integration/wereitemGoose.test.ts`。
 
 2026-12-29 按 schema 重写 `tent`（帐篷）。`prefabs/tent.lua` 以 `Prefab("tent", tent, tent_assets)` 注册，`common_fn` 没有 `inventoryitem`，原版可 `c_spawn("tent")`，不能放入物品栏；`c_give("tent")` 拒绝。命令语法不变。存档字段新增 `building.burnt` 与 `lunarhailbuildup`，`finiteuses.uses` 不变；`skinname` 限八个 `tent_*` 皮肤。`Cluster_65` 最新快照 Master 2 条、Caves 0 条，全部导入。验证见 `packages/prefab/tests/tent.test.ts`。
+
+2026-12-29 新增 `siestahut`（遮阳篷）。`prefabs/tent.lua` 以 `Prefab("siestahut", siestahut, siestahut_assets)` 注册，没有 `inventoryitem`，原版可 `c_spawn("siestahut")`，不能放入物品栏；`c_give("siestahut")` 拒绝。存档字段与 `tent` 相同：`building.burnt`、`finiteuses.uses`、`lunarhailbuildup`；`skinname` 限三个 `siestahut_*` 皮肤。`Cluster_65` 最新快照 Master 1 条、Caves 0 条，全部导入。`siestahut_cawnival` 的特效 `carnival_sparkle_bush` 随皮肤生成，不单独注册，不能 `c_spawn`。验证见 `packages/prefab/tests/tent.test.ts`。

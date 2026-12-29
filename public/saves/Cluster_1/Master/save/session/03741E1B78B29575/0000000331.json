@@ -704262,6 +704262,25 @@
           "skinname": "tent_leaf"
         }
       ],
+      "siestahut": [
+        {
+          "id": "dst_03741E1B78B29575_siestahut_id_101969",
+          "transform": {
+            "position": [
+              1132.5,
+              0.0,
+              -502.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "finiteuses": {
+              "uses": 11
+            }
+          }
+        }
+      ],
       "oasislake": [
         {
           "id": "dst_03741E1B78B29575_oasislake_index_000001",

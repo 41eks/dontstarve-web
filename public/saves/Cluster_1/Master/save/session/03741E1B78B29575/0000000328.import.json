@@ -470,6 +470,7 @@
     "nightlight",
     "magician_chest",
     "tent",
+    "siestahut",
     "rabbithouse",
     "support_pillar",
     "oasislake",
@@ -1137,6 +1138,10 @@
     "tent": {
       "source": 2,
       "imported": 2
+    },
+    "siestahut": {
+      "source": 1,
+      "imported": 1
     },
     "rabbithouse": {
       "source": 0,
@@ -5890,6 +5895,18 @@
         -313
       ],
       "sourceNode": "MoonIsland_Beach:1:MoonIsland_Beach"
+    },
+    {
+      "id": "dst_03741E1B78B29575_siestahut_id_101969",
+      "prefab": "siestahut",
+      "sourceIndex": 1,
+      "sourceId": 101969,
+      "sourcePosition": [
+        363.5,
+        0,
+        185.5
+      ],
+      "sourceNode": "Badlands:BG_36:BGBadlands"
     },
     {
       "id": "dst_03741E1B78B29575_oasislake_index_000001",
