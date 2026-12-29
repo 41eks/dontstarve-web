@@ -15,7 +15,7 @@ for (const stateDrafts of [false, true]) {
         return false
       end
       local pt = inst:GetPosition()
-      return tile == 4 or TheWorld.Map:IsPassableAtPoint(pt:Get())`,
+      return TheWorld.Map:IsPassableAtPoint(pt:Get())`,
       { stateDrafts },
     );
     assert.match(output, /\nimport \{ TheWorld \} from '\.\/TheWorld';\n/);
