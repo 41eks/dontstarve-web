@@ -11,7 +11,8 @@ function floaterSettings(recording) {
     return undefined;
   }
   const [size] = args(recording, 'components.floater', 'SetSize');
-  const [verticalOffset] = args(recording, 'components.floater', 'SetVerticalOffset');
+  // MakeInventoryFloatable sets no offset when it is passed nil (hambat.lua).
+  const [verticalOffset] = firstArgs(ops(recording, 'components.floater', 'SetVerticalOffset'));
   const [scale] = args(recording, 'components.floater', 'SetScale');
   const [bankSwap, floatIndex, swap] = args(recording, 'components.floater', 'SetBankSwapOnFloat');
   if (!bankSwap || !swap.sym_build) {
@@ -19,7 +20,7 @@ function floaterSettings(recording) {
   }
   return {
     size,
-    verticalOffset,
+    ...(verticalOffset !== undefined && { verticalOffset }),
     scale,
     bankSwap: { floatIndex, build: swap.sym_build, symbol: swap.sym_name ?? swap.sym_build },
   };
@@ -37,7 +38,8 @@ function presentation(recording) {
     facings: facings(recording),
     clip,
     loop: loop ?? false,
-    tags: firstArgs(ops(recording, 'inst', 'AddTag')),
+    // A component that runs its original Lua adds the tags of its own state, such as perishable.lua's fresh.
+    tags: firstArgs(ops(recording, 'inst', 'AddTag').filter(op => !op.source.file.startsWith('components/'))),
     ...(floater && { floater }),
   };
 }

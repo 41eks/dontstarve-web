@@ -45,6 +45,43 @@
     }
   },
   "equipment": {
+    "hambat": {
+      "skinArchives": {
+        "hambat_dessert": "dynamic/hambat_dessert.zip",
+        "hambat_frozen": "dynamic/hambat_frozen.zip",
+        "hambat_nautical": "dynamic/hambat_nautical.zip",
+        "hambat_potroast": "dynamic/hambat_potroast.zip",
+        "hambat_spiralcut": "dynamic/hambat_spiralcut.zip"
+      },
+      "ground": {
+        "animationArchive": "ham_bat.zip",
+        "buildArchives": [
+          "ham_bat.zip",
+          "swap_ham_bat.zip"
+        ],
+        "bank": "ham_bat",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "show_spoilage",
+          "icebox_valid",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "scale": [
+            1,
+            0.5,
+            1
+          ],
+          "bankSwap": {
+            "floatIndex": -13,
+            "build": "swap_ham_bat",
+            "symbol": "swap_ham_bat"
+          }
+        }
+      }
+    },
     "voidcloth_umbrella": {
       "skinArchives": {},
       "maxFuel": 7200,

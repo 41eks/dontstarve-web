@@ -6553,3 +6553,45 @@ stand-ins. "Small" is both small trees, whose recordings differ only in the bank
   removed in the same call. `dynamicClips` is empty. The tall bank's `idle_chop_burnt` is never played.
 - `TheWorld.Map:IsOceanAtPoint` comes from a scenario step (`fixture`), and `TheCamera:GetRightVec()` is fixed at +x.
 - The colour preset (0.7 + a draw of 0.3) is from line 236; the config checks that each recorded draw fits it.
+
+## Ham bat (`hambat`)
+
+```bash
+python3 packages/prefab/scripts/import-rocks.py --prefab hambat --check
+pnpm extract:lua --prefab hambat
+pnpm extract:lua --prefab hambat --unexecuted
+pnpm extract:lua --prefab hambat --check
+for fn in UpdateDamage OnLoad onequip onunequip fn; do
+  pnpm extract:lua --prefab hambat --state-drafts --scaffold "$fn"
+done
+# A component the port needs and TS does not have yet:
+pnpm extract:lua --state-drafts --scaffold components/forcecompostable.lua
+```
+
+`prefabs/hambat.lua` returns this one prefab, without a stategraph, brain or child entity, so `--declarations` and
+`--replay` do not apply. Every MasterSim scenario runs the original `perishable.lua`; the other components are stand-ins.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `ham_bat`, Play `idle` once, one facing; tags `show_spoilage`, `icebox_valid`, `weapon`; floater `med`, no offset, (1, .5, 1), bank swap at -13 |
+| `master` | the five skins; equip and unequip; a haunt in the air, then one landed | damage 59.5; `swap_object` from `swap_ham_bat`, `ARM_carry` for `ARM_normal` and back; each haunt launches at 3, sets `hauntvalue` 1 and returns `true`, and the landed one calls `SetLanded(false, true)` |
+| `master-skinned` | equipped as `hambat_spiralcut`, on water | the skin's `swap_ham_bat` symbol, held and floating; `equipskinneditem`, `unequipskinneditem` |
+| `master-floating` | unskinned, on water | `floating_item` Play `left`, paused at frame 13, `swap_spear` from `swap_ham_bat`; both `med` ripples |
+| `attacks` | a hit at 1, .5, .4, .2 and 0 of its freshness | damage 59.5, 44.625, 41.65, 35.7, 29.75; `fresh` down to .5, `stale` at .4, `spoiled` from .2 |
+| `equip-spoiling` | equipped at 1, at .2 when unequipped | 59.5, then 35.7 at the unequip |
+| `save-load` | saved at .4, loaded | `perishable` saves `{ time = 1920 }`; its `OnLoad`, then the prefab's, give 41.65 |
+| `perish` | `Perish` on the ground | `perished`, a `spoiled_food` in its place, `Remove` |
+| `perish-held` | `Perish` in slot 3 of an inventory | `Remove`, then `GiveItem(spoiled_food, 3)` |
+
+- The damage is `29.75 + 29.75 * GetPercent()`. Only equipping, unequipping, a hit and `OnLoad` set it: `weapon.lua` calls
+  `onattack` after the hit, so a hit deals the damage of the update before it.
+- `--unexecuted` lists nothing. `UpdateDamage` without a `perishable` or `weapon` (8) is a condition no scenario passes; the
+  prefab always has both. The `edible` component (86-92) is commented out in the Lua.
+- `perishable.lua`'s `Update` (the decay by owner, wetness and temperature) is not run; the scenarios set the freshness.
+- `clipsNotInBank` and `dynamicClips` are empty.
+- `stubs` gives the engine's `hash`, which `constants.lua` calls while it loads, a `Launch` that only pushes `launched`,
+  and an `EntityPool` whose `Get` always makes a ripple.
+- `OnHauntLaunch` in this Lua makes no roll and writes no `cooldown`, unlike the one the earlier item profiles recorded, so the
+  schema's `haunt` has only `speed` and `value`.
+- The skins' `dynamic/hambat_*` archives, the icon and the `groundItems.json` row are not imported yet: `hambat` is not an
+  item of `c_give` or `c_spawn` until the port adds it to `import-ground-items.py`.
