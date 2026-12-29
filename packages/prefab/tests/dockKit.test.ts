@@ -72,17 +72,17 @@ it('deploys only on ocean touching land or a dock, covers the ocean tile and sur
   expect(turf.tileIdAtCell(0, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
   expect(turf.underTileAtCell(0, 0)).toBe(WORLD_TILES.OCEAN_COASTAL);
   expect(turf.isOceanAtWorld({ x: 6, z: 6 })).toBe(false);
-  expect(docks.dockmanager.IsRoot(0, 0)).toBe(true);
+  expect(docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
 
   // The new dock extends the reach one tile at a time.
   expect(docks.canDeployDock(centre(1, 0))).toBe(true);
   docks.createDock(centre(1, 0));
-  expect(docks.dockmanager.IsRoot(1, 0)).toBe(false); // touches only the dock at (0, 0)
+  expect(docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false); // touches only the dock at (0, 0)
 
   const restored = setup(turf.exportTiles());
   expect(restored.turf.tileIdAtCell(1, 0)).toBe(WORLD_TILES.MONKEY_DOCK);
-  expect(restored.docks.dockmanager.IsRoot(0, 0)).toBe(true);
-  expect(restored.docks.dockmanager.IsRoot(1, 0)).toBe(false);
+  expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(0, 0)).toBe(true);
+  expect(restored.docks.dockmanager._is_root_grid.GetDataAtPoint(1, 0)).toBe(false);
   expect(restored.docks.canDeployDock(centre(2, 0))).toBe(true);
 });
 
@@ -108,6 +108,8 @@ it('dockmanager breaks only docks with no path to a permanent root', () => {
     ['5,5', 2],
   ]); // 1 land, 2 dock
   const map: DockMap = {
+    cellRange: () => ({ min: -8, max: 8 }),
+    tileCoordsAtPoint: ({ x, z }) => [Math.floor(x / 12), Math.floor(z / 12)],
     getTile: (c, r) => tiles.get(`${c},${r}`) ?? 0,
     setTile: (c, r, t) => {
       tiles.set(`${c},${r}`, t);
@@ -116,13 +118,12 @@ it('dockmanager breaks only docks with no path to a permanent root', () => {
     isLandTile: t => t !== 0,
     isTemporaryTile: t => t === 2,
   };
-  const queued: string[] = [];
-  const manager = new DockManager(map, { dock: 2, farmingSoil: 3 }, (c, r) => queued.push(`${c},${r}`));
-  expect(manager.IsRoot(1, 0)).toBe(true);
-  expect(manager.IsRoot(2, 0)).toBe(false);
-  expect(manager.ResolveDockSafetyAtTile(2, 0)).toBe(false); // reaches the root through (1, 0)
-  expect(manager.ResolveDockSafetyAtTile(5, 5)).toBe(true); // floating dock
-  expect(queued).toEqual(['5,5']);
+  const manager = new DockManager(map, { MONKEY_DOCK: 2, FARMING_SOIL: 3 });
+  expect(manager._is_root_grid.GetDataAtPoint(1, 0)).toBe(true);
+  expect(manager._is_root_grid.GetDataAtPoint(2, 0)).toBe(false);
+  expect(manager.ResolveDockSafetyAtPoint(centre(2, 0))).toBe(false); // reaches the root through (1, 0)
+  expect(manager.ResolveDockSafetyAtPoint(centre(5, 5))).toBe(true); // floating dock
+  expect(manager._marked_for_delete_grid.Save()).toEqual([[5, 5, true]]);
 });
 
 it('saves a dock as a MONKEY_DOCK tile over its ocean undertile and rejects one without it', () => {

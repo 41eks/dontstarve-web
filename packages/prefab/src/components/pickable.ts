@@ -7,13 +7,14 @@ import {
   type Memo,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
-import type { PickableComponent, PickDoer } from '@dontstarve-web/stategraphs/pick';
+import type { PickActor, PickableComponent } from '@dontstarve-web/stategraphs/pick';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import type { Burnable } from '../../../componets/src/burnable';
 import { NO_TAGS, type DerivedTags } from '../../../componets/src/derivedTags';
-import type { LootDropper } from '../../../componets/src/lootdropper';
+import type { LootDropper, LootEntity } from '../../../componets/src/lootdropper';
 import type { LuaFn } from '../../../componets/src/luaFn';
 import type { Witherable } from '../../../componets/src/witherable';
+import { GROUND_ITEM_DEFINITIONS } from '../groundItems';
 import { SpringGrowthMod } from '../simutil';
 import type { SoundEventPath } from '../sound';
 import type { PrefabWorldContext } from '../worldContext';
@@ -21,13 +22,15 @@ import { ComponentTimer } from './timer';
 
 /** EntityScript services used by pickable.lua; components and tags stay on the inst. */
 export interface PickableInst {
+  readonly prefab?: string;
   readonly components: {
     pickable?: unknown;
     burnable?: Burnable;
     witherable?: Witherable;
     lootdropper?: Pick<LootDropper, 'GenerateLoot' | 'SpawnLootPrefab'>;
+    readonly rainimmunity?: unknown;
   };
-  readonly worldServices?: Pick<Partial<PrefabWorldContext>, 'getWatchWorldContent'>;
+  readonly worldServices?: Pick<Partial<PrefabWorldContext>, 'getWatchWorldContent' | 'spawnGroundItem'>;
   getPosition(): Vector3;
   hasTag(tag: string): boolean;
   onRemove(remove: () => void): () => void;
@@ -78,7 +81,7 @@ export class Pickable implements PickableComponent, DerivedTags {
   product?: string;
   onregenfn?: PickableFn;
   /** Lua 553: `picker` is the entity that picks; nil for a pick that has none. */
-  onpickedfn?: PickableFn<[picker: PickDoer['picker'], loot: unknown]>;
+  onpickedfn?: PickableFn<[picker: PickActor | undefined, loot: LootEntity | LootEntity[] | undefined]>;
   makeemptyfn?: PickableFn;
   makebarrenfn?: PickableFn<[wasempty: boolean]>;
   makefullfn?: PickableFn;
@@ -95,8 +98,6 @@ export class Pickable implements PickableComponent, DerivedTags {
   picksound?: string;
   remove_when_picked = false;
   use_lootdropper_for_product = false;
-  /** Prefabs that hold an original item (moonbase) hand it over instead of a new `product`. */
-  getProductEntity?: () => ItemEntity | undefined;
   /**
    * OnSave writes caninteractwith unless donotsavecaninteractwithstate. Reloading it only matters to a prefab whose fn
    * turns interaction off; that prefab sets this, and the other prefabs' save records have no such key.
@@ -153,9 +154,6 @@ export class Pickable implements PickableComponent, DerivedTags {
   }
   set quickpick(value: boolean) {
     this.quickpickState.set(value);
-  }
-  get productEntity(): ItemEntity | undefined {
-    return this.getProductEntity?.();
   }
 
   /** Lua 83-93. */
@@ -618,63 +616,108 @@ export class Pickable implements PickableComponent, DerivedTags {
     return this.springGrowthMod?.(amount) ?? amount;
   }
 
-  /**
-   * Lua 450-518: SpawnProductLoot(picker), without droppicked. The lootdropper's loot is spawned here; `product` is spawned by the
-   * picker's receiver (`PickDoer`), which reports whether its inventory took it.
-   */
-  private SpawnProductLoot(doer: PickDoer | undefined): { readonly taken: boolean; readonly loot?: unknown } {
-    // Lua 457: local pt = self.inst:GetPosition()
-    const pt = this.inst.getPosition();
-    // not (picker ~= nil and self.product ~= nil or self.use_lootdropper_for_product)
-    if (!this.use_lootdropper_for_product) {
-      if (doer === undefined || this.product === undefined) {
-        return { taken: true };
-      }
-      const entity = this.productEntity;
-      const taken = entity
-        ? (doer.giveEntity?.(entity, pt) ?? false)
-        : doer.giveItem(this.product, this.numtoharvest, pt);
-      return { taken, loot: doer.loot };
+  /** Lua 450-518. Returns the loot as Lua does: one inst for `product`, a list for the lootdropper's. */
+  SpawnProductLoot(picker: PickActor | undefined): LootEntity | LootEntity[] | undefined {
+    // Lua 451: not (picker ~= nil and self.product ~= nil or self.use_lootdropper_for_product)
+    if (!((picker !== undefined && this.product !== undefined) || this.use_lootdropper_for_product)) {
+      // Lua 452: return
+      return undefined;
     }
 
-    const picker = doer?.picker;
-    // local inventory = picker ~= nil and picker.components.inventory or nil
+    // Lua 455: local inventory = picker ~= nil and picker.components.inventory or nil
     const inventory = picker?.components.inventory;
-    const { lootdropper } = this.inst.components;
-    if (lootdropper === undefined) {
-      throw new Error('use_lootdropper_for_product needs a lootdropper');
-    }
-    // loot = self.inst.components.lootdropper:GenerateLoot(), then each prefab converted to its entity
-    const loot = lootdropper
-      .GenerateLoot()
-      .map(prefab => lootdropper.SpawnLootPrefab(prefab))
-      .filter(item => item !== undefined);
-    // Lua 479: #loot > 0
-    if (loot.length > 0) {
-      if (inventory) {
-        picker?.PushEvent?.('picksomething', { object: this.inst, loot });
+
+    // Lua 457: local pt = self.inst:GetPosition()
+    const pt = this.inst.getPosition().clone();
+
+    // Not ported (Lua 460-470): droppicked, which only berrybush_juicy sets.
+    //   if self.droppicked and self.inst.components.lootdropper ~= nil then
+    //     pt.y = pt.y + (self.dropheight or 0)
+    //     if self.use_lootdropper_for_product then
+    //       self.inst.components.lootdropper:DropLoot(pt)
+    //     else
+    //       local num = self.numtoharvest or 1
+    //       for i = 1, num do
+    //         self.inst.components.lootdropper:SpawnLootPrefab(self.product, pt)
+    //       end
+    //     end
+    // Lua 472: self.use_lootdropper_for_product
+    if (this.use_lootdropper_for_product) {
+      const { lootdropper } = this.inst.components;
+      if (lootdropper === undefined) {
+        throw new Error('use_lootdropper_for_product needs a lootdropper');
       }
-      for (const item of loot) {
-        if (inventory?.GiveItem && item.components.inventoryitem && item instanceof ItemEntity) {
-          inventory.GiveItem(item, pt);
-        } else {
-          item.setPosition(pt.x, pt.y, pt.z);
+      // Lua 473-477: loot = GenerateLoot(), then each prefab converted to its entity
+      const loot = lootdropper
+        .GenerateLoot()
+        .map(prefab => lootdropper.SpawnLootPrefab(prefab))
+        .filter(item => item !== undefined);
+      // Lua 479: #loot > 0
+      if (loot.length > 0) {
+        // Lua 480: inventory
+        if (inventory !== undefined) {
+          // Lua 481
+          picker?.PushEvent?.('picksomething', { object: this.inst, loot });
+        }
+        // Lua 484: ipairs(loot)
+        for (const item of loot) {
+          // Lua 485: inventory and item.components.inventoryitem
+          if (inventory !== undefined && item instanceof ItemEntity) {
+            // Lua 486: inventory:GiveItem(item, nil, pt)
+            inventory.GiveItem(item, pt);
+          } else {
+            // Lua 488: item.Transform:SetPosition(pt:Get())
+            item.setPosition(pt.x, pt.y, pt.z);
+          }
         }
       }
+      return loot;
     }
-    return { taken: true, loot };
+
+    // Lua 493: loot = SpawnPrefab(self.product)
+    const loot = this.SpawnPrefab(this.product!, pt);
+    // Lua 495: loot ~= nil
+    if (loot !== undefined) {
+      // Lua 496-498
+      loot.components.inventoryitem.InheritWorldWetnessAtTarget(this.inst);
+
+      // Lua 500: self.numtoharvest > 1 and loot.components.stackable ~= nil
+      if (this.numtoharvest > 1) {
+        // Lua 501
+        loot.components.stackable.SetStackSize(this.numtoharvest);
+      }
+
+      // Lua 504: inventory
+      if (inventory !== undefined) {
+        // Lua 505
+        picker?.PushEvent?.('picksomething', { object: this.inst, loot });
+      }
+
+      // Lua 508: inventory and loot.components.inventoryitem
+      if (inventory !== undefined) {
+        // Lua 509: inventory:GiveItem(loot, nil, pt)
+        inventory.GiveItem(loot, pt);
+      }
+      // Lua 511: loot.Transform:SetPosition(pt:Get()); SpawnPrefab has already put it there.
+    }
+
+    // Lua 517: return loot
+    return loot;
   }
 
-  /** Lua 535-583. */
-  Pick(doer?: PickDoer): boolean {
+  /** SpawnPrefab of a product in the inst's world, at `pt`: every product is an item. */
+  private SpawnPrefab(prefab: string, pt: Vector3): ItemEntity | undefined {
+    const spawnGroundItem = this.inst.worldServices?.spawnGroundItem;
+    if (spawnGroundItem === undefined) {
+      throw new Error(`${this.inst.prefab} has no world to spawn ${prefab} in`);
+    }
+    return spawnGroundItem({ ...GROUND_ITEM_DEFINITIONS[prefab], itemId: prefab, count: 1 }, pt);
+  }
+
+  /** Lua 535-583. `picker` is nil for a pick that has none, which yields no `product`. */
+  Pick(picker?: PickActor): boolean {
     // Lua 536: self.canbepicked and self.caninteractwith and not self.stuck
     if (!(this.canbepicked && this.caninteractwith)) {
-      return false;
-    }
-    // local loot = self:SpawnProductLoot(picker). It comes before the cycles, as a receiver that does not take the
-    // product leaves the plant unpicked.
-    const { taken, loot } = this.SpawnProductLoot(doer);
-    if (!taken) {
       return false;
     }
 
@@ -692,7 +735,9 @@ export class Pickable implements PickableComponent, DerivedTags {
       }
     }
 
-    const picker = doer?.picker;
+    // Lua 551: local loot = self:SpawnProductLoot(picker)
+    const loot = this.SpawnProductLoot(picker);
+
     // Lua 554: self.onpickedfn(self.inst, picker, loot)
     this.onpickedfn?.(this.inst, picker, loot);
 
@@ -713,7 +758,7 @@ export class Pickable implements PickableComponent, DerivedTags {
       this.inst.remove();
     }
 
-    // Not ported: the second result, the loot as a list, which no ported caller reads.
+    // Lua 581. Not ported: the second result, the loot as a list, which no ported caller reads.
     return true;
   }
 

@@ -2,10 +2,13 @@ import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Burnable } from '../../componets/src/burnable';
-import { Combat, type CombatOwner } from '../../componets/src/combat';
+import { addComponent } from '../src/components';
+import { testPlayer } from '../../../tests/fixtures/testPlayer';
+import { Combat } from '../../componets/src/combat';
 import { FIRE_PROJECTILE_ID, staffProjectilePrefabs, type StaffProjectileInstance } from '../src/staff_projectile';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import { PrefabDisplayGroup } from '../../display/src';
+import { scheduler } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
 import { inventorySlotAddress } from '../../inventory/src';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -37,16 +40,12 @@ function setup() {
   );
   const staff = inventory.getEntity(inventorySlotAddress(0))!;
   const sanity = vi.fn();
-  // The player holds the staff in its hand, where combat:GetWeapon finds it.
-  const attacker: CombatOwner = {
-    getPosition: () => new THREE.Vector3(0, 0, 0),
-    getPhysicsRadius: () => 0.5,
-    hasTag: tag => tag === 'player',
-    components: { sanity: { DoDelta: sanity }, inventory: { GetEquippedItem: () => staff } },
-  };
-  const combat = new Combat(attacker);
+  // The player holds the staff in its hand, where combat:GetWeapon and projectile:Hit's inventoryitem.owner find it.
+  const attacker = testPlayer({ inventory });
+  attacker.components.sanity = { DoDelta: sanity } as never;
+  const combat = addComponent(attacker, 'combat', Combat);
   combat.SetRange(2);
-  attacker.components.combat = combat;
+  expect(inventory.EquipFromInventory(staff)).toBe(true);
   staff.BindWorld({ spawnPrefab: (prefab, position) => projectiles.spawn(prefab, position) });
   const tags = new Set<string>();
   const target = {
@@ -67,12 +66,14 @@ function setup() {
   target.components.burnable = new Burnable(target as never);
   const fly = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) {
+      scheduler.advance(1 / 60);
       Update(1 / 60);
       displays.update(1 / 60);
     }
   };
   return {
     inventory,
+    attacker,
     staff,
     combat,
     sanity,
@@ -103,8 +104,10 @@ it('shoots a burnable from range, lights it on impact, and wears one use and one
       true,
       expect.objectContaining({ name: 'fire_spin_loop', loop: true }),
     ]);
+    // DelayVisibility(projectiledelay) hides it as it leaves the staff.
+    expect(projectile.IsVisible()).toBe(false);
     s.fly(0.1);
-    expect(projectile.position.x).toBe(projectile.components.projectile.position.x);
+    expect(projectile.IsVisible()).toBe(true);
     expect(projectile.position.x).toBeGreaterThan(0);
     s.fly(2);
     expect(projectile.isRemoved).toBe(true);
@@ -150,5 +153,17 @@ it('is available through c_give with its source tags and 20 uses', async () => {
     expect(staff.components.finiteuses.remaining).toBe(19);
   } finally {
     inventory.dispose();
+  }
+});
+
+it('removes a projectile still hidden by its launch delay when the attacker changes state', () => {
+  const s = setup();
+  try {
+    s.combat.DoAttack(s.target as never);
+    const [projectile] = s.projectiles.instances(FIRE_PROJECTILE_ID) as Iterable<StaffProjectileInstance>;
+    s.attacker.PushEvent('newstate', { statename: 'hit' });
+    expect(projectile.isRemoved).toBe(true);
+  } finally {
+    s.dispose();
   }
 });

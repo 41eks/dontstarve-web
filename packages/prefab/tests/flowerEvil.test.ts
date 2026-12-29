@@ -134,7 +134,7 @@ it('rebuilds the drawn clip and appearance after tile sleep', async () => {
 });
 
 it("changes the picker's sanity as each recorded Lua pick did, and removes the flower", () => {
-  const { spawn, dispose } = setup();
+  const { spawn, spawnGroundItem, dispose } = setup();
   try {
     const picks = snapshot.recordings.filter(({ scenario }) => 'doer' in scenario);
     expect(picks).toHaveLength(3);
@@ -142,17 +142,17 @@ it("changes the picker's sanity as each recorded Lua pick did, and removes the f
       const calls = (target: string) => operations.filter(op => op.target === target && op.kind === 'call');
       const { skills } = scenario.doer as { skills?: string[] };
       const DoDelta = vi.fn(),
-        IsActivated = vi.fn((skill: string) => skills!.includes(skill)),
-        giveItem = vi.fn(() => true);
+        IsActivated = vi.fn((skill: string) => skills!.includes(skill));
+      spawnGroundItem.mockClear();
       const inst = spawn(flower('f1', scenario.name));
       const picker = {
         hasTag: () => false,
         components: { sanity: { DoDelta }, ...(skills ? { skilltreeupdater: { IsActivated } } : {}) },
       };
-      expect(inst.components.pickable.Pick({ picker, giveItem })).toBe(true);
+      expect(inst.components.pickable.Pick(picker)).toBe(true);
       expect(DoDelta.mock.calls).toEqual(calls('components.sanity').map(op => op.args));
       expect(IsActivated.mock.calls).toEqual(calls('components.skilltreeupdater').map(op => op.args));
-      expect(giveItem).toHaveBeenCalledExactlyOnceWith('petals_evil', 1, expect.anything());
+      expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['petals_evil']);
       expect(inst.isRemoved).toBe(true);
     }
   } finally {

@@ -173,13 +173,18 @@ export function registerAtriumFence(
 
 export function registerAtriumGate(
   target: ScenePrefabTarget,
-  { worldEvents, pathfinder }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder'>,
+  {
+    worldEvents,
+    pathfinder,
+    groundItems,
+  }: ScenePrefabInputs<'worldState' | 'worldEvents' | 'pathfinder' | 'groundItems'>,
 ) {
   const { prefabs } = target;
   registerPrefabFamily(target, atriumGateRegistration, {
     worldEvents,
     pathfinder,
     spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    spawnGroundItem: groundItems.spawnGroundItem,
   });
 }
 

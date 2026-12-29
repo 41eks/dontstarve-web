@@ -31,7 +31,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     tickingarea: () => createMemo(() => awake.get()),
     physics,
   });
-  prefabs.register(statueGlommerPrefabs());
+  prefabs.register(statueGlommerPrefabs({ spawnGroundItem: () => undefined }));
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.glommerStatues);
   const spawn = (record: EntitySaveRecord) => prefabs.restore(STATUEGLOMMER_ID, record) as StatueGlommerInstance;

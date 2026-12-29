@@ -102,7 +102,6 @@ export class WormInstance extends PrefabInstance {
   world!: BrainWorld;
   animstate!: AnimPlayback;
   erosion!: ErodeAway;
-  spawnItem!: WormWorld['spawnItem'];
   displaynamefn = displaynamefn;
   turnonlight = turnonlight;
   turnofflight = turnofflight;
@@ -391,7 +390,6 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
     groundMap: world.groundMap,
     player: world.player,
   });
-  inst.spawnItem = world.spawnItem;
 
   // Lua 269-277. MakeCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();

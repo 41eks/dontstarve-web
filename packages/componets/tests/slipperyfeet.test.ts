@@ -1,31 +1,23 @@
 import { Update } from '../../prefab/src/update';
-import { addComponent } from '../../prefab/src/components';
+import { addComponent, removeComponent } from '../../prefab/src/components';
 import { played, wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { scheduler } from '../src/gameTimeScheduler';
-import { SLIPPERY_CHECK_RADIUS, SLIPPERY_SLOWCHECK_FREQUENCY, SlipperyFeet } from '../src/slipperyfeet';
+import { createEmptyEntity, type PrefabInstance } from '../../prefab/src/prefabInstance';
+import { SLIPPERY_CHECK_RADIUS, SlipperyFeet } from '../src/slipperyfeet';
+import { createInventoryStore } from '../../../tests/fixtures/testInventory';
 import { WORLD_SCALE } from '../../animation/src/units';
-import { Vector3 } from 'three';
 import { SlipperyFeetTarget } from '../src/slipperyfeettarget';
 
 const FRAME = 1 / 30;
 
+beforeEach(() => void vi.spyOn(Math, 'random').mockReturnValue(0.99));
+afterEach(() => vi.restoreAllMocks());
+
 function setup(options: { speed?: number; pond?: boolean } = {}) {
-  const log = { resets: 0 };
+  const log = { resets: 0, radii: [] as number[] };
   // The player inst the slip states read: its run speed, motor velocity, wish to move forward and slipperyfeet.
-  const tags = new Set<string>();
-  const ice = { components: {} as { slipperyfeettarget?: SlipperyFeetTarget } };
-  if (options.pond !== false) {
-    ice.components.slipperyfeettarget = new SlipperyFeetTarget({
-      addTag: tag => tags.add(tag),
-      removeTag: tag => tags.delete(tag),
-      getPosition: () => ({ x: 1, z: 0 }),
-      getPhysicsRadius: () => 3,
-    });
-    ice.components.slipperyfeettarget.SetSlipperyRate((_, target) =>
-      (target as { getMotorSpeed(): number }).getMotorSpeed() > 6 ? 50 : 5,
-    );
-  }
+  let ice!: PrefabInstance & { components: { slipperyfeettarget?: SlipperyFeetTarget } };
   // The player inst the slip states read: its run speed, motor speed, wish to move forward and slipperyfeet.
   let feet!: SlipperyFeet;
   const inst = wilsonPlayer(
@@ -33,11 +25,20 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
     inst => {
       inst.runSpeed = 6;
       inst.currentMotorSpeed = options.speed ?? 5.33;
-      // AddComponent("slipperyfeet") on the player, finding the ice around it.
-      feet = addComponent(inst, 'slipperyfeet', SlipperyFeet, {
-        random: () => 1,
-        findSlipperyEntities: () => (options.pond === false ? [] : [ice]),
+      // A frozen pond a unit away, with the pond's slippery rate, in the player's world.
+      ice = createEmptyEntity('pond').instance;
+      ice.setPosition(1, 0, 0);
+      ice.physics.SetSphere(3 / WORLD_SCALE);
+      if (options.pond !== false) {
+        addComponent(ice, 'slipperyfeettarget', SlipperyFeetTarget).SetSlipperyRate((_, target) =>
+          (target as { getMotorSpeed(): number }).getMotorSpeed() > 6 ? 50 : 5,
+        );
+      }
+      vi.spyOn(inst.TheSim, 'FindEntities').mockImplementation((_, radius) => {
+        log.radii.push(radius);
+        return options.pond === false ? [] : [ice];
       });
+      feet = addComponent(inst, 'slipperyfeet', SlipperyFeet);
       const reset = feet.SetCurrent.bind(feet);
       // SGwilson's slip states reset the slippiness the feet have accumulated.
       vi.spyOn(feet, 'SetCurrent').mockImplementation((value: number) => {
@@ -56,19 +57,19 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
     }
   };
   // The player's own position, which a test moves off the pond.
-  return { graph, feet, log, inst, step, tags, ice, position: inst.getPosition() };
+  return { graph, feet, log, inst, step, ice, position: inst.getPosition() };
 }
 
 it('slides a running player over a slipperyfeettarget, then falls on held input after the checkfall frame', () => {
-  const { graph, feet, log, inst, step, tags } = setup();
-  expect(tags.has('slipperyfeettarget')).toBe(true);
+  const { graph, feet, log, inst, step, ice } = setup();
+  expect(ice.hasTag('slipperyfeettarget')).toBe(true);
   graph.requestMovement('run');
   expect(graph.stateName).toBe('run');
   step(29);
-  expect(feet.IsSlippery()).toBe(false); // the 1 s slow check has not discovered the ice yet
+  expect(feet._sources.IsEmpty()).toBe(true); // the 1 s slow check has not discovered the ice yet
   step(2);
-  expect(feet.IsSlippery()).toBe(true);
-  expect(feet.isUpdating).toBe(true);
+  expect(feet._sources.IsEmpty()).toBe(false);
+  expect(feet._updating.size).toBeGreaterThan(0);
   for (let i = 0; i < 90 && graph.stateName === 'run'; i++) {
     step(1);
   }
@@ -108,7 +109,7 @@ it('does not accumulate while standing, slips more slowly when walking off the i
   step(31);
   position.x = 100; // left the pond: the fast checker drops the source and slowly stops accumulating
   step(1);
-  expect(feet.IsSlippery()).toBe(false);
+  expect(feet._sources.IsEmpty()).toBe(true);
   step(120);
   expect(graph.stateName).toBe('run');
   expect(feet.slippiness).toBe(0);
@@ -126,29 +127,35 @@ it('does not accumulate while standing, slips more slowly when walking off the i
   expect(slide.graph.stateName).toBe('run');
 });
 
-it('removes the tag and stops listening when the component is removed or disposed', () => {
-  const { feet, ice, tags, step } = setup();
-  ice.components.slipperyfeettarget!.OnRemoveFromEntity();
-  expect(tags.has('slipperyfeettarget')).toBe(false);
-  feet.dispose();
+it('stops accumulating while a worn item has the noslip tag', () => {
+  const { graph, feet, inst, step } = setup();
+  const inventory = createInventoryStore([]);
+  const EquipHasTag = vi.spyOn(inventory, 'EquipHasTag').mockImplementation(tag => tag === 'noslip');
+  inst.components.inventory = inventory;
+  graph.requestMovement('run');
   step(60);
-  expect(feet.isUpdating).toBe(false);
+  expect(feet._sources.IsEmpty()).toBe(false);
+  expect(EquipHasTag).toHaveBeenCalledWith('noslip');
+  expect(feet.slippiness).toBe(0);
+});
+
+it('removes the tag and stops checking and updating when the component is removed', () => {
+  const { feet, ice, inst, log, graph, step } = setup();
+  graph.requestMovement('run');
+  step(40);
+  expect(feet._updating.has('accumulate')).toBe(true);
+  removeComponent(ice, 'slipperyfeettarget');
+  expect(ice.hasTag('slipperyfeettarget')).toBe(false);
+  removeComponent(inst, 'slipperyfeet');
+  const searches = log.radii.length;
+  const { slippiness } = feet;
+  step(60);
+  expect(log.radii).toHaveLength(searches);
+  expect(feet.slippiness).toBe(slippiness);
 });
 
 it('searches SLIPPERY_CHECK_RADIUS DST units around the player, converted to world units', () => {
-  const radii: number[] = [];
-  const feet = new SlipperyFeet(
-    {
-      getPosition: () => new Vector3(),
-      getMotorSpeed: () => 0,
-      PushEvent: () => {},
-      StartUpdatingComponent: () => {},
-      StopUpdatingComponent: () => {},
-      sg: { hasStateTag: () => false, hasAnyStateTag: () => false, onNewState: () => () => {} },
-    },
-    { findSlipperyEntities: (_, radius) => (radii.push(radius), []) },
-  );
-  scheduler.advance(SLIPPERY_SLOWCHECK_FREQUENCY);
-  expect(radii).toEqual([SLIPPERY_CHECK_RADIUS * WORLD_SCALE]);
-  feet.dispose();
+  const { log, step } = setup({ pond: false });
+  step(32);
+  expect(log.radii).toEqual([SLIPPERY_CHECK_RADIUS * WORLD_SCALE]);
 });

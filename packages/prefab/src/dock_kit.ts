@@ -18,6 +18,8 @@ const DOCK_DEPLOY_SOUND = 'dontstarve/common/together/boat/damage' as const;
 
 /** tilegroups.lua classification: void tiles are neither land nor ocean. */
 export const dockMapOf = (turf: TurfMap): DockMap => ({
+  cellRange: () => turf.cellRange(),
+  tileCoordsAtPoint: point => turf.tileCoordsAtPoint(point),
   getTile: (col, row) => turf.tileIdAtCell(col, row),
   setTile: (col, row, tile, under) => turf.setTile(col, row, tile as never, under as never),
   cellsOfTile: tile => turf.cellsOfTile(tile),
@@ -38,10 +40,7 @@ export function createDockWorld(turf: TurfMap, ents: MapEntities) {
   let manager: DockManager | undefined;
   return {
     get dockmanager(): DockManager {
-      return (manager ??= new DockManager(map, {
-        dock: WORLD_TILES.MONKEY_DOCK,
-        farmingSoil: WORLD_TILES.FARMING_SOIL,
-      }));
+      return (manager ??= new DockManager(map, WORLD_TILES));
     },
     /**
      * CLIENT_CanDeployDockKit followed by Map:CanDeployDockAtPoint: an ocean tile touching permanent land or a dock,
@@ -73,9 +72,8 @@ export function createDockWorld(turf: TurfMap, ents: MapEntities) {
     },
     /** on_deploy: CreateDockAtPoint, then ResolveDockSafetyAtPoint; deployable tiles always touch land or a connected dock. */
     createDock(point: THREE.Vector3): void {
-      const [col, row] = cellOf(point);
-      this.dockmanager.CreateDockAtTile(col, row);
-      this.dockmanager.ResolveDockSafetyAtTile(col, row);
+      this.dockmanager.CreateDockAtPoint(point, WORLD_TILES.MONKEY_DOCK);
+      this.dockmanager.ResolveDockSafetyAtPoint(point);
     },
   };
 }

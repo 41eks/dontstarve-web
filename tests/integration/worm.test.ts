@@ -1,3 +1,4 @@
+import type { PickActor } from '../../packages/stategraphs/src/pick';
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
@@ -179,7 +180,7 @@ it('lures as a glowing plant that can be picked, and bites whoever picks it', ()
     expect(inst.light.json.value!.radius).toBeCloseTo(dstUnitsToWorld(1.5));
     expect(inst.physics.json.value!.mask & COLLISION.CHARACTERS).toBe(0);
 
-    pickable.Pick({ picker: player as never, giveItem: () => true });
+    pickable.Pick(player);
     expect(combat.target).toBe(player);
     scheduler.advance(1 / 30);
     expect(inst.sg.stateName).toBe('attack_pre');
@@ -386,9 +387,9 @@ it.each(replays)('replays %s as the Lua recording does', async (name, { scenario
         const pickable = {
           caninteractwith: true,
           canbepicked: true,
-          Pick({ giveItem }: { giveItem(itemId: string, count: number): void }) {
+          Pick(picker: PickActor) {
             pickable.canbepicked = false;
-            giveItem('cave_banana', 1);
+            picker.components.inventory!.GiveItem(context.bag.entities.create({ itemId: 'cave_banana', count: 1 }));
             return true;
           },
         };

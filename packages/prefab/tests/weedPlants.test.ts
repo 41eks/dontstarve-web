@@ -291,7 +291,7 @@ it('drops forgetmelots through its lootdropper when a full weed is picked', () =
   inst.components.growable.SetStage(3);
   const picker = placeEntity(prefabs, new THREE.Vector3(1, 0, 0), ['player']);
   const clips = traceClips(inst);
-  expect(inst.components.pickable!.Pick({ picker, giveItem: () => false } as never)).toBe(true);
+  expect(inst.components.pickable!.Pick(picker)).toBe(true);
   expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['forgetmelots']);
   expect(inst.components.growable.GetStage()).toBe(1);
   expect(clips.map(([, clip]) => clip)).toEqual(['grow_picked', 'crop_picked']);

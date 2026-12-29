@@ -1,3 +1,4 @@
+import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { PrefabInstance, type EntityTask } from './prefabInstance';
@@ -113,9 +114,8 @@ export class MoonbaseInstance extends PrefabInstance {
     MakeRepairable(this);
 
     const pickable = addComponent(this, 'pickable', Pickable);
-    pickable.onpickedfn = () => OnStaffTaken(this);
+    pickable.onpickedfn = (_inst, picker) => OnStaffTaken(this, picker);
     pickable.caninteractwith = false;
-    pickable.getProductEntity = () => this._staffinst;
 
     const trader = addComponent(this, 'trader', Trader<ItemEntity, unknown, MoonbaseInstance>);
     trader.SetAbleToAcceptTest(ItemTradeTest);
@@ -287,6 +287,8 @@ function OnStaffGiven(inst: MoonbaseInstance, _giver: unknown, staff: ItemEntity
   pickable.SetUp(staff.prefab, 1000000);
   pickable.Pause();
   pickable.caninteractwith = true;
+  // Lua 359, 368: OnStaffTaken hands over _staffinst itself, so the pickable spawns nothing.
+  pickable.ChangeProduct(undefined);
   DoPlaySound(inst, ITEM_SOUND);
   if (staff.prefab === MORPHED_STAFF) {
     inst.effects.showCold();
@@ -298,21 +300,34 @@ function OnStaffGiven(inst: MoonbaseInstance, _giver: unknown, staff: ItemEntity
   }
 }
 
-function OnStaffTaken(inst: MoonbaseInstance): void {
+/** Lua 390-433. Not ported: king_cane's SetFxOwner, and _staffuse, as every held staff keeps its inst. */
+function OnStaffTaken(inst: MoonbaseInstance, picker?: PickActor): void {
   const staff = inst._staffinst;
   inst._staffinst = undefined;
-  if (staff) {
-    // inst:RemoveChild(staff), staff:ReturnToScene(); a picker's inventory has already taken it into limbo as its owner.
-    inst.RemoveChild(staff);
-    if (!staff.components.inventoryitem.owner) {
-      staff.ReturnToScene();
-    }
-  }
   OverrideStaffSymbol(inst);
   inst.components.pickable.caninteractwith = false;
   DoPlaySound(inst, ITEM_SOUND);
   inst.effects.hideCold();
   UpdateTrading(inst);
+  if (staff) {
+    // Lua 409-411
+    inst.RemoveChild(staff);
+    staff.ReturnToScene();
+    staff.components.inventoryitem.InheritWorldWetnessAtTarget(inst);
+    // Lua 412: picker ~= nil
+    if (picker) {
+      // Lua 413
+      picker.PushEvent?.('picksomething', { object: inst, loot: staff });
+      if (picker.components.inventory) {
+        // Lua 415: GiveItem(inst._staffinst, nil, inst:GetPosition())
+        picker.components.inventory.GiveItem(staff, inst.position.clone());
+      } else if (!staff.components.inventoryitem.IsHeld()) {
+        // Lua 417-418
+        const { x, y, z } = inst.position;
+        staff.components.inventoryitem.DoDropPhysics(x, y, z, true);
+      }
+    }
+  }
   if (!inst._loading) {
     ToggleMoonCharge(inst);
   }
@@ -392,8 +407,8 @@ function OnTimerDone(inst: MoonbaseInstance, { name }: EntityEventData['timerdon
     inst._staffinst = staff;
     HoldStaff(inst, staff);
     OverrideStaffSymbol(inst);
-    pickable.SetUp(MORPHED_STAFF, 1000000);
-    pickable.Pause();
+    // Not ported (Lua 459): pickable:ChangeProduct(MORPHED_STAFF), for a staff kept only as _staffuse; OnStaffTaken
+    // removes that extra loot when there is a _staffinst, which there always is here.
     inst.effects.showCold();
     inst.effects.finish();
     if (!inst._loading) {

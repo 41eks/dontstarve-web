@@ -153,7 +153,7 @@ it('picks and regrows a spawned tree, chops it to a stump with its banana, digs 
     expect(pickable.canbepicked).toBe(true);
 
     // pickable:SetUp("cave_banana", CAVE_BANANA_GROW_TIME): onpickedfn hides the banana, onregenfn shows it again.
-    expect(pickable.Pick({ picker: world.doer, giveItem: () => true })).toBe(true);
+    expect(pickable.Pick(world.doer)).toBe(true);
     expect(PlaySound).toHaveBeenCalledWith('dontstarve/wilson/pickup_reeds', expect.anything());
     // An undrawn sprite finishes the pick clip at once and returns to the pushed idle loop.
     expect(tree.sprite.currentAnimation).toBe('idle_loop');
@@ -214,7 +214,7 @@ it('burns a picked tree into a burnt tree without a banana, chops it for charcoa
   try {
     expect((await world.command('c_spawn("cave_banana_tree")')).ok).toBe(true);
     const tree = world.tree();
-    expect(tree.components.pickable.Pick({ picker: world.doer, giveItem: () => true })).toBe(true);
+    expect(tree.components.pickable.Pick(world.doer)).toBe(true);
 
     // tree_startburn stops interaction; tree_onsave writes burnt and no_banana while it burns.
     tree.components.burnable.Ignite();

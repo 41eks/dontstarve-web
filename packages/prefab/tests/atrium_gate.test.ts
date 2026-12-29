@@ -33,7 +33,13 @@ function setup(pathfinder?: Pathfinder) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  prefabs.register(atriumGatePrefabs({ pathfinder, spawnPrefab: (id, position) => prefabs.spawn(id, position) }));
+  prefabs.register(
+    atriumGatePrefabs({
+      pathfinder,
+      spawnGroundItem: () => undefined,
+      spawnPrefab: (id, position) => prefabs.spawn(id, position),
+    }),
+  );
   const registry = new EntityRegistry([], prefabs, () => new THREE.Vector3(12, 0, -6)),
     inventory = createInventoryStore([]);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumGates);

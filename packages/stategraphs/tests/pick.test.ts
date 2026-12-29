@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -10,6 +11,7 @@ import { PlayerController } from '../src/playercontroller';
 import { Pickable } from '../../prefab/src/components/pickable';
 import { Locomotor } from '../../prefab/src/locomotor';
 import { WORLD_SCALE } from '../../prefab/src/tile';
+import type { SpawnGroundItem } from '../../prefab/src/groundPrefab';
 import type { ActionWorldContext } from '../src/actionContext';
 import type { PointerRaycaster } from '../src/pointerRaycaster';
 import { EventEmitter } from '../../signals/src/EventEmitter';
@@ -29,6 +31,7 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   const { instance, display } = createEmptyEntity('grass');
   const model = display.model;
   scene.add(model);
+  instance.BindWorld({ spawnGroundItem: () => undefined });
   instance.addTag('plant');
   instance.addTag('custom');
   const component = addComponent(instance, 'pickable', Pickable);
@@ -38,14 +41,14 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   component.caninteractwith = false;
   expect(component.canbepicked).toBe(true);
   expect(canDoSceneAction('PICK', model)).toBe(false);
-  expect(component.Pick({ giveItem: () => true })).toBe(false);
+  expect(component.Pick(testPicker())).toBe(false);
   component.caninteractwith = true;
   for (const tag of ['fire', 'intense']) {
     instance.addTag(tag);
     expect(sceneActions(model)).not.toContain('PICK');
     instance.removeTag(tag);
   }
-  component.Pick({ giveItem: () => true });
+  component.Pick(testPicker());
   expect(instance.listTags()).toEqual(['plant', 'custom']);
   expect(canDoSceneAction('PICK', model)).toBe(false);
   scheduler.advance(10);
@@ -58,7 +61,7 @@ it('uses component-owned pickable tags and blocks fire/intense without consultin
   display.dispose();
 });
 
-it('walks to the arrive distance, gives the PICK product to the doer inventory and releases unclaimed products', () => {
+it('walks to the arrive distance, gives the PICK product to the doer inventory', () => {
   vi.stubGlobal('window', new EventTarget());
   const scene = new THREE.Scene(),
     player = new THREE.Group();
@@ -100,11 +103,10 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
   } as unknown as ActionWorldContext;
   // pickable:Pick spawns the product and the picker's own inventory takes it.
   const inventory = createInventoryStore([]);
-  const create = vi.spyOn(inventory.entities, 'create'),
-    destroy = vi.spyOn(inventory.entities, 'destroy');
+  const spawnGroundItem = vi.fn<SpawnGroundItem>(({ itemId, count }) => inventory.entities.create({ itemId, count }));
+  instance.BindWorld({ spawnGroundItem });
   const give = vi.spyOn(inventory, 'GiveItem');
   const doer = testPlayer({ model: withEntity(player, 'wilson'), inventory });
-  const product = (call: number) => create.mock.results[call].value;
   let manual = false;
   const controller = new PlayerController(
     world,
@@ -125,14 +127,12 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     locomotor.update(16, 1 / 30);
     expect(stategraph.stateName).toBe('dolongaction');
     scheduler.advance(1);
-    expect(create).toHaveBeenCalledExactlyOnceWith({ itemId: 'log', count: 2 });
-    expect(give).toHaveBeenCalledWith(product(0), new THREE.Vector3(20, 0, 0));
+    expect(spawnGroundItem).toHaveBeenCalledOnce();
+    expect(give).toHaveBeenCalledWith(spawnGroundItem.mock.results[0].value, new THREE.Vector3(20, 0, 0));
     expect(inventory.count('log')).toBe(2);
     expect(component.OnSave()).toMatchObject({ picked: true });
-    expect(destroy).not.toHaveBeenCalled();
 
-    // An inventory that refuses the product leaves the plant unpicked and destroys the spawned product.
-    give.mockReturnValue(false);
+    // A cancelled walk leaves the plant unpicked; the next one picks it again.
     scheduler.advance(10);
     expect(component.canbepicked).toBe(true);
     player.position.x = 0;
@@ -146,9 +146,8 @@ it('walks to the arrive distance, gives the PICK product to the doer inventory a
     click();
     scheduler.advance(1);
     expect(give).toHaveBeenCalledTimes(2);
-    expect(component.OnSave()).toEqual({});
-    expect(component.canbepicked).toBe(true);
-    expect(destroy).toHaveBeenCalledExactlyOnceWith(product(1));
+    expect(inventory.count('log')).toBe(4);
+    expect(component.canbepicked).toBe(false);
   } finally {
     controller.dispose();
     instance.remove();

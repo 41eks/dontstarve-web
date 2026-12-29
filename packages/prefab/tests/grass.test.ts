@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
 import { prefabInstance as lookupPrefabInstance } from '../src/prefabInstance';
@@ -81,7 +82,7 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(record.components).toEqual({ witherable: { taskSeconds: expect.any(Number) } });
 
   const pickable = plantInstance(model).components.pickable;
-  expect(pickable.Pick({ giveItem: (id: string, count: number) => id === 'cutgrass' && count === 1 })).toBe(true);
+  expect(pickable.Pick(testPicker())).toBe(true);
   expect(controller.currentAnimation).toBe('picking');
   for (let i = 0; i < 60; i++) {
     tickWorld(prefabDisplays(grasses), 1 / 30, new THREE.Quaternion());
@@ -112,7 +113,7 @@ it('spawns grass through the debug command using its source bank and build, then
   expect(lookupPrefabInstance(restored)?.entityId).toBe(record.id);
 
   season.set({ season: 'winter', progress: 0 });
-  expect(pickable.Pick({ giveItem: () => true })).toBe(true);
+  expect(pickable.Pick(testPicker())).toBe(true);
   expect(pickable.OnSave()).toEqual({ picked: true, paused: true });
   expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
   tickWorld(prefabDisplays(grasses), 500, new THREE.Quaternion());

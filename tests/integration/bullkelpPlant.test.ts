@@ -1,3 +1,4 @@
+import { testPicker } from '../fixtures/pickerFixture';
 import { readFile } from 'node:fs/promises';
 import { Body, ContactEquation, Sphere, World } from 'cannon-es';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
@@ -245,9 +246,11 @@ it('runs c_spawn, harvest and c_save through the real command and restores the e
     expect((await executeDebugCommand('c_give("bullkelp_plant")', inventory)).ok).toBe(false);
     const inst = getPlant([...world.prefabs.instances(ID)][0]);
     await prefabDisplay(inst.transform.model)!.artLoaded();
-    const giveItem = vi.fn(() => true);
-    expect(inst.components.pickable.Pick({ giveItem })).toBe(true);
-    expect(giveItem).toHaveBeenCalledWith(CONFIG.pickable.product, 1, spawnPosition);
+    expect(inst.components.pickable.Pick(testPicker())).toBe(true);
+    expect(world.spawnGroundItem).toHaveBeenCalledWith(
+      expect.objectContaining({ itemId: CONFIG.pickable.product, count: 1 }),
+      spawnPosition,
+    );
     for (const entity of [inst, inst.underwater]) {
       expect(entity.sprite.sprite.value.clip).toMatchObject({ name: 'picking', loop: false });
       expect(entity.sprite.sprite.value.queue).toEqual([{ name: 'picked', loop: true }]);

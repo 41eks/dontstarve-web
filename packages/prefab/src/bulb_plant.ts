@@ -1,4 +1,5 @@
 import { definePrefabIds } from './prefabRegistration';
+import type { SpawnGroundItem } from './groundPrefab';
 import { addComponent } from './components';
 import * as THREE from 'three';
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
@@ -85,6 +86,8 @@ const FRAMES = 1 / 30;
 export interface BulbPlantWorld {
   /** LightWatcher level at the plant; the host samples ambient and other lights. */
   getLightLevel(model: THREE.Group): number;
+  /** SpawnPrefab of what a picker takes. */
+  spawnGroundItem: SpawnGroundItem;
 }
 
 /** STATE_ANIMS: the first clip plays once, then the second; only `idle` loops. */
@@ -173,6 +176,7 @@ export class BulbPlantInstance extends PrefabInstance {
     // PlayAnimation("off"): shown on its last frame, as a plant that has been off for a while.
     super(prefab, new SpriteState({ name: 'off', held: true, billboard: true }));
     this.world = world;
+    this.BindWorld({ spawnGroundItem: world.spawnGroundItem });
     this.AnimState.DeclareAnimationAssets(BULB_PLANT_ANIMATION_ARCHIVES, art);
     this.variant =
       prefab === 'flower_cave_double'

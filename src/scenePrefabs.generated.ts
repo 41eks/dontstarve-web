@@ -312,7 +312,7 @@ export function registerScenePrefabs(
   registerMoonTrees(target, services);
   registerPigKings(target, services);
   registerPrefabFamily(target, bernieRegistration, bernieWorld);
-  registerPrefabFamily(target, statueGlommerRegistration);
+  registerPrefabFamily(target, statueGlommerRegistration, { spawnGroundItem: services.groundItems.spawnGroundItem });
   registerMoonFissures(target, services);
   registerMoonAltars(target, services);
   registerWatertreePillars(target, services);
@@ -326,6 +326,7 @@ export function registerScenePrefabs(
   });
   registerPrefabFamily(target, oceanVineRegistration, {
     getWatchWorldContent: services.worldState.getWatchWorldContent,
+    spawnGroundItem: services.groundItems.spawnGroundItem,
   });
   registerPrefabFamily(target, reedsRegistration, {
     getWatchWorldContent: services.worldState.getWatchWorldContent,

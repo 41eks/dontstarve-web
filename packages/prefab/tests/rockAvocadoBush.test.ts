@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
 import { plantManager } from '../../../tests/fixtures/plantManagerFixture';
 import * as THREE from 'three';
@@ -93,7 +94,7 @@ function setup() {
     registry,
     save,
     advance,
-    picker: { giveItem: (id: string, count: number) => inventory.add(id, count) },
+    picker: testPicker(inventory),
     dispose: () => {
       registry.dispose();
       inventory.dispose();
@@ -127,9 +128,8 @@ it('cycles all four stages through winter, picks three fruits or clears nil prod
     expect(growable!.GetStage()).toBe(4);
     expect(pickable.product).toBeUndefined();
     expect(pickable.canbepicked).toBe(true);
-    const giveItem = vi.fn(() => false);
-    expect(pickable.Pick({ giveItem })).toBe(true);
-    expect(giveItem).not.toHaveBeenCalled();
+    expect(pickable.Pick(s.picker)).toBe(true);
+    expect(s.inventory.count('rock_avocado_fruit')).toBe(3);
     expect(growable!.GetStage()).toBe(1);
     expect(pickable.cycles_left).toBe(3);
     s.season.set({ season: 'spring', progress: 0 });

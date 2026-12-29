@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { withEntity } from '../../../tests/fixtures/entityFixture';
 import { pickupDoer } from '../../../tests/fixtures/playerDoer';
 import { prefabDisplays } from '../../../tests/fixtures/prefabManagerFixture';
@@ -133,11 +134,7 @@ it('picks twigs, regrows after four days through grow → sway, and saves/restor
     );
     expect(canDoSceneAction('PICK', model)).toBe(true);
 
-    expect(
-      plantInstance(model).components.pickable.Pick({
-        giveItem: (item: string, count: number) => s.inventory.add(item, count),
-      }),
-    ).toBe(true);
+    expect(plantInstance(model).components.pickable.Pick(testPicker(s.inventory))).toBe(true);
     expect(s.inventory.count('twigs')).toBe(1);
     expect(animation.currentAnimation).toBe('picked');
     expect(prefabInstance(model)!.listTags()).not.toContain('pickable');
@@ -190,7 +187,7 @@ it('digs sapling_moon into dug_sapling_moon plus ready twigs, and burns a picked
     expect(s.saplings.exportRecords()).toEqual([]);
 
     const model = await drawn(s.saplings.spawn('sapling', new THREE.Vector3(30, 0, 0)).transform.model);
-    plantInstance(model).components.pickable.Pick({ giveItem: () => true });
+    plantInstance(model).components.pickable.Pick(testPicker(s.inventory));
     // The worker holds its tool: SpawnPrefab puts the inst in the world, GiveItem takes it out of the scene.
     const torch = s.inventory.entities.create({ itemId: 'torch', count: 1 });
     s.inventory.GiveItem(torch);

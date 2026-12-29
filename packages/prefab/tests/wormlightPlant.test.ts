@@ -1,3 +1,4 @@
+import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -120,7 +121,7 @@ it('turns the light off when picked and back on with the regrown berry idle', ()
   try {
     const inst = spawn({ id: 'pick-wormlight', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(inst.light.peek()).toBeDefined();
-    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.Pick(testPicker())).toBe(true);
     expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
     expect(inst.light.peek()).toBeUndefined();
     scheduler.advance(WORMLIGHT_PLANT_REGROW_TIME);

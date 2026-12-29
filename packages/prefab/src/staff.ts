@@ -5,7 +5,7 @@ import { ItemEntity } from '@dontstarve-web/inventory';
 import type { ReadonlySignal } from '@dontstarve-web/signals';
 import { WILSON_ACTION_TIMES } from '@dontstarve-web/stategraphs/SGwilson';
 import type { CombatActor, CombatInst } from '../../componets/src/combat';
-import type { Projectile, ProjectileTarget } from '../../componets/src/projectile';
+import type { ProjectileTarget } from '../../componets/src/projectile';
 import type { LootLaunch } from '../../componets/src/inventoryphysics';
 import type { Burnable } from '../../componets/src/burnable';
 import { getDeconstructionRecipe } from '../../componets/src/recipes';
@@ -215,21 +215,19 @@ function launchStaffProjectile(
   prefab: StaffProjectileId,
   attacker: CombatActor,
   target: ProjectileTarget,
-): Projectile | undefined {
+): PrefabInstance | undefined {
   const spawnPrefab = staff.worldServices?.spawnPrefab;
   if (!spawnPrefab) {
     return undefined;
   }
-  const projectile = LaunchProjectile(spawnPrefab, prefab, staff, target, attacker);
-  projectile.DelayVisibility(staff.projectiledelay ?? 0);
-  return projectile;
+  return LaunchProjectile(spawnPrefab, prefab, staff, target, attacker);
 }
 
 function launchFireProjectile(
   inst: ItemEntity,
   attacker: CombatActor,
   target: ProjectileTarget,
-): Projectile | undefined {
+): PrefabInstance | undefined {
   return launchStaffProjectile(inst, FIRE_PROJECTILE_ID, attacker, target);
 }
 
@@ -237,7 +235,7 @@ function launchIceProjectile(
   inst: ItemEntity,
   attacker: CombatActor,
   target: ProjectileTarget,
-): Projectile | undefined {
+): PrefabInstance | undefined {
   return launchStaffProjectile(inst, ICE_PROJECTILE_ID, attacker, target);
 }
 

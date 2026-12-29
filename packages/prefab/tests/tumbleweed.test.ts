@@ -230,11 +230,11 @@ it('rolls with the wind, stops for a long action and restarts, is picked for loo
     expect(reloaded.position.x).toBeCloseTo(weed.position.x);
 
     const pickable = findActionEntity(model)!.components.pickable as unknown as {
-      Pick(doer: { giveItem(): boolean }): boolean;
+      Pick(): boolean;
     };
     // The awake tumbleweed has loaded the art of the break it spawns.
     await manager.preloadArt('tumbleweedbreakfx');
-    expect(pickable.Pick({ giveItem: () => false })).toBe(true);
+    expect(pickable.Pick()).toBe(true);
     expect(weed.isRemoved).toBe(true);
     expect(drops).toHaveLength(1);
     expect(drops[0].items).toEqual(['twigs', 'twigs', 'twigs']);

@@ -306,7 +306,7 @@ it('gives a rotten one to the picker as loot and removes it', async () => {
     const inst = await context.spawn(ROTTEN.prefab);
     const player = testPlayer({ inventory: context.inventory, position });
     expect(collectSceneActions(inst as never, player, false)).toContain('PICK');
-    inst.components.pickable!.Pick({ picker: player } as never);
+    inst.components.pickable!.Pick(player);
     expect(inst.isRemoved).toBe(true);
     expect(context.inventory.count('spoiled_food')).toBe(3);
     expect(context.inventory.count('potato_seeds')).toBe(1);

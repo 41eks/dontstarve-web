@@ -16,7 +16,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn } from './standardcomponents';
-import type { PlantPrefabWorld } from './worldContext';
+import { plantWorldServices, type PlantPrefabWorld } from './worldContext';
 
 export const WORMLIGHT_PLANT_ID = CONFIG.prefab;
 export const WORMLIGHT_PLANT_REGROW_TIME = CONFIG.regrowTime;
@@ -79,6 +79,7 @@ function fn(world: PlantPrefabWorld): WormlightPlantInstance {
     WORMLIGHT_PLANT_ID,
     new SpriteState({ name: clips[CONFIG.initialClip].name, billboard: true }),
   );
+  inst.BindWorld(plantWorldServices(world));
   inst.AddSoundEmitter();
   // Transform:SetTwoFaced(): the art has two facings, chosen by rotation and camera heading.
   for (const tag of CONFIG.tags) {
