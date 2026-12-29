@@ -60,7 +60,7 @@ test('a call that the TS signature does not take stays a hole', () => {
   // TS needs the height that the Lua leaves out.
   assert.doesNotMatch(code('MakeWaterObstaclePhysics(inst, 1)'), /MakeWaterObstaclePhysics/);
   // No port, and a function of the file itself.
-  assert.doesNotMatch(code('MakeProjectilePhysics(inst)'), /MakeProjectilePhysics/);
+  assert.doesNotMatch(code('MakeGolfBallPhysics(inst)'), /MakeGolfBallPhysics/);
   const own = code('MakeSnowCovered(inst)', { before: 'local function MakeSnowCovered(inst) end' });
   assert.doesNotMatch(own, /standardcomponents/);
 });
