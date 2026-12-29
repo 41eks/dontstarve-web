@@ -1,8 +1,8 @@
-// How many Lua locals the scaffolds declare, and how many of those they can only type `unknown`. The whole-file
+// How many Lua locals the scaffolds declare with a known type: the others are typed `unknown`, or not declared. The whole-file
 // `--state-drafts` scaffold of every Lua file that has one is generated, and each name of a `local` statement in a
 // function (`// Lua N: local x = …`) counts as declared where a TS variable declaration follows, or a ported call that
 // needs no variable, and as unknown where the declaration says `unknown`. `pnpm locals:coverage` prints the counts by folder and by what the right-hand side is; `--check`
-// fails when a folder has fewer declared or more unknown locals than the baseline file, and `--write` records the
+// fails when a folder has fewer typed or fewer declared locals than the baseline file, and `--write` records the
 // counts there. The files are shared out over worker threads.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -187,6 +187,9 @@ export async function measureLocalCoverage(luaRoot, workers = Math.min(MAX_WORKE
   };
 }
 
+/** The main measure: the locals declared with a type that is not `unknown`. */
+const typedOf = ({ declared, unknown }) => declared - unknown;
+
 const percent = (part, whole) => `${whole ? ((100 * part) / whole).toFixed(1) : '0.0'}%`;
 
 function report({ files, failed, folders, kinds }) {
@@ -194,16 +197,16 @@ function report({ files, failed, folders, kinds }) {
   failed.forEach(line => console.log(`  failed: ${line}`));
   const line = (label, { names, declared, unknown }) =>
     console.log(
-      `${label.padEnd(12)} ${String(names).padStart(6)} locals: declared ${declared} (${percent(declared, names)}), ` +
-        `unknown ${unknown} (${percent(unknown, declared)})`,
+      `${label.padEnd(12)} typed ${percent(typedOf({ declared, unknown }), names).padStart(6)} ` +
+        `(${typedOf({ declared, unknown })} of ${names} locals); unknown ${unknown}, not declared ${names - declared}`,
     );
-  Object.entries(folders).forEach(([folder, counts]) => line(folder, counts));
   line('all', sum(folders));
+  Object.entries(folders).forEach(([folder, counts]) => line(folder, counts));
   console.log('By right-hand side:');
   Object.entries(kinds).forEach(([kind, counts]) => line(kind, counts));
 }
 
-/** The ways `current` is worse than `baseline`: a failed file, fewer declared or more unknown locals in a folder. */
+/** The ways `current` is worse than `baseline`: a failed file, fewer typed or fewer declared locals in a folder. */
 export function regressions(current, baseline) {
   const found = [];
   if (current.failed.length > baseline.failed) {
@@ -211,11 +214,11 @@ export function regressions(current, baseline) {
   }
   for (const [folder, before] of Object.entries(baseline.folders)) {
     const now = current.folders[folder] ?? sum({});
+    if (typedOf(now) < typedOf(before)) {
+      found.push(`${folder}: typed ${typedOf(now)} < baseline ${typedOf(before)}`);
+    }
     if (now.declared < before.declared) {
       found.push(`${folder}: declared ${now.declared} < baseline ${before.declared}`);
-    }
-    if (now.unknown > before.unknown) {
-      found.push(`${folder}: unknown ${now.unknown} > baseline ${before.unknown}`);
     }
   }
   return found;

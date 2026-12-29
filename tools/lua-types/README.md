@@ -221,9 +221,10 @@ with a `// JS draft:`) or hole. `--check` fails when a kind's code falls or its 
 new counts.
 
 `pnpm locals:coverage` does the same for the `local` statements in functions, over the whole-file scaffold of every
-brain, component, prefab and stategraph: how many of their names the scaffold declares, and how many of those it can
-only type `unknown`, by folder and by what the right-hand side is. `--check` fails when a folder declares fewer or has
-more unknown ones than `tools/lua-types/local-coverage.json`, or more files fail to scaffold; `--write` records the new
+brain, component, prefab and stategraph. Its measure is the share of their names that the scaffold declares with a known
+type; a name typed `unknown` or not declared is not covered. It is given in all, by folder and by what the right-hand
+side is. `--check` fails when a folder has fewer typed or fewer declared names than
+`tools/lua-types/local-coverage.json`, or more files fail to scaffold; `--write` records the new
 counts, also after an improvement, so that it is kept. It takes about two minutes and 10 GB on four worker threads.
 
 The `Lua tools` workflow (`.github/workflows/lua-tools.yml`) runs the three checks, each in a job of its own, on pushes

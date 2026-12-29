@@ -39,14 +39,17 @@ test('each name of a local counts as declared and as unknown by its right-hand s
   });
 });
 
-test('fewer declared, more unknown or more failed files are regressions', () => {
+test('fewer typed, fewer declared or more failed files are regressions', () => {
   const baseline = { failed: 0, folders: { prefabs: { names: 6, declared: 5, unknown: 2 } } };
   assert.deepEqual(regressions({ failed: [], folders: baseline.folders }, baseline), []);
   const worse = { failed: ['x.lua: boom'], folders: { prefabs: { names: 6, declared: 4, unknown: 3 } } };
   assert.deepEqual(regressions(worse, baseline), [
     '1 files fail to scaffold, baseline 0',
+    'prefabs: typed 1 < baseline 3',
     'prefabs: declared 4 < baseline 5',
-    'prefabs: unknown 3 > baseline 2',
   ]);
-  assert.equal(regressions({ failed: [], folders: {} }, baseline).length, 1);
+  // One more declared, though only as unknown, is no loss.
+  const more = { failed: [], folders: { prefabs: { names: 6, declared: 6, unknown: 3 } } };
+  assert.deepEqual(regressions(more, baseline), []);
+  assert.equal(regressions({ failed: [], folders: {} }, baseline).length, 2);
 });
