@@ -528,8 +528,11 @@ A field of such a component is read as its class declares it, in a condition, a 
 `inst.sg ~= nil` is `inst.sg !== undefined` for a `PrefabInstance` or a type that extends it.
 
 A module-level string such as `local PIG_TOKEN_PREFAB = "pig_token"`, never assigned again, is declared as
-`const PIG_TOKEN_PREFAB: string = "pig_token";` when a function of a whole-file scaffold uses it in code. Numbers are
-not: they may be DST lengths.
+`const PIG_TOKEN_PREFAB: string = "pig_token";` when a function of a whole-file scaffold uses it in code. A
+number may be a DST length, so it is declared (`const MAX_RECENT_HONEY: number = 4;`) only when every use of it in the file
+says that it is none ([module-constants.mjs](module-constants.mjs)): compared with `#list` or `GetTime()`, a bound of a `for`,
+an index, or an argument such as the seconds of `DoTaskInTime`. Sums, `math.random` and products with a plain number are
+followed outwards. With any other use, or a name such as `MAX_RADIUS`, it stays with the Lua to port by hand.
 
 A local that reads something known is code, and its type reaches the conditions after it:
 `local skin_build = inst:GetSkinBuild()` is `let skin_build = inst.GetSkinBuild?.();`, so `skin_build ~= nil` is

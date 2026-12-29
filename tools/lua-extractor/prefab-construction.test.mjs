@@ -227,6 +227,42 @@ test('a module string used by a function is a constant, and sg is tested for nil
   assert.match(component, /const TAG: string = "wet";[\s\S]*target\.hasTag\(TAG\)/);
 });
 
+test('a module-level number is a constant when every use says that it is no length', () => {
+  const output = emitComponentScaffold(
+    `local MAX_RECENT = 4
+    local VARIATIONS = 7
+    local PERIOD = .2
+    local FIRST = -3
+    local STEP = 2
+    local REACH = 5
+    local MIXED = 6
+    local QUOTIENT = 8
+    local MAX_RADIUS = 9
+    local C = Class(function(self, inst) self.inst = inst self.list = {} end)
+    function C:Run(x, speed)
+      if #self.list > MAX_RECENT then return end
+      if #self.list == MIXED or x > MIXED then return end
+      for i = 1, VARIATIONS do self:Add(i) end
+      for i = 1, MAX_RADIUS do self:Add(i) end
+      for i = FIRST + 1, 10, STEP do self:Add(i) end
+      self.inst.components.timer:StartTimer("a", PERIOD * 2 + math.random())
+      self.inst.components.timer:StartTimer("b", QUOTIENT / speed)
+      if x > REACH then return end
+    end
+    return C`,
+    'components/example.lua',
+    { stateDrafts: true },
+  );
+  assert.match(output, /\nconst MAX_RECENT: number = 4;\n/);
+  assert.match(output, /\nconst VARIATIONS: number = 7;\n/);
+  assert.match(output, /\nconst FIRST: number = -3;\n/);
+  assert.match(output, /last = VARIATIONS;/);
+  assert.match(output, /let i = FIRST \+ 1/);
+  // A length, or a number that some use leaves open; distance / speed is a time.
+  assert.doesNotMatch(output, /const (REACH|MIXED|QUOTIENT|MAX_RADIUS)\b/);
+  assert.match(/to port by hand:[\s\S]*?\n\n/.exec(output)[0], /REACH[\s\S]*MIXED[\s\S]*QUOTIENT[\s\S]*MAX_RADIUS/);
+});
+
 test('a component file names its own class without arguments and no class that its own replica hides', () => {
   const source = `local Container = Class(function(self, inst) self.inst = inst end)
   function Container:Has(item)
