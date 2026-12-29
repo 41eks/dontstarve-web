@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { GetTime, type GetWatchWorldContent } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
@@ -141,7 +142,7 @@ export class EvergreenInstance extends PrefabInstance {
     this.variant = EVERGREEN_VARIANTS[id];
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
-    this.deploySmartRadius = 1;
+    this.deploySmartRadius = dstUnitsToWorld(1);
     this.minimap.SetPriority(-1);
     for (const tag of ['plant', 'tree', 'evergreens', id, 'petrifiable']) {
       this.addTag(tag);

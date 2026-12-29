@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { GetWatchWorldContent } from '@dontstarve-web/signals';
 import { definePrefabIds } from './prefabRegistration';
 import { Workable } from '../../componets/src/workable';
@@ -96,7 +97,7 @@ export class DeciduousInstance extends PrefabInstance {
     this.color = 0.5 + random() * 0.5;
     this.setActive(false);
     this.setPosition(position.x, 0, position.z);
-    this.deploySmartRadius = 1;
+    this.deploySmartRadius = dstUnitsToWorld(1);
     this.minimap.SetPriority(-1);
     for (const tag of ['plant', 'tree', 'birchnut', 'deciduoustree', 'cattoyairborne', 'SnowCovered', '__combat']) {
       this.addTag(tag);

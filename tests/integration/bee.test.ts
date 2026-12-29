@@ -304,6 +304,32 @@ it('is taken back by its saved hive after load, and the hive releases killer bee
   }
 });
 
+it('calls the bees within SHARE_TARGET_DIST on its attacker', async () => {
+  const context = await setup();
+  try {
+    const spawnBee = (distance: number) => {
+      const at = position.clone().setX(position.x + dstUnitsToWorld(distance));
+      const inst = context.world.prefabs.spawn('killerbee', at);
+      if (!(inst instanceof BeeInstance)) {
+        throw new Error('Expected a killer bee');
+      }
+      return inst;
+    };
+    const [hurt, near, far] = [0, 29, 31].map(spawnBee);
+    const attacker = new PrefabInstance('attacker', new SpriteState({ name: '', none: true }));
+    attacker.copyPosition(position);
+    ['_combat', '_health', 'character'].forEach(tag => attacker.addTag(tag));
+    addComponent(attacker, 'health', Health).SetMaxHealth(100);
+    addComponent(attacker, 'combat', Combat);
+    context.world.prefabs.track(attacker);
+    hurt.PushEvent('attacked', { attacker, damage: 1 });
+    expect(near.components.combat.target).toBe(attacker);
+    expect(far.components.combat.target).toBeUndefined();
+  } finally {
+    context.dispose();
+  }
+});
+
 type Triple = [number, number, number];
 interface ReplayEntity {
   id: string;

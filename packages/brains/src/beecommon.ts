@@ -1,3 +1,4 @@
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { CreateBufferedAction } from '../../behaviours/src/bufferedaction';
 import type { CombatInst } from '../../componets/src/combat';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -43,7 +44,7 @@ export const OnAttacked = luaFunction('beecommon.OnAttacked', (inst: BeeInstance
   const iscompanion = inst.hasTag('companion');
   inst.components.combat.ShareTarget(
     attacker,
-    SHARE_TARGET_DIST,
+    dstUnitsToWorld(SHARE_TARGET_DIST),
     dude => {
       const other = dude as unknown as BeeInstance;
       if (inst.components.homeseeker && other.components.homeseeker) {
