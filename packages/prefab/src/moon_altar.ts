@@ -516,7 +516,7 @@ function linkTrail(): PrefabEntityDefinition<PrefabInstance> {
       const inst = new PrefabInstance(LINK_FX_ID, new SpriteState({ name: clip, billboard: true }));
       inst.persists = false;
       inst.addTag('FX');
-      inst.sprite.setFacingRotation(0, 4);
+      inst.SetFourFaced();
       inst.AnimState.PlayAnimation(clip, false);
       const timing = animationTiming(archive, clip, smallHash(LINK_FX_ID));
       inst.DoTaskInTime(timing.frames / timing.frameRate, fx => fx.remove());

@@ -25,6 +25,7 @@ import {
   SpriteResources,
   SpriteState,
   type ArchiveSpriteCommands,
+  type FacingMode,
   type PrefabDisplayGroup,
   type ArchiveSpriteSource,
   type PrefabDisplayArt,
@@ -1030,6 +1031,7 @@ export class PrefabInstance<
   setRotation(degrees: number): void {
     const turn = degrees - this.transform.rotation;
     this.transform.setRotation(degrees);
+    this.drawFacing(degrees);
     if (turn === 0 || !this.platformfollowers?.size) {
       return;
     }
@@ -1050,10 +1052,56 @@ export class PrefabInstance<
     }
   }
 
+  /** The heading of a save record, in radians (Transform.setSavedRotation), drawn with the facings fn has set. */
+  setSavedRotation(radians: number): void {
+    this.transform.setSavedRotation(radians);
+    this.drawFacing(this.rotation);
+  }
+
+  /** The facings of the last Transform:Set*Faced, 0 for SetNoFaced; undefined when the prefab declares its own facing. */
+  private facings?: 0 | FacingMode;
+
+  /** Transform:SetNoFaced: one view, whatever the heading. */
+  SetNoFaced(): void {
+    this.setFacings(0);
+  }
+  /** Transform:SetTwoFaced. */
+  SetTwoFaced(): void {
+    this.setFacings(2);
+  }
+  /** Transform:SetFourFaced. */
+  SetFourFaced(): void {
+    this.setFacings(4);
+  }
+  /** Transform:SetSixFaced. */
+  SetSixFaced(): void {
+    this.setFacings(6);
+  }
+  /** Transform:SetEightFaced. */
+  SetEightFaced(): void {
+    this.setFacings(8);
+  }
+
+  private setFacings(facings: 0 | FacingMode): void {
+    this.facings = facings;
+    if (facings === 0) {
+      this.sprite.setFacing(0);
+    } else {
+      this.drawFacing(this.rotation);
+    }
+  }
+
+  /** Declares the heading to the display, which picks the view of it from the facings and the camera. */
+  private drawFacing(degrees: number): void {
+    if (this.facings) {
+      this.sprite.setFacingRotation(degrees, this.facings);
+    }
+  }
+
   /**
    * Transform:LoadRotation. The engine's body is not in the scripts; savedrotation.lua says of it "this only affects the
    * rotation of platform followers, not the translation", so a platform's followers take its turn without moving. The
-   * write itself is `setRotation`, which some prefabs extend with their facing.
+   * write itself is `setRotation`.
    */
   LoadRotation(degrees: number): void {
     const turn = degrees - this.transform.rotation;
@@ -2289,7 +2337,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
     }
     instance.setPosition(position.x, 0, position.z);
     if (rotationY) {
-      instance.transform.setSavedRotation(rotationY);
+      instance.setSavedRotation(rotationY);
     }
     if (physics && this.physicsWorld) {
       instance.bindPhysics(this.physicsWorld, undefined, physics.followBody, physics.followHeight);

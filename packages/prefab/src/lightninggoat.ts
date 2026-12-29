@@ -137,13 +137,6 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   random(): number {
     return this.randomSource();
   }
-
-  /** Transform:SetRotation; Transform:SetFourFaced draws the heading with four facings. */
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which locomotor and FaceEntity call on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 4);
-  }
 }
 
 /** The day boundary task WatchWorldState("cycles", ReduceCharges) stands for, re-armed each day while charged. */
@@ -268,7 +261,7 @@ function fn(world: LightningGoatWorld): LightningGoatInstance {
   inst.AddSoundEmitter();
   // Lua 193, 197
   inst.AddDynamicShadow().SetSize(1.75, 0.75);
-  inst.setRotation(0);
+  inst.SetFourFaced();
   // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
   for (const tag of ['lightninggoat', 'animal', 'lightningrod']) {
     inst.addTag(tag);
@@ -352,8 +345,6 @@ export function lightningGoatPrefabs(
       // MakeCharacterPhysics(inst, 100, .5)
       physics: { make: (inst, radius) => MakeCharacterPhysics(inst, 100, radius), radius: 0.5 },
       onSpawned: inst => {
-        // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-        inst.setRotation(inst.transform.rotation);
         inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst, world) });
       },
     },

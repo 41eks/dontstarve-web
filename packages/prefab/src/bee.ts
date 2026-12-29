@@ -130,11 +130,6 @@ export class BeeInstance extends ItemEntity {
     this.components.knownlocations.RememberLocation('home', home.getPosition());
     (this.components.homeseeker ?? addComponent(this, 'homeseeker', HomeSeeker<PrefabInstance>)).SetHome(home);
   }
-  // conventions-allow instance-method: Transform:SetFourFaced draws the heading with four facings
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 47-54
@@ -287,9 +282,9 @@ export function beePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDef
     // Lua 145, 150
     inst.AddDynamicShadow().SetSize(0.8, 0.5);
     MakeFlyingCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
-    // Lua 151: Transform:SetFourFaced, in setRotation.
+    // Lua 151
     inst.sprite.resetPresentation({ name: clips[CONFIG.initialClip].name, billboard: true });
-    inst.sprite.setFacingRotation(inst.rotation, CONFIG.facings);
+    inst.SetFourFaced();
 
     // Lua 153-161
     inst.addTag('bee');

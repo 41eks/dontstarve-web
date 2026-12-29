@@ -160,10 +160,14 @@ retained('Light', 'GetCalculatedRadius', 'calculatedRadius', 'read', undefined, 
 retained('Light', 'IsEnabled', 'enabled', 'read', undefined, { valueType: 'boolean' });
 retained('Follower', 'FollowSymbol', 'attachment', 'write', 'SpriteState.attachFx');
 
-// Rendering context decides the facing, layer and ordering adapters. A known
+// Rendering context decides the layer and ordering adapters. A known
 // state change need not have a direct equivalent on InstanceAnimState.
 for (const method of ['SetNoFaced', 'SetTwoFaced', 'SetFourFaced', 'SetSixFaced', 'SetEightFaced']) {
-  retained('Transform', method, 'facing', 'write', 'SpriteState.setFacing / setFacingRotation');
+  retained('Transform', method, 'facing', 'write', 'PrefabInstance.' + method, undefined, {
+    template: method + '()',
+    target: 'entity',
+    arity: 0,
+  });
 }
 for (const [method, field, tsOwner] of [
   ['SetLayer', 'layer', 'SpriteState.setLayer'],

@@ -59,13 +59,6 @@ export class MastMalbatrossInstance extends PrefabInstance {
     workable: Workable;
     upgradeable: Upgradeable<MastMalbatrossInstance>;
   };
-
-  /** Transform:SetRotation: the eight-faced mast is drawn from its sprite's facing. */
-  // conventions-allow instance-method: Transform:SetRotation with SetEightFaced, also called by the boat's rudder.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees);
-  }
 }
 
 /**
@@ -133,8 +126,7 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
   inst.deploySmartRadius = DEPLOY_SMART_RADIUS * UNIT;
   // MakeObstaclePhysics(inst, .2): the tag here, the body from the definition's physics.
   inst.addTag('blocker');
-  // Transform:SetEightFaced, at rotation 0.
-  inst.sprite.setFacingRotation(0);
+  inst.SetEightFaced();
   inst.addTag('structure');
   inst.addTag('mast');
   inst.addTag('rotatableobject');

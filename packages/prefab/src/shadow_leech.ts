@@ -103,12 +103,6 @@ export class ShadowLeechInstance extends PrefabInstance {
   random(): number {
     return LuaMath.random();
   }
-
-  // conventions-allow instance-method: Transform:SetSixFaced draws the heading with six facings (Lua 73).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 13
@@ -187,8 +181,8 @@ function fn(world: ShadowLeechWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.AddSoundEmitter();
   inst.AddFollower();
 
-  // Lua 73: Transform:SetSixFaced is setRotation's six facings.
-  inst.setRotation(0);
+  // Lua 73
+  inst.SetSixFaced();
 
   // Lua 75-81
   for (const tag of CONFIG.tags) {
@@ -285,8 +279,6 @@ export function shadowLeechPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

@@ -155,21 +155,6 @@ export class DeerInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's six facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
-}
-
-/** The fx growantler_fn returns, which SGdeer turns as the deer. */
-export class DeerGrowantlerFxInstance extends PrefabInstance {
-  // conventions-allow instance-method: Transform:SetRotation drives the source's six facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.growantlerFx.facings);
-  }
 }
 
 // Lua 55-57
@@ -432,7 +417,7 @@ function common_fn(world: DeerWorld, position: ReadonlyVector3, sprites: SpriteR
   inst.AddSoundEmitter();
   // Lua 436, 439
   inst.AddDynamicShadow().SetSize(1.75, 0.75);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
@@ -536,14 +521,11 @@ function erodeAway(inst: PrefabInstance): void {
 }
 
 /** Lua 670-698: growantler_fn. SetBank and SetBuild are the definition's assets. */
-function growantler_fn(position: ReadonlyVector3): DeerGrowantlerFxInstance {
+function growantler_fn(position: ReadonlyVector3): PrefabInstance {
   const { growantlerFx: fx } = CONFIG;
-  const inst = new DeerGrowantlerFxInstance(
-    DEER_GROWANTLER_FX_ID,
-    new SpriteState({ name: fx.initialClip, billboard: true }),
-  );
+  const inst = new PrefabInstance(DEER_GROWANTLER_FX_ID, new SpriteState({ name: fx.initialClip, billboard: true }));
   inst.setPosition(position.x, 0, position.z);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.sprite.playOnce(fx.initialClip);
   // Lua 684: SetFinalOffset(1) draws it over the deer it stands on.
   inst.sprite.setDepthOffset(true);
@@ -563,7 +545,7 @@ function growantler_fn(position: ReadonlyVector3): DeerGrowantlerFxInstance {
 export function deerPrefabs(
   world: DeerWorld,
 ): Record<typeof DEER_ID, PrefabEntityDefinition<DeerInstance>> &
-  Record<typeof DEER_GROWANTLER_FX_ID, PrefabEntityDefinition<DeerGrowantlerFxInstance>> {
+  Record<typeof DEER_GROWANTLER_FX_ID, PrefabEntityDefinition<PrefabInstance>> {
   const { growantlerFx } = CONFIG;
   return {
     [DEER_ID]: {
@@ -574,8 +556,6 @@ export function deerPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
     [DEER_GROWANTLER_FX_ID]: {
       fn: growantler_fn,

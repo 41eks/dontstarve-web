@@ -94,12 +94,6 @@ export class FurnitureTableInstance extends PrefabInstance {
   declare SoundEmitter: SoundEmitter;
   _burnable?: boolean;
   _controlled_burn?: boolean;
-
-  // conventions-allow instance-method: the engine's Transform:SetRotation, which savedrotation calls on inst.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    SetFaced(this);
-  }
 }
 
 /**
@@ -111,9 +105,11 @@ function SetFaced(inst: FurnitureTableInstance): void {
     TABLES[inst.prefab as FurnitureTableId];
   const facings = (inst.skinId === undefined ? undefined : config.skinFacings[inst.skinId]) ?? config.facings;
   if (facings === 1) {
-    inst.sprite.setFacing(0);
+    inst.SetNoFaced();
+  } else if (facings === 8) {
+    inst.SetEightFaced();
   } else {
-    inst.sprite.setFacingRotation(inst.transform.rotation, facings);
+    inst.SetFourFaced();
   }
 }
 

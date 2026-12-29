@@ -125,12 +125,6 @@ export class GlommerInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with four facings (Lua 84).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 type SleepTestArgs = [inst: GlommerInstance, cycle: WorldPhase];
@@ -226,8 +220,8 @@ export const fn = luaFunction(
     inst.AddSoundEmitter();
     // Lua 79, 83
     inst.AddDynamicShadow().SetSize(2, 0.75);
-    // Lua 84: SetFourFaced is the class's setRotation.
-    inst.setRotation(0);
+    // Lua 84
+    inst.SetFourFaced();
 
     // Lua 86: MakeGhostPhysics is the definition's physics.
 
@@ -376,8 +370,6 @@ export function glommerPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

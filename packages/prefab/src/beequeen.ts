@@ -192,12 +192,6 @@ export class BeeQueenInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with six facings (Lua 365).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** knownlocations:GetLocation("spawnpoint"), which the brain remembers first of all. */
@@ -519,7 +513,7 @@ function fn(
   inst.AddSoundEmitter();
   // Lua 359, 366
   inst.AddDynamicShadow().SetSize(4, 2);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.setScale(CONFIG.scale);
 
   // Lua 372-374
@@ -660,8 +654,6 @@ export function beeQueenPrefabs(
         followBody: true,
         followHeight: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
     ...beeGuardPrefabs(world),
     ...honeyTrailPrefabs(),

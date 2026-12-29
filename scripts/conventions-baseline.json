@@ -2,9 +2,6 @@
   "packages/prefab/src/actionEntity.ts": {
     "model-keyed-state": 1
   },
-  "packages/prefab/src/alterguardian_hat_equipped.ts": {
-    "prefab-io": 1
-  },
   "packages/prefab/src/archive_centipede.ts": {
     "instance-method": 7
   },
@@ -12,7 +9,7 @@
     "instance-method": 2
   },
   "packages/prefab/src/bernie.ts": {
-    "instance-method": 16,
+    "instance-method": 6,
     "sg-forward": 1
   },
   "packages/prefab/src/books.ts": {
@@ -39,17 +36,11 @@
     "child-traversal": 1,
     "userdata": 5
   },
-  "packages/prefab/src/dragonfly.ts": {
-    "instance-method": 3
-  },
   "packages/prefab/src/firepit.ts": {
     "instance-method": 6
   },
   "packages/prefab/src/grotto_pool.ts": {
     "instance-method": 2
-  },
-  "packages/prefab/src/hats.ts": {
-    "prefab-io": 3
   },
   "packages/prefab/src/lava_pond.ts": {
     "component-dispose-on-remove": 1,
@@ -62,7 +53,7 @@
     "instance-method": 2
   },
   "packages/prefab/src/marbleshrub.ts": {
-    "component-dispose-on-remove": 2,
+    "component-dispose-on-remove": 1,
     "instance-method": 6
   },
   "packages/prefab/src/modelRecords.ts": {
@@ -79,25 +70,15 @@
     "model-keyed-state": 2
   },
   "packages/prefab/src/mushtree.ts": {
-    "component-dispose-on-remove": 2,
+    "component-dispose-on-remove": 1,
     "instance-method": 16
   },
-  "packages/prefab/src/nightmaregrowth.ts": {
-    "instance-method": 5
-  },
   "packages/prefab/src/nightmarerock.ts": {
-    "instance-method": 1,
     "sg-forward": 1
   },
   "packages/prefab/src/pigking.ts": {
     "component-dispose-on-remove": 1,
     "instance-method": 1
-  },
-  "packages/prefab/src/pond.ts": {
-    "instance-method": 6
-  },
-  "packages/prefab/src/poop.ts": {
-    "child-traversal": 1
   },
   "packages/prefab/src/portal.ts": {
     "instance-method": 2,
@@ -110,9 +91,6 @@
     "scene": 1
   },
   "packages/prefab/src/rocks.ts": {
-    "instance-method": 1
-  },
-  "packages/prefab/src/ruins_statue_mage.ts": {
     "instance-method": 1
   },
   "packages/prefab/src/ruinsrelic.ts": {
@@ -128,7 +106,7 @@
     "instance-method": 3
   },
   "packages/prefab/src/tumbleweed.ts": {
-    "instance-method": 11
+    "instance-method": 9
   },
   "packages/prefab/src/turf.ts": {
     "prefab-io": 6
@@ -149,12 +127,6 @@
   },
   "src/main.ts": {
     "components-write": 3
-  },
-  "src/prefabDefinitions.ts": {
-    "prefab-id-branch": 12
-  },
-  "src/prewarmScene.ts": {
-    "userdata": 1
   },
   "src/save/download.ts": {
     "prefab-id-branch": 1

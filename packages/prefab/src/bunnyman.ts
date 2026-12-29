@@ -129,11 +129,6 @@ export class BunnymanInstance extends PrefabInstance {
   GetDeathLootLevel() {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetRotation projects the source four-faced transform onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 function CreateBrainWorld(inst: BunnymanInstance, world: BunnymanWorld, cycle: ReadonlySignal<WorldPhase>): BrainWorld {
   const origin = new Vector3();
@@ -420,7 +415,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   inst.AddDynamicShadow().SetSize(1.5, 0.75);
   inst.AnimState.DeclareAnimationAssets(CONFIG.animationArchives, sprites.archives);
   inst.AnimState.SetBuild(normalArchive);
-  inst.setRotation(0);
+  inst.SetFourFaced();
   inst.setScale(...CONFIG.scale);
   for (const tag of CONFIG.tags.slice(0, 6)) {
     inst.addTag(tag);
@@ -556,7 +551,6 @@ export function bunnymanPrefabs(world: BunnymanWorld): Record<'bunnyman', Prefab
         radius: CONFIG.capsule[0],
         followBody: true,
       },
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }

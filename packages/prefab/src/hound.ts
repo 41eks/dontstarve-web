@@ -258,12 +258,6 @@ export class HoundInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 /** TheWorld.state.isday, true in a world that has no clock. */
@@ -672,8 +666,6 @@ export const houndDefinition = {
     radius: CONFIG.physics.radius,
     followBody: true,
   },
-  // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-  onSpawned: (inst: HoundInstance) => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
 } satisfies Partial<PrefabEntityDefinition<HoundInstance>>;
 
 /** The arguments of fncommon that the prefabs differ in. */
@@ -705,7 +697,7 @@ function fncommon(
   inst.AddSoundEmitter();
   // Lua 467, 472
   inst.AddDynamicShadow().SetSize(2.5, 1.5);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 475-480
   for (const name of CONFIG.tags) {

@@ -111,7 +111,7 @@ export class WortoxPlayer {
 
   private facePoint(position: THREE.Vector3): void {
     const { world } = this.options;
-    prefabInstance(world.player)?.sprite.facePoint(world.player.position, position);
+    prefabInstance(world.player)?.ForceFacePoint(position);
   }
 
   private setPhysicsEnabled(enabled: boolean): void {

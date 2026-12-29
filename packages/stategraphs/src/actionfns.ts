@@ -35,8 +35,8 @@ export type PlayerActionTarget = ComponentActionTarget & {
 export interface PlayerActionDoer extends PickupDoer {
   /** Transform:GetRotation in degrees, as UNWRAP reads it. */
   readonly rotation: number;
-  /** The instance's declared facing, applied by display. */
-  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void };
+  /** EntityScript:ForceFacePoint. */
+  ForceFacePoint?(point: Vector3): void;
   readonly components: PickupDoer['components'] & {
     builder?: Pick<import('../../componets/src/builder').Builder, 'MakeRecipeAtPoint' | 'DoBuild'>;
     playercontroller?: Pick<import('./playercontroller').PlayerController, 'DoAction'>;

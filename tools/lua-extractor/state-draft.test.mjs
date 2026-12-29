@@ -311,8 +311,7 @@ end`;
   // A callback argument keeps the hole: the TS signature decides its parameters.
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
   assert.match(output, /API map: entity:AddTransform has no TS call/);
-  assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
-  assert.match(output, /API map: Transform:SetFourFaced .*at run time, .* calls inst\.SetFourFaced\(\)/);
+  assert.match(notes, /inst\.SetFourFaced\(\);/);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
@@ -509,7 +508,7 @@ test('engine handles separate declarations from adapters and move the transform 
   assert.match(output, /\ninst.physics.SetCapsule\(1, 2\);/);
   assert.match(notes, /inst.setPosition\(dstUnitsToWorld\(3\), 0, dstUnitsToWorld\(4\)\); inst.physics.Teleport\(\)/);
   assert.match(notes, /inst.copyPosition\(target.getPosition\(\)\); inst.physics.Teleport\(\)/);
-  assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|SetSixFaced|OnHit|components.Physics/);
+  assert.doesNotMatch(notes, /hadMap|hadPhysics|SetLayer|SetSize|OnHit|components.Physics/);
   assert.match(notes, /const frames: number = inst.sprite.numFrames/);
   assert.match(output, /State: engine-retained write DynamicShadow.size/);
   assert.match(output, /State: engine-retained write Transform.facing/);

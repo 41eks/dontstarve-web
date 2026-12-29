@@ -90,12 +90,6 @@ export class StagehandInstance extends PrefabInstance implements StagehandStateI
   get phase(): WorldPhase {
     return this.cycle?.value ?? 'day';
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 const onworked: OnWorkedCallback = inst => {
@@ -161,7 +155,7 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
   );
   inst.setPosition(position.x, 0, position.z);
   inst.AddSoundEmitter();
-  inst.setRotation(0);
+  inst.SetFourFaced();
   inst.physics.SetFriction(CONFIG.physics.friction);
   inst.physics.SetDamping(CONFIG.physics.damping);
   ChangePhysics(inst, false);
@@ -262,7 +256,6 @@ export function stagehandPrefabs(
       assets: STAGEHAND_ART,
       skins: CONFIG.skins,
       baseSymbols: CONFIG.skinSymbolOverrides,
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
   };
 }
