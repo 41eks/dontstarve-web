@@ -104,7 +104,8 @@ return Burnable`;
   assert.match(text, /this.SetBurning\(true\);/);
   assert.match(text, /this.SetSmoldering\(false\);/);
   assert.match(text, /return this.burning.value;/);
-  assert.doesNotMatch(drafts(text), /task|DoTaskInTime|return this.IsBurning/);
+  assert.doesNotMatch(drafts(text), /return this.IsBurning/);
+  assert.match(drafts(text), /this\.task = this\.inst\.DoTaskInTime\(2, callback_L8C41\);/);
   assert.match(text, /State: task call EntityScript.DoTaskInTime/);
   assert.match(text, /TODO<void>\(8\);/);
   const other = `local function fn(inst)
@@ -570,7 +571,7 @@ test('a task field drafts Cancel through the class of the prefab, not through a 
   assert.match(monkey, /^\s*inst\.curious$/m);
 });
 
-test('a task field of an unknown prefab goes by the entity classes, and other TS types keep the hole', () => {
+test('a task field of an unknown prefab goes by the entity classes, and a component task drafts whatever its TS type', () => {
   const emitFn = (body, name) => emitSourceScaffold(`local function fn(inst) ${body} end`, name, 'fn', [], options);
   const restart = field => `inst.${field}:Cancel() inst.${field} = inst:DoTaskInTime(1, print)`;
   assert.match(drafts(emitFn(restart('_curioustask'), 'brains/example.lua')), /inst\._curioustask!\.Cancel\(\);/);
@@ -580,7 +581,7 @@ test('a task field of an unknown prefab goes by the entity classes, and other TS
     assert.match(text, /State: task call Task\.Cancel/);
     assert.doesNotMatch(drafts(text), /Cancel/);
   }
-  // A component's port may keep the task as a type with the same Cancel, or as another one that keeps the hole.
+  // A component's port may keep the task as another type: the draft is still what Lua writes.
   const stop = (name, file, field) =>
     emitSourceScaffold(
       `function ${name}:Stop()
@@ -594,8 +595,8 @@ test('a task field of an unknown prefab goes by the entity classes, and other TS
     );
   assert.match(drafts(stop('Combat', 'components/combat.lua', 'retargettask')), /self\.retargettask!\.Cancel\(\);/);
   const timer = stop('Stewer', 'components/stewer.lua', 'task');
-  assert.match(timer, /State: task call Task\.Cancel/);
-  assert.doesNotMatch(drafts(timer), /Cancel/);
+  assert.match(timer, /State: lua-retained read Stewer\.task: ComponentTimer/);
+  assert.match(drafts(timer), /self\.task\.Cancel\(\);/);
 });
 
 test('what DoTaskInTime returns types the field or local that holds it, and drafts as its value', () => {
@@ -623,7 +624,7 @@ test('what DoTaskInTime returns types the field or local that holds it, and draf
 
   const start = (name, field) =>
     emitSourceScaffold(
-      `function ${name}:Start() self.${field} = self.inst:DoPeriodicTask(1, print) end
+      `function ${name}:Start(tick) self.${field} = self.inst:DoPeriodicTask(1, tick) end
       function ${name}:Stop() self.${field} = nil end`,
       `components/${name.toLowerCase()}.lua`,
       `${name}:Start`,
@@ -632,10 +633,10 @@ test('what DoTaskInTime returns types the field or local that holds it, and draf
     );
   // No port declares this field: the Lua alone types it.
   assert.match(start('Sleeper', '_notafieldtask'), /write Sleeper\._notafieldtask: EntityTask \| nil = EntityTask$/m);
-  // The port keeps a ComponentTimer there, which an EntityTask is not.
+  // The port keeps a ComponentTimer there: the draft follows the Lua, and the port adapts it.
   const timer = start('Stewer', 'task');
   assert.match(timer, /write Stewer\.task: .*ComponentTimer.* = EntityTask$/m);
-  assert.doesNotMatch(drafts(timer), /DoPeriodicTask/);
+  assert.match(drafts(timer), /self\.task = self\.inst\.DoPeriodicTask\(1, tick\);/);
 });
 
 test('a loop variable whose uses make it an entity drafts as one, and one whose uses do not stays unknown', () => {
