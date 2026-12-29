@@ -462,7 +462,7 @@ it('does what the recorded Lua does in every state, in the same order', async ()
         if (step.watch) {
           if (s.phase.value === step.watch[1]) {
             // The recording repeats the phase, which the world state itself never announces.
-            inst.OnNightmarePhaseChanged(inst, step.watch[1], undefined);
+            inst.OnNightmarePhaseChanged(inst, step.watch[1], undefined, undefined);
           }
           s.phase.set(step.watch[1]);
         } else if (step.call) {
@@ -499,7 +499,7 @@ it('shows the controlled rift, its dreadstone and a temp fissure that erodes whe
   };
   const s = setup('calm', { shadowthrallmanager: manager });
   const show = (inst: FissureInstance, phase: FissurePhase) => {
-    inst.OnNightmarePhaseChanged(inst, phase, false);
+    inst.OnNightmarePhaseChanged(inst, phase, false, undefined);
     scheduler.advance(1);
   };
   const hidden = (inst: FissureInstance) =>

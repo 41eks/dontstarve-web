@@ -293,6 +293,7 @@ type LuaValue = Record<string, unknown> | number | string | boolean;
 interface LuaOperation {
   tick: number;
   kind: string;
+  entity?: number;
   target: string;
   name: string;
   args: LuaValue[];

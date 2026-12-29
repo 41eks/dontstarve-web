@@ -36,7 +36,7 @@ it('launches both item variants, applies the source cooldown, and reports succes
     PushEvent: vi.fn(),
     getPosition: () => new Vector3(2, 0, 0),
   };
-  const roll = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   try {
     MakeHauntableLaunchAndIgnite(ignite, undefined, undefined, undefined, 4, HAUNT_INSTANT_REZ);
     const ignitionHaunt = ignite.components.hauntable!;
