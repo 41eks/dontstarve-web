@@ -143,9 +143,9 @@ function plants(lua: Recording) {
       const component =
         name === 'pickable'
           ? {
-              canBePicked: returns.CanBePicked,
-              canInteractWith: fields.caninteractwith,
-              finishGrowing: methods.FinishGrowing,
+              canbepicked: returns.CanBePicked,
+              caninteractwith: fields.caninteractwith,
+              FinishGrowing: methods.FinishGrowing,
               ConsumeCycles: methods.ConsumeCycles,
             }
           : { ...fields, ...methods };
@@ -282,7 +282,9 @@ it('goes on growing farm plants after c_save and a reload, and keeps the book', 
 
 it('wears a transplanted plant out by one cycle, and a fertilized one by one protected cycle', () => {
   const { instance } = createEmptyEntity('grass');
-  const pickable = addComponent(instance, 'pickable', Pickable, 'cutgrass', 1440, 1, undefined, undefined, {
+  const pickable = addComponent(instance, 'pickable', Pickable);
+  pickable.SetUp('cutgrass', 1440);
+  pickable.OnLoad({
     picked: true,
     regrowSeconds: 1440,
     transplanted: true,
@@ -294,8 +296,8 @@ it('wears a transplanted plant out by one cycle, and a fertilized one by one pro
   instance.addTag('lichen');
   context.prefabs.track(instance as PrefabInstance);
   expect(context.read()).toEqual([true]);
-  expect(pickable.canBePicked).toBe(true);
-  expect(pickable.exportState()).toMatchObject({ cyclesLeft: 1, protectedCycles: 0 });
+  expect(pickable.canbepicked).toBe(true);
+  expect(pickable.OnSave()).toMatchObject({ cyclesLeft: 1, protectedCycles: 0 });
   instance.remove();
 });
 

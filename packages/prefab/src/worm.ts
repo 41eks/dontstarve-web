@@ -453,8 +453,8 @@ function fn(world: WormWorld, position: ReadonlyVector3, sprites: SpriteResource
   eater.SetDiet(CONFIG.diet[0].map(group => group.name));
 
   // Lua 343-345
-  const pickable = addComponent(inst, 'pickable', Pickable, undefined, undefined);
-  pickable.canBePicked = false;
+  const pickable = addComponent(inst, 'pickable', Pickable);
+  pickable.canbepicked = false;
   // Pickable:OnSave writes it with `picked`, which every worm out of its lure saves.
   pickable.savesCanInteractWith = true;
   pickable.onpickedfn = (_inst, picker) => onpickedfn(inst, picker instanceof PrefabInstance ? picker : undefined);

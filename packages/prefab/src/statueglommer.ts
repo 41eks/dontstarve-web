@@ -95,7 +95,7 @@ function OnLoad(inst: StatueGlommerInstance, data: EntityPersistData): void {
     }
     inst.spawned = saved.spawned === true;
   }
-  if (inst.components.pickable.canBePicked && !inst.islighton) {
+  if (inst.components.pickable.canbepicked && !inst.islighton) {
     inst.islighton = true;
     OnLightDirty(inst, LIGHT_FRAMES);
   }
@@ -136,9 +136,8 @@ function fn(): StatueGlommerInstance {
   addComponent(inst, 'inspectable', Inspectable);
   addComponent(inst, 'leader', Leader);
   // A new pickable has canbepicked nil: the shelf is empty until a full moon or a saved full record.
-  const pickable = addComponent(inst, 'pickable', Pickable, 'glommerflower', undefined, 1, undefined, undefined, {
-    picked: true,
-  });
+  const pickable = addComponent(inst, 'pickable', Pickable);
+  pickable.product = 'glommerflower';
   pickable.savesCanInteractWith = true;
   pickable.makefullfn = () => OnMakeFull(inst);
   const workable = addComponent(inst, 'workable', Workable);

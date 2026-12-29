@@ -112,9 +112,9 @@ export class MoonbaseInstance extends PrefabInstance {
 
     MakeRepairable(this);
 
-    const pickable = addComponent(this, 'pickable', Pickable, '', 1000000, 1, () => OnStaffTaken(this));
-    pickable.canInteractWith = false;
-    pickable.pause();
+    const pickable = addComponent(this, 'pickable', Pickable);
+    pickable.onpickedfn = () => OnStaffTaken(this);
+    pickable.caninteractwith = false;
     pickable.getProductEntity = () => this._staffinst;
 
     const trader = addComponent(this, 'trader', Trader<ItemEntity, unknown, MoonbaseInstance>);
@@ -214,7 +214,7 @@ function StopMusic(inst: MoonbaseInstance): void {
 
 function UpdateTrading(inst: MoonbaseInstance): void {
   const { pickable, trader } = inst.components;
-  if (IsFixed(inst) && !pickable.canInteractWith) {
+  if (IsFixed(inst) && !pickable.caninteractwith) {
     trader.Enable();
   } else {
     trader.Disable();
@@ -285,8 +285,8 @@ function OnStaffGiven(inst: MoonbaseInstance, _giver: unknown, staff: ItemEntity
   OverrideStaffSymbol(inst);
   trader.Disable();
   pickable.SetUp(staff.prefab, 1000000);
-  pickable.pause();
-  pickable.canInteractWith = true;
+  pickable.Pause();
+  pickable.caninteractwith = true;
   DoPlaySound(inst, ITEM_SOUND);
   if (staff.prefab === MORPHED_STAFF) {
     inst.effects.showCold();
@@ -309,7 +309,7 @@ function OnStaffTaken(inst: MoonbaseInstance): void {
     }
   }
   OverrideStaffSymbol(inst);
-  inst.components.pickable.canInteractWith = false;
+  inst.components.pickable.caninteractwith = false;
   DoPlaySound(inst, ITEM_SOUND);
   inst.effects.hideCold();
   UpdateTrading(inst);
@@ -377,7 +377,7 @@ function OnTimerDone(inst: MoonbaseInstance, { name }: EntityEventData['timerdon
     inst.effects.setLevel(3);
     // Source switches music immediately at stage 3; subsequent pushes recur once per second.
     PushMusic(inst);
-  } else if (name === 'mooncharge' && pickable.canInteractWith && inst._staffinst?.prefab === KEY_STAFF) {
+  } else if (name === 'mooncharge' && pickable.caninteractwith && inst._staffinst?.prefab === KEY_STAFF) {
     // morph staff
     const old = inst._staffinst;
     const skinId = old.skinId === undefined ? undefined : STAFF_MORPH_SKINS[old.skinId];
@@ -393,7 +393,7 @@ function OnTimerDone(inst: MoonbaseInstance, { name }: EntityEventData['timerdon
     HoldStaff(inst, staff);
     OverrideStaffSymbol(inst);
     pickable.SetUp(MORPHED_STAFF, 1000000);
-    pickable.pause();
+    pickable.Pause();
     inst.effects.showCold();
     inst.effects.finish();
     if (!inst._loading) {

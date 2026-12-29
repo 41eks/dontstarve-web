@@ -113,7 +113,7 @@ it('restores the source save with both Lua banks, the ripple symbol and the atta
     const inst = getPlant(world.prefabs.get(record.id));
     const { underwater } = inst;
     expectLoop(inst, 'idle');
-    expect(inst.listTags()).toEqual(['kelp', 'pickable', 'inspectable', 'canlight']);
+    expect(inst.listTags()).toEqual(['kelp', 'inspectable', 'pickable', 'canlight']);
     expect(inst.minimap.icon).toBe(CONFIG.minimapIcon);
     expect(inst.physics.json.value).toMatchObject({
       capsule: { radius: CONFIG.physics.radius, height: 0 },
@@ -136,7 +136,7 @@ it('restores the source save with both Lua banks, the ripple symbol and the atta
     expect(colour[0]).toBeGreaterThanOrEqual(CONFIG.shade.min);
     expect(colour[0]).toBeLessThan(CONFIG.shade.min + CONFIG.shade.span);
     expect(inst.components.pickable.product).toBe(CONFIG.pickable.product);
-    expect(inst.components.pickable.regenTime).toBe(CONFIG.pickable.regrowTime);
+    expect(inst.components.pickable.regentime).toBe(CONFIG.pickable.regrowTime);
     expect(inst.components.pickable.picksound).toBe(CONFIG.pickable.sound);
     expect(inst.components.burnable?.burntime).toBe(CONFIG.burnable.burnTime);
 

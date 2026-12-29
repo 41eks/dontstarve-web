@@ -124,7 +124,7 @@ function canPick(act: PlayerAction): boolean {
   const target = act.target;
   return (
     !!target &&
-    !!components(act).pickable?.canBePicked &&
+    !!components(act).pickable?.canbepicked &&
     target.hasTag('pickable') &&
     !target.hasTag('fire') &&
     !target.hasTag('intense')
@@ -553,10 +553,10 @@ export const ACTION_FNS = {
         return false;
       }
       const receiver = pickable.product
-        ? preparePickReceiver(playerDoer(act), pickable.product, pickable.numToHarvest ?? 1, pickable.productEntity)
+        ? preparePickReceiver(playerDoer(act), pickable.product, pickable.numtoharvest ?? 1, pickable.productEntity)
         : { picker: playerDoer(act), giveItem: () => false, dispose: () => {} };
       try {
-        return pickable.pick(receiver);
+        return pickable.Pick(receiver);
       } finally {
         receiver.dispose();
       }

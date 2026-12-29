@@ -98,7 +98,7 @@ it('loads the imported save records with the clip, tags, bank, light and compone
       colour: [1, 1, 1],
     });
     const { pickable, burnable } = inst.components;
-    expect([pickable.product, pickable.picksound, pickable.regenTime, pickable.canBePicked]).toEqual([
+    expect([pickable.product, pickable.picksound, pickable.regentime, pickable.canbepicked]).toEqual([
       'wormlight_lesser',
       'dontstarve/wilson/pickup_reeds',
       WORMLIGHT_PLANT_REGROW_TIME,
@@ -120,11 +120,11 @@ it('turns the light off when picked and back on with the regrown berry idle', ()
   try {
     const inst = spawn({ id: 'pick-wormlight', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(inst.light.peek()).toBeDefined();
-    expect(inst.components.pickable.pick({ giveItem: () => true })).toBe(true);
+    expect(inst.components.pickable.Pick({ giveItem: () => true })).toBe(true);
     expect(clip(inst)).toMatchObject({ name: 'picked', loop: false });
     expect(inst.light.peek()).toBeUndefined();
     scheduler.advance(WORMLIGHT_PLANT_REGROW_TIME);
-    expect(inst.components.pickable.canBePicked).toBe(true);
+    expect(inst.components.pickable.canbepicked).toBe(true);
     expect(clip(inst)).toMatchObject({ name: 'berry_idle', loop: true });
     // onregenfn re-enables the light after 8 frames.
     expect(inst.light.peek()).toBeUndefined();

@@ -131,8 +131,8 @@ it('releases a child on light timeout, pauses growth, and captures the same enti
     expect(plant.light_state).toBe('ON');
     await s.step(198);
     const [fly] = s.habitat.flies;
-    expect(plant.components.pickable.canBePicked).toBe(false);
-    expect(plant.components.pickable.state.paused.value).toBe(true);
+    expect(plant.components.pickable.canbepicked).toBe(false);
+    expect(plant.components.pickable.paused).toBe(true);
     expect(fly.home).toBe(plant);
     expect(s.entities).toHaveLength(1);
     expect(plant.components.childspawner.numchildrenoutside).toBe(1);
@@ -141,11 +141,11 @@ it('releases a child on light timeout, pauses growth, and captures the same enti
     expect(inventory.Has('lightflier')).toBe(true);
     expect(inventory.exportState().slots.find(slot => slot.item?.itemId === 'lightflier')?.item?.entityId).toBe(fly.id);
     expect(plant.components.childspawner.numchildrenoutside).toBe(0);
-    expect(plant.components.pickable.state.paused.value).toBe(false);
-    expect(plant.components.pickable.remainingSeconds).toBe(5760);
-    const seconds = plant.components.pickable.remainingSeconds!;
+    expect(plant.components.pickable.paused).toBe(false);
+    expect(plant.components.pickable.task.remainingSeconds).toBe(5760);
+    const seconds = plant.components.pickable.task.remainingSeconds!;
     scheduler.advance(seconds);
-    expect(plant.components.pickable.canBePicked).toBe(true);
+    expect(plant.components.pickable.canbepicked).toBe(true);
   } finally {
     inventory.dispose();
     s.dispose();
@@ -217,7 +217,7 @@ it('restores child ownership and returns home only at the source stategraph fram
       await restored.step(0.25);
     }
     expect(child.isRemoved).toBe(true);
-    expect(home.components.pickable.canBePicked).toBe(true);
+    expect(home.components.pickable.canbepicked).toBe(true);
     expect(home.light_state).toBe('ON');
     expect(home.components.childspawner.numchildrenoutside).toBe(0);
   } finally {
@@ -255,7 +255,7 @@ it('forms a following circle only for a player holding a lightflier, and detache
     await s.step(1);
     expect(fly.inFormation).toBe(false);
     expect(fly.home).toBeUndefined();
-    expect(home.components.pickable.state.paused.value).toBe(false);
+    expect(home.components.pickable.paused).toBe(false);
     expect(fly.hasTag('NOBLOCK')).toBe(false);
   } finally {
     s.dispose();
@@ -330,7 +330,7 @@ it('freezes and thaws through scheduler tasks, and returns an offscreen child ho
     expect(fly.IsAsleep()).toBe(true);
     scheduler.advance(11); // No visual/update() call; entity sleep's daytime callback owns the commit.
     expect(fly.isRemoved).toBe(true);
-    expect(home.components.pickable.canBePicked).toBe(true);
+    expect(home.components.pickable.canbepicked).toBe(true);
   } finally {
     s.dispose();
   }

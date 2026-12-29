@@ -17,7 +17,7 @@ export interface BrainEntity extends LocoMotorTarget {
 
 /** Component surface read by the ported brains and behaviours. */
 export interface BrainComponents {
-  pickable?: { readonly canBePicked: boolean };
+  pickable?: { readonly canbepicked: boolean };
   bait?: import('../../componets/src/bait').Bait;
   /** edible.lua and eater.lua, which ACTIONS.EAT and the rabbit brain's EatFoodAction read. */
   edible?: import('../../componets/src/edible').Edible;

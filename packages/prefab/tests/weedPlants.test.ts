@@ -199,7 +199,7 @@ it('loads a stage at a frame of its loop, requests its art, and draws it again a
     bank: CONFIG.bank,
   });
   expect(inst.sprite.sprite.value.clip).toMatchObject({ name: 'crop_full', loop: true });
-  expect(inst.components.pickable!.canBePicked).toBe(true);
+  expect(inst.components.pickable!.canbepicked).toBe(true);
   expect(timeToGrow(inst)).toBeCloseTo(200, 0);
   const model = inst.transform.model;
   await prefabDisplay(model)!.artLoaded();
@@ -291,7 +291,7 @@ it('drops forgetmelots through its lootdropper when a full weed is picked', () =
   inst.components.growable.SetStage(3);
   const picker = placeEntity(prefabs, new THREE.Vector3(1, 0, 0), ['player']);
   const clips = traceClips(inst);
-  expect(inst.components.pickable!.pick({ picker, giveItem: () => false } as never)).toBe(true);
+  expect(inst.components.pickable!.Pick({ picker, giveItem: () => false } as never)).toBe(true);
   expect(spawnGroundItem.mock.calls.map(([item]) => item.itemId)).toEqual(['forgetmelots']);
   expect(inst.components.growable.GetStage()).toBe(1);
   expect(clips.map(([, clip]) => clip)).toEqual(['grow_picked', 'crop_picked']);

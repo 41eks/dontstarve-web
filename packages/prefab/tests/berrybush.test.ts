@@ -120,10 +120,10 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
       pickable = plantInstance(model).components.pickable;
     expect(s.physics.bodies).toHaveLength(1);
     expect(lookupPrefabInstance(model)?.getPhysicsRadius(undefined)).toBeCloseTo(0.3);
-    expect(pickable.pick(s.picker)).toBe(true);
+    expect(pickable.Pick(s.picker)).toBe(true);
     expect(s.inventory.count('berries')).toBe(1);
-    expect(pickable.cyclesLeft).toBe(5);
-    expect(pickable.remainingSeconds).toBe(1920);
+    expect(pickable.cycles_left).toBe(5);
+    expect(pickable.task.remainingSeconds).toBe(1920);
     expect(plantInstance(model).sprite.currentAnimation).toBe('picked');
     // The berries stay drawn through the picked clip; its animover hides them as the queue moves on to idle.
     const berriesShown = () =>
@@ -136,12 +136,12 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
     }
     expect(plantInstance(model).sprite.currentAnimation).toBe('idle');
     expect(berriesShown()).toBe(false);
-    const waiting = pickable.state.timer.value;
+    const waiting = pickable.task.snapshot.value;
     s.advance(100);
-    expect(pickable.state.timer.value).toBe(waiting);
+    expect(pickable.task.snapshot.value).toBe(waiting);
     s.season.set({ season: 'winter', progress: 0 });
     await settleEffects();
-    expect(pickable.state.timer.value.status).toBe('paused');
+    expect(pickable.task.snapshot.value.status).toBe('paused');
     let json = '';
     expect(
       (
@@ -160,18 +160,18 @@ it('picks native berries without consuming cycles, pauses in winter and reloads 
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.ground.exportEntities()).toEqual(s.ground.exportEntities());
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
-    const remaining = pickable.remainingSeconds;
+    const remaining = pickable.task.remainingSeconds;
     s.advance(1000);
-    expect(pickable.remainingSeconds).toBe(remaining);
+    expect(pickable.task.remainingSeconds).toBe(remaining);
     s.season.set({ season: 'spring', progress: 0 });
     await settleEffects();
-    expect(pickable.remainingSeconds).toBeCloseTo(remaining! * 0.75);
-    s.advance(pickable.remainingSeconds!);
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.task.remainingSeconds).toBeCloseTo(remaining! * 0.75);
+    s.advance(pickable.task.remainingSeconds!);
+    expect(pickable.canbepicked).toBe(true);
     expect(plantInstance(model).sprite.currentAnimation).toBe('grow');
-    expect(pickable.pick(s.picker)).toBe(true);
-    expect(pickable.cyclesLeft).toBe(5);
-    expect(pickable.remainingSeconds).toBe(1440);
+    expect(pickable.Pick(s.picker)).toBe(true);
+    expect(pickable.cycles_left).toBe(5);
+    expect(pickable.task.remainingSeconds).toBe(1440);
     const invalid = JSON.parse(s.save());
     invalid.world.entities.berrybush[0].components.pickable.regrowSeconds = BERRYBUSH_MAX_REGROW_TIME + 1;
     expect(() => deserializeSave(JSON.stringify(invalid), SAVE_CATALOG)).toThrow(/regrowSeconds/);
@@ -235,7 +235,7 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
     const replanted = await drawn(workTargets('DIG')[0].model),
       pickable = plantInstance(replanted).components.pickable;
     expect(lookupPrefabInstance(replanted)?.skinId).toBe('berrybush_cawnival');
-    expect(pickable.exportState()).toMatchObject({ picked: true, transplanted: true, cyclesLeft: 0 });
+    expect(pickable.OnSave()).toMatchObject({ picked: true, transplanted: true, cyclesLeft: 0 });
     expect(plantInstance(replanted).sprite.currentAnimation).toBe('dead');
     s.snowLevel.set(0.5);
     await settleEffects();
@@ -245,16 +245,16 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
     expect(s.bushes.exportRecords().map(({ record }) => record)[0].components.pickable).toEqual(
       beforeFertilize.components.pickable,
     );
-    expect(pickable.remainingSeconds).toBeUndefined();
+    expect(pickable.task.remainingSeconds).toBeUndefined();
     const fertilizer = s.inventory.entities.create({ itemId: 'poop', count: 1 });
     s.inventory.configureItem(fertilizer);
     expect(pickable.Fertilize(fertilizer)).toBe(true);
-    expect(pickable.remainingSeconds).toBe(1920);
+    expect(pickable.task.remainingSeconds).toBe(1920);
     expect(plantInstance(replanted).sprite.currentAnimation).toBe('dead_to_idle');
     s.advance(1920);
-    expect(pickable.pick(s.picker)).toBe(true);
-    expect(pickable.cyclesLeft).toBe(4);
-    expect(pickable.remainingSeconds).toBe(2160);
+    expect(pickable.Pick(s.picker)).toBe(true);
+    expect(pickable.cycles_left).toBe(4);
+    expect(pickable.task.remainingSeconds).toBe(2160);
     let json = '';
     expect(
       (
@@ -270,11 +270,11 @@ it('preserves a reskinned bush through digging, item pickup/drop, transplant, fe
     await drawn(restored.bushes.restore('berrybush', record).transform.model);
     expect(restored.bushes.exportRecords().map(({ record }) => record)).toEqual([record]);
     for (let remaining = 4; remaining > 0; remaining--) {
-      s.advance(pickable.remainingSeconds!);
-      expect(pickable.pick(s.picker)).toBe(true);
+      s.advance(pickable.task.remainingSeconds!);
+      expect(pickable.Pick(s.picker)).toBe(true);
     }
     expect(pickable.IsBarren()).toBe(true);
-    expect(pickable.remainingSeconds).toBeUndefined();
+    expect(pickable.task.remainingSeconds).toBeUndefined();
     expect(plantInstance(replanted).sprite.currentAnimation).toBe('idle_to_dead');
     expect(performToolWork('DIG', workTargets('DIG')[0].entity!, {})).toBe(true);
     expect(

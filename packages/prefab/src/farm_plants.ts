@@ -546,18 +546,7 @@ const MakePickable: Lua.MakePickable = (inst, enable, product) => {
   } else {
     // Lua 308-312: pickable.lua's remove_when_picked removes the entity.
     if (inst.components.pickable === undefined) {
-      const added = addComponent(
-        inst,
-        'pickable',
-        Pickable,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        { onRemove: () => inst.remove() },
-      );
+      const added = addComponent(inst, 'pickable', Pickable);
       added.onpickedfn = (_inst, picker) => OnPicked(inst, picker);
       added.remove_when_picked = true;
     }

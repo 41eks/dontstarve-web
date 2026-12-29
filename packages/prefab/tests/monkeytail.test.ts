@@ -133,19 +133,19 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     expect(prefabInstance(model)!.listTags()).toContain('silviculture');
     expect(prefabInstance(model)!.listTags()).not.toContain('renewable');
     expect(plantInstance(model).deploySmartRadius).toBe(1.5);
-    const cycles = pickable.cyclesLeft;
+    const cycles = pickable.cycles_left;
     expect(cycles).toBeGreaterThanOrEqual(5);
     expect(cycles).toBeLessThanOrEqual(7);
     const doer = { giveItem: (item: string, count: number) => s.inventory.add(item, count) };
-    expect(pickable.pick(doer)).toBe(true);
+    expect(pickable.Pick(doer)).toBe(true);
     expect(s.inventory.count('cutreeds')).toBe(1);
-    expect(pickable.cyclesLeft).toBe(cycles);
+    expect(pickable.cycles_left).toBe(cycles);
     expect(plantInstance(model).sprite.currentAnimation).toBe('picking');
-    const waiting = pickable.state.timer.value;
+    const waiting = pickable.task.snapshot.value;
     s.advance(400);
-    expect(pickable.state.timer.value).toBe(waiting);
+    expect(pickable.task.snapshot.value).toBe(waiting);
     s.season.set({ season: 'winter', progress: 0 });
-    expect(pickable.state.timer.value).toEqual({ status: 'paused', remainingSeconds: 1040 });
+    expect(pickable.task.snapshot.value).toEqual({ status: 'paused', remainingSeconds: 1040 });
     let json = '';
     expect(
       (
@@ -162,11 +162,11 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     expect(restored.monkeytails.exportRecords().map(({ record }) => record)).toEqual([record]);
     expect(restored.inventory.exportState()).toEqual(s.inventory.exportState());
     s.advance(1000);
-    expect(pickable.canBePicked).toBe(false);
+    expect(pickable.canbepicked).toBe(false);
     s.season.set({ season: 'spring', progress: 0 });
-    expect(pickable.remainingSeconds).toBe(780);
+    expect(pickable.task.remainingSeconds).toBe(780);
     s.advance(780);
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
     expect(plantInstance(model).sprite.currentAnimation).toBe('grow');
     for (let frame = 0; frame < 90; frame++) {
       s.advance(1 / 30);
@@ -174,10 +174,10 @@ it('spawns wild monkeytail, picks reeds, pauses in winter and reloads its discre
     expect(plantInstance(model).sprite.currentAnimation).toBe('idle');
     // A native mature plant has no transplanted-cycle limit.
     for (let i = 0; i < cycles! + 1; i++) {
-      expect(pickable.pick(doer)).toBe(true);
+      expect(pickable.Pick(doer)).toBe(true);
       s.advance(1080);
     }
-    expect(pickable.cyclesLeft).toBe(cycles);
+    expect(pickable.cycles_left).toBe(cycles);
   } finally {
     s.dispose();
     restored.dispose();
@@ -242,8 +242,8 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     expect(s.inventory.get(cursorSlotAddress())?.count).toBe(1);
     const target = workTargets('DIG', s.scene)[0],
       pickable = plantInstance(target.model).components.pickable;
-    expect(pickable.exportState()).toMatchObject({ picked: true, transplanted: true, cyclesLeft: 0 });
-    expect(pickable.state.timer.value).toEqual({ status: 'stopped' });
+    expect(pickable.OnSave()).toMatchObject({ picked: true, transplanted: true, cyclesLeft: 0 });
+    expect(pickable.task.snapshot.value).toEqual({ status: 'stopped' });
     expect(plantInstance(target.model).sprite.currentAnimation).toBe('idle_dead');
     expect(deployment.canDeploy(new THREE.Vector3(4, 0, 0))).toBe(false);
     expect(deployment.canDeploy(new THREE.Vector3(5, 0, 0))).toBe(true);
@@ -264,17 +264,17 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     scheduler.advance(6 / 30);
     expect(s.inventory.count('poop')).toBe(1);
     expect(pickable.IsBarren()).toBe(false);
-    expect(pickable.remainingSeconds).toBe(MONKEYTAIL_REGROW_TIME);
+    expect(pickable.task.remainingSeconds).toBe(MONKEYTAIL_REGROW_TIME);
     s.advance(MONKEYTAIL_REGROW_TIME);
-    const cycles = pickable.cyclesLeft;
+    const cycles = pickable.cycles_left;
     for (let i = 0; i < cycles!; i++) {
-      expect(pickable.pick({ giveItem: (id: string, count: number) => s.inventory.add(id, count) })).toBe(true);
+      expect(pickable.Pick({ giveItem: (id: string, count: number) => s.inventory.add(id, count) })).toBe(true);
       if (i < cycles! - 1) {
         s.advance(MONKEYTAIL_REGROW_TIME);
       }
     }
     expect(pickable.IsBarren()).toBe(true);
-    expect(pickable.remainingSeconds).toBeUndefined();
+    expect(pickable.task.remainingSeconds).toBeUndefined();
     let json = '';
     expect(
       (
@@ -326,9 +326,9 @@ it('withers in heat, reloads its recovery delay, regrows after rain and digs the
     s.advance(60);
     expect(witherable!.IsWithered()).toBe(false);
     expect(pickable.IsBarren()).toBe(false);
-    expect(pickable.remainingSeconds).toBeGreaterThan(0);
+    expect(pickable.task.remainingSeconds).toBeGreaterThan(0);
     s.advance(MONKEYTAIL_REGROW_TIME);
-    expect(pickable.canBePicked).toBe(true);
+    expect(pickable.canbepicked).toBe(true);
     const mature = workTargets('DIG', s.scene)[0];
     expect(performToolWork('DIG', mature.entity!, testPlayer())).toBe(true);
     expect(s.ground.groundStacks().map(stack => stack.itemId)).toEqual(['cutreeds', 'dug_monkeytail']);

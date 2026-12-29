@@ -50,18 +50,9 @@ function pickedGrass(scene: THREE.Scene, x: number) {
     instance.remove();
     display.dispose();
   });
-  const pickable = addComponent(
-    instance,
-    'pickable',
-    Pickable,
-    'cutgrass',
-    1440,
-    1,
-    undefined,
-    undefined,
-    { picked: true, regrowSeconds: 1440 },
-    {},
-  );
+  const pickable = addComponent(instance, 'pickable', Pickable);
+  pickable.SetUp('cutgrass', 1440);
+  pickable.MakeEmpty();
   registerActionEntity(prefabInstance(model)!);
   scene.add(model);
   return pickable;
@@ -99,10 +90,10 @@ it('reads book_silviculture: regrows picked plants in range, spends a use and ch
 
   expect(reader.Read(book)).toEqual([true]);
   // One target grows now; the rest wait up to 1 - 1 / (#remaining + 1) seconds.
-  expect([near, alsoNear].filter(plant => plant.canBePicked)).toHaveLength(1);
+  expect([near, alsoNear].filter(plant => plant.canbepicked)).toHaveLength(1);
   scheduler.advance(0.5);
-  expect([near.canBePicked, alsoNear.canBePicked, far.canBePicked]).toEqual([true, true, false]);
-  expect(near.state.timer.value).toEqual({ status: 'stopped' });
+  expect([near.canbepicked, alsoNear.canbepicked, far.canbepicked]).toEqual([true, true, false]);
+  expect(near.task.snapshot.value).toEqual({ status: 'stopped' });
   expect(book.components.finiteuses.uses.value).toBe(4);
   expect(doDelta).toHaveBeenCalledExactlyOnceWith(-33);
 });
@@ -110,7 +101,7 @@ it('reads book_silviculture: regrows picked plants in range, spends a use and ch
 it('fails with NOSILVICULTURE without spending a use or sanity when only ready plants remain', () => {
   const scene = new THREE.Scene();
   const ready = pickedGrass(scene, 0);
-  ready.regen();
+  ready.Regen();
   const book = testItem({ itemId: 'book_silviculture', count: 1, remainingUses: 2 });
   book.configure(BOOK_ITEM_SPECS.book_silviculture);
   ents.track(book);

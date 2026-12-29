@@ -6,7 +6,6 @@ import { SpriteState } from '@dontstarve-web/display';
 import { Pickable } from './components/pickable';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn, MakeNoGrowInWinter } from './standardcomponents';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -55,22 +54,12 @@ function fn(world: PlantPrefabWorld): LichenInstance {
   const color = 0.75 + Math.random() * 0.25;
   inst.sprite.setColour([color, color, color]);
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'cutlichen',
-    LICHEN_REGROW_TIME,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      onEmpty: () => makeemptyfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
+  pickable.SetUp('cutlichen', LICHEN_REGROW_TIME);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
 
   // MakeSmallBurnable + MakeSmallPropagator.
   const burn = new BurnableBinding(

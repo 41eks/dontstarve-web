@@ -95,12 +95,12 @@ it('loads save records with the clip, tags, bank and component values oceanvine.
     const { pickable, burnable } = inst.components;
     expect([
       pickable.product,
-      pickable.regenTime,
-      pickable.cyclesLeft,
-      pickable.maximumCycles,
+      pickable.regentime,
+      pickable.cycles_left,
+      pickable.max_cycles,
       pickable.picksound,
     ]).toEqual(['fig', OCEANVINE_REGROW_TIME, 1, undefined, 'dontstarve/wilson/harvest_berries']);
-    expect([pickable.canBePicked, burnable.burntime]).toEqual([true, 7]);
+    expect([pickable.canbepicked, burnable.burntime]).toEqual([true, 7]);
     expect(Object.keys(inst.components)).toEqual(
       expect.arrayContaining(['inspectable', 'pickable', 'burnable', 'propagator', 'hauntable']),
     );
@@ -111,10 +111,10 @@ it('loads save records with the clip, tags, bank and component values oceanvine.
     expect([
       empty.components.inspectable,
       empty.hasTag('pickable'),
-      empty.components.pickable.remainingSeconds,
+      empty.components.pickable.task.remainingSeconds,
     ]).toEqual([undefined, false, 600]);
     // Lua's OnLoad keeps fn's cycles_left when the record has none.
-    expect(empty.components.pickable.cyclesLeft).toBe(1);
+    expect(empty.components.pickable.cycles_left).toBe(1);
     expect(records().sort((a, b) => a.id.localeCompare(b.id))).toEqual(
       [picked('picked-vine', 4), vines[0]!].sort((a, b) => a.id.localeCompare(b.id)),
     );
@@ -198,8 +198,8 @@ it('keeps a c_spawn vine through c_save and a reload, and rejects c_give', async
     expect(loaded.position.toArray()).toEqual([3, 0, -6]);
     expect(loaded.sprite.sprite.value.clip).toMatchObject({ name: 'idle_nofruit', loop: true });
     expect([
-      loaded.components.pickable.canBePicked,
-      loaded.components.pickable.remainingSeconds,
+      loaded.components.pickable.canbepicked,
+      loaded.components.pickable.task.remainingSeconds,
       layers(loaded),
     ]).toEqual([false, OCEANVINE_REGROW_TIME, { fig: true }]);
     expect(second.records()).toEqual(saved);

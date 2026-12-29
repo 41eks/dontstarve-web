@@ -87,21 +87,10 @@ function fn(world: PlantPrefabWorld): FlowerEvilInstance {
 
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanityAura;
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    undefined,
-    undefined,
-    1,
-    // pickable.onpickedfn(inst, picker): the picking entity, not the inventory adapter Pick receives.
-    doer => onpickedfn(inst, doer?.picker),
-    undefined,
-    undefined,
-    { onRemove: () => inst.remove() },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = CONFIG.pickable.picksound;
   pickable.SetUp(CONFIG.pickable.product, CONFIG.pickable.regrowTime);
+  pickable.onpickedfn = (_inst, picker) => onpickedfn(inst, picker);
   pickable.remove_when_picked = CONFIG.pickable.removeWhenPicked;
   pickable.quickpick = CONFIG.pickable.quickpick;
   pickable.wildfirestarter = CONFIG.pickable.wildfirestarter;

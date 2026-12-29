@@ -641,9 +641,9 @@ export function MakeNoGrowInWinter(inst: PrefabInstance & { components: { pickab
   }
   const toggle = (winter: boolean) => {
     if (winter) {
-      inst.components.pickable.pause();
+      inst.components.pickable.Pause();
     } else {
-      inst.components.pickable.resume();
+      inst.components.pickable.Resume();
     }
   };
   let winter: boolean | undefined;

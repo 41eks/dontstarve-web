@@ -143,7 +143,7 @@ it('digs mature/picked grass through workable, preserves dug-item commands and r
     expect(restored.inventory.GetEquippedItem('hand')?.components.finiteuses.remaining).toBe(24.75);
 
     const picked = await s.grass.spawn('grass', new THREE.Vector3(80, 0, 6)).transform.model;
-    plantInstance(picked).components.pickable.pick({
+    plantInstance(picked).components.pickable.Pick({
       giveItem: (item: string, count: number) => s.inventory.add(item, count),
     });
     const pickedTarget = workTargets('DIG')[0];
@@ -168,7 +168,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     const model = await s.grass.spawn('grass', new THREE.Vector3(3, 0, 6)).transform.model;
     const state = plantInstance(model),
       burnable = plantInstance(model).components.burnable;
-    plantInstance(model).components.pickable.pick({ giveItem: () => true });
+    plantInstance(model).components.pickable.Pick({ giveItem: () => true });
     burnable.Ignite();
     const timer = burnable.timer.value;
     expect(burnable.IsBurning()).toBe(true);
@@ -183,7 +183,7 @@ it('retains regrowth on extinguish, then burns to exactly one saved ash and rele
     expect(record.id).toBe(lookupPrefabInstance(model)?.entityId);
     expect(record.components.pickable).toEqual({ picked: true, regrowSeconds: 1430 });
     expect(burnable.IsBurning()).toBe(false);
-    expect(state.components.pickable.state.phase.value).toBe('picked');
+    expect(state.components.pickable.canbepicked).toBe(false);
     expect(state.persists).toBe(true);
     // The worker holds its tool: SpawnPrefab puts the inst in the world, GiveItem takes it out of the scene.
     const torch = s.inventory.entities.create({ itemId: 'torch', count: 1 });

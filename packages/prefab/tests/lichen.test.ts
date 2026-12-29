@@ -114,12 +114,12 @@ it('loads ready and picked lichen with the lichen.lua clips, tag and tint, and p
     // Pickable:OnLoad -> makeemptyfn: PlayAnimation("picked"), resting on its last frame, with the saved regrow time.
     const picked = plantInstance(s.lichens.restore('lichen', PICKED).transform.model);
     expect(picked.sprite.currentAnimation).toBe('picked');
-    expect(picked.components.pickable.state.phase.value).toBe('picked');
-    expect(picked.components.pickable.remainingSeconds).toBeCloseTo(600);
+    expect(picked.components.pickable.canbepicked).toBe(false);
+    expect(picked.components.pickable.task.remainingSeconds).toBeCloseTo(600);
 
     // onpickedfn: picking -> picked; the product is cutlichen.
     expect(
-      inst.components.pickable.pick({ giveItem: (id: string, count: number) => id === 'cutlichen' && count === 1 }),
+      inst.components.pickable.Pick({ giveItem: (id: string, count: number) => id === 'cutlichen' && count === 1 }),
     ).toBe(true);
     expect(inst.sprite.currentAnimation).toBe('picking');
     expect(
@@ -171,7 +171,7 @@ it('c_spawn then c_save exports a lichen and a given cutlichen stack, and the ex
       (await executeDebugCommand(`c_spawn("${LICHEN_ID}")`, first.inventory, id => first.registry.spawn(id))).ok,
     ).toBe(true);
     const [model] = first.scene.children;
-    expect(plantInstance(model).components.pickable.pick({ giveItem: () => true })).toBe(true);
+    expect(plantInstance(model).components.pickable.Pick({ giveItem: () => true })).toBe(true);
     // cutlichen.lua: the picked product is an ordinary stackable item (STACK_SIZE_SMALLITEM).
     expect(
       (await executeDebugCommand('c_give("cutlichen", 3)', first.inventory, id => first.registry.spawn(id))).ok,

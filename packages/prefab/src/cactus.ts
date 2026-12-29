@@ -1,3 +1,4 @@
+import { plantWorldServices } from './worldContext';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
@@ -6,8 +7,7 @@ import { Pickable } from './components/pickable';
 import { BurnableBinding } from './treeFire';
 import { DefaultBurnFn, DefaultExtinguishFn, DefaultBurntFn, MakeObstaclePhysics } from './standardcomponents';
 import { WorldContentKey, type SeasonState, type WorldContentSignal } from '@dontstarve-web/signals';
-import type { PickDoer } from '@dontstarve-web/stategraphs/pick';
-import { SpringGrowthMod } from './simutil';
+import type { PickActor } from '@dontstarve-web/stategraphs/pick';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -43,11 +43,10 @@ function ontransplantfn(inst: CactusInstance): void {
   inst.components.pickable.MakeEmpty();
 }
 
-function onpickedfn(inst: CactusInstance, doer?: PickDoer): void {
+function onpickedfn(inst: CactusInstance, picker?: PickActor): void {
   inst.physics.SetActive(false);
   inst.AnimState.PlayAnimation(inst.has_flower ? 'picked_flower' : 'picked');
   inst.AnimState.PushAnimation('empty', true);
-  const picker = doer?.picker;
   if (picker) {
     const { combat, inventory } = picker.components;
     if (combat && !inventory?.EquipHasTag('bramble_resistant') && !picker.hasTag('shadowminion')) {
@@ -89,7 +88,7 @@ function makeemptyfn(inst: CactusInstance): void {
 }
 
 function OnEntityWake(inst: CactusInstance): void {
-  if (inst.components.pickable.canBePicked) {
+  if (inst.components.pickable.canbepicked) {
     inst.has_flower = issummer(inst);
     inst.AnimState.PlayAnimation(inst.has_flower ? 'idle_flower' : 'idle', true);
   } else {
@@ -106,29 +105,20 @@ function OnEntityWake(inst: CactusInstance): void {
 function cactusfn(prefab: CactusId, world: PlantPrefabWorld): CactusInstance {
   const inst = new CactusInstance(prefab, new SpriteState({ name: 'idle', billboard: true }));
   inst.world = world;
+  inst.BindWorld(plantWorldServices(world));
   inst.season = world.getWatchWorldContent?.(WorldContentKey.Season, stop => inst.onRemove(stop));
   inst.addTag('plant');
   inst.addTag('thorny');
 
   inst.sprite.setFrameAt(Math.random());
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'cactus_meat',
-    CACTUS_REGROW_TIME,
-    1,
-    doer => onpickedfn(inst, doer),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      onEmpty: () => makeemptyfn(inst),
-      onTransplant: () => ontransplantfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/harvest_sticks';
+  pickable.SetUp('cactus_meat', CACTUS_REGROW_TIME);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = (_inst, picker) => onpickedfn(inst, picker);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.ontransplantfn = () => ontransplantfn(inst);
 
   // MakeLargeBurnable + MakeMediumPropagator.
   const burn = new BurnableBinding(

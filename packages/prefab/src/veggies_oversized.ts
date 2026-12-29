@@ -278,9 +278,7 @@ function fn_oversized_rotten(world: ItemPrefabWorld): OversizedVeggie {
   inst.components.inspectable!.nameoverride = ROTTEN.nameoverride;
   makeHammerable(inst, ROTTEN);
   // Lua 1049-1053
-  const pickable = addComponent(inst, 'pickable', Pickable, undefined, undefined, 1, undefined, undefined, undefined, {
-    onRemove: () => inst.remove(),
-  });
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.remove_when_picked = ROTTEN.pickable.removeWhenPicked;
   pickable.SetUp(undefined);
   pickable.use_lootdropper_for_product = ROTTEN.pickable.useLootdropperForProduct;

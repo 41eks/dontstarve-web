@@ -9,7 +9,6 @@ import { Witherable } from '../../componets/src/witherable';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { MakeMediumBurnable, MakeNoGrowInWinter, MakeSmallPropagator } from './standardcomponents';
 import { groundLootSpawner } from './groundPrefab';
-import { SpringGrowthMod } from './simutil';
 import type { PlantPrefabWorld } from './worldContext';
 import type { Propagator } from '../../componets/src/propagator';
 import type { Burnable } from '../../componets/src/burnable';
@@ -35,7 +34,7 @@ export class GrassInstance extends PrefabInstance {
 function dig_up(inst: GrassInstance): void {
   const { pickable, witherable } = inst.components,
     lootdropper = inst.components.lootdropper!;
-  if (pickable.canBePicked) {
+  if (pickable.canbepicked) {
     lootdropper.SpawnLootPrefab(pickable.product!);
   }
   lootdropper.SpawnLootPrefab(witherable?.IsWithered() ? 'cutgrass' : 'dug_grass');
@@ -94,25 +93,16 @@ function fn(world: PlantPrefabWorld): GrassInstance {
   inst.addTag('silviculture');
   inst.addTag('lunarplant_target');
 
-  const pickable = addComponent(
-    inst,
-    'pickable',
-    Pickable,
-    'cutgrass',
-    GRASS_REGROW_TIME,
-    1,
-    () => onpickedfn(inst),
-    () => onregenfn(inst),
-    undefined,
-    {
-      growthDuration: SpringGrowthMod(inst, world.getWatchWorldContent),
-      maxCycles: GRASS_CYCLES,
-      onEmpty: () => makeemptyfn(inst),
-      onBarren: wasempty => makebarrenfn(inst, wasempty),
-      onTransplant: () => ontransplantfn(inst),
-    },
-  );
+  const pickable = addComponent(inst, 'pickable', Pickable);
   pickable.picksound = 'dontstarve/wilson/pickup_reeds';
+  pickable.SetUp('cutgrass', GRASS_REGROW_TIME);
+  pickable.onregenfn = () => onregenfn(inst);
+  pickable.onpickedfn = () => onpickedfn(inst);
+  pickable.makeemptyfn = () => makeemptyfn(inst);
+  pickable.makebarrenfn = (_inst, wasempty) => makebarrenfn(inst, wasempty);
+  pickable.max_cycles = GRASS_CYCLES;
+  pickable.cycles_left = pickable.max_cycles;
+  pickable.ontransplantfn = () => ontransplantfn(inst);
 
   addComponent(
     inst,

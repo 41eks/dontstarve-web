@@ -81,14 +81,14 @@ const onattackedfn = luaFunction('onattackedfn', (inst: Inst, data: EventData<'a
 
 // Lua 19-23
 const ChangeToLure = luaFunction('ChangeToLure', (inst: Inst): void => {
-  inst.components.pickable.canBePicked = true;
+  inst.components.pickable.canbepicked = true;
   ChangeToInventoryPhysics(inst);
   inst.components.sanityaura.aura = 0;
 });
 
 // Lua 25-29
 const ChangeToWorm = luaFunction('ChangeToWorm', (inst: Inst): void => {
-  inst.components.pickable.canBePicked = false;
+  inst.components.pickable.canbepicked = false;
   ChangeToCharacterPhysics(inst);
   inst.components.sanityaura.aura = -tuning.SANITYAURA_SMALL;
 });

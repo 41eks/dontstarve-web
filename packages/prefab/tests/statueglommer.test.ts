@@ -72,7 +72,7 @@ it('constructs full once, then declares the Lua OnLoadWorked pose for saved work
     const fresh = prefabs.spawnAs(StatueGlommerInstance, STATUEGLOMMER_ID, new THREE.Vector3(3, 0, 3));
     expect(fresh.sprite.sprite.value.clip).toMatchObject({ name: 'full', loop: false });
     // A new pickable is empty: the flower stays hidden and the record is the source's picked shelf.
-    expect(fresh.components.pickable.canBePicked).toBe(false);
+    expect(fresh.components.pickable.canbepicked).toBe(false);
     expect(fresh.light.peek()).toBeUndefined();
     const worked = spawn(record('worked-statue', 4, { statueglommer: { worked: true } }));
     expect(worked.sprite.sprite.value.clip).toMatchObject({ name: 'low', loop: false });
@@ -89,7 +89,7 @@ it('constructs full once, then declares the Lua OnLoadWorked pose for saved work
         statueglommer: { spawned: true },
       }),
     );
-    expect(flower.components.pickable.canBePicked).toBe(true);
+    expect(flower.components.pickable.canbepicked).toBe(true);
     expect(flower.spawned).toBe(true);
     expect(flower.light.peek()).toMatchObject({ intensity: 0.9, falloff: 0.3 });
     expect(records().find(({ id }) => id === 'flower-statue')!.components).toEqual({

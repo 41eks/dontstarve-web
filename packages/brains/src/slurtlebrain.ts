@@ -108,16 +108,17 @@ const StealFoodAction = luaFunction('StealFoodAction', (inst: Inst): BufferedAct
 
       //go through slurtlepickables and find valid food
       const { pickable } = v.components;
-      if (pickable && pickable.canInteractWith && pickable.canBePicked) {
+      if (pickable && pickable.caninteractwith && pickable.canbepicked) {
         const { inventory } = inst.components;
         return new BufferedAction(
           'PICK',
           () =>
             pickable.Pick({
+              picker: inst,
               giveItem: (itemId, count) => inventory.GiveItem(inst.spawnItem({ itemId, count })),
               giveEntity: entity => inventory.GiveItem(entity),
             }),
-          () => inst.isValid() && v.isValid() && pickable.canBePicked,
+          () => inst.isValid() && v.isValid() && pickable.canbepicked,
           { target: v, doer: inst },
         );
       }
