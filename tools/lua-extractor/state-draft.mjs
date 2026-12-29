@@ -6,7 +6,7 @@ import { stringValue } from './lua-eval.mjs';
 import { walkLua } from './lua-source.mjs';
 import { collisionGroup, receiverAPI, stateField } from './state-api.mjs';
 import { namesLength } from './component-calls.mjs';
-import { createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
+import { assignmentCode, assignmentPairs, createJsDrafter, isGlobal, jsName } from './scaffold-js-syntax.mjs';
 import {
   angleConstant,
   isChoice,
@@ -323,13 +323,15 @@ export function createStateDrafter(
       return undefined;
     }
     if (rhs.type === 'NilLiteral') {
-      return form === 'object' ? `delete ${base}[${key}]` : `${base}.delete(${key})`;
+      return { call: form === 'object' ? `delete ${base}[${key}]` : `${base}.delete(${key})` };
     }
     if (form === 'set') {
-      return rhs.type === 'BooleanLiteral' && rhs.value ? `${base}.add(${key})` : undefined;
+      return rhs.type === 'BooleanLiteral' && rhs.value ? { call: `${base}.add(${key})` } : undefined;
     }
     const value = emptyTable(target, rhs) ?? namedValue(rhs, self);
-    return value && (form === 'object' ? `${base}[${key}] = ${value}` : `${base}.set(${key}, ${value})`);
+    return (
+      value && (form === 'object' ? { place: `${base}[${key}]`, value } : { call: `${base}.set(${key}, ${value})` })
+    );
   }
 
   /** A reference that a field or a method follows. */
@@ -596,15 +598,17 @@ export function createStateDrafter(
           ? `${value} ?? ${empty}`
           : value;
     const path = `${base}${receiver === 'component' && target.base.type === 'MemberExpression' ? '!.' : '.'}${name}`;
-    return write === 'set' ? `${path}.set(${code})` : `${path} = ${code}`;
+    return write === 'set' ? { call: `${path}.set(${code})` } : { place: path, value: code };
   }
 
-  function assignment(node, self) {
-    if (node.variables.length !== 1 || node.init.length !== 1) {
-      return undefined;
-    }
-    const [target] = node.variables;
-    const [rhs] = node.init;
+  /** An assignment of any number of targets, each written as it is alone. */
+  const assignment = (node, self) =>
+    assignmentCode(
+      assignmentPairs(node)?.map(([target, rhs]) => valueWrite(target, rhs, self) ?? parentWrite(target, rhs, self)),
+    );
+
+  /** The write of one value (assignmentCode), or undefined where the types, units or port do not settle it. */
+  function valueWrite(target, rhs, self) {
     if (target.type === 'IndexExpression') {
       return keyedWrite(target, rhs, self);
     }
@@ -612,7 +616,7 @@ export function createStateDrafter(
     // The name that gets a table needs no value before.
     if (table && target.type === 'Identifier') {
       const name = namedReference(target, self);
-      return name && `${name} = ${table}`;
+      return name && { place: name, value: table };
     }
     const value = table ?? syntax.draftExpression(rhs, self);
     if (value === undefined) {
@@ -620,7 +624,7 @@ export function createStateDrafter(
     }
     if (target.type === 'Identifier' && site(target)?.access === 'assign' && target.name !== 'self') {
       const name = syntax.draftReference(target, self);
-      return name && name + ' = ' + value;
+      return name && { place: name, value };
     }
     const field = stateField(site(target)?.owner);
     if (!field?.write) {
@@ -650,7 +654,10 @@ export function createStateDrafter(
     if (rhs.type !== 'NilLiteral' && !mayAccept(knownTypes(field.valueType), types(rhs))) {
       return undefined;
     }
-    return base + '.' + field.write.replace('$value', () => value);
+    const place = /^(.*) = \$value$/.exec(field.write)?.[1];
+    return place
+      ? { place: `${base}.${place}`, value }
+      : { call: `${base}.${field.write.replace('$value', () => value)}` };
   }
 
   /** An entity of this function that leads to its world: its first parameter, or a component's `self.inst`. */
@@ -774,11 +781,8 @@ export function createStateDrafter(
   }
 
   /** `x.field = y.entity:GetParent()`, or a value read from that parent: the port declares the field. */
-  function parentAssignment(node, self) {
-    const [target] = node.variables;
-    const isField = node.variables.length === 1 && target.type === 'MemberExpression';
-    const [value] = node.init;
-    if (!isField || node.init.length !== 1) {
+  function parentWrite(target, value, self) {
+    if (target.type !== 'MemberExpression') {
       return undefined;
     }
     let readsParent = false;
@@ -789,7 +793,7 @@ export function createStateDrafter(
     const parent =
       namedParent(value, self) ?? (readsParent && !isLength ? syntax.draftExpression(value, self) : undefined);
     const field = parent && namedReference(target, self);
-    return field && `${field} = ${parent}`;
+    return field && { place: field, value: parent };
   }
 
   /**
@@ -859,7 +863,7 @@ export function createStateDrafter(
         }
         return syntax.renderDraftStatement(node, hole, returnType, self);
       case 'AssignmentStatement':
-        draft = assignment(node, self) ?? parentAssignment(node, self);
+        draft = assignment(node, self);
         break;
       case 'CallStatement':
         // SpawnPrefab(id).Transform:SetPosition(x.Transform:GetWorldPosition()) has no receiver mappedCall can

@@ -143,6 +143,49 @@ function headerNode(expressions, first = expressions[0]) {
   };
 }
 
+/**
+ * The `[target, value]` pairs of an assignment, by Lua's rule: a target without a value gets nil. Undefined where the
+ * last call or `...` may give several of them, for a value without a target, and where a target is found through what an
+ * earlier one writes (`i, t[i] = 1, 2`): Lua finds every target before it writes, JS as it writes.
+ */
+export function assignmentPairs({ variables, init }) {
+  const isOpen = ['CallExpression', 'StringCallExpression', 'TableCallExpression', 'VarargLiteral'].includes(
+    init.at(-1).type,
+  );
+  if (init.length > variables.length || (init.length < variables.length && isOpen)) {
+    return undefined;
+  }
+  const place = node =>
+    ({ Identifier: node.name, MemberExpression: `.${node.identifier?.name}`, IndexExpression: '[]' })[node.type];
+  const written = new Set();
+  const reads = node => written.has(place(node)) || childNodes(node).some(reads);
+  for (const target of variables) {
+    if ([target.base, target.index].some(node => node && reads(node))) {
+      return undefined;
+    }
+    written.add(place(target));
+  }
+  return variables.map((target, index) => [target, init[index] ?? { type: 'NilLiteral', value: null, raw: 'nil' }]);
+}
+
+/**
+ * The JS of an assignment from the write of each pair: `{ place, value }`, or `{ call }` for one that a method does.
+ * Several are one destructuring, `[a, b] = [b, a]`, which has every value before it writes, as Lua does. A method call
+ * cannot be part of it.
+ */
+export function assignmentCode(writes) {
+  if (!writes?.every(Boolean)) {
+    return undefined;
+  }
+  if (writes.length === 1) {
+    const [{ call, place, value }] = writes;
+    return call ?? `${place} = ${value}`;
+  }
+  return writes.some(({ call }) => call)
+    ? undefined
+    : `[${writes.map(({ place }) => place).join(', ')}] = [${writes.map(({ value }) => value).join(', ')}]`;
+}
+
 /** The names a loop body reads and those it assigns. */
 function bodyNames(statement) {
   const read = new Set();
@@ -775,11 +818,14 @@ export function createJsDrafter(api) {
       note =
         api.draftCallStatement(statement.expression, self, drafter) ?? draftNote(statement.expression, self, '', ';');
     }
-    if (statement.type === 'AssignmentStatement' && statement.variables.length === 1 && statement.init.length === 1) {
-      const target = draftReference(statement.variables[0], self);
-      if (target !== undefined) {
-        note = draftNote(statement.init[0], self, `${target} = `, ';');
-      }
+    if (statement.type === 'AssignmentStatement') {
+      const writes = assignmentPairs(statement)?.map(([target, rhs]) => {
+        const place = draftReference(target, self);
+        const value = place && draftExpression(rhs, self);
+        return value && { place, value };
+      });
+      const code = assignmentCode(writes);
+      note = code ? `// JS draft: ${code};\n` : '';
     }
     // `local x = value`: a `let`, since Lua may assign the local again.
     if (statement.type === 'LocalStatement' && statement.variables.length === 1 && statement.init.length === 1) {

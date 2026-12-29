@@ -162,6 +162,11 @@ condition drafts as `(this.count !== undefined)`, and `not self.count` as its op
 null is compared with `null`. `a or b` in a condition is `||`, and elsewhere `??`; a chain `c1 and v1 or c2 and v2 or d` is nested ternaries. A value of unknown type stays as it is in
 Lua: check whether it can be 0 or `""`.
 
+An assignment of several targets drafts as one destructuring in every mode, `[a, b] = [b, a]`, since both languages have all
+values before they write. A target without a value gets `undefined`. The hole stays when a value or target has no draft by
+itself, when a last call may give several values, when a target is written by a method (`.set(...)`, `delete`), and when one
+is found through what an earlier one writes (`i, t[i] = 1, 2`), which Lua finds before it writes and JS after.
+
 With `--state-drafts`, a write of a field without a mapping follows its TS declaration: `this.lit = !this.wet`, or `.set(...)` on
 a writable signal, with the `null` or `undefined` that the type takes. These keep the hole: a field that the class only reads, a
 value that the type cannot take, a length or speed (nothing says its unit), and a field with a Lua property setter, unless the
