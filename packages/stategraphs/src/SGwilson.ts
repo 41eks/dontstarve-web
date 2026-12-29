@@ -566,7 +566,7 @@ export interface WilsonStateInst {
   /** inst.components.playercontroller:Enable. */
   controllerEnabled: boolean;
   /** The declared facing, applied by display. */
-  readonly sprite?: { facePoint(from: Vector3, to: Vector3): void; setFrame?(frame: number): void };
+  readonly sprite?: { setFrame?(frame: number): void };
   /** inst.components.locomotor:Stop(). */
   readonly locomotor?: { stop(): void };
   /** EntityScript:GetCurrentPlatform, which the hop's landing sound asks for. */
@@ -1074,7 +1074,6 @@ function SetRowFacing(inst: WilsonStateInst, dir: number): void {
   const radians = MathUtils.degToRad(dir);
   const to = new Vector3(from.x + Math.cos(radians), from.y, from.z - Math.sin(radians));
   inst.ForceFacePoint(to);
-  inst.sprite?.facePoint(from, to);
 }
 
 /** The hop's collision mask: ground only, as hop_pre's timeout and hop_loop set it. */

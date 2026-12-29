@@ -39,12 +39,6 @@ export class RuinsNightmareHornAttackInstance extends PrefabInstance {
   _pair?: RuinsNightmareHornAttackInstance;
   SetUp!: Lua.SetUp;
   _OnUpdateFn!: Lua.OnUpdate;
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's eight facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 8);
-  }
 }
 
 // Lua 15-16
@@ -230,8 +224,7 @@ const fn: Lua.fn = luaFunction('fn', (): RuinsNightmareHornAttackInstance => {
   );
   inst.AddSoundEmitter();
 
-  // Transform:SetEightFaced
-  inst.setRotation(0);
+  inst.SetEightFaced();
 
   inst.physics.SetMotorVelOverride(INITIAL_SPEED, 0, 0);
 

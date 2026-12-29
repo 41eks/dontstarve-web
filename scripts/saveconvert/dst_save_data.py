@@ -2142,7 +2142,7 @@ MoonTreeSaveData = with_config(STRICT)(TypedDict("MoonTreeSaveData", {
 
 MoonbaseSaveData = with_config(STRICT)(TypedDict("MoonbaseSaveData", {
     "staff": NotRequired[JsonValue],
-    "staffname": NotRequired[JsonValue],
+    "staffname": NotRequired[str],
     "staffuse": NotRequired[Number],
 }))
 
@@ -2681,7 +2681,7 @@ ScrapbookPageSpecialSaveData = with_config(STRICT)(TypedDict("ScrapbookPageSpeci
 
 SculptingtableSaveData = with_config(STRICT)(TypedDict("SculptingtableSaveData", {
     "burnt": NotRequired[StrictBool],
-    "itemname": NotRequired[JsonValue],
+    "itemname": NotRequired[str],
 }))
 
 SeafaringPrototyperSaveData = with_config(STRICT)(TypedDict("SeafaringPrototyperSaveData", {
@@ -3430,7 +3430,7 @@ WintersfeastcandleSaveData = with_config(STRICT)(TypedDict("WintersfeastcandleSa
 }))
 
 WintersfeastovenSaveData = with_config(STRICT)(TypedDict("WintersfeastovenSaveData", {
-    "completed_dish_name": NotRequired[JsonValue],
+    "completed_dish_name": NotRequired[str],
 }))
 
 WitchbroomSaveData = with_config(STRICT)(TypedDict("WitchbroomSaveData", {

@@ -13,13 +13,6 @@ export type StaffCastFxId =
 export class StaffCastFxInstance extends PrefabInstance {
   /** Lua 54: `inst.SetUp`. */
   SetUp!: (colour: readonly [number, number, number]) => void;
-
-  /** Lua 40: Transform:SetFourFaced(). */
-  // conventions-allow instance-method: the engine's four-faced Transform turns the art with the entity.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 4);
-  }
 }
 
 /** Lua 23-25: `local function SetUp`. */
@@ -46,7 +39,7 @@ function MakeStaffFX(
       // Not ported (Lua 37-38): ismount. No rider is ported, so the mounted effects are not made.
       //   inst.Transform:SetSixFaced()
       // Lua 40
-      inst.setRotation(0);
+      inst.SetFourFaced();
       // Lua 46
       inst.sprite.setDepthOffset(true);
       // Lua 54

@@ -283,7 +283,7 @@ export class Locomotor {
 
   private faceActionPoint(action: PlayerAction<WilsonAction>, point: THREE.Vector3): void {
     const doer = action.doer;
-    doer?.sprite?.facePoint(doer.getPosition(), point);
+    doer?.ForceFacePoint?.(point);
   }
 
   private arrive(pending: PendingAction): boolean {

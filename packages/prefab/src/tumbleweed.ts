@@ -121,7 +121,7 @@ export class TumbleweedInstance extends PrefabInstance {
     const random = (this.random = world.random ?? Math.random);
     // Lua 425, 429
     this.AddDynamicShadow().SetSize(1.7, 0.8);
-    this.sprite.setFacingRotation(0, 4);
+    this.SetFourFaced();
     // AddComponent("locomotor") on the inst itself.
     this.locomotor = new LocoMotor(this);
     addComponent(
@@ -182,12 +182,6 @@ export class TumbleweedInstance extends PrefabInstance {
     }
     this.copyPosition(placed);
     this.physics.Teleport();
-  }
-
-  /** Transform:SetRotation on a four-faced inst: the facing follows the heading. */
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, 4);
   }
 
   private DoDirectionChange(change: WorldWindChange): void {
@@ -308,7 +302,7 @@ function breakfxfn(): PrefabInstance {
   );
   inst.addTag('FX');
   inst.persists = false;
-  inst.sprite.setFacingRotation(0, 4);
+  inst.SetFourFaced();
   // Declared before the display binds: the one-shot waits for its first drawn frame.
   inst.sprite.playOnce('break', () => inst.remove());
   return inst;

@@ -143,11 +143,6 @@ export class SlurtleInstance extends PrefabInstance {
   GetDeathLootLevel() {
     return 0;
   }
-  // conventions-allow instance-method: Transform.SetFourFaced projects the rotation onto the sprite.
-  override setRotation(degrees: number) {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, SLURTLE_CONFIG.facings);
-  }
   /**
    * childspawner.lua DoTakeOwnership: knownlocations remembers the home's position, and homeseeker (added if missing)
    * follows the home.
@@ -305,7 +300,7 @@ function commonfn(
   inst.AddSoundEmitter();
   // Lua 115, 118
   inst.AddDynamicShadow().SetSize(2, 1.5);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   // Lua 124-125
   inst.AnimState.DeclareAnimationAssets([CONFIG.animationArchive], sprites.archives);
@@ -481,8 +476,6 @@ export function slurtlePrefabs(world: SlurtleWorld): Record<SlurtleId, PrefabEnt
       radius: CONFIG.physics.radius,
       followBody: true,
     },
-    // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-    onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
   });
   return {
     [SLURTLE_ID]: definition(SLURTLE_CONFIG, makeslurtle),

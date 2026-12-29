@@ -552,11 +552,8 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   });
   spy(inst, 'DropDeathLoot');
   vi.spyOn(inst.AnimState, 'SetBuild').mockImplementation(build => line('SetBuild', build.replace('.zip', '')));
-  const { SetFacings } = inst;
-  inst.SetFacings = facings => {
-    line(facings === 2 ? 'SetTwoFaced' : 'SetSixFaced');
-    SetFacings.call(inst, facings);
-  };
+  spy(inst, 'SetTwoFaced');
+  spy(inst, 'SetSixFaced');
   const { SpawnVomitFx } = inst;
   inst.SpawnVomitFx = (where, rotation) => {
     line('SpawnPrefab', 'vomitfire_fx');

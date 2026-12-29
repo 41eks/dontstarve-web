@@ -241,12 +241,6 @@ export class ChesterInstance extends PrefabInstance implements ChesterBrainInst 
   random(): number {
     return this.chesterWorld.random?.() ?? Math.random();
   }
-
-  // conventions-allow instance-method: Transform:SetRotation with SetFourFaced, also called by LocoMotor.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 function ShouldWakeUp(inst: ChesterInstance, phase: WorldPhase): boolean {
@@ -875,7 +869,7 @@ function create_chester(world: ChesterWorld, sprites: SpriteResources): ChesterI
   inst.AnimState.SetBank(CONFIG.bank);
   inst.AnimState.SetBuild(CONFIG.variants.NORMAL.build);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.setRotation(0);
+  inst.SetFourFaced();
 
   addComponent(inst, 'container_proxy', ContainerProxy<Storage>, world.getWatchWorldContent, WORLD_SCALE * 3);
   addComponent(inst, 'combat', Combat).SetKeepTargetFunction(ShouldKeepTarget);
@@ -978,7 +972,6 @@ export function chesterPrefabs(world: ChesterWorld) {
       },
     },
     onSpawned(inst) {
-      inst.setRotation(inst.transform.rotation);
       const container = inst.components.container;
       if (container) {
         world.inventory.registerContainer(containerId(inst), container);

@@ -121,12 +121,6 @@ export class LavaeInstance extends PrefabInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation draws the heading with six facings (Lua 96).
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 32-39
@@ -211,7 +205,7 @@ function fn(world: LavaeWorld, position: ReadonlyVector3, sprites: { readonly ar
   inst.AddSoundEmitter();
   // Lua 91, 95
   inst.AddDynamicShadow().SetSize(2, 1);
-  inst.setRotation(0);
+  inst.SetSixFaced();
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
@@ -343,8 +337,6 @@ export function lavaePrefabs(
         height: physics.height,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
     ...lavaeMoveFxPrefabs(),
   };

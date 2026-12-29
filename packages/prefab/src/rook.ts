@@ -134,12 +134,6 @@ export class RookInstance extends ClockworkInstance {
   GetDeathLootLevel(): number {
     return 0;
   }
-
-  // conventions-allow instance-method: Transform:SetRotation drives the source's four facings.
-  override setRotation(degrees: number): void {
-    super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, CONFIG.facings);
-  }
 }
 
 // Lua 50-52
@@ -277,7 +271,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.AddSoundEmitter();
   // Lua 150, 155
   inst.AddDynamicShadow().SetSize(3, 1.25);
-  inst.setRotation(0);
+  inst.SetFourFaced();
   inst.setScale(CONFIG.scale);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives as Parameters<SpriteState['setAnimState']>[1]);
   inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
@@ -408,8 +402,6 @@ export function rookPrefabs(
         radius: CONFIG.physics.radius,
         followBody: true,
       },
-      // A saved heading is the record's rotation, which the manager restores without SetRotation's facing.
-      onSpawned: inst => inst.sprite.setFacingRotation(inst.transform.rotation, CONFIG.facings),
     },
     [ROOK_GROUND_FX_ID]: {
       fn: CreateGroundFx,

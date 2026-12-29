@@ -295,8 +295,8 @@ function fn(world: SculptureWorld, sprites: SpriteResources): SculptureInstance 
     inst.addTag(tag);
   }
   inst.physicsRadiusOverride = CONFIG.physicsRadius;
-  // Transform:SetFourFaced at rotation 0; SetScale(1, 1, 1) leaves the size.
-  inst.sprite.setFacingRotation(0, CONFIG.facings);
+  // SetScale(1, 1, 1) leaves the size.
+  inst.SetFourFaced();
   inst.AnimState.DeclareAnimationAssets([CONFIG.archive], sprites.archives);
   inst.AnimState.SetBank(CONFIG.bank);
   inst.AnimState.SetBuild(CONFIG.archive);

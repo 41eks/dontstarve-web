@@ -31,6 +31,8 @@ import {
 const entity = { receiver: 'EntityScript' };
 const unknown = { kind: 'unknown' };
 const nil = { kind: 'temporary' };
+/** What `local x` holds until something is assigned to it: nil, though it reads as unknown. */
+const unset = { kind: 'unknown' };
 const temporary = { kind: 'temporary' };
 /** A function value: a local function, or a function expression. */
 const luaFunction = { kind: 'temporary', valueType: 'function' };
@@ -39,7 +41,25 @@ function inputs(values) {
   const names = [...new Set(values.flatMap(value => value.inputs ?? (value.owner ? [value.owner] : [])))];
   return names.length ? { inputs: names } : {};
 }
-const typesOf = value => (value === nil ? ['undefined'] : typesOfValue(value));
+const isNil = value => value === nil || value === unset;
+const typesOf = value => (isNil(value) ? ['undefined'] : typesOfValue(value));
+/**
+ * What a local holds after a branch that may assign `next` to it: a component or entity when nil is the only other value,
+ * as in `local saddler = nil; if x then saddler = y.components.saddler end`, else unknown. The types of the local keep the nil.
+ */
+function afterBranch(before, next) {
+  if (isNil(next)) {
+    return before;
+  }
+  if (!['component', 'EntityScript'].includes(next.receiver)) {
+    return unknown;
+  }
+  if (isNil(before) || before === next) {
+    return next;
+  }
+  const isSame = before.receiver === next.receiver && before.owner === next.owner;
+  return isSame ? (next.receiver === 'component' ? component(next.owner) : entity) : unknown;
+}
 const snapshot = owner => ({ kind: 'snapshot', owner });
 function typeOf(value) {
   const { valueType, unit } = value ?? {};
@@ -339,8 +359,9 @@ export function analyzeState(
       within: fn ? luaFunctionName(source, fn, names) : scope.within,
     };
   }
-  function bind(scope, name, value, site) {
-    scope.bindings.set(name, { scope, value, site });
+  /** `outer` is the binding of the same local in the block around, which an assignment in this one changes too. */
+  function bind(scope, name, value, site, outer) {
+    scope.bindings.set(name, { scope, value, site, outer });
   }
   /** Where `name` has the component, the entity of a query is none of the prefabs that lack it. */
   function narrow(scope, name, component) {
@@ -360,7 +381,8 @@ export function analyzeState(
         bindings.set(node, binding.site);
       }
       // Where the binding itself says nothing, as for a loop variable, the uses of the name may settle an entity.
-      return binding.value === unknown && nodeKind(node) === 'entity' ? entity : binding.value;
+      const value = binding.value === unset ? unknown : binding.value;
+      return value === unknown && nodeKind(node) === 'entity' ? entity : value;
     }
     const value = constant(node, scope);
     if (value) {
@@ -945,7 +967,7 @@ export function analyzeState(
     // Evaluate the complete RHS before introducing locals (local inst = inst, parallel swaps).
     const values = node.init.map(value => expression(value, scope));
     node.variables.forEach((variable, i) => {
-      let value = values[i] ?? unknown;
+      let value = values[i] ?? (node.init.length ? unknown : unset);
       const last = node.init.at(-1);
       // A single Lua binding takes the first result. Only the final RHS expands.
       if (
@@ -984,10 +1006,11 @@ export function analyzeState(
       if (!local && previous.scope.fn !== scope.fn && previous.site) {
         previous.site.captured = true;
       }
-      if (!local && previous.scope !== scope) {
-        previous.value = unknown;
+      const outer = local || previous.scope !== scope ? (local ? undefined : previous) : previous.outer;
+      for (let around = outer; around; around = around.outer) {
+        around.value = afterBranch(around.value, value);
       }
-      bind(scope, variable.name, value, local ? site : previous.site);
+      bind(scope, variable.name, value, local ? site : previous.site, outer);
     });
   }
 

@@ -88,13 +88,11 @@ export class WoodChairInstance extends PrefabInstance {
   _onsitteranimover_sitter?: PrefabInstance;
 
   /**
-   * Transform:SetRotation of a four-faced inst: the root's heading, which SetFourFaced draws with four facings, and the
-   * back that entity:SetParent made a child of this transform.
+   * Transform:SetRotation, which also turns the back that entity:SetParent made a child of this transform.
    */
   // conventions-allow instance-method: the engine's Transform:SetRotation, which savedrotation calls on inst.
   override setRotation(degrees: number): void {
     super.setRotation(degrees);
-    this.sprite.setFacingRotation(degrees, FACINGS);
     this.back?.sprite.setFacingRotation(degrees, FACINGS);
   }
 }
@@ -225,8 +223,7 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
     inst.AddSoundEmitter();
     inst.deploySmartRadius = CONFIG.deployRadius * WORLD_SCALE;
     // MakeObstaclePhysics(inst, 0.25): the definition's physics builds the body; its blocker tag is the first below.
-    // Transform:SetFourFaced.
-    inst.setRotation(0);
+    inst.SetFourFaced();
     for (const tag of CONFIG.tags) {
       inst.addTag(tag);
     }
