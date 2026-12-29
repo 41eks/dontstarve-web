@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { createTestWorldSources } from '../../../tests/fixtures/worldContentFixture';
 import { HerdInstance, herdPrefabs } from '../src/herds';
 import { dstUnitsToWorld } from '../../animation/src/units';
@@ -105,7 +106,7 @@ function setup(random: () => number = () => 0) {
     record: () => prefabs.exportRecords().find(({ record }) => record.id === inst.entityId)!.record,
     restore: (record: EntitySaveRecord) => prefabs.restore('lightninggoat', record) as LightningGoatInstance,
     strike: (position: THREE.Vector3) =>
-      SendLightningStrike({ root: new THREE.Scene(), sim: prefabs, fx: { spawn: vi.fn() } }, position),
+      SendLightningStrike({ root: new THREE.Scene(), fx: { spawn: vi.fn() } }, position),
     endDay: () => {
       scheduler.advance(world.secondsUntilNextDay(scheduler.now));
     },
@@ -255,6 +256,7 @@ describe('lightninggoat', () => {
   it('gathers nearby goats into its herd, saves the members through the post pass and goes with the last one', () => {
     const s = setup();
     const t = setup();
+    TheSim.BindEnts(s.prefabs);
     try {
       const second = s.prefabs.spawnAs(
         LightningGoatInstance,
@@ -273,6 +275,7 @@ describe('lightninggoat', () => {
       expect(s.inst.components.knownlocations.GetLocation('herd')).toEqual(herd.position);
 
       const records = s.prefabs.exportRecords();
+      TheSim.BindEnts(t.prefabs);
       expect(records.find(({ prefabId }) => prefabId === 'lightninggoatherd')!.record.components.herd!.members).toEqual(
         expect.arrayContaining([s.inst.entityId, second.entityId]),
       );

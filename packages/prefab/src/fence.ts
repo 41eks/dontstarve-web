@@ -21,6 +21,7 @@ import type { PrefabWorldContext } from './worldContext';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import type { Vector3 } from 'three';
 import { Deployable, type DeployMap } from '../../componets/src/deployable';
+import { TheSim } from './TheSim';
 
 export {
   FENCE_ID,
@@ -104,7 +105,7 @@ export function SetOrientation(inst: PrefabInstance, rotation: number, art?: Spr
 
 /** FixUpFenceOrientation(inst, nil): FindEntities(x, 0, z, 1.5, { "wall" }) around the inst, without itself. */
 function FixUpFenceOrientation(inst: PrefabInstance, point: ReadonlyVector3, rotation: number): number {
-  const neighbours = inst.TheSim.FindEntities(point, 1.5 * UNIT, ['wall'])
+  const neighbours = TheSim.FindEntities(point.x, point.y, point.z, 1.5 * UNIT, ['wall'])
     .filter(found => found !== inst)
     .map(found => ({ isFence: found.hasTag('fence'), rotation: GetRotation(found) }));
   return fixUpFenceRotation(rotation, neighbours);

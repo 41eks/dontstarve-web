@@ -1,6 +1,6 @@
 /**
  * Notes for the lengths a scaffolded Lua statement writes in DST units. The project's positions, physics and
- * EntityQuery radii are world units (`WORLD_SCALE` per DST unit), so the port converts each such value with
+ * TheSim.FindEntities radii are world units (`WORLD_SCALE` per DST unit), so the port converts each such value with
  * `dstUnitsToWorld` from `@dontstarve-web/animation/units`. The scan reads the statement's AST only: a TUNING constant
  * named as a distance or speed, an argument in a known length position, a speed field assignment, a number written
  * to a field or local named as a length, or a squared distance compared against a value.

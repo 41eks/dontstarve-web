@@ -3,6 +3,7 @@ import { addComponent } from '../../prefab/src/components';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { ReadonlyVector3 } from '../../prefab/src/transform';
 import { RainImmunity } from './rainimmunity';
+import { TheSim } from '../../prefab/src/TheSim';
 
 // Lua 2: how many active domes have each radius.
 const _sizes = new Map<number, number>();
@@ -43,11 +44,8 @@ function _unreg_active_dome_size(size: number): void {
 // Lua 27
 const DOME_TAGS = ['raindome'];
 
-/** An entity of the world to search: its TheSim is only asked while a dome is active. */
-type DomeWorld = Pick<PrefabInstance, 'TheSim'>;
-
-/** Lua 29-43: the active domes over a ground point. `world` is any entity in the world, for its TheSim. */
-export function GetRainDomesAtXZ(world: DomeWorld, point: ReadonlyVector3): PrefabInstance[] {
+/** Lua 29-43: the active domes over a ground point. */
+export function GetRainDomesAtXZ(point: ReadonlyVector3): PrefabInstance[] {
   // Lua 30: _maxsize <= 0
   if (_maxsize <= 0) {
     // Lua 31: return {}
@@ -55,16 +53,16 @@ export function GetRainDomesAtXZ(world: DomeWorld, point: ReadonlyVector3): Pref
   }
   // Lua 33: TheSim:FindEntities(x, 0, z, _maxsize, DOME_TAGS)
   // Lua 34-41: drops the domes too small to reach the point. <=, not <, to match the spatial hash query.
-  return world.TheSim.FindEntities(point, _maxsize, DOME_TAGS).filter(v => {
+  return TheSim.FindEntities(point.x, point.y, point.z, _maxsize, DOME_TAGS).filter(v => {
     const r = v.components.raindome!.GetActiveRadius();
     return r >= _maxsize || v.GetDistanceSqToPoint(point) <= r * r;
   });
 }
 
-/** Lua 45-59. `world` is any entity in the world, for its TheSim. */
-export function IsUnderRainDomeAtXZ(world: DomeWorld, point: ReadonlyVector3): boolean {
+/** Lua 45-59. */
+export function IsUnderRainDomeAtXZ(point: ReadonlyVector3): boolean {
   // Lua 46-58: the same query and distance test as GetRainDomesAtXZ, asking only whether one is left.
-  return GetRainDomesAtXZ(world, point).length > 0;
+  return GetRainDomesAtXZ(point).length > 0;
 }
 
 /** Lua 63-67. */
@@ -241,7 +239,8 @@ export class RainDome {
     const oldtargets = this.targets!;
     const newtargets = this.newtargets!;
     // Lua 193-194: TheSim:FindEntities(x, y, z, self.radius, TAGS, NOTAGS)
-    for (const target of this.inst.TheSim.FindEntities(this.inst.getPosition(), this.radius, TAGS, NOTAGS)) {
+    const { x, y, z } = this.inst.getPosition();
+    for (const target of TheSim.FindEntities(x, y, z, this.radius, TAGS, NOTAGS)) {
       // Lua 195-196: oldtargets[target], cleared
       if (!oldtargets.delete(target)) {
         // Lua 198: not target.components.rainimmunity

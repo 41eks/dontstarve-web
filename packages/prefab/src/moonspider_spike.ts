@@ -9,6 +9,7 @@ import { FRAMES } from '../../stategraphs/src/stategraph';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import { LuaMath } from './util';
+import { TheSim } from './TheSim';
 
 export const MOONSPIDER_SPIKE_ID = 'moonspider_spike' as const;
 
@@ -95,8 +96,10 @@ function DoAttack(inst: MoonspiderSpikeInstance): void {
   attacker.components.combat.ignorehitrange = true;
   attacker.components.combat.SetDefaultDamage(SPIDER_MOON_SPIKE_DAMAGE);
   const position = inst.getPosition();
-  for (const v of inst.TheSim.FindEntities(
-    position,
+  for (const v of TheSim.FindEntities(
+    position.x,
+    position.y,
+    position.z,
     dstUnitsToWorld(ATTACK_RADIUS + 3),
     RETARGET_MUST_TAGS,
     RETARGET_CANT_TAGS,

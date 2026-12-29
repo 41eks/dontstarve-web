@@ -68,7 +68,7 @@ export function createDockWorld(turf: TurfMap, ents: MapEntities) {
       if (ents.GetEntitiesOnTileAtPoint(center).some(entity => entity.hasTag('dockjammer'))) {
         return false;
       }
-      return IsDeployPointClear(ents, center, undefined, MIN_DISTANCE_FROM_ENTITIES, isDockNearOtherOnOcean);
+      return IsDeployPointClear(center, undefined, MIN_DISTANCE_FROM_ENTITIES, isDockNearOtherOnOcean);
     },
     /** on_deploy: CreateDockAtPoint, then ResolveDockSafetyAtPoint; deployable tiles always touch land or a connected dock. */
     createDock(point: THREE.Vector3): void {

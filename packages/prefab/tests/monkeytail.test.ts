@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
@@ -190,6 +191,7 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
     restored = setup(),
     a = actor();
   let deployment: ReturnType<typeof deployActor> | undefined, fertilizing: ReturnType<typeof activeItemUse> | undefined;
+  TheSim.BindEnts(s.monkeytails);
   try {
     // The ground-art fixture must not obstruct the cursor-held plant's deployment point.
     s.player.position.set(30, 0, 30);
@@ -285,6 +287,7 @@ it('plants cursor-held roots and fertilizes at frame six, preserves cancellation
       ).ok,
     ).toBe(true);
     const saved = deserializeSave(json, SAVE_CATALOG);
+    TheSim.BindEnts(restored.monkeytails);
     loadSavedInventory(restored.inventory, saved, SAVE_CATALOG.recipes);
     for (const record of saved.world.entities.monkeytail) {
       await drawn(restored.monkeytails.restore('monkeytail', record).transform.model);

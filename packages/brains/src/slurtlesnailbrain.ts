@@ -18,6 +18,7 @@ import { performPickupAction } from '../../stategraphs/src/pickup';
 import { performStealAction } from '../../stategraphs/src/steal';
 import { Brain } from './brain';
 import { ElectricFencePanicTrigger, PanicTrigger } from './braincommon';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** brains/slurtlesnailbrain.lua. */
 // Lua 10-22. Not ported (Lua 10-14): START_FACE_DIST, KEEP_FACE_DIST, GO_HOME_DIST and MAX_CHASE_*, which nothing reads.
@@ -141,13 +142,8 @@ const StealFoodAction = luaFunction('StealFoodAction', (inst: Inst): BufferedAct
   if (inst.sg.hasStateTag('busy')) {
     return undefined;
   }
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    SEE_FOOD_DIST,
-    undefined,
-    STEALFOOD_CANT_TAGS,
-    STEALFOOD_ONEOF_TAGS,
-  );
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, SEE_FOOD_DIST, undefined, STEALFOOD_CANT_TAGS, STEALFOOD_ONEOF_TAGS);
 
   for (const v of ents) {
     if (!HasDebuff(v, 'healingsalve_acidbuff')) {

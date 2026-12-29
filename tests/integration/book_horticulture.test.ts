@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { readFile } from 'node:fs/promises';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -158,12 +159,12 @@ function plants(lua: Recording) {
 it.each(['read-nothing', 'read-branches', 'read-limit'])('reads as the Lua scenario recorded: %s', name => {
   const lua = recording(name);
   const { insts, trace } = plants(lua);
-  const FindEntities = vi.spyOn(context.book.TheSim, 'FindEntities').mockReturnValue(insts as never);
+  const FindEntities = vi.spyOn(TheSim, 'FindEntities').mockReturnValue(insts as never);
   const result = context.read();
 
   const [find] = lua.operations.filter(o => o.name === 'FindEntities');
-  const [position, range, must, cant, oneof] = FindEntities.mock.calls[0]!;
-  expect(position).toMatchObject({ x: find!.args[0], y: find!.args[1], z: find!.args[2] });
+  const [x, y, z, range, must, cant, oneof] = FindEntities.mock.calls[0]!;
+  expect([x, y, z]).toEqual(find!.args.slice(0, 3));
   expect([range, must, cant, oneof]).toEqual([dstUnitsToWorld(30), undefined, find!.args[5], find!.args[6]]);
   const returned = lua.operations.find(o => o.kind === 'return' && o.name === 'OnRead')!.args;
   expect(result).toEqual(returned.filter(value => typeof value !== 'object'));
@@ -232,6 +233,7 @@ it('goes on growing farm plants after c_save and a reload, and keeps the book', 
   const inventory = createPickupInventory(),
     second = world(),
     restored = createPickupInventory();
+  TheSim.BindEnts(context.prefabs);
   try {
     expect((await executeDebugCommand(`c_give("${CONFIG.prefab}")`, inventory)).ok).toBe(true);
     expect(inventory.count(CONFIG.prefab)).toBe(1);
@@ -260,6 +262,7 @@ it('goes on growing farm plants after c_save and a reload, and keeps the book', 
     const saved = deserializeSave(json, SAVE_CATALOG);
     const { [BOOK_HORTICULTURE_SPELL_ID]: spells, farm_plant_carrot } = saved.world.entities;
     expect(spells).toHaveLength(1);
+    TheSim.BindEnts(second.prefabs);
     await second.registry.restoreAll({ [BOOK_HORTICULTURE_SPELL_ID]: spells, farm_plant_carrot } as never);
     // At most 0.3 s, 0.4 s and 0.4 s to the last look.
     scheduler.advance(1.2);

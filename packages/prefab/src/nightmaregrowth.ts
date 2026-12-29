@@ -23,6 +23,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { MakeObstaclePhysics, WORLD_SCALE } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
 import type { WorldFx } from './world_fx';
+import { TheSim } from './TheSim';
 
 export const NIGHTMAREGROWTH_ID = CONFIG.prefab;
 export const NIGHTMAREGROWTH_CRACK_ID = CONFIG.crack.prefab;
@@ -101,8 +102,10 @@ const rune_getdescription: RuneGetDescription = (inst, viewer) => {
 
 const SpawnCrack: SpawnCrackFn = inst => {
   const { world } = inst;
-  const found = inst.TheSim.FindEntities(
-    inst.position,
+  const found = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     CONFIG.destroy.radius * WORLD_SCALE,
     [],
     [],

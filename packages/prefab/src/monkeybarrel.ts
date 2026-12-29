@@ -22,6 +22,7 @@ import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, MakeObstaclePhysics
 import { BurnableBinding } from './treeFire';
 import type { PlantPrefabWorld } from './worldContext';
 import type { WorldEventEmitter } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const MONKEYBARREL_ID = CONFIG.prefab;
 export const MONKEYBARREL_ANIMATION_ARCHIVE = CONFIG.archive;
@@ -185,8 +186,10 @@ function OnHaunt(inst: MonkeyBarrelInstance): boolean {
   if (spawner === undefined || !spawner.CanSpawn() || Math.random() > CONFIG.hauntable.chanceHalf) {
     return false;
   }
-  const [target] = inst.TheSim.FindEntities(
-    inst.position,
+  const [target] = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     dstUnitsToWorld(25),
     ['_combat'],
     ['playerghost', 'INLIMBO'],

@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import * as THREE from 'three';
 import { expect, it, vi } from 'vitest';
 import { Combat, type CombatInst, type CombatOwner, type CombatWeapon } from '../src/combat';
@@ -166,15 +167,16 @@ it('records the last target, the time the target last hit, and shares a target w
     } as unknown as CombatInst['components']['health'],
   });
   const FindEntities = vi.fn(() => [pig, dead, ...allies]);
-  (pig as { TheSim?: unknown }).TheSim = { FindEntities };
+  TheSim.BindEnts({ FindEntities: FindEntities as never, FindFirstEntityWithTag: () => undefined });
+  const { x, y, z } = pig.getPosition();
   const world = bindTestWorld();
   try {
     combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 1);
-    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30, ['_combat']);
+    expect(FindEntities).toHaveBeenLastCalledWith(x, y, z, 30, ['_combat'], undefined, undefined);
     expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, undefined, undefined]);
     world.season.set({ season: 'spring', progress: 0 });
     combat.ShareTarget(spider, 30, helper => helper.hasTag('shadow'), 5);
-    expect(FindEntities).toHaveBeenLastCalledWith(pig.getPosition(), 30 * 1.33, ['_combat']);
+    expect(FindEntities).toHaveBeenLastCalledWith(x, y, z, 30 * 1.33, ['_combat'], undefined, undefined);
     expect(allies.map(ally => ally.components.combat.target)).toEqual([spider, rabbit, spider, undefined]);
     expect(dead.components.combat.target).toBeUndefined();
   } finally {

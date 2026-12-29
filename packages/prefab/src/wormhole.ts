@@ -12,6 +12,7 @@ import type { SoundEmitter } from './soundEmitter';
 import { TILE_SIZE, WORLD_SCALE } from './tile';
 import { Teleporter, type TeleporterTraveller } from '../../componets/src/teleporter';
 import type { EventData } from '../../componets/src/entityEvents';
+import { TheSim } from './TheSim';
 
 export const WORMHOLE_ID = 'wormhole' as const;
 // prefabskins.lua order; wormhole_init_fn swaps the build, retaining the base bank.
@@ -100,7 +101,7 @@ function OnActivate(inst: WormholeInstance, doer: TeleporterTraveller): void {
 
 /** util.lua DeleteCloseEntsWithTag: removes every entity with the tags within `dist` of `inst`. */
 function DeleteCloseEntsWithTag(tags: readonly string[], inst: PrefabInstance, dist: number): void {
-  for (const ent of inst.TheSim.FindEntities(inst.position, dist * WORLD_SCALE, tags)) {
+  for (const ent of TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, dist * WORLD_SCALE, tags)) {
     ent.remove();
   }
 }

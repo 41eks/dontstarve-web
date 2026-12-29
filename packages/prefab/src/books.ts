@@ -18,6 +18,7 @@ import { BOOK_HORTICULTURE_CONFIG } from './generated/book_horticulture.schema';
 import catalog from './groundItems.json' with { type: 'json' };
 import { TILE_SIZE } from './tile';
 import { itemSkinBuild } from './itemSkinBuild';
+import { TheSim } from './TheSim';
 
 export const BOOK_SILVICULTURE_ID = 'book_silviculture';
 export const BOOK_RAIN_ID = 'book_rain';
@@ -87,9 +88,12 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
     read_sanity: -SANITY_LARGE,
     fx_under_prefab: 'fx_roots_under_book',
     layer_sound: { frame: 17, sound: 'wickerbottom_rework/book_spells/silviculture' },
-    fn(inst, reader) {
-      const ents = inst.TheSim.FindEntities(
-        reader.getPosition(),
+    fn(_inst, reader) {
+      const { x, y, z } = reader.getPosition();
+      const ents = TheSim.FindEntities(
+        x,
+        y,
+        z,
         SILVICULTURE_RANGE,
         [],
         SILVICULTURE_CANT_TAGS,
@@ -121,8 +125,7 @@ const BOOK_DEFS: Readonly<Record<BookId, BookDefinition>> = {
     read_sanity: BOOK_HORTICULTURE_CONFIG.readSanity,
     fx_under_prefab: BOOK_HORTICULTURE_CONFIG.fx.prefab,
     // Lua 478-481
-    fn: (inst, reader, world) =>
-      do_book_horticulture_spell(inst, reader, world, BOOK_HORTICULTURE_CONFIG.spell.maxTargets),
+    fn: (_inst, reader, world) => do_book_horticulture_spell(reader, world, BOOK_HORTICULTURE_CONFIG.spell.maxTargets),
   },
   book_rain: {
     uses: BOOK_USES_LARGE,

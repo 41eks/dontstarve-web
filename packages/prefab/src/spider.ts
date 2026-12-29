@@ -74,6 +74,7 @@ import {
   MakeMediumBurnableCharacter,
   MakeMediumFreezableCharacter,
 } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/spider.lua: create_common, create_spider, create_warrior, create_dropper, create_healer, create_hider,
@@ -285,7 +286,15 @@ const GetOtherSpiders: HealerLua.GetOtherSpiders = luaFunction(
   'GetOtherSpiders',
   (inst: SpiderInstance, radius: number, tags: readonly string[] | undefined) => {
     tags = tags ?? SPIDER_TAGS;
-    const spiders = inst.TheSim.FindEntities(inst.position, dstUnitsToWorld(radius), [], SPIDER_IGNORE_TAGS, tags);
+    const spiders = TheSim.FindEntities(
+      inst.position.x,
+      inst.position.y,
+      inst.position.z,
+      dstUnitsToWorld(radius),
+      [],
+      SPIDER_IGNORE_TAGS,
+      tags,
+    );
     const valid_spiders: PrefabInstance[] = [];
     for (const spider of spiders) {
       if (spider.isValid() && !RequireHealth(spider).IsDead() && !spider.hasTag('playerghost')) {
@@ -760,7 +769,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
       const z1 = z + r * Math.sin(theta);
 
       const point = new Vector3(x1, 0, z1);
-      if ((world.map?.isVisualGroundAtPoint(point) ?? true) && !IsPointNearHole(inst.TheSim, point)) {
+      if ((world.map?.isVisualGroundAtPoint(point) ?? true) && !IsPointNearHole(point)) {
         const spike = world.spawnPrefab?.(MOONSPIDER_SPIKE_ID, point);
         if (!(spike instanceof MoonspiderSpikeInstance)) {
           throw new Error(`Unable to spawn ${MOONSPIDER_SPIKE_ID}`);
@@ -864,7 +873,7 @@ export function spiderPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     inst.sprite.setAnimState(inst.AnimState.json, world.sprites.archives);
     bindItemWorld(inst, world);
     // Map:IsAboveGroundAtPoint(x, y, z, allow_water): the walkable land, and the ocean too when water is allowed.
-    inst.world = CreateBrainWorld(inst, {
+    inst.world = CreateBrainWorld({
       isPassableAtPoint: (p, allowWater) =>
         (world.rabbitWorld?.isWalkable(p) ?? true) || (allowWater === true && world.map?.isOceanAtPoint(p) === true),
     });

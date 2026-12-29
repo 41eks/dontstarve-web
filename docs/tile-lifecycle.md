@@ -39,7 +39,7 @@ visual 由驻留对象的私有 signal 持有，普通 `createEffect` 在加载�
 
 `ResidentSprite.setActive(false)` 还会把稳定根节点从父节点摘下，`setActive(true)` 时挂回同一个父节点，使投影、矩阵更新等场景遍历跳过 inactive 实体；根节点、位置、组件和逻辑 timer 仍由所有者持有。所有者在 inactive 之后才把根节点加入场景时，加入事件会立即再摘下，不会落入场景。因此 inactive 的 `ResidentSprite` 根节点不在 `scene.children` 中，通过场景遍历查找实体的代码看不到它们；实体查询不经过场景遍历，见下文。没有美术的实体（`NoArtEngine`）由 display 按同样规则摘下与恢复根节点。
 
-实体查询（`inst.TheSim.FindEntities`，对应 Lua 的 `TheSim:FindEntities`）由实体所在世界的 `PrefabEntityManager` 回答，与 tickingarea 无关：它覆盖全部有效实体，包括休眠的实体，按距离升序返回，详见 [lua-api-map](../packages/prefab/docs/lua-api-map.md)。tickingarea 只通过 manager 的 `watchTileActivity` 决定实例的 `status`（`active`／`asleep`），不再写 `tickingarea` 标签，也没有单独的活动实体数组。visual 暂时卸载不影响查询；实体移除时离开索引。
+实体查询（全局 `TheSim.FindEntities`，对应 Lua 的 `TheSim:FindEntities`）由当前世界的 `PrefabEntityManager` 回答，与 tickingarea 无关：它覆盖全部有效实体，包括休眠的实体，按距离升序返回，详见 [lua-api-map](../packages/prefab/docs/lua-api-map.md)。tickingarea 只通过 manager 的 `watchTileActivity` 决定实例的 `status`（`active`／`asleep`），不再写 `tickingarea` 标签，也没有单独的活动实体数组。visual 暂时卸载不影响查询；实体移除时离开索引。
 
 世界绑定不再监听玩家位置来扫描登记实体。`Transform.setPosition()` 立即刷新该实体已有的 tracker，玩家不动时移动实体也会切换 tile；世界活动网格继续读取每 60 活动帧发布的玩家位置快照。根节点 `added` 时也同步实际脚点。查询返回 `undefined` 的原有无门控分支保持 active。动作实体的登记（`registerActionEntity(instance)`）以实例本身为目标，拾取等离开世界的流程通过 `disposeActionEntity(instance)` 撤销；树木的 visual 休眠保留根节点上的同一登记，永久移除及场景销毁才释放登记、标签和索引，逻辑实体保存不受影响。effect 仍在后续微任务提交，测试在后续宏任务观察区域切换。
 

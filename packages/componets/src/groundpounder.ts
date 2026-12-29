@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { CombatInst } from './combat';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const TWOPI = Math.PI * 2;
 
@@ -111,7 +112,7 @@ export class GroundPounder<Prefab extends string = string> {
     }
     if (getEnts) {
       // Lua 197
-      const ents = this.inst.TheSim.FindEntities(pt, dstUnitsToWorld(radius + this.ringWidth), [], this.noTags);
+      const ents = TheSim.FindEntities(pt.x, pt.y, pt.z, dstUnitsToWorld(radius + this.ringWidth), [], this.noTags);
       // Lua 200-207: the nearest first, so those from i0 on are in the ring.
       const min_range_sq = dstUnitsToWorld(Math.max(0, radius - this.ringWidth)) ** 2;
       const i0 = ents.findIndex(v2 => v2.getPosition().distanceToSquared(pt) >= min_range_sq);

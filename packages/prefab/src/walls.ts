@@ -30,6 +30,7 @@ import { BurnableBinding } from './treeFire';
 import { wallWorldPrefab, wallWorldSkin } from './wallSkins';
 import type { PrefabWorldContext } from './worldContext';
 import { TheWorld } from './TheWorld';
+import { TheSim } from './TheSim';
 
 /** DST distance unit in world units. */
 const UNIT = TILE_SIZE / 4;
@@ -214,7 +215,13 @@ const ValidRepairFn: Lua.ValidRepairFn = inst => {
   }
   if (TheWorld.Map.IsVisualGroundAtPoint(position.x, position.y, position.z)) {
     const cell = (value: number) => Math.floor(value / UNIT);
-    for (const v of inst.TheSim.FindEntities(position, CONFIG.repairSearchRadius * UNIT, PLAYER_TAGS)) {
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
+      CONFIG.repairSearchRadius * UNIT,
+      PLAYER_TAGS,
+    )) {
       if (v !== inst && v.IsVisible() && v.entityParent === undefined) {
         const { x, z } = v.position;
         if (cell(position.x) === cell(x) && cell(position.z) === cell(z)) {

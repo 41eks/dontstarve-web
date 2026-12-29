@@ -591,7 +591,7 @@ function fn(
     player: world.player,
     worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
   inst.fx = world.fx;
   inst.shakeCamera = world.shakeCamera;
   inst.isSurroundedByWater = world.isSurroundedByWater;

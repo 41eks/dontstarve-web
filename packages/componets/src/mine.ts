@@ -5,6 +5,7 @@ import { NO_TAGS, type DerivedTags } from './derivedTags';
 import type { Health } from './health';
 import type { LuaFn } from './luaFn';
 import { ComponentTimer } from './timer';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** What MineTest finds: a visible entity with combat, and health when it has some. */
 export interface MineTarget {
@@ -20,15 +21,6 @@ export interface MineInst {
   addTag(tag: string): void;
   removeTag(tag: string): void;
   ListenForEvent(event: string, fn: () => void): () => void;
-  readonly TheSim: {
-    FindEntities(
-      position: ReadonlyVector3,
-      radius: number,
-      mustTags?: readonly string[],
-      cantTags?: readonly string[],
-      oneOfTags?: readonly string[],
-    ): readonly object[];
-  };
 }
 
 export type MineCallback<Inst> = LuaFn<[inst: Inst]>;
@@ -110,13 +102,15 @@ export class Mine<Inst extends MineInst = MineInst> implements DerivedTags {
           ? [this.alignment, ...mine_no_tags]
           : mine_no_tags;
     // FindEntity(inst, radius, mine_test_fn, mine_must_tags, notags, mine_test_tags): the nearest visible match.
-    const target = this.inst.TheSim.FindEntities(
-      this.inst.position,
+    const target = TheSim.FindEntities<MineTarget>(
+      this.inst.position.x,
+      this.inst.position.y,
+      this.inst.position.z,
       this.radius * this.unitsPerMeter,
       mine_must_tags,
       notags,
       mine_test_tags,
-    ).find((v): v is MineTarget => v !== this.inst && (v as MineTarget).IsVisible() && mine_test_fn(v as MineTarget));
+    ).find(v => v !== (this.inst as unknown) && v.IsVisible() && mine_test_fn(v));
     if (target !== undefined) {
       this.Explode(target);
     }

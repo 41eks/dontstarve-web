@@ -9,6 +9,7 @@ import { addComponent } from './components';
 import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { MakeHauntableLaunch } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 class MoonrockidolInstance extends ItemEntity {
   _task?: EntityTask;
@@ -68,7 +69,7 @@ const MOONPORTAL_TAGS = ['moonportal'];
 function onbuilt(inst: ItemEntity, builder: InventoryActor): void {
   if (
     inst instanceof MoonrockidolInstance &&
-    inst.TheSim.FindEntities(builder.getPosition(), dstUnitsToWorld(8), MOONPORTAL_TAGS).length
+    TheSim.FindEntities(...builder.getPosition().toArray(), dstUnitsToWorld(8), MOONPORTAL_TAGS).length
   ) {
     onmoonportalproximity(inst, { instant: true });
   }

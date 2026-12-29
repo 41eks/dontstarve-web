@@ -1,3 +1,4 @@
+import { TheSim } from '../src/TheSim';
 import { collectEquippedItemActions } from '../../stategraphs/src/componentactions';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { prefabInstance } from '../src/prefabInstance';
@@ -168,6 +169,7 @@ it('lights an evergreen with a torch, burns it for 45 seconds, then leaves one c
     } finally {
       restored.dispose();
     }
+    TheSim.BindEnts(s.prefabs);
 
     expect(performToolWork('CHOP', target, testPlayer())).toBe(true);
     expect(s.dropLoot).toHaveBeenCalledWith([{ itemId: 'charcoal', count: 1 }], tree.position);

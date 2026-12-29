@@ -111,7 +111,6 @@ it('keeps a DEPLOYSPACING.DEFAULT planting two DST units away (SetDeploySmartRad
     s.prefabs.spawn('evergreen_tall', new THREE.Vector3());
     const clear = (distance: number) =>
       IsDeployPointClear(
-        s.prefabs,
         new THREE.Vector3(dstUnitsToWorld(distance), 0, 0),
         undefined,
         dstUnitsToWorld(2), // DEPLOYSPACING_RADIUS[DEPLOYSPACING.DEFAULT]

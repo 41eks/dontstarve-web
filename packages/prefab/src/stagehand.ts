@@ -36,6 +36,7 @@ import { MakeSnowCovered, SetLunarHailBuildupAmountSmall } from './standardcompo
 import { WORLD_SCALE } from './tile';
 import type { ReadonlyVector3 } from './transform';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const STAGEHAND_ID = CONFIG.prefab;
 
@@ -106,7 +107,7 @@ const CanStandUp: CanStandUpCallback = inst => {
     !inst.inLight ||
     (inst.phase === 'night' &&
       inst.moon?.value.phase !== 'full' &&
-      inst.TheSim.FindEntities(inst.position, 30 * WORLD_SCALE, ['player']).length === 0)
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, 30 * WORLD_SCALE, ['player']).length === 0)
   );
 };
 
@@ -181,7 +182,8 @@ function fn(world: StagehandWorld, position: ReadonlyVector3): ReturnType<Stageh
     'propagator',
     Propagator,
     CONFIG.propagator,
-    range => inst.TheSim.FindEntities(inst.position, range, undefined, PROPAGATOR_CANT_TAGS),
+    range =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, range, undefined, PROPAGATOR_CANT_TAGS),
     WORLD_SCALE,
     world.getWatchWorldContent,
   );

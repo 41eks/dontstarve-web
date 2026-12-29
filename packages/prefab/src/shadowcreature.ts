@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { SpriteState } from '@dontstarve-web/display';
 import { DEGREES } from '../../behaviours/src/simutil';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import { ShadowCreatureBrain, type ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
@@ -29,6 +29,7 @@ import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } fr
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
 import { GetTime } from '@dontstarve-web/signals';
+import { TheSim } from './TheSim';
 
 export const SHADOWCREATURE_IDS = ['crawlinghorror', 'terrorbeak'] as const;
 export type ShadowCreatureId = (typeof SHADOWCREATURE_IDS)[number];
@@ -395,23 +396,20 @@ const CLIENT_ShadowSubmissive_HostileToPlayerTest: Lua.CLIENT_ShadowSubmissive_H
  * The brain's TheWorld: simutil.lua FindEntity and GetClosestInstWithTag over TheSim, and the passable ground. Shared
  * with nightmarecreature.lua's creatures.
  */
-export function CreateBrainWorld(
-  inst: PrefabInstance,
-  world: { isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean },
-): BrainWorld {
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+export function CreateBrainWorld(world: {
+  isPassableAtPoint(position: Vector3, allowWater?: boolean): boolean;
+}): BrainWorld {
   return {
     isDay: true,
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z, allow_water) => world.isPassableAtPoint(new Vector3(x, y, z), allow_water),
@@ -442,7 +440,7 @@ function fn(world: ShadowCreatureWorld, id: ShadowCreatureId): ShadowCreatureIns
   inst.getPlayers = world.getPlayers;
   inst.isPassableAtPoint = world.isPassableAtPoint;
   inst.shadowWorld = world;
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
 
   // this is purely view related: ThePlayer is the one player of this world
   addComponent(inst, 'transparentonsanity', TransparentOnSanity, () => world.getPlayers()[0]).ForceUpdate();

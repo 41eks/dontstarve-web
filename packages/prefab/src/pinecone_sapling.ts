@@ -28,6 +28,7 @@ import type { EntityPersistData } from './saveRecord';
 import { DefaultBurnFn, DefaultBurntFn, DefaultExtinguishFn, WORLD_SCALE } from './standardcomponents';
 import { CanMouseThroughWithoutActions } from './mouseThrough';
 import { BurnableBinding, type FireFxHost } from './treeFire';
+import { TheSim } from './TheSim';
 
 const clip = CONFIG.clips[CONFIG.initialClip].name;
 export const PINECONE_SAPLING_ARCHIVES = [CONFIG.archive] as const;
@@ -100,7 +101,7 @@ const LEIF_TAGS = ['leif'];
 function chillLeifs(sapling: PineconeSaplingInstance): void {
   const { tuning } = LEIF_CONFIG;
   const pt = sapling.position;
-  const ents = sapling.TheSim.FindEntities(pt, tuning.LEIF_PINECONE_CHILL_RADIUS * WORLD_SCALE, LEIF_TAGS);
+  const ents = TheSim.FindEntities(pt.x, pt.y, pt.z, tuning.LEIF_PINECONE_CHILL_RADIUS * WORLD_SCALE, LEIF_TAGS);
 
   let played_sound = false;
   for (const v of ents as LeifInstance[]) {

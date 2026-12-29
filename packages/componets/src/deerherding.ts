@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { GetTime } from '@dontstarve-web/signals';
 import { Vector3 } from 'three';
@@ -13,14 +14,6 @@ import { luaFunction } from './luaTrace';
 export interface DeerHerdingWorld extends Pick<BrainWorld, 'isAboveGroundAtPoint'> {
   /** EntityScript:StartUpdatingComponent of TheWorld. */
   StartUpdatingComponent(cmp: UpdatingComponent): void;
-  /** TheSim:FindEntities. */
-  FindEntities(
-    position: Vector3,
-    radius: number,
-    mustTags?: readonly string[],
-    cantTags?: readonly string[],
-    oneOfTags?: readonly string[],
-  ): readonly PrefabInstance[];
   /** simutil.lua FindPlayersInRange(x, y, z, range). */
   FindPlayersInRange(position: Vector3, range: number): readonly PrefabInstance[];
 }
@@ -194,14 +187,23 @@ export class DeerHerding implements UpdatingComponent {
         if (
           herd_center === undefined ||
           position.distanceToSquared(herd_center) > INACTIVE_HERD_RADIUS * INACTIVE_HERD_RADIUS ||
-          this.inst.FindEntities(
-            position,
+          TheSim.FindEntities(
+            position.x,
+            position.y,
+            position.z,
             STRUCTURES_FOR_URBAN_RADIUS,
             undefined,
             STRUCTURES_CANT_TAGS,
             STRUCTURES_ONEOF_TAGS,
           ).length > NUM_STRUCTURES_FOR_URBAN ||
-          this.inst.FindEntities(position, SALTLICK_CHECK_DIST, SALTLICK_MUST_TAGS, SALTLICK_CANT_TAGS).length > 0
+          TheSim.FindEntities(
+            position.x,
+            position.y,
+            position.z,
+            SALTLICK_CHECK_DIST,
+            SALTLICK_MUST_TAGS,
+            SALTLICK_CANT_TAGS,
+          ).length > 0
         ) {
           isactive = false;
         }

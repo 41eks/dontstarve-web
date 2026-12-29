@@ -4,6 +4,7 @@ import { SPIDERDEN_CONFIG } from '../../prefab/src/generated/spiderden.schema';
 import type { EntityTask, PrefabInstance } from '../../prefab/src/prefabInstance';
 import type { Growable } from './growable';
 import type { GroundCreepEntity } from './groundcreep';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const { tuning, sounds, stages, bedazzledIcon, hiddenSymbol } = SPIDERDEN_CONFIG;
 
@@ -117,8 +118,10 @@ export class Bedazzlement {
     const den_tier = Math.min(this.inst.components.growable?.GetStage() ?? 1, 3);
 
     // Lua 75
-    const ents = this.inst.TheSim.FindEntities(
-      this.inst.position,
+    const ents = TheSim.FindEntities(
+      this.inst.position.x,
+      this.inst.position.y,
+      this.inst.position.z,
       dstUnitsToWorld(tuning.BEDAZZLEMENT_RADIUS[den_tier - 1]!),
       SPIDER_MUST_TAGS,
       SPIDER_CANT_TAGS,

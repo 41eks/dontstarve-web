@@ -225,8 +225,8 @@ it('leaves an fx out of mouse targets, entity queries and saves', async () => {
     fx.spawn('explode_small', new THREE.Vector3(1, 0, 2));
     fx.collapse('small', new THREE.Vector3(1, 0, 2));
     // fx.lua tags its prefabs FX: they are in Ents, and the source's queries leave them out with that cant tag.
-    expect(manager.FindEntities(new THREE.Vector3(1, 0, 2), 5)).toHaveLength(2);
-    expect(manager.FindEntities(new THREE.Vector3(1, 0, 2), 5, [], ['FX'])).toEqual([]);
+    expect(manager.FindEntities(1, 0, 2, 5)).toHaveLength(2);
+    expect(manager.FindEntities(1, 0, 2, 5, [], ['FX'])).toEqual([]);
     const [explosion, collapse] = manager.renderEntities.map(({ object }) => prefabInstance(object)!);
     expect(explosion.sprite.loaded).toBe(true);
     expect(explosion.hasTag('NOCLICK')).toBe(false);
@@ -267,7 +267,7 @@ it('attaches an effect to its parent, which it retires with, and to the symbol i
     await Promise.all([manager.preloadArt('explode_small'), manager.preloadArt('splash')]);
     const parent = manager.spawn('explode_small', new THREE.Vector3(1, 0, 2));
     fx.attach('splash', { parent, follow: { target: parent, symbol: 'swap_object', y: -20 } });
-    const [splash] = manager.FindEntities(new THREE.Vector3(1, 0, 2), 5).filter(entity => entity !== parent);
+    const [splash] = manager.FindEntities(1, 0, 2, 5).filter(entity => entity !== parent);
     expect(splash.entityParent).toBe(parent);
     expect(splash.getPosition().toArray()).toEqual([1, 0, 2]);
     expect([...(parent.sprite as SpriteState).peekFx().keys()]).toEqual([expect.stringMatching(/^splash:follower-/)]);

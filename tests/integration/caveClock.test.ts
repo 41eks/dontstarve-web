@@ -1,3 +1,4 @@
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { expect, it } from 'vitest';
 import { CaveUIClock, type CaveClockAssets } from '../../packages/ui/src/world-clock';
 import { createMemo, createSignal } from '../../packages/signals/src';
@@ -36,13 +37,13 @@ function setup(x: number) {
   // cavelight.lua by day: 5 * sqrt(1 - .3) is 4.18 units, so it opens within 3.18 and closes beyond 5.18.
   sinkhole.light.set({ radius: dstUnitsToWorld(5), intensity: 0.85, falloff: 0.3, colour: [1, 1, 1] });
   const searches: (readonly string[] | undefined)[] = [];
-  const world = {
-    FindEntities: (_position: unknown, _radius: number, mustTags?: readonly string[]) => {
+  TheSim.BindEnts({
+    FindEntities: (_x, _y, _z, _radius, mustTags) => {
       searches.push(mustTags);
       return [sinkhole];
     },
     FindFirstEntityWithTag: () => undefined,
-  };
+  });
   const clips = () => {
     const { clip, queue } = clock.rim.playback.value!;
     return [clip.name, ...queue.map(({ name }) => name)];
@@ -54,7 +55,7 @@ function setup(x: number) {
     clips,
     walk(to: number) {
       owner.setPosition(dstUnitsToWorld(to), 0, 0);
-      clock.UpdateCaveClock(owner, world);
+      clock.UpdateCaveClock(owner);
     },
   };
 }

@@ -13,6 +13,7 @@ import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createRenderEffect, untrack, WorldContentKey, type GetWatchWorldContent } from '@dontstarve-web/signals';
+import { TheSim } from './TheSim';
 
 export const BEEFALOHERD_ID = 'beefaloherd' as const;
 export const LIGHTNINGGOATHERD_ID = 'lightninggoatherd' as const;
@@ -107,13 +108,10 @@ const CanSpawn = luaFunction('CanSpawn', (inst: HerdInstance): boolean => {
     return false;
   }
 
+  const { x, y, z } = inst.getPosition();
   return (
-    inst.TheSim.FindEntities(
-      inst.getPosition(),
-      dstUnitsToWorld(ROCKY_TUNING.ROCKYHERD_RANGE),
-      ['herdmember', 'rocky'],
-      ROCKY_CANT,
-    ).length < ROCKY_TUNING.ROCKYHERD_MAX_IN_RANGE
+    TheSim.FindEntities(x, y, z, dstUnitsToWorld(ROCKY_TUNING.ROCKYHERD_RANGE), ['herdmember', 'rocky'], ROCKY_CANT)
+      .length < ROCKY_TUNING.ROCKYHERD_MAX_IN_RANGE
   );
 });
 
@@ -150,7 +148,7 @@ function rockyherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance {
     },
     world.random,
     () =>
-      inst.TheSim.FindEntities(inst.getPosition(), range, undefined, ['INLIMBO'])
+      TheSim.FindEntities(...inst.getPosition().toArray(), range, undefined, ['INLIMBO'])
         // conventions-allow prefab-id-branch: periodicspawner.lua counts the entities of the prefab it spawns.
         .filter(entity => entity.prefab === 'rocky')
         .map(entity => entity.getPosition()),

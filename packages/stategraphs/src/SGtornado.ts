@@ -12,6 +12,7 @@ import {
   type StateDefinition,
   type StateEvent,
 } from './stategraph';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** stategraphs/SGtornado.lua. */
 export type TornadoStateName =
@@ -43,7 +44,8 @@ const PLAYER_TAGS = ['player', 'possessedbody'];
 
 // Lua 60-96
 const destroystuff = luaFunction('destroystuff', (inst: Inst): void => {
-  const ents = inst.TheSim.FindEntities(inst.getPosition(), DESTROY_RADIUS, undefined, TARGET_IGNORE_TAGS, TARGET_TAGS);
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, DESTROY_RADIUS, undefined, TARGET_IGNORE_TAGS, TARGET_TAGS);
   for (const v of ents) {
     // Lua 64: stuff might become invalid as we work or damage during iteration
     if (v !== inst.WINDSTAFF_CASTER && v.isValid()) {

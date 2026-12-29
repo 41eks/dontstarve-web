@@ -29,7 +29,7 @@ export function deployActor(
 ) {
   const walker = testLocomotor(world.player);
   // The player inst deploys from its own inventory, onto TheWorld.Map.
-  const doer = testPlayer({ model: world.player, inventory, map });
+  const doer = testPlayer({ model: world.player, inventory, map, tags: ['locomotor'] });
   const controller = new PlayerController(
     world,
     graph,

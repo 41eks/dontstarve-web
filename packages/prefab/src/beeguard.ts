@@ -33,6 +33,7 @@ import {
   MakeSmallFreezableCharacter,
 } from './standardcomponents';
 import type { ReadonlyVector3 } from './transform';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/beeguard.lua, as the bee queen commands it. Not ported: the friendly bees of book_bees, which nothing here
@@ -190,11 +191,8 @@ const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: BeeGuardInst
     const queen = inst.GetQueen(inst);
     if (queen !== undefined) {
       const { commander } = queen.components;
-      for (const v of inst.TheSim.FindEntities(
-        inst.getPosition(),
-        dstUnitsToWorld(TUNING.BEEGUARD_ATTACK_RANGE + 3),
-        BEE_STUCK_MUST,
-      )) {
+      const { x, y, z } = inst.getPosition();
+      for (const v of TheSim.FindEntities(x, y, z, dstUnitsToWorld(TUNING.BEEGUARD_ATTACK_RANGE + 3), BEE_STUCK_MUST)) {
         if ((v as unknown) !== inst) {
           const target: unknown = (v as unknown as CombatInst).components.combat!.target;
           if (target === queen || (commander !== undefined && commander.IsSoldier(target))) {
@@ -402,7 +400,7 @@ function fn(
     worldEvents: world.worldEvents,
   });
   inst.beeWorld = world;
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
 
   // Lua 540-553. MakeFlyingCharacterPhysics is the definition's physics.
   inst.AddSoundEmitter();

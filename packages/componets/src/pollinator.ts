@@ -1,5 +1,6 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { Vector3 } from 'three';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * The pollinator's inst. CreateFlower and CheckFlowerDensity also read its position, TheSim, the ground under it and
@@ -10,14 +11,6 @@ export interface PollinatorInst {
   removeTag(tag: string): void;
   getPosition?(): Vector3;
   IsOnValidGround?(): boolean;
-  readonly TheSim?: {
-    FindEntities(
-      position: Vector3,
-      radius: number,
-      mustTags?: readonly string[],
-      cantTags?: readonly string[],
-    ): unknown[];
-  };
   readonly worldServices?: {
     readonly spawnPrefab?: (prefab: string, position: Vector3) => object | undefined;
   };
@@ -82,8 +75,11 @@ export class Pollinator<Flower extends PollinationFlower = PollinationFlower> {
   /** Lua 43-47. FindEntities' sixth argument is its cant tags, so FLOWERDENSITY_ONEOF_TAGS are left out. */
   CheckFlowerDensity(): boolean {
     // Lua 44-45
-    const nearbyentities = this.inst.TheSim!.FindEntities(
-      this.inst.getPosition!(),
+    const { x, y, z } = this.inst.getPosition!();
+    const nearbyentities = TheSim.FindEntities(
+      x,
+      y,
+      z,
       dstUnitsToWorld(this.distance),
       undefined,
       FLOWERDENSITY_ONEOF_TAGS,

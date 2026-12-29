@@ -14,7 +14,7 @@ import { bindItemWorld, GROUND_ART_DEFINITIONS, type ItemPrefabDefinition } from
 import type { ItemPrefabWorld } from './groundPrefab';
 import { HutchInstance } from './hutch';
 import { IsPointNearHole } from './mapEntities';
-import { PrefabInstance, type EntityQuery, type EntityTask } from './prefabInstance';
+import type { EntityTask } from './prefabInstance';
 import { MakeHauntableLaunch, MakeInventoryPhysics } from './standardcomponents';
 
 export { HUTCH_FISHBOWL_CONFIG } from './generated/hutch_fishbowl.schema';
@@ -55,16 +55,6 @@ export class HutchFishbowlInstance extends ItemEntity {
 }
 
 registerItemEntityClass(HUTCH_FISHBOWL_ID, (...args) => new HutchFishbowlInstance(...args));
-
-/** TheSim: the world query the bowl is in, else its holder's, as no world query holds an item in an inventory. */
-function TheSim(inst: HutchFishbowlInstance): EntityQuery {
-  const owner = inst.components.inventoryitem.owner;
-  const sim = inst.boundSim ?? (owner instanceof PrefabInstance ? owner.boundSim : undefined);
-  if (sim === undefined) {
-    throw new Error(`${HUTCH_FISHBOWL_ID} needs TheSim: it is in no world and has no holder in one`);
-  }
-  return sim;
-}
 
 /** Lua 10-17. */
 export const RefreshFishBowlIcon: Lua.RefreshFishBowlIcon = luaFunction('RefreshFishBowlIcon', inst => {
@@ -128,14 +118,12 @@ export const FishDead: Lua.FishDead = luaFunction('FishDead', (inst, instant) =>
   }
 });
 
-/** Lua 47-49. `sim` answers for TheWorld.Map's entity search, a global in the Lua. */
-const NoHoles =
-  (sim: EntityQuery): Lua.NoHoles =>
-  pt =>
-    // Lua 48
-    !IsPointNearHole(sim, pt);
+/** Lua 47-49. */
+const NoHoles: Lua.NoHoles = pt =>
+  // Lua 48
+  !IsPointNearHole(pt);
 
-/** Lua 51-58. `inst` stands for the Lua globals TheWorld.Map and TheSim, which the bowl's world answers. */
+/** Lua 51-58. `inst` stands for the Lua global TheWorld.Map, which the bowl's world answers. */
 const GetSpawnPoint =
   (inst: HutchFishbowlInstance): Lua.GetSpawnPoint =>
   pt => {
@@ -151,7 +139,7 @@ const GetSpawnPoint =
       Math.random() * 2 * Math.PI,
       dstUnitsToWorld(CONFIG.spawn.distance),
       CONFIG.spawn.attempts,
-      point => NoHoles(TheSim(inst))(new Vector3(point.x, point.y, point.z)),
+      point => NoHoles(new Vector3(point.x, point.y, point.z)),
     )?.offset;
     // Lua 53
     if (offset !== undefined) {

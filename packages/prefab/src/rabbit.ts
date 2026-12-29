@@ -48,6 +48,7 @@ import {
   WORLD_SCALE,
 } from './standardcomponents';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 const CONFIG = RABBIT_CONFIG;
 export const RABBIT_ID = CONFIG.prefab;
@@ -276,7 +277,8 @@ const RABBIT_MUST_TAGS = ['rabbit'];
 const RABBIT_CANT_TAGS = ['INLIMBO'];
 const OnAttacked: RabbitLua.OnAttacked = inst => {
   // The forced beardling's transformation event is ignored; the beardling is not ported.
-  const ents = inst.TheSim.FindEntities(inst.getPosition(), 30 * WORLD_SCALE, RABBIT_MUST_TAGS, RABBIT_CANT_TAGS);
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, 30 * WORLD_SCALE, RABBIT_MUST_TAGS, RABBIT_CANT_TAGS);
   const maxnum = 5;
   for (const [i, v] of ents.entries()) {
     v.PushEvent('gohome');
@@ -312,11 +314,6 @@ function CreateBrainWorld(
 ): BrainWorld & { readonly isSpring: boolean } {
   const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
   const season = watch?.(WorldContentKey.Season, stop => inst.cleanups.push(stop));
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
@@ -326,12 +323,15 @@ function CreateBrainWorld(
     },
     isAboveGroundAtPoint: (x, y, z) => inst.rabbitWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
     // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
   };

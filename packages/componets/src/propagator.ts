@@ -11,6 +11,7 @@ import {
 } from '../../signals/src';
 import { ComponentTimer } from './timer';
 import type { BurnableInst } from './burnable';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** propagator.lua TARGET_CANT_TAGS: what OnUpdate's TheSim:FindEntities leaves out when the fire spreads. */
 export const PROPAGATOR_CANT_TAGS: readonly string[] = ['INLIMBO'];
@@ -72,15 +73,6 @@ function _OnUpdate(_inst: BurnableInst, self: Propagator, dt: number): void {
 }
 
 type HeatTarget = BurnableInst & {
-  readonly boundSim?: {
-    FindEntities(
-      position: ReturnType<BurnableInst['getPosition']>,
-      radius: number,
-      must?: readonly string[],
-      cant?: readonly string[],
-      one?: readonly string[],
-    ): BurnableInst[];
-  };
   GetCurrentTileType?():
     | readonly [number, { no_fire_spread?: boolean; flashpoint_modifier?: number } | undefined]
     | undefined;
@@ -239,15 +231,10 @@ export class Propagator {
   private stopFireMelt() {
     if (!this.inst.components.heater?.IsEndothermic()) {
       const radius = this.propagationRange.value * this.unitsPerMeter;
-      const ents =
-        'boundSim' in this.inst
-          ? (this.inst.boundSim?.FindEntities(this.inst.getPosition(), radius, undefined, undefined, [
-              'frozen',
-              'firemelt',
-            ]) ?? [])
-          : this.nearby(radius);
+      const { x, y, z } = this.inst.getPosition();
+      const ents = TheSim.FindEntities<HeatTarget>(x, y, z, radius, undefined, undefined, ['frozen', 'firemelt']);
       for (const v of ents) {
-        if (!v.isRemoved && (v.hasTag('frozen') || v.hasTag('firemelt'))) {
+        if (!v.isRemoved) {
           v.PushEvent?.('stopfiremelt', undefined);
           v.removeTag('firemelt');
         }

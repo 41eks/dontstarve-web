@@ -239,7 +239,6 @@ it('force attacks a wall with Ctrl+F, walks into range, punches on frame 8 and r
   combat.SetDefaultDamage(10);
   combat.SetAttackPeriod(0.4);
   combat.SetRange(2 * UNIT);
-  animation.BindSim(placement.prefabs);
   const locomotor = new Locomotor(
     { position: player.position, velocity: new THREE.Vector3() },
     { physicsRadius: 0.5 * UNIT },

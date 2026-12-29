@@ -14,6 +14,7 @@ import { definePrefabIds } from './prefabRegistration';
 import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { SoundEmitter } from './soundEmitter';
 import { MakeCharacterPhysics, RemovePhysicsColliders } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 /** prefabs/ruinsnightmare_horn_attack.lua: the two horns a hit ruinsnightmare sends at its attacker. */
 export const RUINSNIGHTMARE_HORN_ATTACK_ID = CONFIG.prefab;
@@ -128,8 +129,10 @@ const OnUpdate: Lua.OnUpdate = luaFunction('OnUpdate', (inst: RuinsNightmareHorn
   position.x += DAMAGE_OFFSET_DIST * Math.cos(theta);
   position.z -= DAMAGE_OFFSET_DIST * Math.sin(theta);
 
-  for (const v of inst.TheSim.FindEntities(
-    position,
+  for (const v of TheSim.FindEntities(
+    position.x,
+    position.y,
+    position.z,
     AOE_DAMAGE_RADIUS + AOE_DAMAGE_RADIUS_PADDING,
     AOE_DAMAGE_TARGET_MUST_TAGS,
     AOE_DAMAGE_TARGET_CANT_TAGS,

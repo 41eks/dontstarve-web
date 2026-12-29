@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { Update } from '../../prefab/src/update';
 import { addComponent, removeComponent } from '../../prefab/src/components';
 import { played, wilsonPlayer } from '../../../tests/fixtures/wilsonPlayer';
@@ -34,9 +35,12 @@ function setup(options: { speed?: number; pond?: boolean } = {}) {
           (target as { getMotorSpeed(): number }).getMotorSpeed() > 6 ? 50 : 5,
         );
       }
-      vi.spyOn(inst.TheSim, 'FindEntities').mockImplementation((_, radius) => {
-        log.radii.push(radius);
-        return options.pond === false ? [] : [ice];
+      TheSim.BindEnts({
+        FindEntities: (_x, _y, _z, radius) => {
+          log.radii.push(radius);
+          return options.pond === false ? [] : [ice];
+        },
+        FindFirstEntityWithTag: () => undefined,
       });
       feet = addComponent(inst, 'slipperyfeet', SlipperyFeet);
       const reset = feet.SetCurrent.bind(feet);

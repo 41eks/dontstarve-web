@@ -8,6 +8,7 @@ import { groundItemPrefab, type ItemPrefabDefinition } from './groundItems';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { DefaultBurnFn, DefaultExtinguishFn, MakeHauntableLaunchAndIgnite } from './standardcomponents';
 import { TILE_SIZE } from './tile';
+import { TheSim } from './TheSim';
 
 /**
  * prefabs/gunpowder.lua. The ground half of `fn` (Lua 33-44: the entity, physics, bank, build and animation) is the
@@ -85,7 +86,7 @@ export function fn(inst: ItemEntity): ItemEntity {
     inst,
     'explosive',
     Explosive,
-    (center, radius) => inst.TheSim.FindEntities(center, radius, [], EXPLOSIVE_CANT_TAGS),
+    (center, radius) => TheSim.FindEntities(center.x, center.y, center.z, radius, [], EXPLOSIVE_CANT_TAGS),
     TILE_SIZE / 4,
   );
   // Lua 71

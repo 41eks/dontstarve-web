@@ -79,7 +79,6 @@ async function setup() {
       player: playerDisplay.model,
       worldEvents: { on: () => () => {}, emit } as never,
       spawnPrefab: spawnPrefab as never,
-      TheSim: prefabs,
       isPassableAtPoint: () => true,
       spawnLoot: prefab => void loot.push(prefab),
     }),

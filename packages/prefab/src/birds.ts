@@ -29,7 +29,6 @@ import { DefaultSleepTest, Sleeper } from '../../componets/src/sleeper';
 import { Freezable } from '../../componets/src/freezable';
 import { COLLISION } from '../../componets/src/physicsState';
 import { BirdBrain, type BirdBrainInst } from '../../brains/src/birdbrain';
-import type { BrainEntity } from '../../behaviours/src/types';
 import { BirdStateGraph, type BirdStateInst } from '../../stategraphs/src/SGbird';
 import { CANARY_CONFIG } from './generated/canary.schema';
 import type * as CanaryLua from './generated/canary.schema';
@@ -41,6 +40,7 @@ import { MakeSmallBurnableCharacter, MakeTinyFreezableCharacter, WORLD_SCALE } f
 import type { SoundEventPath } from './sound';
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { instLootSpawner } from './groundPrefab';
+import { TheSim } from './TheSim';
 
 export const BIRD_IDS = ['crow', 'robin', 'robin_winter', 'canary'] as const;
 export type BirdId = (typeof BIRD_IDS)[number];
@@ -192,7 +192,8 @@ const ShouldSleep: CanaryLua.ShouldSleep = inst =>
   !inst.sg.hasStateTag('flight');
 
 const OnAttacked: CanaryLua.OnAttacked = inst => {
-  const ents = inst.TheSim.FindEntities(inst.getPosition(), CONFIG.friends.radius * WORLD_SCALE, CONFIG.friends.tags);
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, CONFIG.friends.radius * WORLD_SCALE, CONFIG.friends.tags);
   let num_friends = 0;
   for (const v of ents) {
     if (v !== inst) {
@@ -235,11 +236,6 @@ function TryDropLeavings(inst: BirdInstance): void {
 /** The brain's TheWorld: simutil.lua FindEntity over TheSim and the day phase. Lunar hail is not ported. */
 function CreateBrainWorld(inst: BirdInstance, watch: GetWatchWorldContent | undefined): BirdInstance['world'] {
   const cycle = watch?.(WorldContentKey.Cycle, stop => inst.cleanups.push(stop));
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
   return {
     get isDay() {
       return cycle ? cycle.value === 'day' : true;
@@ -250,12 +246,15 @@ function CreateBrainWorld(inst: BirdInstance, watch: GetWatchWorldContent | unde
     isLunarHailing: false,
     isAboveGroundAtPoint: (x, y, z) => inst.birdWorld?.isWalkable(new Vector3(x, y, z)) ?? true,
     // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
   };

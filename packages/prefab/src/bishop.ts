@@ -408,7 +408,7 @@ function fn(world: BishopWorld, position: ReadonlyVector3, sprites: { readonly a
     player: world.player,
     worldEvents: world.worldEvents,
   });
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   inst.SpawnTargetingFx = at => world.spawnPrefab(BISHOP_TARGETING_FX_ID, at) as BishopTargetingFx;
   inst.SpawnChargeFx = at => world.spawnPrefab(BISHOP_CHARGE2_FX_ID, at) as BishopCharge2FxInstance;

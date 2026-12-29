@@ -36,7 +36,7 @@ import { Workable } from '../../componets/src/workable';
 import { LocoMotor, type LocoMotorInst } from '../../componets/src/locomotor';
 import { LightFlierBrain, SetFormationActive, type LightFlierBrainInst } from '../../brains/src/lightflierbrain';
 import { LightFlierStateGraph } from '../../stategraphs/src/SGlightflier';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import type { ItemPrefabWorld } from './groundPrefab';
 import { bindItemWorld, dropStackIndividually, type ItemPrefabDefinition } from './groundItems';
 import type { LightFlierFlowerInstance } from './lightflier_flower';
@@ -44,6 +44,7 @@ import { WORLD_SCALE, MakeGhostPhysics, MakeSmallFreezableCharacter } from './st
 import { MakeFeedableSmallLivestock } from './standardcomponents';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { instLootSpawner } from './groundPrefab';
+import { TheSim } from './TheSim';
 
 export const LIGHTFLIER_ID = 'lightflier';
 export const LIGHTFLIER_PERISH_TIME = 2 * 480;
@@ -433,23 +434,20 @@ export function BindLightFlierPhysics(inst: LightFlier, world?: import('cannon-e
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim; caves have no day. */
-function CreateBrainWorld(inst: LightFlier): BrainWorld {
-  // Transform:GetWorldPosition of the searcher, which the brain passes as a BrainEntity.
-  const origin = new Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(): BrainWorld {
   return {
     isDay: false,
     isAboveGroundAtPoint: () => true,
     // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
   };
@@ -464,7 +462,7 @@ function BindLightFlierWorld(inst: LightFlier, habitat: LightFlierHabitat, lengt
   habitat.flies.add(inst);
   const services = habitat.services;
   inst.bornAt = GetTime() - (inst.lightflier?.age ?? 0);
-  inst.world = CreateBrainWorld(inst);
+  inst.world = CreateBrainWorld();
   inst.locomotor = addComponent(inst, 'locomotor', LocoMotor, { arriveDistance: 0.15 * WORLD_SCALE });
   inst.locomotor.walkspeed = inst.locomotor.runspeed = 3.5 * WORLD_SCALE;
   inst.animstate = new AnimPlayback(lengths, event => inst.PushEvent(event));

@@ -59,6 +59,7 @@ import {
   WorldSettings_ChildSpawner_RegenPeriod,
   WorldSettings_ChildSpawner_SpawnPeriod,
 } from './worldsettingsutil';
+import { TheSim } from './TheSim';
 
 export const SPIDERDEN_ID = 'spiderden' as const;
 export const SPIDERDEN_ARCHIVES = [CONFIG.archive, `${CONFIG.frozen.build}.zip`];
@@ -373,8 +374,10 @@ const AttemptMakeQueen: Lua.AttemptMakeQueen = inst => {
   }
 
   // Lua 293-297
-  const num_dens = inst.TheSim.FindEntities(
-    inst.position,
+  const num_dens = TheSim.FindEntities(
+    inst.position.x,
+    inst.position.y,
+    inst.position.z,
     tuning.SPIDERDEN_QUEEN_RANGE_CHECK * WORLD_SCALE,
     undefined,
     undefined,
@@ -706,9 +709,14 @@ const OnHaunt: Lua.OnHaunt = inst => {
   if (Math.random() <= tuning.HAUNT_CHANCE_HALF) {
     const { radius, must, cant } = CONFIG.hauntTarget;
     // simutil.lua FindEntity: the nearest visible one that passes the test, other than the den
-    const target = inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, must, cant).find(
-      guy => guy !== inst && guy.IsVisible() && CanTarget(guy),
-    );
+    const target = TheSim.FindEntities(
+      inst.position.x,
+      inst.position.y,
+      inst.position.z,
+      radius * WORLD_SCALE,
+      must,
+      cant,
+    ).find(guy => guy !== inst && guy.IsVisible() && CanTarget(guy));
     if (target !== undefined) {
       SpawnDefenders(inst, target);
       inst.components.hauntable.SetHauntValueForHaunt(tuning.HAUNT_MEDIUM);
@@ -890,7 +898,14 @@ const MakeSpiderDenFn =
     childspawner.ConfigureRelease({
       valid: () => inst.isValid() && !inst.components.health.IsDead(),
       nearbyPlayers: radius =>
-        inst.TheSim.FindEntities(inst.position, radius * WORLD_SCALE, ['player'], ['playerghost']).length,
+        TheSim.FindEntities(
+          inst.position.x,
+          inst.position.y,
+          inst.position.z,
+          radius * WORLD_SCALE,
+          ['player'],
+          ['playerghost'],
+        ).length,
       spawn: (prefab, target) => SpawnChild(inst, prefab, target),
       resolve: child => (child instanceof SpiderInstance ? child : undefined),
     });

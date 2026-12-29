@@ -1,6 +1,7 @@
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import type { ItemEntity } from '@dontstarve-web/inventory';
 import { PlayerInstance } from './player_common';
+import { TheSim } from './TheSim';
 
 // wortox_soul_common.lua 3-60. Default character inclinations, without skill modifiers.
 export function DoHeal(inst: ItemEntity) {
@@ -22,7 +23,7 @@ export function DoHeal(inst: ItemEntity) {
       }
     }
   }
-  for (const v of inst.TheSim.FindEntities(inst.position, range, ['player'])) {
+  for (const v of TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, range, ['player'])) {
     if (v instanceof PlayerInstance) {
       ProcessHealTarget(v);
     }

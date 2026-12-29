@@ -14,6 +14,7 @@ import { PrefabInstance, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
 import { TILE_SIZE } from './tile';
+import { TheSim } from './TheSim';
 
 export const MAST_MALBATROSS_ID = 'mast_malbatross' as const;
 /**
@@ -142,7 +143,8 @@ function fn(world: MastMalbatrossWorld): MastMalbatrossInstance {
     'propagator',
     Propagator,
     'large',
-    radius => inst.TheSim.FindEntities(inst.position, radius, undefined, PROPAGATOR_CANT_TAGS),
+    radius =>
+      TheSim.FindEntities(inst.position.x, inst.position.y, inst.position.z, radius, undefined, PROPAGATOR_CANT_TAGS),
     UNIT,
     world.getWatchWorldContent,
   );

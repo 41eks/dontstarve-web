@@ -26,14 +26,13 @@ function isPortal(portal: unknown): portal is Portal {
 /** The entity that migrates: only its `player` tag is read. */
 interface MigrationEnt {
   hasTag(tag: string): boolean;
-  readonly TheSim: Portal['TheSim'];
   readonly worldServices?: Portal['worldServices'];
 }
 
-/** componentutil.lua 1054-1056 NoHoles, asking the portal's world. */
-function NoHoles(portal: Pick<Portal, 'TheSim'>): (pt: LocoMotorPoint) => boolean {
+/** componentutil.lua 1054-1056 NoHoles. */
+function NoHoles(pt: LocoMotorPoint): boolean {
   // Lua 1055: return not TheWorld.Map:IsPointNearHole(pt), with the Vector3(x, y, z) FindWalkableOffset builds.
-  return pt => !IsPointNearHole(portal.TheSim, new THREE.Vector3(pt.x, pt.y, pt.z));
+  return !IsPointNearHole(new THREE.Vector3(pt.x, pt.y, pt.z));
 }
 
 /** componentutil.lua 1057-1068 GetMigrationPortalFromMigrationData. */
@@ -91,7 +90,7 @@ export function GetMigrationPortalLocation(
       Math.random() * 2 * Math.PI,
       portal.getPhysicsRadius(0) + dstUnitsToWorld(0.5),
       8,
-      NoHoles(portal),
+      NoHoles,
     );
 
     // Lua 1080-1082: V2C: Do this after caching physical values, since it might remove itself and spawn in a new
@@ -120,7 +119,7 @@ export function GetMigrationPortalLocation(
       Math.random() * 2 * Math.PI,
       dstUnitsToWorld(2),
       8,
-      NoHoles(ent),
+      NoHoles,
     );
     // Lua 1093
     return [dest_x + (offset?.offset.x ?? 0), dest_y, dest_z + (offset?.offset.z ?? 0)];

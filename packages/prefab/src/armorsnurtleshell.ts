@@ -8,6 +8,7 @@ import type { Combat } from '../../componets/src/combat';
 import { Equippable } from '../../componets/src/equippable';
 import { UseableItem } from '../../componets/src/useableitem';
 import { wornOwner, type EquipmentVisualOwner } from './equipmentVisual';
+import { TheSim } from './TheSim';
 
 export const ARMORSNURTLESHELL_ID = 'armorsnurtleshell';
 // tuning.lua: ARMORSNURTLESHELL = wilson_health * 7 * multiplayer_armor_durability_modifier,
@@ -65,7 +66,14 @@ class ArmorSnurtleshell implements ItemRuntimeComponent {
     if (!owner || !position || !owner.sg?.hasStateTag('shell')) {
       return;
     }
-    for (const v of this.inst.TheSim.FindEntities(position, DROPTARGETS_RANGE, TARGET_MUST_TAGS, TARGET_CANT_TAGS)) {
+    for (const v of TheSim.FindEntities(
+      position.x,
+      position.y,
+      position.z,
+      DROPTARGETS_RANGE,
+      TARGET_MUST_TAGS,
+      TARGET_CANT_TAGS,
+    )) {
       const combat = (v.components as { combat?: Combat }).combat;
       if ((combat?.target as object | undefined) === owner) {
         combat!.DropTarget();

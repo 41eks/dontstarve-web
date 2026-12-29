@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { EventEmitter, scheduler } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { expect, it, vi } from 'vitest';
@@ -124,9 +125,11 @@ it('the panflute tends the farm plants that hear it', () => {
   tendable.ontendtofn = ontendto;
   const flute = testItem({ itemId: 'panflute', count: 1 });
   configurePanfluteEntity(flute);
-  const musician = { getPosition: () => inst.getPosition(), TheSim: { FindEntities: vi.fn(() => [inst]) } };
+  const musician = { getPosition: () => inst.getPosition() };
+  const FindEntities = vi.fn(() => [inst]);
+  TheSim.BindEnts({ FindEntities, FindFirstEntityWithTag: () => undefined });
   flute.components.instrument!.Play(musician as never);
   flute.components.instrument!.Play(musician as never);
-  expect(musician.TheSim.FindEntities).toHaveBeenCalledTimes(2);
+  expect(FindEntities).toHaveBeenCalledTimes(2);
   expect(ontendto).toHaveBeenCalledExactlyOnceWith(inst, musician);
 });

@@ -40,6 +40,7 @@ import type { SoundEmitter } from './soundEmitter';
 import type { PhysicsState } from '../../componets/src/physicsState';
 import { MakeHauntableLaunch } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
+import { TheSim } from './TheSim';
 
 export const BOAT_ID = CONFIG.prefab;
 export const BOAT_SKINS = Object.keys(CONFIG.skins) as (keyof typeof CONFIG.skins)[];
@@ -264,7 +265,9 @@ const OnLoadPostPass: OnLoadPostPassSignature = inst => {
   }
   // If cannons and bumpers are on a boat, we need to rotate them to account for the boat's rotation
   const position = inst.getPosition();
-  for (const bumper of inst.TheSim.FindEntities(position, boatring.GetRadius() * WORLD_SCALE, ['boatbumper'])) {
+  for (const bumper of TheSim.FindEntities(position.x, position.y, position.z, boatring.GetRadius() * WORLD_SCALE, [
+    'boatbumper',
+  ])) {
     // Add to boat bumper list for future reference
     boatring.AddBumper(bumper);
     const bumperpos = bumper.getPosition();

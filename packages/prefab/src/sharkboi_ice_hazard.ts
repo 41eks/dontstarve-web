@@ -43,6 +43,7 @@ import {
 } from './standardcomponents';
 import { WORLD_SCALE } from './tile';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const SHARKBOI_ICE_HAZARD_ID = CONFIG.prefab;
 
@@ -144,8 +145,11 @@ const SetStage = (
     }
     // Lua 114-119
     if (inst.stage === 'dryup') {
-      const ents = inst.TheSim.FindEntities(
-        inst.getPosition(),
+      const { x, y, z } = inst.getPosition();
+      const ents = TheSim.FindEntities(
+        x,
+        y,
+        z,
         dstUnitsToWorld(ROCK_ICE_CONFIG.dryupClearRadius),
         undefined,
         DRYUP_CANT_FLAGS,

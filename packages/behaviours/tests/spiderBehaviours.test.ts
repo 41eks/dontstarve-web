@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
@@ -62,15 +63,16 @@ describe('AttackWall', () => {
       isValid: () => true,
       GetAngleToPoint: (point: THREE.Vector3) =>
         (Math.atan2(-(point.z - position.z), point.x - position.x) * 180) / Math.PI,
-      TheSim: { FindEntities: vi.fn(() => found) },
       components: {
         locomotor: { Stop: vi.fn() },
         combat: { CanTarget: vi.fn(() => true), TryAttack: vi.fn(() => true) },
       },
     };
+    const FindEntities = vi.fn(() => found as never);
+    TheSim.BindEnts({ FindEntities, FindFirstEntityWithTag: () => undefined });
     const node = new AttackWall(inst as unknown as AttackWallInst);
     new BT(inst, node);
-    return { inst, node, found };
+    return { inst, node, found, FindEntities };
   }
 
   it('stops and attacks the first targetable wall within 30 degrees of its facing, across the 180 wrap', () => {
@@ -79,11 +81,15 @@ describe('AttackWall', () => {
     const ahead = {
       position: new THREE.Vector3(Math.cos(Math.PI * (-170 / 180)), 0, -Math.sin(Math.PI * (-170 / 180))),
     };
-    const { inst, node, found } = wallInst(170, [{ position: new THREE.Vector3(1, 0, 0) }, ahead, behind]);
+    const { inst, node, found, FindEntities } = wallInst(170, [
+      { position: new THREE.Vector3(1, 0, 0) },
+      ahead,
+      behind,
+    ]);
 
     node.Visit();
 
-    expect(inst.TheSim.FindEntities).toHaveBeenCalledWith(inst.getPosition(), dstUnitsToWorld(1.5) + 0.5, ['wall']);
+    expect(FindEntities).toHaveBeenCalledWith(0, 0, 0, dstUnitsToWorld(1.5) + 0.5, ['wall'], undefined, undefined);
     expect(inst.components.locomotor.Stop).toHaveBeenCalledTimes(1);
     expect(inst.components.combat.TryAttack).toHaveBeenCalledWith(found[1]);
     expect(node.status).toBe(SUCCESS);

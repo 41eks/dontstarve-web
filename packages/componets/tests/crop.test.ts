@@ -1,3 +1,4 @@
+import { TheSim } from '../../prefab/src/TheSim';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from 'three';
 import { scheduler } from '../src/gameTimeScheduler';
@@ -40,10 +41,10 @@ class TestPlant implements CropInst, GrowerCrop {
     PlayAnimation: (name: string) => void this.anims.push(name),
     SetPercent: (name: string, p: number) => void this.percents.push([name, p]),
   };
-  readonly TheSim = { FindEntities: () => this.lights };
   readonly components: { crop: Crop<TestPlant, TestProduct>; witherable?: Witherable };
 
   constructor() {
+    TheSim.BindEnts({ FindEntities: () => this.lights as never, FindFirstEntityWithTag: () => undefined });
     this.components = {
       crop: new Crop<TestPlant, TestProduct>(this, {
         spawn: spawnProduct,

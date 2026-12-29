@@ -19,7 +19,6 @@ import {
   type GroundTileName,
 } from './groundTiles';
 import { groundTileLayerQuads, isLandTile, isOceanTile } from './groundTileQuads';
-import type { EntityQuery } from './prefabInstance';
 import { FirstPlatformCovers, GetPlatformAtPoint } from './walkablePlatformMap';
 
 // tiledefs.lua preserves these vanilla GROUND IDs in WORLD_TILES.
@@ -109,7 +108,6 @@ export class TurfMap implements GroundTerrain {
   private readonly listeners = new Set<(world: Vector2, originalTileId: number) => void>();
   private readonly terraformListeners = new Set<(data: TerraformEvent) => void>();
   private readonly terrainListeners = new Set<(bounds?: TerrainCellBounds) => void>();
-  private sim?: EntityQuery;
   private terrainNamesCache?: GroundTileName[];
   /** Effective tile id (dug override, else generated, else default) per cell; the maps stay authoritative. */
   private readonly cells: Uint16Array;
@@ -299,18 +297,6 @@ export class TurfMap implements GroundTerrain {
     return [center.x, 0, center.z];
   }
 
-  /** TheSim, whose walkable platforms IsPassableAtPoint and IsOceanAtPoint take in. */
-  BindSim(sim: EntityQuery): void {
-    this.sim = sim;
-  }
-
-  private get TheSim(): EntityQuery {
-    if (!this.sim) {
-      throw new Error("The map looks for a platform before BindSim gave it the world's entities");
-    }
-    return this.sim;
-  }
-
   /** map.lua Map:IsOceanTileAtPoint: the tile is in the ocean range, overhang included. */
   IsOceanTileAtPoint(x: number, y: number, z: number): boolean {
     return isOceanTile(this.GetTileAtPoint(x, y, z));
@@ -321,7 +307,7 @@ export class TurfMap implements GroundTerrain {
     return (
       this.IsOceanTileAtPoint(x, y, z) &&
       !this.IsVisualGroundAtPoint(x, y, z) &&
-      (allow_boats === true || GetPlatformAtPoint(this.TheSim, x, z) === undefined)
+      (allow_boats === true || GetPlatformAtPoint(x, z) === undefined)
     );
   }
 
@@ -422,9 +408,7 @@ export class TurfMap implements GroundTerrain {
     ) {
       return true;
     }
-    return (
-      allow_water !== true && exclude_boats !== true && FirstPlatformCovers(this.TheSim, x, z, platform_radius_bias)
-    );
+    return allow_water !== true && exclude_boats !== true && FirstPlatformCovers(x, z, platform_radius_bias);
   }
 
   /**

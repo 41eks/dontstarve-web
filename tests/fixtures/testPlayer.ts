@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { ArchiveSpriteCommands } from '../../packages/display/src';
 import { InventoryStore } from '../../packages/inventory/src';
 import { createEmptyEntity, prefabInstance, type PrefabInstance } from '../../packages/prefab/src/prefabInstance';
-import { testEnts } from './entsFixture';
+import { trackInWorld } from './entsFixture';
 import { entityOf } from './entityFixture';
 import type { DeployMap } from '../../packages/componets/src/deployable';
 import { createInventoryStore } from './testInventory';
@@ -48,10 +48,10 @@ export function testPlayer({
   prefab = 'wilson',
   tags = [],
 }: TestPlayerOptions = {}): TestPlayer {
-  // A new player entity is tracked in a world of its own, so its TheSim finds what a test adds there.
+  // A new player entity is in the world's Ents, as the scene tracks its player.
   const existing = entity ?? (model && prefabInstance(model));
   const inst: PrefabInstance<ArchiveSpriteCommands> =
-    existing ?? testEnts().track(model ? entityOf(model, prefab) : createEmptyEntity(prefab).instance);
+    existing ?? trackInWorld(model ? entityOf(model, prefab) : createEmptyEntity(prefab).instance);
   for (const tag of ['player', ...tags]) {
     inst.addTag(tag);
   }

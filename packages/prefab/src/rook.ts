@@ -265,7 +265,7 @@ function fn(world: RookWorld, position: ReadonlyVector3, sprites: { readonly arc
   inst.fx = world.fx;
   inst.spawnPrefab = world.spawnPrefab;
   inst.shakeCamera = world.shakeCamera;
-  inst.world = CreateBrainWorld(inst, { isPassableAtPoint: world.isWalkable });
+  inst.world = CreateBrainWorld({ isPassableAtPoint: world.isWalkable });
 
   // Lua 145-160. MakeCharacterPhysics (Lua 153) is the definition's physics and SetBank its assets.
   inst.AddSoundEmitter();

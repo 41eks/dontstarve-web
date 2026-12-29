@@ -23,6 +23,7 @@ import {
   ShouldGoHome,
   StealAction,
 } from './slurtlesnailbrain';
+import { TheSim } from '../../prefab/src/TheSim';
 
 /** brains/slurtlebrain.lua. GoHomeAction and ShouldGoHome (Lua 22-34) are the same as slurtlesnailbrain.lua's. */
 // Lua 9-16
@@ -80,13 +81,8 @@ const StealFoodAction = luaFunction('StealFoodAction', (inst: Inst): BufferedAct
   if (inst.sg.hasStateTag('busy')) {
     return undefined;
   }
-  const ents = inst.TheSim.FindEntities(
-    inst.getPosition(),
-    SEE_FOOD_DIST,
-    undefined,
-    STEALFOOD_CANT_TAGS,
-    STEALFOOD_ONEOF_TAGS,
-  );
+  const { x, y, z } = inst.getPosition();
+  const ents = TheSim.FindEntities(x, y, z, SEE_FOOD_DIST, undefined, STEALFOOD_CANT_TAGS, STEALFOOD_ONEOF_TAGS);
 
   for (const v of ents) {
     if (!HasDebuff(v, 'healingsalve_acidbuff')) {

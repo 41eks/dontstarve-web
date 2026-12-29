@@ -11,6 +11,7 @@ import {
 } from './generated/mandrake.schema';
 import type { PrefabInstance } from './prefabInstance';
 import { configureTradableEntity } from './tradable';
+import { TheSim } from './TheSim';
 
 export const MANDRAKE_ID = CONFIG.prefab;
 export const MANDRAKE_CONFIG = CONFIG;
@@ -41,8 +42,10 @@ export const doareasleep: DoAreaSleepFn = luaFunction(
   'doareasleep',
   (inst: MandrakeSleeper, range: number, time: number): void => {
     // Lua 22-23.
-    const ents = inst.TheSim.FindEntities(
-      inst.position,
+    const ents = TheSim.FindEntities(
+      inst.position.x,
+      inst.position.y,
+      inst.position.z,
       dstUnitsToWorld(range),
       undefined,
       SLEEPTARGETS_CANT_TAGS,

@@ -56,15 +56,15 @@ function globalResult(name, arity) {
   return type?.startsWith('[') ? undefined : type === 'void' ? 'undefined' : type;
 }
 /**
- * Engine globals and what TS declares their methods as: the methods of an interface, such as the EntityQuery an entity
- * reaches as `inst.TheSim`, and methods that a module exports as functions. mainfunctions.lua's GetTick() and
+ * Engine globals and what TS declares their methods as: the methods of an interface, such as the EntityQuery of
+ * the global `TheSim`, and methods that a module exports as functions. mainfunctions.lua's GetTick() and
  * GetTickTime() are TheSim:GetTick() and TheSim:GetTickTime(), which the scheduler exports.
  */
 const engineGlobals = new Map([
   [
     'TheSim',
     {
-      methods: ['packages/prefab/src/prefabInstance.ts', 'EntityQuery'],
+      methods: ['packages/prefab/src/TheSim.ts', 'EntityQuery'],
       functions: new Map([
         ['GetTick', SCHEDULER],
         ['GetTickTime', SCHEDULER],

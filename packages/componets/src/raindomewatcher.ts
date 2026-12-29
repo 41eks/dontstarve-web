@@ -24,7 +24,7 @@ export class RainDomeWatcher {
   /** Lua 11-24. */
   OnUpdate(_dt: number): void {
     // Lua 12-13: local domes = GetRainDomesAtXZ(x, z)
-    const domes = GetRainDomesAtXZ(this.inst, this.inst.getPosition());
+    const domes = GetRainDomesAtXZ(this.inst.getPosition());
     // Lua 14: #domes > 0
     if (domes.length > 0) {
       // Lua 15: not self.underdome

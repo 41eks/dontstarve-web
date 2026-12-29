@@ -26,6 +26,7 @@ import type { ItemPrefabWorld } from './groundPrefab';
 import { AddHandEquippable } from './handEquippable';
 import { createArchiveEntity, PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { MakeHauntableLaunch } from './standardcomponents';
+import { TheSim } from './TheSim';
 
 export { BOMB_LUNARPLANT_CONFIG } from './generated/bomb_lunarplant.schema';
 
@@ -73,7 +74,8 @@ export const OnHit: LuaOnHit = (inst, attacker, _target) => {
     inst,
     'explosive',
     Explosive,
-    (center: Vector3, radius: number) => inst.TheSim.FindEntities(center, radius, [], EXPLOSIVE_CANT_TAGS),
+    (center: Vector3, radius: number) =>
+      TheSim.FindEntities(center.x, center.y, center.z, radius, [], EXPLOSIVE_CANT_TAGS),
     dstUnitsToWorld(1),
   );
   // Lua 26: the component takes its range in DST units.

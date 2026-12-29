@@ -26,7 +26,7 @@ import { PeriodicSpawner } from '../../componets/src/periodicspawner';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { BeefaloBrain, type BeefaloBrainInst } from '../../brains/src/beefalobrain';
-import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
+import type { BrainWorld } from '../../behaviours/src/types';
 import {
   CreateBeefaloStateGraph,
   type BeefaloStateGraph,
@@ -53,6 +53,7 @@ import {
 } from './standardcomponents';
 import type { FootstepWorld } from './worldtiledefs';
 import type { PrefabWorldContext } from './worldContext';
+import { TheSim } from './TheSim';
 
 export const BEEFALO_ID = CONFIG.prefab;
 
@@ -357,24 +358,21 @@ function onload(inst: BeefaloInstance, data: EntityPersistData): void {
 }
 
 /** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and the map's IsAboveGroundAtPoint. */
-function CreateBrainWorld(inst: BeefaloInstance, world: BeefaloWorld): BrainWorld {
-  // Transform:GetWorldPosition of the searcher, which the brain passes as a BrainEntity.
-  const origin = new THREE.Vector3();
-  const at = (from: BrainEntity) => {
-    const { x, y, z } = from.getPosition();
-    return origin.set(x, y, z);
-  };
+function CreateBrainWorld(world: BeefaloWorld): BrainWorld {
   return {
     get isDay() {
       return world.clock.value.phase === 'day';
     },
     // FindEntity skips the searcher and entities that are not visible, those in limbo among them.
-    findEntity: (from, radius, fn, must, cant, oneOf) =>
-      inst.TheSim.FindEntities(at(from), radius, must, cant, oneOf).find(
+    findEntity: (from, radius, fn, must, cant, oneOf) => {
+      const { x, y, z } = from.getPosition();
+      return TheSim.FindEntities(x, y, z, radius, must, cant, oneOf).find(
         entity => entity !== from && entity.IsVisible() && !entity.inlimbo && (!fn || fn(entity, from)),
-      ),
+      );
+    },
     getClosestInstWithTag: (tags, from, radius) => {
-      const [first, second] = inst.TheSim.FindEntities(at(from), radius, tags);
+      const { x, y, z } = from.getPosition();
+      const [first, second] = TheSim.FindEntities(x, y, z, radius, tags);
       return first !== from ? first : second;
     },
     isAboveGroundAtPoint: (x, y, z) => {
@@ -510,7 +508,7 @@ function fn(world: BeefaloWorld): BeefaloInstance {
   inst.randomSource = random;
   inst.SetStateGraph(host => CreateBeefaloStateGraph(host));
   inst.sg.goToState(CONFIG.initialState);
-  inst.world = CreateBrainWorld(inst, world);
+  inst.world = CreateBrainWorld(world);
   inst.SetBrain(beefalo => new BeefaloBrain(beefalo, WORLD_SCALE));
 
   inst.OnLoad = onload;

@@ -7,6 +7,7 @@ import { FindClosest } from '../../behaviours/src/findclosest';
 import { StandStill } from '../../behaviours/src/standstill';
 import { Brain } from './brain';
 import { PanicTrigger } from './braincommon';
+import { TheSim } from '../../prefab/src/TheSim';
 
 const SEE_LIGHT_DIST = 50 * WORLD_SCALE;
 const SAFE_DISTANCE = 4 * WORLD_SCALE;
@@ -39,7 +40,16 @@ export class StagehandBrain extends Brain<StagehandInstance> {
             'IsNight',
             new FindClosest(
               inst,
-              () => inst.TheSim.FindEntities(inst.position, SEE_LIGHT_DIST, FIRE_TAGS, undefined, LIGHT_TAGS),
+              () =>
+                TheSim.FindEntities(
+                  inst.position.x,
+                  inst.position.y,
+                  inst.position.z,
+                  SEE_LIGHT_DIST,
+                  FIRE_TAGS,
+                  undefined,
+                  LIGHT_TAGS,
+                ),
               SafeLightDist,
               FIRE_TAGS,
               LIGHT_TAGS,

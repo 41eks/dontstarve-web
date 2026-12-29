@@ -178,7 +178,7 @@ function CheckRowRange(act: PlayerAction): boolean {
   const dir = actionPoint(act).sub(doer_pos).normalize();
   // Lua 90-96
   const test_pt = dir.multiplyScalar(doer.getPhysicsRadius(0) + dstUnitsToWorld(0.25)).add(doer_pos);
-  return GetPlatformAtPoint(doer.TheSim, test_pt.x, test_pt.z) === undefined;
+  return GetPlatformAtPoint(test_pt.x, test_pt.z) === undefined;
 }
 
 /** actions.lua ACTIONS.DEPLOY.fn, which DEPLOY_TILEARRIVE shares. */

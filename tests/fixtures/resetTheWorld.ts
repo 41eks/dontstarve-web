@@ -1,5 +1,6 @@
 import { beforeEach } from 'vitest';
 import { TILE_SIZE } from '../../packages/animation/src/units';
+import { TheSim } from '../../packages/prefab/src/TheSim';
 import { TheWorld } from '../../packages/prefab/src/TheWorld';
 import type { TurfMap } from '../../packages/prefab/src/turfMap';
 
@@ -27,6 +28,9 @@ const LAND = {
 
 // TheWorld is global, as in the Lua: each test starts in a world of its own. A test of other ground binds its map with
 // TheWorld.BindMap or `worldMap`.
+// So is TheSim: each test starts without entities, until it builds a PrefabEntityManager.
+const NO_ENTS = { FindEntities: () => [], FindFirstEntityWithTag: () => undefined };
 beforeEach(() => {
+  TheSim.BindEnts(NO_ENTS);
   TheWorld.BindMap(LAND);
 });

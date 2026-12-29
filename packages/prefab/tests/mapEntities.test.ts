@@ -13,17 +13,17 @@ it('blocks ground targets by the registered blocker ring, including blockers cen
     origin = new THREE.Vector3();
   const hole = placeEntity(ents, new THREE.Vector3(24, 0, 0));
   try {
-    expect(IsGroundTargetBlocked(ents, origin, 1.5)).toBe(false);
+    expect(IsGroundTargetBlocked(origin, 1.5)).toBe(false);
     // EntityScript:SetGroundTargetBlockerRadius tags the entity and widens every map query to reach its centre.
     hole.ground_target_blocker_radius = 24;
     hole._groundhole_innerradius = 3;
     expect(hole.hasTag('groundtargetblocker')).toBe(true);
-    expect(IsGroundTargetBlocked(ents, origin, 1.5)).toBe(true);
-    expect(IsGroundTargetBlocked(ents, hole.position, 1.5)).toBe(false);
-    expect(IsGroundTargetBlocked(ents, new THREE.Vector3(-1.5, 0, 0), 1.5)).toBe(false);
+    expect(IsGroundTargetBlocked(origin, 1.5)).toBe(true);
+    expect(IsGroundTargetBlocked(hole.position, 1.5)).toBe(false);
+    expect(IsGroundTargetBlocked(new THREE.Vector3(-1.5, 0, 0), 1.5)).toBe(false);
     hole.ground_target_blocker_radius = undefined;
     expect(hole.hasTag('groundtargetblocker')).toBe(false);
-    expect(IsGroundTargetBlocked(ents, origin, 1.5)).toBe(false);
+    expect(IsGroundTargetBlocked(origin, 1.5)).toBe(false);
   } finally {
     ents.dispose();
     hole.remove();
@@ -35,9 +35,9 @@ it('finds deploy blockers where their transform now is, skipping the deployed in
     point = new THREE.Vector3();
   const deploying = placeEntity(ents, point, [], 'pinecone');
   const rock = placeEntity(ents, new THREE.Vector3(1, 0, 0));
-  const clear = () => IsDeployPointClear(ents, point, deploying, 2);
+  const clear = () => IsDeployPointClear(point, deploying, 2);
   try {
-    expect(IsDeployPointClear(ents, point, undefined, 2)).toBe(false);
+    expect(IsDeployPointClear(point, undefined, 2)).toBe(false);
     expect(clear()).toBe(false);
     // A position write moves the entity in the world's one spatial index; nothing else has to follow it.
     rock.setPosition(30, 0, 0);

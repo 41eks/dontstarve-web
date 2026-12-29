@@ -26,21 +26,18 @@ import {
 } from './fruitfly_common';
 import { LORDFRUITFLY_CONFIG as CONFIG } from './generated/lordfruitfly.schema';
 import type * as Lua from './generated/lordfruitfly.schema';
-import type { EntityQuery, PrefabEntityDefinition, PrefabInstance } from './prefabInstance';
+import type { PrefabEntityDefinition, PrefabInstance } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { ReadonlyVector3 } from './transform';
 import { weighted_random_choice } from './util';
 import { SEED_WEIGHTS } from './veggies';
+import { TheSim } from './TheSim';
 
 export const LORDFRUITFLY_ID = CONFIG.prefab;
 export const FRUITFLY_ID = CONFIG.minionPrefab;
 
 /** TheWorld as fn, minifn, SGfruitfly.lua and fruitflybrain.lua reach it. */
-export type LordFruitFlyWorld = FruitFlyWorld &
-  Required<Pick<FruitFlyWorld, 'spawnPrefab'>> & {
-    /** The lord's loot depends on whether a friendlyfruitfly lives, from its constructor on. */
-    TheSim: Pick<EntityQuery, 'FindFirstEntityWithTag'>;
-  };
+export type LordFruitFlyWorld = FruitFlyWorld & Required<Pick<FruitFlyWorld, 'spawnPrefab'>>;
 
 /** What OnLoad reads. No save has it: OnSave returns its table, which entityscript.lua takes for entity references. */
 export interface FruitFlySaveData {
@@ -116,7 +113,7 @@ const LordLootSetupFunction: Lua.LordLootSetupFunction = luaFunction(
   (lootdropper: LootDropper): void => {
     const inst = lootdropper.inst as unknown as LordFruitFlyInstance;
     lootdropper.ClearChanceLoot();
-    if (!inst.TheWorld.TheSim.FindFirstEntityWithTag('friendlyfruitfly')) {
+    if (!TheSim.FindFirstEntityWithTag('friendlyfruitfly')) {
       lootdropper.AddChanceLoot(...CONFIG.fruit);
     } else {
       for (const chance of CONFIG.seedChances) {

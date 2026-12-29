@@ -1,3 +1,4 @@
+import { TheSim, type EntityQuery } from '../../prefab/src/TheSim';
 import { createSignal, EventEmitter, scheduler } from '@dontstarve-web/signals';
 import { SpriteState } from '@dontstarve-web/display';
 import { Vector3 } from 'three';
@@ -52,6 +53,12 @@ function world(saved?: {
   const lord = { setPosition: vi.fn(), physics: { Teleport: vi.fn() }, sg: { goToState: vi.fn() } };
   const spawnLordFruitFly = vi.fn(() => lord);
   const near = { player: true, lord: false };
+  const ents: EntityQuery = {
+    FindEntities: (x, y, z, radius) =>
+      spawners.filter(e => e.getPosition().distanceTo(new Vector3(x, y, z)) <= radius) as never,
+    FindFirstEntityWithTag: () => (near.lord ? spawners[0] : undefined) as never,
+  };
+  TheSim.BindEnts(ents);
   const manager = new FarmingManager({
     map: turf,
     farmingSoilTile: WORLD_TILES.FARMING_SOIL,
@@ -65,10 +72,6 @@ function world(saved?: {
       return overlay;
     },
     worldsettingstimer,
-    TheSim: {
-      FindEntities: (at: Vector3, radius: number) => spawners.filter(e => e.getPosition().distanceTo(at) <= radius),
-      FindFirstEntityWithTag: () => (near.lord ? spawners[0] : undefined),
-    } as never,
     IsNearPlayer: () => near.player,
     spawnLordFruitFly,
   });
@@ -84,9 +87,13 @@ function world(saved?: {
     inst.copyPosition(position);
     inst.BindWorld({ worldEvents, farming_manager: manager });
     const drinker = addComponent(inst, 'farmsoildrinker', FarmSoilDrinker<Plant>);
-    return { inst, drinker };
+    return {
+      inst,
+      drinker,
+    };
   };
   return {
+    ents,
     turf,
     manager,
     overlays,
@@ -241,6 +248,7 @@ it('sends the lord of the fruit flies to fifteen ripe crops once his timer ran o
   const queued = save();
   expect(queued.farming.lordfruitfly_queued_spawn).toBe(true);
   expect(world(queued).worldsettingstimer.ActiveTimerExists(LORDFRUITFLY_TIMERNAME)).toBe(false);
+  TheSim.BindEnts(context.ents);
 
   near.player = false;
   ripen();

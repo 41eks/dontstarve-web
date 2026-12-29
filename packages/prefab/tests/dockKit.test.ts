@@ -56,7 +56,6 @@ function setup(tiles = oceanTiles()) {
     mouseActions: new PlayerActionPicker(new PointerRaycaster({ camera, renderer })),
   } as unknown as WorldContext;
   const ents = mapEntities(world.scene);
-  turf.BindSim(ents);
   return { turf, world, ents, docks: createDockWorld(turf, ents) };
 }
 
