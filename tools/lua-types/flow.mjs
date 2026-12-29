@@ -21,8 +21,13 @@
 //                            what the conditions around it narrow it to
 //   { member: [d, name] }    the field `name` of the table a parameter or local (d) holds, `data.position`
 //   { callResult: callee }   what calling a function a field, parameter or local holds returns (`self.fn(x)`)
-//   { table: { fields, items } }  a table constructor
-//   { or: [a, b] }, { and: [a, b] }, { items | keys | values: d }  logic and iteration
+//   { table: { fields, items, keys, values } }  a table constructor
+//   { or: [a, b] }, { and: [a, b] }  logic
+//   { items | keys | values | element: d, content, also }  what iterating the table d gives, or `d[key]` with the key's
+//                            descriptor as `key`, and `present` where the code took the key from the table itself.
+//                            `literal` marks a number
+//                            written there. `content` is the field that holds what functions of the file put in the table under
+//                            computed keys (`t[k] = v`, `table.insert(t, v)`), and `also` what its chunk puts there
 //   { vectorMethod: [d, type] }  a vector3.lua method's result (`v:Length()`), of that type where d is a vector
 //   { entityMethod: [d, type] }  an entity's method's result, or its engine object's, of that type where d is an entity
 //   null                     no static type
@@ -30,6 +35,7 @@
 // `multi` marks a final argument that can expand to several values, so missing arguments are not nil. An assignment
 // is { key, value, version }: a local's key, or `#<i>` for parameter i that the function assigns.
 import { globalPath } from '../lua-extractor/constant-values.mjs';
+import { stringValue } from '../lua-extractor/lua-eval.mjs';
 import { alwaysReturns, walkLua } from '../lua-extractor/lua-source.mjs';
 import { angleConstant, childOfGetParent, entityOfGetRotation } from '../lua-extractor/scaffold-js-api.mjs';
 import { componentClass, componentMember, entityField } from '../lua-extractor/ts-components.mjs';
@@ -46,6 +52,11 @@ const COMPARISON = new Set(['==', '~=', '<', '<=', '>', '>=']);
 
 /** Literal values, whose type a local that holds one has wherever it is read. */
 const LITERALS = new Set(['NumericLiteral', 'StringLiteral', 'BooleanLiteral']);
+/** A constructor with more computed or quoted keys than this is a map: its type lists no field of it. */
+const MAX_QUOTED_KEYS = 12;
+/** The names of the fields that hold what a table has under computed keys, and those keys (see contentOf). */
+const CONTENT = '[]';
+const CONTENT_KEY = '[key]';
 
 /**
  * Record the calls, assignments and returns of each function in `functions` (node → entry) as `entry.flow`, and
@@ -61,6 +72,11 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
     }
   });
   const assignsConstant = path => assigned.has(path);
+  // The names of tables (contentKey), what is written to each under computed keys, and the tables loops take keys from.
+  const tableIds = new Map();
+  const contents = new Map();
+  const written = [];
+  const iterated = new Map();
   const parameters = new Map();
   const slotOwners = new Map();
   const methods = new Set();
@@ -173,16 +189,22 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         }
         const fields = {};
         const items = [];
+        const keys = [];
+        const values = [];
+        const isMap = node.fields.filter(({ type }) => type === 'TableKey').length > MAX_QUOTED_KEYS;
         for (const field of node.fields) {
           if (field.type === 'TableKeyString') {
             fields[field.key.name] = describe(field.value, within, depth + 1);
           } else if (field.type === 'TableValue') {
             items.push(describe(field.value, within, depth + 1));
+          } else if (field.key.type === 'StringLiteral' && !isMap) {
+            fields[stringValue(field.key)] = describe(field.value, within, depth + 1);
           } else {
-            return { atom: 'table' };
+            keys.push(describe(field.key, within, depth + 1));
+            values.push(describe(field.value, within, depth + 1));
           }
         }
-        return { table: { fields, items } };
+        return { table: { fields, items, keys, values } };
       }
       case 'Identifier': {
         if (isMethodSelf(node)) {
@@ -254,8 +276,10 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         const owner = node.indexer === '.' && fieldOwner(node.base, within);
         if (!owner) {
           // A field of the table a parameter or local holds.
-          const base = node.indexer === '.' ? describe(node.base, within, depth) : null;
-          return base && (base.param || base.local || base.member) ? { member: [base, node.identifier.name] } : null;
+          const base = node.indexer === '.' ? describeTable(node.base, within, depth) : null;
+          return base && (base.param || base.local || base.member || base.element || base.table)
+            ? { member: [base, node.identifier.name] }
+            : null;
         }
         // An entity field the project declares has that type wherever it is written.
         const declared = owner.endsWith(':entity') && entityField(node.identifier.name);
@@ -263,6 +287,19 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
           return { declared: declared.type + (declared.optional ? ' | undefined' : '') };
         }
         return { field: [owner, node.identifier.name] };
+      }
+      case 'IndexExpression': {
+        const base = describeTable(node.base, within, depth);
+        const key = contentKey(node.base, within);
+        return base
+          ? {
+              element: base,
+              ...contentOf(key),
+              key: describe(node.index, within, depth),
+              ...(node.index.type === 'NumericLiteral' ? { literal: true } : {}),
+              ...(key !== undefined && isKeyOf(node.index, key, within) ? { present: true } : {}),
+            }
+          : null;
       }
       case 'CallExpression': {
         // `x.entity:GetParent()` is an entity; `x.Transform:GetRotation()` its rotation in degrees.
@@ -360,6 +397,74 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
     }
   }
 
+  /** A table as describe gives it, or by its constructor where a local of the chunk holds it for good. */
+  function describeTable(node, within, depth = 0) {
+    const known = describe(node, within, depth);
+    const value = known ? undefined : initializer(node, bindings);
+    return value?.type === 'TableConstructorExpression' ? describe(value, undefined, depth) : known;
+  }
+
+  /**
+   * What names a table for the fields that hold its content: the local, parameter or field that has it, or the table
+   * under a key of another. A local that only ever holds what such a name does (`local list = self.list`) is that
+   * table. Undefined for any other expression.
+   */
+  function contentKey(node, within) {
+    if (node.type === 'Identifier') {
+      const value = initializer(node, bindings);
+      if (value && value !== node && ['MemberExpression', 'IndexExpression'].includes(value.type)) {
+        return contentKey(value, within);
+      }
+      const binding = bindings.get(node);
+      if (!binding) {
+        return undefined;
+      }
+      const variable = binding.slot ?? binding.value ?? binding;
+      if (!tableIds.has(variable)) {
+        tableIds.set(variable, `${fileOf(within)}:table${tableIds.size}`);
+      }
+      return tableIds.get(variable);
+    }
+    if (node.type === 'MemberExpression' && node.indexer === '.') {
+      const owner = fieldOwner(node.base, within) ?? contentKey(node.base, within);
+      return owner && `${owner}.${node.identifier.name}`;
+    }
+    const base = node.type === 'IndexExpression' ? contentKey(node.base, within) : undefined;
+    return base && `${base}.${CONTENT}`;
+  }
+
+  /** The descriptor parts for what the file puts in a table under computed keys. */
+  function contentOf(key) {
+    const written = key === undefined ? undefined : contents.get(key);
+    if (!written) {
+      return {};
+    }
+    // While its own writes are described (`T[a] = T[b]`) they add nothing: `also` is still undefined there.
+    if (!written.isDescribed) {
+      written.isDescribed = true;
+      const also = written.atLoad.map(([index, value]) => [describe(index), describe(value)]);
+      written.also = also.length ? also : undefined;
+    }
+    return { ...(written.inFunction ? { content: key } : {}), ...(written.also ? { also: written.also } : {}) };
+  }
+
+  /** Whether an index is a key that iterating the table gave: `for i = 1, #t`, `for k in pairs(t)`, `math.random(#t)`. */
+  function isKeyOf(index, key, within) {
+    if (index.type === 'CallExpression') {
+      const [count] = index.arguments;
+      return (
+        globalPath(index.base) === 'math.random' &&
+        index.arguments.length === 1 &&
+        count.type === 'UnaryExpression' &&
+        count.operator === '#' &&
+        contentKey(count.argument, within) === key
+      );
+    }
+    const slot = index.type === 'Identifier' ? bindings.get(index)?.slot : undefined;
+    const table = slot && iterated.get(slot);
+    return table !== undefined && contentKey(table, within) === key;
+  }
+
   /** What a component's method gives at a result position by the component's own file, for one TS does not declare. */
   function componentCall(call, position) {
     const component = call.base.indexer === ':' ? componentFileOf(call.base.base, bindings) : undefined;
@@ -427,6 +532,46 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
   const multi = node =>
     ['CallExpression', 'StringCallExpression', 'VarargLiteral'].includes(node?.type) && !parenthesized(node);
   // The function each node is in, for describing any expression of the file afterwards.
+  for (const { base, index, value, within } of contentWrites(chunk)) {
+    const key = contentKey(base, within);
+    if (key === undefined) {
+      continue;
+    }
+    if (!contents.has(key)) {
+      contents.set(key, { inFunction: false, atLoad: [] });
+    }
+    const entry = within && functions.get(within);
+    if (entry) {
+      contents.get(key).inFunction = true;
+      written.push({ entry, key, index, value, within });
+    } else {
+      contents.get(key).atLoad.push([index, value]);
+    }
+  }
+  walkLua(chunk, node => {
+    const range = node.type === 'ForNumericStatement' && node.end;
+    const [iterator] = (node.type === 'ForGenericStatement' && node.iterators) || [];
+    const table =
+      range?.type === 'UnaryExpression' && range.operator === '#'
+        ? range.argument
+        : iterator?.type === 'CallExpression' && ['pairs', 'ipairs'].includes(globalPath(iterator.base))
+          ? iterator.arguments[0]
+          : undefined;
+    const slot = table && bindings.get(node.variable ?? node.variables[0])?.slot;
+    if (slot) {
+      iterated.set(slot, table);
+    }
+  });
+  for (const { entry, key, index, value, within } of written) {
+    const line = value.loc.start.line;
+    entry.flow.fields.push({ field: [key, CONTENT], value: describe(value, within), line, isContent: true });
+    entry.flow.fields.push({
+      field: [key, CONTENT_KEY],
+      value: index ? describe(index, within) : { atom: 'number' },
+      line,
+      isContent: true,
+    });
+  }
   const withinOf = new Map();
   walkLua(chunk, (node, within) => {
     withinOf.set(node, within);
@@ -552,7 +697,8 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         iterator?.type === 'CallExpression' && iterator.base.type === 'Identifier' && !iterator.base.isLocal
           ? iterator.base.name
           : undefined;
-      const table = iterator?.arguments?.[0] && describe(iterator.arguments[0], within);
+      const table = iterator?.arguments?.[0] && describeTable(iterator.arguments[0], within);
+      const content = table ? contentOf(contentKey(iterator.arguments[0], within)) : {};
       const variables = node.type === 'ForNumericStatement' ? [node.variable] : node.variables;
       variables.forEach((variable, i) => {
         const slot = bindings.get(variable)?.slot;
@@ -561,9 +707,9 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
         if (node.type === 'ForNumericStatement') {
           value = { atom: 'number' };
         } else if (over === 'ipairs' && table) {
-          value = i === 0 ? { atom: 'number' } : { items: table };
+          value = i === 0 ? { atom: 'number' } : { items: table, ...content };
         } else if (over === 'pairs' && table) {
-          value = i === 0 ? { keys: table } : { values: table };
+          value = i === 0 ? { keys: table, ...content } : { values: table, ...content };
         }
         if (owner) {
           // Every assignment is a version, also one without a static type.
@@ -592,4 +738,24 @@ export function collectFlow(chunk, functions, bindings, source = '', sourceRoot 
     }
   }
   return node => describe(node, withinOf.get(node));
+}
+
+/** The writes of a chunk to tables under computed keys: `t[k] = v`, `table.insert(t, v)`; a nil removes, and gives nothing. */
+function contentWrites(chunk) {
+  const writes = [];
+  walkLua(chunk, (node, within) => {
+    if (node.type === 'AssignmentStatement') {
+      node.variables.forEach((variable, i) => {
+        const value = node.init[i];
+        // A later variable takes a final call's next result, which this does not follow: nothing is known of it.
+        if (variable.type === 'IndexExpression' && value?.type !== 'NilLiteral') {
+          writes.push({ base: variable.base, index: variable.index, value: value ?? variable, within });
+        }
+      });
+    }
+    if (node.type === 'CallExpression' && globalPath(node.base) === 'table.insert' && node.arguments.length > 1) {
+      writes.push({ base: node.arguments[0], value: node.arguments.at(-1), within });
+    }
+  });
+  return writes;
 }

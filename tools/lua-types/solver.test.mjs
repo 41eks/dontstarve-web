@@ -331,3 +331,53 @@ end`;
   // Nil in one version adds no usage type to the value of another.
   assert.equal(fns.find.locals.target, 'string | undefined');
 });
+
+test('a read under a computed key is what the table holds, or nil', () => {
+  const fns = solve(`local NAMES = { ["a"] = "x", ["b-c"] = "y" }
+local LIST = {}
+for i = 1, 3 do table.insert(LIST, "s") end
+local SIZES = { small = { r = 1 }, big = { r = 2 } }
+local OFFSETS = { { 1, 2, false } }
+local function name(key) return NAMES[key] end
+local function radius(key) return SIZES[key].r end
+local function each() for i = 1, #LIST do local v = LIST[i] end end
+local function first() local offset = OFFSETS[1] local x = offset[1] return x end
+local function foreign(t, key) return t[key] end`);
+  assert.deepEqual(fns.name.returns, ['string | undefined']);
+  assert.deepEqual(fns.radius.returns, ['number']);
+  // The index comes from the list itself, so it has an item there.
+  assert.equal(fns.each.locals.v, 'string');
+  // Its position says which kind it is, and the type of the list does not tell.
+  assert.deepEqual(fns.first.returns, ['unknown']);
+  assert.deepEqual(fns.foreign.returns, ['unknown']);
+});
+
+test('what functions put in a table under computed keys comes back from its reads and loops', () => {
+  const source = `local Sources = Class(function(self, inst) self.inst = inst self.sources = {} self.list = {} end)
+function Sources:Add(key) self.sources[key] = { amount = 1 } table.insert(self.list, { x = 1, z = 2 }) end
+function Sources:Get(key) return self.sources[key] end
+function Sources:Sum() for key, source in pairs(self.sources) do local amount = source.amount end end
+function Sources:Swap(a, b) local held = self.list[a] self.list[a] = self.list[b] self.list[b] = held end
+function Sources:Remove(key) self.sources[key] = nil end`;
+  const { fns } = solveWith(source);
+  assert.deepEqual(fns['Sources:Get'].returns, ['{ amount: number } | undefined']);
+  assert.equal(fns['Sources:Sum'].locals.source, '{ amount: number }');
+  assert.equal(fns['Sources:Sum'].locals.amount, 'number');
+  assert.equal(fns['Sources:Swap'].locals.held, '{ x: number; z: number } | undefined');
+  // An item taken out and put back keeps no type that a field had only for want of evidence.
+  for (const order of [1, 7, 99]) {
+    assert.deepEqual(solveWith(source, { order }).fns, fns);
+  }
+});
+
+test('the uses of a table made with some fields, or none, add those it gets later', () => {
+  const fns = solve(`local function record(list)
+  local entry = {}
+  entry.time = GetTime() + 1
+  local counter = { count = 0 }
+  if counter.late > 1 then return end
+  local n = entry.time - 1
+end`);
+  assert.equal(fns.record.locals.entry, '{ time: number }');
+  assert.match(fns.record.locals.counter, /^\{ count: number; late\?: /);
+});
