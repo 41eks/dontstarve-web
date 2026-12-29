@@ -23,7 +23,6 @@ import { Health } from '../../componets/src/health';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { BindTileMapSize } from '../../componets/src/tileManager';
-import { Workable } from '../../componets/src/workable';
 import type { BishopStateName } from '../../stategraphs/src/SGbishop';
 import { addComponent } from '../src/components';
 import { BISHOP_CONFIG as CONFIG } from '../src/generated/bishop.schema';
@@ -549,12 +548,12 @@ function luaTerms(run: Run, { name, args, returns }: LuaCall): [unknown[], unkno
   let from: unknown[] = args.map(own);
   let to: unknown[] = returns === undefined ? [] : [own(returns)];
   switch (name) {
-    case 'LerpTargetingXZDir': {
-      const [inst, xa, za, dira, xb, zb, dirb, k] = args;
-      from = [own(inst), x(xa), z(za), dira, x(xb), z(zb), dirb, k];
-    }
-    // falls through
+    case 'LerpTargetingXZDir':
     case 'GetTargetingXZDir': {
+      if (name === 'LerpTargetingXZDir') {
+        const [inst, xa, za, dira, xb, zb, dirb, k] = args;
+        from = [own(inst), x(xa), z(za), dira, x(xb), z(zb), dirb, k];
+      }
       const [x1, z1, dir] = returns as number[];
       to = [x(x1), z(z1), dir];
       break;

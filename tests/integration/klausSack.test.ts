@@ -32,7 +32,7 @@ import { bindTestWorld } from '../fixtures/worldContentFixture';
 
 const position = new Vector3(3, 0, -6);
 /** The cycles and winter length the recording's world state has. */
-const { cycles, winterlength } = snapshot.recordings.find(r => r.scenario.name === 'master')!.scenario.state;
+const { cycles, winterlength } = snapshot.recordings.find(r => r.scenario.name === 'master')!.scenario.state!;
 /** The recording's Winter's Feast food is not ported; another item that stacks stands in for it. */
 const STAND_INS: Readonly<Record<string, string>> = { winter_food1: 'honey' };
 const cleanups: (() => void)[] = [];
@@ -253,10 +253,13 @@ it.each([
   }) as never);
   const spy = (target: object, method: string, entry: (...args: never[]) => unknown[]) => {
     const original = Reflect.get(target, method) as (...args: unknown[]) => unknown;
-    vi.spyOn(target as never, method as never).mockImplementation(function (this: unknown, ...args: unknown[]) {
+    vi.spyOn(target as Record<string, (...args: unknown[]) => unknown>, method).mockImplementation(function (
+      this: unknown,
+      ...args: unknown[]
+    ) {
       trace.push(entry(...(args as never[])));
       return original.apply(this, args);
-    } as never);
+    });
   };
   spy(inst.AnimState, 'PlayAnimation', (clip: string) => ['play', clip]);
   spy(inst.AnimState, 'PushAnimation', (clip: string, loop: boolean) => ['push', clip, loop]);

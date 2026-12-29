@@ -60,7 +60,7 @@ it('draws a plant placer in its item skin through the shared batches, tinted whe
   configurePlantableEntity(item);
   const map = createDeployMap({
     turf: landTurf({ canDeployPlantAtPoint: () => valid }),
-    ents: { FindEntities: () => [], GetEntitiesOnTileAtPoint: () => [] },
+    ents: { FindEntities: () => [], FindFirstEntityWithTag: () => undefined, GetEntitiesOnTileAtPoint: () => [] },
   });
   const placer = new DeployPlacer(world, map, () => item, { track() {} });
   try {
@@ -100,7 +100,7 @@ it("turns the wall preview to the camera's facing as the shared camera rotates",
   configureWallItemEntity(item);
   const map = createDeployMap({
     turf: landTurf({}),
-    ents: { FindEntities: () => [], GetEntitiesOnTileAtPoint: () => [] },
+    ents: { FindEntities: () => [], FindFirstEntityWithTag: () => undefined, GetEntitiesOnTileAtPoint: () => [] },
   });
   const placer = new DeployPlacer(world, map, () => item, { track() {} });
   const facing = vi.spyOn(ResidentSprite.prototype, 'setFacing');

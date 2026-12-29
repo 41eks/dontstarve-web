@@ -441,7 +441,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
       );
     } else if (step.collide) {
       velocity.value = step.velocity!.map(v => v * WORLD_SCALE) as Triple;
-      inst.physics.OnCollide(targets.get(step.collide));
+      inst.physics.OnCollide(targets.get(step.collide), {} as never); // The callback reads no contact.
     } else if (step.run) {
       const { sleeper } = inst.components;
       tests.push(step.run[1] === 'SetSleepTest' ? sleeper.sleeptestfn(inst, 'day') : sleeper.waketestfn(inst, 'day'));

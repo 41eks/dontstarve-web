@@ -120,8 +120,8 @@ it('loads a skinned, lowered trawler with its net, icon and art, and sleeps and 
   inst.PushEvent('animover');
   scheduler.advance(1 / 30);
   const declared = () => {
-    const { clip, bank } = inst.sprite.sprite.value;
-    return { clip, bank, skin: inst.skinId };
+    const { clip, source } = inst.sprite.sprite.value;
+    return { clip, bank: source?.bank, skin: inst.skinId };
   };
   const before = declared();
   expect(inst.AnimState.IsCurrentAnimation(CONFIG.clips.idle_medium.name)).toBe(true);
@@ -470,7 +470,7 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
       return call(...values);
     });
   };
-  const container = inst.components.container as unknown as Container;
+  const container = inst.components.container as unknown as Container<never, never, never>;
   const trawlerTag = (name: string) => (tag: string) => (tag.startsWith('trawler_') ? [name, tag] : undefined);
   spy(inst.AnimState, 'OverrideSymbol', (_symbol, _build, net) => ['net', net]);
   spy(inst.AnimState, 'OverrideItemSkinSymbol', (_symbol, build, net) => ['net', build, net]);
@@ -514,7 +514,7 @@ function replay({ scenario, replay: recorded }: Recording): Trace {
     } else if (step.work === 'SetOnWorkCallback') {
       inst.components.workable!.WorkedBy(testPlayer());
     } else if (step.work) {
-      inst.components.workable!.onfinish!(inst as never, testPlayer() as never);
+      inst.components.workable!['onfinish']!(inst as never, testPlayer() as never);
     } else if (step.run) {
       inst.components.burnable!.onburnt!(inst as never);
     } else if (step.instanceCall) {

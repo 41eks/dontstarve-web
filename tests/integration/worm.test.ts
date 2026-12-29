@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { World } from 'cannon-es';
 import { strFromU8, unzipSync } from 'fflate';
-import type { ItemEntity } from '@dontstarve-web/inventory';
 import { Scene, Vector3 } from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
@@ -12,7 +11,7 @@ import { CreateBufferedAction } from '../../packages/behaviours/src/bufferedacti
 import { AnimPlayback } from '../../packages/componets/src/animPlayback';
 import { Combat } from '../../packages/componets/src/combat';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { Health } from '../../packages/componets/src/health';
+import { Health, type HealthSaveData } from '../../packages/componets/src/health';
 import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { PlayerProx } from '../../packages/componets/src/playerprox';
@@ -112,7 +111,8 @@ const saved: EntitySaveRecord = {
   id: 'saved:worm',
   transform: { position: [120, 0, -80], rotationY: 0 },
   components: {
-    health: { health: 450 },
+    // A Lua save leaves out a maximum that is the default.
+    health: { health: 450 } as HealthSaveData,
     knownlocations: { locations: [{ name: 'home', x: 100, y: 0, z: -90 }] },
     pickable: { picked: true, caninteractwith: true },
   },
@@ -179,7 +179,7 @@ it('lures as a glowing plant that can be picked, and bites whoever picks it', ()
     expect(inst.light.json.value!.radius).toBeCloseTo(dstUnitsToWorld(1.5));
     expect(inst.physics.json.value!.mask & COLLISION.CHARACTERS).toBe(0);
 
-    pickable.Pick({ picker: player, giveItem: () => true });
+    pickable.Pick({ picker: player as never, giveItem: () => true });
     expect(combat.target).toBe(player);
     scheduler.advance(1 / 30);
     expect(inst.sg.stateName).toBe('attack_pre');
@@ -342,7 +342,7 @@ function plain(value: unknown, idOf: (value: object) => string | undefined, self
         : (idOf(value) ?? 'object');
 }
 /** Each entry without the repeats of an unchanged answer. */
-const changes = (entries: readonly (readonly [string, unknown])[]) => {
+const changes = (entries: readonly (readonly [string, unknown, ...unknown[]])[]) => {
   const byName: Record<string, unknown[]> = {};
   for (const [name, answer] of entries) {
     const list = (byName[name] ??= []);

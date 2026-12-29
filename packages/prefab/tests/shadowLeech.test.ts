@@ -3,6 +3,7 @@ import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-we
 import { scheduler } from '@dontstarve-web/signals';
 import { World } from 'cannon-es';
 import { Scene, Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { afterEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -47,7 +48,7 @@ async function setup() {
   const displays = new PrefabDisplayGroup(new Scene());
   const world = bindTestWorld(area.query);
   const physics = new World();
-  const spawnLoot = vi.fn(() => undefined);
+  const spawnLoot = vi.fn((_prefab: string, _at: ReadonlyVector3) => undefined);
   const ground = { passable: true };
   const { instance: player } = createEmptyEntity('wilson');
   player.addTag('player');
@@ -527,7 +528,7 @@ it.each(lua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as co
 
       if (name === 'replay-death') {
         // Lua 165-167: the loot drops from a point one unit up.
-        expect(context.spawnLoot.mock.calls.map(([prefab, at]) => [prefab, (at as Vector3).y])).toEqual([
+        expect(context.spawnLoot.mock.calls.map(([prefab, at]) => [prefab, at.y])).toEqual([
           [CONFIG.loot[0], CONFIG.deathLootHeight * WORLD_SCALE],
         ]);
         expect(run.inst.isRemoved).toBe(true);

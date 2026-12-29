@@ -182,7 +182,7 @@ it('caps ash from an overstacked item and leaves no ash on the ocean', () => {
     for (const item of [land, ocean]) {
       configureBurnableItemEntity(item);
       // The propagator runs on the world clock and asks TheSim for neighbours to heat: these items have none.
-      item.BindSim({ FindEntities: () => [] });
+      item.BindSim({ FindEntities: () => [], FindFirstEntityWithTag: () => undefined });
       const controller = item.getComponent<BurnableItemController>('burnable_item')!;
       controller.bind({ spawnGroundItem, map });
       controller.burnable.Ignite();

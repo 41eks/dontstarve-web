@@ -309,7 +309,11 @@ it('releases one child of the kind its draws pick, and gives a grotto child its 
     random.mockReturnValueOnce(0.35).mockReturnValueOnce(0.41);
     const child = childspawner.SpawnChild();
     expect([spawned[1], childspawner.childreninside, childspawner.numchildrenoutside]).toEqual(['nightmarebeak', 0, 1]);
-    expect((child!.components.knownlocations as KnownLocations).GetLocation('war_home')).toEqual({ x: 1, y: 0, z: 2 });
+    expect(
+      (child as unknown as { components: { knownlocations: KnownLocations } }).components.knownlocations.GetLocation(
+        'war_home',
+      ),
+    ).toEqual({ x: 1, y: 0, z: 2 });
     const plain = s.fissure();
     random.mockReturnValueOnce(0.36);
     plain.components.childspawner.SpawnChild();

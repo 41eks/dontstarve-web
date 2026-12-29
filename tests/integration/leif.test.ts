@@ -12,7 +12,7 @@ import { AnimPlayback } from '../../packages/componets/src/animPlayback';
 import { Combat } from '../../packages/componets/src/combat';
 import { ElectricAttacks } from '../../packages/componets/src/electricattacks';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { Health } from '../../packages/componets/src/health';
+import { Health, type HealthSaveData } from '../../packages/componets/src/health';
 import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { Update } from '../../packages/prefab/src/update';
@@ -121,7 +121,12 @@ function setup() {
 const saved: EntitySaveRecord = {
   id: 'saved:leif',
   transform: { position: [120, 0, -80], rotationY: 0 },
-  components: { health: { health: 1050 }, leifscale: 0.7, houndfriend: true },
+  components: {
+    // A Lua save leaves out a maximum that is the default.
+    health: { health: 1050 } as HealthSaveData,
+    leifscale: 0.7,
+    houndfriend: true,
+  },
 };
 
 it('loads a small lumpy leif, the same after its tile sleeps and wakes', async () => {
@@ -248,7 +253,7 @@ it('is put to sleep by a planted pinecone through the day, and woken by a chop',
       vi.spyOn(Math, 'random').mockReturnValue(roll);
       const point = position.clone().add(new Vector3(dstUnitsToWorld(4), 0, 0));
       const SpawnPrefab = (id: string, at: Vector3) => context.prefabs.spawn(id, at) as PineconeSaplingInstance;
-      expect(item.components.deployable!.ondeploy!(point, player as never, { SpawnPrefab } as never)).toBe(true);
+      expect(item.components.deployable!['ondeploy'](point, player as never, { SpawnPrefab } as never, 0)).toBe(true);
     };
     plant(0.9);
     expect(inst.components.sleeper.IsAsleep()).toBe(false);
@@ -410,7 +415,7 @@ function plain(value: unknown, idOf: (value: object) => string | undefined, self
         : (idOf(value) ?? 'object');
 }
 /** Each entry without the repeats of an unchanged answer. */
-const changes = (entries: readonly (readonly [string, unknown])[]) => {
+const changes = (entries: readonly (readonly [string, unknown, ...unknown[]])[]) => {
   const byName: Record<string, unknown[]> = {};
   for (const [name, answer] of entries) {
     const list = (byName[name] ??= []);
@@ -446,6 +451,7 @@ it.each(replays)('replays %s %s as the Lua recording does', async (id, name, { s
           entity as PrefabInstance & { components: { electricattacks?: ElectricAttacks } },
           'electricattacks',
           ElectricAttacks,
+          () => {},
         );
       }
       targets.set(e.id, entity);
@@ -526,8 +532,8 @@ it.each(replays)('replays %s %s as the Lua recording does', async (id, name, { s
       [burnable, 'Ignite'],
       [lootdropper, 'DropLoot'],
     ] as const) {
-      vi.spyOn(host as never, method as never).mockImplementation(
-        (() => void recordedOnly[method].push([method, tick])) as never,
+      vi.spyOn(host as unknown as Record<string, (...args: unknown[]) => unknown>, method).mockImplementation(
+        () => void recordedOnly[method].push([method, tick]),
       );
     }
 

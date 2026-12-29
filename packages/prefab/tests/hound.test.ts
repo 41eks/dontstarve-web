@@ -3,6 +3,7 @@ import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-we
 import { scheduler } from '@dontstarve-web/signals';
 import { World } from 'cannon-es';
 import { Scene, Vector3 } from 'three';
+import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { afterEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
 import { EntityRegistry } from '../../../src/entityRegistry';
@@ -78,7 +79,7 @@ async function setup() {
   const physics = new World();
   const fx = { spawn: vi.fn(), shatter: vi.fn(), collapse: vi.fn() };
   // src/scenePrefabs/services.ts prefabLootSpawner, over the hounds' own prefabs.
-  const spawnLoot = vi.fn((prefab: string, at: Vector3) =>
+  const spawnLoot = vi.fn((prefab: string, at: ReadonlyVector3) =>
     prefabs.has(prefab) ? (prefabs.spawn(prefab, at) as never) : undefined,
   );
   const { instance: player, display: playerDisplay } = createEmptyEntity('wilson');
@@ -963,7 +964,7 @@ async function replay(
   const idOf = (x: unknown) => [...targets].find(([, e]) => e === x)?.[0];
   // The recording's combat only notes the hit, so nothing is told of it.
   const attacks: [unknown, number][] = [];
-  vi.spyOn(combat, 'DoAttack').mockImplementation((target => {
+  vi.spyOn(combat, 'DoAttack').mockImplementation(((target: unknown) => {
     attacks.push([idOf(target), tick]);
   }) as never);
   const shares = log(combat, 'ShareTarget', ([target, range, , max]) => [

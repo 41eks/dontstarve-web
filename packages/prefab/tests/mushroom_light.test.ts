@@ -112,7 +112,7 @@ it.each(['mushroom_light', 'mushroom_light2'] as const)(
       },
     });
     const declared = () => ({
-      clip: inst.AnimState.json.value.animation,
+      clip: inst.sprite.sprite.value.clip,
       mult: inst.sprite.getMultColour(),
       light: inst.light.peek(),
     });

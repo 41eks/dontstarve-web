@@ -186,11 +186,16 @@ it('follows whoever gives it a rock until its loyalty runs out, and eats the roc
     const { follower, trader, inventory } = inst.components;
     const rock = context.bag.entities.create({ itemId: 'rocks', count: 1 });
     context.bag.configureItem(rock);
-    expect(trader.test!(inst as never, testItem({ itemId: 'twigs', count: 1 }) as never, context.player as never)).toBe(
-      false,
-    );
+    expect(
+      trader['test']!(
+        inst as never,
+        testItem({ itemId: 'twigs', count: 1 }) as never,
+        context.player as never,
+        undefined,
+      ),
+    ).toBe(false);
     inventory.GiveItem(rock);
-    trader.onaccept!(inst as never, context.player as never, rock as never);
+    trader['onaccept']!(inst as never, context.player as never, rock as never, 1);
     expect(follower.GetLeader()).toBe(context.player);
     expect(context.player.components.leader!.IsFollower(inst)).toBe(true);
     expect(follower.GetLoyaltyPercent()).toBeCloseTo(tuning.ROCKY_LOYALTY / tuning.PIG_LOYALTY_MAXTIME);
@@ -408,7 +413,7 @@ function plain(value: unknown, idOf: (value: object) => string | undefined, self
         : (idOf(value) ?? 'object');
 }
 /** Each entry without the repeats of an unchanged answer. */
-const changes = (entries: readonly (readonly [string, unknown])[]) => {
+const changes = (entries: readonly (readonly [string, unknown, ...unknown[]])[]) => {
   const byName: Record<string, unknown[]> = {};
   for (const [name, answer] of entries) {
     const list = (byName[name] ??= []);
@@ -481,7 +486,7 @@ it.each(recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const)
       vi.spyOn(AnimPlayback.prototype, 'resume').mockImplementation(() => {});
       const sounds: Timed[] = [];
       vi.spyOn(SoundEmitter.prototype, 'PlaySound').mockImplementation(
-        (path => void sounds.push([path, tick])) as never,
+        ((path: string) => void sounds.push([path, tick])) as never,
       );
       vi.spyOn(SoundEmitter.prototype, 'PlaySoundWithParams').mockImplementation(
         ((path: string, params: object) => void sounds.push([[path, params], tick])) as never,

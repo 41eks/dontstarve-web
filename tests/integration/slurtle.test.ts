@@ -21,7 +21,7 @@ import { Container } from '../../packages/componets/src/container';
 import { Debuffable } from '../../packages/componets/src/debuffable';
 import { Freezable } from '../../packages/componets/src/freezable';
 import { scheduler } from '../../packages/componets/src/gameTimeScheduler';
-import { Health } from '../../packages/componets/src/health';
+import { Health, type HealthSaveData } from '../../packages/componets/src/health';
 import { traceLuaCalls, type LuaCall } from '../../packages/componets/src/luaTrace';
 import { BindTileMapSize, TileTracker } from '../../packages/componets/src/tileManager';
 import { Update } from '../../packages/prefab/src/update';
@@ -38,7 +38,7 @@ import {
   type SlurtleId,
   type SlurtleWorld,
 } from '../../packages/prefab/src/slurtle';
-import type { EntitySaveRecord } from '../../packages/prefab/src/saveRecord';
+import type { EntitySaveRecord, HeldEntityRecord } from '../../packages/prefab/src/saveRecord';
 import { SoundEmitter } from '../../packages/prefab/src/soundEmitter';
 import { StateGraphInstance } from '../../packages/stategraphs/src/stategraph';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
@@ -131,7 +131,8 @@ const saved: EntitySaveRecord = {
   id: 'saved:slurtle',
   transform: { position: [120, 0, -80], rotationY: 0 },
   components: {
-    health: { health: 120 },
+    // A Lua save leaves out a maximum that is the default.
+    health: { health: 120 } as HealthSaveData,
     knownlocations: { locations: [{ name: 'home', x: 100, y: 0, z: -90 }] },
   },
 };
@@ -476,7 +477,7 @@ function plain(value: unknown, idOf: (value: object) => string | undefined, self
         : (idOf(value) ?? 'object');
 }
 /** Each entry without the repeats of an unchanged answer. */
-const changes = (entries: readonly (readonly [string, unknown])[]) => {
+const changes = (entries: readonly (readonly [string, unknown, ...unknown[]])[]) => {
   const byName: Record<string, unknown[]> = {};
   for (const [name, answer] of entries) {
     const list = (byName[name] ??= []);
@@ -516,9 +517,15 @@ it.each(snapshots.flat())('replays %s %s as the Lua recording does', async (id, 
         addComponent(entity, 'combat', Combat);
       }
       if (e.debuffs?.length) {
-        vi.spyOn(addComponent(entity, 'debuffable', Debuffable), 'HasDebuff').mockImplementation(name =>
-          e.debuffs!.includes(name),
-        );
+        vi.spyOn(
+          addComponent(
+            entity,
+            'debuffable',
+            Debuffable<PrefabInstance, HeldEntityRecord, PrefabInstance>,
+            {} as never, // Only HasDebuff is asked here: nothing spawns a buff.
+          ),
+          'HasDebuff',
+        ).mockImplementation(name => e.debuffs!.includes(name));
       }
       targets.set(e.id, entity);
       if (e.pickable) {

@@ -17,7 +17,6 @@ import { PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { SoundEmitter } from '../src/soundEmitter';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import * as sound from '../src/sound';
-import { WORLD_SCALE } from '../src/standardcomponents';
 import { FireFxHost } from '../src/treeFire';
 import type { WorldContext } from '../src/worldContext';
 import { executeDebugCommand } from '../../../src/debugCommands';

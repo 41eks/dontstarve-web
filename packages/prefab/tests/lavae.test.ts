@@ -17,7 +17,6 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import { GroupTargeter } from '../../componets/src/grouptargeter';
 import { Health } from '../../componets/src/health';
-import { LootDropper } from '../../componets/src/lootdropper';
 import { traceLuaCalls, type LuaCall } from '../../componets/src/luaTrace';
 import { COLLISION } from '../../componets/src/physicsState';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
@@ -529,9 +528,9 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     } else if (step.instanceCall) {
       inst[step.instanceCall](inst, targets.get(step.args![0]) as never);
     } else if (step.targetEvent) {
-      targets.get(step.targetEvent[0])!.PushEvent(step.targetEvent[1] as never);
+      targets.get(step.targetEvent[0])!.PushEvent(step.targetEvent[1] as never, undefined as never);
     } else if (step.collide) {
-      inst.physics.OnCollide(targets.get(step.collide));
+      inst.physics.OnCollide(targets.get(step.collide), {} as never); // The callback reads no contact.
     } else if (step.run) {
       if (step.run[0] === 'hauntable') {
         const ghost = new PrefabInstance('ghost', new SpriteState({ name: '', none: true }));

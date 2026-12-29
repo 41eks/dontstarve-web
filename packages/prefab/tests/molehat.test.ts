@@ -2,7 +2,12 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { inventorySlotAddress, type ItemEntity } from '../../inventory/src';
 import { Fueled } from '../../componets/src/fueled';
-import { NIGHTVISION_COLOURCUBES, GHOSTVISION_COLOURCUBES, PlayerVision } from '../../componets/src/playervision';
+import {
+  NIGHTVISION_COLOURCUBES,
+  GHOSTVISION_COLOURCUBES,
+  PlayerVision,
+  type PlayerVisionInst,
+} from '../../componets/src/playervision';
 import { createPickupInventory } from '../../../tests/fixtures/pickupFixture';
 import { testPlayer } from '../../../tests/fixtures/testPlayer';
 import { createPerishWorld } from '../../../tests/fixtures/perishWorldFixture';
@@ -53,7 +58,7 @@ function moleHat(skinId?: string) {
   inventory.entities.bindPerishWorld(world);
   const owner = testPlayer({ inventory });
   owner.AddSoundEmitter();
-  const vision = addComponent(owner, 'playervision', PlayerVision);
+  const vision = addComponent(owner as PlayerVisionInst, 'playervision', PlayerVision);
   const events: [string, unknown][] = [];
   for (const name of ['nightvision', 'ccoverrides', 'ccphasefn'] as const) {
     owner.ListenForEvent(name, (_inst, data) => events.push([name, data]));
@@ -203,7 +208,7 @@ it('sees in the dark from the first frame when the hat was worn before playervis
   expect(inventory.EquipFromInventory(inventory.getEntity(inventorySlotAddress(0))!)).toBe(true);
   const world = createPerishWorld();
   try {
-    const vision = addComponent(owner, 'playervision', PlayerVision);
+    const vision = addComponent(owner as PlayerVisionInst, 'playervision', PlayerVision);
     expect(vision.HasNightVision()).toBe(false);
     // OnInit: DoTaskInTime(0) reads the equipped tags once.
     world.advance(0);

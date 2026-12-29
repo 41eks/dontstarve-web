@@ -304,7 +304,7 @@ it('resurrects an attuned ghost at its meat effigy from afar, without a health p
     const health = instance.components.health!;
     health.SetCurrentHealth(100);
     const attuner = instance.components.attuner!;
-    const attune = createBufferedAction('ATTUNE', { doer: instance, target: statue });
+    const attune = createBufferedAction('ATTUNE', { doer: instance as never, target: statue });
     expect(attune.do()).toBe(true);
     expect(health.currenthealth).toBe(60);
     expect(attuner.IsAttunedTo(statue)).toBe(true);
@@ -317,7 +317,9 @@ it('resurrects an attuned ghost at its meat effigy from afar, without a health p
     for (let frame = 0; frame < 300 && instance.sg.stateName !== 'idle'; frame++) {
       advancePlayer(instance, 1 / 30);
     }
-    expect(instance.sg.pushBufferedAction(createBufferedAction('REMOTERESURRECT', { doer: instance }))).toBe(true);
+    expect(instance.sg.pushBufferedAction(createBufferedAction('REMOTERESURRECT', { doer: instance as never }))).toBe(
+      true,
+    );
     expect(instance.sg.stateName).toBe('remoteresurrect');
     expect(fade).toHaveBeenLastCalledWith(false, 2);
     for (let frame = 0; frame < 58; frame++) {

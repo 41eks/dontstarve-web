@@ -101,7 +101,7 @@ async function voyage() {
     if (action !== 'ROW' && action !== 'ROW_FAIL') {
       return undefined;
     }
-    const buffered = createBufferedAction(action, { doer: player, invobject: oar, pos });
+    const buffered = createBufferedAction(action, { doer: player as never, invobject: oar, pos });
     const arrived = customArriveCheck(buffered)?.() ?? true;
     if (arrived) {
       player.sg.pushBufferedAction(buffered);

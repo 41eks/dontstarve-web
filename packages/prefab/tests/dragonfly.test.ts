@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { PrefabDisplayGroup, SpriteResources, SpriteState } from '@dontstarve-web/display';
-import { createSignal, scheduler } from '@dontstarve-web/signals';
+import { scheduler } from '@dontstarve-web/signals';
 import { Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -581,8 +581,8 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     if (inst.components.health.IsDead() || inst.sg.stateName === 'death') {
       return undefined;
     }
-    const loot = thing(prefab);
-    loot.components.inventoryphysics = { Launch: () => line('LaunchAt', 1, 3, 1.5) } as never;
+    const loot: PrefabInstance & { components: { inventoryphysics?: { Launch(): void } } } = thing(prefab);
+    loot.components.inventoryphysics = { Launch: () => line('LaunchAt', 1, 3, 1.5) };
     return loot;
   });
   inst.onRemove(() => line('Remove'));
@@ -595,7 +595,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
   });
   const intents: string[] = [];
   vi.spyOn(locomotor, 'PushAction').mockImplementation(action => {
-    intents.push(action!.action.id ?? String(action!.action));
+    intents.push(action!.action);
     inst.PushBufferedAction(action as never);
   });
   const sg = inst.sg as unknown as { enterState(name: string, params: unknown): void };
@@ -651,7 +651,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     } else if (step.instanceCall) {
       (inst[step.instanceCall] as Method)(inst, ...(step.args ?? []));
     } else if (step.targetEvent) {
-      targets.get(step.targetEvent[0])!.PushEvent(step.targetEvent[1] as never);
+      targets.get(step.targetEvent[0])!.PushEvent(step.targetEvent[1] as never, undefined as never);
     } else if (step.asleep !== undefined) {
       vi.spyOn(inst, 'IsAsleep').mockReturnValue(step.asleep);
     } else if (step.target !== undefined) {

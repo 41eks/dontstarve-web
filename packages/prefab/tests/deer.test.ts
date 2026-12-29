@@ -540,7 +540,7 @@ async function replay({ scenario, replay: recorded }: Recording) {
       targets.get(id)!.copyPosition(at(to));
     } else if (step.collide) {
       velocity = step.velocity!.map(v => v * WORLD_SCALE) as Triple;
-      inst.physics.OnCollide(targets.get(step.collide));
+      inst.physics.OnCollide(targets.get(step.collide), {} as never); // The callback reads no contact.
       velocity = undefined;
     } else if (step.run) {
       kept.push(inst.components.combat.keeptargetfn!(inst as never, targets.get('player') as never));

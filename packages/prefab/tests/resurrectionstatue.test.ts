@@ -176,8 +176,11 @@ function runStep(step: Step, inst: ResurrectionStatueInstance, player: PlayerIns
     inst.components.burnable!.onburnt!(inst);
   } else if (step.work) {
     const { workable } = inst.components;
-    const finish = (step.work as string[])[0] === 'SetOnFinishCallback';
-    (finish ? workable!.onfinish! : workable!.onwork!)(player, 0, 1);
+    if ((step.work as string[])[0] === 'SetOnFinishCallback') {
+      workable!['onfinish']!(inst, player);
+    } else {
+      workable!['onwork']!(inst, player, 0, 1);
+    }
   } else {
     throw new Error(`Unknown step ${JSON.stringify(step)}`);
   }

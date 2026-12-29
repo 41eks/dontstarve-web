@@ -521,7 +521,7 @@ async function replay(context: Context, { scenario, replay: recorded }: Recordin
     } else if (step.instanceCall) {
       inst.OnLoadPostPass!(inst, new Map() as never, {});
     } else if (step.run) {
-      tests.push(inst.components.combat.keeptargetfn!(inst, targets.get(step.run[3].slice('target:'.length))));
+      tests.push(inst.components.combat.keeptargetfn!(inst, targets.get(step.run[3].slice('target:'.length))!));
     } else if (step.callback) {
       // Not ported: lootdropper.GetWintersFeastOrnaments (shadowthrall_horns.lua 120-126).
     } else if (step.ocean !== undefined) {
