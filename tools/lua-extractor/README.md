@@ -539,6 +539,10 @@ known of it:
   entity's type.
 - `TODO<unknown>(n) !== undefined` when no TS class has the component's name.
 
+Another value compared with nil that the type table knows to be an entity has that type in its hole: `self.mount ~= nil`
+gives `TODO<PrefabInstance | undefined>(n) !== undefined`, and `PrefabInstance | null` where TS empties the field with
+`null`. A value of any other type stays `TODO<unknown>(n)`.
+
 A field of such a component is read as its class declares it, in a condition, a local, a number or an argument:
 `item.components.equippable!.equipslot === 'head'`.
 
@@ -838,8 +842,9 @@ file alone ([lua-types/file-types.mjs](../lua-types/file-types.mjs), read by
 [return-types.mjs](return-types.mjs)): the scaffold only writes it, and renders each function once. A number, string,
 boolean, `Vector3` or list is written as is; an entity is named by the TS type the code gives what is returned, so in
 `amulet.lua` `commonfn` returns `AmuletPrefabs`, and `red`, whose `inst` comes from `commonfn(...)`, returns
-`AmuletEntity` (`PrefabInstance` where the code names none; a component or brain scaffold, which names no entity type,
-leaves it open). A `return` without a value, and a body that can end without one, add `| undefined`.
+`AmuletEntity` (`PrefabInstance` where the code names none). A component or brain scaffold does not follow which prefab
+it is and always writes `PrefabInstance`: `Rider:GetMount`, which returns `self.mount`, is
+`GetMount(): PrefabInstance | undefined`. A single-function scaffold leaves it open. A `return` without a value, and a body that can end without one, add `| undefined`.
 
 Any other function that returns a value, and one that returns several, has a return type of its own name, which its
 callers use. Where each of its returns is nil, a literal or a call of another function whose type is open, the type
