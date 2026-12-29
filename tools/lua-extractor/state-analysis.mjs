@@ -7,7 +7,14 @@ import { setterKind } from './lua-setters.mjs';
 import { commonField, instanceField, prefabMember } from './prefab-callbacks.mjs';
 import { entityQueries, testedComponents } from './query-prefabs.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
-import { componentClass, componentMethod, entityField, ownerMember } from './ts-components.mjs';
+import {
+  componentClass,
+  componentMethod,
+  entityField,
+  isPortedComponent,
+  lacksComponentMethod,
+  ownerMember,
+} from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
 import {
   componentName,
@@ -775,11 +782,14 @@ export function analyzeState(
       (base.receiver === 'component' ? base.owner : (base.receiver ?? luaText(source, node.base.base))) + ':' + method;
 
     const { result, kind, owner, access, tsOwner, note } = info ?? unknown;
+    const isMissing = !info && base.receiver === 'component' && lacksComponentMethod(base.owner, method);
+    const missing = isMissing && !isPortedComponent(base.owner) ? `component ${base.owner} is not ported` : undefined;
     record(node, scope, {
       kind,
       owner,
       tsOwner,
-      ...(note ? { note } : {}),
+      ...(isMissing ? { noMethod: true } : {}),
+      ...((note ?? missing) ? { note: note ?? missing } : {}),
       ...typeOf(result),
       method,
       ...argumentsOf(args, values),
@@ -1077,7 +1087,7 @@ export function analyzeState(
           : '';
       const capture = site.captured ? ' (captured)' : '';
       lines.add(
-        `// State: ${kind} ${access} ${name}${fieldTypeText}${written}${setterText}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
+        `// State: ${site.noMethod ? 'no TS method' : `${kind} ${access}`} ${name}${fieldTypeText}${written}${setterText}${details}${ts}${luaCallee}${mismatch}${capture}${note}`.replace(
           /\s+/g,
           ' ',
         ),

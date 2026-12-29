@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
+
 import { emitComponentScaffold } from './component-scaffold.mjs';
 import { emitPrefabScaffold } from './prefab-scaffold.mjs';
 import { emitSourceScaffold, emitStickHeadScaffold } from './stickhead-scaffold.mjs';
@@ -798,4 +802,37 @@ end`,
   assert.match(text, /this\.targets = new Set\(\);/);
   assert.match(text, /this\.targets!?\.add\(target\);/);
   assert.match(text, /this\.targets!?\.delete\(target\);/);
+});
+
+test('a call of a component method that TS lacks says so, and drafts when the component is not ported', () => {
+  const root = mkdtempSync(join(tmpdir(), 'unported-'));
+  try {
+    mkdirSync(join(root, 'components'));
+    writeFileSync(
+      join(root, 'components/examplemount.lua'),
+      `local ExampleMount = Class(function(self, inst) self.inst = inst; self.riding = false end)
+function ExampleMount:Mount() self.riding = true end
+function ExampleMount:IsRiding() return self.riding end
+function ExampleMount:Near(range) return self.riding end
+return ExampleMount`,
+    );
+    const source = `local function f(inst, other)
+  local mounted = inst.components.examplemount ~= nil and inst.components.examplemount:IsRiding()
+  if inst.components.examplemount:Near(function() end) then other:Remove() end
+  inst.components.health:NoSuchMethod()
+end`;
+    const output = emitPrefabScaffold(source, 'prefabs/example.lua', { ...options, luaRoot: root });
+    assert.match(
+      output,
+      /State: no TS method examplemount:IsRiding\(\) \[Lua \(\): boolean\] \(component examplemount is not ported\)/,
+    );
+    assert.match(drafts(output), /inst\.components\.examplemount!\.IsRiding\(\)/);
+    // A callback's form is the port's to settle.
+    assert.doesNotMatch(drafts(output), /Near/);
+    // The component is ported, without the method; a receiver of no known class stays unknown.
+    assert.match(output, /State: no TS method health:NoSuchMethod\(\)(?!.*is not ported)/);
+    assert.match(output, /State: unknown call other:Remove\(\)/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
 });

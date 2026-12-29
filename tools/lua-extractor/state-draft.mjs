@@ -1,5 +1,5 @@
 import { isBooleanOrNil, isTestable, knownTypes, mayAccept, needsUndefined, typesOfValue } from './field-types.mjs';
-import { nodeKind } from './node-types.mjs';
+import { isBoolean, mayBeNil, nodeKind } from './node-types.mjs';
 import { isLocalSelf } from './lua-bindings.mjs';
 import { formOfTypes, formOfUses } from './table-forms.mjs';
 import { stringValue } from './lua-eval.mjs';
@@ -23,7 +23,7 @@ import {
 import { uniqueIdentifier } from './stickhead-signatures.mjs';
 import { PUBLIC_FUNCTIONS } from './lua-api-types.mjs';
 import { dstArguments } from './unit-hints.mjs';
-import { componentClass, componentMethod, entityField, ownerMember } from './ts-components.mjs';
+import { componentClass, componentMethod, entityField, isPortedComponent, ownerMember } from './ts-components.mjs';
 
 // State drafts are comments only. No fallback to a syntactic call or assignment when
 // the port needs an owner, a timer, a callback adapter or an unresolved unit conversion.
@@ -74,8 +74,41 @@ export function createStateDrafter(
       used.add(jsName(node.name));
     }
   });
+  /**
+   * Whether a node calls a method of another entity's component that is not ported, and the Lua gives only a boolean:
+   * `x.components.rider:IsRiding()`. The port keeps Lua's name, so the call drafts as it will be.
+   */
+  function isUnportedQuery(node) {
+    if (node.type !== 'CallExpression' || node.base.indexer !== ':' || !isBoolean(node)) {
+      return false;
+    }
+    const receiver = node.base.base;
+    const { receiver: kind, owner } = fact(receiver) ?? {};
+    const isOwn = receiver.type === 'Identifier' && receiver.name === 'self';
+    return kind === 'component' && !isOwn && !isPortedComponent(owner);
+  }
+
+  /** The draft of an isUnportedQuery. A callback or a length keeps the hole: only the port settles its form. */
+  function unportedQuery(node, self) {
+    const receiver = node.base.base;
+    const base = omitted.has(binding(receiver)) ? undefined : referenceBase(receiver, self);
+    const args = node.arguments.map(arg => {
+      const { unit, arity, valueType } = fact(arg) ?? {};
+      const isOpen = arity || valueType === 'function' || ['dst', 'dst²', 'world', 'world²'].includes(unit);
+      return isOpen ? undefined : syntax.draftExpression(arg, self);
+    });
+    if (!base || args.includes(undefined)) {
+      return undefined;
+    }
+    const suffix = receiver.type === 'MemberExpression' ? '!.' : '.';
+    return `${base}${suffix}${node.base.identifier.name}(${args.join(', ')})`;
+  }
+
   /** The kind that the uses of a name settle, for a value that no field declares. */
   function kindTypes(node) {
+    if (isUnportedQuery(node)) {
+      return mayBeNil(node) ? ['boolean', 'undefined'] : ['boolean'];
+    }
     const kind = fact(node)?.typeSource ? undefined : nodeKind(node);
     if (kind !== 'number' && kind !== 'string') {
       return undefined;
@@ -278,7 +311,7 @@ export function createStateDrafter(
         }
         return draftTableRemove(node, self, syntax) ?? draftMathCall(node, self, syntax) ?? null;
       }
-      return mappedCall(node, self, false) ?? null;
+      return mappedCall(node, self, false) ?? (isUnportedQuery(node) ? unportedQuery(node, self) : undefined) ?? null;
     },
   });
 
