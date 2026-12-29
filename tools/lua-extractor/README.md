@@ -6683,3 +6683,44 @@ pnpm extract:lua --state-drafts --scaffold components/forcecompostable.lua
   schema's `haunt` has only `speed` and `value`.
 - The skins' `dynamic/hambat_*` archives, the icon and the `groundItems.json` row are not imported yet: `hambat` is not an
   item of `c_give` or `c_spawn` until the port adds it to `import-ground-items.py`.
+
+## Tent (`tent`)
+
+```bash
+python3 packages/prefab/scripts/import-building-skins.py --prefab tent --check
+pnpm extract:lua --prefab tent
+pnpm extract:lua --prefab tent --unexecuted
+pnpm extract:lua --prefab tent --check
+for fn in PlaySleepLoopSoundTask stopsleepsound startsleepsound onhammered onhit onfinishedsound onfinished onbuilt_tent \
+  onignite onwake onsleep onsave onload temperaturetick common_fn tent; do
+  pnpm extract:lua --prefab tent --state-drafts --scaffold "$fn"
+done
+```
+
+`prefabs/tent.lua` returns `tent` and `siestahut`, both built on `common_fn`; the profile covers the tent. It sets no stategraph
+and no brain and has no child entity, so `--declarations` and `--replay` do not apply: the steps of the MasterSim scenarios are
+its replays. Those with steps run the original `sleepingbag.lua` and `finiteuses.lua`; the sleeper's `sleepingbaguser` and
+`temperature`, and the other components, are stand-ins.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client` | client construction | bank and build `tent`, looping `idle`, one facing; tags `tent`, `structure`; icon `tent.png` |
+| `placer` | `tent_placer` | bank and build `tent`, looping `idle` |
+| `master` | the eight skins, the `SLEEP_*` and `TENT_USES` tuning | hammer 4, 15 uses, health 2, hunger -1, drying 1; each skin only calls `SetSkin(name, "tent")` |
+| `master-seed-43` | a second seed | the propagator's draws, inside the medium preset's ranges |
+| `master-sleep` | `onbuilt`; a sleep, one sound round, a temperature tick at 20, a wake; a hit while empty; a sleep a hit ends; save | Play `place`, Push `idle`; Play `sleep_loop`, sounds every 65 frames after 33 and 47; 21; Push `idle`, both tasks cancelled, 14/15 uses; Play `hit`, Push `idle`; the second hit pushes `idle` again as it wakes the sleeper, 13/15; `{}` |
+| `master-warm`, `master-no-temperature` | a temperature tick at 40, and without a temperature | no `SetTemperature` |
+| `master-ignite` | asleep, `Ignite` and its `onignite`, save, hammered | the sleeper wakes; `{ burnt = true }`; `Extinguish`, `DropLoot`, `collapse_big` of `wood`, `Remove` |
+| `master-finished` | the last use, spent by a wake; the task; `animover` | Push `idle`, Play `destroy`, `tent_dis_pre`, `persists` false; `tent_dis_twirl` after 16 frames; `Remove` |
+| `master-hit-finished` | the last use, spent by a hit | Play `hit`, Push `idle` twice, Play `destroy` |
+| `master-burnt` | burnt down asleep; save, hit, hammered | Play `burnt` looping, then `RemoveComponent("sleepingbag")` wakes the sleeper, whose `onwake` pushes `idle` and spends a use; `{ burnt = true }`; the hit plays nothing |
+| `master-burnt-finished` | burnt down asleep on the last use | `onfinished` returns at the `burnt` tag |
+| `master-load` | `OnLoad` with nothing, an empty table and `burnt` | only the last plays `burnt`; saved again as `{ burnt = true }` |
+
+- `--unexecuted` lists four regions, all of them the siesta hut's: `onbuilt_siestahut` (83-87), `temperaturetick`'s `is_cooling`
+  branch (128-131), `common_fn`'s extra tag (152-153) and `siestahut` (222-238).
+- `clipsNotInBank` and `dynamicClips` are empty; `inst.sleep_anim` is resolved to the one value `tent()` gives it.
+- `clipSeconds` are the bank's own clip lengths: `sleep_loop`'s is the period of the sleep sounds, `destroy`'s the `animover`
+  that removes the tent.
+- `hearIgnite` keeps the callback the sleeper registers for the tent's `onignite`, as the recorder does not dispatch events
+  between entities; `pushIgnite` then runs it.

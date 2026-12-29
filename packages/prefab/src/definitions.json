@@ -696,7 +696,18 @@
     "tent": {
       "archive": "tent.zip",
       "buildLabel": "帐篷",
-      "name": "Tent"
+      "name": "Tent",
+      "idleAnimation": "idle",
+      "skinArchives": {
+        "tent_an": "dynamic/tent_an.zip",
+        "tent_ancient": "dynamic/tent_ancient.zip",
+        "tent_beach": "dynamic/tent_beach.zip",
+        "tent_chess": "dynamic/tent_chess.zip",
+        "tent_circus": "dynamic/tent_circus.zip",
+        "tent_kid": "dynamic/tent_kid.zip",
+        "tent_leaf": "dynamic/tent_leaf.zip",
+        "tent_spider": "dynamic/tent_spider.zip"
+      }
     },
     "dragonflyfurnace": {
       "archive": "dragonfly_furnace.zip",
