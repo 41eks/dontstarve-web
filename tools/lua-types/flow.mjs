@@ -29,6 +29,7 @@
 // A call is { callee, args, multi }: callee is a descriptor or { method: [file, name] } for a component method;
 // `multi` marks a final argument that can expand to several values, so missing arguments are not nil. An assignment
 // is { key, value, version }: a local's key, or `#<i>` for parameter i that the function assigns.
+import { globalPath } from '../lua-extractor/constant-values.mjs';
 import { alwaysReturns, walkLua } from '../lua-extractor/lua-source.mjs';
 import { angleConstant, childOfGetParent, entityOfGetRotation } from '../lua-extractor/scaffold-js-api.mjs';
 import { componentClass, componentMember, entityField } from '../lua-extractor/ts-components.mjs';
@@ -43,23 +44,14 @@ const MAX_DEPTH = 2;
 const ARITHMETIC = new Set(['+', '-', '*', '/', '%', '^']);
 const COMPARISON = new Set(['==', '~=', '<', '<=', '>', '>=']);
 
-/** The dotted path of a chain of named fields on a global, `TUNING.PIG_HEALTH`; undefined for any other node. */
-function globalPath(node) {
-  if (node.type === 'Identifier') {
-    return node.isLocal ? undefined : node.name;
-  }
-  const base = node.type === 'MemberExpression' && node.indexer === '.' ? globalPath(node.base) : undefined;
-  return base && `${base}.${node.identifier.name}`;
-}
+/** Literal values, whose type a local that holds one has wherever it is read. */
+const LITERALS = new Set(['NumericLiteral', 'StringLiteral', 'BooleanLiteral']);
 
 /**
  * Record the calls, assignments and returns of each function in `functions` (node → entry) as `entry.flow`, and
  * return what describes any expression node of `chunk` the same way. `source`
  * is the text of `chunk`, which tells a parenthesized call, `(f())`, that gives one value.
  */
-/** Literal values, whose type a local that holds one has wherever it is read. */
-const LITERALS = new Set(['NumericLiteral', 'StringLiteral', 'BooleanLiteral']);
-
 export function collectFlow(chunk, functions, bindings, source = '', sourceRoot = undefined) {
   // A path the file assigns is no constant there.
   const assigned = new Set();

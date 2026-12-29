@@ -297,3 +297,37 @@ end`);
   assert.equal(fns.f.locals.hat, 'ItemEntity | null');
   assert.deepEqual(Object.values(fns.f.sources.locals), ['declaration', 'declaration', 'declaration']);
 });
+
+test('the table and typeOf type a value by its uses alike, but typeOf keeps what they say loosely', () => {
+  const source = `local function negate(a) return -a end
+local function count(a) return #a end
+local function tag(a) return a:HasTag("x") end
+local function clear(a) return a:HasTag("x") end
+local function reset() clear(nil) end
+local function find(inst)
+  local target = nil
+  if inst.near then target = "near" end
+  return target
+end`;
+  const file = 'prefabs/usage.lua';
+  const index = indexDeclarations(file, source);
+  let evaluateDesc;
+  const table = mergeTables(index.functions, [], { solver: { onSolved: fn => (evaluateDesc = fn) } });
+  const fns = Object.fromEntries(table.map(fn => [fn.name, fn]));
+  const loose = {};
+  walkLua(index.chunk, node => {
+    if (node.type === 'FunctionDeclaration') {
+      loose[node.identifier.name] = typeText(evaluateDesc(index.describe(node.parameters[0])));
+    }
+  });
+  assert.equal(fns.negate.params[0].type, 'unknown');
+  assert.equal(loose.negate, 'number | Vector3');
+  assert.equal(fns.count.params[0].type, '(unknown)[]');
+  assert.equal(fns.tag.params[0].type, 'EntityScript');
+  assert.equal(loose.tag, 'EntityScript');
+  // Only nil is given: the uses tell the rest, in both.
+  assert.equal(fns.clear.params[0].type, 'EntityScript | undefined');
+  assert.equal(loose.clear, 'EntityScript | undefined');
+  // Nil in one version adds no usage type to the value of another.
+  assert.equal(fns.find.locals.target, 'string | undefined');
+});

@@ -26,7 +26,7 @@
 import { unionParts } from '../lua-extractor/return-types.mjs';
 
 import { NETVAR_VALUES } from './builtins.mjs';
-import { useType } from './uses.mjs';
+import { typing, useType } from './uses.mjs';
 import { declaredType, sameType, tableOf, typeOf, typeText, union, without } from './types.mjs';
 
 /** A reference to a slot without evidence yet: its value gives no fact until the solution settles. */
@@ -332,14 +332,12 @@ export function walkFunction(fn, context) {
     }
     const found = desc ? context.narrowable(desc) : [];
     let type = found.length ? need() : undefined;
-    // A number or a vector, or a number or a string, says nothing of the table whose field holds it.
-    const loose = ['number | Vector3', 'number | string'].includes(typeText(type ?? typeOf()));
-    if (!type || type.atoms.includes('conflict') || (names.length && loose)) {
+    if (!type || type.atoms.includes('conflict')) {
       return;
     }
-    // What `#` takes is a list in the field of a table (`#data.names`).
-    if (names.length && typeText(type) === 'string | (unknown)[]') {
-      type = declaredType('(unknown)[]');
+    // The field of a table takes what its uses type it as: `#data.names` a list, `-data.x` nothing.
+    if (names.length) {
+      type = typing(type);
     }
     for (const name of names.reverse()) {
       type = type && tableOf({ [name]: type });
