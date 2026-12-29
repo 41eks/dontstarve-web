@@ -312,6 +312,7 @@ end`;
   assert.doesNotMatch(notes, /AddHauntableCustomReaction/);
   assert.match(output, /API map: entity:AddTransform has no TS call/);
   assert.match(output, /API map: Transform:SetFourFaced .*setFacingRotation\(degrees, 4\)/);
+  assert.match(output, /API map: Transform:SetFourFaced .*at run time, .* calls inst\.SetFourFaced\(\)/);
 });
 
 test('single selectors, profile functions and State callbacks use state drafts only when requested', () => {
