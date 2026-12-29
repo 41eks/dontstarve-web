@@ -4,7 +4,7 @@
 // as constraints: they type a slot only where no value does.
 import { isWorld, walkLua } from '../lua-extractor/lua-source.mjs';
 import { initializer } from './contracts.mjs';
-import { declaredType, union } from './types.mjs';
+import { declaredType, typeStatus, typeText, union, without } from './types.mjs';
 import { isGlobal } from '../lua-extractor/scaffold-js-syntax.mjs';
 import { ENTITY_METHODS } from '../lua-extractor/lua-api-types.mjs';
 import {
@@ -58,14 +58,45 @@ const TAKES_COORDINATES =
   /^(?:SetPosition|Teleport|AddWall|RemoveWall|WorldToLocalSpace)$|(?:AtPoint|ToPoint|FacePoint)$/;
 
 /**
- * Whether a slot whose evidence has the type `text` (undefined for none) takes what its uses require (`usage`): when
- * no recording or code types it, or the code gives only an empty table (`local list = {}`) that its uses make a list.
+ * What a constraint types a slot as. A number or a vector, which arithmetic takes, and a number or a string, which a
+ * comparison takes, say only what the value is not, and type nothing; a string or a list, which `#` takes, is a list
+ * where no other use says string. Any other constraint stays as it is, with the fields of a table.
  */
-export function byUsage(text, usage) {
-  if (!usage) {
-    return false;
+export function typing(required) {
+  const text = required && typeText(required);
+  if (text === ARITHMETIC || text === COMPARED) {
+    return undefined;
   }
-  return !text || text === 'unknown' || (text === '{}' && usage === LIST);
+  return text === COUNTED ? declaredType(LIST) : required;
+}
+
+/** Whether a constraint says what a value is: there is one, its uses agree, and the code does not test its type. */
+export const requires = required =>
+  Boolean(required) && !required.atoms.includes('conflict') && !required.atoms.includes('unknown');
+
+/**
+ * The one rule by which uses type a value: `evidence` is what the code gives it, `required` the constraint of its
+ * uses. The uses type a value without evidence or of no known type; they stand beside nil where nil is all the code
+ * gives (`self:SetRod(nil)`); and they make an empty table a list, also beside other values (`ret or {}`). Any other
+ * evidence stays. `loose` keeps the constraint as it is instead of what `typing` makes of it, for a reader that
+ * tells `number | Vector3` from no type at all, and a field that may be a string from a list.
+ */
+export function typeByUses(evidence, required, { loose = false } = {}) {
+  const usage = requires(required) ? (loose ? required : typing(required)) : undefined;
+  if (!usage) {
+    return evidence;
+  }
+  if (typeStatus(evidence) !== 'known') {
+    return usage;
+  }
+  if (evidence.atoms.every(atom => atom === 'nil')) {
+    return union(evidence, usage);
+  }
+  const { shape } = evidence;
+  const emptyTable =
+    evidence.atoms.includes('{}') &&
+    (!shape || (!Object.keys(shape.fields).length && !shape.items && !shape.keys && !shape.wide));
+  return emptyTable && typeText(usage) === LIST ? union(without(evidence, '{}'), usage) : evidence;
 }
 
 /** Whether only entityscript.lua defines a method of this name among the scripts in `root`. */

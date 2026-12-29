@@ -4,7 +4,8 @@ import { luaSignatures } from '../lua-extractor/lua-signatures.mjs';
 import { solveFlow } from './solver.mjs';
 import { COMPONENT_DEPTH, componentResult } from './component-results.mjs';
 import { globalResult } from './globals.mjs';
-import { byUsage } from './uses.mjs';
+import { fromSlot, typeText as textOf } from './types.mjs';
+import { typeByUses } from './uses.mjs';
 import { mergeSlot, typeText } from './slots.mjs';
 
 /** Lua tables come back as objects, and a sequence as an array or an object keyed by index: either reads as a list. */
@@ -33,8 +34,10 @@ function summary(samples = {}, declaration, returned = 0, usage = undefined) {
   }
   const { runtime } = recordedSamples;
   // What its uses narrow it to types a slot that no recording or code does.
-  if (!runtime && byUsage(code && typeText(code), usage)) {
-    return { type: usage, source: 'usage', ...(all ? { observed: typeText(all) } : {}) };
+  const given = fromSlot(code);
+  const used = runtime ? given : typeByUses(given, usage);
+  if (used !== given) {
+    return { type: textOf(used), source: 'usage', ...(all ? { observed: typeText(all) } : {}) };
   }
   if (!all && !code) {
     return { type: 'unknown', source: 'unknown' };

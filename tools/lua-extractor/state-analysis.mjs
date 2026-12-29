@@ -4,7 +4,8 @@ import { childNodes, parseLua, stringValue } from './lua-eval.mjs';
 import { bindLua, listenerOf } from './lua-bindings.mjs';
 import { ENTITY_TYPE, nodeKind, nodeType, typeChunk } from './node-types.mjs';
 import { setterKind } from './lua-setters.mjs';
-import { commonField, instanceField } from './prefab-callbacks.mjs';
+import { commonField, instanceField, prefabMember } from './prefab-callbacks.mjs';
+import { entityQueries, testedComponents } from './query-prefabs.mjs';
 import { luaSignatures } from './lua-signatures.mjs';
 import { componentClass, componentMethod, entityField, ownerMember } from './ts-components.mjs';
 import { luaFunctionName, luaFunctionNames, luaText, walkLua } from './lua-source.mjs';
@@ -194,6 +195,18 @@ function foreignFields(lua, owner) {
   return known.get(id);
 }
 
+/** An entity of a query, and what the prefabs it may be declare (query-prefabs.mjs). */
+const foundEntity = found =>
+  found ? { ...entity, found, members: found.map(({ file, id }) => prefabMember(file, id)) } : entity;
+
+/** How many candidates of a query a hint names. */
+const MAX_NAMED = 10;
+const candidateNames = found => {
+  const names = found.map(({ file, id }) => id ?? file);
+  const rest = names.length - MAX_NAMED;
+  return names.slice(0, MAX_NAMED).join(', ') + (rest > 0 ? ` and ${rest} more` : '');
+};
+
 const entityNames = new Set([
   'inst',
   'deployer',
@@ -230,6 +243,7 @@ export function analyzeState(
   }
   const lua = luaSignatures(luaRoot);
   const names = luaFunctionNames(source, chunk);
+  const candidatesOf = entityQueries(chunk, luaRoot);
   let className = file.startsWith('components/')
     ? basename(file, '.lua').replace(/(^|_)(\w)/g, (_, prefix, letter) => letter.toUpperCase())
     : undefined;
@@ -321,6 +335,14 @@ export function analyzeState(
   function bind(scope, name, value, site) {
     scope.bindings.set(name, { scope, value, site });
   }
+  /** Where `name` has the component, the entity of a query is none of the prefabs that lack it. */
+  function narrow(scope, name, component) {
+    const binding = scope.bindings.get(name);
+    const kept = binding?.value.found?.filter(prefab => !prefab.lacks(component));
+    if (kept?.length) {
+      scope.bindings.set(name, { ...binding, value: foundEntity(kept) });
+    }
+  }
   function lookup(node, scope) {
     const binding = scope.bindings.get(node.name);
     if (binding) {
@@ -407,7 +429,12 @@ export function analyzeState(
    * Lua shows by itself, keeps its name on an entity whose prefab is not ported, and goes by the entity classes that
    * have such a field when the prefab is unknown.
    */
-  function declaredField({ members }, name, isTask) {
+  function declaredField({ members, found: isQueried }, name, isTask) {
+    // The candidates of a query may not be all it finds: what every entity class agrees on comes first.
+    const common = isQueried && commonField(name);
+    if (common) {
+      return common;
+    }
     const found = members && instanceField(members, name);
     if (found || !isTask) {
       return found;
@@ -416,9 +443,9 @@ export function analyzeState(
       return commonField(name);
     }
     const ported = members.filter(({ from }) => from);
-    return ported.length === 0 || instanceField(ported, name)
+    return ported.length === 0
       ? { type: 'EntityTask', signal: false, private: false, optional: true }
-      : undefined;
+      : instanceField(ported, name);
   }
 
   function field(node, scope, access, value, valueNode) {
@@ -430,7 +457,7 @@ export function analyzeState(
     const name = node.identifier?.name ?? stringValue(node.index);
     if (name === undefined) {
       expression(node.index, scope);
-      return base.receiver === 'entities' ? entity : unknown;
+      return base.receiver === 'entities' ? foundEntity(base.found) : unknown;
     }
     if (base.receiver === 'module') {
       const fn = luaModuleFunction(base.module, name);
@@ -725,14 +752,23 @@ export function analyzeState(
           return entity;
         }
         if (['ipairs', 'pairs'].includes(node.base.name) && values[0]?.receiver === 'entities') {
-          return { receiver: 'iterator' };
+          return { receiver: 'iterator', found: values[0].found };
         }
       }
       recordFunctionCall(node, scope, base, args, values);
       return unknown;
     }
     if (base.receiver === 'TheSim' && method === 'FindEntities') {
-      return { receiver: 'entities' };
+      const found = candidatesOf(node);
+      if (found) {
+        record(node, scope, {
+          kind: 'query',
+          access: 'read',
+          owner: 'TheSim.FindEntities',
+          inputs: [candidateNames(found)],
+        });
+      }
+      return { receiver: 'entities', found };
     }
     const info = receiverAPI(base, method);
     const api =
@@ -932,7 +968,11 @@ export function analyzeState(
         case 'IfStatement':
           for (const clause of node.clauses) {
             expression(clause.condition, scope);
-            block(clause.body, nested(scope));
+            const inner = nested(scope);
+            for (const [name, component] of testedComponents(clause.condition)) {
+              narrow(inner, name, component);
+            }
+            block(clause.body, inner);
           }
           break;
         case 'ForGenericStatement':
@@ -944,7 +984,7 @@ export function analyzeState(
           if (node.type === 'ForGenericStatement') {
             const [iterator] = node.iterators.map(item => expression(item, scope));
             node.variables.forEach((v, i) =>
-              bind(inner, v.name, i === 1 && iterator.receiver === 'iterator' ? entity : unknown),
+              bind(inner, v.name, i === 1 && iterator.receiver === 'iterator' ? foundEntity(iterator.found) : unknown),
             );
           } else if (node.type === 'ForNumericStatement') {
             for (const bound of [node.start, node.end, node.step]) {

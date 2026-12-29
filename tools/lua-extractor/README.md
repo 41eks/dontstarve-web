@@ -195,6 +195,13 @@ scaffold and `--state-hints` keep their existing draft behavior. The restricted 
    What `DoTaskInTime`, `DoPeriodicTask` and `PushEventInTime` return is an `EntityTask`, which types the field or local it
    is assigned to and drafts as its value: `inst.task = inst.DoTaskInTime(120, inst => fn(inst, undefined));`. A field that
    TS declares as a type without that `Cancel` keeps the TODO here too.
+   The entities that `TheSim:FindEntities` finds are those of the prefabs that add its tags
+   ([query-prefabs.mjs](query-prefabs.mjs)): the files that add the rarest required tag run abstractly
+   ([prefab-construction.mjs](prefab-construction.mjs)), without a profile. The hint `State: query read TheSim.FindEntities ← monkey, powder_monkey, ...`
+   lists them (a file where the ID is computed), and `if v.components.combat then` leaves out those that lack it. A field
+   of the loop variable drafts as the ported ones among them declare it. They are candidates, which only comments use: a
+   tag added by a computed name is not seen. A tag that a component, stategraph or shared helper adds, one that starts
+   with `_`, and one that more than 20 files add give none.
    Writes still need a mapping. `luaModuleFunction(module, name)` maps a function of a module bound by
    `local name = require("name")` to its TS export, and `recordField(record, field)` gives the TS type of each
    listed field of the table it returns. `cooking.GetRecipe` drafts as `GetRecipe(...)`; the port adds the import.

@@ -16,7 +16,7 @@
 // type) is sent to the argument a call passes, to the value of the assignment whose version a read takes, and through
 // a call's result to the value the callee returns. Constraints that disagree are a conflict, which narrows nothing.
 import { createFacts } from './facts.mjs';
-import { ARITHMETIC, byUsage, COMPARED, COUNTED, LIST, useType } from './uses.mjs';
+import { requires, typeByUses, typing } from './uses.mjs';
 
 import {
   declaredType,
@@ -32,17 +32,6 @@ import {
   without,
 } from './types.mjs';
 import { evaluate, parseTarget, walkFunction } from './visitor.mjs';
-
-const ARITHMETIC_TEXT = typeText(useType(ARITHMETIC));
-const COUNTED_TEXT = typeText(useType(COUNTED));
-const COMPARED_TEXT = typeText(useType(COMPARED));
-/**
- * A usage type as what it types a slot: a number or a vector, which arithmetic takes, and a number or a string, which
- * a comparison takes, say only what the value is not, and type nothing; a string or a list, which `#` takes, is a list
- * where no other use says string.
- */
-const typing = text =>
-  [ARITHMETIC_TEXT, COMPARED_TEXT].includes(text) ? undefined : text === COUNTED_TEXT ? LIST : text;
 
 const MAX_WALKS = 500;
 /** How deep a table nests in a fact: a recursive structure stops there. */
@@ -71,7 +60,7 @@ function shuffled(items, seed) {
 /**
  * Solve the static flow of `declarations` (indexDeclarations, each with its compiled `flow`). `merged` maps a
  * declaration id to its runtime samples (`params`, `locals`, `returns`, keyed by source). Returns id →
- * { params: [slot], locals: Map(key → slot), returns: [slot], usage: { params: [text], locals: Map(key → text) } }
+ * { params: [slot], locals: Map(key → slot), returns: [slot], usage: { params: [type], locals: Map(key → type) } }
  * of static samples (slots.mjs) and what the uses require. `order`, a seed, walks the functions in another order
  * first; `maxWalks` bounds how often one function is walked. Each entry also has `conflicts`: uses of a slot that
  * disagree, and values a use of it cannot take, with the facts behind them; with `explain`, `evidence` gives the
@@ -116,32 +105,20 @@ export function solveFlow(
   const recorded = samples => fromSlot(samples?.runtime);
 
   /**
-   * What its uses require of a slot (`required`, a constraint), where no other evidence types it: from the usage stage
-   * on (`stage` 1). A list its uses make of an empty table the code gives is a list, also beside other values
-   * (`ret or {}`).
+   * What a slot holds at a stage by its evidence and what its uses require (typeByUses). A slot given only values of
+   * no known type waits for the usage stage, as one without evidence does: what its uses require replaces them there,
+   * and a value other slots took from them before would outlast them. Before that stage nil stays nil.
    */
   function orUsage(evidence, required, stage) {
-    const text = usageText(required);
-    const usage = typing(text);
-    // The constraint itself, which keeps the fields of a table (`{ pos: Vector3 }`), unless typing changed it.
-    const usageType = usage === text ? required : usage && declaredType(usage);
-    // A slot given only values of no known type waits for the usage stage, as one without evidence does: what its
-    // uses require replaces them there, and a value other slots took from them before would outlast them.
-    if (stage < 1 && (!evidence || evidence.atoms.every(atom => atom === 'unknown'))) {
-      return undefined;
+    if (stage < 1) {
+      if (!evidence || evidence.atoms.every(atom => atom === 'unknown')) {
+        return undefined;
+      }
+      if (evidence.atoms.every(atom => atom === 'nil')) {
+        return evidence;
+      }
     }
-    if (byUsage(evidence && typeText(evidence), usage)) {
-      return usageType;
-    }
-    // Only nil is given here (`self:SetRod(nil)`): what the uses require is what it holds otherwise.
-    if (usageType && stage >= 1 && evidence?.atoms.every(atom => atom === 'nil')) {
-      return union(evidence, usageType);
-    }
-    const shape = evidence?.shape;
-    const emptyTable =
-      evidence?.atoms.includes('{}') &&
-      (!shape || (!Object.keys(shape.fields).length && !shape.items && !shape.keys && !shape.wide));
-    return usage === LIST && emptyTable ? union(without(evidence, '{}'), usageType) : evidence;
+    return typeByUses(evidence, required);
   }
 
   /**
@@ -219,9 +196,6 @@ export function solveFlow(
     return tableOf(fields);
   }
   const constraintOf = types => agree(types);
-  /** A constraint as a usage type, undefined for none or a conflict. */
-  const usageText = type =>
-    type && !type.atoms.includes('conflict') && !type.atoms.includes('unknown') ? typeText(type) : undefined;
 
   /**
    * What a slot holds at the given versions (all without): a declaration, else the runtime samples and the facts
@@ -434,21 +408,20 @@ export function solveFlow(
     (target, kind) => (kind === 'constraint' ? store.typesOf(target, kind) : store.slot(target)),
     2,
   );
-  // A parameter or local whose values give no type is what its uses require, as the type table's slots are.
+  // A parameter, local or field is typed by its uses as the type table's slots are, but keeps what they say loosely: the
+  // scaffolds tell a number or a vector from a value of no known type.
   onSolved?.(desc => {
     const type = desc ? evaluate(desc, settled) : undefined;
-    const onlyNil = type?.atoms.every(atom => atom === 'nil');
-    if (!desc || (type && typeStatus(type) === 'known' && !onlyNil)) {
-      return type;
-    }
     // A parameter's own declaration, which no version is read at, is what the uses of its value on entry require.
-    const reads = desc.param && !desc.versions ? [`p|${desc.param[0]}|${desc.param[1]}`] : narrowable(desc);
+    const reads = !desc
+      ? []
+      : desc.param && !desc.versions
+        ? [`p|${desc.param[0]}|${desc.param[1]}`]
+        : narrowable(desc);
     const required = reads.map(target => constraintOf(store.typesOf(target, 'constraint')));
-    if (!required.length || !required.every(usageText)) {
-      return type;
-    }
-    // Only nil is given here (`self.onhitotherfn = nil`, set elsewhere): what the uses require is what it holds else.
-    return onlyNil ? union(type, required.reduce(union)) : required.reduce(union);
+    return required.length && required.every(requires)
+      ? typeByUses(type, required.reduce(union), { loose: true })
+      : type;
   });
   solverStats.solves++;
   solverStats.walks += [...walks.values()].reduce((sum, n) => sum + n, 0);
@@ -477,26 +450,25 @@ export function solveFlow(
   for (const fn of declarations) {
     // What the uses of each parameter require, for a slot no other evidence types.
     fn.params.forEach((_, i) => {
-      entryOf(fn.id).usage.params[i] = typing(usageText(constraintOf(types(`p|${fn.id}|${i}`))));
+      entryOf(fn.id).usage.params[i] = constraintOf(types(`p|${fn.id}|${i}`));
     });
     // A local is all its versions: each what its values give, or else what its uses require. Versions can differ:
-    // `child = child.entity` is a table before and an entity after.
+    // `child = child.entity` is a table before and an entity after. Nil or an empty table in one version says nothing
+    // where another has a value, so the uses add to those only where they are all the versions give, as slotOf reads it.
     for (const { key } of fn.locals) {
-      const parts = allVersions(fn.id, key).map(version => {
-        const target = versionSlot(fn.id, key, version);
+      const targets = allVersions(fn.id, key).map(version => versionSlot(fn.id, key, version));
+      const parts = targets.map(target => {
         const values = store.slot(target);
-        const required = typing(usageText(constraintOf(types(target))));
-        return values && typeStatus(values) === 'known' ? { values } : required ? { required } : { values };
+        return values && typeStatus(values) === 'known' ? values : typeByUses(values, constraintOf(types(target)));
       });
-      if (parts.length && parts.every(part => part.required)) {
-        entryOf(fn.id).usage.locals.set(key, typeText(parts.map(part => declaredType(part.required)).reduce(union)));
-        continue;
-      }
-      const values = parts
-        .map(part => part.values ?? (part.required && declaredType(part.required)))
-        .reduce(union, undefined);
-      if (values) {
-        entryOf(fn.id).locals.set(key, toSlot(values));
+      const given = parts.reduce(union, undefined);
+      const type =
+        given && typeStatus(given) === 'known' ? typeByUses(given, constraintOf(targets.flatMap(types))) : given;
+      const byUses = type !== given || parts.every((part, i) => part !== store.slot(targets[i]));
+      if (type && byUses) {
+        entryOf(fn.id).usage.locals.set(key, type);
+      } else if (type) {
+        entryOf(fn.id).locals.set(key, toSlot(type));
       }
     }
   }
@@ -523,7 +495,8 @@ export function solveFlow(
     if (agree(required.map(fact => fact.type))?.atoms.includes('conflict')) {
       found.push({ slot, conflict: 'uses', facts: required.map(describeFact) });
     }
-    const need = usageText(constraintOf(types(target), target));
+    const constraint = constraintOf(types(target));
+    const need = requires(constraint) ? typeText(constraint) : undefined;
     const values = store.slot(target);
     if (need && PRIMITIVES.has(need) && values && typeStatus(values) === 'known') {
       const wrong = values.atoms.filter(atom => PRIMITIVES.has(atom) && atom !== need);
