@@ -121,7 +121,7 @@ for (const [method, field, tsOwner] of [
   // The art alone, unlike Transform:SetScale: its own field, so the two never share a setter.
   ['SetScale', 'scale'],
   ['SetLightOverride', 'lightOverride', 'SpriteState.setLightOverride'],
-  ['OverrideSymbol', 'symbolOverrides', 'SpriteState.setSymbolOverride'],
+  ['OverrideSymbol', 'symbolOverrides', 'InstanceAnimState.OverrideSymbol'],
   ['ClearOverrideSymbol', 'symbolOverrides', 'SpriteState.setSymbolOverride'],
   ['Hide', 'layers', 'SpriteState.hideLayer'],
   ['Show', 'layers', 'SpriteState.showLayer'],
