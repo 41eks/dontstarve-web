@@ -172,3 +172,24 @@ test('reports the errors of the scaffold itself by its lines', () => {
   );
   assert.equal(typecheckReport({ ...typecheckScaffold(HOLE, 'brains/example.lua'), errors, drafts }).ok, false);
 });
+
+test('a draft may call a parameter known only to be a function, or pass it on', () => {
+  const text = `${HOLE}
+function take(fn: (value: number) => void): void {
+  fn(1);
+}
+export function example(fn: ((...args: never[]) => unknown) | undefined): void {
+  if (fn !== undefined) {
+    // JS draft: fn(1);
+    TODO<void>(2);
+  }
+  // JS draft: take(fn);
+  TODO<void>(3);
+}
+`;
+  const { drafts } = typecheckScaffold(text, 'components/example.lua');
+  assert.deepEqual(
+    drafts.map(({ errors }) => errors),
+    [[], []],
+  );
+});

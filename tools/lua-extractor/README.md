@@ -793,7 +793,7 @@ construction always adds `inventoryitem` and no `heavyobstaclephysics`; any othe
 
 Each parameter has a type parameter of its own, as in `CanResist<AttackerTypeUnknown>(attacker: AttackerTypeUnknown)`:
 constrain it or replace it with the real type when porting. [node-types.mjs](node-types.mjs) gives the kind of a node
-(number, vector, string, entity, a number or vector, list) from the static type table of lua-types
+(number, vector, string, entity, function, a number or vector, list) from the static type table of lua-types
 (`fileTypes(...).typeOf`): what the values the code gives it are, else what its uses require, and a callee's parameter
 that a caller leaves out or passes nil is optional. The uses that type a name are those of
 [lua-types/uses.mjs](../lua-types/uses.mjs), solved with the values of the whole file: values that must be of the same
@@ -812,6 +812,8 @@ the statements does not matter: after `local n = p:Cross(p)`, a later `p:LengthS
   `TODO<PosTypeUnknown>(n)`.
 - A name that only one component's methods are called on gets a comment that names the component's Lua file.
 - A name the type table gives only true and false is a `boolean`.
+- A name that is called, or that only functions are passed as, is a `((...args: never[]) => unknown)`, and `if fn` is
+  `if (fn !== undefined)`. Any function can be passed as it, but calling it needs the real signature: replace it when porting.
 - `| undefined` is added when the body also tests the name for nil; `if x` is no such test of a boolean. Uses that disagree leave the type open.
 
 `self`, rest parameters and constructor parameters stay `unknown`.

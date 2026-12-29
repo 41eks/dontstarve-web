@@ -105,3 +105,16 @@ end`;
     rmSync(root, { recursive: true });
   }
 });
+
+test('a name that is called is a function, tested for nil and not a boolean', () => {
+  const output = scaffold(
+    'fn, reader',
+    '  local success = true\n  if fn then\n    success = fn(reader)\n  end\n  return success',
+  );
+  assert.match(output, /fn: \(\(\.\.\.args: never\[\]\) => unknown\) \| undefined/);
+  assert.match(output, /if \(\n\s*\/\/ Lua 3: fn\n\s*fn !== undefined\n\s*\) \{/);
+  assert.doesNotMatch(output, /FnTypeUnknown|TODO<boolean>\(3\)/);
+
+  // Called without a test, it is never nil.
+  assert.equal(parametersOf('fn', '  return fn(1)')[1], 'fn: ((...args: never[]) => unknown)');
+});

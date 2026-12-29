@@ -107,6 +107,8 @@ const KIND_TYPES = new Map([
   ['vector', 'Vector3'],
   ['list', 'unknown[]'],
   ['boolean', 'boolean'],
+  // Any function fits it, and none can be called through it: the port names the real signature.
+  ['function', '((...args: never[]) => unknown)'],
 ]);
 
 /**

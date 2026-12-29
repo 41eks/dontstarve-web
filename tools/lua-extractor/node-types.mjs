@@ -25,7 +25,7 @@ export function typeChunk(chunk, file, source, root) {
 // An entity, or a TS interface the project declares for one (`CombatInst`, `TrackedEntity`, `ItemHolder`).
 export const ENTITY_TYPE = /^(EntityScript|PrefabInstance|\w*Entity|\w+Inst(ance)?|ItemHolder|Target)$/;
 
-/** The kind of a type: `number`, `vector`, `string`, `entity`, `arithmetic` (a number or a vector) or `list`. */
+/** The kind of a type: `number`, `vector`, `string`, `entity`, `function`, `arithmetic` (a number or a vector) or `list`. */
 function kindOfType(type) {
   // TS's null is Lua's nil too, such as CreatureInventory's GetEquippedItem(): ItemEntity | null.
   const atoms = type?.atoms.filter(atom => atom !== 'nil' && atom !== 'null');
@@ -42,6 +42,10 @@ function kindOfType(type) {
   }
   if (atoms.every(atom => ENTITY_TYPE.test(atom))) {
     return 'entity';
+  }
+  // One of unknown source, or those the file defines (`function@<file>:<line>`).
+  if (atoms.every(atom => /^function(?:@|$)/.test(atom))) {
+    return 'function';
   }
   const kinds = new Set(atoms.map(atom => ({ number: 'number', Vector3: 'vector', string: 'string' })[atom]));
   if (kinds.has(undefined)) {

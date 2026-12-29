@@ -146,7 +146,7 @@ function scaffoldDirectory(text, file) {
 
 /**
  * The edits that make the scaffold what the drafts read: the parameters and locals of a placeholder type (`fn:
- * FnTypeUnknown`, `self: unknown`) become `any` or an entity, `_type`, whose `_` marks it as unread, becomes `type`, and
+ * FnTypeUnknown`, `self: unknown`, the `(...args: never[]) => unknown` of a function) become `any` or an entity, `_type`, whose `_` marks it as unread, becomes `type`, and
  * a class imported as a type (`new Vector3(...)`) becomes a value.
  */
 function scaffoldEdits(text, drafts) {
@@ -162,11 +162,14 @@ function scaffoldEdits(text, drafts) {
   const retype = (type, name) => {
     const placeholder =
       type.kind === ts.SyntaxKind.UnknownKeyword ||
-      (ts.isTypeReferenceNode(type) && /TypeUnknown$/.test(type.typeName.getText(source)));
+      (ts.isTypeReferenceNode(type) && /TypeUnknown$/.test(type.typeName.getText(source))) ||
+      (ts.isFunctionTypeNode(type) && type.getText(source) === '(...args: never[]) => unknown');
     if (placeholder) {
       edit(type, typeOf(name));
     } else if (ts.isUnionTypeNode(type)) {
       type.types.forEach(member => retype(member, name));
+    } else if (ts.isParenthesizedTypeNode(type)) {
+      retype(type.type, name);
     }
   };
   const uses = (node, name) => {
